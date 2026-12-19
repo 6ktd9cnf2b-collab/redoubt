@@ -142,6 +142,8 @@ internal sealed partial class Troops
         dust.Material = landscape.GrainMaterial("res://Dust.gdshader");
         landscape.BindHeights(ringMaterial);
         ringMesh.Material = ringMaterial;
+        landscape.BindHeights(unitRingMaterial);
+        unitRingMesh.Material = unitRingMaterial;
         parent.AddChild(holder);
         PrepareBlasts();
     }

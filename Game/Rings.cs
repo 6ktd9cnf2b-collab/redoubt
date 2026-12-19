@@ -3,18 +3,22 @@ using Redoubt;
 
 public partial class Main
 {
+    private static readonly Color UnitBlue = new("34b3fd"), SelectedBlue = new("3acaff");
+
     private void UpdateRings()
     {
         bool show = hud.Visible && !Inspecting;
         troops.UpdateRingFrame(1 / Pixels);
         foreach (var piece in view.Contacts)
-            troops.UpdateRing(piece, false, Enemy, show);
+            troops.UpdateRing(piece, Enemy, show);
         foreach (var piece in view.Own)
         {
             bool selected = session.Selection.Contains(piece.Id);
             bool alert = piece.Response is { Shell: true } ||
                 selected && TrenchHover && SelectedAttacker(piece) && InTrenchRange(piece);
-            troops.UpdateRing(piece, selected, alert ? Enemy : selected ? Ivory : Mine, show);
+            bool unit = piece.Kind.Mobile();
+            var color = unit ? (selected ? SelectedBlue : UnitBlue) : Ivory;
+            troops.UpdateRing(piece, alert ? Enemy : color, show, selected, segmented:unit);
         }
     }
 }
@@ -23,12 +27,22 @@ internal sealed partial class Troops
 {
     private readonly ShaderMaterial ringMaterial = new() { Shader = GD.Load<Shader>("res://Ring.gdshader") };
     private readonly TorusMesh ringMesh = new() { Rings = 96, RingSegments = 10 };
-    private static readonly StringName RingStyle = "ring_style", RingFrame = "ring_frame";
+    private readonly ShaderMaterial unitRingMaterial = new() { Shader = GD.Load<Shader>("res://UnitRing.gdshader") };
+    private readonly PlaneMesh unitRingMesh = new() { Size = new(1.5f, 1.5f), SubdivideWidth = 23, SubdivideDepth = 23 };
+    private static readonly StringName RingStyle = "ring_style", RingFrame = "ring_frame", PixelSize = "pixel_size";
+    private float ringPixelSize;
 
-    public void UpdateRingFrame(float pixelSize) =>
+    public void UpdateRingFrame(float pixelSize)
+    {
         ringMaterial.SetShaderParameter(RingFrame, new Vector2(pixelSize, (float)phase));
+        if (ringPixelSize != pixelSize)
+        {
+            unitRingMaterial.SetShaderParameter(PixelSize, pixelSize);
+            ringPixelSize = pixelSize;
+        }
+    }
 
-    public void UpdateRing(Piece piece, bool selected, Color color, bool show)
+    public void UpdateRing(Piece piece, Color color, bool show, bool selected = false, bool segmented = false)
     {
         var model = figures[piece.Id];
         if (!show || !model.Root.Visible || piece.Garrisoned || !selected && !piece.Kind.GroundTroop())
@@ -42,7 +56,7 @@ internal sealed partial class Troops
             // a plane banks or a structure changes scale during construction.
             model.Ring = new MeshInstance3D
             {
-                Mesh = ringMesh, TopLevel = true, ExtraCullMargin = .6f,
+                Mesh = segmented ? unitRingMesh : ringMesh, TopLevel = true, ExtraCullMargin = .6f,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
             };
             model.Root.AddChild(model.Ring);

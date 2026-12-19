@@ -15,6 +15,12 @@ public partial class Lobby
         GetViewport().PushInput(motion,true);
     }
 
+    private void Hover(Vector2 point)
+    {
+        using var motion = new InputEventMouseMotion { Position = point, GlobalPosition = point };
+        GetViewport().PushInput(motion, true);
+    }
+
     private void CheckMouse(Main active)
     {
         var board = active.Location.Board;
@@ -89,11 +95,6 @@ public partial class Lobby
         Verify(start.DistanceTo(At())<.1f,"Kamera läuft nach Klick weiter");
         var field = active.FieldArea;
         var window = GetViewport().GetVisibleRect();
-        void Hover(Vector2 point)
-        {
-            using var eventMotion = new InputEventMouseMotion { Position = point, GlobalPosition = point };
-            GetViewport().PushInput(eventMotion,true);
-        }
         Vector2 PanForQuarterSecond()
         {
             var before=At();
@@ -226,16 +227,17 @@ public partial class Lobby
         Click(active.Screen(cell));
         Press(Key.C);
         ScrollMap(active, cell, MouseButton.WheelUp, 15);
+        // Keep the command preview and travel line off the ring.
+        var header = active.FieldArea.Position * .5f;
+        Hover(header);
         active._Process(.01);
         if (capture)
-        {
             await Capture($"{map.Name}-Auswahl");
-            active._Process(.55);
-            await Capture($"{map.Name}-Auswahl-Reflex");
-            Click(active.Screen(cell), shift:true);
-            active._Process(.01);
+        Press(Key.Escape);
+        Verify(match.Selection.Count == 0, "Auswahl mit Esc aufheben");
+        active._Process(.01);
+        if (capture)
             await Capture($"{map.Name}-Ring");
-        }
         var center = active.Screen(cell);
         var next = cell with { X = cell.X + 1 };
         var left = active.Screen(next);
@@ -247,9 +249,32 @@ public partial class Lobby
         var down = active.Screen(cell with { Y = cell.Y + 1 }) - center;
         Verify(Mathf.Abs(across.Length() - down.Length()) < .2f &&
             Mathf.Abs(across.Normalized().Dot(down.Normalized())) < .001f, "Draufsicht verzerrt");
+        async Task CheckRing(bool selected)
+        {
+            Hover(header);
+            active._Process(.01);
+            if (DisplayServer.GetName() == "headless") return;
+            await Drawn();
+            using var frame = GetViewport().GetTexture().GetImage();
+            var scale = (Vector2)frame.GetSize() / GetViewport().GetVisibleRect().Size;
+            // In the overhead view a cell has the same span along both axes.
+            Color Sample(Vector2 direction, float radius) =>
+                frame.GetPixelv((Vector2I)((center + direction * across.Length() * radius) * scale));
+            static bool Blue(Color c) => c.B > .8f && c.B - c.R > .35f;
+            foreach (var direction in new[] { Vector2.Up, Vector2.Right, Vector2.Down, Vector2.Left })
+            {
+                var tip = Sample(direction, .45f);
+                bool white = tip.R > .9f && tip.G > .9f && tip.B > .8f;
+                Verify(white == selected && !Blue(tip), $"Pfeilspitze {direction} bei Auswahl {selected}");
+                var diagonal = direction.Rotated(Mathf.Pi / 4);
+                Verify(Enumerable.Range(43, 7).Any(r => Blue(Sample(diagonal, r * .01f))),
+                    $"Blauer Bogen bei {diagonal}");
+            }
+        }
+        await CheckRing(false);
         Click(active.Screen(cell));
         Verify(match.Selection.SetEquals([infantry.Id]), "Auswahl nach Drehung");
-        active._Process(.02);
+        await CheckRing(true);
         if (capture)
             await Capture($"{map.Name}-Draufsicht");
         Click(active.Screen(next), MouseButton.Right);
