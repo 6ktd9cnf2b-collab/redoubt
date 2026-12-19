@@ -23,7 +23,11 @@ internal sealed partial class Landscape(Scenario map)
     private const int Subdivisions = 8;
     private readonly int columns = (map.Board.Width + 12) * Subdivisions;
     private readonly int rows = (map.Board.Height + 12) * Subdivisions;
+    private const int PatchSpan = 12*Subdivisions;
+    private readonly Dictionary<(int X,int Z),ArrayMesh> patches = [];
     private float[] heights = [];
+    private Color[] surfaces = [];
+    private Vector2[] tracks = [];
     private float low, high;
     internal float VerticalRadius { get; private set; }
 
@@ -45,15 +49,18 @@ internal sealed partial class Landscape(Scenario map)
 
     internal void BindHeights(ShaderMaterial material)
     {
-        if (heightField == null)
-        {
-            var data = new byte[heights.Length * sizeof(float)];
-            Buffer.BlockCopy(heights, 0, data, 0, data.Length);
-            using var field = Image.CreateFromData(columns + 1, rows + 1, false, Image.Format.Rf, data);
-            heightField = ImageTexture.CreateFromImage(field);
-        }
-        material.SetShaderParameter("terrain", heightField);
-        material.SetShaderParameter("grid", new Vector2(Subdivisions, 6 * Subdivisions + .5f));
+        if (heightField==null) UploadHeights();
+        material.SetShaderParameter("terrain", heightField!);
+        material.SetShaderParameter("height_grid", new Vector2(Subdivisions, 6 * Subdivisions + .5f));
+    }
+
+    private void UploadHeights()
+    {
+        var data=new byte[heights.Length*sizeof(float)];
+        Buffer.BlockCopy(heights,0,data,0,data.Length);
+        using var field=Image.CreateFromData(columns+1,rows+1,false,Image.Format.Rf,data);
+        if (heightField==null) heightField=ImageTexture.CreateFromImage(field);
+        else heightField.Update(field);
     }
 
     public float FloorAt(Vector3 point)
@@ -107,8 +114,8 @@ internal sealed partial class Landscape(Scenario map)
         var tiles = new List<ArrayMesh>();
         int stride = columns+1;
         heights = new float[stride*(rows+1)];
-        var surfaces = new Color[heights.Length];
-        var tracks = new Vector2[heights.Length];
+        surfaces = new Color[heights.Length];
+        tracks = new Vector2[heights.Length];
         for (int j = 0; j <= rows; j++)
         for (int i = 0; i <= columns; i++)
         {
@@ -122,55 +129,62 @@ internal sealed partial class Landscape(Scenario map)
         high = heights.Max()+.1f;
         float centre = map.Grade((map.Board.Width-1)*.5f,(map.Board.Height-1)*.5f);
         VerticalRadius = Math.Max(high-centre,centre-low);
-        const int span = 12*Subdivisions;
-        for (int z=0; z<rows; z+=span)
-        for (int x=0; x<columns; x+=span)
+        for (int z=0;z<rows;z+=PatchSpan)
+        for (int x=0;x<columns;x+=PatchSpan)
         {
-            int width = Math.Min(span,columns-x), height = Math.Min(span,rows-z);
-            int count = (width+1)*(height+1);
-            var vertices = new Vector3[count];
-            var normals = new Vector3[count];
-            var groundZ = new float[count];
-            var colors = new Color[count];
-            var uv = new Vector2[count];
-            var faces = new int[width*height*6];
-            int index = 0;
-            for (int j=0; j<=height; j++)
-            for (int i=0; i<=width; i++)
-            {
-                int u = x+i, v = z+j;
-                int sample = v*stride+u, k = j*(width+1)+i;
-                vertices[k] = new(u/(float)Subdivisions-6,heights[sample],v/(float)Subdivisions-6);
-                groundZ[k] = vertices[k].Z;
-                colors[k] = surfaces[sample];
-                uv[k] = tracks[sample];
-                float dx = u==0 || u==columns ? 0 : heights[sample-1]-heights[sample+1];
-                float dz = v==0 || v==rows ? 0 : heights[sample-stride]-heights[sample+stride];
-                normals[k] = new Vector3(dx,2f/Subdivisions,dz).Normalized();
-                if (i==0 || j==0) continue;
-                // Same diagonal as FloorAt() for the troops and their rings.
-                int top = k-width-1;
-                faces[index++] = top-1;
-                faces[index++] = top;
-                faces[index++] = k;
-                faces[index++] = top-1;
-                faces[index++] = k;
-                faces[index++] = k-1;
-            }
-            using var arrays = new Godot.Collections.Array();
-            arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex] = vertices;
-            arrays[(int)Mesh.ArrayType.Normal] = normals;
-            arrays[(int)Mesh.ArrayType.Color] = colors;
-            arrays[(int)Mesh.ArrayType.TexUV] = uv;
-            arrays[(int)Mesh.ArrayType.Index] = faces;
-            var mesh = new ArrayMesh();
-            arrays[(int)Mesh.ArrayType.Custom0] = groundZ;
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,flags:ScalarAttribute);
+            var mesh=new ArrayMesh();
+            patches[(x,z)]=mesh;
+            DrawPatch(x,z,mesh);
             root.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = soil });
             tiles.Add(mesh);
         }
         return tiles;
+    }
+
+    private void DrawPatch(int x,int z,ArrayMesh mesh)
+    {
+        int stride=columns+1;
+        int width = Math.Min(PatchSpan,columns-x), height = Math.Min(PatchSpan,rows-z);
+        int count = (width+1)*(height+1);
+        var vertices = new Vector3[count];
+        var normals = new Vector3[count];
+        var groundZ = new float[count];
+        var colors = new Color[count];
+        var uv = new Vector2[count];
+        var faces = new int[width*height*6];
+        int index = 0;
+        for (int j=0; j<=height; j++)
+        for (int i=0; i<=width; i++)
+        {
+            int u = x+i, v = z+j;
+            int sample = v*stride+u, k = j*(width+1)+i;
+            vertices[k] = new(u/(float)Subdivisions-6,heights[sample],v/(float)Subdivisions-6);
+            groundZ[k] = vertices[k].Z;
+            colors[k] = surfaces[sample];
+            uv[k] = tracks[sample];
+            float dx = u==0 || u==columns ? 0 : heights[sample-1]-heights[sample+1];
+            float dz = v==0 || v==rows ? 0 : heights[sample-stride]-heights[sample+stride];
+            normals[k] = new Vector3(dx,2f/Subdivisions,dz).Normalized();
+            if (i==0 || j==0) continue;
+            // Same diagonal as FloorAt() for the troops and their rings.
+            int top = k-width-1;
+            faces[index++] = top-1;
+            faces[index++] = top;
+            faces[index++] = k;
+            faces[index++] = top-1;
+            faces[index++] = k;
+            faces[index++] = k-1;
+        }
+        using var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+        arrays[(int)Mesh.ArrayType.Normal] = normals;
+        arrays[(int)Mesh.ArrayType.Color] = colors;
+        arrays[(int)Mesh.ArrayType.TexUV] = uv;
+        arrays[(int)Mesh.ArrayType.Index] = faces;
+        mesh.ClearSurfaces();
+        arrays[(int)Mesh.ArrayType.Custom0] = groundZ;
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,flags:ScalarAttribute);
     }
 
     // Keep this repeating field independent of the scenery and simulation.
@@ -193,7 +207,7 @@ internal sealed partial class Landscape(Scenario map)
     public void Build(Node3D root)
     {
         PrepareTrenches();
-        PrepareCraters();
+        foreach (var cell in map.Board.Cells().Where(map.Crater)) PrepareCrater(cell);
         soil = GrainMaterial("res://Ground.gdshader");
         marks.Fill(Colors.Black);
         scorch = ImageTexture.CreateFromImage(marks);
@@ -226,6 +240,7 @@ internal sealed partial class Landscape(Scenario map)
         }
         var stone = new ShaderMaterial { Shader = GD.Load<Shader>("res://Surface.gdshader") };
         stone.SetShaderParameter("rubble", true);
+        BindHeights(stone);
         Batch(root, rocks, Workshop.WithMaterial("Flint",stone));
         root.AddChild(Vegetation);
         Vegetation.AddChild(meadow);
@@ -276,7 +291,7 @@ internal sealed partial class Landscape(Scenario map)
             if (!map.Board.Contains(c))
                 continue;
             char t = map.Terrain(c);
-            if (t is not ('O' or '#' or 'r')) continue;
+            if (t is not ('O' or '#' or 'r') && !shells.Contains(c)) continue;
             float dx = x - i, dz = z - j;
             if (t is '#' or 'r')
             {
@@ -285,7 +300,7 @@ internal sealed partial class Landscape(Scenario map)
                 continue;
             }
             var stamp = craters[c].Sample(dx,dz);
-            height = Mathf.Lerp(height,map.Elevation(c),Math.Max(-stamp.X,0)) +
+            height = Mathf.Lerp(height,CraterFloor(c),Math.Max(-stamp.X,0)) +
                 Scenario.CraterDepth*Math.Max(stamp.X,0);
             mud = Math.Max(mud,stamp.Y);
             spoil = Math.Max(spoil,stamp.Z);
@@ -311,7 +326,7 @@ internal sealed partial class Landscape(Scenario map)
             float offset = Math.Max(Math.Abs(x-cell.X),Math.Abs(z-cell.Y));
             bool foundation = tile is '#' or 'H' or 'Q';
             float blend = foundation ? Mathf.SmoothStep(.35f,.5f,offset) : Mathf.SmoothStep(0,.27f,offset);
-            if (blend<1) height = Mathf.Lerp(map.Elevation(cell),height,blend);
+            if (blend<1) height = Mathf.Lerp(shells.Contains(cell) ? CraterFloor(cell) : map.Elevation(cell),height,blend);
         }
         surface = new Color(road, mud, pool, growth);
         tracks = new(distance,spoil);
@@ -421,6 +436,7 @@ internal sealed partial class Landscape(Scenario map)
     private Mesh Plants(string name, float fadeEnd)
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Meadow.gdshader") };
+        BindHeights(material);
         material.SetShaderParameter("seeds",name=="Ears");
         material.SetShaderParameter("fade_end",fadeEnd);
         material.SetShaderParameter("scorch",scorch);

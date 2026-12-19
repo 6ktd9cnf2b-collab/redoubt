@@ -162,8 +162,9 @@ public sealed partial class Battle
         var posts = view.Own.Where(p => p.Ready(Tick) && (p.Kind.Outpost() || p.Kind == Kind.Sandbags)).ToArray();
         Piece[] common = rendezvous==null ? [] : [rendezvous];
         var headquarters=view.Own.Where(p=>p.Kind==Kind.HQ).ToArray();
-        foreach (var (anchors,limit) in new[] { (common,rendezvous?.Kind==Kind.HQ ? BaseRadius : OutpostRadius),
-            (posts,1), (headquarters,BaseRadius) })
+        const int retreatRadius=5;
+        foreach (var (anchors,limit) in new[] { (common,rendezvous?.Kind==Kind.HQ ? retreatRadius : OutpostRadius),
+            (posts,1), (headquarters,retreatRadius) })
         {
             if (anchors.Length == 0)
                 continue;

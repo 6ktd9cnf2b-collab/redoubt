@@ -257,7 +257,7 @@ public sealed partial class Battle
             p.Id!=mover.Id && p.Kind.GroundTroop()).Sum(p=>Crowding(guard.Kind,c,p.Kind,p.Cell));
         var place=board.PassingPlaces(from,occupied,breaches)
             .Where(c=>!reserved.Contains(c) && Safe(c) && !request.Path.Contains(c))
-            .OrderBy(c=>from.Distance(c)).ThenBy(Crowd).ThenBy(c=>Map.TravelTicks(from,c))
+            .OrderBy(c=>from.Distance(c)).ThenBy(Crowd).ThenBy(c=>TravelTicks(from,c))
             .Cast<Cell?>().FirstOrDefault();
         if (place==null && !mover.Garrisoned && board.Trenches.Contains(from)==board.Trenches.Contains(mover.Cell) &&
             Safe(mover.Cell))

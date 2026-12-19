@@ -453,12 +453,10 @@ nach dem Beenden gespeichert. Spieltempo, Auflösung und Effekte bleiben gleich.
    erhöht die [Munitionslieferung](#artilleriemunition) um 1.
 4. Drücke **N** und klicke ins markierte Gebiet, um eine Kaserne zu bauen.
    Umschalt hält die Baukarte aktiv. Rechtsklick oder Esc bricht die
-   Vorschau kostenlos ab. Klicke nach acht Sekunden die fertige Kaserne an.
-   Im Menü neben der Kaserne reihst du mit **+1**, **+5** und **+10**
-   Trupps zur Ausbildung ein. Unten siehst du die Warteschlange.
-   Unter **Ausrücken** wählst du mit einem Klick oder **G**, wie sich neue
-   Trupps ab Stufe 3 verteilen. **S** stoppt die Automatik für die Auswahl,
-   **J** gibt die Trupps wieder frei.
+   Vorschau kostenlos ab. Zeige nach acht Sekunden links auf das Bild
+   der fertigen Kaserne. Wähle **Offizier + Zug zusammenstellen** und
+   bestelle mit **Ausbilden** einen [Schützenzug](#zugvorlagen).
+   Schließe die Planung mit **Esc**, damit die Ausbildung beginnt.
 5. Baue mit **Umschalt + N** eine Waffenfabrik. Klicke die fertige Fabrik
    an und bestelle mit **6**, **7** oder **8** ein Geschütz. Du kannst es
    nach der Ausfahrt selbst verlegen oder die Aufstellung abwarten.
@@ -561,7 +559,7 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 | Taste | Schaltfläche | Wirkung |
 | --- | --- | --- |
 | F | Angreifen | Einheiten bevorzugen sichtbare Flammenwerfer in Reichweite. Sonst wählen sie den nächsten angreifbaren Gegner. Bei Sichtverlust oder Ausschaltung endet die Verfolgung. Artillerie behält das gewählte Feld als Ziel. |
-| G | [Graben stürmen](#grabenangriff-und-trommelfeuer) | Die Auswahl greift den nächsten erreichbaren gegnerischen Graben an. Bei ausgewählter Kaserne ändert G weiterhin das Verhalten der Rekruten beim Ausrücken. |
+| G | [Graben stürmen](#grabenangriff-und-trommelfeuer) | Die Auswahl greift den nächsten erreichbaren gegnerischen Graben an. |
 | Umschalt + G | Grabenangriff aller Züge | Jeder geführte Zug mit freien Sturmtrupps greift die nächste erreichbare Linie an. Die Auswahl bleibt erhalten. |
 | M | Vorrücken / Position | Ziel anklicken. Trupps halten zum Kampf an und setzen den Marsch anschließend fort. Für einen geführten Zug gilt die [Zugtaktik](#taktik-bei-feindkontakt). |
 | U | Patrouille | Zwei Punkte anklicken. Die Trupps laufen zum ersten Punkt und wechseln dann zwischen beiden Punkten hin und her. |
@@ -591,8 +589,9 @@ ihre Nummern.
 #### Zugvorlagen
 
 Wähle in der **Kaserne** unten im seitlichen Menü **Offizier + Zug
-zusammenstellen**. Während du planst, pausiert die Partie. Ein Klick
-auf den Vorlagennamen öffnet die Liste.
+zusammenstellen**. Ein Klick auf den Vorlagennamen öffnet die Liste.
+Die zuletzt gewählte Vorlage ist beim nächsten Öffnen in dieser Partie
+wieder ausgewählt. Eine neue Partie beginnt mit dem Schützenzug.
 
 | Vorlage | Infanterie | Scharfschützen | Pioniere | Sanitäter | Flammenwerfer |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -621,8 +620,12 @@ Die Vorschau schätzt die Kosten anhand der jetzigen Lage. Der Offizier
 Mit **Ohne Vorlage** entfällt die Nachbestellung. Ohne Häkchen kommt
 der Offizier allein.
 
-**Ausbilden** bestellt zuerst den Offizier. Ein Zugplan reserviert
-einen der zehn Zugplätze. Klicke in der Warteschlange auf **Planen**
+**Ausbilden** bestellt zuerst den Offizier. Das Fenster bleibt offen.
+Du kannst denselben Zug gleich mehrfach bestellen oder die Aufstellung
+für den nächsten Zug ändern. Die Pause endet mit **×** oder **Esc**.
+Im Netzwerk läuft die gemeinsame Spielzeit während der Planung weiter.
+
+Jeder Zugplan reserviert einen der zehn Zugplätze. Klicke in der Warteschlange auf **Planen**
 oder **Ändern**, um den Plan bis zur Fertigstellung anzupassen.
 Bei einer Serie gilt die Änderung für den nächsten Offizier.
 Die laufende Ausbildungszeit bleibt erhalten. Ein Storno entfernt auch
@@ -808,9 +811,14 @@ und die Kosten. **Verluste ersetzen** bestellt die fehlenden Mitglieder
 einmalig in einer Kaserne. Neue Bestellungen füllen zuerst passende
 Ersatzplätze. Sie belegen sofort einen Platz, auch während der Ausbildung.
 Die Kaserne zeigt die Zugnummer. Ein Storno gibt neu bestellte Plätze frei.
-Herausgelöste Trupps senken das Soll. Nachschub
-wird erst bei Ausbildungsbeginn fällig. Löst du den Zug auf, bleiben die
-Bestellungen erhalten und die neuen Trupps sind anschließend frei.
+Herausgelöste Trupps senken das Soll. Nachschub wird erst bei
+Ausbildungsbeginn fällig.
+
+Löst du den Zug auf, bleiben bereits ausgebildete Trupps frei verfügbar.
+Offene Aufträge für Infanterie, Scharfschützen und Flammenwerfer entfallen.
+Für eine laufende Ausbildung erhältst du wie beim manuellen Storno die
+Hälfte der Kosten zurück. Pioniere, Sanitäter und Offiziere in der
+Warteschlange werden als freie Einheiten fertig ausgebildet.
 
 #### Taktik bei Feindkontakt
 
@@ -1332,8 +1340,10 @@ sich und du kannst den Bauplatz auf der Karte anklicken. Fehlt dir noch
 eine **Kaserne** oder **Waffenfabrik**, kommst du über **+ Bauen** in
 ihrer Zeile direkt zur Platzierung.
 
-Klicke links oder auf der Karte auf eine fertige Kaserne für Bodentrupps
-oder eine Waffenfabrik für Geschütze. Klicke im Menü neben dem Gebäude
+Zeige links auf das Bild einer fertigen Kaserne oder Waffenfabrik.
+Das Menü öffnet sich sofort. Du kannst über den Namen ins Menü fahren.
+Erst eine Bestellung oder ein Klick auf das Gebäude wählt es aus.
+Du kannst es auch direkt auf der Karte anklicken. Klicke im Menü
 beim gewünschten Typ auf **+1**, **+5** oder **+10**. Das Menü bleibt für
 weitere Aufträge offen. Zeige auf eine Menge, um unten die Gesamtkosten
 und die reine Bauzeit zu sehen. Die Tasten gelten für das ausgewählte
@@ -1351,13 +1361,13 @@ Einheit, auch wenn du etwas anderes auswählst. Bei **+5** beginnt der
 Balken für jede der fünf Einheiten neu. Fehlt Nachschub oder ist der
 Ausgang blockiert, steht dort der Grund für die Verzögerung.
 
-![Bei ausgewähltem HQ zeigt die Kaserne noch drei Sekunden für die Infanterie und die Waffenfabrik sechs Sekunden für die leichte Artillerie.](screenshots/spiel/produktion.png)
+![Bei ausgewähltem HQ zeigt die Kaserne noch vier Sekunden für den Pionier und die Waffenfabrik sechs Sekunden für die leichte Artillerie.](screenshots/spiel/produktion.png)
 
 | Taste | Auswahl | Funktion im Spiel |
 | --- | --- | --- |
-| 1 | Infanterie | Robuster Trupp für die Zonenkontrolle, 28 Nachschub und 4 Sekunden |
-| 2 | Scharfschütze | Großes Sichtfeld und hohe Reichweite |
-| 3 | Flammenwerfer | Kurze Reichweite und Bonus gegen Gebäude |
+| 1 im Zug | Infanterie | Robuster Trupp für die Zonenkontrolle, 28 Nachschub und 4 Sekunden |
+| 2 im Zug | Scharfschütze | Großes Sichtfeld und hohe Reichweite |
+| 3 im Zug | Flammenwerfer | Flächenschaden auch an eigenen Truppen, Bonus gegen Gebäude |
 | 4 | Sandsäcke | Mindern Schaden an eigenen Trupps und Bauten im Umkreis |
 | 5 | MG-Nest | Verteidigt auch gegen Flugzeuge |
 | 6 | Leichte Artillerie | Schnelle Angriffsfolge, 2 × 2 Felder |
@@ -1370,7 +1380,7 @@ Ausgang blockiert, steht dort der Grund für die Verzögerung.
 | B | Beobachtungsballon | Erweitert die Sicht auf 12 Felder um den Standort, kostet 100 Nachschub und dauert 8 Sekunden |
 | O | Offizier | Führt bis zu zwölf Trupps, kostet 100 Nachschub und dauert 8 Sekunden |
 | Y | Sanitäter | Versorgt je einen verwundeten Fußtrupp, kostet 70 Nachschub und dauert 5 Sekunden |
-| N | Kaserne | Bildet alle sechs Bodentruppentypen aus, kostet 120 Nachschub und dauert 8 Sekunden |
+| N | Kaserne | Bildet Züge und einzelne Unterstützungstrupps aus, kostet 120 Nachschub und dauert 8 Sekunden |
 | Umschalt + N | Waffenfabrik | Baut alle drei Geschützklassen, kostet 180 Nachschub und dauert 12 Sekunden |
 
 Im Gefecht kostet jeder Bauabschnitt bei Baubeginn Nachschub und kann schon beim Aufbau
@@ -1386,13 +1396,17 @@ Jede fertige Kaserne hat eine eigene Warteschlange. Wähle sie links oder
 auf der Karte aus. Bei einem Gebäudewechsel siehst du die Warteschlange
 ab dem laufenden Auftrag. Mit den Pfeilen kannst du weitere Aufträge ansehen.
 
-Klicke für die abgebildete Bestellung auf **+10** bei der
-Infanterie, je **+5** bei Scharfschützen und Flammenwerfern und zweimal
-auf **+1** beim Pionier. Direkt aufeinanderfolgende Aufträge desselben Typs
-werden zusammengefasst. Mit Esc oder **Zurück** verlässt du die Leiste.
-Die Ausbildung läuft weiter.
+**Infanterie, Scharfschützen und Flammenwerfer** erhältst du nur im Zug.
+Wähle eine [Zugvorlage](#zugvorlagen) oder bestelle beim Offizier mit
+**1**, **2** oder **3** gezielt Trupps für seinen Zug nach.
 
-![Das Menü neben der Kaserne zeigt sechs Truppentypen. Unten stehen 22 Trupps in vier Aufträgen und der Löschhinweis.](screenshots/spiel/kaserne.png)
+**Pioniere (P)**, **Offiziere (O)** und **Sanitäter (Y)** kannst du direkt
+in der Kaserne bestellen. Für das Beispiel unten klicke auf **+10** beim
+Pionier, je **+5** beim Offizier und Sanitäter und zweimal auf **+1** beim
+Pionier. Aufeinanderfolgende gleiche Einzelaufträge fasst die Kaserne
+zusammen. Mit **Esc** oder **Zurück** verlässt du die Leiste.
+
+![Die Kaserne bietet drei Einzelaufträge und die Zugplanung an. Unten warten 22 Einheiten in vier Aufträgen.](screenshots/spiel/kaserne.png)
 
 - Nachschub wird für jeden Trupp erst bei Ausbildungsbeginn abgebucht.
   Fehlt er, wartet die Kaserne und setzt die Reihe automatisch fort.
@@ -1404,48 +1418,20 @@ Die Ausbildung läuft weiter.
   Möglichkeit den Ausgang frei. Sind alle vier Nachbarfelder belegt, wartet
   er ohne weitere Kosten. Bei Zerstörung oder Rückbau entfällt die dortige
   Warteschlange. Bereits ausgerückte Trupps bleiben im Spiel.
-- **1**, **2**, **3**, **P**, **O** und **Y** bestellen je einen Trupp in der gewählten Kaserne.
-  Auch neue Scharfschützen kommen ausschließlich aus der Kaserne. Du kannst
-  sie mit **+1**, **+5** und **+10** in jede gemischte Reihe einfügen.
 
 ### Automatische Verteilung
 
-Jede Kaserne hat eine eigene Einstellung für **Infanterie, Scharfschützen
-und Flammenwerfer**. Die Bauvorschau zeigt die Vorgabe. Wähle die fertige
-Kaserne und klicke unter **Ausrücken** auf die gewünschte Option oder
-wechsle mit **G**. Es zählt die Einstellung, wenn der Trupp die Kaserne
-verlässt. So kannst du auch während einer Serie wechseln. Bereits
-ausgerückte Trupps behalten ihre Aufgabe.
+Zugmitglieder folgen nach der Ausbildung ihrem Offizier. Freie Pioniere
+sammeln sich ab Stufe 3 meist drei bis vier Felder von der Kaserne entfernt
+und halten die Ausgänge frei. Dort können sie bauen und reparieren.
+Bei Stufe 4 können freie Trupps selbstständig andere Ziele wählen.
 
-| Vorgabe ab Stufe 3 | Wo sie gilt | Was die Trupps tun |
-| --- | --- | --- |
-| **Gehe in den Graben** | Hinter der eigenen Grabenlinie oder im Baubereich des HQ (fünf Felder) | Sie besetzen zuerst die vorderste eigene Grabenlinie. Der erste Trupp geht möglichst auf Höhe des HQ in den Graben. Die nächsten füllen die Lücken zu beiden Seiten. |
-| **Verteile dich und verteidige die Stellung** | Vor der eigenen Grabenlinie im Niemandsland, auch an eroberten Punkten außerhalb des HQ-Bereichs | Sie verteilen sich auf freie Plätze zwei bis sechs Felder um die Kaserne und verteidigen den Ort. Sie bleiben dort auch dann, wenn hinten ein Grabenplatz frei wird oder die Kaserne verloren geht. |
-
-Die Trupps berücksichtigen bereits vergebene Plätze, auch wenn mehrere
-Kasernen gleichzeitig Trupps entsenden.
-
-- Bei **Gehe in den Graben** besetzen die Trupps die hinteren Gräben,
-  sobald vorne kein freier Platz erreichbar ist.
-- **Reserve** bedeutet, dass gerade kein freier Grabenplatz erreichbar ist.
-  Der Trupp wartet bei der Kaserne und rückt bei einer Lücke nach. Zerstörte
-  Abschnitte bleiben frei. Andere eigene Fußtrupps können die Posten
-  auf dem Weg zur Leiter passieren.
-- **Flammenwerfer** halten bei beiden Einstellungen möglichst auch
-  diagonal ein Feld Abstand zu anderen Trupps. Bei wenig Platz kann der
-  Abstand kleiner ausfallen.
-- **Pioniere** sammeln sich nach der Ausbildung meist drei bis vier
-  Felder von der Kaserne entfernt und halten die Ausgänge frei. Dort
-  können sie wie gewohnt bauen und automatisch reparieren.
-
-Auf **Stufe 1 und 2** gibt es keine automatische Verteilung nach der Ausbildung.
-Auf **Stufe 4** können freie Trupps bei beiden Einstellungen selbstständig
-andere Ziele wählen. Wähle einen Trupp auf der Karte, um unten seinen Auftrag zu sehen.
-Auswählen, Gruppieren und Zentrieren lassen sie aktiv. Ein gültiger
-eigener Befehl, **Halt** oder eine Haltungswahl beendet die Verteilung.
-Bei **Rückzug (T)** und **Umschalt + T** gilt die Grabenverteilung
-ab dem Befehl unabhängig von der Kaserne für alle Fußtrupps, einschließlich
-der Pioniere, Offiziere und Sanitäter.
+Nach einem **Rückzug (T)** oder **Umschalt + T** verteilen sich die
+Fußtrupps im eigenen Graben. Sie besetzen zuerst die vordere Linie,
+dann die hinteren Gräben. Zerstörte Abschnitte bleiben frei.
+Flammenwerfer halten möglichst auch diagonal ein Feld Abstand zu
+anderen Trupps. Wenn die Gräben voll sind, suchen die Trupps Schutz
+in Bunkern, Trichtern oder Häusern.
 
 ### Schutz bei direktem Beschuss
 
@@ -1611,8 +1597,14 @@ Abzug der Deckung. Auch neu hineingelaufene Trupps können getroffen werden.
 Der Rauch verzieht sich innerhalb von vier Sekunden. Für beide Seiten
 gelten dieselben Regeln.
 
-Beim normalen Angriff verursachen Flammenwerfer pro Sekunde rund 27 Prozent
-mehr Schaden als Infanterie. Geht ein solcher Trupp verloren, explodiert er mit
+Ein **Flammenwerfer** verursacht vor Abzug der Deckung **38 Schaden**
+am Ziel, bei einem direkten Gebäudetreffer **76**. Auf jedem der **acht
+Nachbarfelder** trifft er für **19 Schaden**, auch eigene Trupps. Der
+Schütze selbst bleibt verschont. Halte den Bereich neben dem Ziel frei.
+Bei freier Zielwahl schießen Gegner zuerst auf erreichbare Flammenwerfer.
+Ein ausdrücklich bestimmtes Angriffsziel hat Vorrang.
+
+Geht ein Flammenwerfer verloren, explodiert er mit
 **80 Prozent Wahrscheinlichkeit**. Die Explosion trifft weitere Ziele
 auf **2 × 2 Feldern** einschließlich des Verlustfelds. Der Schaden beträgt
 vor Abzug der Deckung 40 Punkte.
@@ -1683,11 +1675,20 @@ Du kannst die Kamera bewegen und zoomen. Mit **Esc** oder
 
 ### Baubereiche
 
-Der Bauradius von fünf Feldern zählt ab dem nächsten der vier HQ-Felder.
-Gehaltene Zonen, fertige MG-Nester und stehende Geschütze öffnen im
-Umkreis von drei Feldern einen Baubereich. Während der Ausfahrt und
-Fahrt entfällt der Radius des Geschützes bis zum Stillstand. Die freien
-Felder für die gewählte Karte sind türkis markiert.
+| Eigene Bauquelle | Radius in Feldern |
+| --- | ---: |
+| Hauptquartier | 7 |
+| Fertiges MG-Nest | 5 |
+| Gehaltene Zone oder stehendes Geschütz | 3 |
+| Fertige Kaserne, Waffenfabrik oder Flugplatz | 2 |
+| Fertige Sandsäcke, Stacheldraht oder intakter eigener Grabenabschnitt | 2 |
+
+Bei Gebäuden zählt das nächste belegte Feld. Die Radien überlappen sich.
+So kannst du etwa eine fertige Sandsacklinie abschnittsweise verlängern.
+Eingestürzte Grabenfelder und gegnerische Gräben eröffnen keinen Baubereich.
+Bei umkämpften Grabenzielen zählt der Zonenbesitz. Während der Ausfahrt und
+Fahrt entfällt der Radius eines Geschützes bis zum Stillstand. Der Ballon
+erweitert nur die Sicht. Freie Bauplätze sind türkis markiert.
 
 Schicke einen Pionier mit Rechtsklick an einen Bauplatz. Sobald er dort
 steht, kannst du im Umkreis von drei Feldern Gebäude und Befestigungen errichten.
@@ -1789,9 +1790,17 @@ eingehende Treffer. Im Graben ducken sie sich und richten sich beim
 Schießen auf. Die gewählte Haltung beeinflusst die Animation. Der
 Schadensschutz hängt vom Gelände ab.
 
+Jede Artilleriegranate hinterlässt auf offenem Boden einen bleibenden
+Trichter am tatsächlichen Einschlagort. Auf den übrigen Feldern im
+Wirkungsbereich entstehen keine Trichter. Ein weiterer Treffer vertieft ihn
+nicht. Bei einem direkten Grabentreffer gilt die Einsturzregel.
+
 Ein Rechtsklick in einen Granattrichter schickt den Trupp in Deckung.
 Dort nimmt er rund 20 Prozent weniger Schaden. Das Verlassen dauert
-eine halbe Sekunde länger. Gebäude brauchen ebenen Boden.
+eine halbe Sekunde länger. Du kannst im Trichter weder bauen noch ein
+Geschütz aufstellen.
+
+![Ein Trupp nutzt den neuen Granattrichter in Beaumont-Hamel als Deckung.](screenshots/spiel/granattrichter.png)
 
 ### Schützengräben
 

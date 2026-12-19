@@ -34,6 +34,37 @@ internal static partial class PlatoonChecks
             Require(game.Disband(side,1)==null && Train(Kind.Pioneer)==null && Train(Kind.Pioneer)==null &&
                 View().Training[a].Batches.Single().NewSlots==2 && game.CancelTraining(side,a,0,true) &&
                 View().Platoons.Length==0 && View().Own.Single(p=>p.Id==id).PlatoonNumber==null,"Leerer Zug nach Storno");
+
+            int second=Add(game,Kind.Barracks,new(3,8),side);
+            Require(Train(Kind.Flame)==null && Train(Kind.Sniper)==null && Train(Kind.Infantry)==null &&
+                View().Training[a].ReadyAt!=null && View().Training[second].ReadyAt!=null,"Zwei laufende Ausbildungen");
+            int paid=View().Supply;
+            Require(game.Disband(side,1)==null && View().Training.Count==0 &&
+                View().Supply==paid+Kind.Flame.Info().Cost/2+Kind.Sniper.Info().Cost/2,
+                "Nur bezahlte Aufträge beider Kasernen erstatten");
+        }
+
+        foreach (var kind in new[]{Kind.Infantry,Kind.Flame,Kind.Sniper})
+        {
+            var match=Field();
+            int leader=Add(match,Kind.Officer,new(10,8));
+            int schoolId=Add(match,Kind.Barracks,new(3,8));
+            BattleView View()=>match.Observe(Blue);
+            Require(match.TrainForOfficer(Blue,leader,kind,2)==null,"Serienauftrag");
+            Step(match,kind.Info().BuildTicks);
+            int balance=View().Supply;
+            Require(match.TrainForOfficer(Blue,leader,Kind.Infantry)==null &&
+                match.TrainForOfficer(Blue,leader,Kind.Medic)==null && match.Disband(Blue,1)==null &&
+                View().Supply==balance+kind.Info().Cost/2-Kind.Medic.Info().Cost &&
+                View().Training[schoolId].Batches.Single()==new Batch(Kind.Medic,1) &&
+                View().Training[schoolId].ReadyAt==match.Tick+Kind.Medic.Info().BuildTicks &&
+                View().Own.Where(p=>p.Kind==kind).All(p=>p.PlatoonNumber==null),"Auflösung und Erstattung "+kind);
+            Step(match,Kind.Medic.Info().BuildTicks);
+            Require(View().Training.Count==0 && View().Own.Count(p=>p.Kind==kind)==2,"Fertige Trupps erhalten "+kind);
+            balance=View().Supply;
+            Require(match.TrainForOfficer(Blue,leader,kind)==null && match.CancelTraining(Blue,schoolId,0,true) &&
+                View().Platoons.Length==0 && View().Supply==balance-kind.Info().Cost+kind.Info().Cost/2,
+                "Letzter Platz nur einmal erstattet");
         }
 
         var g = Field();

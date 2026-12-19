@@ -585,10 +585,11 @@ public partial class Main
                 if (match.Train(Player,factory.Id,kind) is string failure)
                     throw new Exception(failure);
             var post = session.View.Own.Single(p=>p.Kind == Kind.Barracks);
-            foreach (var kind in Roster.Menu.Where(k=>k.Trained()))
-                if (match.Train(Player,post.Id,kind) is string failure)
-                    throw new Exception(failure);
-            int duration = Math.Max(Guns.Sum(k=>k.Info().BuildTicks),Roster.Menu.Where(k=>k.Trained()).Sum(k=>k.Info().BuildTicks));
+            var plan=new PlatoonPlan([..Roster.Menu.Where(k=>k.Trained())]);
+            if (match.PlanOfficer(Player,post.Id,plan) is string failurePlan)
+                throw new Exception(failurePlan);
+            int duration=Math.Max(Guns.Sum(k=>k.Info().BuildTicks),
+                Kind.Officer.Info().BuildTicks+plan.Roster.Sum(k=>k.Info().BuildTicks));
             for (int i=0;i<duration;i++)
                 match.Advance();
             if (session.View.Training.Count!=0)

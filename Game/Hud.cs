@@ -72,6 +72,7 @@ public partial class Main
         Location.TrenchVictory && (view.Score != previous.Score || view.RivalScore != previous.RivalScore ||
             lastCapture.Any(t => t > 0 && view.Tick - t == CaptureNoticeTicks)) ||
         !view.Control.SequenceEqual(previous.Control) || view.Breaches.Count != previous.Breaches.Count ||
+        view.ShellCraters!=previous.ShellCraters ||
         !view.Houses.SequenceEqual(previous.Houses) || !view.Wrecks.SequenceEqual(previous.Wrecks) ||
         !view.BunkerHits.SequenceEqual(previous.BunkerHits) ||
         !view.Captures.SequenceEqual(previous.Captures) || !view.Platoons.SequenceEqual(previous.Platoons) ||
@@ -540,8 +541,9 @@ public partial class Main
                     var defence = p.Kind==Kind.Officer ? view.Platoons.FirstOrDefault(g=>g.Leader==p.Id)?.Order : null;
                     Range(defence?.Task==Mission.Defend ? defence.Goal : p.Cell,p.Kind,tint);
                 }
-                if (p.Ready(view.Tick) && p.Kind.Outpost() && !p.InTransit(view.Tick) || p.PioneerActive(view.Tick))
-                    Ellipse(at, Pixels * (p.Kind.Outpost() ? Battle.OutpostRadius : Battle.PioneerRadius), Brass, 1.8f);
+                int radius=p.PioneerActive(view.Tick) ? Battle.PioneerRadius : p.BuildRadius(view.Tick);
+                if (radius>0 && p.Opposite==null)
+                    Ellipse(at, Pixels * radius, Brass, 1.8f);
             }
             if ((p.Response?.Destination ?? p.Target ?? p.Station) is Cell target && target != p.Cell)
             {
@@ -803,7 +805,7 @@ public partial class Main
         {
             var data = Location.Info(k);
             string hint = k.Barrier() ? "Je Abschnitt   ·   Linie ziehen oder zwei Felder wählen" :
-                k.Outpost() ? $"Erweitert den Baubereich um {Battle.OutpostRadius} Felder" : data.Hint;
+                k==Kind.Nest ? $"Erweitert den Baubereich um {Battle.NestRadius} Felder" : data.Hint;
             string cost = view.UnlimitedSupply ? "Kostenlos" : $"{data.Cost} Nachschub";
             info = $"{Ordnance.Name(k,Player)}   ·   {cost}   ·   {data.Seconds} s     {hint}";
             color = (view.UnlimitedSupply || view.Supply >= data.Cost) ? Ivory : Enemy;
@@ -831,8 +833,6 @@ public partial class Main
             string hint = view.Ruin(hover) && !type.Mobile() ? "Linksklick räumt die Ruine und startet den Bau" :
                 type == Kind.Balloon ? $"Sichtweite {type.Info().Sight} Felder   ·   Linksklick zum Platzieren" :
                 "Linksklick zum Platzieren";
-            if (type==Kind.Barracks && error==null)
-                hint += $"   ·   Ausrücken ab Stufe 3   ·   {RallyLabel(Location.DefaultRally(Player,hover))}";
             info = $"{Ordnance.Name(type,Player)}     {error ?? hint}    ·    Esc zum Abbrechen";
             color = error == null ? Mine : Enemy;
             if (type == Kind.Airfield && airfieldSite != null)
@@ -886,7 +886,7 @@ public partial class Main
         else if (Location.Landmark is { } crater && crater.Contains(hover))
             info = crater.Basin(hover) ? "Lochnagar   ·   Kratermulde gesperrt" :
                 "Lochnagar   ·   Begehbarer Kreiderand   ·   Kein Bauplatz";
-        else if (Location.Crater(hover))
+        else if (view.Crater(hover))
             info = "Granattrichter   ·   20 % Deckung   ·   Ausstieg dauert 0,5 s länger";
         else if (Location.Bunkers.Contains(hover) && !view.Breaches.Contains(hover))
         {
@@ -987,7 +987,7 @@ public partial class Main
         for (int x = 0; x < board.Width; x++)
         {
             var c = new Cell(x, y);
-            var terrain = Location.Terrain(c);
+            var terrain = view.ShellCraters.Contains(c) ? 'O' : Location.Terrain(c);
             if (Location.Landmark is { } crater && crater.Contains(c))
                 Fill(new(At(c)-tile/2,tile),crater.Basin(c) ? new("281f1b") : new("dbc49b"));
             else if (view.Ruin(c))

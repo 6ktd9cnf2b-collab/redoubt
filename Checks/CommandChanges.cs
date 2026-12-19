@@ -40,9 +40,9 @@ internal static class CommandChanges
         {
             var before = session.View;
             var school = before.Own.FirstOrDefault(p=>p.Kind==Kind.Barracks && p.Ready(before.Tick));
-            if (school!=null && before.Training.Count==0)
-                foreach (var kind in new[] {Kind.Infantry,Kind.Sniper,Kind.Pioneer,Kind.Flame})
-                    Require(game.Train(side,school.Id,kind,kind==Kind.Infantry ? 4 : 1)==null,"Ausbildung");
+            if (school!=null && before.Training.Count==0 && before.CanFormPlatoon)
+                Require(game.PlanOfficer(side,school.Id,new([..Enumerable.Repeat(Kind.Infantry,4),
+                    Kind.Sniper,Kind.Pioneer,Kind.Flame]))==null,"Ausbildung");
             var troops = before.Own.Where(p=>p.Kind.GroundTroop()).ToArray();
             if (game.Tick%5==1 && troops.Length>0)
             {
@@ -83,7 +83,7 @@ internal static class CommandChanges
             var view = session.View;
             Require(view.Tick==ordered.Tick+1,"Simulationsschritt");
             Require(view.Contacts.All(p=>p.Target==null && p.Override==null && p.Duty==null &&
-                !p.Halted && p.Response==null && p.Rally==null),"Private Kontaktdaten");
+                !p.Halted && p.Response==null),"Private Kontaktdaten");
             Require(view.Own.All(p=>p.Kind.GroundTroop() || p.Kind is Kind.Barracks or Kind.HQ),"Unbestellter Bau");
             if (map.TrenchVictory)
             {

@@ -118,20 +118,16 @@ internal static class AutonomyChecks
             result.Training.Count==0 && result.Supply==Battle.StartingSupply &&
             result.Own.All(p=>p.Target!=map.Base(side.Other())), $"Zonen statt Bau oder Angriff {map.Name} {side}");
         foreach (var level in Enum.GetValues<Autonomy>())
-        foreach (var mode in Enum.GetValues<RallyMode>())
         {
             var training = map.Drill(side);
             var view = training.Observe(side);
             var spot = map.Board.Cells().First(c=>Battle.PlacementError(view,Kind.Barracks,c)==null);
             int school = Place(training,side,spot,Kind.Barracks);
-            Check(training.SetRally(side,school,mode)==null,"Kasernenwahl "+mode);
             training.SetAutonomy(side,level);
-            training.Train(side,school,Kind.Infantry);
-            Step(training,Kind.Infantry.Info().BuildTicks);
+            Check(training.Train(side,school,Kind.Pioneer)==null,"Pionier bestellen");
+            Step(training,Kind.Pioneer.Info().BuildTicks);
             var recruit = training.Observe(side).Own.MaxBy(p=>p.Id)!;
-            Check((recruit.Automatic != null)==(level>=Autonomy.Support) &&
-                (recruit.Automatic?.DefendAt!=null)==(level>=Autonomy.Support && mode==RallyMode.Defend),
-                $"Verteilung ab Unterstützung {level} {mode}");
+            Check((recruit.Automatic != null)==(level>=Autonomy.Support),$"Verteilung ab Unterstützung {level}");
         }
         var secured = map.Drill(side);
         int leader = Place(secured,side,map.Zones[0].Cell,Kind.Pioneer);

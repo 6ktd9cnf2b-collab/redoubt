@@ -39,8 +39,94 @@ internal static class ExplosionChecks
         return game.Observe(side).Own.Single(p=>p.Cell==cell).Id;
     }
 
+    private static void Jet(Side side)
+    {
+        var game=Field(false).Create();
+        int shooter=Place(game,side,Kind.Flame,new(12,8));
+        int target=Place(game,side.Other(),Kind.Pioneer,Center);
+        for (int x=13;x<=15;x++)
+        for (int y=7;y<=9;y++)
+            if (new Cell(x,y)!=Center) Place(game,x==15 ? side.Other() : side,Kind.Medic,new(x,y));
+        int outside=Place(game,side,Kind.Medic,new(14,10));
+        Require(game.Command(side,[shooter],Center)==null,"Flammenwerferziel");
+        game.Advance();
+        var soldiers=game.Observe(side).Own.Concat(game.Observe(side.Other()).Own).ToArray();
+        int Damage(int id) => soldiers.Single(p=>p.Id==id).Stats.Health-soldiers.Single(p=>p.Id==id).Health;
+        Require(Damage(target)==38 && Damage(outside)==0 &&
+            soldiers.Count(p=>p.Kind==Kind.Medic && Damage(p.Id)==19)==8,"Flammenstrahl mit Eigenbeschuss");
+
+        var close=Field(false).Create();
+        int actor=Place(close,side,Kind.Flame,new(13,8));
+        int factory=Place(close,side.Other(),Kind.Factory,Center);
+        close.Advance();
+        Require(close.Observe(side).Own.Single(p=>p.Id==actor).Health==Kind.Flame.Info().Health &&
+            close.Observe(side.Other()).Own.Single(p=>p.Id==factory).Health==Kind.Factory.Info().Health-76,
+            "Schütze geschützt und mehrfeldriges Hauptziel nur einmal getroffen");
+
+        foreach (bool ordered in new[]{false,true})
+        {
+            var choice=Field(false).Create();
+            var near=new Cell(13,8);
+            int sniper=Place(choice,side,Kind.Sniper,new(12,8));
+            Place(choice,side.Other(),Kind.Pioneer,near);
+            var flame=new Cell(16,8);
+            Place(choice,side.Other(),Kind.Flame,flame);
+            if (ordered) Require(choice.Command(side,[sniper],near)==null,"Festes Ziel");
+            choice.Advance();
+            Require(choice.Observe(side).Impacts.Any(i=>i.Kind==Kind.Sniper && i.At==(ordered ? near : flame)),
+                "Flammenwerfer vorrangig bei freier Zielwahl, ausdrücklichen Befehl beachten");
+        }
+    }
+
+    private static void PersistentCraters(Side side)
+    {
+        var map=Field(false);
+        var game=map.Create();
+        BattleView View()=>game.Observe(side);
+        var next=new Cell(14,9);
+        int post=Place(game,side,Kind.Field,new(14,4));
+        Place(game,side,Kind.Barracks,new(16,8));
+        var before=View();
+        Require(Battle.PlacementError(before,Kind.Nest,Center)==null &&
+            game.Command(side,[post],Center)==null,"Offener Bauplatz");
+        game.Advance();
+        game.StopBarrage(side);
+        Require(!View().Crater(Center),"Kein Trichter vor dem Einschlag");
+        for (int t=0;t<Battle.WarningTicks;t++) game.Advance();
+        var hit=View();
+        Require(hit.ShellCraters.SetEquals([Center]) && hit.Cover(Center) &&
+            game.Observe(side.Other()).Crater(Center) && !before.Crater(Center) &&
+            !map.Create().Observe(side).Crater(Center),"Ein Trichter je Einschlag nur in dieser Partie");
+        Require(hit.TravelTicks(Center,next)==before.TravelTicks(Center,next)+Scenario.CraterExitTicks &&
+            hit.TravelTicks(next,Center)==before.TravelTicks(next,Center) &&
+            Math.Abs(before.Ground(Center)-hit.Ground(Center)-Scenario.CraterDepth)<.0001f &&
+            game.Build(side,Kind.Nest,Center)!=null,"Trichterhöhe, Ausstieg und Bauverbot");
+        Require(Battle.GunRoute(before,new(14,4),Center)!=null && Battle.GunRoute(hit,new(14,4),Center)==null,
+            "Neue Trichter sperren Geschützfahrten");
+        for (int t=0;t<=Explosion.Lifetime*Battle.TicksPerSecond;t++) game.Advance();
+        Require(View().Explosions.Count==0 && View().Crater(Center),"Trichter nach Abzug des Rauchs");
+        game.SetAutonomy(side.Other(),Autonomy.Manual);
+        int man=Place(game,side.Other(),Kind.Infantry,Center);
+        Require(game.Command(side,[post],Center)==null,"Nachbeschuss");
+        Land(game);
+        Require(game.Observe(side.Other()).Own.Single(p=>p.Id==man).Health==Kind.Infantry.Info().Health-24 &&
+            View().ShellCraters.Count==1,"Deckung beim nächsten Treffer");
+        var scatter=map.Create();
+        post=Place(scatter,side,Kind.Heavy,new(3,8));
+        Require(scatter.Command(side,[post],Center)==null,"Schwere Artillerie");
+        scatter.Advance();
+        var at=scatter.Observe(side).Incoming.Single().Impact.At;
+        for (int i=0;i<Battle.WarningTicks;i++) scatter.Advance();
+        Require(scatter.Observe(side).ShellCraters.SetEquals([at]),"Trichter am tatsächlichen Einschlagort");
+    }
+
     public static void Check()
     {
+        foreach (var side in new[]{Blue,Gold})
+        {
+            Jet(side);
+            PersistentCraters(side);
+        }
         var map = Field();
         var variants = new HashSet<int>();
         for (int seed=0;seed<32;seed++)
@@ -93,6 +179,8 @@ internal static class ExplosionChecks
             game.Advance();
             game.Dismantle(side,post);
             for(int i=0;i<Battle.WarningTicks;i++) game.Advance();
+            Require(game.Observe(side).Breaches.Contains(Center) && !game.Observe(side).Crater(Center),
+                "Graben bricht ein und bleibt ohne Trichter");
             var cloud = game.Observe(side).Explosions.Single();
             Require(!Contact(side,b) && !Contact(side.Other(),a) &&
                 cloud.X(2)>cloud.X(0) && cloud.Radius(2)>cloud.Radius(0) &&
@@ -137,7 +225,10 @@ internal static class ExplosionChecks
             {
                 int shell = view.Explosions.Count(e=>e.Kind==Kind.Field && e.Contains(p.Cell));
                 int direct = initial.Count(e=>!e.Destroyed && e.Kind==Kind.Flame && e.At==p.Cell);
-                Require(p.Stats.Health-p.Health==direct*2*Kind.Flame.Info().Power+shell*(Kind.Field.Info().Power/2)+
+                int splash=initial.Count(e=>!e.Destroyed && e.Kind==Kind.Flame && e.At!=p.Cell &&
+                    Math.Abs(e.At.X-p.Cell.X)<=1 && Math.Abs(e.At.Y-p.Cell.Y)<=1);
+                Require(p.Stats.Health-p.Health==direct*2*Kind.Flame.Info().Power+splash*Kind.Flame.Info().Power/2+
+                    shell*(Kind.Field.Info().Power/2)+
                     (p.Cell.X>=14 ? extra*40 : 0),"Flächenschaden bei Verlust");
             }
         }

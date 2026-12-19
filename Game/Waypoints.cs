@@ -20,7 +20,7 @@ public partial class Main
 
     private Cell PlotHover => MiniMap.HasPoint(cursor) ? MiniCell() :
         assisting is Kind role ? SupportPoint(role) :
-        plotting==OrderKind.Ambush && !Location.Crater(hover) ? HouseAtCursor() ?? hover : hover;
+        plotting==OrderKind.Ambush && !view.Crater(hover) ? HouseAtCursor() ?? hover : hover;
     private Piece[] SelectedGuns() => view.Own.Where(p=>session.Selection.Contains(p.Id) &&
         p.Kind.Artillery() && p.Ready(view.Tick)).ToArray();
 
@@ -107,7 +107,7 @@ public partial class Main
     {
         if (plotting==OrderKind.Ambush)
             return PreviewAmbush().ContainsKey(point) ? null :
-                Location.Crater(point) || view.StandingHouse(point) ? "Hinterhalt hier belegt oder unerreichbar" :
+                view.Crater(point) || view.StandingHouse(point) ? "Hinterhalt hier belegt oder unerreichbar" :
                 "Trichter oder stehendes Dorfgebäude wählen";
         if (plotting==OrderKind.FireLine)
         {

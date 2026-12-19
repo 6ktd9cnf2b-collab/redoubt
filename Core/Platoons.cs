@@ -242,7 +242,7 @@ public sealed partial class Battle
         }
         groups[number] = group with { Strength=slots };
         // Vacant roster positions cannot keep a leaderless platoon alive.
-        // As with the last casualty, retain paid orders as unassigned jobs.
+        // The same cancellation rules apply as after the last casualty.
         if (slots.IsEmpty || !pieces.Values.Any(p=>p.Side==side && p.PlatoonNumber==number))
             Disband(side,number);
         return null;
@@ -257,15 +257,26 @@ public sealed partial class Battle
         return null;
     }
 
-    // Keep the paid jobs and their deadlines. The next platoon using this
-    // number must neither receive the old recruits nor lose slots on cancellation.
+    // Remove all cancelled batches before starting the next one. Only the
+    // current recruit can have been paid for, even across several batches.
     private bool RemovePlatoon(Side side,int number)
     {
         if (!platoons[(int)side].Remove(number)) return false;
         foreach (var (id,line) in training)
-            if (pieces[id].Side==side && line.Batches.Any(b=>b.PlatoonNumber==number))
-                training[id] = line with { Batches=[..line.Batches.Select(b=>b.PlatoonNumber==number
-                    ? new Batch(b.Kind,b.Count) : b)] };
+        {
+            if (pieces[id].Side!=side || !line.Batches.Any(b=>b.PlatoonNumber==number)) continue;
+            bool Cancel(Batch b) => b.PlatoonNumber==number && b.Kind.PlatoonOnly();
+            bool restart=Cancel(line.Batches[0]);
+            if (restart) RefundTraining(side,line);
+            var remaining=line.Batches.Where(b=>!Cancel(b))
+                .Select(b=>b.PlatoonNumber==number ? new Batch(b.Kind,b.Count) : b).ToImmutableArray();
+            if (remaining.IsEmpty) training.Remove(id);
+            else
+            {
+                training[id]=new(remaining,restart ? null : line.ReadyAt);
+                if (restart) StartNext(pieces[id]);
+            }
+        }
         return true;
     }
 

@@ -7,11 +7,12 @@ using System.Linq;
 public partial class Main
 {
     private static readonly Kind[] Recruits = [Kind.Infantry,Kind.Sniper,Kind.Flame,Kind.Pioneer,Kind.Officer,Kind.Medic];
+    private static readonly Kind[] IndividualRecruits = Recruits.Where(k=>!k.PlatoonOnly()).ToArray();
     private static readonly Kind[] Guns = [Kind.Light,Kind.Field,Kind.Heavy];
     private static readonly Kind[] Aircraft = [Kind.Biplane];
     private static Kind[] Products(Kind building) => building switch
     {
-        Kind.Factory => Guns, Kind.Airfield => Aircraft, _ => Recruits
+        Kind.Factory => Guns, Kind.Airfield => Aircraft, _ => IndividualRecruits
     };
     private static readonly int[] Quantities = [1,5,10];
     private static readonly Kind[] PlatoonRecruits = Recruits.Where(k=>k!=Kind.Officer).ToArray();
@@ -91,10 +92,6 @@ public partial class Main
     }
 
     private Rect2 CloseSchool => BarButton(Size.X-108,96);
-    private static string RallyLabel(RallyMode mode) => mode==RallyMode.Trench ?
-        "Gehe in den Graben" : "Verteile dich und verteidige die Stellung";
-    internal Rect2 RallyButton(RallyMode mode) => mode==RallyMode.Trench ?
-        new(Rail+106,DeckTop+3,159,22) : new(Rail+270,DeckTop+3,274,22);
     internal int BatchSlots => Math.Max(1,(int)((Size.X-634)/100));
     private Rect2 QueueArrow(bool forward) => BarButton(forward ? 494+BatchSlots*100 : 460,29);
     internal Rect2 BatchRect(int i) => BarButton(494+i*100,95);
@@ -132,7 +129,9 @@ public partial class Main
             TrainFor(officer,kind,1);
             return;
         }
-        if (TrainingPost is Piece post && Products(post.Kind).Contains(kind))
+        if (kind.PlatoonOnly())
+            Notify(Battle.NeedsPlatoon);
+        else if (TrainingPost is Piece post && Products(post.Kind).Contains(kind))
             Recruit(post,kind,1);
         else
             Notify(kind.Artillery() ? "Zuerst eine eigene Waffenfabrik auswählen" :
@@ -165,19 +164,6 @@ public partial class Main
         }
     }
 
-    private void ChangeRally(Piece post,RallyMode mode)
-    {
-        if (post.Rally==mode)
-            return;
-        var error = session.Submit(new(PlayerAction.Rally,(int)mode,Units:[post.Id]));
-        RecordInput(view.Tick,$"Rally {mode}",[post.Id],error ?? "OK");
-        view = session.View;
-        messageTime = 0;
-        if (error!=null)
-            Notify(error);
-        hud.QueueRedraw();
-    }
-
     private bool TrainingClick(bool right)
     {
         if (TrainingPost is not Piece post || cursor.Y<BottomEdge || MiniMap.HasPoint(cursor) ||
@@ -185,10 +171,6 @@ public partial class Main
             return false;
         if (CloseSchool.HasPoint(cursor))
             CloseBuilding();
-        else if (!right && post.Kind==Kind.Barracks && RallyButton(RallyMode.Trench).HasPoint(cursor))
-            ChangeRally(post,RallyMode.Trench);
-        else if (!right && post.Kind==Kind.Barracks && RallyButton(RallyMode.Defend).HasPoint(cursor))
-            ChangeRally(post,RallyMode.Defend);
         else if (!right && QueueArrow(false).HasPoint(cursor))
             firstBatch = Math.Max(0,firstBatch-1);
         else if (!right && QueueArrow(true).HasPoint(cursor))
@@ -247,39 +229,9 @@ public partial class Main
         else
             Text(school ? "Trupp und Anzahl wählen" : post.Kind==Kind.Factory ?
                 "Geschütz und Anzahl wählen" : plane==null ? "Ein Platz verfügbar" : "Ein Platz belegt",217,y+28,12,Muted);
-        string hint = view.DefaultAutonomy switch
-        {
-            < Autonomy.Support => "Automatische Verteilung ab Stufe 3    ·    F2",
-            Autonomy.Independent => "Stufe 4    ·    Freie Trupps können andere Ziele wählen.",
-            _ => "Pioniere, Offiziere und Sanitäter warten hier."
-        };
-        void OptionButton(RallyMode mode)
-        {
-            var rect = RallyButton(mode);
-            bool selected = post.Rally==mode;
-            bool over = rect.HasPoint(cursor);
-            Fill(rect,over ? Hover : selected ? Active : Slate);
-            Frame(rect,selected ? Mine : Trim,selected ? 2 : 1);
-            var mark = new Vector2(rect.Position.X+14,rect.GetCenter().Y);
-            canvas.DrawCircle(mark,6,selected ? Mine : Muted,false,1.3f,true);
-            if (selected)
-                canvas.DrawCircle(mark,3,Mine);
-            Text(RallyLabel(mode),rect.Position.X+25,mark.Y+4,12,selected ? Mine : Ivory);
-            if (over && view.DefaultAutonomy==Autonomy.Support)
-                hint = mode==RallyMode.Defend ? "Neue Trupps sichern die Umgebung dieser Kaserne." :
-                    "Neue Trupps besetzen freie Plätze in den eigenen Gräben.";
-        }
-        if (school)
-        {
-            Text("AUSRÜCKEN",Rail+2,DeckTop+18,11,Brass);
-            Frame(new Rect2(Rail+79,DeckTop+5,20,18),Hairline);
-            Text("G",Rail+89,DeckTop+18,11,Ivory,true);
-            OptionButton(RallyMode.Trench);
-            OptionButton(RallyMode.Defend);
-        }
-        else
-            hint = post.Kind==Kind.Factory ? "Automatische Aufstellung hinter dem Graben   ·   Rechtsklick verlegt ein Geschütz" :
-                "Jeder Flugplatz hat einen festen Stellplatz. Der Doppeldecker kehrt nach dem Einsatz hierher zurück.";
+        string hint = school ? "Infanterie, Scharfschützen und Flammenwerfer nur im Zug ausbilden." :
+            post.Kind==Kind.Factory ? "Automatische Aufstellung hinter dem Graben   ·   Rechtsklick verlegt ein Geschütz" :
+            "Jeder Flugplatz hat einen festen Stellplatz. Der Doppeldecker kehrt nach dem Einsatz hierher zurück.";
         if (line != null)
         {
             firstBatch = Math.Clamp(firstBatch,0,Math.Max(0,line.Batches.Length-BatchSlots));
@@ -320,7 +272,7 @@ public partial class Main
         Frame(close,Hairline);
         Text("Zurück  Esc",close.GetCenter().X,close.GetCenter().Y+4,12,Ivory,true);
         if (line!=null)
-            Text(CancelHint,school ? RallyButton(RallyMode.Defend).End.X+22 : Rail+2,DeckTop+19,13,Brass);
+            Text(CancelHint,Rail+2,DeckTop+19,13,Brass);
         if (post.Kind==Kind.Airfield)
         {
             string status=plane==null ? "0   ·   Doppeldecker bauen" : plane.Ready(view.Tick) ? "0   ·   Flugzeug auswählen" :
@@ -342,7 +294,7 @@ public partial class Main
 
     private string? RecruitHint(Piece post)
     {
-        if (BuildingMenu is not BuildMenuLayout menu) return null;
+        if (BuildingMenu is not BuildMenuLayout menu || menu.Site.Id!=post.Id) return null;
         if (post.Kind==Kind.Barracks && menu.Plan.HasPoint(cursor))
             return "Einen Offizier mit Zugvorlage ausbilden oder freie Infanterie übernehmen.";
         int row=menu.RowAt(cursor);
@@ -358,12 +310,7 @@ public partial class Main
             Autonomy.Independent when Location.TrenchVictory => "Wählt selbstständig einen Graben.",
             Autonomy.Independent when Practice => "Sichert selbstständig A oder B.",
             Autonomy.Independent => "Sichert Ziele und das eigene HQ.",
-            _ when kind == Kind.Pioneer => "Wartet mit Abstand zur Kaserne.",
-            _ when kind == Kind.Flame => post.Rally==RallyMode.Defend ?
-                "Vor Ort. 80 % Explosionsrisiko bei Verlust." :
-                "Im Graben. 80 % Explosionsrisiko bei Verlust.",
-            _ when post.Rally==RallyMode.Defend => "Verteidigt die Kaserne vor Ort.",
-            _ => "Besetzt freie Plätze im eigenen Graben."
+            _ => "Wartet mit Abstand zur Kaserne."
         };
         string title=kind.Artillery() ? $"{Ordnance.Role(kind)} · {Ordnance.Name(kind,post.Side)}" : stats.Name;
         if (count==0) return $"{title}   ·   {destination}";

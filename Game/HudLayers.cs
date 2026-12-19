@@ -170,7 +170,7 @@ public partial class Main
         // even after a side switch, a restart or a period without a visible HUD.
         if (miniView==null || miniBounds!=bounds || miniView.Board!=view.Board ||
             !ReferenceEquals(miniView,view) && (miniView.Finished!=view.Finished ||
-                !miniView.Breaches.SetEquals(view.Breaches) || !miniView.Wrecks.SequenceEqual(view.Wrecks) ||
+                miniView.ShellCraters!=view.ShellCraters || !miniView.Breaches.SetEquals(view.Breaches) || !miniView.Wrecks.SequenceEqual(view.Wrecks) ||
                 !Ruins(miniView).SequenceEqual(Ruins(view))))
             miniBase.QueueRedraw();
         miniView = view;

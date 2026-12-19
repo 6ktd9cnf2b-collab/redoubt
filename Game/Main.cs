@@ -251,6 +251,7 @@ public partial class Main : Node3D
         Inspecting = false;
         EndPlaytest("Neustart");
         session.Restart();
+        lastPreset=null;
         ResetAttempt();
     }
 
@@ -294,7 +295,7 @@ public partial class Main : Node3D
         CancelPlot();
         firstRow = firstBatch = 0;
         scrollDelta = 0;
-        collapsedBuilding = null;
+        collapsedBuilding = hoveredBuilding = null;
         dismissedByClick = false;
         routes.Clear();
         view = session.View;
@@ -525,6 +526,7 @@ public partial class Main : Node3D
 
     private void Choose(Kind? kind)
     {
+        hoveredBuilding = null;
         expanded = null;
         CancelPlot();
         blueprint = blueprint == kind ? null : kind;
@@ -707,6 +709,11 @@ public partial class Main : Node3D
                 hud.QueueRedraw();
                 return;
             }
+            if (!Stopped && key.Keycode==Key.Escape && hoveredBuilding!=null)
+            {
+                hoveredBuilding=null;
+                return;
+            }
             if (!Stopped && key.Keycode == Key.Escape && SelectedBuilding != null)
             {
                 CloseBuilding();
@@ -774,7 +781,10 @@ public partial class Main : Node3D
             bool overField = OnMap(cursor) && OnMap(motion.Position);
             cursor = motion.Position;
             if (motion.ButtonMask==0)
+            {
+                PreviewProduction();
                 RearmEdge();
+            }
             else
                 StopEdge();
             if (motion.ButtonMask.HasFlag(MouseButtonMask.Middle) && (Inspecting || OnMap(cursor)))
@@ -812,6 +822,7 @@ public partial class Main : Node3D
         if (input is InputEventMouseButton button)
         {
             cursor = button.Position;
+            if (hoveredBuilding!=null && !OverBuildingMenu(cursor)) hoveredBuilding=null;
             UpdateCursor();
             if (button.Pressed)
                 MouseDown(button);

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 public partial class Main
 {
+    internal string ChosenPreset => PresetName;
     internal int PlannedSquads => draft.Roster.Length;
 
     internal void CheckPresetStorage()
@@ -95,6 +96,12 @@ public partial class Lobby
     {
         var match=active.Current;
         Vector2 Row(int index) => active.SidebarRow(index).GetCenter();
+        Vector2 Icon(int index) => active.SidebarRow(index).Position+new Vector2(21,19);
+        void Move(Vector2 point)
+        {
+            using var motion=new InputEventMouseMotion { Position=point, GlobalPosition=point };
+            GetViewport().PushInput(motion,true);
+        }
         Piece Site(Kind kind) => match.View.Own.Single(p=>p.Kind==kind);
         Cell Ground(Kind kind) => active.Location.Board.Cells().OrderBy(c=>c.Distance(active.Location.Base(match.Player)))
             .First(c=>Battle.PlacementError(match.View,kind,c)==null);
@@ -120,23 +127,34 @@ public partial class Lobby
         Require(match.View.Own.Count(p=>p.Kind==Kind.Factory)==1,"Bauvorschau nach Doppelklick");
         var barracks=Site(Kind.Barracks);
         active._Process(4);
+        Move(Icon(1));
         Click(Row(1));
         Press(Key.Key1);
         Require(active.BuildingMenu==null && match.View.Training.Count==0 && active.Progress(barracks) is { Seconds:4,Fraction:.5f },
             "Baustelle ohne Produktion");
         active._Process(8);
         var factory=Site(Kind.Factory);
-        Click(Row(2));
+        Move(Icon(2));
         var menu=active.CheckBuildMenu(Kind.Factory);
+        Require(match.Selection.SetEquals([barracks.Id]),"Vorschau verändert keine Auswahl");
+        Move(Row(2));
+        Move(new(menu.Bounds.Position.X-2,Row(2).Y));
+        Move(menu.Button(2,0).GetCenter());
+        Require(active.BuildingMenu==menu,"Weg von der Fabrik ins Baumenü");
         var camera=active.CameraState;
         Click(menu.Row(0).GetCenter(),MouseButton.WheelUp);
         active.AdvanceCamera(.055f);
         Click(menu.Button(1,1).GetCenter(),MouseButton.Right);
         Click(menu.Row(1).GetCenter());
-        Click(active.MiniMap.End+new Vector2(115,-10));
-        Require(match.Selection.SetEquals([factory.Id]) && active.CameraState==camera && match.View.Training.Count==0,
+        Require(match.Selection.SetEquals([barracks.Id]) && active.CameraState==camera && match.View.Training.Count==0,
             "Keine Kartenbewegung und keine Bestellung neben den Mengen oder im alten Baubereich");
-        Click(active.RecruitButton(2,0).GetCenter());
+        Click(menu.Button(2,0).GetCenter());
+        Move(Icon(1));
+        Require(active.CheckBuildMenu(Kind.Barracks).Rows==3 && match.Selection.SetEquals([factory.Id]),
+            "Kaserne mit drei Einzelangeboten bei ausgewählter Fabrik");
+        Move(menu.Bounds.End+Vector2.Right*12);
+        Click(active.MiniMap.End+new Vector2(115,-10));
+        Require(active.BuildingMenu==menu,"Zurück zur ausgewählten Fabrik");
         Require(active.Progress(factory) is { Product:Kind.Heavy,TicksLeft:null,Fraction:0 },
             "Warten auf Nachschub");
         if (capture) await Capture($"{active.Location.Name}-Waffenfabrik");
@@ -144,7 +162,7 @@ public partial class Lobby
         Require(active.BuildingMenu==null && match.Selection.SetEquals([factory.Id]),"Nur das Baumenü schließen");
         Click(active.BatchRect(0).GetCenter(),MouseButton.Right);
         Require(active.Progress(factory)==null,"Storno bei geschlossenem Baumenü");
-        active._Process(12);
+        active._Process(35);
         Click(Row(2));
         Click(active.RecruitButton(0,0).GetCenter());
         Click(Row(1));
@@ -153,7 +171,7 @@ public partial class Lobby
         if (capture) await active.CheckProductionFrames();
         else active._Process(1.25);
         Require(match.Selection.SetEquals([Site(Kind.HQ).Id]) &&
-            active.Progress(barracks) is { Product:Kind.Infantry,Seconds:3,Fraction:.3125f } &&
+            active.Progress(barracks) is { Product:Kind.Pioneer,Seconds:4,Fraction:.25f } &&
             active.Progress(factory) is { Product:Kind.Light,Seconds:6 } && match.View.Training[barracks.Id].Count==5,
             "Zwei unabhängige Fortschrittsanzeigen bei gewähltem HQ");
         Press(Key.Space);
@@ -162,8 +180,8 @@ public partial class Lobby
         Require(active.Progress(factory)==paused,"Produktion in Pause");
         Press(Key.Space);
         if (capture) await Capture($"{active.Location.Name}-Produktion");
-        active._Process(2.75);
-        Require(active.Progress(barracks) is { Seconds:4,Fraction:0 } && match.View.Training[barracks.Id].Count==4,
+        active._Process(3.75);
+        Require(active.Progress(barracks) is { Seconds:5,Fraction:0 } && match.View.Training[barracks.Id].Count==4,
             "Nächste Einheit startet mit leerem Balken");
         Click(Row(1));
         Click(active.BatchRect(0).GetCenter()+Vector2.Right*36);
@@ -186,7 +204,7 @@ public partial class Lobby
         active._Process(8);
         var rebuilt=Site(Kind.Barracks);
         Click(Row(1),twice:true);
-        for (int i=0;i<=active.BatchSlots;i++) Press(i%2==0 ? Key.Key1 : Key.Key2);
+        for (int i=0;i<=active.BatchSlots;i++) Press(i%2==0 ? Key.P : Key.Y);
         Click(Row(2));
         for (int i=0;i<=active.BatchSlots;i++) Press(i%2==0 ? Key.Key6 : Key.Key7);
         await Drawn();
@@ -196,7 +214,7 @@ public partial class Lobby
         await Drawn();
         Require(match.Selection.SetEquals([rebuilt.Id]),"Kaserne auf der Karte nach Fabrikauswahl");
         Click(active.BatchRect(0).GetCenter(),MouseButton.Right);
-        Require(match.View.Training[rebuilt.Id].Current==Kind.Sniper &&
+        Require(match.View.Training[rebuilt.Id].Current==Kind.Medic &&
             match.View.Training[factory.Id].Batches.Length==active.BatchSlots+1,
             "Storno am Anfang der neu gewählten Warteschlange");
         await CheckPlans(active,rebuilt,capture);
@@ -230,9 +248,20 @@ public partial class Lobby
         Click(active.NameSave.GetCenter());
         active.CheckPresetStorage();
         Click(active.PlanSubmit.GetCenter());
-        Require(!active.PlannerOpen && Line().Batches.Last().Plan is { TakeFree:true } plan &&
+        Require(active.PlannerOpen && Line().Batches.Last().Plan is { TakeFree:true } plan &&
             plan.Roster.Length==12 && plan.Roster.Count(k=>k==Kind.Infantry)==7 &&
             plan.Roster.Count(k=>k==Kind.Pioneer)==2,"Spezialisten ersetzen Infanterie im Plan");
+        Click(active.PlanSubmit.GetCenter());
+        active._Process(1);
+        Require(active.PlannerOpen && match.View.Tick==tick && Line().Count==count+2 &&
+            Line().Batches[^1].Plan==Line().Batches[^2].Plan,"Gleichen Zug erneut in Pause bestellen");
+        Press(Key.Escape);
+        await Drawn();
+        Click(active.BatchRect(active.BatchSlots-1).GetCenter(),MouseButton.Right);
+        await Drawn();
+        Click(active.CheckBuildMenu(Kind.Barracks).Plan.GetCenter());
+        Require(active.ChosenPreset=="Grabenzug" && active.PlannedSquads==12,"Vorlage der laufenden Partie");
+        Press(Key.Escape);
         int? deadline=Line().ReadyAt;
         Click(active.BatchRect(active.BatchSlots-1).GetCenter());
         Click(active.PresetButton.GetCenter());
@@ -303,26 +332,18 @@ public partial class Lobby
         int id = match.View.Own.Single(p=>p.Kind==Kind.Barracks && p.Cell==site).Id;
         Click(active.Screen(site));
         int supply = match.View.Supply;
-        RallyMode? Mode() => match.View.Own.Single(p=>p.Id==id).Rally;
-        if (Mode()!=RallyMode.Trench)
-            throw new Exception("Kaserne am HQ ohne Grabenverteilung");
-        Click(active.RallyButton(RallyMode.Defend).GetCenter());
-        Press(Key.Escape);
-        Click(active.Screen(site));
-        if (Mode()!=RallyMode.Defend || !match.Selection.SetEquals([id]))
-            throw new Exception("Kasernenwahl nach erneuter Auswahl verloren");
-        Press(Key.G);
-        if (Mode()!=RallyMode.Trench || match.View.Supply!=supply || match.View.Training.ContainsKey(id))
-            throw new Exception("Ausrücken per G");
+        foreach (var key in new[]{Key.G,Key.Key1,Key.Key2,Key.Key3}) Press(key);
+        Require(match.Selection.SetEquals([id]) && match.View.Supply==supply && !match.View.Training.ContainsKey(id),
+            "Keine Einzelaufträge für Kampftrupps oder Ausrückwahl in der Kaserne");
         void Add(int row, int column) => Click(active.RecruitButton(row,column).GetCenter());
         Add(0,2);
         Add(1,1);
         Add(2,1);
-        Add(3,0);
-        Add(3,0);
+        Add(0,0);
+        Add(0,0);
         if (!match.View.Training.TryGetValue(id,out var line) || !line.Batches.SequenceEqual(
-            [new Batch(Kind.Infantry,10),new Batch(Kind.Sniper,5),new Batch(Kind.Flame,5),new Batch(Kind.Pioneer,2)]) ||
-            match.View.Supply!=supply-Kind.Infantry.Info().Cost)
+            [new Batch(Kind.Pioneer,10),new Batch(Kind.Officer,5),new Batch(Kind.Medic,5),new Batch(Kind.Pioneer,2)]) ||
+            match.View.Supply!=supply-Kind.Pioneer.Info().Cost)
             throw new Exception("Ausbildung über die Kasernenleiste fehlgeschlagen");
         active._Process(1.5);
         if (capture)
@@ -340,12 +361,12 @@ public partial class Lobby
         if (match.View.Training[id].Count!=16)
             throw new Exception("Sammelstorno");
         Press(Key.Escape);
-        Press(Key.Key2);
+        Press(Key.Y);
         if (match.View.Training[id].Count!=16) throw new Exception("Bestellung ohne eigene Auswahl");
         Click(active.Screen(site));
-        Press(Key.Key2);
-        if (match.View.Training[id].Batches[^1]!=new Batch(Kind.Sniper,1))
-            throw new Exception("Scharfschütze über Kurztaste");
+        Press(Key.Y);
+        if (match.View.Training[id].Batches[^1]!=new Batch(Kind.Medic,1))
+            throw new Exception("Sanitäter über Kurztaste");
         Press(Key.Escape);
         GD.Print($"KASERNE OK {active.Location.Name} {match.Player}");
     }
@@ -362,13 +383,16 @@ public partial class Lobby
         Require(match.Selection.SetEquals(match.View.Members(2).Select(p=>p.Id)) && match.View.Training.Count==0,
             "Z + 2 in der Kaserne");
         Click(active.Screen(site));
-        Press(Key.O);
-        Press(Key.Y);
-        Press(Key.Key1);
+        int barracks=match.View.Own.Single(p=>p.Kind==Kind.Barracks).Id;
+        Require(match.Match.PlanOfficer(match.Player,barracks,new([Kind.Infantry,Kind.Medic]))==null,
+            "Zug mit Infanterie und Sanitäter bestellen");
+        active._Process(Session.StepSeconds);
         await Frame();
         await Capture("Ausbildung-Zug");
         Press(Key.Escape);
         active._Process(22);
+        Require(match.Match.Disband(match.Player,4)==null,"Ausgebildete Trupps freigeben");
+        active._Process(Session.StepSeconds);
         Press(Key.Q);
         for (int i=0;i<3;i++)
             Click(active.SidebarRow(i).GetCenter(),shift:true);
@@ -393,7 +417,6 @@ public partial class Lobby
         Vector2 Free(Kind kind) => active.Marker(match.View.Own.Single(p=>p.Kind==kind && p.PlatoonNumber==null));
         await Frame();
         Click(Free(Kind.Officer));
-        int barracks=match.View.Own.Single(p=>p.Kind==Kind.Barracks).Id;
         Click(active.RecruitButton(0,2).GetCenter());
         Require(match.View.Pending(4,Kind.Infantry)==12 && match.Match.CancelTraining(match.Player,barracks,0,true),
             "Zwölf Trupps beim Offizier bestellen und stornieren");
@@ -517,26 +540,19 @@ public partial class Lobby
         Click(active.Screen(site));
         active._Process(Kind.Barracks.Info().Seconds);
         var post = match.View.Own.Single(p=>p.Kind==Kind.Barracks);
-        if (post.Cell!=site || post.Rally!=RallyMode.Defend)
-            throw new Exception("Kaserne im Niemandsland ohne örtliche Verteidigung");
+        Require(post.Cell==site && match.Match.PlanOfficer(match.Player,post.Id,
+            new([..Enumerable.Repeat(Kind.Infantry,5)]))==null,"Zug in vorgeschobener Kaserne");
         Click(active.Screen(site));
-        Click(active.RecruitButton(0,1).GetCenter());
-        active._Process(Kind.Infantry.Info().Seconds*5+10);
-        var recruits = match.View.Own.Where(p=>p.Id>post.Id).ToArray();
-        if (recruits.Length!=5 || recruits.Any(p=>p.Automatic?.DefendAt!=site ||
-            p.Target!=null || p.Cell.Distance(site) is <2 or >6))
-            throw new Exception("Neue Trupps verteidigen die vorgeschobene Kaserne nicht");
+        active._Process(Kind.Officer.Info().Seconds+Kind.Infantry.Info().Seconds*5+10);
+        Require(match.View.Members(4).Count()==6 && match.View.Own.Where(p=>p.Id>post.Id).All(p=>p.PlatoonNumber==4),
+            "Neue Trupps gehören zu ihrem Offizier");
         Press(Key.C);
         ScrollMap(active,site,MouseButton.WheelUp,10);
         active._Process(0);
         await Frame();
         await Capture("Kaserne-Niemandsland");
-        Press(Key.Key2);
-        Click(active.RallyButton(RallyMode.Trench).GetCenter());
-        active._Process(Kind.Sniper.Info().Seconds);
-        if (match.View.Own.MaxBy(p=>p.Id) is not { Kind:Kind.Sniper, Automatic.Trench:true } ||
-            match.View.Own.Count(p=>p.Automatic?.DefendAt==site)!=5)
-            throw new Exception("Kasernenwechsel bei laufender Ausbildung");
+        Require(match.Match.Disband(match.Player,4)==null,"Freie Trupps für neue Führung");
+        active._Process(Session.StepSeconds);
         Press(Key.O);
         active._Process(2);
         int? ready=match.View.Training[post.Id].ReadyAt;

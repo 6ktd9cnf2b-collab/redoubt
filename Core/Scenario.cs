@@ -30,9 +30,6 @@ public sealed class Scenario
     private readonly Footprint[] bases;
     public Footprint Headquarters(Side side) => bases[(int)side];
     public Cell Base(Side side) => Headquarters(side).Anchor;
-    public RallyMode DefaultRally(Side side,Cell site) =>
-        !Headquarters(side).Within(site,Battle.BaseRadius) && Lines[(int)side].BeyondFront(site)
-            ? RallyMode.Defend : RallyMode.Trench;
     public IReadOnlyList<Zone> Zones { get; }
     public bool TrenchVictory { get; }
     public LargeCrater? Landmark { get; }
@@ -212,14 +209,14 @@ public sealed class Scenario
             _ => ValleyDepth*ValleyWeight(cell.X,cell.Y)
         });
 
-    public int TravelTicks(Cell from, Cell to)
+    public int TravelTicks(Cell from, Cell to, IReadOnlySet<Cell>? shellCraters=null)
     {
         if (Board.Trenches.Contains(from) && !Board.Trenches.Contains(to))
             return 5;
-        int ticks = Terrain(to) switch { '=' or 'p' => 2, '~' or 'L' or 'v' => 4, _ => 3 };
+        int ticks = shellCraters?.Contains(to)==true ? 3 : Terrain(to) switch { '=' or 'p' => 2, '~' or 'L' or 'v' => 4, _ => 3 };
         if (from.X != to.X && from.Y != to.Y && !Board.Trenches.Contains(from))
             ticks = (int)Math.Round(ticks * Math.Sqrt(2));
-        return ticks + (Crater(from) ? CraterExitTicks : 0);
+        return ticks + (Crater(from) || shellCraters?.Contains(from)==true ? CraterExitTicks : 0);
     }
 
     // Both approaches span 19 columns, 14 more than on the original

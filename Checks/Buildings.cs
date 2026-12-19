@@ -120,7 +120,8 @@ internal static class BuildingRules
                 Require(actor.Cell.Within(target,attacker.Stats.Range), $"Ziel zu weit {kind}");
         }
         var end = View();
-        Require(end.Houses[target] == 0 && end.Houses[neighbour] == adjacent &&
+        Require(end.Houses[target] == 0 &&
+            (kind==Kind.Flame ? end.Houses[neighbour]<adjacent : end.Houses[neighbour]==adjacent) &&
             end.Own.Single(p => p.Id == attacker.Id).Target == null, $"Hausauftrag {kind} {side}");
         if (kind == Kind.Biplane)
         {

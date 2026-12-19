@@ -86,7 +86,7 @@ public partial class Main
         new(null,"Offizier zuweisen",Key.None,"Mit einem führungslosen Zug einen freien Offizier markieren.",Action:Management.Commission),
         new(null,"Ersatzoffizier bestellen",Key.None,"Ersatz in einer Kaserne ausbilden und vor Ort übernehmen lassen.",Action:Management.Request),
         new(null,"Verluste ersetzen",Key.None,"Fehlende Trupps einmalig bestellen. Nachschub wird bei Ausbildungsbeginn fällig.",Action:Management.Reinforce),
-        new(null,"Zug auflösen",Key.None,"Mitglieder freigeben. Direkte Aufträge und Bestellungen bleiben erhalten.",Action:Management.Disband)
+        new(null,"Zug auflösen",Key.None,"Trupps freigeben. Offene Aufträge für Infanterie, Scharfschützen und Flammenwerfer stornieren.",Action:Management.Disband)
     ];
 
     private Platoon? FocusedPlatoon()

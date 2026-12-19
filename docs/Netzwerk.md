@@ -34,7 +34,7 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
   Ausprobieren anhand eines mitgeschnittenen Nachweises angreifbar.
   Der Einmalcode gehört ausschließlich in einen vertraulichen Kanal.
 - Der Einladende sendet eine zufällige Herausforderung von 32 Byte.
-  Der Gast antwortet mit HMAC-SHA-256 über Versionsbyte 2, Phasenbyte 1 und die
+  Der Gast antwortet mit HMAC-SHA-256 über Versionsbyte 3, Phasenbyte 1 und die
   Herausforderung, mit dem geheimen Teil als Schlüssel. Erst nach
   konstantzeitlichem Vergleich beginnt auf der einladenden Seite TLS.
   Der Gast verlangt das Zertifikat mit dem vereinbarten Prüfwert. Erst
@@ -62,9 +62,11 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 2](../Core/Network/DuelSettings.cs) verwendet Little Endian. Das
+[Version 3](../Core/Network/DuelSettings.cs) verwendet Little Endian. Das
 Angebot enthält nur vier Bytes für Version, Ort, Spielweise und Gastgeberseite.
-Beide Seiten müssen dieselbe Version verwenden. Auch mit gültiger Einladung
+Beide Seiten müssen dieselbe Version verwenden. Version 3 berücksichtigt
+die geänderten Ausbildungs-, Kampf- und Bauregeln. Die alte Kasernenwahl
+mit Befehlsnummer 16 entfällt. Auch mit gültiger Einladung
 gilt die Gegenstelle als unvertrauenswürdig.
 
 Die [Festlegung und Offenlegung](../Core/Network/DuelCommitment.cs) folgt

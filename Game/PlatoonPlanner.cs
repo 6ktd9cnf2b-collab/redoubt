@@ -15,7 +15,7 @@ public partial class Main
     private PlatoonQuote quote=null!;
     private bool editingRoster, fillRest, choosingPreset, confirmingDelete;
     private int presetOffset;
-    private PlatoonPreset? selectedPreset;
+    private PlatoonPreset? selectedPreset, lastPreset;
     private string plannerMessage="";
     internal bool PlannerOpen => planSource!=null || orphan!=null;
     private bool AtSchool => planSource?.Kind==Kind.Barracks;
@@ -49,9 +49,9 @@ public partial class Main
         BeginPlanning();
         planSource=source;
         planIndex=index;
-        selectedPreset=null;
+        selectedPreset=index==null ? lastPreset ?? platoonBook.Presets[1] : null;
         draft=index is int i ? view.Training[source.Id].Batches[i].Plan ?? new([]) :
-            new(platoonBook.Presets[1].Roster);
+            new(selectedPreset!.Roster);
         editingRoster=!draft.Roster.IsEmpty;
         fillRest=draft.Roster.Length==Platoon.Limit;
         UpdateQuote();
@@ -110,11 +110,17 @@ public partial class Main
         RecordInput(view.Tick,AtSchool ? "PlanOfficer" : "FillPlatoon",[source.Id],error ?? "OK",training:true);
         if (error!=null) { plannerMessage=error; return; }
         view=session.View;
-        if (duel==null && AtSchool && planIndex==null)
-            firstBatch=Math.Max(0,view.Training[source.Id].Batches.Length-BatchSlots);
+        if (AtSchool && planIndex==null)
+        {
+            if (duel==null) firstBatch=Math.Max(0,view.Training[source.Id].Batches.Length-BatchSlots);
+            UpdateQuote();
+            plannerMessage=duel!=null ? "Auftrag vorgemerkt" :
+                $"Bestellt   ·   {view.Training[source.Id].Count} in der Warteschlange";
+            return;
+        }
         if (!AtSchool && session.Selection.Count>1 && EditingGroup is Platoon group)
             session.Selection.UnionWith(view.Members(group.Number).Select(p=>p.Id));
-        Notify(AtSchool ? planIndex==null ? "Offizier bestellt" : "Aufstellung aktualisiert" :
+        Notify(AtSchool ? "Aufstellung aktualisiert" :
             $"{quote.Volunteers.Length} übernommen   ·   {quote.Count} neu bestellt");
         ClosePlanner();
     }
@@ -153,6 +159,7 @@ public partial class Main
         {
             planName.Hide();
             selectedPreset=remove ? null : preset;
+            if (!remove || lastPreset==previous) lastPreset=selectedPreset;
             plannerMessage=remove ? "Vorlage gelöscht" : "Vorlage gespeichert";
         }
         hud.QueueRedraw();
@@ -214,6 +221,7 @@ public partial class Main
                 if (PresetRow(i).HasPoint(cursor))
                 {
                     selectedPreset=PresetAt(i+presetOffset);
+                    if (i+presetOffset<platoonBook.Presets.Count) lastPreset=selectedPreset;
                     var roster=selectedPreset.Roster;
                     editingRoster=!roster.IsEmpty;
                     fillRest=roster.Length==Platoon.Limit;

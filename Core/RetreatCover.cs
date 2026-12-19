@@ -24,12 +24,12 @@ public sealed partial class Battle
             return (bank,march.Post);
         var approaches=BunkerApproaches(unit,line,blocked);
         // Leave craters available to squads without an underground slot.
-        if ((Nearest(approaches.Keys.Where(c=>!Map.Crater(c))) ?? Nearest(approaches.Keys)) is Cell access)
+        if ((Nearest(approaches.Keys.Where(c=>!Crater(c))) ?? Nearest(approaches.Keys)) is Cell access)
             return (access,reserve with { Bunker=approaches[access] });
 
         foreach (var row in line.ReserveCover)
         {
-            var sites=row.Where(c=>Map.Crater(c) || view.StandingHouse(c));
+            var sites=row.Where(c=>Crater(c) || view.StandingHouse(c));
             if (Nearest(sites,houses:true) is Cell cover) return (cover,reserve);
         }
 

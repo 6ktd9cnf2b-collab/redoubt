@@ -20,7 +20,7 @@ public sealed partial class Battle
     public static IReadOnlyDictionary<Cell,int> AmbushSites(BattleView view, IEnumerable<int> ids)
     {
         var selected = ids.ToHashSet();
-        var sites = view.Board.Cells().Where(c=>view.Map.Crater(c) || view.StandingHouse(c)).ToHashSet();
+        var sites = view.Board.Cells().Where(c=>view.Crater(c) || view.StandingHouse(c)).ToHashSet();
         var closest = new Dictionary<Cell,int>();
         var costs = new Dictionary<Cell,int>();
         foreach (var unit in view.Own.Where(p=>selected.Contains(p.Id) && p.Kind==Kind.Infantry &&
@@ -64,7 +64,7 @@ public sealed partial class Battle
     {
         if (!group.Any(p=>p.Kind==Kind.Infantry))
             return "Infanterie wählen";
-        if (point is not Cell site || !Map.Crater(site) && !view.StandingHouse(site))
+        if (point is not Cell site || !Crater(site) && !view.StandingHouse(site))
             return "Trichter oder stehendes Dorfgebäude wählen";
         if (!AmbushSites(view,group.Select(p=>p.Id)).TryGetValue(site,out int id))
             return "Hinterhalt hier belegt oder unerreichbar";
@@ -97,7 +97,7 @@ public sealed partial class Battle
         var fields = AmbushFields(board,actor.Cell);
         var target = visible.Where(p=>p.Kind.GroundTroop() && p.Ready(Tick) && CanEngage(actor,p) &&
                 fields.Contains(p.Cell))
-            .MinBy(p=>(!Melee(actor,p),actor.Cell.Distance(p.Cell),p.Id));
+            .MinBy(p=>(p.Kind!=Kind.Flame,!Melee(actor,p),actor.Cell.Distance(p.Cell),p.Id));
         if (target==null)
             return;
 

@@ -197,7 +197,7 @@ internal static class Reaction
         Step(game,Kind.Barracks.Info().BuildTicks-1);
         Check(game.Train(side,depot,Kind.Sniper)!=null,"Bauzeit");
         game.Advance();
-        Check(game.Train(side,depot,Kind.Sniper,8)==null,"Übungsausbildung");
+        Check(game.PlanOfficer(side,depot,new([..Enumerable.Repeat(Kind.Sniper,8)]))==null,"Übungsausbildung");
         for (int i=0;i<600;i++) session.Step();
         Check(!game.Finished && session.View.Own.Count(p=>p.Kind==Kind.Sniper)==14 &&
             session.View.Supply==view.Supply && game.Observe(side.Other()).Own.Length==40,"Unbegrenzter Nachschub");

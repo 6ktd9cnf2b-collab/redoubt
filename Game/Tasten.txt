@@ -27,12 +27,11 @@ Umschalt + Klick|Auswahl ändern
 Shift + Rechtsklick|Trupps dem Offizier unterstellen
 Rechtsklick|Ziel wählen, Geschütze verlegen
 
-Trupps in der gewählten Kaserne
+Kaserne und Zugausbildung
 N|Kaserne bauen
-G|Verhalten beim Ausrücken
-1|Infanterie
-2|Scharfschütze
-3|Flammenwerfer
+1|Infanterie im Zug
+2|Scharfschütze im Zug
+3|Flammenwerfer im Zug
 P|Pionier
 O / Y|Offizier / Sanitäter
 Rechtsklick|Eine Einheit aus dem Auftrag nehmen

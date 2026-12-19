@@ -25,7 +25,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Überschlagendes Vorgehen | [Bounding.cs](../Core/Bounding.cs), [MarchDecision.cs](../Core/MarchDecision.cs), [Formation.cs](../Core/Formation.cs), [Initiative.cs](../Core/Initiative.cs) | [Gruppenwechsel](../Checks/Bounding.cs), [Lagebeurteilung](../Checks/MarchReview.cs), [Abwägung](../Checks/MarchDecision.cs), [Marschaufträge](../Checks/MarchExercise.cs), [Sprungwechsel](../Checks/BoundingExercise.cs), [Übungsheft](../Game/ExerciseBookCheck.cs) |
 | Verhalten freier Trupps | [Autonomy.cs](../Core/Autonomy.cs), [Initiative.cs](../Core/Initiative.cs), [Posting.cs](../Core/Posting.cs) | [Reaction.cs](../Checks/Reaction.cs), [Posting.cs](../Checks/Posting.cs) |
 | Waffenfabrik, Flugplatz und Baulinien | [Training.cs](../Core/Training.cs), [GunMovement.cs](../Core/GunMovement.cs), [Flight.cs](../Core/Flight.cs), [Construction.cs](../Core/Construction.cs) | [Produktion](../Checks/Production.cs), [Flugplätze](../Checks/Airfields.cs), [Ausfahrten](../Game/AirCheck.cs) |
-| Ausrücken aus der Kaserne | [Training.cs](../Core/Training.cs), [TrainingPanel.cs](../Game/TrainingPanel.cs) | [Posting.cs](../Checks/Posting.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
+| Ausbildung in der Kaserne | [Training.cs](../Core/Training.cs), [TrainingPanel.cs](../Game/TrainingPanel.cs) | [Posting.cs](../Checks/Posting.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
 | Computergegner | [BattlePlanner.cs](../Core/BattlePlanner.cs), [Strategy.cs](../Core/Strategy.cs), [Hinterhalt](../Core/AmbushPlanner.cs) | [League.cs](../Checks/League.cs), [Control.cs](../Checks/Control.cs), [Hinterhalt](../Checks/AmbushPlanner.cs) |
 | Zielwahl und [lokales KI-Training](KI-Training.md) | [TargetChoice.cs](../Core/TargetChoice.cs), [SelfPlay.cs](../Checks/SelfPlay.cs), [Trainer](../Training/run.py) | [Zielwahl](../Checks/TargetChecks.cs), [Serien und Wiederaufnahme](../Training/test_series.py) |
 | Karten, Wertung und Wege | [Scenario.cs](../Core/Scenario.cs), [Control.cs](../Core/Control.cs), [Board.cs](../Core/Board.cs) | [Control.cs](../Checks/Control.cs) |
@@ -404,7 +404,11 @@ und Eröffnungen mit den regulären Starttrupps ab.
 
 Die [Seitenleiste](../Game/CommandPanel.cs) zeigt Gruppen, je eine Zeile
 pro Zug, das eigene HQ sowie Kasernen und Waffenfabriken. Fehlt eine
-Kaserne oder Waffenfabrik, öffnet ein Klick die Bauvorschau. Die Anzeige
+Kaserne oder Waffenfabrik, öffnet ein Klick die Bauvorschau. Das Bild
+eines fertigen Produktionsgebäudes öffnet beim Überfahren das Menü.
+`PreviewProduction` lässt die bisherige Auswahl bis zur Bestellung stehen.
+Bild, Zeilenbeschriftung und Übergang ins Menü müssen zusammenhängen.
+Die Anzeige
 für die laufende Einheit verwendet in beiden Leisten `Progress` aus
 [TrainingPanel.cs](../Game/TrainingPanel.cs). Sie folgt `view.Tick` und
 `ReadyAt` und braucht keinen eigenen Timer. `--abnahme` prüft den Wechsel
@@ -482,8 +486,32 @@ Flug mit `--benchmark --explosion --aufnahme="$ausgabe/bilder"`.
 Setze `ausgabe` für den macOS-Export auf einen Ordner im App-Container,
 etwa `$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen`.
 
+## Baugebiet und Granattrichter
+
+`BattleView.InTerritory` prüft gehaltene Zonen, intakte eigene Grabenfelder
+und die Radien fertiger Bauten. `TrenchLine` ordnet jedem möglichen Bauplatz
+die nahen Grabenfelder zu. Erst die jeweilige Ansicht kennt die Einstürze.
+`Piece.BuildRadius` gilt ab dem nächsten Feld der Grundfläche. Der Ballon
+erweitert nur die Sicht. Die Radien für Rückzug und Übungsstart bleiben
+vom Bauradius des HQ unabhängig.
+
+`BattleView.ShellCraters` enthält die zusätzlichen Trichter einer Partie.
+Prüfe Deckung über `view.Crater`, Bewegung über `view.TravelTicks` und
+Höhen über `view.Ground`. Die unveränderte Karte enthält nur das ursprüngliche
+Gelände. Die Treffer einer Salve verwenden den Schutz vor dem Einschlag.
+`Landscape.UpdateCraters` verwendet dieselben Blender-Formen und Randmodelle
+wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
+`--benchmark --landschaft` prüft die Höhen nach Einschlag und Neustart.
+
 ## Züge und Sanitätsdienst
 
+- `Kind.PlatoonOnly()` gilt für Infanterie, Scharfschützen und Flammenwerfer.
+  Direkte Einzelaufträge scheitern in der Platzierung, in `Enqueue` und im
+  Netzwerkprotokoll. Die KI verwendet ebenfalls `PlanOfficer` und
+  `TrainForOfficer`. Die Kaserne erlaubt Pioniere, Sanitäter und Offiziere
+  weiterhin einzeln. Nach **Ausbilden** bleibt der aktuelle Entwurf im
+  Fenster. Die lokale Pause endet erst beim Schließen. `lastPreset` gehört
+  zur Partie. Nur ausdrücklich gespeicherte Vorlagen gehören in die Datei.
 - [Zugvorlagen](../Core/PlatoonPlans.cs) speichern das Soll für bis zu
   zwölf Trupps. Die Kaserne hält pro geplantem Offizier einen eigenen
   Auftrag. Erst nach dem Entfernen dieses Auftrags aus der Warteschlange
@@ -513,8 +541,10 @@ etwa `$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen`.
   Offizier und bis zu zwölf weiteren Einheiten. `GroupFor` vergibt für
   alle Wege der Zugbildung die kleinste freie Nummer von 1 bis 10 je Seite.
   Auch führungslose Züge behalten ihre Nummer. Vor der Wiedervergabe
-  löst `RemovePlatoon` die Bestellungen aus dem alten Zug. Dauer und
-  Kosten bleiben erhalten. Die Ziffer 0 wählt mit Z den zehnten Zug.
+  storniert `RemovePlatoon` alle noch laufenden und wartenden Aufträge
+  der drei zuggebundenen Typen. `RefundTraining` erstattet wie beim
+  manuellen Storno die Hälfte der bezahlten Einheit. Sonstige Aufträge
+  verlieren die Zugbindung und behalten ihre Frist. Die Ziffer 0 wählt mit Z den zehnten Zug.
   Erst das Loslassen eines einzeln gedrückten Z löst die Einnahme aus.
 - `TrainForOfficer` verwendet dieselbe Warteschlange wie `Reinforce`.
   `Batch.NewSlots` zählt den Teil am Ende der Bestellung, der das Soll
@@ -745,13 +775,9 @@ Modellübergabe der freien Trupps bleibt unverändert.
   Neuzugänge. `SetAutonomy` ohne Auswahl ändert die Vorgabe. Bei einer
   Auswahl entfernt die Stufe `null` nur deren Ausnahmen. `Session.Restart`
   übernimmt die Vorgabe und löst die Bindung an alte Trupp-IDs.
-- Bauvorschau und Bau verwenden `Scenario.DefaultRally`. Erst beim
-  Ausrücken liest `Deploy` die aktuelle Wahl der Kaserne (`Piece.Rally`).
-  Bei örtlicher Verteidigung speichert `Posting.DefendAt` den Ort unabhängig
-  vom Fortbestand der Kaserne. Halte Platzsuche, Bewegung, Ausweichweg und
-  Wegvorschau mit `Posting.RouteLimit` im selben Bereich. Prüfe bei engen
-  Ausgängen auch die Zwischenschritte einer Zehnerbestellung. Pioniere
-  und die Anschlussverteilung nach T behalten ihre bisherigen Regeln.
+- `Deploy` übergibt die bestellten Zugmitglieder ihrem Offizier.
+  Die Verteilung freier Spezialisten und der Rückzug über `Posting`
+  bleiben davon unabhängig.
 - Nur freie eigene Bodentrupps der höchsten Stufe dürfen delegierte Ziele
   erhalten. Prüfe `Strategy.CanDirect`. Hausbesatzungen, Rückzugsposten,
   Reparaturen und direkte Aufträge bleiben geschützt. Eine Herabstufung
@@ -1042,9 +1068,9 @@ noch in einem eigenen Vollbildbereich anzeigt.
 `--kasernen` setzt im isolierten Aufbau `Drill` mit drei freien Starttrupps
 und unbegrenztem Nachschub fertige Kasernen jeweils ein oder zwei Felder
 vor die eigene Linie sowie in die Baubereiche der Kartenziele. Der Test
-spielt für jeden Standort eine Fünfer- und eine Zehnerbestellung durch.
-Er prüft die Wege in jedem Schritt sowie freie Ausgänge und getrennte
-Plätze nach dem Ausrücken.
+bildet an jedem Standort je einen Offizier mit fünf und mit zehn
+Infanterietrupps aus. Er prüft die abgeschlossene Ausbildung, Zugbindung
+und getrennte Halteplätze.
 
 `--wechsel 12` löst in 96 Durchläufen gemischte Befehle und Stufenwechsel
 aus. Die Startwerte beginnen bei 810. Jeder Lauf endet nach höchstens
@@ -1057,7 +1083,8 @@ als kleine, gezielte Tests in die Standardprüfung.
 der Alliierten. `--autonomie` spielt jedes Gegnerprofil gegen eine
 fest vorgegebene Spielereröffnung auf beiden Seiten. Die Bilanz bezieht
 sich dabei auf den Computergegner. Der Spielertest bestellt in einer
-Kaserne 16 Trupps und überlässt die Bewegung Stufe 4. Die Zahl gibt
+Kaserne zwei Offiziere mit je acht Trupps und löst die Züge nach
+der Ausbildung für die Bewegung auf Stufe 4 auf. Die Zahl gibt
 jeweils die Anzahl der Startwerte ab 1916 an. Die gezeigten Aufrufe
 `--liga 10`, `--spiegel 40` und `--autonomie 20` spielen je 240 Partien.
 Die Grenze von 15 Minuten gehört ausschließlich zur Diagnose. Der
