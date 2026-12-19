@@ -1853,8 +1853,9 @@ verzögern. Erst der Rechtsklick oder Ctrl-Klick gibt den Auftrag.
 ### Kamera und Pause
 
 Links, oben und unten schwenkt die Kamera erst am äußeren Bildschirmrand,
-im Fenstermodus am Fensterrand. So kannst du die Leisten und das Baumenü
-erreichen, ohne die Karte zu bewegen. Rechts beginnt die Bewegung schon
+im Fenstermodus am Fensterrand. Im Vollbild kannst du den Zeiger ganz
+nach oben bewegen, auch wenn dort die macOS-Menüleiste erscheint.
+Über den Schaltflächen im Spiel hält die Karte an. Rechts beginnt die Bewegung schon
 kurz vor dem Rand und wird zum Rand hin schneller. In den Ecken bewegt
 sich die Kamera diagonal.
 Ziehe die Karte mit der mittleren Maustaste oder verschiebe sie per

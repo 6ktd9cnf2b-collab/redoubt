@@ -163,6 +163,21 @@ public partial class Lobby
             $"Diagonale am Fenstereck · {diagonal}, gerade {straight:F1}");
         Hover(window.End+Vector2.One);
         Verify(PanForQuarterSecond().Length()<.2f,"Schwenk außerhalb des Fensters");
+
+        // The MacBook display is taller than its fullscreen content. Use a
+        // non-zero display origin so a neighbouring screen cannot trigger it.
+        var content=new Rect2I(-3456,166,3456,2168);
+        Vector2? Top(int x,int y) => Main.TopEdgePoint(new(x,y),100,content,window);
+        var middle=new Vector2(window.GetCenter().X,window.Position.Y);
+        Verify(Top(-1728,100)==middle && Top(-1728,164)==middle &&
+            Top(-3456,100)==window.Position,"Vollbildrand oberhalb der Spielfläche");
+        Verify(Top(-1728,99)==null && Top(0,100)==null && Top(-3457,100)==null &&
+            Top(-1728,190)==null,"Andere Bildschirme und Kopfleiste ausgeschlossen");
+        Hover(Top(-1728,100)!.Value);
+        Verify(PanForQuarterSecond().Y<-85 && PanForQuarterSecond().Y<-85,
+            "Anhaltender Schwenk am oberen Bildschirmrand");
+        Hover(active.AutonomyButton.GetCenter());
+        Verify(PanForQuarterSecond().Length()<.2f,"Stillstand über der Kopfleiste nach Verlassen des oberen Rands");
         Click(active.MiniMap.GetCenter());
         active.AdvanceCamera(.15f);
         Hover(new(window.GetCenter().X,window.Position.Y+2));

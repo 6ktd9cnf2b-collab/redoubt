@@ -415,8 +415,15 @@ Menü zu, wartet die Vorschau beim Kreuzen einer anderen Zeile bis zu
 [ScrollEdge](../Game/CameraMotion.cs) misst links, oben und unten die
 äußersten vier logischen Pixel des Fensters. Der Knopf der eingeklappten
 Leiste bleibt davon ausgenommen. Rechts gilt weiterhin der allmähliche
-Geschwindigkeitsanstieg. Die [Kameraprüfung](../Game/PositionOrderCheck.cs)
-unterscheidet den Spielfeldrand, die Leisten und den Fensterrand.
+Geschwindigkeitsanstieg.
+
+Im macOS-Vollbild kann oberhalb des Fensters ein Streifen bis zum
+Bildschirmrand frei bleiben. Nach `MouseExited` liest die Kamera dort
+die Bildschirmposition des Zeigers, solange das Spiel den Fokus hat und
+keine Maustaste gedrückt ist. `TopEdgePoint` rechnet die Position für den
+Schwenk auf die obere Kante der Spielansicht um. Die Trefferflächen der
+Bedienung bleiben unverändert. Die [Kameraprüfung](../Game/PositionOrderCheck.cs)
+deckt auch versetzte Bildschirme und die Rückkehr zur Kopfleiste ab.
 
 Die Anzeige für die laufende Einheit verwendet in beiden Leisten `Progress` aus
 [TrainingPanel.cs](../Game/TrainingPanel.cs). Sie folgt `view.Tick` und
