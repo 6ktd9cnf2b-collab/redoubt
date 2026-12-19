@@ -29,11 +29,40 @@ internal static class Fieldcraft
         {
             foreach (var post in Roster.Menu.Where(k => k.Outpost()))
                 Outpost(side, post);
+            Extensions(side);
             Pioneer(side);
         }
         Loss();
         Postures();
         Crater();
+    }
+
+    private static void Extensions(Side side)
+    {
+        foreach (var kind in new[]{Kind.Barracks,Kind.Factory,Kind.Airfield,Kind.Sandbags,Kind.Wire,Kind.Balloon})
+        {
+            var game=Field();
+            var home=game.Map.Base(side);
+            Cell At(int distance)=>new(home.X+(side==Side.Blue ? distance : -distance),home.Y);
+            BattleView View()=>game.Observe(side);
+            Require(View().InTerritory(At(7)) && !View().InTerritory(At(8)),"HQ-Radius sieben");
+            game.Add(side,kind,At(7),1);
+            Require(!View().InTerritory(At(8)),"Keine Erweiterung durch Baustelle");
+            game.Advance();
+            var source=View().Own.Single(p=>p.Kind==kind);
+            var edge=source.Area.Cells().MaxBy(c=>c.Distance(home)).X;
+            int range=Math.Abs(edge-home.X)+(kind==Kind.Balloon ? 0 : 2);
+            Require(View().InTerritory(At(range)) && !View().InTerritory(At(range+1)),"Baugebiet "+kind);
+            Require(game.Dismantle(side,source.Id)==null && !View().InTerritory(At(8)),"Rückbau "+kind);
+        }
+        var map=Somme.Beaumont;
+        var view=map.Create().Observe(side);
+        var line=map.Lines[(int)side];
+        var own=line.Front.Concat(line.Rear).ToHashSet();
+        var test=map.Board.Cells().First(c=>!map.Headquarters(side).Within(c,7) &&
+            own.Count(t=>t.Within(c,2))==1 && own.Min(t=>t.Distance(c))==2);
+        Require(view.InTerritory(test) && !(view with { Breaches=own }).InTerritory(test) &&
+            !map.Create().Observe(side.Other()).InTerritory(test),"Nur intakter eigener Graben erweitert um zwei Felder");
     }
 
     private static void Outpost(Side side, Kind kind)
@@ -44,13 +73,14 @@ internal static class Fieldcraft
         BattleView View() => battle.Observe(side);
         if (kind==Kind.Heavy) Step(battle,80*Battle.TicksPerSecond);
         var site = At(5);
-        var edge = At(8);
+        int extent=kind==Kind.Nest ? 10 : 8;
+        var edge = At(extent);
         Require(!View().InTerritory(edge) && battle.Stage(side, kind, site) == null, "Stellung nicht baubar");
         Step(battle, kind.Info().BuildTicks - 1);
         Require(!View().InTerritory(edge), "Baustelle erweitert Gebiet");
         battle.Advance();
         var view = View();
-        Require(view.InTerritory(edge) && !view.InTerritory(At(9)), "Falscher Stellungsradius");
+        Require(view.InTerritory(edge) && !view.InTerritory(At(extent+1)), "Falscher Stellungsradius");
         Require(Roster.Menu.All(k => view.CanPlace(k, edge) == (!k.Trained() && !k.Artillery())), "Bauoption an Stellung fehlt");
         Require(!battle.Observe(side.Other()).InTerritory(edge), "Gegnerische Stellung genutzt");
         Require(battle.Build(side, Kind.Biplane, edge) != null, "Flugplatzpflicht umgangen");

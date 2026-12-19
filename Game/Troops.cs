@@ -471,9 +471,9 @@ internal sealed partial class Troops
                 var trenches = view.Map.Board.Trenches;
                 model.Jump = !trenches.Contains(model.Cell) && trenches.Contains(p.Cell) && !view.Breaches.Contains(p.Cell);
                 model.Climb = trenches.Contains(model.Cell) && !trenches.Contains(p.Cell) && !view.Breaches.Contains(model.Cell);
-                model.Scramble = view.Map.Crater(model.Cell);
-                model.Descend = view.Map.Crater(p.Cell);
-                model.Duration = view.Map.TravelTicks(model.Cell, p.Cell) * (float)Session.StepSeconds *
+                model.Scramble = view.Crater(model.Cell);
+                model.Descend = view.Crater(p.Cell);
+                model.Duration = view.TravelTicks(model.Cell, p.Cell) * (float)Session.StepSeconds *
                     (p.Kind.Artillery() ? 2 : 1);
                 model.From = root.Position;
                 model.Cell = p.Cell;

@@ -1,3 +1,33 @@
+# Zugausbildung, Baugebiet und Granattrichter · 19. Dezember 2026
+
+Der App-Export lief auf dem M2 Pro mit Godot 4.8, Metal und Forward+.
+Die Signaturprüfung umfasste beide Architekturen. Der Pakettest startete
+alle Karten und Spielmodi. `--abnahme --fensterstart --klein` schloss
+zwölf HQ-Gefechte und zwölf Partien Grabenherrschaft ab.
+
+- Für beide Karten und Seiten prüft die [Gebäudebedienung](../Game/TrainingCheck.cs)
+  den Weg vom Bild über den Zwischenraum zur Bestellung, die Auswahl
+  des Gebäudes, das mehrfache Bestellen in Pause und die Wiederwahl einer
+  eigenen Vorlage. Die F11-Prüfung bestand bei Vollbild- und Fensterstart.
+  Im ersten Fensterlauf blieb der zweite Wechsel innerhalb der zwölf
+  Sekunden aus. Der erneute Lauf mit denselben Parametern bestand.
+- `--kasernen` prüfte 936 Standorte mit je fünf und zehn Trupps plus Offizier.
+  Der Spielkern prüft zusätzlich den Storno über mehrere Kasernen, die
+  Erstattung bezahlter Aufträge und die Freigabe ausgebildeter Trupps.
+- [Trefferprüfungen](../Checks/Explosions.cs) betreffen beide Seiten,
+  Nachbarfelder, Eigenbeschuss, Zielwahl, Gebäudeflächen und Deckung beim
+  Folgetreffer. Auf beiden Karten stimmten die Bodenhöhen nach einem
+  Einschlag und nach dem Neustart mit dem Spielkern überein.
+- Die Netzwerkprüfungen mit `--netzwerk` und der lokale Godot-Test
+  `--netzwerktest` im Debug-Build liefen mit Protokollversion 3.
+
+Bei 1024 × 640 und Zoom 10 zeigte der Fronttest mit `--vergleich --serre`
+bis zu 32 Trupps gleichzeitig. Über 480 Bilder lag der Median bei 8,28 ms
+und das 95. Perzentil bei 9,46 ms. In Pozières mit 46 Trupps zu Beginn und
+bis zu 16 im Bild lagen die entsprechenden Zeiten bei 8,28 und 9,37 ms.
+Die Aufstellung des Fronttests enthält nun die für die Ausbildung
+erforderlichen Offiziere.
+
 # Beenden nach einer großen Übung · 18. Dezember 2026
 
 Nach „Beenden“ in der Pause von Beaumont-Hamel blieb das letzte Bild

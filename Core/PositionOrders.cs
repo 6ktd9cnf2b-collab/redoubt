@@ -53,7 +53,7 @@ public sealed partial class Battle
         if (unit.Response?.Destination is Cell shelter) reserved.Add(shelter);
     }
 
-    private bool Shelter(Cell cell) => houses.GetValueOrDefault(cell)>0 || Map.Crater(cell) ||
+    private bool Shelter(Cell cell) => houses.GetValueOrDefault(cell)>0 || Crater(cell) ||
         board.Trenches.Contains(cell) && !breaches.Contains(cell);
 
     private bool SeekCover(Piece unit, BattleView view)

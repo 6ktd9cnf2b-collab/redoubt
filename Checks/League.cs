@@ -97,11 +97,21 @@ internal static class League
             if (match.Build(side,Kind.Barracks,site) is string failure)
                 throw new InvalidOperationException(failure);
         }
+        // The autonomy series measures unbound squads. Release each
+        // completed platoon only after its last ordered member has arrived.
+        if (match.Tick>Kind.Barracks.Info().BuildTicks && match.Tick%Battle.TicksPerSecond==0)
+        {
+            var view=match.Observe(side);
+            foreach (var group in view.Platoons.Where(g=>!view.Training.Values.Any(line=>
+                line.Batches.Any(b=>b.PlatoonNumber==g.Number))))
+                match.Disband(side,group.Number);
+        }
         if (match.Tick!=Kind.Barracks.Info().BuildTicks)
             return;
         var post = match.Observe(side).Own.Single(p=>p.Kind==Kind.Barracks);
-        foreach (var kind in new[] { Kind.Infantry,Kind.Sniper,Kind.Infantry,Kind.Flame })
-            if (match.Train(side,post.Id,kind,kind==Kind.Infantry ? 5 : 3) is string error)
+        foreach (var kind in new[] { Kind.Sniper,Kind.Flame })
+            if (match.PlanOfficer(side,post.Id,new([..Enumerable.Repeat(Kind.Infantry,5),
+                ..Enumerable.Repeat(kind,3)])) is string error)
                 throw new InvalidOperationException(error);
     }
 }

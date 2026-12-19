@@ -401,11 +401,6 @@ public partial class Main
             ToggleBayonet();
             return true;
         }
-        if (key.Keycode==Key.G && !key.ShiftPressed && TrainingPost is {Kind:Kind.Barracks} post)
-        {
-            ChangeRally(post,post.Rally==RallyMode.Trench ? RallyMode.Defend : RallyMode.Trench);
-            return true;
-        }
         if (key.Keycode==assault.Key)
         {
             Choose(null);

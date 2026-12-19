@@ -129,19 +129,10 @@ public partial class Main
             foreach (var side in sides)
             {
                 var school = battle.Observe(side).Own.Single(p=>p.Kind==Kind.Barracks);
-                void Train(Kind kind,int count)
-                {
-                    if (battle.Train(side,school.Id,kind,count) is string error)
+                foreach (var extra in new[]{Kind.Sniper,platoons ? Kind.Medic : Kind.Infantry})
+                    if (battle.PlanOfficer(side,school.Id,new([..Enumerable.Repeat(Kind.Infantry,6),
+                        Kind.Sniper,Kind.Sniper,extra])) is string error)
                         throw new Exception(error);
-                }
-                if (platoons)
-                {
-                    Train(Kind.Officer,1);
-                    Train(Kind.Medic,1);
-                }
-                Train(Kind.Infantry,platoons ? 3 : 5);
-                Train(Kind.Sniper,5);
-                Train(Kind.Infantry,10);
             }
             for (int i=0; i<300*Battle.TicksPerSecond && !battle.Finished; i++)
             {
@@ -152,17 +143,13 @@ public partial class Main
             force = sides.Sum(s=>battle.Observe(s).Own.Count(p=>p.Kind.GroundTroop()));
             if (force!=46 || battle.Finished)
                 throw new Exception($"Belastungsprobe mit {force} statt 46 Trupps");
-            if (platoons)
-                foreach (var side in sides)
-                {
-                    var own = battle.Observe(side).Own;
-                    var officer = own.Single(p=>p.Kind==Kind.Officer);
-                    var recruits = own.Where(p=>p.Kind.GroundTroop() && p.Id!=officer.Id)
-                        .OrderBy(p=>p.Kind!=Kind.Medic).ThenBy(p=>p.Cell.Distance(officer.Cell))
-                        .Take(Platoon.Limit).Select(p=>p.Id).Prepend(officer.Id);
-                    var error = battle.Enlist(side,recruits) ?? battle.DirectPlatoon(side,1,Mission.Capture,zone:1);
-                    if (error!=null) throw new Exception(error);
-                }
+            foreach (var side in sides)
+            foreach (var group in battle.Observe(side).Platoons)
+            {
+                var error=platoons ? battle.DirectPlatoon(side,group.Number,Mission.Capture,zone:1)
+                    : battle.Disband(side,group.Number);
+                if (error!=null) throw new Exception(error);
+            }
             battle.SetAutonomy(Player,Autonomy.Independent);
             view = session.View;
             troops.Reset();

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://HeightField.gdshaderinc"
 uniform bool seeds;
 uniform float fade_end;
 uniform sampler2D scorch : repeat_disable, filter_linear;
@@ -20,6 +21,8 @@ void vertex() {
     vec3 sway = vec3(.91,0.,.38) * (gust + .46) * height * height;
     VERTEX.x += dot(sway,normalize(MODEL_MATRIX[0].xyz));
     VERTEX.z += dot(sway,normalize(MODEL_MATRIX[2].xyz));
+    // Clear vegetation displaced by a new shell crater, even in fog.
+    fade = max(fade,smoothstep(.008,.025,abs(ground_at(root)-MODEL_MATRIX[3].y)));
     VERTEX *= 1. - fade;
     blades = COLOR.rgb * mix(.65, seeds ? 1.7 : 1.42, height);
     NORMAL = vec3(0.,1.,0.);

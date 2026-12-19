@@ -456,6 +456,8 @@ Die Grabenverläufe, die Lage der Leitern im jeweiligen Graben und der Abstand d
 
 ## Ausrücken aus der Kaserne · 14. Dezember 2026
 
+Diese frühere Einstellung entfällt mit der [Zugausbildung vom 19. Dezember](#zugausbildung-und-artillerietreffer--19-dezember-2026).
+
 Auf Wunsch des Auftraggebers lässt sich das Verhalten nach der Ausbildung für jede Kaserne einzeln wählen. Die Wahl gilt für Infanterie, Scharfschützen und Flammenwerfer. Pioniere behalten ihr bisheriges Verhalten. Auf Stufe 4 können freie Trupps auch bei örtlicher Verteidigung ein neues Ziel wählen.
 
 Die Vorgabe folgt auf beiden Karten dem Verlauf der ursprünglichen eigenen Grabenlinie. Hinter ihr und im Baubereich des eigenen HQ gilt „Gehe in den Graben“. Vor der Linie außerhalb des HQ-Bereichs gilt „Verteile dich und verteidige die Stellung“. So bleiben die Trupps auch an einem eroberten Punkt im Niemandsland. Die zusätzlichen Zielgräben A, B und C und spätere Einstürze verschieben diese Grenze nicht.
@@ -880,3 +882,25 @@ verkürzt die Spielansicht. Die Schussgeräusche sind synthetisch.
 Alle Zeiten, Reichweiten, Trefferwerte und Kosten bleiben unverändert.
 Nur die feste MG-Stellung hinterlässt dauerhafte Deckung. Die Reste
 eines mobilen Geschützes verblassen nach 2,4 Sekunden.
+
+## Zugausbildung und Artillerietreffer · 19. Dezember 2026
+
+Die folgenden Festlegungen des Auftraggebers gelten für beide Seiten. Sie
+dienen der Spielbalance. Die Zahlen sind Spielwerte.
+
+- Infanterie, Scharfschützen und Flammenwerfer werden im Zug ausgebildet.
+  Die Kasernenwahl „Ausrücken“ und G an der Kaserne entfallen. Beim
+  Auflösen bleiben fertige Trupps frei. Für offene Aufträge dieser drei
+  Typen gilt der manuelle Storno einschließlich Rückerstattung. Pioniere,
+  Sanitäter und Offiziere bleiben einzeln bestellbar.
+- Die Bilder der Kaserne und Waffenfabrik öffnen die Produktion beim
+  Überfahren. Die Zugplanung bleibt nach dem Bestellen offen und pausiert
+  das Einzelspiel. Die Auswahl der letzten Vorlage gilt für die Partie.
+- Flammenwerfer treffen für 38 Punkte und auf acht Nachbarfeldern für
+  19 Punkte, auch eigene Truppen. Bei freier Zielwahl haben sie Vorrang.
+- HQ und MG-Nest gewinnen jeweils zwei Felder Bauradius. Kaserne,
+  Waffenfabrik, Flugplatz, Sandsäcke, Stacheldraht und intakte eigene
+  Grabenfelder erhalten Radius zwei. Der Ballon liefert weiter nur Sicht.
+- Artillerie hinterlässt am Einschlagort auf offenem Boden einen
+  Granattrichter mit den bisherigen Regeln für Deckung, verzögerten
+  Ausstieg und Bauverbot. Im Graben gilt weiter die Einsturzregel.

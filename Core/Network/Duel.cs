@@ -176,7 +176,7 @@ public sealed partial class Battle
             w.Write(p.LastAttack); w.Write(p.PlatoonNumber ?? -1); w.Write((int?)p.Assignment?.Kind ?? -1);
             w.Write(p.Assignment?.ReferenceId ?? -1); w.Write(p.Halted); w.Write((int)p.Preference);
             w.Write((int?)p.Override ?? -1); w.Write(p.ManualBayonet); w.Write(p.Garrisoned);
-            w.Write((int?)p.Flight?.Phase ?? -1); w.Write((int?)p.Rally ?? -1);
+            w.Write((int?)p.Flight?.Phase ?? -1);
         }
         foreach (var (id,line) in training.OrderBy(pair=>pair.Key))
         {
@@ -191,6 +191,8 @@ public sealed partial class Battle
         foreach (var (cell,hp) in houses.OrderBy(pair=>pair.Key.Y).ThenBy(pair=>pair.Key.X))
         { CellValue(cell); w.Write(hp); }
         foreach (var cell in breaches.OrderBy(c=>c.Y).ThenBy(c=>c.X)) CellValue(cell);
+        w.Write(shellCraters.Count);
+        foreach (var cell in shellCraters.OrderBy(c=>c.Y).ThenBy(c=>c.X)) CellValue(cell);
         foreach (var shot in incoming) { CellValue(shot.From); CellValue(shot.Impact.At); w.Write(shot.Impact.Born); }
         return BinaryPrimitives.ReadUInt64LittleEndian(SHA256.HashData(buffer.GetBuffer().AsSpan(0,(int)buffer.Length)));
     }

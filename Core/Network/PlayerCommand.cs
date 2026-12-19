@@ -6,7 +6,7 @@ public enum PlayerAction
 {
     Target, Order, Assist, Retreat, CeaseFire, Release, Dismantle,
     Build, Line, Posture, Bayonet, Autonomy, Succession, Train, Recruit,
-    Cancel, Rally, Plan, Fill, Enlist, Detach, Defend, Tactic, Recall,
+    Cancel, Plan=17, Fill, Enlist, Detach, Defend, Tactic, Recall,
     Replace, Reinforce, Disband, Accept
 }
 
@@ -60,11 +60,10 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             PlayerAction.Autonomy => Option==0 && (Value==0 ? count>0 : Enum.IsDefined((Autonomy)(Value-1))),
             PlayerAction.Succession => count==0 && Option==0 && Enum.IsDefined((Succession)Value),
             PlayerAction.Train => count==1 && Option is 1 or 5 or 10 &&
-                (((Kind)Value).Trained() || ((Kind)Value).Artillery()),
+                (((Kind)Value).Trained() && !((Kind)Value).PlatoonOnly() || ((Kind)Value).Artillery()),
             PlayerAction.Recruit => count==1 && Option is >=1 and <=Platoon.Limit &&
                 PlatoonPlan.Types.Contains((Kind)Value),
             PlayerAction.Cancel => count==1 && flag,
-            PlayerAction.Rally => count==1 && Enum.IsDefined((RallyMode)Value) && Option==0,
             PlayerAction.Plan => count==1 && Option==0,
             PlayerAction.Fill => count==1 && plain,
             PlayerAction.Detach => group && count>0 && Option==0,
@@ -100,7 +99,6 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             case PlayerAction.Train: return battle.Train(side,Id,(Kind)Value,Option);
             case PlayerAction.Recruit: return battle.TrainForOfficer(side,Id,(Kind)Value,Option);
             case PlayerAction.Cancel: return battle.CancelTraining(side,Id,Value,Option==1) ? null : "Auftrag nicht verfügbar";
-            case PlayerAction.Rally: return battle.SetRally(side,Id,(RallyMode)Value);
             case PlayerAction.Plan: return battle.PlanOfficer(side,Id,Plan!,Value==0 ? null : Value-1);
             case PlayerAction.Fill: return battle.FillPlatoon(side,Id,Plan!);
             case PlayerAction.Enlist: return battle.Enlist(side,Ids);

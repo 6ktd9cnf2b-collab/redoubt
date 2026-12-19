@@ -9,7 +9,7 @@ public sealed partial class Battle
         if (path.Length==0) return 0;
         int ticks=Math.Max(1,unit.MoveAt-view.Tick);
         for (int i=0;i<path.Length-1;i++)
-            ticks+=view.Map.TravelTicks(i==0 ? unit.Cell : path[i-1],path[i]);
+            ticks+=view.TravelTicks(i==0 ? unit.Cell : path[i-1],path[i]);
         return ticks;
     }
 

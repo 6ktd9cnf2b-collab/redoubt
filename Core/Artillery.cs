@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Numerics;
 
 namespace Redoubt;
@@ -10,6 +11,11 @@ public readonly record struct ShotMark(Vector3 Position, Vector3 Direction);
 
 public partial record BattleView
 {
+    // Persistent terrain belongs to this battle, never to the shared scenario.
+    public ImmutableHashSet<Cell> ShellCraters { get; init; } = [];
+    public bool Crater(Cell cell) => Map.Crater(cell) || ShellCraters.Contains(cell);
+    public int TravelTicks(Cell from,Cell to) => Map.TravelTicks(from,to,ShellCraters);
+
     internal Shell[] Incoming { get; init; } = [];
 
     public IEnumerable<Cell> FiringGuns() => Incoming
@@ -55,6 +61,14 @@ public partial record BattleView
 public sealed partial class Battle
 {
     public const int WarningTicks = 6;
+    private ImmutableHashSet<Cell> shellCraters = [];
+    private bool Crater(Cell cell) => Map.Crater(cell) || shellCraters.Contains(cell);
+    private int TravelTicks(Cell from,Cell to) => Map.TravelTicks(from,to,shellCraters);
+
+    private bool OpenGround(Cell cell) => board.Open(cell) && !Map.RoughGround.Contains(cell) &&
+        !houses.ContainsKey(cell) && WreckAnchor(cell)==null &&
+        !pieces.Values.Any(p=>!p.Kind.Mobile() && p.Occupies(cell));
+
     private readonly List<Shell> incoming = [];
     private readonly Random scatter;
     private readonly Dictionary<int,Piece> smallArms = [];
@@ -163,7 +177,7 @@ public sealed partial class Battle
             var path = board.NearestRoute(unit.Cell,goals,blocked,breaches,false,includeHouses:true);
             if (path is not {Length:>0} || path.Length>reach)
                 continue;
-            if (path.Length==1 || start+Map.TravelTicks(unit.Cell,path[0])<=deadline)
+            if (path.Length==1 || start+TravelTicks(unit.Cell,path[0])<=deadline)
                 return path[^1];
         }
         return null;

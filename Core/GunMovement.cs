@@ -12,12 +12,12 @@ public sealed partial class Battle
         yield return new(site.Right,site.Bottom+1);
     }
 
-    private static bool GunGround(Board board, Scenario map, Cell cell) =>
-        board.Open(cell) && !map.RoughGround.Contains(cell);
+    private static bool GunGround(Board board, Scenario map, IReadOnlySet<Cell> craters, Cell cell) =>
+        board.Open(cell) && !map.RoughGround.Contains(cell) && !craters.Contains(cell);
 
     public static string? GunDestinationError(BattleView view, IReadOnlySet<int> selected, Cell goal)
     {
-        if (!GunGround(view.Board,view.Map,goal)) return "Geschütze brauchen ebenen Boden";
+        if (!GunGround(view.Board,view.Map,view.ShellCraters,goal)) return "Geschütze brauchen ebenen Boden";
         if (view.Own.Any(p=>selected.Contains(p.Id) && p.Kind.Artillery() && p.Cell==goal)) return null;
         return view.Own.Concat(view.Contacts).Any(p=>p.Kind!=Kind.Biplane && p.Occupies(goal)) ? OccupiedSite : null;
     }
@@ -26,7 +26,7 @@ public sealed partial class Battle
     {
         foreach (var door in Exits(post.Area))
         {
-            if (!GunGround(board,Map,door) || occupied.Contains(door))
+            if (!GunGround(board,Map,shellCraters,door) || occupied.Contains(door))
                 continue;
             int id = nextId;
             Add(post.Side,kind,door,Tick);
@@ -43,6 +43,7 @@ public sealed partial class Battle
             TravelObstacles(view,gun);
         // Blocking these cells also bars cutting across their corners.
         blocked.UnionWith(view.Map.RoughGround);
+        blocked.UnionWith(view.ShellCraters);
         return blocked;
     }
 
@@ -127,6 +128,7 @@ public sealed partial class Battle
         }
         var blocked=TravelObstacles(board,gun,Tick,pieces.Values);
         blocked.UnionWith(Map.RoughGround);
+        blocked.UnionWith(shellCraters);
         if (!blocked.Contains(goal) && board.Route(gun.Cell,goal,blocked,firstStep:occupied) is {Length:>0} path)
             plans.Add(new(gun,path));
         else
@@ -137,7 +139,7 @@ public sealed partial class Battle
     {
         occupied.Remove(gun.Cell);
         occupied.Add(next);
-        pieces[gun.Id]=gun with { Cell=next, MoveAt=Tick+2*Map.TravelTicks(gun.Cell,next),
+        pieces[gun.Id]=gun with { Cell=next, MoveAt=Tick+2*TravelTicks(gun.Cell,next),
             Target=next==gun.Target ? null : gun.Target, Assignment=next==gun.Target ? null : gun.Assignment };
     }
 }

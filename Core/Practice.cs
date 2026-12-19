@@ -10,6 +10,7 @@ public sealed partial class Battle
 
     private void DeployPlatoons()
     {
+        const int stagingRadius=5;
         var occupied = pieces.Values.OccupiedCells();
         foreach (var side in Enum.GetValues<Side>())
         {
@@ -26,7 +27,7 @@ public sealed partial class Battle
                 bool Free(Cell c) => board.Open(c) && !occupied.Contains(c) && !line.BeyondFront(c) &&
                     !board.Trenches.Contains(c) && !home.Within(c,2) && board.Route(c,front)!=null;
                 var leader = Nearby(centre,Platoon.Radius).Where(Free)
-                    .OrderBy(c=>home.Within(c,BaseRadius)).ThenBy(c=>c.Distance(centre))
+                    .OrderBy(c=>home.Within(c,stagingRadius)).ThenBy(c=>c.Distance(centre))
                     .First(c=>Nearby(c,4).Count(Free)>=practicePlatoon.Length);
                 var sites = Nearby(leader,4).Where(Free).ToList();
                 int first = nextId;
@@ -35,7 +36,7 @@ public sealed partial class Battle
                     int Cost(Cell c)
                     {
                         int crowd = pieces.Values.Where(p=>p.Id>=first).Sum(p=>Crowding(kind,c,p.Kind,p.Cell));
-                        return 8*crowd + Math.Abs(c.Distance(leader)-3) + (home.Within(c,BaseRadius) ? 5 : 0);
+                        return 8*crowd + Math.Abs(c.Distance(leader)-3) + (home.Within(c,stagingRadius) ? 5 : 0);
                     }
                     var cell = kind==Kind.Officer ? leader : sites.MinBy(c=>(Cost(c),Map.Crater(c)));
                     sites.Remove(cell);

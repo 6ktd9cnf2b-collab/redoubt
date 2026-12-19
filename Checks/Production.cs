@@ -169,9 +169,17 @@ internal static class ProductionChecks
         game.Add(Owner,Kind.Nest,new(8,4),0);
         game.OrderLine(Owner,Kind.Wire,new(10,5),new(4,5));
         game.Dismantle(Owner,game.Observe(Owner).Own.Single(p=>p.Kind==Kind.Nest).Id);
-        Step(game,40);
+        Step(game,56);
         var wire = game.Observe(Owner).Own.Where(p=>p.Kind==Kind.Wire).ToArray();
-        Check(wire.Length==4 && wire.All(p=>p.Cell.X<=6 || p.Cell.X==10),"Gebietsverlust");
+        Check(wire.Length==7 && wire.All(p=>p.Ready(game.Tick)),"Fertiger Draht erweitert die Baulinie");
+        game=Course();
+        game.Add(Owner,Kind.Nest,new(17,7),0);
+        Check(game.OrderLine(Owner,Kind.Wire,new(17,8),new(17,10))==null,"Baulinie auf Außenposten");
+        foreach (var post in game.Observe(Owner).Own.Where(p=>p.Kind is Kind.Nest or Kind.Wire))
+            game.Dismantle(Owner,post.Id);
+        Step(game,24);
+        Check(game.Observe(Owner).Lines.Count==0 && !game.Observe(Owner).Own.Any(p=>p.Kind==Kind.Wire),
+            "Gebietsverlust ohne fertigen Abschnitt");
     }
 
     private static void Aircraft()

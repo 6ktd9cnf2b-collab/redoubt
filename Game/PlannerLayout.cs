@@ -69,7 +69,7 @@ public partial class Main
             AtSchool ? planIndex==null ? "Zug zusammenstellen" : "Offiziersauftrag ändern" :
             EditingGroup is Platoon group ? $"{group.Number}. Zug auffüllen" : "Zug bilden";
         Text(title,o.X+49,o.Y+26,17,Brass);
-        Text("Pause",o.X+356,o.Y+25,12,Muted,true);
+        Text(duel==null ? "Pause" : "Live",o.X+356,o.Y+25,12,Muted,true);
         PlanButton(PlanClose,"×");
         if (orphan!=null) { DrawSuccession(orphan); return; }
         Text("Zugvorlage",o.X+12,o.Y+60,14,Ivory);

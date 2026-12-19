@@ -543,8 +543,11 @@ public partial class Lobby
         Press(Key.F1);
         active._Process(5);
         Click(active.Screen(site));
-        Press(Key.Key2);
-        active._Process(6);
+        int School()=>match.View.Own.Single(p=>p.Kind==Kind.Barracks).Id;
+        Require(match.Match.PlanOfficer(match.Player,School(),new([Kind.Sniper]))==null,"Scharfschütze im Zug");
+        active._Process(14);
+        Require(match.Match.Disband(match.Player,4)==null,"Scharfschütze freigeben");
+        active._Process(Session.StepSeconds);
         if (!active.Practice || match.View.Own.Count(p=>p.Kind==Kind.Sniper)!=7 ||
             !match.View.UnlimitedSupply || match.View.Finished || match.View.Contacts is not [{ Kind:Kind.HQ }])
             throw new Exception("Übung oder Scharfschützen fehlen");
@@ -576,13 +579,15 @@ public partial class Lobby
         Click(active.Screen(site));
         active._Process(8);
         Click(active.Screen(site));
-        Press(Key.Key1);
-        Click(active.RecruitButton(0,1).GetCenter());
-        Press(Key.Key2);
-        Press(Key.Key3);
+        Require(match.Match.PlanOfficer(match.Player,School(),
+            new([..Enumerable.Repeat(Kind.Infantry,6),Kind.Sniper,Kind.Flame]))==null,"Gemischter Zug");
         Press(Key.P);
         Press(Key.Escape);
-        active._Process(86);
+        active._Process(52);
+        int[] fighters=match.View.Members(4).Where(p=>p.Kind.PlatoonOnly()).Select(p=>p.Id).ToArray();
+        Require(match.Match.Disband(match.Player,4)==null,"Zug für Rückzug auflösen");
+        match.Match.Order(match.Player,fighters,OrderKind.Retreat);
+        active._Process(75);
         var recruits = match.View.Own.Where(p=>p.Automatic!=null).ToArray();
         bool InPosition(Piece p)
         {
@@ -595,7 +600,8 @@ public partial class Lobby
         Press(Key.Q);
         for (int i=0;i<3;i++)
             Click(active.SidebarRow(i).GetCenter(),shift:true);
-        if (!match.Selection.SetEquals(recruits.Select(p=>p.Id)))
+        int leader=match.View.Own.Single(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null).Id;
+        if (!match.Selection.SetEquals(recruits.Select(p=>p.Id).Append(leader)))
             throw new Exception("Auswahl der neuen Trupps fehlgeschlagen");
         Press(Key.C);
         active._Process(1);

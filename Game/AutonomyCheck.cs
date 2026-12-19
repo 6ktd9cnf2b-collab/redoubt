@@ -49,6 +49,11 @@ public partial class Lobby
         {
             active._Process(1);
             var current=match.View;
+            // Test independent squads after their platoons have finished training.
+            if (recruit)
+                foreach (var group in current.Platoons.Where(g=>!current.Training.Values.Any(line=>
+                    line.Batches.Any(b=>b.PlatoonNumber==g.Number))))
+                    match.Match.Disband(player,group.Number);
             for (int i=0;i<current.Control.Length;i++)
             {
                 var state=current.Captures[i];
@@ -154,16 +159,19 @@ public partial class Lobby
         active._Process(Kind.Barracks.Info().Seconds);
         var school = match.View.Own.Single(p=>p.Kind==Kind.Barracks);
         Click(active.Screen(site));
-        foreach (int row in new[] {0,1,0,2})
+        Click(active.CheckBuildMenu(Kind.Barracks).Plan.GetCenter());
+        foreach (int specialist in new[]{1,4})
         {
-            if (row==0)
-                Click(active.RecruitButton(row,1).GetCenter());
-            else
-                for (int i=0; i<3; i++)
-                    Click(active.RecruitButton(row,0).GetCenter());
+            Click(active.PresetButton.GetCenter());
+            Click(active.NewRoster.GetCenter());
+            for (int i=0;i<5;i++) Click(active.AdjustButton(0,true).GetCenter());
+            for (int i=0;i<3;i++) Click(active.AdjustButton(specialist,true).GetCenter());
+            Click(active.PlanSubmit.GetCenter());
         }
-        if (!match.View.Training.TryGetValue(school.Id,out var orders) || orders.Count!=16)
+        if (!match.View.Training.TryGetValue(school.Id,out var orders) || orders.Count!=2 ||
+            orders.Batches.Any(b=>b.Plan?.Roster.Length!=8))
             throw new Exception("Ausbildung in der Grabenherrschaft fehlt");
+        Press(Key.Escape);
         Press(Key.Escape);
         ScrollMap(active,home,MouseButton.WheelDown,42);
     }

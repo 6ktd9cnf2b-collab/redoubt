@@ -60,7 +60,7 @@ internal static class Balloons
         var seen = View();
         Require(seen.Visible(edge) && !seen.Visible(new(edge.X + 1, edge.Y)) &&
             seen.Contacts.Any(p => p.Kind.GroundTroop()), "Falscher Sichtbereich");
-        Require(!seen.InTerritory(new(8, 2)) && seen.Income == Battle.BaseIncome, "Ballon erweitert Bau oder Nachschub");
+        Require(seen.Own.Single(p=>p.Kind==Kind.Balloon).BuildRadius(seen.Tick)==0 && seen.Income == Battle.BaseIncome, "Ballon erweitert Bau oder Nachschub");
         var balloon = seen.Own.Single(p => p.Kind == Kind.Balloon);
         Require(battle.Command(owner, [balloon.Id], EnemySite) != null && !balloon.Kind.Mobile(), "Ballon ist mobil");
         Require(battle.Dismantle(owner, balloon.Id) == null && !View().Visible(edge), "Ballonsicht nach Rückbau");

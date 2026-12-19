@@ -41,6 +41,7 @@ internal sealed partial class Landscape
     internal void Update(BattleView view,BattleView? previous = null)
     {
         UpdateBanks(view.Breaches);
+        UpdateCraters(view.ShellCraters);
         bool dirty = false;
         if (view.Tick==0 && (HasTracks || impressions.Count>0))
         {

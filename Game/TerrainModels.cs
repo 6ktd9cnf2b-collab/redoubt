@@ -3,6 +3,7 @@ using Redoubt;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Collections.Immutable;
 
 internal sealed partial class Landscape
 {
@@ -54,19 +55,81 @@ internal sealed partial class Landscape
     private readonly List<(string Prefix, Mesh[] Meshes, List<MultiMesh> Batches)> scenery = [];
     private int sceneryLevel;
 
-    private void PrepareCraters()
+    private ImmutableHashSet<Cell> shells = [];
+    private readonly Dictionary<(int Style,int X,int Y),MultiMesh> shellRims = [];
+    private float CraterFloor(Cell cell) => map.Grade(cell.X,cell.Y)-Scenario.CraterDepth;
+
+    private void PrepareCrater(Cell cell)
     {
-        foreach (var cell in map.Board.Cells().Where(map.Crater))
+        // Derive shape and orientation from location. Changes to the
+        // vegetation or game mode must not move any of the rims.
+        var random = new Random(cell.X*7919+cell.Y*31);
+        int style = random.Next(Bowls.Length);
+        float scale = .87f+.22f*random.NextSingle();
+        var rotation = new Basis(Vector3.Up,random.NextSingle()*Mathf.Tau);
+        var basis = rotation.ScaledLocal(new(scale,1,scale));
+        var center = new Vector3(cell.X,map.Grade(cell.X,cell.Y),cell.Y);
+        craters[cell] = new(style, new(basis,center),basis.Inverse());
+    }
+
+    // Only the patches touching a changed bowl and the normals along their
+    // seams need rebuilding. The 2D relief pass shares these same meshes.
+    private void UpdateCraters(ImmutableHashSet<Cell> current)
+    {
+        if (shells==current) return;
+        var changed=shells.SymmetricExcept(current);
+        shells=current;
+        if (changed.Count==0) return;
+        foreach (var cell in changed)
+            if (current.Contains(cell)) PrepareCrater(cell);
+            else craters.Remove(cell);
+        const int radius=2*Subdivisions;
+        var dirty=new HashSet<(int X,int Z)>();
+        foreach (var cell in changed)
         {
-            // Derive shape and orientation from location. Changes to the
-            // vegetation or game mode must not move any of the rims.
-            var random = new Random(cell.X*7919+cell.Y*31);
-            int style = random.Next(Bowls.Length);
-            float scale = .87f+.22f*random.NextSingle();
-            var rotation = new Basis(Vector3.Up,random.NextSingle()*Mathf.Tau);
-            var basis = rotation.ScaledLocal(new(scale,1,scale));
-            var center = new Vector3(cell.X,map.Grade(cell.X,cell.Y),cell.Y);
-            craters[cell] = new(style, new(basis,center),basis.Inverse());
+            int x=(cell.X+6)*Subdivisions, z=(cell.Y+6)*Subdivisions;
+            for (int j=z-radius;j<=z+radius;j++)
+            for (int i=x-radius;i<=x+radius;i++)
+            {
+                float u=i/(float)Subdivisions-6, v=j/(float)Subdivisions-6;
+                int index=j*(columns+1)+i;
+                float h=Height(u,v,new(Mathf.RoundToInt(u),Mathf.RoundToInt(v)),out surfaces[index],out tracks[index]);
+                heights[index]=h;
+                low=Math.Min(low,h-.1f);
+                high=Math.Max(high,h+.1f);
+            }
+            foreach (var origin in patches.Keys)
+                if (Math.Abs(origin.X+PatchSpan/2-x)<=PatchSpan/2+radius+1 &&
+                    Math.Abs(origin.Z+PatchSpan/2-z)<=PatchSpan/2+radius+1)
+                    dirty.Add(origin);
+        }
+        foreach (var origin in dirty) DrawPatch(origin.X,origin.Z,patches[origin]);
+        UploadHeights();
+        soil.SetShaderParameter("reuse_relief",false);
+        stillFrames=0;
+        UpdateRims();
+    }
+
+    private void UpdateRims()
+    {
+        // At most one rim per tile. Reuse an 8 × 8 region's batch for later
+        // volleys and hide unused instances on restart.
+        foreach (var batch in shellRims.Values) batch.VisibleInstanceCount=0;
+        foreach (var cell in shells)
+        {
+            var crater=craters[cell];
+            var key=(crater.Style,cell.X/8,cell.Y/8);
+            if (!shellRims.TryGetValue(key,out var batch))
+            {
+                var (_,meshes,batches)=scenery.Single(s=>s.Prefix==$"Rim{crater.Style}L");
+                batch=new MultiMesh { TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
+                    Mesh=meshes[sceneryLevel],InstanceCount=64,VisibleInstanceCount=0 };
+                Ground.AddChild(new MultiMeshInstance3D { Multimesh=batch, ExtraCullMargin=.52f });
+                batches.Add(batch);
+                shellRims[key]=batch;
+            }
+            batch.SetInstanceTransform(batch.VisibleInstanceCount,crater.Rim);
+            batch.VisibleInstanceCount++;
         }
     }
 
@@ -77,8 +140,8 @@ internal sealed partial class Landscape
         clay.SetShaderParameter("loam",Workshop.Bake("Loam"));
         clay.SetShaderParameter("soil_scan",GD.Load<Texture2D>("res://Soil.png"));
         clay.SetShaderParameter("chalk",village || map.Landmark!=null ? 1f : .57f);
-        foreach (var group in craters.Values.GroupBy(c=>c.Style))
-            Place(root,$"Rim{group.Key}L",clay,group.Select(c=>(c.Rim,Colors.White)).ToList(),.52f);
+        for (int i=0;i<Bowls.Length;i++)
+            Place(root,$"Rim{i}L",clay,craters.Values.Where(c=>c.Style==i).Select(c=>(c.Rim,Colors.White)).ToList(),.52f);
         if (map.Landmark is { Center: var center })
         {
             var origin = new Vector3(center.X,map.Elevation(center),center.Y);

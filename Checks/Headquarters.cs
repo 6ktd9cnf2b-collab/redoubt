@@ -33,8 +33,8 @@ internal static class HeadquartersChecks
             foreach (var door in Board.Cardinal(site))
                 if (map.Board.Open(door) && !test.Observe(side).Own.Any(p=>p.Occupies(door)))
                     test.Add(side,Kind.Sandbags,door,0);
-            Require(test.Train(side,school.Id,Kind.Infantry)==null,"Ausbildung");
-            for (int i=0;i<Kind.Infantry.Info().BuildTicks;i++) test.Advance();
+            Require(test.Train(side,school.Id,Kind.Pioneer)==null,"Ausbildung");
+            for (int i=0;i<Kind.Pioneer.Info().BuildTicks;i++) test.Advance();
             var blocked = test.Observe(side);
             Require(blocked.Training.ContainsKey(school.Id),"Ausgang führt durch HQ");
             var gate = blocked.Own.First(p=>p.Kind==Kind.Sandbags);

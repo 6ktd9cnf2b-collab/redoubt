@@ -57,6 +57,15 @@ public partial class Main
     private void CheckRelief()
     {
         landscape.CheckGrass();
+        Cell[] impacts=[..view.Board.Cells().Where(c=>Location.Terrain(c)=='.' &&
+            (c.X+6)%8==0 && (c.Y+6)%8==0).Take(6)];
+        var landed=view with { ShellCraters=[..impacts],Tick=1 };
+        landscape.Update(landed,view);
+        landscape.Update(landed with {Tick=50},landed);
+        foreach (var cell in impacts)
+            if (Math.Abs(landscape.FloorAt(new(cell.X,0,cell.Y))-landed.Ground(cell))>.0001f)
+                throw new Exception($"Granattrichter und Spielfeld bei {cell} versetzt");
+        landscape.Update(view);
         var saved = (focus, yaw, overhead, camera.Size, blueprint);
         int centres = 0, corners = 0;
         foreach (var cell in view.Board.Cells())
@@ -119,14 +128,16 @@ public partial class Main
         camera.Near = 1;
         camera.Far = 24;
         var soldier = view.Own.First(p=>p.Kind==Kind.Infantry);
-        async Task Shot(string title, Cell cell, float height, float zoom, Vector3 offset, bool occupied)
+        async Task Shot(string title, Cell cell, float height, float zoom, Vector3 offset, bool occupied, bool impact=false)
         {
-            var center = new Vector3(cell.X,Location.Elevation(cell)+height,cell.Y);
+            view = session.View with { Own=occupied ? [soldier with { Cell=cell }] : [], Contacts=[] };
+            if (impact) view=view with { ShellCraters=[cell], Tick=60 };
+            landscape.Update(view);
+            var center = new Vector3(cell.X,view.Ground(cell)+height,cell.Y);
             camera.Size = zoom;
             camera.Position = center+offset;
             camera.LookAt(center);
             landscape.Detail(zoom);
-            view = session.View with { Own=occupied ? [soldier with { Cell=cell }] : [], Contacts=[] };
             troops.Reset();
             troops.Update(view,false,0,zoom);
             await SaveFigures(output,$"{Location.Name}-{title}");
@@ -139,6 +150,7 @@ public partial class Main
         await Shot("Trichter",crater,.13f,1.35f,new(1,8,4),false);
         await Shot("Böschung",crater,.26f,2.1f,new(3,4,7),true);
         await Shot("Wiese",Location.IsVillage ? new(19,10) : new(18,12),.23f,.84f,new(4,2,7),true);
+        await Shot("Granattrichter",Location.IsVillage ? new(19,10) : new(18,12),.23f,3,new(4,2,7),true,true);
         await Shot("Bewuchs",tree,.45f,5,new(2,7,5),false);
     }
 

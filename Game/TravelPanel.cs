@@ -48,8 +48,8 @@ public partial class Main
             var from=unit.Cell;
             foreach (var cell in walk.Path)
             {
-                bool slowStep=Location.TravelTicks(from,cell)>=(from.X!=cell.X && from.Y!=cell.Y ? 5 : 4)
-                    || view.Board.Trenches.Contains(cell) || Location.Crater(from);
+                bool slowStep=view.TravelTicks(from,cell)>=(from.X!=cell.X && from.Y!=cell.Y ? 5 : 4)
+                    || view.Board.Trenches.Contains(cell) || view.Crater(from);
                 rough|=slowStep;
                 var a=Screen(from);
                 var b=Screen(cell);

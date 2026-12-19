@@ -6,7 +6,7 @@ public enum DuelMode { Headquarters, Trenches, Front }
 public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
 {
     internal const int Length=4;
-    internal const byte Version=2;
+    internal const byte Version=3;
     public Scenario Map => (Mode==DuelMode.Headquarters ? Somme.Maps : Somme.TrenchMaps)[Location];
 
     internal byte[] Encode() => [Version,(byte)Location,(byte)Mode,(byte)Host];

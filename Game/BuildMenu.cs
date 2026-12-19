@@ -35,6 +35,27 @@ public partial class Main
 
     private int? collapsedBuilding;
     private bool dismissedByClick;
+    private int? hoveredBuilding;
+
+    // A preview never changes the selection. Keep the route from the
+    // picture through the label and the gap to the menu clickable.
+    private void PreviewProduction()
+    {
+        if (folded || Inspecting || Targeting || blueprint!=null || drag!=null || lineDrag!=null || expanded!=null)
+        {
+            hoveredBuilding=null;
+            return;
+        }
+        if (InSidebar(cursor) && cursor.X<50)
+        {
+            int index=RowAtCursor();
+            hoveredBuilding=index>=FirstBuilding && BuildingRows[index-FirstBuilding].Site is
+                {Kind:Kind.Barracks or Kind.Factory} site && site.Ready(view.Tick) ? site.Id : null;
+        }
+        else if (hoveredBuilding!=null && !(BuildingMenu is BuildMenuLayout menu &&
+            (menu.Contains(cursor) || cursor.X<Rail && cursor.Y>=menu.Bounds.Position.Y && cursor.Y<menu.Bounds.End.Y)))
+            hoveredBuilding=null;
+    }
 
     private Piece? SelectedBuilding
     {
@@ -61,7 +82,10 @@ public partial class Main
     {
         get
         {
-            if (SelectedBuilding is not Piece site || collapsedBuilding==site.Id) return null;
+            var site=hoveredBuilding is int id && !folded && blueprint==null && !Targeting
+                ? Array.Find(view.Own,p=>p.Id==id && p.Ready(view.Tick)) : null;
+            site??=SelectedBuilding;
+            if (site==null || collapsedBuilding==site.Id && hoveredBuilding!=site.Id) return null;
             int count=site.Kind==Kind.HQ ? Roster.Construction.Count : Products(site.Kind).Length;
             float height=BuildMenuLayout.HeaderHeight+count*BuildMenuLayout.Step+3;
             if (site.Kind==Kind.Barracks) height+=38;
@@ -90,15 +114,17 @@ public partial class Main
         dismissedByClick=false;
         if (BuildingMenu is not BuildMenuLayout menu || !menu.Contains(cursor)) return repeat;
         if (right) return true;
-        if (menu.Site.Kind==Kind.Barracks && menu.Plan.HasPoint(cursor))
-        {
-            OpenPlanner(menu.Site);
-            return true;
-        }
         if (menu.Close.HasPoint(cursor))
         {
-            collapsedBuilding=menu.Site.Id;
+            hoveredBuilding=null;
+            if (SelectedBuilding?.Id==menu.Site.Id) collapsedBuilding=menu.Site.Id;
             dismissedByClick=true;
+            return true;
+        }
+        if (menu.Site.Kind==Kind.Barracks && menu.Plan.HasPoint(cursor))
+        {
+            if (hoveredBuilding!=null) SelectPiece(menu.Site);
+            OpenPlanner(menu.Site);
             return true;
         }
         int row=menu.RowAt(cursor);
@@ -111,7 +137,11 @@ public partial class Main
         else
         {
             int count=menu.QuantityAt(row,cursor);
-            if (count>0) Recruit(menu.Site,Products(menu.Site.Kind)[row],count);
+            if (count>0)
+            {
+                if (hoveredBuilding!=null) SelectPiece(menu.Site);
+                Recruit(menu.Site,Products(menu.Site.Kind)[row],count);
+            }
         }
         return true;
     }

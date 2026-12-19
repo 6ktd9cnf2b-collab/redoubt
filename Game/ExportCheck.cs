@@ -548,8 +548,18 @@ public partial class Lobby
         Press(Key.Key9);
         // Just inside the projected corner at the edge of HQ territory.
         // Both neighbouring centres are closer on screen but out of bounds.
-        var edge = new Cell(area.Right,area.Bottom+Battle.BaseRadius);
-        var beyond = new Cell(edge.X+1,edge.Y+1);
+        var preview=match.View;
+        var (edge,beyond)=(from e in preview.Board.Cells()
+            where area.Within(e,Battle.BaseRadius) && !area.Within(e,Battle.BaseRadius-1) &&
+                Battle.PlacementError(preview,Kind.Airfield,e)==null && active.FieldArea.HasPoint(active.Screen(e))
+            from dy in new[]{1,-1}
+            from dx in new[]{-1,1}
+            let b=new Cell(e.X+dx,e.Y+dy)
+            where preview.Board.Contains(b) && !preview.InTerritory(b) &&
+                !preview.InTerritory(new(e.X+dx,e.Y)) && !preview.InTerritory(new(e.X,e.Y+dy)) &&
+                active.FieldArea.HasPoint(active.Screen(b))
+            orderby active.Screen(b).DistanceSquaredTo(active.FieldArea.GetCenter())
+            select (e,b)).First();
         Click(active.Screen(beyond));
         if (match.View.Own.Any(p=>p.Kind==Kind.Airfield))
             throw new Exception("Flugplatz außerhalb des Baugebiets");
@@ -568,8 +578,12 @@ public partial class Lobby
         Require(match.Selection.SetEquals([gun.Id]) && gun.Assignment is FireOrder,"Feldartillerie im Dauerfeuer");
         await Drawn();
         Require(active.ArtilleryStatus?.Contains("Munition für ca.")==true,"Reichdauer in der Befehlsleiste");
+        // Isolate resupply from the opponent's next attack on the gun.
+        var opponent=match.Match.Observe(match.Computer);
+        match.Match.Command(match.Computer,opponent.Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id),null);
         for (int i=0;i<3*Battle.DeliveryTicks && match.View.HasAmmunition(gun);i++)
-            active._Process(Session.StepSeconds);
+            match.Match.Advance();
+        active._Process(Session.StepSeconds);
         var empty=match.View;
         var point=active.AmmunitionArea.GetCenter();
         using var motion=new InputEventMouseMotion { Position=point, GlobalPosition=point };
@@ -582,7 +596,8 @@ public partial class Lobby
             $"Munitionspause · {active.ArtilleryStatus}");
         if (capture) await Capture($"{empty.Map.Name}-Feuerpause");
         int delivery=Battle.DeliveryTicks-empty.Tick%Battle.DeliveryTicks;
-        active._Process(delivery*Session.StepSeconds);
+        for (int i=1;i<delivery;i++) match.Match.Advance();
+        active._Process(Session.StepSeconds);
         Require(match.View.Ammunition==empty.Ammunition+match.View.AmmunitionDelivery,"Munitionslieferung");
         active._Process(Session.StepSeconds);
         await Drawn();
@@ -998,18 +1013,14 @@ public partial class Lobby
             if (level != Difficulty.Schwer && second % 6 == 0)
             {
                 var goal = map.Base(player.Other());
-                var kind = second % 12 == 0 ? Kind.Flame : Kind.Infantry;
                 var post = match.View.Own.FirstOrDefault(p=>p.Kind==Kind.Barracks);
                 if (post==null && match.View.Supply>=Kind.Barracks.Info().Cost)
                     Build(Kind.Barracks,Site(Kind.Barracks,home with { Y=home.Y+1 }));
-                else if (post!=null && match.View.Supply>=kind.Info().Cost)
+                else if (post!=null && post.Ready(match.View.Tick) && match.View.CanFormPlatoon &&
+                    !match.View.Training.ContainsKey(post.Id) && match.View.Supply>=Kind.Officer.Info().Cost)
                 {
-                    if (post.Ready(match.View.Tick))
-                    {
-                        Click(active.Screen(post.Cell));
-                        Press(kind==Kind.Flame ? Key.Key3 : Key.Key1);
-                        Press(Key.Escape);
-                    }
+                    if (match.Match.PlanOfficer(player,post.Id,new([Kind.Infantry,Kind.Flame,Kind.Infantry])) is string error)
+                        throw new Exception(error);
                 }
                 if (!match.Match.Finished)
                 {

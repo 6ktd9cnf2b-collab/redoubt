@@ -53,7 +53,9 @@ Zug. Einem einzelnen Trupp kannst du jederzeit ein eigenes Ziel geben.
 Mit <kbd>F2</kbd> entscheidest du, wie selbstständig er handelt.
 **Dein direkter Befehl hat Vorrang.**
 
-In der **Kaserne** kannst du [eigene Zugvorlagen](docs/Spielhandbuch.md#zugvorlagen)
+Infanterie, Scharfschützen und Flammenwerfer bildest du im Zug aus.
+Zeige links auf das Bild der **Kaserne**, um das Menü zu öffnen.
+Dort kannst du [eigene Zugvorlagen](docs/Spielhandbuch.md#zugvorlagen)
 speichern. Mit **+** am Zug bestellst du die fehlenden Trupps nach.
 Fällt der Offizier, zeigt **!** einen möglichen [Führungswechsel](docs/Spielhandbuch.md#wenn-der-offizier-fällt)
 an. Ein freier Offizier übernimmt vor Ort den bisherigen Auftrag.

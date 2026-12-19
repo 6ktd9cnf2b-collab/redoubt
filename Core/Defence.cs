@@ -26,7 +26,7 @@ public sealed partial class Battle
         var at = unit.Cell;
         if (board.Trenches.Contains(at))
             return !breaches.Contains(at) && !at.Within(from,2);
-        return unit.Garrisoned || Map.Crater(at) || houses.GetValueOrDefault(at,-1)==0 ||
+        return unit.Garrisoned || Crater(at) || houses.GetValueOrDefault(at,-1)==0 ||
             WreckAnchor(at)!=null || BehindTree(at,from) || NearSandbags(unit,units);
     }
 

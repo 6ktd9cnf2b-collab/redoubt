@@ -176,7 +176,7 @@ public sealed partial class Battle
         if (!incoming.Any(s=>s.Impact.Contains(unit.Cell))) return null;
         return board.PassingPlaces(unit.Cell,occupied,breaches)
             .Where(c=>!incoming.Any(s=>s.Impact.Contains(c)))
-            .OrderBy(c=>c.Distance(goal)).ThenBy(c=>Map.TravelTicks(unit.Cell,c))
+            .OrderBy(c=>c.Distance(goal)).ThenBy(c=>TravelTicks(unit.Cell,c))
             .Cast<Cell?>().FirstOrDefault();
     }
 

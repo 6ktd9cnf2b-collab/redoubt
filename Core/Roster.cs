@@ -33,7 +33,7 @@ public static class Roster
     {
         [Kind.Infantry] = new("Infanterie", "Robuster Trupp für die Einnahme von Zonen", 28, 4, 140, 3, 12, 4),
         [Kind.Sniper] = new("Scharfschütze", "Großes Sichtfeld und hohe Reichweite", 80, 6, 80, 5, 24, 9, 7),
-        [Kind.Flame] = new("Flammenwerfer", "Beim Verlust zu 80 % Explosion auf 2 × 2 Feldern", 90, 6, 120, 2, 19, 5),
+        [Kind.Flame] = new("Flammenwerfer", "38 Schaden · 19 auf Nachbarfeldern, auch für eigene Truppen", 90, 6, 120, 2, 38, 5),
         [Kind.Pioneer] = new("Pionier", "Baut und repariert Stellungen und Ballone im Umkreis", 75, 5, 110, 2, 7, 5),
         [Kind.Officer] = new("Offizier", "Führt bis zu zwölf weitere Trupps vor Ort", 100, 8, 85, 1, 4, 6),
         [Kind.Medic] = new("Sanitäter", "Unbewaffnet · Versorgt jeweils einen Verwundeten", 70, 5, 80, 0, 0, 0),
@@ -48,7 +48,7 @@ public static class Roster
         [Kind.Biplane] = new("Doppeldecker", "Kehrt nach dem Auftrag zum Flugplatz zurück", 95, 6, 100, 3, 11, 4, 8),
         [Kind.Balloon] = new("Beobachtungsballon", "Fester Standort mit Sicht auf 12 Felder im Umkreis",
             100, 8, 90, 0, 0, 0, 12),
-        [Kind.Barracks] = new("Kaserne", "Bildet alle sechs Bodentruppentypen aus", 120, 8, 320, 0, 0, 0),
+        [Kind.Barracks] = new("Kaserne", "Bildet Züge, Offiziere, Pioniere und Sanitäter aus", 120, 8, 320, 0, 0, 0),
         [Kind.HQ] = new("Hauptquartier", "Bei Verlust endet das Gefecht", 0, 0, 1600, 0, 0, 0, 6)
     };
 
@@ -63,6 +63,7 @@ public static class Roster
     public static bool Outpost(this Kind kind) => kind == Kind.Nest || kind.Artillery();
     public static Stats Info(this Kind kind) => types[kind];
     public static bool Artillery(this Kind kind) => kind is Kind.Light or Kind.Field or Kind.Heavy;
+    public static bool PlatoonOnly(this Kind kind) => kind is Kind.Infantry or Kind.Sniper or Kind.Flame;
     public static bool Trained(this Kind kind) => kind.GroundTroop();
     public static bool GroundTroop(this Kind kind) => kind is Kind.Infantry or Kind.Sniper or Kind.Flame or Kind.Pioneer or Kind.Officer or Kind.Medic;
     public static bool SupportRole(this Kind kind) => kind is Kind.Officer or Kind.Medic;
@@ -125,7 +126,6 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
         Assignment is not SecuredPosition &&
         (Assignment != null || Target != null && Automatic == null && Duty == null);
     public Posting? Automatic { get; init; }
-    public RallyMode? Rally { get; init; }
     public int GrenadeAt { get; init; }
     public Cell? LastAim { get; init; }
     public Flight? Flight { get; init; }
@@ -146,6 +146,13 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public Cell? RollFrom { get; init; }
     public bool InTransit(int tick) => Kind.Artillery() && (MoveAt > tick || Assignment is GunMove && Target != null);
     public bool Firing(int tick) => Ready(tick) && tick - LastAttack < Battle.TicksPerSecond;
+    public int BuildRadius(int tick) => !Ready(tick) || InTransit(tick) ? 0 : Kind switch
+    {
+        Kind.HQ => Battle.BaseRadius,
+        Kind.Nest => Battle.NestRadius,
+        Kind.Barracks or Kind.Factory or Kind.Airfield or Kind.Wire or Kind.Sandbags => Battle.ExtensionRadius,
+        _ => Kind.Artillery() ? Battle.OutpostRadius : 0
+    };
     public bool PioneerActive(int tick) => Kind == Kind.Pioneer && !Underground(tick) && Ready(tick) && MoveAt <= tick;
     public bool Underground(int tick) => Shelter is { } visit && tick>=visit.InsideAt;
     internal bool Observing(int tick) => Ready(tick) && !Underground(tick) && Flight?.OnGround != true;
@@ -214,7 +221,7 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
     public bool FriendlyHouse(Cell cell) => StandingHouse(cell) && Occupant(cell)?.Side==Side;
     public Piece? Occupant(Cell cell) => Own.FirstOrDefault(p => p.Garrisoned && p.Cell == cell)
         ?? Contacts.FirstOrDefault(p => p.Garrisoned && p.Cell == cell);
-    public bool Cover(Cell cell) => StandingHouse(cell) || Map.Crater(cell) || Ruin(cell) ||
+    public bool Cover(Cell cell) => StandingHouse(cell) || Crater(cell) || Ruin(cell) ||
         Map.Board.Trenches.Contains(cell) && !Breaches.Contains(cell);
 
     // Posture is a presentation of activity. Protection comes from the ground itself.
@@ -248,14 +255,15 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
 
     public bool InTerritory(Cell cell)
     {
-        if (Map.Headquarters(Side).Within(cell, Battle.BaseRadius))
-            return true;
         for (int i = 0; i < Control.Length; i++)
             if (Control[i] == Side && cell.Within(Map.Zones[i].Cell, Battle.ZoneRadius))
                 return true;
+        if (Map.Lines[(int)Side].Buildable(cell,Breaches)) return true;
         foreach (var post in Own)
-            if (post.Kind.Outpost() && post.Ready(Tick) && !post.InTransit(Tick) && cell.Within(post.Cell, Battle.OutpostRadius))
-                return true;
+        {
+            int radius=post.BuildRadius(Tick);
+            if (radius>0 && post.Area.Within(cell,radius)) return true;
+        }
         return false;
     }
 
@@ -264,7 +272,7 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
         if (type.Artillery())
             return Own.Any(p => p.Kind == Kind.Factory && p.Ready(Tick) && p.Occupies(cell));
         if (type.Trained())
-            return Own.Any(p => p.Kind == Kind.Barracks && p.Ready(Tick) && p.Cell == cell);
+            return !type.PlatoonOnly() && Own.Any(p => p.Kind == Kind.Barracks && p.Ready(Tick) && p.Cell == cell);
         if (InTerritory(cell))
             return true;
         if (type.Mobile())
@@ -275,7 +283,8 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
         return false;
     }
 
-    public float Ground(Cell cell) => Breaches.Contains(cell) ? Map.Grade(cell.X, cell.Y) - .07f : Map.Elevation(cell);
+    public float Ground(Cell cell) => Breaches.Contains(cell) ? Map.Grade(cell.X, cell.Y) - .07f :
+        ShellCraters.Contains(cell) ? Map.Grade(cell.X,cell.Y)-Scenario.CraterDepth : Map.Elevation(cell);
 
     public bool SeesAnyTile(Piece target) => Own.Any(p => p.Sees(target.Nearest(p.Cell),Tick));
     public bool Visible(Cell cell) => Own.Any(s => s.Sees(cell, Tick));

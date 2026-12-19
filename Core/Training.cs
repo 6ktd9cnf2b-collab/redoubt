@@ -2,8 +2,6 @@ using System.Collections.Immutable;
 
 namespace Redoubt;
 
-public enum RallyMode { Trench, Defend }
-
 // Replacements leave first. Only the tail expands the platoon's roster
 // and releases those new slots on cancellation or loss of the school.
 public readonly record struct Batch(Kind Kind, int Count, int? PlatoonNumber = null, int NewSlots = 0)
@@ -25,18 +23,7 @@ public sealed partial class Battle
     // when the next squad completes or the player cancels a batch.
     private readonly Dictionary<int,TrainingLine> training = [];
 
-    public string? SetRally(Side side, int building, RallyMode mode)
-    {
-        if (Paused || Finished)
-            return "Partie angehalten";
-        if (!Enum.IsDefined(mode))
-            return "Ungültiges Verhalten";
-        if (!pieces.TryGetValue(building,out var post) || post.Side!=side ||
-            post.Kind!=Kind.Barracks || !post.Ready(Tick))
-            return "Fertige eigene Kaserne wählen";
-        pieces[building] = post with { Rally = mode };
-        return null;
-    }
+    public const string NeedsPlatoon = "Diesen Trupp bei einem Offizier oder mit einer Zugvorlage bestellen";
 
     public string? Train(Side side, int building, Kind kind, int count = 1)
         => Enqueue(side,building,new(kind,count));
@@ -48,6 +35,8 @@ public sealed partial class Battle
             return "Partie angehalten";
         if (!kind.Trained() && !kind.Artillery() || count < 1)
             return "Ungültiger Ausbildungsauftrag";
+        if (kind.PlatoonOnly() && number==null)
+            return NeedsPlatoon;
         if (!pieces.TryGetValue(building,out var post) || post.Side != side ||
             post.Kind != (kind.Artillery() ? Kind.Factory : Kind.Barracks) || !post.Ready(Tick))
             return kind.Artillery() ? "Fertige eigene Waffenfabrik wählen" : "Fertige eigene Kaserne wählen";
@@ -74,12 +63,8 @@ public sealed partial class Battle
         var post = pieces[building];
         var batch = line.Batches[index];
         bool remove = wholeBatch || batch.Count == 1;
-        if (!Rules.UnlimitedSupply && remove && index == 0 && line.ReadyAt != null)
-            supply[(int)side] = Math.Min(9999,supply[(int)side]+batch.Kind.Info().Cost/2);
+        if (remove && index==0) RefundTraining(side,line);
         int release = remove ? batch.NewSlots : Math.Min(1,batch.NewSlots);
-        ReleaseSlots(side,batch,release);
-        // Cancelling the last slot can disband the platoon and free other jobs.
-        line = training[building];
         var remaining = remove ? line.Batches.RemoveAt(index) :
             line.Batches.SetItem(index,batch with { Count=batch.Count-1, NewSlots=batch.NewSlots-release });
         if (remaining.IsEmpty)
@@ -89,7 +74,16 @@ public sealed partial class Battle
             training[building] = new(remaining,remove && index == 0 ? null : line.ReadyAt);
             StartNext(post);
         }
+        // Releasing the last slot can disband the platoon. It must not
+        // find the same order in the queue and refund it twice.
+        ReleaseSlots(side,batch,release);
         return true;
+    }
+
+    private void RefundTraining(Side side,TrainingLine line)
+    {
+        if (!Rules.UnlimitedSupply && line.ReadyAt!=null)
+            supply[(int)side]=Math.Min(9999,supply[(int)side]+line.Current.Info().Cost/2);
     }
 
     private void ReleaseSlots(Side side, Batch batch, int count)
@@ -168,15 +162,7 @@ public sealed partial class Battle
         var doors = exits.Where(c=>board.Open(c) && !occupied.Contains(c)).ToArray();
         if (doors.Length==0)
             return false;
-        // Snapshot when the squad leaves. A later change or demolition
-        // must never recall guards to a different building.
-        bool automatic = defaults[(int)post.Side]>=Autonomy.Support;
-        bool defend = automatic && post.Rally==RallyMode.Defend && kind!=Kind.Pioneer && !kind.SupportRole();
-        // A door facing a trench bend can be a cul-de-sac once the local
-        // patrol area is enforced. Prefer room to spread on open ground.
-        bool OpenGround(Cell c) => board.Open(c) && !board.Trenches.Contains(c) && !occupied.Contains(c);
-        var door = defend ? doors.MaxBy(c=>(OpenGround(c),Board.Cardinal(c).Count(OpenGround))) :
-            doors.FirstOrDefault(c=>board.PassingPlaces(c,occupied,breaches).Any(),doors[0]);
+        var door = doors.FirstOrDefault(c=>board.PassingPlaces(c,occupied,breaches).Any(),doors[0]);
         int id = nextId;
         Add(post.Side,kind,door,Tick);
         var groups = platoons[(int)post.Side];
@@ -186,8 +172,8 @@ public sealed partial class Battle
             if (kind==Kind.Officer)
                 groups[number] = group with { Replacement=id };
         }
-        else if (automatic && job.Plan==null)
-            BeginPosting(pieces[id],post.Id,defend ? home : null);
+        else if (defaults[(int)post.Side]>=Autonomy.Support && job.Plan==null)
+            BeginPosting(pieces[id],post.Id);
         return true;
     }
 }

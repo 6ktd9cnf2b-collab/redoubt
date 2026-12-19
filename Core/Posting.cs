@@ -1,27 +1,15 @@
 namespace Redoubt;
 
 // A posting survives arrival and temporary cover. An explicit order replaces it.
-public sealed record Posting(int? BarracksId, bool Trench, bool AfterRetreat = false, Cell? DefendAt = null)
+public sealed record Posting(int? BarracksId, bool Trench, bool AfterRetreat = false)
 {
     internal const int Radius = 6;
     internal Cell? MedicPost { get; init; }
     public ShelterVisit? Bunker { get; init; }
     public bool Prone { get; init; }
 
-    // A nearby destination is insufficient if the shortest detour uses
-    // a distant ladder. A squad already in a trench can still leave it.
-    public Func<Cell,bool>? RouteLimit(BattleView view,Piece unit)
-    {
-        if (unit.SupportingRetreat) return Battle.SafeSupportRoute(view);
-        if (DefendAt is not Cell centre)
-            return null;
-        var board=view.Board;
-        var start=unit.Cell;
-        // A temporary move to cover can end just outside the perimeter.
-        int radius = Math.Max(Radius,centre.Distance(start));
-        bool inTrench = board.Trenches.Contains(start);
-        return c=>centre.Distance(c)<=radius && (inTrench || !board.Trenches.Contains(c));
-    }
+    public Func<Cell,bool>? RouteLimit(BattleView view,Piece unit) =>
+        unit.SupportingRetreat ? Battle.SafeSupportRoute(view) : null;
 }
 
 // Classify the original layout once. Across the axis between headquarters,
@@ -35,6 +23,15 @@ internal sealed class TrenchLine
     public readonly HashSet<Cell> Front;
     public readonly HashSet<Cell> Rear;
     internal readonly Cell[][] ReserveCover;
+    private readonly Dictionary<Cell,List<Cell>> construction = [];
+
+    public bool Buildable(Cell at,IReadOnlySet<Cell> breaches)
+    {
+        if (!construction.TryGetValue(at,out var sources)) return false;
+        foreach (var source in sources)
+            if (!breaches.Contains(source)) return true;
+        return false;
+    }
     public int Lane(Cell cell) => horizontal ? cell.Y : cell.X;
     public Cell Behind(Cell cell, int depth) => horizontal
         ? cell with { X=cell.X-depth*direction } : cell with { Y=cell.Y-depth*direction };
@@ -56,10 +53,22 @@ internal sealed class TrenchLine
         var own = map.Board.Trenches.Where(c=>!map.ObjectiveTrench(c) && 2*Depth(c)<Depth(other)).ToArray();
         Front = own.GroupBy(Lane).Select(row=>row.MaxBy(Depth)).ToHashSet();
         Rear = own.Except(Front).ToHashSet();
+        // Precompute the small set of possible contributors for each site.
+        // A collapsed section must not disable its intact neighbours.
+        const int radius=Battle.ExtensionRadius;
+        foreach (var source in own)
+        for (int x=source.X-radius;x<=source.X+radius;x++)
+        for (int y=source.Y-radius;y<=source.Y+radius;y++)
+        {
+            var at=new Cell(x,y);
+            if (!map.Board.Contains(at) || !at.Within(source,radius)) continue;
+            if (!construction.TryGetValue(at,out var sources)) construction[at]=sources=[];
+            sources.Add(source);
+        }
         // Cover is ranked by distance to the line, not to the returning
-        // squad. Only the terrain is fixed. Damage and occupancy change.
+        // squad. Any open cell can become cover after an impact.
         ReserveCover = own.Length==0 ? [] : map.Board.Cells()
-            .Where(c=>2*Depth(c)<Depth(other) && map.Terrain(c) is 'O' or '#')
+            .Where(c=>2*Depth(c)<Depth(other) && (map.Board.Open(c) || map.Terrain(c)=='#'))
             .GroupBy(c=>own.Min(t=>t.Distance(c))).OrderBy(g=>g.Key).Select(g=>g.ToArray()).ToArray();
         if (Front.Count>0)
         {
@@ -99,9 +108,9 @@ public sealed partial class Battle
         return true;
     }
 
-    private void BeginPosting(Piece unit,int? barracks,Cell? defendAt = null)
+    private void BeginPosting(Piece unit,int? barracks)
     {
-        var posted = unit with { Automatic = new(barracks,false,AfterRetreat:barracks==null,DefendAt:defendAt) };
+        var posted = unit with { Automatic = new(barracks,false,AfterRetreat:barracks==null) };
         pieces[unit.Id] = posted;
         AssignPost(posted,Observe(unit.Side));
     }
@@ -170,7 +179,7 @@ public sealed partial class Battle
             board.Route(unit.Cell,c,blocked,breaches,leaveHouse:unit.Garrisoned,allowed:limit)!=null;
 
         bool specialist=unit.Kind==Kind.Pioneer || unit.Kind.SupportRole();
-        if (order.DefendAt==null && (order.AfterRetreat || !specialist))
+        if (order.AfterRetreat || !specialist)
         {
             // Keep a valid place unless a better line or safe spacing becomes
             // available. Do not send settled squads back and forth to even gaps.
@@ -214,41 +223,27 @@ public sealed partial class Battle
             return ReservePosition(unit,view,line,blocked,claimed,limit);
         if (unit.SupportingRetreat) return null;
 
-        // Guards spread around their original site. Only reserves and
-        // pioneers may choose another building when their own disappears.
         var schools = friends.Where(p=>p.Kind==Kind.Barracks && p.Ready(Tick))
             .OrderBy(p=>p.Id!=order.BarracksId).ThenBy(p=>p.Cell.Distance(unit.Cell)).ThenBy(p=>p.Id).ToArray();
-        if (order.DefendAt is Cell centre)
-            return (StationNear(centre,order.BarracksId,true) ?? unit.Cell,order);
         foreach (var school in schools)
-            if (StationNear(school.Cell,school.Id,false) is Cell place)
+            if (StationNear(school.Cell,school.Id) is Cell place)
                 return (place,order with { BarracksId=school.Id,Trench=false });
         // No barracks left, or no way out. Remain available for a vacancy.
         return null;
 
-        Cell? StationNear(Cell origin,int? id,bool defending)
+        Cell? StationNear(Cell origin,int id)
         {
             int Distance(Cell c) => c.Distance(origin);
-            bool forward = defending && line.BeyondFront(origin);
             bool Allowed(Cell c) => !board.Trenches.Contains(c) && Free(c) &&
-                !schools.Any(b=>b.Cell.Distance(c)<=1) && (!forward || line.BeyondFront(c));
+                !schools.Any(b=>b.Cell.Distance(c)<=1);
             if (!order.Trench && order.BarracksId==id && Distance(current) is >=2 and <=Posting.Radius &&
                 Allowed(current) && Reachable(current))
                 return current;
             var waiting = board.Cells().Where(c=>Distance(c) is >=2 and <=Posting.Radius && board.Open(c) && Allowed(c));
-            // In a narrow pocket, filling the nearest spots first can
-            // seal off the only route out for the rest of the queue.
-            bool narrow = defending && Board.Cardinal(origin).Count(c=>board.Open(c) &&
-                !board.Trenches.Contains(c) && Free(c))<=2;
-            (bool Crowded,int Passage,bool Adjacent,int Priority) Rank(Cell c)
+            (bool Crowded,bool Adjacent,bool Distant) Rank(Cell c)
             {
-                int distance = Distance(c);
-                bool close = (defending || unit.Kind.SupportRole()) && stationed.Any(p=>p.Kind.GroundTroop() && c.Within(p.Cell,2));
-                int outsideIn = Posting.Radius-distance;
-                int priority = defending ? outsideIn+1 : 1;
-                if (!close && distance is 3 or 4)
-                    priority = 0;
-                return (!Clear(c),narrow ? outsideIn : 0,close,priority);
+                bool close = unit.Kind.SupportRole() && stationed.Any(p=>p.Kind.GroundTroop() && c.Within(p.Cell,2));
+                return (!Clear(c),close,close || Distance(c) is not (3 or 4));
             }
             foreach (var group in waiting.GroupBy(Rank).OrderBy(g=>g.Key))
             {

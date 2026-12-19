@@ -60,7 +60,7 @@ public partial class Main
         if (source==null) return;
         var player=source.Player;
         player.Position=new(cell.X,view.Ground(cell)+.2f,cell.Y);
-        player.Stream=report ?? Sounds.Next(id,Location.Terrain(cell));
+        player.Stream=report ?? Sounds.Next(id,view.Crater(cell) ? 'O' : Location.Terrain(cell));
         player.StreamPaused=false;
         player.Play();
     }

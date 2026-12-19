@@ -48,8 +48,12 @@ internal sealed record AmbushPlan(int Id, int Zone, Cell Site, int Started)
     {
         if (!view.Control.Contains(view.Side) || !CanSpareSquad(view))
             return null;
+        // A platoon can spare a sentry once its capture objective is secure.
+        bool Available(Piece p) => p.PlatoonNumber==null || view.Platoons.Any(g=>
+            g.Number==p.PlatoonNumber && g.Leader!=null && g.Order is {Task:Mission.Capture} job &&
+            Secure(view,job.Zone) && g.Screen==null && g.Bound==null && !p.Joining);
         var squads = view.Own.Where(p=>p.Kind==Kind.Infantry && p.Ready(view.Tick) &&
-            p.PlatoonNumber==null && !p.Directed && !p.CanRelease && !p.Garrisoned &&
+            Available(p) && !p.Directed && !p.CanRelease && !p.Garrisoned &&
             p.Response==null && !busy.Contains(p.Id) && p.AlertUntil<=view.Tick &&
             (p.Duty==null || p.Duty.Kind==DutyKind.Zone && Secure(view,p.Duty.Zone)) &&
             !view.Map.Zones.Any(z=>z.Contains(p.Cell)) &&
@@ -75,7 +79,7 @@ internal sealed record AmbushPlan(int Id, int Zone, Cell Site, int Started)
             var approach = route?.TakeLast(6).ToArray() ?? [];
             var sites = zone.Sites().Concat(approach)
                 .SelectMany(c=>Battle.AmbushFields(view.Board,c))
-                .Where(c=>(view.Map.Crater(c) || view.Houses.GetValueOrDefault(c)>Buildings.HouseHealth/3) &&
+                .Where(c=>(view.Crater(c) || view.Houses.GetValueOrDefault(c)>Buildings.HouseHealth/3) &&
                     !Observed(view,c) && !view.Own.Any(p=>p.Station==c || p.Target==c)).ToHashSet();
             foreach (var unit in nearby)
             {

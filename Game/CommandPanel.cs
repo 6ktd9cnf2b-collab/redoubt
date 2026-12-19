@@ -168,7 +168,7 @@ public partial class Main
             view.Platoons.Any(g=>g.Number==n && g.Order?.Task==Mission.Defend))
         {
             if (unit.Garrisoned) return "Im Haus";
-            if (view.Map.Crater(unit.Cell)) return "Im Trichter";
+            if (view.Crater(unit.Cell)) return "Im Trichter";
             if (view.Ruin(unit.Cell)) return "In Ruine";
             return view.Cover(unit.Cell) ? "Im Graben" : "Verteidigt";
         }
@@ -181,9 +181,8 @@ public partial class Main
         if (unit.Firing(tick)) return "Im Gefecht";
         if (unit.Automatic is { } post)
         {
-            if (post.DefendAt!=null) return unit.Target!=null ? "Verteilt sich" : "Verteidigt";
             if (post.Trench) return unit.Target!=null ? "Zum Graben" : "Im Graben";
-            if (post.AfterRetreat && view.Map.Crater(unit.Cell)) return "Im Trichter";
+            if (post.AfterRetreat && view.Crater(unit.Cell)) return "Im Trichter";
             if (unit.SupportingRetreat) return unit.Target!=null ? "Zum Zug" : "Beim Zug";
             if (unit.Target!=null) return "Zur Kaserne";
             return unit.Kind==Kind.Pioneer || unit.Kind.SupportRole() ? "Bereitschaft" : "Reserve";
@@ -319,7 +318,7 @@ public partial class Main
     private void SelectPiece(Piece? piece,bool extend=false)
     {
         session.Select(piece==null ? [] : [piece.Id],extend);
-        collapsedBuilding=null;
+        collapsedBuilding=hoveredBuilding=null;
         firstBatch=0;
         if (piece!=null && session.Selection.Count==1 && SidebarBuildings.Contains(piece.Kind))
             RevealRow(BuildingIndex(piece.Id));
