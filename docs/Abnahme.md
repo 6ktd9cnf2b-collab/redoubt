@@ -5039,10 +5039,15 @@ weiteren Drehung prüft er den Drehpunkt, gleiche Achsenlängen und rechte
 Winkel in der Draufsicht, Auswahl und Ziel per Mausklick sowie die Rückkehr
 mit Tab und den Neustart. Die Minikarte behält ihre Orientierung.
 
-Die Nahaufnahmen `-Ring`, `-Auswahl`, `-Auswahl-Reflex` und `-Draufsicht`
-zeigen den Tiefentest der Ringe und den wandernden Glanz nach 0,55 Sekunden.
-Der Ring ist ein gemeinsames Torusnetz. Der Shader übernimmt die Bodenhöhe
-aus dem Höhenraster, die Animation folgt der Spielzeit und ruht bei Pause.
+Die Nahaufnahmen `-Ring`, `-Auswahl` und `-Draufsicht` zeigen die vier
+blauen Bögen eigener Trupps. Bei Auswahl zeigen vier helle Pfeilspitzen
+zur Mitte. Nach der Kameradrehung prüft die Abnahme in der Draufsicht
+die Farbe aller vier Bögen und das Erscheinen der Spitzen in den Lücken.
+[UnitRing.gdshader](../Game/UnitRing.gdshader) hebt die Markierung entlang
+der Blickrichtung über den Boden. So bleiben die Spitzen auch am Grabenrand
+ausgerichtet. Warnungen färben die Bögen rot. Gegner und Gebäude behalten
+ihre geschlossenen Ringe.
+
 Pro Ausstiegsfeld ist eine Leiter vereinbart. Auf geraden Stücken und
 Kurven bleibt die gegenüberliegende Wand geschlossen. An Verzweigungen
 steht die Leiter in der größten Lücke. Die Ausstiegsfelder behalten ihren Platz im

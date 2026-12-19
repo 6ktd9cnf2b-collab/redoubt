@@ -437,8 +437,10 @@ nach dem Beenden gespeichert. Spieltempo, Auflösung und Effekte bleiben gleich.
 
 1. Wähle Trupps mit Linksklick oder ziehe einen Rahmen auf. Umschalt fügt
    Trupps hinzu oder entfernt sie. Q wählt alle einsatzbereiten mobilen Einheiten.
-   Am Boden erkennst du eigene Trupps am türkisen Ring. Bei der Auswahl
-   wird der Ring heller und ein Lichtreflex wandert um den Trupp.
+   Eigene Fußtrupps erkennst du an vier blauen Bögen am Boden. Wählst du
+   einen Trupp aus, werden die Bögen heller und breiter. In den Lücken
+   zeigen vier helle Pfeilspitzen nach innen. Mit Esc hebst du die Auswahl auf.
+   Geschütze und Flugzeuge zeigen die Markierung erst bei der Auswahl.
 2. Rechtsklick oder Ctrl-Klick gibt ein Ziel vor. Mit S hältst du an.
    Bewaffnete Fußtrupps kämpfen auch unterwegs und ziehen danach weiter.
    Ein Klick mit der rechten Maustaste
