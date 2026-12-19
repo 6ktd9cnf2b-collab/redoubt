@@ -33,7 +33,7 @@ public partial class Lobby
         }
         async Task Leave(Main active)
         {
-            if (!active.Current.Ended) Press(Key.Escape);
+            if (!active.Current.Ended) Press(Key.Space);
             await Frame();
             Click(active.DialogButton("Zur Auswahl"));
             await Frame();
@@ -136,7 +136,7 @@ public partial class Lobby
                     "Gegnerprofil und eigene Stufe");
             }
             active._Process(1);
-            Press(Key.Escape);
+            Press(Key.Space);
             await Frame();
             Click(active.DialogButton("Neue Lage"));
             await Frame();

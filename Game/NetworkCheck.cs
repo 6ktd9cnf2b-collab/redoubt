@@ -77,7 +77,7 @@ public partial class Lobby
                 for (int tick=1;tick<=18;tick++)
                 {
                     if (tick==3) { Press(Key.Escape); Press(Key.F1); }
-                    if (tick==5) { Press(Key.Escape); Press(Key.Escape); }
+                    if (tick==5) { Press(Key.Escape); Press(Key.Space); }
                     if (tick==7) Press(Key.Escape);
                     bool advanced=false;
                     await Until(()=>(advanced=advanced || opponent.TryStep(other)) &&

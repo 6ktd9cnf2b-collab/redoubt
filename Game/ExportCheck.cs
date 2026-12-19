@@ -308,7 +308,7 @@ public partial class Lobby
                 Press(Key.Enter);
                 await Frame();
                 if (args.Contains("--uebung")) await FightBeforeQuit(game!);
-                Press(Key.Escape);
+                Press(Key.Space);
                 await Frame();
                 await Drawn();
                 if (game?.Current.Match.Paused != true)
@@ -654,6 +654,11 @@ public partial class Lobby
         active._Process(1);
         if (match.View.Tick != 4 || units[0].Cell == match.View.Own.Single(p => p.Id == units[0].Id).Cell)
             throw new Exception("Bewegung fehlt");
+        Require(match.Selection.SetEquals([units[^1].Id]),"Marschierende Einheit ausgewählt");
+        var marching=match.View.Own;
+        Press(Key.Escape);
+        Require(match.Selection.Count==0 && !match.Match.Paused && marching.SequenceEqual(match.View.Own),
+            "Esc hebt die Auswahl auf und lässt den Marsch weiterlaufen");
         Press(Key.Escape);
         active._Process(1);
         if (!match.Match.Paused || match.View.Tick != 4)

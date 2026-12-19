@@ -72,6 +72,6 @@ F3|Übung – Seite wechseln
 F4|Ton und Lautstärke
 F11|Vollbild umschalten
 Leertaste|Pause oder fortsetzen
-Esc|Abbrechen, schließen oder Pause
+Esc|Abbrechen, abwählen oder Pause
 R|Partie neu starten
 Eingabe|Markierten Knopf auswählen

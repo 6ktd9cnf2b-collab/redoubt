@@ -49,11 +49,7 @@ public partial class Lobby
         {
             active._Process(1);
             var current=match.View;
-            // Test independent squads after their platoons have finished training.
-            if (recruit)
-                foreach (var group in current.Platoons.Where(g=>!current.Training.Values.Any(line=>
-                    line.Batches.Any(b=>b.PlatoonNumber==g.Number))))
-                    match.Match.Disband(player,group.Number);
+            if (recruit) ReleaseTrainedPlatoons(match,current);
             for (int i=0;i<current.Control.Length;i++)
             {
                 var state=current.Captures[i];
@@ -144,6 +140,18 @@ public partial class Lobby
             throw new Exception("Einnahme ohne Punktgewinn");
         RestartGame();
         GD.Print("EINNAHMEFILM OK");
+    }
+
+    // Match the independent squads in League.PlayerOpening. Disbanding
+    // earlier would cancel the remaining combat recruits.
+    private static void ReleaseTrainedPlatoons(Session session,BattleView view)
+    {
+        if (session.Ended) return;
+        foreach (var group in view.Platoons)
+        {
+            if (view.Training.Values.Any(line=>line.Batches.Any(b=>b.PlatoonNumber==group.Number))) continue;
+            Require(session.Match.Disband(session.Player,group.Number)==null,"Fertige Trupps freigeben");
+        }
     }
 
     private void OrderReinforcements(Main active)

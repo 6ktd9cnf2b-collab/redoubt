@@ -103,38 +103,64 @@ public partial class Lobby
         float rightTravel=0;
         foreach (var direction in new[]{Vector2.Right,Vector2.Left,Vector2.Up,Vector2.Down})
         {
-            var outer = window.GetCenter() + direction*(window.Size*.5f-Vector2.One*6);
+            bool right=direction==Vector2.Right;
+            var outer = window.GetCenter() + direction*(window.Size*.5f-Vector2.One*(right ? 6 : 2));
             Hover(outer);
             float distance=PanForQuarterSecond().Dot(direction);
             Verify(distance>85,$"Fensterrand {direction} · {distance:F1} px");
-            if (direction==Vector2.Right)
+            if (right)
             {
                 // At zoom 10 the previous ramp covered 86.7 pixels in 15 frames.
                 rightTravel=distance;
                 Verify(distance is >111 and <115,$"Tempo am Rand · {distance:F1} px");
             }
+            if (!right)
+            {
+                Hover(window.GetCenter()+direction*(window.Size*.5f-Vector2.One*6));
+                Verify(PanForQuarterSecond().Length()<.2f,"Schwenk in der Bedienleiste "+direction);
+            }
             Hover(active.MiniMap.GetCenter());
             Verify(PanForQuarterSecond().Length()<.2f,"Schwenk über Minikarte");
 
+            void CheckEdge(string step)
+            {
+                var shift=PanForQuarterSecond();
+                Verify(right ? shift.X>60 : shift.Length()<.2f,$"Spielfeldrand {direction} {step} · {shift}");
+            }
             var edge = field.GetCenter() + direction*(field.Size*.5f-Vector2.One*2);
             Hover(edge);
-            Verify(PanForQuarterSecond().Dot(direction)>60,"Randschwenk "+direction);
+            CheckEdge("vor Klick");
             Click(edge);
-            Verify(PanForQuarterSecond().Dot(direction)>60,"Randschwenk nach Klick "+direction);
+            CheckEdge("nach Klick");
             Click(edge,MouseButton.WheelUp);
             active.AdvanceCamera(.8f);
-            Verify(PanForQuarterSecond().Dot(direction)>60,"Randschwenk nach Zoom "+direction);
+            CheckEdge("nach Zoom");
             Hover(field.Position-Vector2.Right*30);
             Verify(PanForQuarterSecond().Length()<.2f,"Schwenk über Seitenleiste");
         }
+        foreach (var point in new[]{active.GroupButton(0).GetCenter(),active.SidebarRow(0).GetCenter(),
+            active.KeyButton.GetCenter(),active.MiniMap.End-Vector2.One})
+        {
+            Hover(point);
+            Verify(PanForQuarterSecond().Length()<.2f,"Schwenk über Schaltfläche "+point);
+        }
+        Click(active.FoldButton.GetCenter());
+        Hover(active.FoldButton.Position+Vector2.One);
+        Verify(PanForQuarterSecond().Length()<.2f,"Schwenk über eingeklappter Leiste");
+        Click(active.FoldButton.GetCenter());
+        Hover(new(window.End.X-16,window.GetCenter().Y));
+        Verify(PanForQuarterSecond().X>20,"Weicher Schwenk vor dem rechten Rand");
+        // Start both measurements on the same terrain, away from the map limits.
+        Click(active.MiniMap.GetCenter());
+        active.AdvanceCamera(.4f);
         Hover(new(window.End.X-1,window.GetCenter().Y));
         float straight=PanForQuarterSecond().Length();
-        Hover(active.MiniMap.GetCenter());
-        PanForQuarterSecond();
+        Click(active.MiniMap.GetCenter());
+        active.AdvanceCamera(.4f);
         Hover(window.End);
         var diagonal=PanForQuarterSecond();
         Verify(diagonal.X>55 && diagonal.Y>55 && diagonal.Length()<120 && Mathf.Abs(diagonal.Length()-straight)<10,
-            $"Diagonale am Fenstereck · {diagonal}");
+            $"Diagonale am Fenstereck · {diagonal}, gerade {straight:F1}");
         Hover(window.End+Vector2.One);
         Verify(PanForQuarterSecond().Length()<.2f,"Schwenk außerhalb des Fensters");
         Click(active.MiniMap.GetCenter());

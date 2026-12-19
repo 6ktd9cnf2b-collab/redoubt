@@ -37,24 +37,39 @@ public partial class Main
     private bool dismissedByClick;
     private int? hoveredBuilding;
 
-    // A preview never changes the selection. Keep the route from the
-    // picture through the label and the gap to the menu clickable.
-    private void PreviewProduction()
+    private double menuCrossing;
+
+    private void PreviewProduction(Vector2? previous=null)
     {
+        menuCrossing=0;
         if (folded || Inspecting || Targeting || blueprint!=null || drag!=null || lineDrag!=null || expanded!=null)
         {
             hoveredBuilding=null;
             return;
         }
-        if (InSidebar(cursor) && cursor.X<50)
+        int index=InSidebar(cursor) ? RowAtCursor() : -1;
+        int? next=index>=FirstBuilding ? BuildingRows[index-FirstBuilding].Site?.Id : null;
+        if (next==hoveredBuilding) return;
+        if (hoveredBuilding is int id && BuildingMenu is BuildMenuLayout menu && menu.Site.Id==id)
         {
-            int index=RowAtCursor();
-            hoveredBuilding=index>=FirstBuilding && BuildingRows[index-FirstBuilding].Site is
-                {Kind:Kind.Barracks or Kind.Factory} site && site.Ready(view.Tick) ? site.Id : null;
+            // The gap between the row and its menu is part of the preview.
+            float gap=menu.Bounds.Position.X-SidebarRow(0).End.X;
+            if (menu.Bounds.GrowSide(Godot.Side.Left,gap).HasPoint(cursor)) return;
+
+            // A diagonal path to a menu item can cross the neighbouring row.
+            // Switch rows immediately on vertical motion, or briefly wait if
+            // the pointer is heading right towards the open menu.
+            if (previous is Vector2 start && cursor.X>start.X && cursor.X<Rail)
+            {
+                float y=start.Y+(cursor.Y-start.Y)*(Rail-start.X)/(cursor.X-start.X);
+                if (menu.Contains(new(Rail,y)))
+                {
+                    menuCrossing=.12;
+                    return;
+                }
+            }
         }
-        else if (hoveredBuilding!=null && !(BuildingMenu is BuildMenuLayout menu &&
-            (menu.Contains(cursor) || cursor.X<Rail && cursor.Y>=menu.Bounds.Position.Y && cursor.Y<menu.Bounds.End.Y)))
-            hoveredBuilding=null;
+        hoveredBuilding=next;
     }
 
     private Piece? SelectedBuilding

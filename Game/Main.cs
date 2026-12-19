@@ -173,6 +173,7 @@ public partial class Main : Node3D
         if (!Stopped)
             return;
         expanded = null;
+        hoveredBuilding = null;
         drag = null;
         CancelPlot();
         blueprint = null;
@@ -409,6 +410,11 @@ public partial class Main : Node3D
         }
         bool stepped = false;
         bool updateHud = messageTime > 0 && messageTime <= delta;
+        if (menuCrossing>0 && (menuCrossing-=delta)<=0 && hoveredBuilding!=null && !Stopped && !Tactical)
+        {
+            PreviewProduction();
+            updateHud=true;
+        }
         if (!Stopped || duel!=null && !session.Ended && disconnected==null)
         {
             elapsed += slow ? delta*.5 : delta;
@@ -709,19 +715,14 @@ public partial class Main : Node3D
                 hud.QueueRedraw();
                 return;
             }
-            if (!Stopped && key.Keycode==Key.Escape && hoveredBuilding!=null)
-            {
-                hoveredBuilding=null;
-                return;
-            }
-            if (!Stopped && key.Keycode == Key.Escape && SelectedBuilding != null)
-            {
-                CloseBuilding();
-                return;
-            }
             if (key.Keycode == Key.Escape && (blueprint != null || drag != null || Targeting))
             {
                 DiscardPlot();
+                return;
+            }
+            if (!Stopped && key.Keycode==Key.Escape && (session.Selection.Count>0 || BuildingMenu!=null))
+            {
+                ClearSelection();
                 return;
             }
             if (key.Keycode is Key.Space or Key.Escape && !session.Ended)
@@ -778,11 +779,12 @@ public partial class Main : Node3D
             return;
         if (input is InputEventMouseMotion motion)
         {
-            bool overField = OnMap(cursor) && OnMap(motion.Position);
+            var previous = cursor;
+            bool overField = OnMap(previous) && OnMap(motion.Position);
             cursor = motion.Position;
             if (motion.ButtonMask==0)
             {
-                PreviewProduction();
+                PreviewProduction(previous);
                 RearmEdge();
             }
             else
@@ -804,6 +806,8 @@ public partial class Main : Node3D
                 if (Mathf.Abs(scrollDelta)>=1)
                 {
                     ScrollSidebar((int)scrollDelta);
+                    cursor = pan.Position;
+                    PreviewProduction();
                     scrollDelta %= 1;
                     hud.QueueRedraw();
                 }
@@ -822,7 +826,7 @@ public partial class Main : Node3D
         if (input is InputEventMouseButton button)
         {
             cursor = button.Position;
-            if (hoveredBuilding!=null && !OverBuildingMenu(cursor)) hoveredBuilding=null;
+            if (button.Pressed && hoveredBuilding!=null && !OverBuildingMenu(cursor)) hoveredBuilding=null;
             UpdateCursor();
             if (button.Pressed)
                 MouseDown(button);
@@ -877,7 +881,10 @@ public partial class Main : Node3D
             if (!Inspecting && !OnMap(cursor))
             {
                 if (InSidebar(cursor))
+                {
                     ScrollSidebar(button.ButtonIndex == MouseButton.WheelUp ? -1 : 1);
+                    PreviewProduction();
+                }
                 return;
             }
             float amount = button.ButtonIndex == MouseButton.WheelUp ? -.08f : .08f;

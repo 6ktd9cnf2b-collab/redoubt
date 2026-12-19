@@ -164,11 +164,13 @@ public partial class Lobby
                 Hit(chapters[chapter]);
                 var mission=await Open();
                 await Capture("Mission-"+chapter);
+                bool reinforcements=false;
                 switch (mission.Stage!.Id)
                 {
                     case Chapter.Beaumont:
                     case Chapter.Pozieres:
                         OrderReinforcements(mission);
+                        reinforcements=true;
                         break;
                     case Chapter.Longueval:
                         Press(Key.Q);
@@ -184,7 +186,11 @@ public partial class Lobby
                         }
                         break;
                 }
-                for (int i=0;i<350 && !mission.Current.Ended;i++) mission._Process(1);
+                for (int i=0;i<350 && !mission.Current.Ended;i++)
+                {
+                    mission._Process(1);
+                    if (reinforcements) ReleaseTrainedPlatoons(mission.Current,mission.Current.View);
+                }
                 await Frame();
                 await Capture("Ergebnis-"+chapter);
                 Require(stars[chapter]>0,"Kampagnensieg "+mission.Stage.Id);

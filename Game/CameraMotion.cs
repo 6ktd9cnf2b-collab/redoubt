@@ -32,31 +32,32 @@ public partial class Main
     private void ScrollEdge(float dt)
     {
         if (!edgeActive) return;
-        // The narrow outer margin crosses the HUD. Give it full speed
-        // even when the pointer stops short of the very last pixel.
         var window = GetViewport().GetVisibleRect();
         if (cursor!=cursor.Clamp(window.Position,window.End))
         {
             StopEdge();
             return;
         }
-        const float margin = 8;
+
+        // Only the right edge has no toolbar between the field and the
+        // window. Keep its gradual ramp and the full-speed outer margin.
         bool onMap = OnMap(cursor);
-        var field = FieldArea;
-        float band = Mathf.Clamp(field.Size.Y*.055f,28,44);
-        Vector2 Toward(Vector2 outer,Vector2 inner)
-        {
-            float Strength(float edge,float distance) =>
-                edge<margin ? 1 : onMap ? Mathf.SmoothStep(0,band,band-distance) : 0;
-            return new(Strength(outer.X,inner.X),Strength(outer.Y,inner.Y));
-        }
-        var heading = (Toward(window.End-cursor,field.End-cursor) -
-            Toward(cursor-window.Position,cursor-field.Position)).LimitLength();
+        float band = Mathf.Clamp(FieldArea.Size.Y*.055f,28,44);
+        var start = cursor-window.Position;
+        var end = window.End-cursor;
+        float right = end.X<8 ? 1 : onMap ? Mathf.SmoothStep(0,band,band-end.X) : 0;
+        const float margin = 4;
+        bool left = start.X<margin && (Inspecting || !FoldButton.HasPoint(cursor));
+        var heading = new Vector2(left ? -1 : right,
+            start.Y<margin ? -1 : end.Y<margin ? 1 : 0).LimitLength();
         if (!onMap && heading==Vector2.Zero)
         {
             StopEdge();
             return;
         }
+        // Stop immediately when moving from the outer strip back towards a button.
+        if (heading.Y==0) edgeSpeed.Y=0;
+        if (heading.X>=0 && edgeSpeed.X<0) edgeSpeed.X=0;
         dt = Mathf.Min(.06f,dt);
         float speed = 1.3f * Mathf.Lerp(460,710,ScrollScale);
         edgeSpeed = edgeSpeed.Lerp(heading*speed,1-Mathf.Exp(-dt/.105f));

@@ -650,7 +650,7 @@ public partial class Lobby
 
     private async Task LeaveExercise()
     {
-        Press(Key.Escape);
+        Press(Key.Space);
         await Frame();
         Press(Key.Tab);
         Press(Key.Tab);

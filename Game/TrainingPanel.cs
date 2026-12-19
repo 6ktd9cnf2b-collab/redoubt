@@ -109,18 +109,12 @@ public partial class Main
         return new(card.Position.X+62+q*w,card.End.Y-21,w-4,18);
     }
 
-    private void CloseBuilding()
-    {
-        SelectPiece(null);
-        messageTime = 0;
-    }
-
     private void BuildCard(Kind kind)
     {
         if (!kind.Mobile())
         {
             if (SelectedBuilding!=null)
-                CloseBuilding();
+                ClearSelection();
             Choose(kind);
             return;
         }
@@ -170,7 +164,7 @@ public partial class Main
             BarrageStop.HasPoint(cursor) && BarrageCount>0)
             return false;
         if (CloseSchool.HasPoint(cursor))
-            CloseBuilding();
+            ClearSelection();
         else if (!right && QueueArrow(false).HasPoint(cursor))
             firstBatch = Math.Max(0,firstBatch-1);
         else if (!right && QueueArrow(true).HasPoint(cursor))
