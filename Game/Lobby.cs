@@ -214,7 +214,7 @@ public partial class Lobby : Control
         RenderingServer.RenderLoopEnabled = active || nextRefresh <= 0;
     }
 
-    private static bool IsFullscreen(Window window) =>
+    internal static bool IsFullscreen(Window window) =>
         window.Mode is Window.ModeEnum.Fullscreen or Window.ModeEnum.ExclusiveFullscreen;
 
     private void RequestQuit()

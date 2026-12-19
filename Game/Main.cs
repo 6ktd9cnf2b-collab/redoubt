@@ -94,7 +94,7 @@ public partial class Main : Node3D
         view = session.View;
         BeginPlaytest();
         lastCapture = new int[Location.Zones.Count];
-        GetWindow().MouseExited += StopEdge;
+        GetWindow().MouseExited += LeaveWindow;
         GetWindow().MouseEntered += RecheckPointer;
         GetWindow().FocusEntered += RecheckPointer;
         GetWindow().FocusExited += PrepareHelp;
@@ -598,6 +598,7 @@ public partial class Main : Node3D
     private void RecheckPointer()
     {
         cursor = GetViewport().GetMousePosition();
+        followScreenTop = cursor.Y<0 && Lobby.IsFullscreen(GetWindow());
         RearmEdge();
     }
 

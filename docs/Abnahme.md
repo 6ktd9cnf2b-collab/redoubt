@@ -1,3 +1,21 @@
+# Oberer Bildschirmrand im macOS-Vollbild · 19. Dezember 2026
+
+Auf dem MacBook mit 3456 × 2234 Pixeln beginnt das Vollbildfenster
+bei Y = 66 und ist 2168 Pixel hoch. Beim Verlassen der Spielfläche nach
+oben meldete Godot `MouseExited`. Vor der Korrektur stand die Karte bei
+Y = 64 und Y = 0 still. Der bisherige Test erreichte nur den Rand
+innerhalb des Fensters.
+
+Für die Vergleichsmessung in der laufenden Partie bewegte ein temporärer
+Test den Systemzeiger dreimal an den oberen Bildschirmrand. Bei jedem
+Anlauf schwenkte die Kamera nach oben. Sie bewegte sich auch beim Halten
+am Rand weiter. Zurück über der Kopfleiste blieb die Karte stehen.
+Im Fenstermodus löste die Titelleiste keinen Schwenk aus.
+
+Die [automatische Prüfung](../Game/PositionOrderCheck.cs) verwendet dieselben
+Maße mit versetztem Bildschirmursprung. Sie prüft zusätzlich, dass Zeiger
+auf Nachbarbildschirmen den Schwenk nicht auslösen.
+
 # Baumenü, Kartenrand und Abwahl · 19. Dezember 2026
 
 Der macOS-Export bestand `--abnahme --fensterstart --klein` mit zwölf

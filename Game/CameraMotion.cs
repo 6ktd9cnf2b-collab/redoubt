@@ -12,12 +12,12 @@ public partial class Main
     private readonly record struct CameraTrip(Vector3 From, Vector3 To, float Size);
     private CameraTrip? trip;
     private float tripTime;
-    private bool edgeActive;
+    private bool edgeActive, followScreenTop;
     private Vector2 edgeSpeed;
 
     private void StopEdge()
     {
-        edgeActive = false;
+        edgeActive = followScreenTop = false;
         edgeSpeed = Vector2.Zero;
     }
 
@@ -29,11 +29,42 @@ public partial class Main
             edgeActive=true;
     }
 
+    // On a Mac with a camera housing the fullscreen window starts below
+    // the display edge. Godot sends MouseExited before the pointer gets there.
+    private void LeaveWindow()
+    {
+        StopEdge();
+        // Exiting at any other edge keeps the usual window behaviour.
+        if (ScreenTopPointer(GetViewport().GetVisibleRect())==null) return;
+        RearmEdge();
+        followScreenTop = edgeActive;
+    }
+
+    internal static Vector2? TopEdgePoint(Vector2I mouse, int screenTop, Rect2I content, Rect2 viewport)
+    {
+        if (mouse.Y<screenTop || mouse.Y>content.Position.Y ||
+            mouse.X<content.Position.X || mouse.X>=content.End.X) return null;
+        float x = (mouse.X-content.Position.X)/(float)content.Size.X;
+        return viewport.Position+new Vector2(x*viewport.Size.X,0);
+    }
+
+    private Vector2? ScreenTopPointer(Rect2 viewport)
+    {
+        // Motion events can stop in the menu bar. Only project the pointer
+        // for panning, never for clicking the controls below it.
+        var win = GetWindow();
+        if (!win.HasFocus() || !Lobby.IsFullscreen(win) || DisplayServer.MouseGetButtonState()!=0)
+            return null;
+        int top = DisplayServer.ScreenGetPosition(win.CurrentScreen).Y;
+        return TopEdgePoint(DisplayServer.MouseGetPosition(),top,new(win.Position,win.Size),viewport);
+    }
+
     private void ScrollEdge(float dt)
     {
         if (!edgeActive) return;
         var window = GetViewport().GetVisibleRect();
-        if (cursor!=cursor.Clamp(window.Position,window.End))
+        var pointer = followScreenTop ? ScreenTopPointer(window) : cursor;
+        if (pointer is not Vector2 point || point!=point.Clamp(window.Position,window.End))
         {
             StopEdge();
             return;
@@ -41,13 +72,13 @@ public partial class Main
 
         // Only the right edge has no toolbar between the field and the
         // window. Keep its gradual ramp and the full-speed outer margin.
-        bool onMap = OnMap(cursor);
+        bool onMap = OnMap(point);
         float band = Mathf.Clamp(FieldArea.Size.Y*.055f,28,44);
-        var start = cursor-window.Position;
-        var end = window.End-cursor;
+        var start = point-window.Position;
+        var end = window.End-point;
         float right = end.X<8 ? 1 : onMap ? Mathf.SmoothStep(0,band,band-end.X) : 0;
         const float margin = 4;
-        bool left = start.X<margin && (Inspecting || !FoldButton.HasPoint(cursor));
+        bool left = start.X<margin && (Inspecting || !FoldButton.HasPoint(point));
         var heading = new Vector2(left ? -1 : right,
             start.Y<margin ? -1 : end.Y<margin ? 1 : 0).LimitLength();
         if (!onMap && heading==Vector2.Zero)
