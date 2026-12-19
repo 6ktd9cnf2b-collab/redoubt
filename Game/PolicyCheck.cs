@@ -42,7 +42,7 @@ public partial class Lobby
             var troop=run.View.Own.First(p=>p.Kind.GroundTroop());
             run.Select([troop.Id],false);
             run.Order([troop.Id],OrderKind.Stop);
-            Press(Key.Escape);
+            Press(Key.Space);
             await Frame();
             int tick=run.View.Tick, score=run.View.Score, count=policy.Evaluations;
             Check(run.Match.Paused && active.PausePolicy.Root.Visible && (present ? count>0 : count==0),"Pause");

@@ -427,8 +427,13 @@ public partial class Lobby
         Require(!active.Advancing && !match.Match.Paused,"M verwerfen");
         Press(Key.M);
         Click(active.FieldArea.GetCenter(),MouseButton.Right);
-        Require(!active.Advancing,"M Rechtsklick");
+        Require(!active.Advancing && match.Selection.SetEquals([id]),"M Rechtsklick");
+        Press(Key.Q);
+        Require(match.Selection.Count>1,"Mehrfachauswahl");
+        Press(Key.Escape);
+        Require(match.Selection.Count==0 && !match.Match.Paused,"Mehrfachauswahl mit Esc aufheben");
         if (!toggle) return;
+        Click(active.Marker(troop));
         var order=match.View.Own;
         var units=match.Selection.ToArray();
         Click(active.DirectButton(Key.M).GetCenter());

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 public partial class Main
 {
+    internal bool BuildMenuVisible => cards.IsVisibleInTree();
     internal string ChosenPreset => PresetName;
     internal int PlannedSquads => draft.Roster.Length;
 
@@ -106,6 +107,21 @@ public partial class Lobby
         Cell Ground(Kind kind) => active.Location.Board.Cells().OrderBy(c=>c.Distance(active.Location.Base(match.Player)))
             .First(c=>Battle.PlacementError(match.View,kind,c)==null);
 
+        Move(Row(0));
+        await Drawn();
+        Require(active.BuildMenuVisible && active.CheckBuildMenu(Kind.HQ).Anchor==Row(0).Y &&
+            match.Selection.Count==0,"HQ-Menü über der Zeile ohne Klick");
+        if (capture) await Capture($"{active.Location.Name}-HQ-Vorschau");
+        Move(Row(1));
+        await Drawn();
+        Require(!active.BuildMenuVisible && active.BuildingMenu==null && match.Selection.Count==0,
+            "Leerer Bauplatz ohne Menü und ohne Auswahl");
+        Click(active.Marker(match.View.Own.First(p=>p.Kind.GroundTroop())));
+        Move(Icon(0));
+        Require(active.BuildingMenu?.Site.Kind==Kind.HQ && match.Selection.Count==1,"Vorschau bei ausgewähltem Trupp");
+        Press(Key.Escape);
+        Require(active.BuildingMenu==null && match.Selection.Count==0 && !match.Match.Paused,
+            "Esc hebt die Truppauswahl auch über dem HQ auf");
         Click(Row(0));
         Require(match.Selection.SetEquals([Site(Kind.HQ).Id]),"HQ aus der Seitenleiste");
         Click(active.FoldButton.GetCenter());
@@ -128,16 +144,28 @@ public partial class Lobby
         var barracks=Site(Kind.Barracks);
         active._Process(4);
         Move(Icon(1));
+        Require(active.BuildingMenu==null,"Keine Vorschau während des Baus");
         Click(Row(1));
         Press(Key.Key1);
         Require(active.BuildingMenu==null && match.View.Training.Count==0 && active.Progress(barracks) is { Seconds:4,Fraction:.5f },
             "Baustelle ohne Produktion");
         active._Process(8);
         var factory=Site(Kind.Factory);
-        Move(Icon(2));
-        var menu=active.CheckBuildMenu(Kind.Factory);
-        Require(match.Selection.SetEquals([barracks.Id]),"Vorschau verändert keine Auswahl");
         Move(Row(2));
+        await Drawn();
+        var menu=active.CheckBuildMenu(Kind.Factory);
+        Require(active.BuildMenuVisible && match.Selection.SetEquals([barracks.Id]),"Vorschau verändert keine Auswahl");
+        Move(Icon(2));
+        Move(new(active.SidebarRow(1).End.X-12,Row(1).Y));
+        active._Process(.15);
+        Require(active.BuildingMenu?.Site.Id==barracks.Id,"Zeiger bleibt auf der benachbarten Zeile stehen");
+        Move(Icon(2));
+        var target=menu.Button(0,0).GetCenter();
+        Move(Icon(2).Lerp(target,.75f));
+        Move(target);
+        Require(active.BuildingMenu==menu,"Diagonal von der Fabrik über die Kasernenzeile zum ersten Angebot");
+        Move(active.SidebarRow(2).End-Vector2.One);
+        Move(new(active.SidebarRow(2).End.X+1,Row(2).Y));
         Move(new(menu.Bounds.Position.X-2,Row(2).Y));
         Move(menu.Button(2,0).GetCenter());
         Require(active.BuildingMenu==menu,"Weg von der Fabrik ins Baumenü");
@@ -149,6 +177,9 @@ public partial class Lobby
         Require(match.Selection.SetEquals([barracks.Id]) && active.CameraState==camera && match.View.Training.Count==0,
             "Keine Kartenbewegung und keine Bestellung neben den Mengen oder im alten Baubereich");
         Click(menu.Button(2,0).GetCenter());
+        Move(Row(1));
+        await Drawn();
+        Require(active.BuildMenuVisible && active.BuildingMenu?.Site.Id==barracks.Id,"Kaserne über der Zeile");
         Move(Icon(1));
         Require(active.CheckBuildMenu(Kind.Barracks).Rows==3 && match.Selection.SetEquals([factory.Id]),
             "Kaserne mit drei Einzelangeboten bei ausgewählter Fabrik");
@@ -517,8 +548,14 @@ public partial class Lobby
         var last=match.View.Own.Where(p=>p.Kind==Kind.Barracks).MaxBy(p=>p.Id)!;
         var bottom=active.SidebarRow(active.RowCount-1).GetCenter();
         for (int i=0;i<15;i++) Click(bottom,MouseButton.WheelDown);
-        Click(active.SidebarRow(active.RowCount-2).GetCenter());
-        Click(active.RecruitButton(0,0).GetCenter());
+        var row=active.SidebarRow(active.RowCount-2).GetCenter();
+        Click(row,MouseButton.WheelUp);
+        Require(active.BuildingMenu?.Site is {Kind:Kind.Barracks} previous && previous.Id!=last.Id,
+            "Vorschau der vorletzten Kaserne nach Scrollen");
+        Click(row,MouseButton.WheelDown);
+        var preview=active.CheckBuildMenu(Kind.Barracks);
+        Require(preview.Site.Id==last.Id && match.Selection.Count==2,"Vorschau folgt dem Mausrad");
+        Click(preview.Button(0,0).GetCenter());
         Require(match.Selection.SetEquals([last.Id]) && match.View.Training.ContainsKey(last.Id) &&
             active.CameraState==at,"Letzte Kaserne nach Scrollen");
         Press(Key.F3);

@@ -404,12 +404,21 @@ und Eröffnungen mit den regulären Starttrupps ab.
 
 Die [Seitenleiste](../Game/CommandPanel.cs) zeigt Gruppen, je eine Zeile
 pro Zug, das eigene HQ sowie Kasernen und Waffenfabriken. Fehlt eine
-Kaserne oder Waffenfabrik, öffnet ein Klick die Bauvorschau. Das Bild
-eines fertigen Produktionsgebäudes öffnet beim Überfahren das Menü.
-`PreviewProduction` lässt die bisherige Auswahl bis zur Bestellung stehen.
-Bild, Zeilenbeschriftung und Übergang ins Menü müssen zusammenhängen.
-Die Anzeige
-für die laufende Einheit verwendet in beiden Leisten `Progress` aus
+Kaserne oder Waffenfabrik, öffnet ein Klick die Bauvorschau. Bei HQ und
+fertigen Produktionsgebäuden öffnet das Überfahren der gesamten Zeile
+das Menü. `PreviewProduction` verwendet dieselben Zeilen wie die
+Klickauswahl. Der Übergang ins Menü bleibt offen und das Überfahren
+erhält die bisherige Auswahl. Führt der Mausweg diagonal auf das offene
+Menü zu, wartet die Vorschau beim Kreuzen einer anderen Zeile bis zu
+120 Millisekunden. So bleiben auch die äußeren Angebote erreichbar.
+
+[ScrollEdge](../Game/CameraMotion.cs) misst links, oben und unten die
+äußersten vier logischen Pixel des Fensters. Der Knopf der eingeklappten
+Leiste bleibt davon ausgenommen. Rechts gilt weiterhin der allmähliche
+Geschwindigkeitsanstieg. Die [Kameraprüfung](../Game/PositionOrderCheck.cs)
+unterscheidet den Spielfeldrand, die Leisten und den Fensterrand.
+
+Die Anzeige für die laufende Einheit verwendet in beiden Leisten `Progress` aus
 [TrainingPanel.cs](../Game/TrainingPanel.cs). Sie folgt `view.Tick` und
 `ReadyAt` und braucht keinen eigenen Timer. `--abnahme` prüft den Wechsel
 zwischen Gebäuden und zählt die Neuzeichnungen bei laufender Produktion.

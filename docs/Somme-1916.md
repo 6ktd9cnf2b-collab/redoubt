@@ -396,7 +396,7 @@ Draht und Sandsäcke verbinden sich auf Wunsch des Auftraggebers über gemeinsam
 
 **Artillerie und Deckung.** Auf Wunsch des Auftraggebers gelten für leichte und Feldartillerie vier Felder Mindestabstand bei unveränderten Obergrenzen. Vor der Kartenverbreiterung erreichte die schwere Artillerie zehn bis neunzehn Felder. Sie streut als einzige über ein Quadrat aus fünf mal fünf Feldern. Das Spiel unterscheidet den möglichen Einschlagort von der Schadensfläche. Abstände und die Vorwarnung von sechs Simulationsschritten sind Spielwerte. Die vier Warnpfiffe dienen der Orientierung im Spiel.
 
-Die vier Bodentruppentypen suchen ab der Stufe „Schutz“ bei Gefahr erreichbare Deckung, soweit kein direkter Befehl läuft. Für befehligte Trupps gilt seit dem 14. Dezember der unten beschriebene Vorrang. Am Spielfeldrand und am äußeren Fensterrand schwenkt die Kamera weich, über Listen und Schaltflächen hält sie an.
+Die vier Bodentruppentypen suchen ab der Stufe „Schutz“ bei Gefahr erreichbare Deckung, soweit kein direkter Befehl läuft. Für befehligte Trupps gilt seit dem 14. Dezember der unten beschriebene Vorrang. Links, oben und unten schwenkt die Kamera erst am äußeren Fensterrand. Rechts setzt der Schwenk schon kurz vor dem Rand ein.
 
 **Ursprünglicher Übungsmodus (ersetzt am 14. Dezember).** Für beide Karten und beide Seiten hat der Auftraggeber eine zeitlich unbegrenzte Übung ohne Gegner mit unbegrenztem Nachschub gewählt. Die üblichen Baugebiete, Bauzeiten und Ausbildungszeiten bleiben erhalten. So lassen sich die Abläufe des Gefechts mit denselben Bedienelementen einüben.
 
@@ -893,9 +893,10 @@ dienen der Spielbalance. Die Zahlen sind Spielwerte.
   Auflösen bleiben fertige Trupps frei. Für offene Aufträge dieser drei
   Typen gilt der manuelle Storno einschließlich Rückerstattung. Pioniere,
   Sanitäter und Offiziere bleiben einzeln bestellbar.
-- Die Bilder der Kaserne und Waffenfabrik öffnen die Produktion beim
-  Überfahren. Die Zugplanung bleibt nach dem Bestellen offen und pausiert
-  das Einzelspiel. Die Auswahl der letzten Vorlage gilt für die Partie.
+- Beim Überfahren der ganzen Zeile von HQ, Kaserne oder Waffenfabrik
+  öffnet sich das jeweilige Menü. Die Zugplanung bleibt nach dem Bestellen
+  offen und pausiert das Einzelspiel. Die Auswahl der letzten Vorlage gilt
+  für die Partie.
 - Flammenwerfer treffen für 38 Punkte und auf acht Nachbarfeldern für
   19 Punkte, auch eigene Truppen. Bei freier Zielwahl haben sie Vorrang.
 - HQ und MG-Nest gewinnen jeweils zwei Felder Bauradius. Kaserne,

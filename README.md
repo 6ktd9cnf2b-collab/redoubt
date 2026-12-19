@@ -54,7 +54,7 @@ Mit <kbd>F2</kbd> entscheidest du, wie selbstständig er handelt.
 **Dein direkter Befehl hat Vorrang.**
 
 Infanterie, Scharfschützen und Flammenwerfer bildest du im Zug aus.
-Zeige links auf das Bild der **Kaserne**, um das Menü zu öffnen.
+Zeige links auf die Zeile der **Kaserne**, um das Menü zu öffnen.
 Dort kannst du [eigene Zugvorlagen](docs/Spielhandbuch.md#zugvorlagen)
 speichern. Mit **+** am Zug bestellst du die fehlenden Trupps nach.
 Fällt der Offizier, zeigt **!** einen möglichen [Führungswechsel](docs/Spielhandbuch.md#wenn-der-offizier-fällt)

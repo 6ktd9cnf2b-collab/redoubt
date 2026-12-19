@@ -1,3 +1,34 @@
+# Baumenü, Kartenrand und Abwahl · 19. Dezember 2026
+
+Der macOS-Export bestand `--abnahme --fensterstart --klein` mit zwölf
+HQ-Gefechten und zwölf Partien Grabenherrschaft. In Beaumont-Hamel und
+Pozières prüfte der Lauf für beide Seiten die folgenden Eingaben.
+
+- [Gebäudemenüs](../Game/TrainingCheck.cs) öffnen sich beim Überfahren
+  der Zeile von HQ, Kaserne und Waffenfabrik. Die Prüfung wartet auf das
+  gezeichnete Menü, fährt diagonal zum ersten **+1** und prüft nach dem
+  Scrollen die Bestellung in der letzten Kaserne. Ein leerer Bauplatz
+  und ein Gebäude im Bau öffnen kein Menü.
+- Der [Kameratest](../Game/PositionOrderCheck.cs) misst links, oben und
+  unten Stillstand am inneren Spielfeldrand und noch sechs logische Pixel
+  vor dem Fensterrand. Zwei Pixel vor dem Rand bewegt sich die Karte.
+  Rechts betrug die Strecke bei Zoom 10 weiter 112,7 Pixel in 0,25 Sekunden.
+- [Esc](../Game/ExportCheck.cs) hebt die Auswahl beim Marsch auf und
+  lässt den Auftrag bestehen. Erst ein zweites **Esc** pausiert.
+  Der [Bedienungstest](../Game/ControlsCheck.cs) prüft zusätzlich die
+  Mehrfachauswahl und den Abbruch einer Zielwahl.
+
+Der erste F11-Lauf im Debug-Build blieb beim Rückweg ins Fenster im
+Vollbild. Die Wiederholung im Debug-Build und beide Startmodi der
+exportierten App bestanden den Test. Alle 22 Übungsläufe bestanden.
+In Serre blieben bei Zoom 10 auf beiden Seiten alle 39 Trupps sichtbar.
+Der Median betrug 8,30 bis 8,33 ms pro Bild.
+
+Im [Kampagnentest](../Game/SommeCheck.cs) lösen die Testbefehle in
+Beaumont-Hamel und Pozières die Verstärkungszüge nach der vollständigen
+Ausbildung auf. So kämpfen die Trupps wie im Vergleichslauf des Spielkerns
+selbstständig. Im normalen Spiel bleiben Züge beim Offizier.
+
 # Zugausbildung, Baugebiet und Granattrichter · 19. Dezember 2026
 
 Der App-Export lief auf dem M2 Pro mit Godot 4.8, Metal und Forward+.

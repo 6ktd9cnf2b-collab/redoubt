@@ -104,7 +104,7 @@ public partial class Lobby
             Heading(393,"02     Orientieren und korrigieren");
             Row(448,"Trackpad","Mit zwei Fingern wischen verschiebt die Karte. Spreizen zoomt.");
             Row(492,"C   /   H   /   Tab","C zeigt die Auswahl, H das HQ. Halte Tab für die ganze Karte.");
-            Row(536,"Esc   /   S   /   J","Esc verwirft die Zielwahl, S hält an, J gibt Halt oder Stellung frei.");
+            Row(536,"Esc   /   S   /   J","Esc bricht ab oder hebt die Auswahl auf. S hält an, J gibt frei.");
             Row(580,"Leertaste   /   F4","Spiel pausieren oder fortsetzen. F4 öffnet die Tonregler.");
             Row(624,"R   ·   Neu starten","Im Gefecht erst bestätigen. In Übungen und nach Spielende sofort.");
         }

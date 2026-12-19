@@ -52,7 +52,8 @@ eingerichteten privaten VPN. Redoubt richtet keine Portfreigaben ein.
    für **Partie bestätigen**. Ein Klick verlängert die Frist nicht.
    Bei einem unerwarteten Gast brich ab. Nach eurer Zustimmung ermitteln
    beide Rechner gemeinsam den Zufallsstartwert.
-5. **Verlassen.** Mit **Esc** oder der Leertaste öffnest du das Menü.
+5. **Verlassen.** Die **Leertaste** öffnet das Menü.
+   Ohne Auswahl oder offene Vorschau geht das auch mit **Esc**.
    **Zur Auswahl** beendet die Verbindung für beide. Der Spielstand wird
    verworfen. Für die nächste Partie braucht ihr eine neue Einladung.
 
@@ -393,7 +394,7 @@ Trupps reagieren weiter entsprechend ihren Aufträgen und ihrer Autonomie.
 Nachschub und Artilleriemunition sind beidseits unbegrenzt. Baugebiete,
 Bauzeiten und die Dauer der Ausbildung bleiben gleich. Besetze A oder B, um weiter vorn
 zu bauen. **R** stellt die sechs Züge wieder her und wechselt zurück zur
-Startseite. Über **Esc** und **Zur Auswahl** kommst du ins Hauptmenü.
+Startseite. Über die **Leertaste** und **Zur Auswahl** kommst du ins Hauptmenü.
 
 #### La Boisselle am 1. Juli 1916
 
@@ -537,7 +538,12 @@ persönlichen Auftrag hat.
 **Zug und Geschütze zusammen.** Die vier Feuerbefehle bleiben direkt
 erreichbar. Klicke auf **Trommelfeuer** und einen Graben, dann auf
 **Position** und das Ziel für den Zug. Die weiteren Zugaufträge findest
-du bei dieser Auswahl unter **Zug**. **Esc** schließt ein offenes Menü.
+du bei dieser Auswahl unter **Zug**.
+
+**Auswahl aufheben.** Mit **Esc** wählst du eine einzelne Einheit oder
+die ganze Gruppe ab. Die Trupps führen ihre Aufträge weiter aus. Ist ein
+Befehlsmenü, eine Bauvorschau oder eine Zielwahl aktiv, beendet **Esc**
+zuerst diesen Schritt. Drücke dann erneut **Esc**, um die Auswahl aufzuheben.
 
 Auf der Karte zeigt das Symbol am Mauszeiger, was ein **Rechtsklick**
 oder **Ctrl-Klick** an dieser Stelle bewirkt. Über einem freien Haus
@@ -1334,15 +1340,16 @@ ersetzt den jeweiligen Auftrag.
 
 Im HQ-Gefecht und in der Grabenherrschaft beginnen beide Seiten mit je
 einem Trupp Infanterie, Scharfschützen und Flammenwerfern.
-Klicke links auf **HQ**. Rechts neben der Zeile öffnet sich das Baumenü
-mit Kosten, Bauzeiten und Tasten. Wähle eine Baukarte. Das Menü schließt
-sich und du kannst den Bauplatz auf der Karte anklicken. Fehlt dir noch
+Zeige links auf die Zeile **HQ**. Rechts daneben öffnet sich das
+Baumenü mit Kosten, Bauzeiten und Tasten. Wähle eine Baukarte. Das Menü
+schließt sich und du kannst den Bauplatz auf der Karte anklicken. Fehlt dir noch
 eine **Kaserne** oder **Waffenfabrik**, kommst du über **+ Bauen** in
 ihrer Zeile direkt zur Platzierung.
 
-Zeige links auf das Bild einer fertigen Kaserne oder Waffenfabrik.
-Das Menü öffnet sich sofort. Du kannst über den Namen ins Menü fahren.
-Erst eine Bestellung oder ein Klick auf das Gebäude wählt es aus.
+Für **HQ**, fertige **Kasernen** und **Waffenfabriken** genügt es, die
+Maus über eine beliebige Stelle der Zeile zu bewegen. Fahre von dort nach
+rechts ins Menü. Deine bisherige Auswahl bleibt beim Überfahren erhalten.
+Ein Klick auf die Zeile wählt das Gebäude aus und hält sein Menü offen.
 Du kannst es auch direkt auf der Karte anklicken. Klicke im Menü
 beim gewünschten Typ auf **+1**, **+5** oder **+10**. Das Menü bleibt für
 weitere Aufträge offen. Zeige auf eine Menge, um unten die Gesamtkosten
@@ -1845,11 +1852,11 @@ verzögern. Erst der Rechtsklick oder Ctrl-Klick gibt den Auftrag.
 
 ### Kamera und Pause
 
-Halte den Zeiger oben, unten, links oder rechts am Bildschirmrand, im
-Fenstermodus am Fensterrand. Die Kamera schwenkt weiter, solange der
-Zeiger dort bleibt. In den Ecken bewegt sie sich diagonal. Auch am
-inneren Rand der Spielfläche kannst du schwenken. Über den Bedienleisten
-hält die Kamera an, bis du den schmalen äußeren Rand erreichst.
+Links, oben und unten schwenkt die Kamera erst am äußeren Bildschirmrand,
+im Fenstermodus am Fensterrand. So kannst du die Leisten und das Baumenü
+erreichen, ohne die Karte zu bewegen. Rechts beginnt die Bewegung schon
+kurz vor dem Rand und wird zum Rand hin schneller. In den Ecken bewegt
+sich die Kamera diagonal.
 Ziehe die Karte mit der mittleren Maustaste oder verschiebe sie per
 Trackpad mit zwei Fingern. Beim Heranzoomen wird das Wischen feiner.
 Die Bewegung läuft kurz und weich aus. Ein Klick stoppt sie.
@@ -1873,7 +1880,9 @@ oder mit **Esc** bleibst du am bisherigen Ort. Die Partie läuft weiter.
 Die Minikarte behält ihre Orientierung und zeigt den gedrehten Ausschnitt.
 
 Abgedunkelte Gebiete liegen außerhalb der Sichtweite. Beide Hauptquartiere
-und die Kontrolle über die Ziele sind immer bekannt. Die Leertaste pausiert.
+und die Kontrolle über die Ziele sind immer bekannt. Die **Leertaste**
+pausiert auch mit ausgewählten Einheiten. Ohne Auswahl, offenes Menü
+oder aktive Vorschau pausiert auch **Esc**.
 Im laufenden oder pausierten Gefecht fragen **R** und **Neu starten**
 vor dem Zurücksetzen nach. **Abbrechen** ist vorausgewählt. **Esc**
 kehrt zum bisherigen Spiel oder zur Pause zurück. Zum Bestätigen klickst

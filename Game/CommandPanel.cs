@@ -324,6 +324,13 @@ public partial class Main
             RevealRow(BuildingIndex(piece.Id));
     }
 
+    private void ClearSelection()
+    {
+        SelectPiece(null);
+        messageTime=0;
+        UpdateCursor();
+    }
+
     private void SelectMobile()
     {
         Choose(null);
