@@ -10,12 +10,21 @@ internal sealed partial class Landscape
 {
     internal void CheckGardens(BattleView start)
     {
+        for (int i=0;i<Somme.PozieresGardenTrees.Length;i++)
+        {
+            var at = Somme.PozieresGardenTrees[i];
+            var trees = scenery.Where(s=>s.Prefix==$"Tree{5+i}L").SelectMany(s=>s.Batches).ToArray();
+            if (map==Somme.TrenchMaps[1] ? trees.Length!=1 || trees[0].InstanceCount!=1 ||
+                !trees[0].GetInstanceTransform(0).Origin.IsEqualApprox(new(at.X,map.Elevation(at),at.Y)) :
+                trees.Length!=0)
+                throw new Exception($"Gartenbaum und Deckung stimmen nicht überein bei {at}");
+        }
         if (map!=Somme.TrenchMaps[1])
         {
             if (gardenPieces.Count!=0) throw new Exception("Gärten außerhalb der Grabenkarte Pozières");
             return;
         }
-        var cell = new Cell(38,22);
+        var cell = new Cell(39,22);
         var near = gardenPieces.Where(p=>p.A==cell || p.B==cell).ToArray();
         if (near.All(p=>p.A==p.B) || near.All(p=>p.A!=p.B) ||
             gardenPieces.Count(p=>p.A!=p.B)!=GardenEdges.Length)
@@ -55,6 +64,8 @@ internal sealed partial class Landscape
         var ladders = scenery.Single(s=>s.Prefix=="Ladder").Batches.ToHashSet();
         var walls = scenery.Single(s=>s.Prefix=="Revetment").Batches.ToHashSet();
         var lining = scenery.Where(s=>s.Prefix is "Lining" or "LiningPatch").SelectMany(s=>s.Batches).ToHashSet();
+        var crates = scenery.Where(s=>s.Prefix=="TrenchCrate").SelectMany(s=>s.Batches).ToHashSet();
+        var exits = LadderLayout();
         if ((map==Somme.TrenchMaps[1]) != (lining.Count>0))
             throw new Exception("Holzverschalung von Graben C auf falscher Karte");
         var openings = parts.Values.SelectMany(g=>g)
@@ -71,6 +82,29 @@ internal sealed partial class Landscape
             if (boarded!=fittings.Any(p=>lining.Contains(p.Slot.Batch)) ||
                 boarded && fittings.Any(p=>walls.Contains(p.Slot.Batch)))
                 throw new Exception($"Falsche Verschalung bei {cell}");
+            var cases = fittings.Where(p=>crates.Contains(p.Slot.Batch)).ToArray();
+            int stored = !boarded ? 0 : cell.Y switch { 26=>1, 28=>2, _=>0 };
+            if (cases.Length!=stored)
+                throw new Exception($"Falsche Anzahl Kisten bei {cell}");
+            foreach (var item in cases)
+            {
+                var pose = item.Pose;
+                // Include the rope handles. On the bend, measure from the
+                // nearest point of the actual footprint, including its ends.
+                var box = Workshop.Get("TrenchCrate2").GetAabb();
+                var scale = pose.Basis.Scale;
+                var half = box.Size*scale*.5f;
+                if (InOpening(pose.Origin,pose.Basis.ScaledLocal(new(1.12f,1,1)),exits))
+                    throw new Exception($"Kiste blockiert Leiter bei {cell}");
+                var inverse = pose.AffineInverse();
+                foreach (var sample in courses[cell])
+                {
+                    var local = (inverse*Floor(sample)-box.GetCenter())*scale;
+                    var gap = new Vector2(Math.Max(0,Math.Abs(local.X)-half.X),Math.Max(0,Math.Abs(local.Z)-half.Z));
+                    if (gap.Length()<.068f)
+                        throw new Exception($"Kiste blockiert Laufweg bei {cell}, Abstand {gap.Length()}");
+                }
+            }
             foreach (var panel in fittings.Where(p=>walls.Contains(p.Slot.Batch) || lining.Contains(p.Slot.Batch)))
             foreach (var inverse in openings)
             {

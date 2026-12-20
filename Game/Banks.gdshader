@@ -55,7 +55,12 @@ void fragment() {
         shade = 1.06 + grit*close - .30*wet + .34*scuff;
         shade += .18*(1.-smoothstep(.001,.004,pixel))*tie*cos(1048.*(local.x+.61*local.y));
         shade = mix(shade,1.18+wood.b,metal);
-        if (UV.y>2.5) {
+        if (UV.y>3.5) {
+            // Only the runners touch the mud. The raised lid is dry and worn.
+            mud *= .35*(1.-smoothstep(.0,.034,local.y));
+            wet *= .43;
+            shade *= 1.21+.28*smoothstep(.094,.139,local.y);
+        } else if (UV.y>2.5) {
             // The sawn ends catch the light above the dark wet footing.
             float cap = smoothstep(.374,.434,local.y);
             float rings = sin(195.*plank.y+wood.r*9.+phase);

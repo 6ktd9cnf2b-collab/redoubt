@@ -17,7 +17,7 @@ from scenery import Scene, WOOD, CLOTH, IRON, EARTH, CORD, SHARD
 # UV.x selects the finish in Banks.gdshader. UV.y separates boards on
 # the muddy floor from the walls and the worn treads of an exit.
 UPRIGHT, CROSSWISE, STUD, BINDING = range(4)
-BOARDS, EXIT, LINING = 1, 2, 3
+BOARDS, EXIT, LINING, CASE = 1, 2, 3, 4
 
 
 def duckboard(level):
@@ -145,6 +145,51 @@ def lining(level, patched):
     if m.fine:
         m.bar((.047,.438,.031),(.14,.002,.003),'634636',CROSSWISE,yaw=.03)
         m.bar((-.049,.335,-.032),(.09,.002,.002),'eed5aa',CROSSWISE)
+    m.finish()
+
+
+def crate(level):
+    """Timber stores case. The runners sit on the duckboards, lid at .154."""
+    m = Scene("TrenchCrate",level)
+    m.group = CASE
+    c = .0028 if level else 0
+    # Dark gaps between the boards and a second, paler set of boards on top.
+    m.bar((0,.073,0),(.256,.114,.131),'59452d',CROSSWISE)
+    for i,colour in enumerate(('a57b4e','bc925c','ab814d')):
+        for s in (-1,1):
+            m.bar((0,.034+.036*i,.067*s),(.264,.034,.008),colour,CROSSWISE,edge=c)
+        m.bar((0,.133,(i-1)*.048),(.269,.015,.046),('b79762','c0a472','d5b67e')[i],CROSSWISE,edge=c)
+    for s in (-1,1):
+        x = .102*s
+        m.bar((x,.008,0),(.033,.016,.144),'896039',UPRIGHT,edge=c)
+        m.bar((s*.128,.072,0),(.014,.117,.138),'88613d',UPRIGHT,edge=c)
+        m.bar((x,.147,0),(.029,.014,.151),'d1aa6d',UPRIGHT,edge=c)
+        for end in (-1,1):
+            m.bar((x,.073,end*.073),(.028,.12,.011),'bb8e58',UPRIGHT,edge=c)
+            m.bar((s*.126,.073,end*.072),(.015,.116,.005),'544c3e',STUD)
+            if level:
+                m.bar((s*.135,.073,end*.061),(.004,.116,.018),'625644',STUD)
+                for y in (.031,.112):
+                    m.link((x,y,end*.077),(x,y,end*.081),.007,'483628',STUD,sides=6 if m.fine else 0)
+                m.bar((x,.154,end*.051),(.007,.002,.007),'614b38',STUD,roundness=7 if m.fine else 0)
+        if level:
+            # Short loop handles with doubled knots at the ends.
+            grip = [(s*(.136+.016*sin(pi*j/6)),.093-.032*sin(pi*j/6),.043*cos(pi*j/6))
+                    for j in range(7)]
+            for a,b in zip(grip,grip[1:]):
+                m.link(a,b,.009,'be9e6d',BINDING,sides=7 if m.fine else 0)
+            for node in (grip[0],grip[-1]):
+                m.bar(node,(.016,.016,.015),'7d6848',BINDING,edge=c)
+    if level:
+        # Worn paint marks. No unit markings change hands with the trench.
+        for j in range(7):
+            m.bar((-.053+j*.011,.071,-.071),(.006,.011+.005*sin(j*4),.002),
+                  'e4c792',CROSSWISE,roll=.1*sin(j))
+        m.bar((.052,.07,-.071),(.028,.018,.002),'594128',STUD,edge=c)
+    if m.fine:
+        for i in range(7):
+            m.bar((.043*sin(6*i),.1406,.056*sin(i*1.6)),(.082,.001,.0017),
+                  '845e39' if i%2 else 'dec293',CROSSWISE,yaw=.024*cos(i))
     m.finish()
 
 
@@ -468,6 +513,7 @@ if __name__ == "__main__":
         wall(lod)
         lining(lod,False)
         lining(lod,True)
+        crate(lod)
         ladder(lod)
         breach(lod)
         for mask in range(16):

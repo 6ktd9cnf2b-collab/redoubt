@@ -59,7 +59,7 @@ internal sealed partial class Troops
 
     private void UpdateBuildings(BattleView view, FigureMesh.Quality quality)
     {
-        UpdateRoofSmoke(view);
+        UpdateRoofSmoke(view,quality);
         if (ReferenceEquals(view,lastBuildings) && quality == previousQuality)
             return;
         lastBuildings = view;

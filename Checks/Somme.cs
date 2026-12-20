@@ -25,6 +25,11 @@ internal static class SommeChecks
 
         var pozieres = Somme.TrenchMaps[1];
         var forefield = pozieres.Create();
+        foreach (var tree in new Cell[]{new(38,22),new(36,21)})
+            Check(Somme.Pozieres.Terrain(tree)=='.' && pozieres.Terrain(tree)=='T' &&
+                !pozieres.Board.Open(tree),$"Baumfeld nur im Garten vor C bei {tree}");
+        Check(pozieres.Board.Route(new(39,22),pozieres.Zones[2].Cell)!=null,
+            "Weg vom Gartentor zum Graben C");
         foreach (var at in new Cell[]{new(34,27),new(40,28)})
         {
             Check(Somme.Pozieres.Terrain(at)=='.' && pozieres.Board.Open(at) &&

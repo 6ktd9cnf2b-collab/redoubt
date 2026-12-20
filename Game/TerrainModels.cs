@@ -161,6 +161,14 @@ internal sealed partial class Landscape
         var trees = new List<(int Style, Transform3D Transform, Color Color)>();
         foreach (var cell in map.Board.Cells().Where(c=>map.Terrain(c)=='T'))
         {
+            int orchard = map==Somme.TrenchMaps[1] ? Somme.PozieresGardenTrees.IndexOf(cell) : -1;
+            var origin = new Vector3(cell.X,map.Elevation(cell),cell.Y);
+            if (orchard>=0)
+            {
+                var pose = new Basis(Vector3.Up,orchard==0 ? .25f : -1.08f);
+                trees.Add((5+orchard,new(pose,origin),Colors.White));
+                continue;
+            }
             var random = new Random(cell.X*761+cell.Y*373);
             int style = map.HasTracks && random.Next(4)!=0 ? 4 : random.Next(village ? 4 : 3);
             float width = .81f+random.NextSingle()*.29f;
@@ -169,7 +177,6 @@ internal sealed partial class Landscape
             if (map.HasTracks && style!=4) { height *= .49f; width *= .55f; }
             var basis = new Basis(Vector3.Up,random.NextSingle()*Mathf.Tau)
                 .ScaledLocal(new(width,height,width));
-            var origin = new Vector3(cell.X,map.Elevation(cell),cell.Y);
             float tint = .75f+.41f*random.NextSingle();
             trees.Add((style,new(basis,origin),new Color(tint,tint,tint)));
         }

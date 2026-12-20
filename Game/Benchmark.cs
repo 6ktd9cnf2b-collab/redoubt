@@ -115,6 +115,7 @@ public partial class Main
             await Shot("Strasse",4.4f,45,26.8f);
             await Shot("Trichter",3.1f,39.58f,27.87f);
             await Shot("Graben",3.1f,42.01f,28.27f);
+            await Shot("Kisten",1.65f,42.15f,28.04f);
             var centre = body.GetParent<Node3D>().Position;
             await Shot("Trupp",1.65f,centre.X,centre.Z);
         }

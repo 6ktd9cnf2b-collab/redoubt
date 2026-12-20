@@ -339,6 +339,74 @@ class Tree(Model):
                 coords[loop].uv = (1 if seam and u == 0 else u, 1-v)
 
 
+def orchard(style, lod):
+    """A low fork with open scaffolds, and a second tree torn across the crown."""
+    m = Tree(style, lod)
+    broken = style == 6
+    fork = Vector((-.059, .54, .032))
+    heart = Vector((.064, .817, -.011))
+    m.limb([(UP*-.116, .103), (UP*.035, .09), (Vector((.021,.23,-.01)), .064),
+            (fork,.058), (heart,.041), (Vector((.019,1.005,.041)),.028)],
+           '644732', 827, True, True)
+    for i in range(6):
+        d = ray(2.4*i)
+        m.limb([(UP*.134,.038), (d*.09+UP*.04,.028),
+                (d*.216+UP*.008,.014), (d*.33-UP*.045,.005)], '624933', 155+i)
+
+    def spray(start, end, seed):
+        # Alternate clusters about a thin woody shoot. Keep their centres
+        # across LODs, varying the count and fold of the individual leaves.
+        rng = Random(seed)
+        m.limb([(start,.0049),(end,.0016)], '785b37', seed)
+        for i in range((7,13,22)[lod]):
+            t = rng.uniform(.16,1)
+            node = start.lerp(end,t)
+            a = i*2.4+seed
+            length = rng.uniform(.048,.092)*(1.27,1.1,1)[lod]
+            vec = (ray(a)+UP*rng.uniform(-.72,.87))*length
+            side = (ray(a+pi/2)+UP*rng.uniform(-.65,.65))*length*.239
+            shoulder = node+vec*.64
+            hue = rng.choice(('978031','c7a84b','a59e49','85873a','c8af56','697331','858934'))
+            dye = linear(hue)
+            ids = [m.vertex(p,dye,v) for p,v in ((node+vec*.19,.47),(shoulder+side,.97),
+                   (node+vec,1.29),(shoulder-side,.8))]
+            if lod==2:
+                mid = m.vertex(shoulder+UP*.011,dye,1.14)
+                for j in range(4):
+                    m.face((ids[j-1],ids[j],mid),(4,0))
+            else:
+                m.face(ids,(4,0))
+
+    rng = Random(31+style)
+    for i in range(8):
+        a = i*2.4+rng.uniform(-.27,.27)
+        out, side = ray(a), ray(a+pi/2)
+        base = fork if i<4 else heart
+        lost = i in ((0,2,4,5,7) if broken else (3,6))
+        arm = base+out*rng.uniform(.135,.249)+UP*rng.uniform(.1,.24)
+        elbow = arm + out*rng.uniform(.135,.224) + side*.063*sin(i) + UP*rng.uniform(.03,.175)
+        tip = elbow + out*rng.uniform(.067,.18) + UP*rng.uniform(.13,.25)
+        joints = [(base,.041),(arm,.027),(elbow,.018)]
+        if not lost:
+            joints.append((tip,.008))
+        m.limb(joints,'604534',771+i,lost)
+        if lost:
+            continue
+        for k, origin in enumerate([arm, elbow, tip]):
+            v = origin+side*((-1)**k)*rng.uniform(.09,.24)+out*rng.uniform(-.06,.095)
+            v += UP*rng.uniform(.086,.29)
+            m.limb([(origin,.012),(origin.lerp(v,.55)+out*.04,.008),(v,.003)],'604537',820+i*3+k)
+            for j in range(4):
+                spur = ray(a+1.53*j)*rng.uniform(.105,.191)+UP*rng.uniform(-.085,.15)
+                p = v if j<2 else origin.lerp(v,.55)+out*.04
+                seed = 1261+17*i+5*k+j
+                if (seed%4 and not broken) or (broken and seed%5==1):
+                    spray(p,p+spur,seed)
+                else:
+                    m.limb([(p,.005),(p+spur,.0019)],'644631',seed)
+    m.finish()
+
+
 def tree(style, lod):
     m = Tree(style, lod)
     rng = Random(518+style)
@@ -421,4 +489,7 @@ if __name__ == "__main__":
         for lod in range(3):
             tree(style, lod)
             garden_wall(style, lod)
+    for style in (5,6):
+        for lod in range(3):
+            orchard(style, lod)
     export("Landscape.glb")

@@ -255,12 +255,13 @@ internal static partial class PlatoonChecks
         }
         foreach (var side in new[]{Blue,Gold})
         {
-            int Misses(Cell at, Cell from, bool enter=false)
+            int Misses(Cell at, Cell from, bool enter=false, Scenario? scenario=null)
             {
+                scenario ??= map;
                 int misses = 0;
                 for (int seed=0;seed<100;seed++)
                 {
-                    var game = new Battle(map,seed);
+                    var game = new Battle(scenario,seed);
                     game.SetAutonomy(side,Autonomy.Manual);
                     int id = Add(game,Kind.Pioneer,enter ? at with {Y=at.Y+1} : at,side);
                     if (enter) Require(game.Command(side,[id],at,occupy:true)==null,"Hauseinzug");
@@ -270,12 +271,15 @@ internal static partial class PlatoonChecks
                     var actor = game.Observe(side.Other()).Own.Single(p=>p.Id==enemy);
                     Require(actor.FireAt>game.Tick && actor.LastAttack==game.Tick && unit.Cell==at,"Angriff ausgefallen");
                     if (unit.Health==unit.Stats.Health) misses++;
-                    else if (map.Crater(at)) Require(unit.Health==unit.Stats.Health-8,"Trichterschutz");
-                    else if (map.Board.Trenches.Contains(at)) Require(unit.Health==unit.Stats.Health-7,"Grabenschutz");
+                    else if (scenario.Crater(at)) Require(unit.Health==unit.Stats.Health-8,"Trichterschutz");
+                    else if (scenario.Board.Trenches.Contains(at)) Require(unit.Health==unit.Stats.Health-7,"Grabenschutz");
                 }
                 return misses;
             }
             int rate = Misses(new(12,4),new(15,4));
+            Require(Misses(new(37,22),new(40,22),scenario:Somme.TrenchMaps[1])==rate &&
+                Misses(new(35,21),new(38,21),scenario:Somme.TrenchMaps[1])==rate,
+                $"Richtungsabhängige Deckung hinter den Gartenbäumen bei C · {side}");
             Require(rate is >=15 and <=25 && Misses(new(12,8),new(14,9))==rate &&
                 Misses(new(12,12),new(15,12))==rate && Misses(new(8,12),new(11,12),true)==rate,
                 $"Schutz je direktem Treffer · {side} · {rate}");
