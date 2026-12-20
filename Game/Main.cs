@@ -164,7 +164,7 @@ public partial class Main : Node3D
         FocusExercise();
         troops.Update(view, false, 0, camera.Size);
         ShowActions();
-        if (benchmark)
+        if (benchmark && !args.Contains("--kontextleiste"))
         {
             actions.Hide();
             _ = MeasureRendering();

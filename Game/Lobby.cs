@@ -130,7 +130,7 @@ public partial class Lobby : Control
 #endif
         // Keep the player's frame pacing for idle and practice measurements.
         limitFrames = RenderingServer.RenderLoopEnabled && DisplayServer.GetName() != "headless" &&
-            !args.Any(a=>a is "--bedienung" or "--spiele" or "--la-boisselle" or "--uebungskarten") &&
+            !args.Any(a=>a is "--bedienung" or "--spiele" or "--la-boisselle" or "--uebungskarten" or "--kontextleiste") &&
             (!args.Contains("--benchmark") || args.Contains("--uebung") || args.Contains("--leerlauf"));
         SetupFrameRate(!sounds.IsTest && !args.Contains("--anzeigetest"));
         WakeDisplay();

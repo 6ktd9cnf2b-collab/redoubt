@@ -219,7 +219,10 @@ keinen Test zwischen physischen Rechnern in unterschiedlichen Netzen.
 
 [Der Godot-Test](../Game/NetworkCheck.cs) läuft im Editor und im
 Debug-Export innerhalb der macOS App Sandbox. Er bedient beide Rollen
-über das Menü gegen eine lokale Gegenstelle. Der Release-Export enthält
+über das Menü gegen eine lokale Gegenstelle. Für HQ-Gefecht,
+Grabenherrschaft und Wechselnde Front prüft er die Kontextleiste in
+Beaumont-Hamel als Gastgeber und in Pozières als Gast. In der
+Grabenherrschaft wählt er Ziel C über die Leiste. Der Release-Export enthält
 keinen Startparameter für diesen Netzwerktest. Für einen Test mit zwei Geräten die
 [Anleitung](Spielhandbuch.md#1-gegen-1-im-netzwerk) befolgen und im zweiten
 Durchlauf die Rollen tauschen.

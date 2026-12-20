@@ -322,7 +322,7 @@ Mit **R** wiederholst du die aktuelle Lage auf derselben Seite.
 | --- | --- | --- |
 | Zwei Abschnitte | Beaumont-Hamel | Sichere zwei Abschnitte in der vorgegebenen Reihenfolge. |
 | Trommelfeuer | La Boisselle | Prüfe den Feuerauftrag in der Befehlsleiste und beende ihn auf das Signal. |
-| Sperrfeuer | La Boisselle | Verbinde die beiden Marken. Im selbstständigen Lauf bestätigst du auf der Minikarte und verwirfst eine zweite Vorschau mit **Esc** oder Rechtsklick. |
+| Sperrfeuer | La Boisselle | Verbinde die [beiden Marken](screenshots/spiel/kontext-uebungsheft.png). Im selbstständigen Lauf bestätigst du auf der Minikarte und verwirfst eine zweite Vorschau mit **Esc** oder Rechtsklick. |
 | Hinterhalt | Longueval | Vergleiche deine Einschätzung mit der Gegensicht. Erst nach der Eingabe ist **F3** verfügbar. Mit Computergegner folgt der Vergleich im Ergebnis. |
 | Infanteriemassenangriff | Serre | Halte B 30 Sekunden und erreiche anschließend C. Wechsle im Heft oder nach dem Versuch zwischen drei Zügen und denselben 39 ungebundenen Einheiten. |
 | Wettlauf um 300 | Serre | Schätze den Ausgang bei unverändertem Besitz. Die spätere Partie kann anders ausgehen. |
@@ -520,34 +520,57 @@ Beim Heranzoomen siehst du wieder die Einzeltrupps.
 
 ### Befehlsleiste
 
-Am unteren Bildschirmrand erscheinen von links nach rechts die Bereiche, die zu
-deiner Auswahl passen. Die Taste steht jeweils rechts auf der Schaltfläche.
-Zeige auf einen ausgegrauten Befehl, um den Grund zu erfahren.
-
-In der **Grabenherrschaft in Pozières** erkennst du Fußtrupps und
-Geschütze am Abzeichen neben dem Porträt. Der Balken zeigt die
-verbleibende Gesundheit der gesamten Auswahl. Wählst du den führenden
-Offizier oder seinen ganzen Zug, siehst du darunter, wie viele Mitglieder
-dem Zugauftrag folgen und welche Marschtaktik gilt. In der unteren Reihe
-kannst du Verstärkung bestellen.
+Auf allen fünf Karten findest du bei gleicher Auswahl die Befehle an
+derselben Stelle. Das gilt auch im **1 gegen 1**, in der Kampagne und
+beim Üben. Das Porträt zeigt deine Seite, die Abzeichen kennzeichnen
+Fußtrupps und Geschütze. Der Balken zeigt die verbleibende Gesundheit
+der gesamten Auswahl. Wählst du den führenden Offizier oder seinen
+ganzen Zug, siehst du darunter, wie viele Mitglieder dem Zugauftrag
+folgen und welche Marschtaktik gilt. In der unteren Reihe kannst du
+Verstärkung bestellen.
 
 ![Die Kontextleiste für einen Sanitäter, eine schwere Haubitze im Dauerfeuer, einen ganzen Zug und eine gemischte Gruppe](screenshots/spiel/kontextleiste.webp)
 
-Bronzefarbene Linien trennen die Befehlsgruppen. Bei Geschützen stehen
-rechts die Zeit bis zum nächsten Schuss und der Munitionsvorrat. Wählst du
-auch Fußtrupps, findest du den Vorrat neben den Haltungen. Auf den
-übrigen Karten kennzeichnen farbige Überschriften die drei Bereiche.
+**Ein Infanterietrupp auf fünf Karten.** Vergleiche die Grabenherrschaft in
+[Pozières](screenshots/spiel/kontext-pozieres.png) und
+[Beaumont-Hamel](screenshots/spiel/kontext-beaumont.png) mit der freien
+Übung in [La Boisselle](screenshots/spiel/kontext-la-boisselle.png) und
+[Longueval](screenshots/spiel/kontext-longueval.png) sowie der Kampagne in
+[Serre](screenshots/spiel/kontext-serre.png). Das Porträt und die Befehlsreihe
+des alliierten Zugmitglieds sind in allen fünf Aufnahmen pixelgleich.
+Oben siehst du je nach Partie den Punktestand, den Seitenwechsel oder
+deinen Auftrag. Die [Abnahme](Abnahme.md#kontextleiste-auf-allen-karten--20-dezember-2026)
+enthält die Ergebnisse für beide Seiten und Fenstergrößen.
+
+Bronzefarbene Linien trennen die Befehlsgruppen. Das Tastenkürzel steht
+rechts auf der Schaltfläche. Aktive Befehle leuchten türkis. Zeige auf
+einen ausgegrauten Befehl, um den Grund zu erfahren. Bei MG-Nestern,
+Flugzeugen und Gebäuden siehst du die bisherigen Bedienelemente.
+
+Wählst du Geschütze, stehen rechts die Zeit bis zum nächsten Schuss und
+der Munitionsvorrat. Wählst du auch Fußtrupps, findest du den Vorrat
+neben den Haltungen. In der freien Übung steht dort
+[**Munition unbegrenzt**](screenshots/spiel/kontext-unbegrenzt.png).
+Im Gefecht siehst du bei einer Feuerpause, wann der Nachschub kommt.
+Nach der Lieferung feuern die Geschütze selbstständig weiter.
 
 | Bereich | Was du dort findest | Menü |
 | --- | --- | --- |
-| **Allgemein** · Türkis | **Halt**, **Angreifen** und persönliche Befehle wie **Vorrücken**, **Deckung**, **Stellung** und **Freigeben**. | **Mehr** enthält zusätzliche Einzelbefehle, die Zielbuchstaben und bei gemischter Auswahl Befehle für einzelne Truppengattungen. |
-| **Spezialfähigkeiten** · Grün | Zum Beispiel **Versorgen** beim Sanitäter, **Reparieren** beim Pionier, **Hinterhalt** und **Bajonett** bei der Infanterie oder die Feuerbefehle der Artillerie. | **Weitere** zeigt die übrigen Fähigkeiten der ausgewählten Trupps. |
-| **Offizier** · Gold | **Position**, **Verteidigen**, **Patrouille**, **Einnehmen** und **Rückzug** für den Zug. | Unter **Zug** wählst du Zielbuchstaben und Marschtaktik und verwaltest den Verband. Bei Teilauswahl heißt das Menü **Zug verwalten**. |
+| **Allgemein** | **Vorrücken**, **Deckung**, **Stellung**, **Halt**, **Freigeben** und **Angreifen**. | **Mehr** enthält zusätzliche Einzelbefehle, die Zielbuchstaben und bei gemischter Auswahl Befehle für einzelne Truppengattungen. |
+| **Spezialfähigkeiten** | Zum Beispiel **Versorgen** beim Sanitäter, **Reparieren** beim Pionier, **Hinterhalt** und **Bajonett** bei der Infanterie oder die Feuerbefehle der Artillerie. | **Weitere** zeigt die übrigen Fähigkeiten der ausgewählten Trupps. |
+| **Offizier** | **Position**, **Verteidigen**, **Patrouille**, **Einnehmen** und **Rückzug** für den Zug. | Unter **Zug** wählst du Zielbuchstaben und Marschtaktik und verwaltest den Verband. Bei Teilauswahl heißt das Menü **Zug verwalten**. |
 
-**Wer marschiert?** Wählst du einzelne Trupps, steht **M** als **Vorrücken**
-unter **Allgemein**. Wählst du den führenden Offizier allein oder seinen
-ganzen Zug, steht **M** als **Position** unter **Offizier**. Klicke dann
-auf das Ziel. **Esc** oder Rechtsklick bricht die Vorschau ab.
+**Welches Ziel?** Öffne **Mehr** oder **Zug** und wähle bei **Zone einnehmen**
+oder **Graben einnehmen** den Buchstaben. Im HQ-Gefecht stehen **A** und
+**B** zur Wahl, in der Grabenherrschaft **A**, **B** und **C**.
+Bei **Wechselnde Front** zeigt die Kopfzeile, welcher der drei Gräben
+gerade zählt. In Serre gibt es je nach Aufgabe zwei Zonen oder drei
+Grabenabschnitte.
+
+**Wer marschiert?** Bei einzelnen Trupps steht **M** für **Vorrücken**.
+Wählst du den führenden Offizier allein oder seinen ganzen Zug, steht
+**M** für den Zugauftrag **Position**. Klicke dann auf das Ziel.
+**Esc** oder Rechtsklick bricht die Vorschau ab.
 Auch **Patrouille**, **Einnehmen** und **Rückzug** wechseln mit dem Empfänger
 den Bereich. Bei einem Untergebenen erreichst du die Verteidigung des
 ganzen Zugs über **Zug verwalten → Gebiet verteidigen**.
@@ -578,7 +601,7 @@ die zusätzliche Bewegung der Geschütze hin. Ob der Weg frei ist, prüft
 das Spiel beim Erteilen des Auftrags.
 
 **Halt S** gilt für die gesamte Auswahl. Mit **C** oder dem Fadenkreuz
-links neben **Allgemein** zentrierst du die Kamera auf die Auswahl.
+über der Minikarte zentrierst du die Kamera auf die Auswahl.
 **Feuer einstellen** betrifft nur feuernde Geschütze der Auswahl.
 **Alle Geschütze · Feuer aus** ganz links beendet alle eigenen Feueraufträge,
 auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
@@ -1124,8 +1147,8 @@ Flächenschaden trifft ihn überall wie andere Fußtrupps. Das sind
 
 ### Bajonett
 
-Wähle Infanterie und drücke **X** oder klicke unter **Spezialfähigkeiten**
-auf **Bajonett**. Öffne bei Bedarf **Weitere**. In gemischten
+Wähle Infanterie und drücke **X** oder klicke auf **Bajonett**.
+Öffne bei Bedarf **Weitere**. In gemischten
 Gruppen betrifft die Einstellung nur die Infanterie. Aufträge bleiben
 erhalten. Ist das Bajonett aktiv, siehst du es in der Nahansicht an
 den Gewehren aller drei Figuren des Trupps. Die Schaltfläche zeigt
@@ -1517,10 +1540,10 @@ die Auswahl mit halber Infanteriegeschwindigkeit. Gräben einschließlich
 Leitern und Einbruchstellen, Trichter und die Talsenke sind gesperrt.
 
 Geschütze feuern nur auf Befehl. **F** wählt einen sichtbaren Gegner,
-**Umschalt + F** ein Feld und **I** eine Linie. **Angreifen** steht unter
-**Allgemein**, bei mitgewählten Fußtrupps im Menü **Mehr**. **Dauerfeuer**,
+**Umschalt + F** ein Feld und **I** eine Linie. **Angreifen** steht bei
+den allgemeinen Befehlen, bei mitgewählten Fußtrupps im Menü **Mehr**. **Dauerfeuer**,
 **Trommelfeuer**, **Sperrfeuer** und **Feuer einstellen** stehen direkt
-unter **Spezialfähigkeiten**.
+in der Leiste.
 Ein Feuerauftrag beendet die Fahrt nach dem aktuellen Schritt. Erst im
 Stand kann das Geschütz feuern. Mit **S** hältst du es an.
 
@@ -1550,7 +1573,7 @@ weiter. **Alle Geschütze · Feuer aus** beendet auch wartende Aufträge.
 Nutze den Stopp vor einem eigenen Vorstoß, damit du keine nachrückenden
 Trupps triffst und für den nächsten Angriff Munition ansparst.
 
-[![Die Feldartillerie in Pozières wartet 17 Sekunden auf Munition. Die Befehlsleiste zeigt den laufenden Auftrag und die Schusskosten.](screenshots/spiel/feuerpause.png)](screenshots/spiel/feuerpause.png)
+[![Die Feldartillerie in Pozières wartet 16 Sekunden auf Munition. Die Befehlsleiste zeigt den laufenden Auftrag und die Schusskosten.](screenshots/spiel/kontext-feuerpause.png)](screenshots/spiel/kontext-feuerpause.png)
 
 *Zeige oben auf **Munition**, um unten den Zonenbonus und die Kosten je Schuss zu sehen.*
 

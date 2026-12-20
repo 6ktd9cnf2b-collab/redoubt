@@ -1,3 +1,72 @@
+# Kontextleiste auf allen Karten · 20. Dezember 2026
+
+Im signierten macOS-Export auf dem M2 Pro blieb die Kontextleiste auf
+allen fünf Karten 130 logische Pixel hoch. Der [Vergleich](Erweiterungen.md#kontextleiste-auf-allen-karten-prüfen)
+begann mit der Grabenherrschaft in Pozières und Beaumont-Hamel. Die
+folgenden Spielaufnahmen zeigen jeweils einen alliierten Infanterietrupp
+aus dem ersten Zug bei 1024 × 640 Pixeln.
+
+| Spielaufnahme | Spielweise | Ziele | Was sich oberhalb der Leiste ändert |
+| --- | --- | --- | --- |
+| [Pozières](screenshots/spiel/kontext-pozieres.png) | Grabenherrschaft | A, B, C | Die Referenz zeigt den Punktestand über dem Gelände. |
+| [Beaumont-Hamel](screenshots/spiel/kontext-beaumont.png) | Grabenherrschaft | A, B, C | Kopfzeile und Gruppenleiste begrenzen das Spielfeld. |
+| [La Boisselle](screenshots/spiel/kontext-la-boisselle.png) | Freie Übung | A, B | F3 wechselt die Seite. |
+| [Longueval](screenshots/spiel/kontext-longueval.png) | Freie Übung | A, B | Beide Seiten verfügen über unbegrenzten Nachschub. |
+| [Serre](screenshots/spiel/kontext-serre.png) | Kampagne | A, B, C | Die Missionszeile zeigt die Haltezeit für B. |
+
+Der Bildausschnitt ab (137, 553) mit 873 × 50 Pixeln enthält Porträt,
+Abzeichen, Gesundheitsbalken und Befehlsreihe. Er war in den fünf
+Aufnahmen pixelgleich. Dasselbe galt je Seite in allen sechs Gefechten
+für Infanterie, Sanitäter, Pionier, Batterie und gemischte Gruppe.
+Beim Offizier und beim ganzen Zug stimmte auch die Ausbildungsreihe
+überein (873 × 78 Pixel ab 137, 554). Aktive Befehle folgten der Lage.
+In der freien Übung in Pozières stand der deutsche Trupp bereits im
+Graben, daher leuchtete **Bajonett Auto** auf.
+
+Der Test lief für beide Seiten im Fenster bei 1024 × 640 und im Vollbild
+bei 3456 × 2168 Pixeln. Jeder der vier Durchläufe umfasste 52 Spielstarts
+und insgesamt 5.778 Auswahlen. Für Grabenherrschaft,
+HQ-Gefecht und Wechselnde Front auf beiden Karten sowie für fünf freie
+Übungen stimmten bei allen 511 Kombinationen der neun Trupparten die
+Direktbefehle, Tasten und Klickflächen mit Pozières überein. Der Test
+prüfte die Zielbuchstaben und Hinweise je Szenario. Die fünf
+Kampagnenmissionen und zwölf Aufgaben im Übungsheft liefen mit den
+vorgegebenen Einheiten. Jede Aufgabe lief geführt, selbstständig und als
+Herausforderung mit Startwert 10001.
+
+In [La Boisselle](screenshots/spiel/kontext-uebungsheft.png) blieben die
+beiden Marken für das Sperrfeuer sichtbar. In der [freien Übung in Serre](screenshots/spiel/kontext-unbegrenzt.png)
+zeigte die Feldhaubitze bei zwei Zonen **Munition unbegrenzt**. Nach dem
+Seitenwechsel verschwand die alte Auswahl. Im HQ-Gefecht begann die
+[Feuerpause](screenshots/spiel/kontext-feuerpause.png) in Schritt 296.
+In Schritt 360 traf die Lieferung ein. Einen Schritt später schoss
+das Geschütz selbstständig weiter. In der [gemischten Auswahl](screenshots/spiel/befehlsleiste.png)
+blieben alle vier Feuerbefehle direkt erreichbar.
+
+Nach Abbruch der Zielwahl ließ sich über die Leiste ein weiterer
+Infanterietrupp bestellen. Der Zug übernahm das anschließend bestätigte
+Ziel. **Stellung** und **Freigeben** funktionierten beim einzelnen
+Zugmitglied. Beim [Versorgen](screenshots/spiel/versorgen.png) und Reparieren erschienen
+die passenden Hinweise am verwundeten Trupp und am beschädigten Ballon.
+Menüs, Haltung und Ausbildung ließen die Minikarte frei. MG-Nester,
+Flugzeuge und Gebäude behielten ihre bisherige Bedienung.
+Der [lokale Netzwerktest](Netzwerk.md#prüfungen-wiederholen) bestand in
+allen drei Spielweisen auf beiden Karten mit einer Gegenstelle auf
+demselben Mac.
+
+`./pruefen.sh`, Export, Paketprüfung, Bedienprüfung, Kampagne, Abnahme
+und Übungsspiele bestanden. Zwei Fensterprüfungen brauchten einen
+zweiten Lauf. Mit den dokumentierten Startoptionen zeichnete die
+Produktionsanzeige genau fünfmal in fünf Schritten und das Zugmenü
+zeigte nach Rückkehr der Sicherung **Sprung 1**. Die Ergebnisse der
+zwölf HQ-Gefechte und die Endstände der zwölf Grabenpartien waren
+im Fenster und im Vollbild identisch.
+
+Mit 46 Trupps an Graben C und Zoom 10 erreichte der Export im Vollbild
+bei fester Kamera 54,12 Bilder/s und beim Schwenken 52,21 Bilder/s
+über jeweils 480 Bilder. Das 95. Perzentil der Bildzeit lag bei
+19,37 und 20,12 ms.
+
 # Kontextleiste für Fußtrupps und Artillerie in Pozières · 20. Dezember 2026
 
 In der Grabenherrschaft verwenden einzelne Trupps, Zugmitglieder,
@@ -7,7 +76,7 @@ bezieht sich auf alle markierten Einheiten. Die Ausbildung bleibt beim
 Offizier und seinem Zug innerhalb der 130 logischen Pixel am unteren Rand.
 MG-Nester, Flugzeuge und Gebäude behalten ihre bisherigen Bedienelemente.
 
-Der [Prüflauf](Erweiterungen.md#kontextleiste-in-pozières-prüfen) im
+Der [Prüflauf](Erweiterungen.md#kontextleiste-auf-allen-karten-prüfen) im
 signierten macOS-Export erfasste je Spielseite und Fenstergröße alle
 511 Kombinationen der neun Einheitentypen. Bei 1024 × 640 und
 3456 × 2168 Pixeln passten Beschriftungen, Menüs und Klickflächen.

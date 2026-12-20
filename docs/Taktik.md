@@ -5,12 +5,12 @@ Wähle den führenden Offizier allein oder seinen gesamten Zug für einen
 gemeinsamen Auftrag. Ein gespeicherter Gruppenplatz erleichtert die Auswahl.
 
 Die [Befehlsleiste](Spielhandbuch.md#befehlsleiste) ordnet die Befehle
-nach ihrer Wirkung. Unter **Allgemein** gibst du den markierten Trupps
-direkte Anweisungen. Unter **Spezialfähigkeiten** stehen die Aktionen
-ihrer Truppengattungen. Unter **Offizier** führst und verwaltest du den Zug.
+auf allen Karten gleich an. Links neben den Spezialfähigkeiten gibst du
+den markierten Trupps direkte Anweisungen. Rechts führst und verwaltest
+du den Zug.
 Bei einem Zugauftrag siehst du, wie viele Mitglieder folgen können.
 
-[![Ein Zug in Beaumont-Hamel. Unter Spezialfähigkeiten ist Weitere mit Reparieren, Hinterhalt und Graben stürmen geöffnet. Rechts stehen die fünf Zugaufträge.](screenshots/spiel/spezialfaehigkeiten.png)](screenshots/spiel/spezialfaehigkeiten.png)
+[![Ein Zug in Beaumont-Hamel. Das Menü Weitere zeigt Reparieren, Hinterhalt und Graben stürmen. Rechts stehen die fünf Zugaufträge.](screenshots/spiel/spezialfaehigkeiten.png)](screenshots/spiel/spezialfaehigkeiten.png)
 
 ## Was alle Bodentrupps können
 

@@ -27,7 +27,7 @@ der [MIT-Lizenz](../LICENSE). Die Titelschrift lädt das Spiel aus macOS.
 
 Der [Vergleich der Kontextleisten](screenshots/spiel/kontextleiste.webp)
 zeigt die unteren 280 Pixel aus vier eigenen Aufnahmen des macOS-Exports
-vom 20. Dezember 2026 in halber Größe. Der [Prüflauf](Erweiterungen.md#kontextleiste-in-pozières-prüfen)
+vom 20. Dezember 2026 in halber Größe. Der [Prüflauf](Erweiterungen.md#kontextleiste-auf-allen-karten-prüfen)
 lieferte von oben nach unten `Medic.png` der Alliierten, `Dauerfeuer.png`
 und `Zug.png` der deutschen Seite sowie `Gemischt.png` der Alliierten.
 Die Abzeichen stammen aus [Emblems.cs](../Game/Emblems.cs). Für die
@@ -313,11 +313,19 @@ bei 1024 × 640 Pixeln. Sie stehen unter der MIT-Lizenz dieses Projekts.
 | [Waffenfabrik bei fehlendem Nachschub](screenshots/spiel/waffenfabrik.png) | 18. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Waffenfabrik.png` |
 | [Befehlsliste vor der Änderung](Infanterie-vorher.png) | 14. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Grabenauswahl.png` |
 | [Befehlsliste nach der Änderung](Infanterie-nachher.png) | 15. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Grabenauswahl.png` |
-| [Befehlsleiste mit gemischter Auswahl](screenshots/spiel/befehlsleiste.png) | 17. Dezember 2026 | `--abnahme` | `Sperrfeuer-Aktiv.png` |
-| [Spezialfähigkeiten eines ganzen Zugs](screenshots/spiel/spezialfaehigkeiten.png) | 17. Dezember 2026 | `--abnahme` | `Spezialfähigkeiten-Beaumont-Hamel.png` |
+| [Kontextleiste in Pozières](screenshots/spiel/kontext-pozieres.png) | 20. Dezember 2026 | `--benchmark --kontextleiste --alle-karten` | `Grabenherrschaft-Pozières-Infantry.png` |
+| [Kontextleiste in Beaumont-Hamel](screenshots/spiel/kontext-beaumont.png) | 20. Dezember 2026 | `--benchmark --kontextleiste --alle-karten` | `Grabenherrschaft-Beaumont-Hamel-Infantry.png` |
+| [Kontextleiste in La Boisselle](screenshots/spiel/kontext-la-boisselle.png) | 20. Dezember 2026 | `--benchmark --kontextleiste --alle-karten` | `Üben-La Boisselle-Infantry.png` |
+| [Kontextleiste in Longueval](screenshots/spiel/kontext-longueval.png) | 20. Dezember 2026 | `--benchmark --kontextleiste --alle-karten` | `Üben-Longueval-Infantry.png` |
+| [Kontextleiste in Serre](screenshots/spiel/kontext-serre.png) | 20. Dezember 2026 | `--benchmark --kontextleiste --alle-karten` | `Kampagne-Serre-Infantry.png` |
+| [Marken für das Sperrfeuer](screenshots/spiel/kontext-uebungsheft.png) | 20. Dezember 2026 | `--benchmark --kontextleiste --alle-karten` | `sperrfeuer-Guided-Field.png` |
+| [Deutsche Feldhaubitze mit unbegrenzter Munition](screenshots/spiel/kontext-unbegrenzt.png) | 20. Dezember 2026 | `--benchmark --kontextleiste --alle-karten --deutsch` | `Üben-Serre-Unbegrenzt.png` |
+| [Feuerpause in der Kontextleiste](screenshots/spiel/kontext-feuerpause.png) | 20. Dezember 2026 | `--abnahme` | `Pozières-Feuerpause.png` |
+| [Befehlsleiste mit gemischter Auswahl](screenshots/spiel/befehlsleiste.png) | 20. Dezember 2026 | `--abnahme` | `Sperrfeuer-Aktiv.png` |
+| [Spezialfähigkeiten eines ganzen Zugs](screenshots/spiel/spezialfaehigkeiten.png) | 20. Dezember 2026 | `--abnahme` | `Spezialfähigkeiten-Beaumont-Hamel.png` |
 | [Feldartillerie wartet auf Munition](screenshots/spiel/feuerpause.png) | 17. Dezember 2026 | `--abnahme` | `Pozières-Feuerpause.png` |
-| [Mauszeiger beim Versorgen](screenshots/spiel/versorgen.png) | 17. Dezember 2026 | `--spiele` | `sanitaetsdienst-Blue-Versorgen.png` |
-| [Zugauswahl in Serre](Serre-Auswahl.png) | 18. Dezember 2026 | `--spiele` | `infanteriemassenangriff-Blue-Zug.png` |
+| [Mauszeiger beim Versorgen](screenshots/spiel/versorgen.png) | 20. Dezember 2026 | `--spiele` | `sanitaetsdienst-Blue-Versorgen.png` |
+| [Zugauswahl in Serre](Serre-Auswahl.png) | 20. Dezember 2026 | `--spiele` | `infanteriemassenangriff-Blue-Zug.png` |
 | [Sprungwechsel in Serre](screenshots/spiel/ueberschlagend.png) | 18. Dezember 2026 | `--spiele` | `sprungwechsel-Blue-Beginn.png` |
 | [Spielauswahl](screenshots/spiel/spielauswahl.png) | 16. Dezember 2026 | `--sommetest` | `Start.png` |
 | [Tonregler](screenshots/spiel/ton.png) | 16. Dezember 2026 | `--sommetest` | `Ton.png` |

@@ -512,6 +512,73 @@ public partial class Main
         }
     }
 
+    // Build the force with the normal production rules, without AI orders.
+    private void PrepareBenchmark(bool stripTest)
+    {
+        var match=session.Match;
+        match.Paused = false;
+        int cost = Roster.Menu.Sum(kind => kind.Info().Cost);
+        int seconds = (cost - Battle.StartingSupply + Battle.BaseIncome - 1) / Battle.BaseIncome;
+        for (int i = 0; !view.UnlimitedSupply && i < seconds * Battle.TicksPerSecond; i++)
+            match.Advance();
+        var home = Location.Base(Player);
+        var clear = new System.Collections.Generic.HashSet<Cell>();
+        // Practice already has three complete platoons. Only add the guns.
+        foreach (var kind in Roster.Construction.Where(k=>Practice ? k==Kind.Factory : !k.Barrier()))
+        {
+            view = session.View;
+            var cell = view.Board.Cells().Where(c=>Battle.PlacementError(view,kind,c)==null &&
+                !Footprint.Site(kind,c).Cells().Any(clear.Contains) &&
+                (!Practice || Battle.Exits(Footprint.Site(kind,c)).All(exit=>
+                    Battle.GunDestinationError(view,session.Selection,exit)==null)))
+                .OrderBy(c=>c.Distance(home)).First();
+            if (match.Build(Player,kind,cell) is string failure)
+                throw new Exception(failure);
+            if (kind==Kind.Barracks) clear.UnionWith(Board.Cardinal(cell));
+            if (kind==Kind.Factory) clear.UnionWith(Battle.Exits(Footprint.Site(kind,cell)));
+        }
+        if (!stripTest && Location.IsVillage)
+        {
+            var infantry = session.View.Own.First(p=>p.Kind == Kind.Infantry);
+            var house = session.View.Houses.Keys.MinBy(c=>c.Distance(home));
+            if (match.Command(Player,[infantry.Id],house,occupy:true) is string failure)
+                throw new Exception(failure);
+        }
+        for (int i = 0; i < 50; i++)
+            match.Advance();
+        if (!stripTest && Location.IsVillage && !session.View.Own.Any(p=>p.Garrisoned))
+            throw new Exception("Testtrupp fehlt im Dorfhaus");
+        var factory = session.View.Own.Single(p=>p.Kind==Kind.Factory);
+        foreach (var kind in Guns)
+            if (match.Train(Player,factory.Id,kind) is string failure)
+                throw new Exception(failure);
+        int duration=Guns.Sum(k=>k.Info().BuildTicks);
+        if (!Practice)
+        {
+            var post = session.View.Own.Single(p=>p.Kind == Kind.Barracks);
+            var plan=new PlatoonPlan(stripTest ? PlatoonPlan.Types : [..Roster.Menu.Where(k=>k.Trained())]);
+            if (match.PlanOfficer(Player,post.Id,plan) is string failurePlan)
+                throw new Exception(failurePlan);
+            duration=Math.Max(duration,Kind.Officer.Info().BuildTicks+plan.Roster.Sum(k=>k.Info().BuildTicks));
+        }
+        for (int i=0;i<duration;i++)
+            match.Advance();
+        if (session.View.Training.Count!=0)
+            throw new Exception("Ausgang der Kaserne oder Waffenfabrik blockiert");
+        if (!Practice)
+        {
+            var runway = session.View.Own.Single(p => p.Kind == Kind.Airfield).Cell;
+            if (match.Build(Player, Kind.Biplane, runway) is string error)
+                throw new Exception(error);
+        }
+        for (int i = 0; i < (Practice ? Battle.RollTicks : Kind.Biplane.Info().BuildTicks + 16); i++)
+            match.Advance();
+        match.Paused = true;
+        view = session.View;
+        // Setup advanced the simulation without drawing intermediate movement.
+        troops.Reset();
+    }
+
     private async Task MeasureRendering()
     {
         try
@@ -554,7 +621,6 @@ public partial class Main
             CheckBuildings();
             CheckWorkshop();
             CheckTrails();
-            // Assemble a representative force via the same build rules, without AI orders.
             var match = session.Match;
             var output = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--aufnahme="))?.Split('=', 2)[1];
             if (OS.GetCmdlineUserArgs().Contains("--graben-c") && !OS.GetCmdlineUserArgs().Contains("--front"))
@@ -621,11 +687,8 @@ public partial class Main
                 GetTree().Quit();
                 return;
             }
-            bool stripTest=OS.GetCmdlineUserArgs().Contains("--kontextleiste");
-            if (stripTest && !Instruments)
-                throw new ArgumentException("--kontextleiste benötigt --pozieres --graeben");
-            if (!stripTest && output!=null) await CaptureRelief(output);
-            if (!stripTest && output != null && !Location.IsVillage)
+            if (output!=null) await CaptureRelief(output);
+            if (output != null && !Location.IsVillage)
             {
                 if (OS.GetCmdlineUserArgs().Contains("--explosion"))
                 {
@@ -678,65 +741,8 @@ public partial class Main
                     return;
                 }
             }
-            match.Paused = false;
-            int cost = Roster.Menu.Sum(kind => kind.Info().Cost);
-            int seconds = (cost - Battle.StartingSupply + Battle.BaseIncome - 1) / Battle.BaseIncome;
-            for (int i = 0; i < seconds * Battle.TicksPerSecond; i++)
-                match.Advance();
+            PrepareBenchmark(false);
             var home = Location.Base(Player);
-            var clear = new System.Collections.Generic.HashSet<Cell>();
-            foreach (var kind in Roster.Construction.Where(k=>!k.Barrier()))
-            {
-                view = session.View;
-                var cell = view.Board.Cells().Where(c=>Battle.PlacementError(view,kind,c)==null &&
-                    !Footprint.Site(kind,c).Cells().Any(clear.Contains))
-                    .OrderBy(c=>c.Distance(home)).First();
-                if (match.Build(Player,kind,cell) is string failure)
-                    throw new Exception(failure);
-                if (kind==Kind.Barracks) clear.UnionWith(Board.Cardinal(cell));
-                if (kind==Kind.Factory) clear.UnionWith(Battle.Exits(Footprint.Site(kind,cell)));
-            }
-            if (Location.IsVillage)
-            {
-                var infantry = session.View.Own.First(p=>p.Kind == Kind.Infantry);
-                var house = session.View.Houses.Keys.MinBy(c=>c.Distance(home));
-                if (match.Command(Player,[infantry.Id],house,occupy:true) is string failure)
-                    throw new Exception(failure);
-            }
-            for (int i = 0; i < 50; i++)
-                match.Advance();
-            if (Location.IsVillage && !session.View.Own.Any(p=>p.Garrisoned))
-                throw new Exception("Testtrupp fehlt im Dorfhaus");
-            var factory = session.View.Own.Single(p=>p.Kind==Kind.Factory);
-            foreach (var kind in Guns)
-                if (match.Train(Player,factory.Id,kind) is string failure)
-                    throw new Exception(failure);
-            var post = session.View.Own.Single(p=>p.Kind == Kind.Barracks);
-            var plan=new PlatoonPlan(stripTest ? PlatoonPlan.Types : [..Roster.Menu.Where(k=>k.Trained())]);
-            if (match.PlanOfficer(Player,post.Id,plan) is string failurePlan)
-                throw new Exception(failurePlan);
-            int duration=Math.Max(Guns.Sum(k=>k.Info().BuildTicks),
-                Kind.Officer.Info().BuildTicks+plan.Roster.Sum(k=>k.Info().BuildTicks));
-            for (int i=0;i<duration;i++)
-                match.Advance();
-            if (session.View.Training.Count!=0)
-                throw new Exception("Ausgang der Kaserne oder Waffenfabrik blockiert");
-            var runway = session.View.Own.Single(p => p.Kind == Kind.Airfield).Cell;
-            if (match.Build(Player, Kind.Biplane, runway) is string error)
-                throw new Exception(error);
-            for (int i = 0; i < Kind.Biplane.Info().BuildTicks + 16; i++)
-                match.Advance();
-            match.Paused = true;
-            view = session.View;
-            // Setup advanced the simulation without drawing intermediate movement.
-            troops.Reset();
-            if (stripTest)
-            {
-                await CheckSquadStrip(output);
-                CheckFrame();
-                GetTree().Quit();
-                return;
-            }
             foreach (float size in new float[] { overview, 10, 5, 2 })
             {
                 var subject = view.Own.First(p => p.Kind == Kind.Infantry).Cell;

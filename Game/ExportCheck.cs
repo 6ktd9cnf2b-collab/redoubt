@@ -140,6 +140,12 @@ public partial class Lobby
                 await TestWindow(macbook:true);
             else if (OS.GetCmdlineUserArgs().Contains("--klein"))
                 await TestWindow();
+            if (OS.GetCmdlineUserArgs().Contains("--kontextleiste"))
+            {
+                await CheckContextMaps();
+                GetTree().Quit();
+                return;
+            }
             if (!practice && OS.GetCmdlineUserArgs().Contains("--leerlauf"))
                 await Main.MeasureIdlePhase(window, $"LEERLAUF Menü {window.Size}");
             Start();

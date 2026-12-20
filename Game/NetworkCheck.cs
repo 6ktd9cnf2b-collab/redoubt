@@ -31,9 +31,11 @@ public partial class Lobby
                     !FileAccess.FileExists("user://nicht-uebernehmen.txt"),"Übernahme in den App-Container");
                 GD.Print("MIGRATION OK");
             }
+            foreach (int mode in new[]{0,1,3})
             foreach (bool hosting in new[]{true,false})
             {
-                SetMode(hosting ? 0 : 1);
+                SetMode(mode);
+                var matchMode=SelectedMode;
                 Click(network.GetGlobalRect().GetCenter());
                 await Frame();
                 Require(pairing.Visible && link==null,"Unbeabsichtigte Verbindung");
@@ -49,7 +51,7 @@ public partial class Lobby
                 }
                 else
                 {
-                    var waiting=other.InviteAsync(IPAddress.Loopback,new(1,DuelMode.Front,Side.Blue));
+                    var waiting=other.InviteAsync(IPAddress.Loopback,new(1,matchMode,Side.Blue));
                     address.Text="127.0.0.1";
                     ticket.Text=other.Code;
                     Click(join.GetGlobalRect().GetCenter());
@@ -67,9 +69,12 @@ public partial class Lobby
                 var opponent=other.CreateDuel();
                 Require(active.Current.Match.Seed==opponent.Session.Match.Seed,"Gemeinsamer Startwert");
                 Require(active.Player==other.Player.Other() && active.Location==other.Settings.Map &&
-                    active.FrontMode==!hosting && !active.Current.Match.Paused,"Netzwerkspiel gestartet");
+                    active.FrontMode==(matchMode==DuelMode.Front) && !active.Current.Match.Paused,"Netzwerkspiel gestartet");
                 Press(Key.Q);
-                Press(Key.Z);
+                active.CheckStripSelection();
+                if (matchMode==DuelMode.Trenches)
+                    Click(InfantryOrder(active,OrderKind.Capture,2));
+                else Press(Key.Z);
                 Press(Key.R);
                 Press(Key.F3);
                 Require(!active.ConfirmingRestart && active.Player!=other.Player,"Neustart oder Seitenwechsel");
@@ -85,7 +90,8 @@ public partial class Lobby
                     Require(!active.Current.Match.Paused && active.Current.View.Supply==
                         opponent.Session.Match.Observe(active.Player).Supply,"Gleichschritt");
                     if (tick==1)
-                        Require(active.Current.View.Own.Any(p=>p.Assignment!=null || p.Target!=null),"Einnahme per Z");
+                        Require(active.Current.View.Own.Any(p=>p.Assignment is {Kind:OrderKind.Capture} order &&
+                            (matchMode!=DuelMode.Trenches || order.ReferenceId==2)),"Einnahmeauftrag");
                 }
                 other.Dispose();
                 await Until(()=>active.Current.Match.Paused,"Verbindungsabbruch");
@@ -94,6 +100,7 @@ public partial class Lobby
                 await Until(()=>game==null,"Rückkehr");
                 await Frame();
                 Require(!pairing.Visible && link==null,"Automatischer Neuaufbau");
+                GD.Print($"NETZWERK · {GameType(matchMode)} · {other.Settings.Map.Name}");
             }
             GD.Print("NETZWERK OK");
             GetTree().Quit();
