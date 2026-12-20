@@ -1,4 +1,5 @@
 using Godot;
+using Redoubt;
 using System.IO;
 using System.Linq;
 
@@ -14,6 +15,26 @@ public partial class Lobby
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd().ReplaceLineEndings("\n").Trim().Split("\n\n")
             .Select(block=>block.Split('\n')).ToArray();
+    }
+
+    // Keep the shared controls in Tasten.txt. The pass has no platoons,
+    // construction or production. Only one starting force fields a gun.
+    private static string[][] PassKeys(bool gun)
+    {
+        string[] commands=[..bindings[0].Where(row=>row.Split('|')[0] is not
+            ("G" or "Umschalt + G" or "I" or "T" or "Umschalt + T" or "E")),
+            "T|Rückzug", "Umschalt + T|Rückzug aller Fußtrupps"];
+        string[] selection=[..bindings[1].Where(row=>row.Split('|')[0] is not
+            ("X" or "Z + Ziffer" or "Zugmenü" or "Shift + Rechtsklick" or "Rechtsklick")),
+            "Rechtsklick|Ziel wählen"];
+        string[] sites=["Ziele am Pass", "Raute A|Kehre", "Raute B|Passhöhe", "Raute C|Waldkamm",
+            "Klick|Zum Ziel springen", "Rechtsklick|Ziel einnehmen"];
+        string[] shelter=["Erholung", "Goldener Punkt|Wärmestube auf der Karte",
+            "Rechtsklick|Freies Haus besetzen", "E|Gebäude verlassen"];
+        if (gun)
+            commands=[..commands,"Rechtsklick|Gebirgskanone verlegen","Umschalt + F|Dauerfeuer, dann Ziel wählen",
+                "I|Sperrfeuer, Linie ziehen"];
+        return [commands,selection,sites,shelter,bindings[4],bindings[5]];
     }
 
     private Vector2 SheetOrigin => (reference.Size-new Vector2(1240,754))*.5f;
@@ -68,6 +89,8 @@ public partial class Lobby
 
     private void DrawKeys()
     {
+        bool winter=game is { Practice:true, Location.IsWinter:true };
+        var keys=allKeys && winter ? PassKeys(game!.Current.View.Own.Any(p=>p.Kind.Artillery())) : bindings;
         var o = SheetOrigin;
         var muted = new Color("b8c5c0");
         var rule = new Color("41534f");
@@ -78,7 +101,7 @@ public partial class Lobby
         var sheet = new Rect2(o,new(1240,754));
         reference.DrawRect(sheet,ink);
         reference.DrawRect(sheet,accent,false,1.5f);
-        Text("REDOUBT     /     SOMME 1916",38,36,14,accent,true);
+        Text(winter ? "REDOUBT     /     USCHOK 1915" : "REDOUBT     /     SOMME 1916",38,36,14,accent,true);
         Text(allKeys ? "Tastenbelegung" : "Erste Handgriffe",37,75,31,light,true);
         reference.DrawRect(SwitchKeys,new Color("374746"));
         Text(allKeys ? "Erste Handgriffe     Tab" : "Alle Tasten     Tab",740,55,17,accent,true);
@@ -97,10 +120,13 @@ public partial class Lobby
                 reference.DrawLine(o+new Vector2(51,y+12),o+new Vector2(1186,y+12),rule,2);
             }
             Heading(135,"01     Auswählen und beauftragen");
-            Row(192,"Klick oder Rahmen ziehen","Wähle Trupps auf der Karte. Links findest du Gruppen, Züge und Gebäude.");
+            Row(192,"Klick oder Rahmen ziehen",winter ? "Wähle Trupps auf der Karte und speichere links eigene Gruppen." :
+                "Wähle Trupps auf der Karte. Links findest du Gruppen, Züge und Gebäude.");
             Row(236,"Rechtsklick oder Ctrl-Klick","Auf den Boden klicken schickt die Auswahl dorthin.");
             Row(280,"Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");
-            Row(324,"Zielbuchstaben","Klicke die Raute an. Die Buchstaben sind keine Befehlstasten.");
+            if (game is { Practice:true, Location.TrenchVictory:true })
+                Row(324,"F3   ·   Seite wechseln","Übernimm die andere Seite. Bereits erteilte Aufträge bleiben bestehen.");
+            else Row(324,"Zielbuchstaben","Klicke die Raute an. Die Buchstaben sind keine Befehlstasten.");
             Heading(393,"02     Orientieren und korrigieren");
             Row(448,"Trackpad","Mit zwei Fingern wischen verschiebt die Karte. Spreizen zoomt.");
             Row(492,"C   /   H   /   Tab","C zeigt die Auswahl, H das HQ. Halte Tab für die ganze Karte.");
@@ -111,11 +137,11 @@ public partial class Lobby
         else for (int col=0;col<3;col++)
         {
             float x=38+col*397, y=116;
-            int rows=bindings[2*col].Length+bindings[2*col+1].Length-2;
+            int rows=keys[2*col].Length+keys[2*col+1].Length-2;
             float spacing=Mathf.Min(24,(670-y-50)/rows);
             for (int part=0;part<2;part++)
             {
-                var block = bindings[2*col+part];
+                var block = keys[2*col+part];
                 Text(block[0],x,y,18,accent,true);
                 reference.DrawLine(o+new Vector2(x,y+10),o+new Vector2(x+367,y+10),rule);
                 for (int i=1;i<block.Length;i++)
@@ -129,7 +155,8 @@ public partial class Lobby
             }
         }
         if (allKeys) Text("R im Gefecht bestätigen, sonst sofort neu starten.",831,686,12,muted);
-        Text("Gelernte KI   ·   Aus lässt F2 unverändert. Ein nutzt das Modell für Gegner und freie Trupps auf Stufe 4. Automatisch / CPU / GPU in der Pause.",38,707,14,accent);
+        Text(winter ? "Freie Übung   ·   Beide Seiten haben feste Trupps. Übe ohne Zeitlimit und Wertung. F2 regelt die Autonomie der Fußtrupps." :
+            "Gelernte KI   ·   Aus lässt F2 unverändert. Ein nutzt das Modell für Gegner und freie Trupps auf Stufe 4. Automatisch / CPU / GPU in der Pause.",38,707,14,accent);
         Text("Mac    ·    Cmd = Befehlstaste     /     Alt = Wahltaste     /     Shift = Umschalt     /     Ctrl + Klick = Rechtsklick",38,730,14,muted);
     }
 }

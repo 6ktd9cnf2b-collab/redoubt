@@ -146,7 +146,6 @@ internal static class WinterRules
     {
         const Side side=Side.Gold;
         var battle=Solo(side,new(51,16));
-        battle.SetWeather(mission.Id);
         battle.BeginCampaign(mission,side);
         BattleView View()=>battle.Observe(side);
         var objective=Map.Zones[mission.Id==Chapter.Withdrawal ? 0 : 1];

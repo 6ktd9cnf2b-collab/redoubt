@@ -1,0 +1,116 @@
+using Godot;
+using Redoubt;
+using System;
+
+public partial class Lobby
+{
+    private int practiceSetup;
+    private readonly Button[] practiceSetups = new Button[CampaignMission.Winter.Count];
+    private readonly TextureButton[] thumbnails = new TextureButton[Practice.Maps.Count];
+    private Scenario PracticeMap
+    {
+        get
+        {
+            var site=Practice.Maps[location];
+            return site.IsWinter || practiceSetup==0 ? site : Practice.Variants(site)[practiceSetup];
+        }
+    }
+
+    // Entering from a campaign or a trench battle keeps the selected terrain.
+    private void SelectPractice(Scenario map)
+    {
+        for (int i=0;i<Practice.Maps.Count;i++)
+        {
+            var layouts=Practice.Variants(Practice.Maps[i]);
+            for (int j=0;j<layouts.Count;j++)
+                if (layouts[j]==map)
+                {
+                    location=i;
+                    practiceSetup=map.IsWinter ? Stage.Index : j;
+                    return;
+                }
+        }
+        throw new InvalidOperationException($"Übungskarte fehlt für {map.Name}");
+    }
+
+    private void SetupPractice()
+    {
+        for (int i=0;i<places.Length;i++)
+        {
+            int index=i;
+            places[i]=Choice(Practice.Maps[i].Name,0,0,255,()=>Choose(index));
+            var image=new TextureButton
+            {
+                TextureNormal=previews[i], IgnoreTextureSize=true, StretchMode=TextureButton.StretchModeEnum.Scale,
+                Position=new(46+266*(i%2),180+150*(i/2)), Size=new(255,75),
+                MouseDefaultCursorShape=CursorShape.PointingHand, FocusMode=FocusModeEnum.None
+            };
+            image.Pressed+=()=>{ Choose(index); places[index].GrabFocus(); };
+            thumbnails[i]=image;
+            panel.AddChild(image);
+        }
+        for (int i=0;i<practiceSetups.Length;i++)
+        {
+            int index=i;
+            practiceSetups[i]=Choice("",682+172*i,502,164,()=>{practiceSetup=index; Refresh();});
+        }
+    }
+
+    private void RefreshPractice()
+    {
+        bool free=practice && !book;
+        policyMenu.Root.Visible=book || !Map.IsWinter;
+        for (int i=0;i<places.Length;i++)
+        {
+            var place=places[i];
+            thumbnails[i].Visible=free;
+            place.Visible=free || !book && !campaign && i<Somme.Maps.Count;
+            if (!place.Visible) continue;
+            // Keep the battlefield pins for competitive play. Free practice
+            // spans two fronts, so each location gets a landscape thumbnail.
+            if (free)
+            {
+                place.Position=thumbnails[i].Position+new Vector2(0,77);
+                place.Size=new(255,45);
+            }
+            else
+            {
+                place.Position=i==0 ? new(138,269) : new(383,437);
+                place.Size=new(i==0 ? 213 : 146,45);
+            }
+        }
+        int count=!free ? 0 : Map.IsWinter ? CampaignMission.Winter.Count : Practice.Variants(Map).Count;
+        for (int i=0;i<practiceSetups.Length;i++)
+        {
+            var button=practiceSetups[i];
+            button.Visible=count>1 && i<count;
+            if (!button.Visible) continue;
+            button.Text=Map.IsWinter ? CampaignMission.Winter[i].Name : i==0 ? "Grundkarte" : "Grabenabschnitte";
+            button.Position=new(682+(count==2 ? 259 : 172)*i,502);
+            button.Size=new(count==2 ? 249 : 164,45);
+        }
+        Highlight(practiceSetups,practiceSetup);
+    }
+
+    private void PaintPractice()
+    {
+        panel.DrawRect(new Rect2(0,0,610,638),paper);
+        panel.DrawRect(thumbnails[location].GetRect().Grow(1),accent,false,3);
+        Label("Beide Seiten führen   ·   Ohne Gegner, Zeitlimit und Wertung",46,625,16,ink);
+    }
+
+    private string PracticeDescription => Map.IsWinter ? CampaignMission.Winter[practiceSetup].Id switch
+    {
+        Chapter.PassAttack => "Übe den Aufstieg über die Kehre oder den Waldkamm. Die Gebirgskanone folgt Straßen und Pfaden.",
+        Chapter.Supply => "Führe drei Lasttrupps durch den Schnee. Wechsle die Seite, um die Sicht der russischen Sicherung zu prüfen.",
+        Chapter.Withdrawal => "Bringe zwei erschöpfte Trupps ins Ungtal. Vergleiche die Erholung im Freien und im Schutz einer Hütte.",
+        _ => throw new InvalidOperationException()
+    } : Map.Introduction;
+
+    private void PaintSetup()
+    {
+        Label(Map.IsWinter ? "Startaufstellung" : "Kartenvariante",682,491,18,light,true);
+        if (!practiceSetups[0].Visible)
+            Label("Grundkarte   ·   Drei Züge je Seite",682,532,18,accent);
+    }
+}

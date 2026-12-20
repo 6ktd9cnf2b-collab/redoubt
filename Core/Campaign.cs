@@ -33,9 +33,7 @@ public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Ob
         var rules=BattleRules.Regular with { Computer=Opponent, Score=Id==Chapter.Pozieres };
         var starts=IsWinter ? WinterStarts() :
             Map.Starts.Where(p=>p.Kind==Kind.HQ || Id!=Chapter.Serre && (Opponent || p.Side==side));
-        if (IsWinter && starts.Any(p=>!Allows(p.Side,p.Kind))) throw new ArgumentException(Battle.FixedRoster);
         var match=new Battle(Map,seed,rules,starts);
-        if (IsWinter) match.SetWeather(Id);
         match.BeginCampaign(this,side);
         return match;
     }

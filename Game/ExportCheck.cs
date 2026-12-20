@@ -390,25 +390,219 @@ public partial class Lobby
                 !credits.Contains(".NET Runtime uses third-party") || !HasVoiceCredits(credits))
                 throw new Exception("Kartenvorschau oder Lizenzen fehlen");
             foreach (var (mode, count) in new[] { (0, Somme.Maps.Count), (1, Somme.TrenchMaps.Count),
-                                                 (2, Somme.PracticeMaps.Count), (3, Somme.TrenchMaps.Count),
+                                                 (2, Practice.Maps.Count), (3, Somme.TrenchMaps.Count),
                                                  (4, CampaignMission.All.Count) })
             for (int index = 0; index < count; index++)
             {
                 SetMode(mode);
                 if (campaign) { missionIndex=index; Refresh(); }
                 else Choose(index);
-                Start();
-                var active = game ?? throw new Exception($"Start fehlgeschlagen · {Map.Name}");
-                active.SetProcess(false);
-                Press(Key.Enter);
-                active._Process(1);
-                if (active.Location != Map || active.Current.View.Tick != Battle.TicksPerSecond)
-                    throw new Exception($"Fehler beim Start · {Map.Name}");
-                GD.Print($"PAKETTEST {modes[mode].Text} · {Map.Name}");
-                Return();
-                await Frame();
+                Scenario[] layouts = mode==2 ? FreePracticeLayouts(index) : [Map];
+                for (int setup=0;setup<layouts.Length;setup++)
+                {
+                    if (mode==2) { practiceSetup=setup; Refresh(); }
+                    var expected=layouts[setup];
+                    Start();
+                    var active = game ?? throw new Exception($"Start fehlgeschlagen · {expected.Name}");
+                    active.SetProcess(false);
+                    if (mode==2) CheckPracticeStart(active,expected,setup,side);
+                    Press(Key.Enter);
+                    active._Process(1);
+                    if (active.Location != expected || active.Current.View.Tick != Battle.TicksPerSecond)
+                        throw new Exception($"Fehler beim Start · {expected.Name}");
+                    string label=mode==2 ? PracticeLabel(expected,setup) : expected.Name;
+                    GD.Print($"PAKETTEST {modes[mode].Text} · {label}");
+                    Return();
+                    await Frame();
+                }
             }
             GD.Print("PAKETTEST OK");
+            GetTree().Quit();
+        }
+        catch (Exception error)
+        {
+            GD.PrintErr(error);
+            GetTree().Quit(1);
+        }
+    }
+
+    // At Uschok only the deployment changes. Each Somme variant has its
+    // own Scenario, including the three objectives of the trench version.
+    private static Scenario[] FreePracticeLayouts(int index)
+    {
+        var map=Practice.Maps[index];
+        return map.IsWinter ? CampaignMission.Winter.Select(m=>m.Map).ToArray() : Practice.Variants(map).ToArray();
+    }
+
+    private static string PracticeLabel(Scenario map,int setup) =>
+        map.IsWinter ? $"{map.Name}-{CampaignMission.Winter[setup].Name}" :
+        map.TrenchVictory ? $"{map.Name}-Gräben" : map.Name;
+
+    private static void CheckPracticeStart(Main active,Scenario expected,int setup,Side player)
+    {
+        var session=active.Current;
+        var match=session.Match;
+        string tag=PracticeLabel(expected,setup)+"-"+player;
+        Require(active.Practice && active.PracticeSetup==setup && active.Location==expected && match.Map==expected &&
+            active.Stage==null && active.Exercise==null && !active.FrontMode && session.Attempt==null &&
+            match.Campaign==null && match.Rules==BattleRules.FreePractice && session.View.UnlimitedSupply &&
+            match.Tick==0 && !session.Ended && session.Player==player && session.Selection.Count==0,
+            "Freie Übung · "+tag);
+        var reference=expected.IsWinter ? CampaignMission.Winter[setup].Create(player,match.Seed) : null;
+        foreach (var army in Enum.GetValues<Side>())
+        {
+            var view=match.Observe(army);
+            if (reference==null)
+                Require(view.Platoons.Length==3 && view.Own.Count(p=>p.Kind.GroundTroop())==39,
+                    $"Drei volle Züge · {tag} · {army}");
+            else
+            {
+                static (Kind,Cell,bool,int) Formation(Piece p) => (p.Kind,p.Cell,p.Carrier,p.Fatigue);
+                var forces=reference.Observe(army).Own.Select(Formation).ToHashSet();
+                Require(view.Own.Length==forces.Count && forces.SetEquals(view.Own.Select(Formation)),
+                    $"Winteraufstellung · {tag} · {army}");
+            }
+        }
+    }
+
+    private async Task CheckFreePractice()
+    {
+        try
+        {
+            await CheckStartSize();
+            var args=OS.GetCmdlineUserArgs();
+            if (args.Contains("--klein") || args.Contains("--macbook")) await TestWindow(args.Contains("--macbook"));
+            void Pick(Button button)
+            {
+                Require(button.IsVisibleInTree() && !button.Disabled,"Schaltfläche verfügbar · "+button.Text);
+                Click(button.GetGlobalRect().GetCenter());
+            }
+            Pick(modes[1]);
+            Pick(places[1]);
+            Pick(exercise);
+            Require(Map==Somme.TrenchMaps[1] && practiceSetup==1,"Grabenherrschaft als Übung übernehmen");
+            Click(thumbnails[1].GetGlobalRect().GetCenter());
+            Require(Map==Somme.Pozieres && practiceSetup==0,"Kartenkachel wählt wieder die Grundkarte");
+
+            // Make the second mission selectable in memory only. A handoff
+            // must neither award stars nor write the campaign save.
+            string? WinterSave() => FileAccess.FileExists(CampaignFile(true))
+                ? FileAccess.GetFileAsString(CampaignFile(true)) : null;
+            string? saved=WinterSave();
+            int[] previous=winterStars.ToArray();
+            try
+            {
+                winterStars[0]=1;
+                var before=winterStars.ToArray();
+                Pick(modes[4]);
+                Pick(campaigns[1]);
+                Pick(chapters[1]);
+                var supply=Stage;
+                Pick(exercise);
+                Require(supply.Id==Chapter.Supply && Stage==supply && !campaign && Map==supply.Map &&
+                    practiceSetup==supply.Index && winterStars.SequenceEqual(before),
+                    "Aus der Winterkampagne in die Nachschubübung");
+            }
+            finally { previous.CopyTo(winterStars,0); }
+            Require(practice && !book && places.Length==Practice.Maps.Count && places.All(b=>b.Visible),
+                "Alle Übungsorte im Menü");
+            int starts=0;
+            for (int index=0;index<places.Length;index++)
+            {
+                Pick(places[index]);
+                var layouts=FreePracticeLayouts(index);
+                Require(location==index && practiceSetup==0 && practiceSetups.Select((b,i)=>
+                    b.Visible==(layouts.Length>1 && i<layouts.Length)).All(ok=>ok),
+                    $"Variantenwahl · {Practice.Maps[index].Name}");
+                for (int setup=0;setup<layouts.Length;setup++)
+                {
+                    if (layouts.Length>1) Pick(practiceSetups[setup]);
+                    var map=layouts[setup];
+                    string label=PracticeLabel(map,setup);
+                    Require(Map==map && practiceSetup==setup && Preview!=null && !network.Visible,"Vorschau · "+label);
+                    foreach (var player in Enum.GetValues<Side>())
+                    {
+                        Pick(sides[(int)player]);
+                        if (player==Side.Blue) await Capture("Übung-Menü-"+label);
+                        Pick(start);
+                        await Frame();
+                        var active=game ?? throw new Exception("Übung nicht gestartet · "+label);
+                        active.SetProcess(false);
+                        CheckPracticeStart(active,map,setup,player);
+                        var session=active.Current;
+                        var original=session.Match;
+                        Require(original.Paused,"Einweisung · "+label);
+                        if (map.IsWinter && player==Side.Blue)
+                        {
+                            await Capture("Übung-Einweisung-"+label);
+                            Press(Key.F1);
+                            Press(Key.Tab);
+                            Require(reference.Visible && allKeys,"Winterhilfe");
+                            await Capture("Übung-Tasten-"+label);
+                            Press(Key.Tab);
+                            Press(Key.Escape);
+                        }
+                        Press(Key.Enter);
+                        Press(Key.Q);
+                        Press(Key.V);
+                        bool Held(Side army) => original.Observe(army).Own.Any(p=>
+                            p.Kind==Kind.Infantry && p.Assignment?.Kind==OrderKind.Hold);
+                        Require(!original.Paused && Held(player),"Stellung halten · "+label);
+                        active._Process(1);
+                        await Capture($"Übung-{label}-{player}");
+                        Press(Key.F3);
+                        Require(session.Player==player.Other() && session.Selection.Count==0 &&
+                            session.Match==original && original.Tick==Battle.TicksPerSecond,
+                            "F3 wechselt die Seite im laufenden Spiel · "+label);
+                        Press(Key.Q);
+                        Press(Key.K);
+                        Require(session.View.Own.Any(p=>p.Kind==Kind.Infantry && p.Preference==Posture.Kneel) &&
+                            Held(player),"Getrennte Befehle · "+label);
+                        Click(active.SideButton.GetCenter());
+                        Require(session.Player==player && session.Selection.Count==0 && Held(player),
+                            "Zurück zur Startseite · "+label);
+                        Press(Key.F3);
+                        RestartGame();
+                        Require(session.Match!=original,"Neues Übungsgefecht · "+label);
+                        CheckPracticeStart(active,map,setup,player);
+                        await LeaveMatch(active);
+                        Require(practice && !book && location==index && practiceSetup==setup && side==player &&
+                            Map==map,"Übungsauswahl nach Rückkehr · "+label);
+                        starts++;
+                        GD.Print($"FREIE ÜBUNG {label} · {player}");
+                    }
+                }
+            }
+
+            Require(winterStars.SequenceEqual(previous) && WinterSave()==saved,"Kampagnenfortschritt unverändert");
+            // Leave the last winter setup through the exercise book, then
+            // start an ordinary match. Neither may inherit the free rules.
+            Pick(practiceModes[1]);
+            Require(book && places.All(b=>!b.Visible) && practiceSetups.All(b=>!b.Visible),"Übungsheft ohne Kartenwahl");
+            Pick(start);
+            await Frame();
+            var lesson=game ?? throw new Exception("Übungsheft nicht gestartet");
+            lesson.SetProcess(false);
+            Require(!lesson.Practice && lesson.Exercise!=null && lesson.Current.Attempt!=null &&
+                lesson.Location==SelectedLesson.Map,"Aufgabe aus dem Übungsheft");
+            Press(Key.Enter);
+            await LeaveMatch(lesson);
+            Require(book,"Rückkehr zum Übungsheft");
+            Pick(practiceModes[0]);
+            Require(practice && !book && Map.IsWinter,"Zurück zur freien Übung");
+            Pick(modes[0]);
+            Require(!practice && !book && Somme.Maps.Contains(Map) && practiceSetups.All(b=>!b.Visible) &&
+                places.Skip(Somme.Maps.Count).All(b=>!b.Visible),"Reguläre Kartenwahl");
+            Pick(start);
+            await Frame();
+            var regular=game ?? throw new Exception("HQ-Gefecht nicht gestartet");
+            regular.SetProcess(false);
+            Press(Key.Enter);
+            Press(Key.F3);
+            Require(!regular.Practice && regular.Current.Match.Rules==BattleRules.Regular &&
+                regular.Player==side && !regular.Current.Match.Paused,"Reguläres HQ-Gefecht ohne Seitenwechsel");
+            await LeaveMatch(regular);
+            GD.Print($"FREIE ÜBUNG OK · {starts} Starts · Übungsheft und HQ-Gefecht");
             GetTree().Quit();
         }
         catch (Exception error)

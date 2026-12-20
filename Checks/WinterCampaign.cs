@@ -175,7 +175,6 @@ internal static class WinterCampaignChecks
             var starters=m.Create(Side.Blue,1915).Observe(Side.Blue).Own;
             var battle=new Battle(m.Map,1915,BattleRules.Regular with { Score=false },
                 starters.Select(p=>new Deployment(p.Side,p.Cell,p.Kind)));
-            battle.SetWeather(m.Id);
             battle.BeginCampaign(m,Side.Blue);
             battle.SetAutonomy(Side.Blue,Autonomy.Manual);
             return battle;

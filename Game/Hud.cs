@@ -6,6 +6,8 @@ using System.Linq;
 
 public partial class Main
 {
+    private bool PracticeObjectives => Practice && Location.TrenchVictory;
+    private bool WinterPractice => Practice && Location.IsWinter;
     private float Header => Exercise!=null ? 118 : Stage!=null || FrontMode ? 104 : 62;
     private const float Deck = 94;
     private float DeckTop => Size.Y-Deck;
@@ -818,7 +820,8 @@ public partial class Main
         else if (HouseAtCursor() is Cell house)
         {
             int hp = view.Houses[house];
-            info = hp == 0 ? "Hausruine   ·   20 % Deckung   ·   Neubau räumt die Trümmer" :
+            info = hp == 0 ? WinterPractice ? "Hausruine   ·   20 % Deckung" :
+                "Hausruine   ·   20 % Deckung   ·   Neubau räumt die Trümmer" :
                 (Location.IsWinter && Uschok.Shelter(house) ? "Wärmestube   ·   12 % Erholung/s   ·   " : "")+HouseHint(house,hp);
         }
         else if (view.WreckAt(hover) is Wreck wreck)
@@ -894,7 +897,9 @@ public partial class Main
             info = $"{plan.Kind.Info().Name}   ·   {plan.Cells.Length-plan.Next} Abschnitte offen" +
                 (!view.UnlimitedSupply && view.Supply<plan.Kind.Info().Cost ? "   ·   Wartet auf Nachschub" : "");
         else if (AtCursor(view.Own.Concat(view.Contacts)) is Piece p)
-            info = p.Kind==Kind.HQ && Location.TrenchVictory ? $"{p.Stats.Name}   ·   {p.Stats.Hint}" :
+            info = p.Kind==Kind.HQ && PracticeObjectives ?
+                $"{p.Stats.Name}   ·   Geschützt   ·   {(WinterPractice ? "Feste Einsatzgruppe" : "Freie Übung ohne Wertung")}" :
+                p.Kind==Kind.HQ && Location.TrenchVictory ? $"{p.Stats.Name}   ·   {p.Stats.Hint}" :
                 $"{(p.Carrier ? p.Stats.Name : Ordnance.Name(p.Kind,p.Side,Location.IsWinter))}    {p.Health} / {p.Stats.Health}    ·    {p.Stats.Hint}";
         else if (session.Selection.Count > 0)
             info = $"{session.Selection.Count} ausgewählt     Rechtsklick   Auftrag      S   Halt      Q   Alle Trupps";
@@ -1095,6 +1100,17 @@ public partial class Main
                 DrawResultByTrench(c);
             Text($"{Location.Unit(Player)}   ·   Dauer {TimeSpan.FromSeconds(view.Tick * Session.StepSeconds):hh\\:mm\\:ss}",
                 c.X, c.Y + (Location.TrenchVictory ? 68 : 34), 16, Muted, true);
+        }
+        else if (PracticeObjectives)
+        {
+            string layout=WinterPractice ? $"Aufstellung {CampaignMission.Winter[PracticeSetup].Name}" : "Drei Züge je Seite";
+            Text($"{layout}   ·   Ohne Wertung und Zeitlimit",c.X,c.Y-27,17,Brass,true);
+            Text("F3 wechselt die Seite. Bereits erteilte Aufträge bleiben bestehen.",c.X,c.Y-3,16,Ivory,true);
+            Text(WinterPractice ? "Rechtsklick auf ein Ziel oben. Halte die Kehre A, den Pass B oder den Kamm C." :
+                "Rechtsklick auf A, B oder C. Besetze den Graben 10 Sekunden lang allein.",c.X,c.Y+21,16,Ivory,true);
+            Text(WinterPractice ? "Die Trupps sind fest vorgegeben. In Wärmestuben erholen sie sich schneller." :
+                "Beide Hauptquartiere sind geschützt. Nachschub und Munition sind unbegrenzt.",c.X,c.Y+44,16,Ivory,true);
+            Text("F1   Tasten      F2   Autonomie      H   Eigenes HQ      R   Neu starten",c.X,c.Y+69,14,Muted,true);
         }
         else if (Location.TrenchVictory)
         {

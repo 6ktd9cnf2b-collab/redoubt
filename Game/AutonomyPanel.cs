@@ -14,11 +14,14 @@ internal static class AutonomyText
         _ => throw new ArgumentOutOfRangeException(nameof(level))
     };
 
-    internal static string Description(this Autonomy level, bool trenches, bool practice) => level switch
+    internal static string Description(this Autonomy level, bool trenches, bool practice, bool winter=false) => level switch
     {
         Autonomy.Manual => "Freie Trupps verteidigen ihren Standort und machen bei Bedarf Platz.",
+        Autonomy.Protection when winter => "Freie Trupps suchen bei Gefahr Deckung.",
         Autonomy.Protection => "Freie Trupps suchen bei Gefahr Deckung oder einen Unterstand.",
+        Autonomy.Support when winter => "Freie Trupps verteilen sich zusätzlich und halten Abstand.",
         Autonomy.Support => "Zusätzlich verteilen, Abstand halten, reparieren und Verwundete aufsuchen.",
+        Autonomy.Independent when winter => "Freie Trupps sichern die Ziele am Pass.",
         Autonomy.Independent when trenches => "Freie Trupps wählen Gräben und verstärken umkämpfte Abschnitte.",
         Autonomy.Independent when practice => "Freie Trupps verteilen sich auf die Ziele A und B.",
         Autonomy.Independent => "Freie Trupps sichern Ziele und schützen bei Bedarf das eigene HQ.",
@@ -100,12 +103,18 @@ public partial class Main
                 Text(forSelection && troops.All(t=>t.Override==null) ? "VORGABE" : "AKTIV",p.X+578,p.Y+22,12,Mine,true);
             else if (forSelection && count>0)
                 Text($"{count} von {troops.Length}",p.X+578,p.Y+22,13,Brass,true);
-            Text(level.Description(Location.TrenchVictory,Practice),p.X+54,p.Y+44,14,Muted);
+            Text(level.Description(Location.TrenchVictory,Practice,WinterPractice),p.X+54,p.Y+44,14,Muted);
         }
         int custom = troops.Count(p=>p.Override!=null);
         int held = troops.Count(p=>p.CanRelease);
         Button(InheritButton,$"0   Vorgabe übernehmen   ·   {custom}",enabled:custom>0);
         Button(ReleaseButton,$"J   Freigeben   ·   {held} von {troops.Length}",enabled:held>0);
+        if (WinterPractice)
+        {
+            Text("Am Pass führst du eine feste Einsatzgruppe. Einzelbefehle gehen vor.",o.X+30,o.Y+480,15,Brass);
+            Text("Mit F3 wechselst du nach dem Schließen zur anderen Seite.",o.X+30,o.Y+515,14,Muted);
+            return;
+        }
         Text("Wenn ein Offizier fällt",o.X+30,o.Y+480,15,Brass);
         Button(SuccessionButton,SuccessionLabel+"   ›",true);
         Text("Einzelbefehle gehen vor. Der Offizier führt den Zug auf jeder F2-Stufe.",o.X+30,o.Y+515,14,Muted);
@@ -203,7 +212,7 @@ public partial class Main
                 else if (ScopeButton(true).HasPoint(cursor)) forSelection = SelectedTroops().Length>0;
                 else if (InheritButton.HasPoint(cursor)) ApplyLevel(null);
                 else if (ReleaseButton.HasPoint(cursor)) ReleaseSelection();
-                else if (SuccessionButton.HasPoint(cursor)) CycleSuccession();
+                else if (!WinterPractice && SuccessionButton.HasPoint(cursor)) CycleSuccession();
                 else
                     foreach (var level in Enum.GetValues<Autonomy>())
                         if (LevelButton(level).HasPoint(cursor))

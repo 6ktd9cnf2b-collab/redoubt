@@ -52,7 +52,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
     private readonly int[] assigned = new int[view.Control.Length];
 
     private bool CanDirect(Piece p, bool freeOnly) => p.PlatoonNumber==null && p.Kind.GroundTroop() &&
-        !p.Kind.SupportRole() && p.Ready(view.Tick) && p.Response==null &&
+        !p.Kind.SupportRole() && !p.Carrier && p.Ready(view.Tick) && p.Response==null &&
         p.Repairing==null && p.RepairOrder==null && p.Assignment is not AmbushOrder &&
         (!delegated || view.Level(p)==Autonomy.Independent) &&
         (!freeOnly || !p.Directed && !p.Garrisoned && !p.CanRelease);

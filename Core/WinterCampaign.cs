@@ -9,7 +9,16 @@ public sealed partial record CampaignMission
     public bool Allows(Side side,Kind kind) => Map.Allows(side,kind) &&
         (!IsWinter || kind!=Kind.Light || Id==Chapter.PassAttack);
 
-    private IEnumerable<Deployment> WinterStarts()
+    internal IEnumerable<Deployment> WinterStarts()
+    {
+        foreach (var unit in WinterDeployments())
+        {
+            if (!Allows(unit.Side,unit.Kind)) throw new ArgumentException(Battle.FixedRoster);
+            yield return unit;
+        }
+    }
+
+    private IEnumerable<Deployment> WinterDeployments()
     {
         foreach (var hq in Map.Starts.Where(p=>p.Kind==Kind.HQ)) yield return hq;
         Cell[] blue=Id switch
@@ -36,13 +45,15 @@ public sealed partial class Battle
 {
     private void PrepareWinter(Chapter id)
     {
+        SetWeather(id);
         if (id==Chapter.PassAttack) control[1]=Side.Gold;
         if (id==Chapter.Withdrawal) control[0]=Side.Blue;
         foreach (var unit in pieces.Values.Where(p=>p.Side==Side.Blue && p.Kind==Kind.Infantry).ToArray())
         {
             if (id==Chapter.Supply && CampaignMission.Loads.Contains(unit.Cell))
                 pieces[unit.Id]=unit with { Carrier=true, Stats=unit.Stats with
-                    { Power=0, Name="Lasttrupp", Description="Unbewaffnet   ·   A → B → Sianki" } };
+                    { Power=0, Name="Lasttrupp", Description=Rules==BattleRules.FreePractice
+                        ? "Unbewaffnet   ·   Trägt Nachschub" : "Unbewaffnet   ·   A → B → Sianki" } };
             if (id==Chapter.Withdrawal && CampaignMission.Tired.Contains(unit.Cell))
                 pieces[unit.Id]=unit with { Fatigue=80 };
         }

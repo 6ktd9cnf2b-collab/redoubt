@@ -207,7 +207,8 @@ public partial class Main
     private ButtonText MeasureCommand(OrderButton order, float width, int count, bool menu=false)
     {
         string label=order==blade ? BayonetLabel() :
-            menu && order.Kind==OrderKind.Capture ? (Location.TrenchVictory ? "Graben einnehmen" : "Zone einnehmen") :
+            menu && order.Kind==OrderKind.Capture ? (WinterPractice ? "Ziel einnehmen" :
+                Location.TrenchVictory ? "Graben einnehmen" : "Zone einnehmen") :
             menu ? order.Caption : Caption(order);
         int font=menu ? 14 : 13;
         float reserve=KeySpace(order);
@@ -404,6 +405,11 @@ public partial class Main
             SwitchSide();
             return true;
         }
+        if (WinterPractice && key.Keycode is Key.X or Key.G)
+        {
+            Notify("Dieser Befehl ist am Uschok-Pass nicht verfügbar.");
+            return true;
+        }
         if (key.Keycode==Key.X)
         {
             ToggleBayonet();
@@ -502,6 +508,13 @@ public partial class Main
             return "F3   Seite wechseln   ·   H zum eigenen HQ";
         if (AutonomyButton.HasPoint(cursor))
             return "F2   Autonomie für die Auswahl oder als Vorgabe ändern   ·   J   Halt oder Stellung freigeben";
+        if (WinterPractice && SupplyPlate.HasPoint(cursor))
+        {
+            if (AmmunitionArea.HasPoint(cursor))
+                return view.Own.Any(p=>p.Kind.Artillery()) ? AmmunitionHint : Location.Unit(Player)+"   ·   1915";
+            return view.Whiteout ? "Schneetreiben   ·   Sicht bis zwei Felder   ·   Langsamere Erholung im Freien" :
+                "Klare Sicht   ·   In Wärmestuben erholen sich erschöpfte Trupps schneller.";
+        }
         if (AmmunitionArea.HasPoint(cursor))
             return AmmunitionHint;
         if (SupplyPlate.HasPoint(cursor))
@@ -558,8 +571,16 @@ public partial class Main
                 { Scope:UnitScope.Ground }=>"Bodentrupps", { Scope:UnitScope.Artillery }=>"Geschütze",
                 { Scope:UnitScope.Other }=>"MG / Flugzeuge", _=>"Auswahl"
             };
-            return order.Action!=null || order.Key==Key.C ? order.Hint :
-                $"{scope} ({Recipients(order)})   ·   {order.Hint}";
+            if (order.Action!=null || order.Key==Key.C) return order.Hint;
+            string hint=WinterPractice && order.Scope!=UnitScope.Artillery ? order.Kind switch
+            {
+                OrderKind.Hold => "Hier verteidigen. J gibt die Stellung frei.",
+                OrderKind.Cover => "Freie Deckung aufsuchen. Danach gilt wieder die gewählte F2-Stufe.",
+                OrderKind.Retreat => "Zurückziehen. Umschalt + T ruft alle Fußtrupps zurück.",
+                OrderKind.Stop => "Anhalten bis zur Freigabe mit J oder zum nächsten Befehl.",
+                _ => order.Hint
+            } : order.Hint;
+            return $"{scope} ({Recipients(order)})   ·   {hint}";
         }
         foreach (var list in OrderMenus)
             if (ListButton(list).HasPoint(cursor) && ShowList(list))

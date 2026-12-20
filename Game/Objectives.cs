@@ -8,8 +8,11 @@ public partial class Main
     private int[] lastCapture = [];
     private const int CaptureNoticeTicks = 4 * Battle.TicksPerSecond;
 
+    // On the practice board the side switch occupies the right side of
+    // the objective plate. Leave the entire countdown hit box clear of F3.
     internal Vector2 ZoneBadge(int i) =>
-        new(Size.X*.5f + (i-(Location.Zones.Count-1)*.5f)*(Location.TrenchVictory ? 78 : 46),
+        new(Size.X*.5f - (PracticeObjectives ? 68 : 0) +
+            (i-(Location.Zones.Count-1)*.5f)*(Location.TrenchVictory ? 78 : 46),
             Location.TrenchVictory ? 24 : 30);
 
     // Keep progress arcs, the active front and contested badges clear of the frame.
@@ -64,7 +67,7 @@ public partial class Main
     internal Vector2 MiniBadge(int i)
     {
         var spot = MiniPoint(Location.Zones[i].Cell);
-        if (Stage is { IsWinter:true }) return new(spot.X,Math.Max(MiniMap.Position.Y+10,spot.Y-12));
+        if (Location.IsWinter) return new(spot.X,Math.Max(MiniMap.Position.Y+10,spot.Y-12));
         // Keep the starting formation clear. Pin the labels to the far side
         // of the trenches so they never jump when selection or orders change.
         if (Location.TrenchVictory)
@@ -149,7 +152,7 @@ public partial class Main
             var box = new Rect2(left+3,Header+10,202,32);
             Fill(box,Ink);
             Frame(box,held ? Mine : Enemy);
-            string type=Stage is { IsWinter:true } ? "Ziel" : "Graben";
+            string type=Location.IsWinter ? "Ziel" : "Graben";
             Text(held ? $"{type} {Letter(i)} erobert" : $"Gegner hält {type} {Letter(i)}",
                 box.GetCenter().X,box.GetCenter().Y+5,15,held ? Mine : Enemy,true);
             left += 208;
