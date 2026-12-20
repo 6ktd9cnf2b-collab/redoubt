@@ -45,12 +45,13 @@ internal sealed partial class Landscape
         }
     }
 
-    private readonly record struct Crater(int Style, Transform3D Rim, Basis ToLocal)
+    private readonly record struct Crater(int Style, Transform3D Rim, Basis ToLocal, bool Wet)
     {
         public Vector4 Sample(float dx,float dz) => Bowls[Style].Sample(ToLocal*new Vector3(dx,0,dz));
     }
 
-    private static readonly Bowl[] Bowls = [new(0),new(1),new(2)];
+    private const int ImpactShapes = 3;
+    private static readonly Bowl[] Bowls = [new(0),new(1),new(2),new(3),new(4)];
     private readonly Dictionary<Cell,Crater> craters = [];
     private readonly List<(string Prefix, Mesh[] Meshes, List<MultiMesh> Batches)> scenery = [];
     private int sceneryLevel;
@@ -64,12 +65,13 @@ internal sealed partial class Landscape
         // Derive shape and orientation from location. Changes to the
         // vegetation or game mode must not move any of the rims.
         var random = new Random(cell.X*7919+cell.Y*31);
-        int style = random.Next(Bowls.Length);
+        int foreground = map==Somme.TrenchMaps[1] ? Somme.PozieresForefield.IndexOf(cell) : -1;
+        int style = foreground<0 ? random.Next(ImpactShapes) : ImpactShapes+foreground;
         float scale = .87f+.22f*random.NextSingle();
         var rotation = new Basis(Vector3.Up,random.NextSingle()*Mathf.Tau);
-        var basis = rotation.ScaledLocal(new(scale,1,scale));
+        var basis = rotation.ScaledLocal(foreground<0 ? new(scale,1,scale) : new(1.23f,1,1.08f));
         var center = new Vector3(cell.X,map.Grade(cell.X,cell.Y),cell.Y);
-        craters[cell] = new(style, new(basis,center),basis.Inverse());
+        craters[cell] = new(style, new(basis,center),basis.Inverse(),foreground>=0 || (cell.X+cell.Y*3)%4!=0);
     }
 
     // Only the patches touching a changed bowl and the normals along their
@@ -140,7 +142,8 @@ internal sealed partial class Landscape
         clay.SetShaderParameter("loam",Workshop.Bake("Loam"));
         clay.SetShaderParameter("soil_scan",GD.Load<Texture2D>("res://Soil.png"));
         clay.SetShaderParameter("chalk",village || map.Landmark!=null ? 1f : .57f);
-        for (int i=0;i<Bowls.Length;i++)
+        int shapes = map==Somme.TrenchMaps[1] ? Bowls.Length : ImpactShapes;
+        for (int i=0;i<shapes;i++)
             Place(root,$"Rim{i}L",clay,craters.Values.Where(c=>c.Style==i).Select(c=>(c.Rim,Colors.White)).ToList(),.52f);
         if (map==Somme.TrenchMaps[1])
         {

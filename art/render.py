@@ -37,7 +37,8 @@ def render(library):
     for i,model in enumerate(models):
         if not model.data.color_attributes:
             raise ValueError(f"No vertex colours on {model.name}")
-        if model.name.startswith(('Revetment','Ladder')):
+        if model.name.startswith(('Revetment','Lining','Ladder')):
+            model.rotation_mode = 'XYZ'
             model.rotation_euler.z = 3.14159265
         model.data.materials.clear()
         model.data.materials.append(material)

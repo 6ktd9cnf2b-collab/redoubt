@@ -30,6 +30,10 @@ somme_ridge={
 "type": "bool",
 "value": false
 }
+pozieres_trenches={
+"type": "bool",
+"value": false
+}
 map_ink={
 "type": "float",
 "value": 0.0

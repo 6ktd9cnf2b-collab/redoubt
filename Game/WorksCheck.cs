@@ -54,6 +54,9 @@ internal sealed partial class Landscape
             throw new Exception("Leiter in einzelnem Grabenfeld ohne Ausrichtung");
         var ladders = scenery.Single(s=>s.Prefix=="Ladder").Batches.ToHashSet();
         var walls = scenery.Single(s=>s.Prefix=="Revetment").Batches.ToHashSet();
+        var lining = scenery.Where(s=>s.Prefix is "Lining" or "LiningPatch").SelectMany(s=>s.Batches).ToHashSet();
+        if ((map==Somme.TrenchMaps[1]) != (lining.Count>0))
+            throw new Exception("Holzverschalung von Graben C auf falscher Karte");
         var openings = parts.Values.SelectMany(g=>g)
             .Where(p=>ladders.Contains(p.Slot.Batch)).Select(p=>p.Pose.AffineInverse()).ToArray();
         foreach (var cell in map.Board.Trenches)
@@ -64,7 +67,11 @@ internal sealed partial class Landscape
             if (fittings.Count(p=>ladders.Contains(p.Slot.Batch))!=expected ||
                 fittings.Count(p=>p.Fill)!=1 || fittings.Any(p=>p.Pose.Basis.Determinant()<=0))
                 throw new Exception($"Grabenausstattung bei {cell} unvollständig");
-            foreach (var panel in fittings.Where(p=>walls.Contains(p.Slot.Batch)))
+            bool boarded = map==Somme.TrenchMaps[1] && map.Zones[2].Contains(cell);
+            if (boarded!=fittings.Any(p=>lining.Contains(p.Slot.Batch)) ||
+                boarded && fittings.Any(p=>walls.Contains(p.Slot.Batch)))
+                throw new Exception($"Falsche Verschalung bei {cell}");
+            foreach (var panel in fittings.Where(p=>walls.Contains(p.Slot.Batch) || lining.Contains(p.Slot.Batch)))
             foreach (var inverse in openings)
             {
                 var local = inverse*panel.Pose;
@@ -72,7 +79,7 @@ internal sealed partial class Landscape
                 // Check the ends and the centre of the transverse beam at rung height.
                 foreach (float x in new[]{-.14f,0,.14f})
                 {
-                    var p = local*new Vector3(x,.273f,-.018f);
+                    var p = local*(boarded ? new Vector3(x,.325f,-.009f) : new Vector3(x,.273f,-.018f));
                     if (Math.Abs(p.X)<.17f && Math.Abs(p.Z-.45f*p.Y)<.052f)
                         throw new Exception($"Grabenwand überdeckt Leiter bei {cell}");
                 }

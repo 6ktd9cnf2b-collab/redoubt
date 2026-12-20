@@ -462,6 +462,25 @@ Biegung des Seitenwegs, die schlammigen Radspuren und die Pfützen heben
 den Fahrweg vom Feld ab. Sie sind keine Aussage über das Wetter am
 Spieltag. Deckung, Passierbarkeit und Marschzeiten bleiben unverändert.
 
+**Vorfeld und Ausbau von Graben C.** Die [Aufnahme EZ0099 von Ernest
+Brooks, Australian War Memorial, 28. August 1916](https://www.awm.gov.au/collection/C46392)
+zeigt das zerschossene Gelände vor dem Dorf vom Verbindungsgraben
+Centre Way aus. Lage und Wasserstand der beiden Trichter vor C sind für
+den 23. Juli frei gestaltet. Die zeitgenössische Studie [Field Fortification,
+Abschnitt (d) „Revetment“, Abb. 48](https://www.scribd.com/doc/193710942/Field-Fortification-a-Study-of-the-Western-Front-in-Europe-USA-1916)
+beschreibt waagerecht geschichtete Bretter hinter Pfählen. In der
+Spielansicht machen senkrechte Bretter, helle Querhölzer und einzelne
+Reparaturstreben die Wände in der schrägen Draufsicht lesbar. Die
+Verschalung bis in beide Rundungen und die sonnigen Lücken zwischen den
+Wolken folgen dem Entwurf „Kreide und Rauch“. Für diesen fiktiven Abschnitt
+gibt es keinen Nachweis eines bestimmten Ausbaus oder Lichteinfalls.
+
+Auf Wunsch des Auftraggebers gelten die beiden Trichter auf (34,27) und
+(40,28) als vollwertige Deckung für beide Seiten. Beim Verlassen fallen
+wie bei den übrigen Trichtern zwei zusätzliche Spielschritte an, also
+eine halbe Sekunde. Die Felder gehören zur Grabenkarte von Pozières.
+Im HQ-Gefecht bleiben sie frei.
+
 Die [Gräser und Sträucher](Gelaende.md#graben-c-in-pozières) markieren den Übergang von der Wiese zur aufgewühlten Erde. Ihre Verteilung und die Bruchstellen an Dächern und Mauern sind frei gestaltet. Die drei [Infanteristen](../Game/Troops.cs) eines Trupps tragen ihre Gewehre auf unterschiedlicher Höhe und gehen leicht versetzt, damit sich die Figuren aus der Draufsicht voneinander abheben. Das ändert weder die Marschgeschwindigkeit noch die Deckung.
 
 **Vereinbarte Wertung.** Zehn ununterbrochene Sekunden mit eigenen Bodentrupps und ohne Gegner im Abschnitt sichern den Besitz. Er bleibt nach dem Abzug bis zur Rückeroberung erhalten. Jeder Graben gibt je Spielsekunde einen Punkt und die bisherige Gebietsversorgung. Das Ziel sind 300 Punkte. Beide Hauptquartiere sind in dieser Spielweise auch bei indirekten Treffern unzerstörbar. Als Spielregel wird jede volle Sekunde nach der Besitzprüfung gewertet. Erreichen beide Seiten im selben Schritt das Ziel, entscheidet die höhere Summe, bei gleicher Summe endet die Partie unentschieden. Die zusätzlichen Abschnitte gelten weiter als Ziel, wenn Teile einstürzen.

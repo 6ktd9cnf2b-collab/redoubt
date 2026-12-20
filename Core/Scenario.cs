@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Numerics;
 
 namespace Redoubt;
@@ -150,9 +151,17 @@ public sealed class Scenario
 
     // One x coordinate per consecutive row. Keep the historical scenario
     // unchanged and reject any overlay that would erase an existing feature.
-    internal Scenario WithObjectives(params (int Row, int[] Columns)[] paths)
+    internal Scenario WithObjectives(params (int Row, int[] Columns)[] paths) => WithObjectives([],paths);
+
+    internal Scenario WithObjectives(IReadOnlyList<Cell> craters, params (int Row, int[] Columns)[] paths)
     {
         var terrain = rows.Select(r => r.Replace('*', '.').ToCharArray()).ToArray();
+        foreach (var c in craters)
+        {
+            if (!Board.Contains(c) || Terrain(c)!='.' || terrain[c.Y][c.X]!='.')
+                throw new ArgumentException($"Ungültiger Trichter in {Name} bei {c}");
+            terrain[c.Y][c.X] = 'O';
+        }
         var sections = new List<Zone>();
         foreach (var (row, columns) in paths)
         {
@@ -322,11 +331,12 @@ public static partial class Somme
         (5,[36,36,37,37,36,36,37]),(16,[41,42,42,41,41,40,40]),(29,[45,44,44,45,46,46,45]));
     public static IReadOnlyList<Scenario> Maps { get; } = [Beaumont, Pozieres];
     public static IReadOnlyList<Scenario> PracticeMaps { get; } = [.. Maps, LaBoisselle, Longueval, Serre];
+    public static ImmutableArray<Cell> PozieresForefield { get; } = [new(34,27),new(40,28)];
     public static IReadOnlyList<Scenario> TrenchMaps { get; } =
     [
         Beaumont.WithObjectives((3, [38,38,37,37,38,39,39]), (13, [36,36,37,37,36,36,37]),
             (24, [38,37,37,38,38,39,39])),
-        Pozieres.WithObjectives((2, [36,35,35,36,36,35,35]), (12, [41,41,42,42,41,41,42]),
+        Pozieres.WithObjectives(PozieresForefield,(2, [36,35,35,36,36,35,35]), (12, [41,41,42,42,41,41,42]),
             (24, [42,42,41,41,42,43,43]))
     ];
 }

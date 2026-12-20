@@ -53,7 +53,8 @@ internal static class ReliefChecks
             }
             foreach (var cell in map.Board.Cells())
             {
-                float cut = variant.ObjectiveTrench(cell) ? Scenario.TrenchDepth : 0;
+                float cut = variant.ObjectiveTrench(cell) ? Scenario.TrenchDepth :
+                    map==Somme.Pozieres && Somme.PozieresForefield.Contains(cell) ? Scenario.CraterDepth : 0;
                 if (Math.Abs(variant.Elevation(cell)-map.Elevation(cell)+cut)>.0001f)
                     throw new InvalidOperationException($"{map.Name} · Abweichung im Grabenmodus bei {cell}");
             }

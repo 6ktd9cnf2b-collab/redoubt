@@ -23,6 +23,25 @@ internal static class SommeChecks
         }
         Check(clock.Winner==Side.Gold && clock.Active==2 && clock.Next==null,"zwei Siege");
 
+        var pozieres = Somme.TrenchMaps[1];
+        var forefield = pozieres.Create();
+        foreach (var at in new Cell[]{new(34,27),new(40,28)})
+        {
+            Check(Somme.Pozieres.Terrain(at)=='.' && pozieres.Board.Open(at) &&
+                pozieres.Crater(at) && pozieres.RoughGround.Contains(at),"Trichter nur vor Graben C");
+            foreach (var side in Enum.GetValues<Side>())
+            {
+                var scene = forefield.Observe(side);
+                var next = new Cell(at.X-1,at.Y);
+                Check(scene.Cover(at) && scene.ShellCraters.Count==0 &&
+                    Math.Abs(scene.Ground(at)-pozieres.Grade(at.X,at.Y)+Scenario.CraterDepth)<.0001f,
+                    $"Trichtertiefe und Deckung bei {at} für {side}");
+                Check(scene.TravelTicks(next,at)==3 &&
+                    scene.TravelTicks(at,next)==3+Battle.TicksPerSecond/2,
+                    $"Halbe Sekunde zum Ausstieg bei {at}");
+            }
+        }
+
         foreach (var map in Somme.TrenchMaps)
         {
             var match=Battle.FrontMatch(map,1916);
