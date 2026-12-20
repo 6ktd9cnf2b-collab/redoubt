@@ -452,6 +452,16 @@ Die Grabenverläufe, die Lage der Leitern im jeweiligen Graben und der Abstand d
 
 **Graben C in Pozières.** Abgetretene [Laufbretter, Holzverschalungen und Leitern](../art/works.py) machen den Verlauf des Grabens und seine Ausstiege erkennbar. An den [Dorfhäusern](../art/scenery.py) zeigen Lücken in der Ziegeldeckung, freiliegende Sparren und Schutt vor den Mauern die Schadensstufe. Die oben genannten Aufnahmen belegen weder diese Einzelschäden noch die [drei glimmenden Dächer](../Game/RoofSmoke.cs) an ihren Spielorten am 23. Juli. Die Rauchfäden erscheinen nur im Sichtbereich und beeinflussen weder Sicht noch Zielerfassung. Die tief stehende Sonne soll die Böschungen hervorheben. Ihr Stand gibt keine belegte Uhrzeit wieder.
 
+Die Aufnahme [EZ0097 des Australian War Memorial](https://www.awm.gov.au/collection/EZ0097)
+zeigt von der Straße nach Bapaume aus die zerstörten Gärten von Pozières.
+Das Archiv datiert das Bild auf etwa August 1916. Für den 23. Juli sind
+Verlauf und Höhe der [Gartenmauern](../art/gardens.py), das gebrochene Tor
+und die Verteilung der Trümmer frei rekonstruiert. Die niedrigen Reste
+lassen die Zugänge zu den Häusern und zum Graben erkennbar. Die leichte
+Biegung des Seitenwegs, die schlammigen Radspuren und die Pfützen heben
+den Fahrweg vom Feld ab. Sie sind keine Aussage über das Wetter am
+Spieltag. Deckung, Passierbarkeit und Marschzeiten bleiben unverändert.
+
 Die [Gräser und Sträucher](Gelaende.md#graben-c-in-pozières) markieren den Übergang von der Wiese zur aufgewühlten Erde. Ihre Verteilung und die Bruchstellen an Dächern und Mauern sind frei gestaltet. Die drei [Infanteristen](../Game/Troops.cs) eines Trupps tragen ihre Gewehre auf unterschiedlicher Höhe und gehen leicht versetzt, damit sich die Figuren aus der Draufsicht voneinander abheben. Das ändert weder die Marschgeschwindigkeit noch die Deckung.
 
 **Vereinbarte Wertung.** Zehn ununterbrochene Sekunden mit eigenen Bodentrupps und ohne Gegner im Abschnitt sichern den Besitz. Er bleibt nach dem Abzug bis zur Rückeroberung erhalten. Jeder Graben gibt je Spielsekunde einen Punkt und die bisherige Gebietsversorgung. Das Ziel sind 300 Punkte. Beide Hauptquartiere sind in dieser Spielweise auch bei indirekten Treffern unzerstörbar. Als Spielregel wird jede volle Sekunde nach der Besitzprüfung gewertet. Erreichen beide Seiten im selben Schritt das Ziel, entscheidet die höhere Summe, bei gleicher Summe endet die Partie unentschieden. Die zusätzlichen Abschnitte gelten weiter als Ziel, wenn Teile einstürzen.

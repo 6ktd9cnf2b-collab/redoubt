@@ -14,6 +14,7 @@ from mathutils import Vector
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from workshop import Model, export, linear
+from gardens import garden_wall, rubble
 
 UP = Vector((0, 1, 0))
 
@@ -394,7 +395,9 @@ if __name__ == "__main__":
         bowl(style)
         for lod in range(3):
             ejecta(style, lod)
+            rubble(style, lod)
     for style in range(4):
         for lod in range(3):
             tree(style, lod)
+            garden_wall(style, lod)
     export("Landscape.glb")

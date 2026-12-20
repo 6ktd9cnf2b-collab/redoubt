@@ -42,6 +42,7 @@ internal sealed partial class Landscape
     {
         UpdateBanks(view.Breaches);
         UpdateCraters(view.ShellCraters);
+        UpdateGardens(view);
         bool dirty = false;
         if (view.Tick==0 && (HasTracks || impressions.Count>0))
         {

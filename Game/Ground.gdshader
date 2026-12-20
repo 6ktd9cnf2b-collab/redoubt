@@ -9,6 +9,7 @@ uniform sampler2D loam : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D sward : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D scorch : repeat_disable, filter_linear;
 uniform float chalk;
+uniform bool wet_road;
 uniform vec4 field_area = vec4(0.,0.,1.,1.);
 varying vec3 world;
 varying vec3 sky;
@@ -68,6 +69,7 @@ void fragment() {
         float rut = 0.;
         float wet;
         float pool = 0.;
+        float track_water = 0.;
         float spoil;
         if (somme_ridge) {
             // Dry straw on the sparse edges, cooler moss in the thick turf.
@@ -87,9 +89,10 @@ void fragment() {
             wet = pool;
             if (COLOR.r > 0.) {
                 float road = smoothstep(.12,.83,COLOR.r*(.55+earth));
+                float bend = wet_road && abs(p.x-45.)<1.6 ? smoothstep(15.,19.,p.y) : 0.;
                 float lane = UV.x + (pattern.y-.5)*.055 + (grain-.5)*.037;
-                float spread = .047 + .043*pattern.z + min(.043,.5*footprint);
-                float wheel = abs(lane-.194);
+                float spread = .047 + .043*pattern.z + min(.043,.5*footprint) + .032*bend;
+                float wheel = abs(lane-(.194+.022*bend));
                 rut = road*(1.-smoothstep(.009,spread,wheel));
                 vec3 dust = vec3(.153,.118,.083) + scan*1.08;
                 // Raised, scuffed edges catch light beside the compacted clay.
@@ -97,6 +100,32 @@ void fragment() {
                 soil = mix(soil,dust,road);
                 soil *= 1.-rut*(.33+.31*pattern.y);
                 wet = max(wet,rut*smoothstep(.35,.8,pattern.y+.48*(.5-grain)));
+                if (bend>0.) {
+                    // Long streaks of damp clay, separated by a raised, grittier
+                    // strip. Pool in short hollows, independently in each rut.
+                    float streak = surface_noise(p*vec2(37.,3.8));
+                    float hollow = surface_noise(p*vec2(3.7,2.48));
+                    float churn = surface_noise(p*vec2(13.,6.1));
+                    float run = abs(lane-(.194+.022*bend)+.024*(streak-.5));
+                    float bank = 1.-smoothstep(.085,.21,run);
+                    float lip = 1.-smoothstep(.012,.049,abs(run-.089));
+                    float deep = 1.-smoothstep(.026,.078,run);
+                    float wash = bend*road*(1.-mud);
+                    vec3 ochre = vec3(.083,.056,.037) + scan*1.03;
+                    vec3 clay_track = mix(ochre,vec3(.039,.025,.018)+scan*.56,bank*(.48+.43*hollow));
+                    clay_track *= .77+.55*streak+.35*lip-.24*deep;
+                    clay_track *= 1.-.24*(1.-smoothstep(.007,.032,run));
+                    clay_track += vec3(.16,.137,.109)*smoothstep(.63,.91,grain)*(1.-deep);
+                    soil = mix(soil,clay_track,wash);
+                    wet = max(wet,wash*bank*(.45+.53*hollow));
+                    // Use the road's UV distance, so pools follow the sculpted
+                    // curve. The filter keeps narrow flooded edges from flickering.
+                    float depth = .29*(hollow-.62)+.092*(churn-.5)+.058*(.5-grain);
+                    float edge = max(.012,.64*footprint);
+                    float waterline = min(.087,depth)-run;
+                    float silt = smoothstep(.0,.051,waterline);
+                    track_water = wash*smoothstep(-edge,edge,waterline)*(.62+.38*silt);
+                }
             }
             soil = mix(soil,vec3(.018,.014,.013)+scan*.66,mud);
             soil *= 1.-.33*wet;
@@ -141,7 +170,7 @@ void fragment() {
         float puddle = 0.;
         float ripple = 0.;
         vec3 up = mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
-        if (COLOR.b > .04) {
+        if (COLOR.b > .04 || track_water>0.) {
             vec2 d = fract(p+.5)-.5;
             float shape = field_hash(floor(p+.5))-.5;
             d += (pattern.xy-.5)*.043;
@@ -152,7 +181,9 @@ void fragment() {
             puddle = 1.-smoothstep(radius-edge,radius+edge,basin);
             ripple = surface_noise(other * vec2(47.,109.) + vec2(.73,.2)*TIME);
             if (somme_ridge) {
-                puddle *= pool;
+                track_water *= 1.-strike;
+                puddle = max(puddle*pool,track_water);
+                pool = max(pool,track_water);
                 ripple = (ripple-.5)*fine;
             }
         }
@@ -160,6 +191,7 @@ void fragment() {
             // The reflective surface is level, even on a sloping crater wall.
             float grazing = 1.-clamp(dot(up,VIEW),0.,1.);
             float reflection = (.16+.64*grazing*grazing+.12*ripple)*(.36+.64*pool);
+            reflection += track_water*(.13*(grain-.84)+.17*ripple);
             soil = mix(soil,mix(vec3(.05,.042,.032),vec3(.49,.64,.78),reflection),puddle);
             ROUGHNESS = mix(clamp(.94-.26*mud-.25*rut-.32*low-.31*wet-.19*trail,.26,.98),.18,puddle);
         } else {

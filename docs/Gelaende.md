@@ -10,7 +10,9 @@ Die [Spielansicht](screenshots/spiel/graben-c.webp) und die
 [Reliefkarte](screenshots/spiel/reliefkarte.webp) zeigen denselben Moment
 der Grabenherrschaft im macOS-Export vom 20. Dezember 2026. Die Aufnahmen
 aus [Benchmark.cs](../Game/Benchmark.cs) wurden von 3456 × 2168 auf
-1600 Pixel Breite verkleinert. Die Bilder und die für Redoubt gezeichneten
+1600 Pixel Breite verkleinert. Die Nahaufnahmen von [Garten und Schutt](screenshots/spiel/graben-c-garten.webp)
+und [Fahrspuren](screenshots/spiel/graben-c-strasse.webp) zeigen denselben
+Spielstand bei 1360 Pixeln Bildbreite. Die Bilder und die für Redoubt gezeichneten
 Porträts der [alliierten](../Game/Workshop/AlliedProfile.svg) und
 [deutschen Infanterie](../Game/Workshop/GermanProfile.svg) stehen unter
 der [MIT-Lizenz](../LICENSE). Die Titelschrift lädt das Spiel aus macOS.
@@ -37,6 +39,20 @@ Der zweite UV-Kanal speichert neben der Höhe das Gewicht der Pflanzengruppen.
 Damit bleibt die dunklere Bodenfarbe beim Herauszoomen erhalten. Die kleinen
 Gruppen verschwinden bis Zoom 18, die niedrigen Sträucher bis Zoom 25.
 Alle Formen stammen aus [landscape.py](../art/landscape.py).
+
+Die [Gartenmauern und Schutthaufen](../art/gardens.py) bestehen aus vier
+Mauerformen und drei Gruppen von Bruchstücken. [Gardens.cs](../Game/Gardens.cs)
+setzt die Mauern entlang der Feldgrenzen. Die Trümmer folgen dem Höhenprofil
+über denselben Shader wie die Trichterränder. Sichtbare Bauten, Ruinen
+und neue Trichter verdrängen die betroffenen Stücke. Die Modelle wurden
+für Redoubt in Blender erstellt und stehen wie die übrige Landschaft
+unter der [MIT-Lizenz](../LICENSE).
+
+Auf dem Seitenweg neben C vertieft [Landscape.cs](../Game/Landscape.cs)
+beide Radspuren im Höhenraster. Der Bodenshader verwendet den Abstand
+zur selben gebogenen Mittellinie für feuchten Lehm, die Wasserflächen
+und ihre trüben Ränder. Die Pfützen bleiben beim Schwenken an Ort und
+Stelle. Nur die Lichtreflexe bewegen sich.
 
 Die vier Dorfhaustypen zeigen je nach Schaden gebrochene Ziegelreihen,
 aufgesplitterte Sparren, beschädigte Schornsteine und abgelösten Putz.

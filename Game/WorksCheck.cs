@@ -8,6 +8,44 @@ using Side = Redoubt.Side;
 
 internal sealed partial class Landscape
 {
+    internal void CheckGardens(BattleView start)
+    {
+        if (map!=Somme.TrenchMaps[1])
+        {
+            if (gardenPieces.Count!=0) throw new Exception("Gärten außerhalb der Grabenkarte Pozières");
+            return;
+        }
+        var cell = new Cell(38,22);
+        var near = gardenPieces.Where(p=>p.A==cell || p.B==cell).ToArray();
+        if (near.All(p=>p.A==p.B) || near.All(p=>p.A!=p.B) ||
+            gardenPieces.Count(p=>p.A!=p.B)!=GardenEdges.Length)
+            throw new Exception("Mauern oder Trümmer am Gartentor fehlen");
+        void Check(BattleView scene,bool clear)
+        {
+            UpdateGardens(scene);
+            foreach (var piece in gardenPieces)
+            {
+                var pose = piece.Slot.Batch.GetInstanceTransform(piece.Slot.Index);
+                bool visible = clear || !near.Contains(piece);
+                if (visible ? !pose.IsEqualApprox(piece.Pose) : pose.Origin.Y>piece.Pose.Origin.Y-1)
+                    throw new Exception($"Gartenstück bei {piece.A} falsch ein- oder ausgeblendet");
+            }
+        }
+        var house = new Piece(1,Side.Blue,Kind.Barracks,cell,Kind.Barracks.Info().Health);
+        Check(start with { ShellCraters=[cell] },false);
+        Check(start,true);
+        Check(start with { Own=[house] },false);
+        Check(start with { Own=[house with { Kind=Kind.Infantry }] },true);
+        Check(start with { Contacts=[house with { Side=Side.Gold }] },false);
+        Check(start with { Wrecks=new Dictionary<Cell,Wreck>{ [cell]=new(Side.Blue,Kind.Barracks) } },false);
+        Check(start,true);
+        const float z = 26.5f;
+        float SurfaceAt(float offset) => FloorAt(new(CartRoad(z)+offset,0,z));
+        if (SurfaceAt(0)<=Math.Max(SurfaceAt(-.216f),SurfaceAt(.216f)))
+            throw new Exception("Fahrspuren neben Graben C fehlen");
+        GD.Print($"GARTENMAUERN UND TRÜMMER OK · {gardenPieces.Count} Gruppen");
+    }
+
     internal void CheckFittings()
     {
         var pit = Course(Vector2.Zero,[]);
@@ -81,6 +119,7 @@ public partial class Main
         camera.Far = 24;
         landscape.CheckFittings();
         var start = session.View with { Own=[], Contacts=[] };
+        landscape.CheckGardens(start);
         Piece Item(int id,Kind kind,Cell at,Side side) => new(id,side,kind,at,kind.Info().Health);
         async Task Shot(string title,Cell at,float height,float size,Vector3 offset)
         {

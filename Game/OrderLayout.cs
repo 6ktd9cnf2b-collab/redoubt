@@ -89,7 +89,10 @@ public partial class Main
             widths[(int)section.Id][i]+=badge;
             spare-=badge;
         }
-        float extra=items==0 ? 0 : strip ? spare/items : Math.Min(50,spare/items);
+        // The four lead orders share the taller icons with the portrait.
+        // Only distribute spare room, keeping all other labels and keys.
+        float weight=strip && spare>0 ? .65f : 0;
+        float extra=items==0 ? 0 : strip ? spare/(items+4*weight) : Math.Min(50,spare/items);
         float x=Rail+offset;
         foreach (var section in sections)
         {
@@ -99,7 +102,8 @@ public partial class Main
             Rect2 menu=default;
             for (int i=0;i<widths[index].Length;i++)
             {
-                float width=widths[index][i]+extra;
+                bool primary=section.Id==OrderMenu.General && i<4;
+                float width=widths[index][i]+extra*(primary ? 1+weight : 1);
                 var r=new Rect2(Mathf.Round(x),BottomEdge+(strip ? 10 : 19),Mathf.Round(x+width)-Mathf.Round(x),strip ? 64 : 30);
                 if (i<buttons.Length) buttons[i]=r;
                 else menu=r;

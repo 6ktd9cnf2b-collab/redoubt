@@ -82,6 +82,10 @@ public partial class Main
             !float.IsFinite(angle) || angle==0)
             throw new Exception("Schrittbewegung vor Graben C fehlt");
         GD.Print($"GRABEN C · Schritt {view.Tick} · Trupp {squad.Cell} · Ziel {goal}");
+        CheckOrderLayout();
+        if (!Commands.Section(OrderMenu.General).Buttons.Take(5).Select(o=>o.Key)
+            .SequenceEqual(new[]{Key.M,Key.D,Key.V,Key.S,Key.J}))
+            throw new Exception("Reihenfolge der Infanteriebefehle");
         ResetSounds();
         // The extra detail views use the same moment, including wind and
         // cloud cover. Keep the shot centred on the same ladder at each LOD.
@@ -107,6 +111,8 @@ public partial class Main
             foreach (int span in new[]{ 9, 5, 2, 10, 16, 25 })
                 await Shot(span.ToString(),span,goal.X-(span>=8 ? .6f : 0f),goal.Y-(span>=8 ? .85f : 0f));
             await Shot("Dorf",3.3f,41.25f,21);
+            await Shot("Garten",3.8f,38.39f,21.63f);
+            await Shot("Strasse",4.4f,45,26.8f);
             var centre = body.GetParent<Node3D>().Position;
             await Shot("Trupp",1.65f,centre.X,centre.Z);
         }

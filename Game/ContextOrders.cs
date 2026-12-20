@@ -71,6 +71,7 @@ public partial class Main
             else skills.Add(blade);
         }
 
+        bool strip=UseSquadStrip(units);
         if (troops>0)
         {
             var march=ButtonFor(OrderKind.Advance) with { Scope=UnitScope.Ground };
@@ -78,9 +79,10 @@ public partial class Main
             else officerOrders.Add(march with { Caption="Position", Hint="Ziel wählen. Der Zug bezieht dort Position." });
             general.Add(ButtonFor(OrderKind.Cover) with { Scope=UnitScope.Ground });
             general.Add(ButtonFor(OrderKind.Hold) with { Scope=UnitScope.Ground });
-            general.Add(release);
+            if (!strip) general.Add(release);
         }
         if (units.Length>0) general.Add(ButtonFor(OrderKind.Stop));
+        if (strip) general.Add(release);
         if (units.Any(p=>p.Stats.Power>0))
             (guns && troops>0 ? more : general).Add(attack);
 
