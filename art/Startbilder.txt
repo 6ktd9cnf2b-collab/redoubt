@@ -1,0 +1,80 @@
+Redoubt · Bildbeschreibungen für das integrierte ImageGen-Werkzeug
+
+Game/Workshop/Start/Somme.webp
+
+Use case: historical-scene. Create one original, exceptional full-bleed hand-painted
+wide landscape 16:10 oil painting, a quiet moment on the Somme, northern France, early
+morning in July 1916. Art alone with NO typography. The viewer stands in deep shadow
+of a trench, peering over a British infantryman's shoulder into the mist. Composition
+is strongly asymmetric. Entire LEFT 40 percent from top to bottom is an almost black
+blue-charcoal quiet mass of a timbered trench wall and shadow, with very subtle broad
+painterly marks, very low contrast. It frames the view naturally, no graphic division.
+All of the light, sky and action are in the RIGHT 60 percent. An arresting large
+SINGLE soldier waist-up, from behind in lost three-quarter profile facing into the
+light, helmet centred at x=72%, y=34%. He wears the iconic shallow-domed broad flat
+brim British steel Brodie helmet, rough khaki tunic, 1908 webbing, muddy canvas pack
+and a slung long wooden Lee-Enfield seen from behind. A few dark sandbags, broken
+posts and tangled strands of thin barbed wire catch light on the far right. Beyond him
+pale shell-pocked rolling open ground, one stripped shattered tree, wisps of smoke in
+luminous pale straw, pearl grey and faint warm peach morning fog. A couple of tiny
+vivid crimson red corn poppies on the distant lip of the earth, restrained.
+Atmospheric, melancholic, profoundly human, against glorification. Strongly designed
+shapes with tangible bristle work, thick broken strokes, expressive edges, scraped
+paint, desaturated slate shadows, olive, ash, glints of sunlight, period British war
+art. Not photo or CGI, no glossy fantasy concept art, no orange flames, no modern
+weaponry, no extra figure, no ornate framing, no logos or letters, no watermark. Wide
+horizontal canvas, edge to edge.
+
+
+Game/Workshop/Start/Meldeblock.webp
+
+Use case: historical-scene. Fine art still-life photograph shot perfectly flat from
+directly overhead. A field officer's makeshift wooden desk on the Somme in the First
+World War in 1916. Widescreen landscape 16:10. One beautiful cinematic, natural,
+understated photographic composition. CRITICAL: The RIGHT half is occupied by a SINGLE
+LARGE COMPLETELY BLANK rectangular creamy light buff writing sheet in portrait
+orientation on a slightly larger worn khaki cardboard folder. The entire sheet is
+visible: its left edge at 48% of image width, right edge at 92%, top at 5%, bottom at
+95%. Sheet almost perfectly upright, turned just 2 degrees clockwise. Paper is tactile
+and matte, worn edges and two subtle fold marks. The paper must be utterly blank,
+bright and unobstructed. A tiny metal paper clip on top near its right edge. On the
+LEFT half of the frame: a worn folded detailed military topographical trench map of
+rural northern France, faded green patches of woods, sepia contour lines, fine pale
+blue grid, minute illegible annotations, a few bold crayon-red pencil marks tracing
+angular trenches. Across the map off-centre to the left lies a single striking old
+black and white silver gelatin photo print with a narrow off-white border, tilted
+counterclockwise, a candid group of four weary WWI British infantrymen in broad brim
+steel Brodie helmets in a narrow timbered trench looking at the photographer. A
+weathered brass pocket compass with a hinged lid near bottom left catches a little
+glint, a used sharpened carmine red wooden pencil resting diagonally between the map
+and paper. Scuffed dark wood seen around edges. Cropping intentional like a film
+still. Low raking warm window light from upper left, subtle long contact shadows, deep
+walnut, graphite, faded moss, cream and red. Sharp detail, authentic paper fibres. No
+hands, no modern items, no flags, no logos, no legible words, no labels, no UI
+elements, no captions or letters on the blank sheet. Rich photographic realism,
+restrained colours, no fake burn effects or sepia filter.
+
+
+Game/Workshop/Start/Karpaten.webp
+
+Use case: illustration-story. One bold, unforgettable, ORIGINAL horizontal landscape
+in the style of a 1915 Central European Secessionist colour woodcut poster, full bleed
+16:10. No text at all. A weary file of Austro-Hungarian WWI infantrymen trekking from
+left to right up a snow-covered road at the Uzhok Pass, forested Carpathians, winter
+1915. Strong graphic profiles, bent forward against the wind, layered silhouettes with
+expressive carved details. Historical soft peaked field caps with ear flaps, long
+heavy greatcoats, boots, bulky square backpacks and long wooden rifles slung at
+angles, NO helmets. 3 larger men at the right and a dozen tiny men stretching around a
+distant bend towards the far left. A lone wind-bent fir and bare beech trees on left,
+layered blue rolling mountain ridges of the snowbound wooded Carpathians. One large
+flat perfectly round fiery vermilion red disc of winter sun behind the column, off
+centre on the right, centre y=44%. Exactly four flat printing colours: creamy bone
+paper, pale muted ice blue, midnight Prussian-blue ink and vermilion. Authentic
+hand-cut shapes with confident sharp diagonals, tactile grain of uneven letterpress
+inking and paper showing through, striking graphic simplification and sophisticated
+composition. Layout matters: all illustration happens in a strong broad band across
+the middle from 27% to 77% height. Leave the top quarter an EMPTY unbroken light cream
+paper sky, especially over the middle. Lower quarter from 77% to bottom edge is the
+solid very dark midnight blue shadow mass of the ridge across the entire width, only a
+little print grain, empty and quiet. No border, no gradient, no frame, no propaganda,
+no insignia, no writing or letters, no typography or watermark. Landscape composition.
