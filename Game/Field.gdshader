@@ -160,8 +160,9 @@ void fragment() {
         vec2 edge = abs(fract(joint) - .5);
         float mortar = stripe(min((.5 - edge.x) * .071, (.5 - edge.y) * .026) - .00167, px * .44);
         float block = hash(vec3(floor(joint), 2.71));
-        float plaster = m == 16 ? smoothstep(.389,.433, broad * .74 + grit * .21 + thread * .05
-            - .13 * damage - .12 * (1.-smoothstep(.05,.4,local.y))) : 0.;
+        float lime = broad * .74 + grit * .21 + thread * .05
+            - .13 * damage - .12 * (1.-smoothstep(.05,.4,local.y));
+        float plaster = m == 16 ? smoothstep(.389,.433,lime) : 0.;
         vec3 clay = m == 15 ? base : vec3(.32,.106,.055);
         clay *= .71 + .56 * block;
         mortar = mix(mortar, .14, smoothstep(.002,.016,px));
@@ -169,6 +170,15 @@ void fragment() {
         float rain = noise(vec3(face.x * 91.,face.y * 6.,9.2));
         fade *= (.66 + .33 * rain + .28 * broad) * (.8 + .35 * grit);
         relief = .51 * relief + .54 * plaster - .46 * mortar * (1. - plaster);
+        if (m == 16 && damage > 0.) {
+            // A chalky lip catches light above the recessed, flaking edge.
+            float lip = (1.-smoothstep(.008,.04,abs(lime-.432)))*close;
+            float pit = (1.-smoothstep(.009,.051,abs(lime-.377)))*close;
+            float split = abs(local.x-.146+.32*(local.y-.213)+.039*(broad-.5)+.011*(grit-.5));
+            float crack = stripe(split-.0034,px*.62)*smoothstep(.061,.191,local.y);
+            fade *= 1.+.49*lip-.32*pit-.64*crack;
+            relief += .27*lip-.19*pit-.52*crack;
+        }
         rough = .95;
     } else if (m == 17 || m == 18) {
         float streak = noise(local * vec3(137., 13., 15.));

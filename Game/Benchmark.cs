@@ -55,13 +55,32 @@ public partial class Main
         battle.SetAutonomy(Player,Autonomy.Manual);
         session.Select([infantry.Id],false);
         battle.Order(Player,session.Selection,OrderKind.Capture,c);
-        _Process(17*Session.StepSeconds);
+        // Sample the renderer between orders, too. Advancing a whole tick per
+        // frame used to skip the support phase at the end of every stride.
+        void Step()
+        {
+            for (int i=0;i<16;i++) _Process(Session.StepSeconds/16);
+        }
+        for (int i=0;i<17;i++) Step();
         battle.Order(Player,[lead.Id],OrderKind.Capture,c);
+        var body = troops.InspectionModel(infantry.Id);
+        Vector4 Pose() => body.GetInstanceShaderParameter("posture").AsVector4();
+        var previous = Pose();
         for (int i=0;i<120*Battle.TicksPerSecond && view.Captures[c].Ticks<4*Battle.TicksPerSecond;i++)
-            _Process(Session.StepSeconds);
+        {
+            previous = Pose();
+            Step();
+        }
         if (view.Captures[c].Claimant!=Player || Remaining(view.Captures[c])!=6)
             throw new Exception("Graben C wurde nicht erreicht");
         var squad=view.Own.Single(p=>session.Selection.Contains(p.Id));
+        var pose = Pose();
+        var foot = body.GetChild<Node3D>(0).GetChild<MeshInstance3D>(0);
+        float Ankle() => foot.GetInstanceShaderParameter("ankle").AsSingle();
+        float angle = Ankle();
+        if (squad.MoveAt<=view.Tick || previous.X==pose.X && previous.Y==pose.Y ||
+            !float.IsFinite(angle) || angle==0)
+            throw new Exception("Schrittbewegung vor Graben C fehlt");
         GD.Print($"GRABEN C · Schritt {view.Tick} · Trupp {squad.Cell} · Ziel {goal}");
         ResetSounds();
         // The extra detail views use the same moment, including wind and
@@ -73,6 +92,8 @@ public partial class Main
             focus=new(x,0,z);
             Aim();
             troops.Update(view,false,0,span);
+            if (Pose()!=pose || Ankle()!=angle)
+                throw new Exception($"Schritthaltung bei Zoom {span} verändert");
             if (!SquadStrip || !InField(new(40,BottomEdge-22)) || InField(GroupButton(0).GetCenter()) ||
                 span<=8 && mapInk!=0 || span>=25 && mapInk!=1 || span>8 && span<25 && !(mapInk>0 && mapInk<1))
                 throw new Exception($"Bedienleiste oder Kartenübergang bei Zoom {span} fehlerhaft");
@@ -86,7 +107,8 @@ public partial class Main
             foreach (int span in new[]{ 9, 5, 2, 10, 16, 25 })
                 await Shot(span.ToString(),span,goal.X-(span>=8 ? .6f : 0f),goal.Y-(span>=8 ? .85f : 0f));
             await Shot("Dorf",3.3f,41.25f,21);
-            await Shot("Trupp",1.65f,squad.Cell.X,squad.Cell.Y);
+            var centre = body.GetParent<Node3D>().Position;
+            await Shot("Trupp",1.65f,centre.X,centre.Z);
         }
         finally
         {
@@ -409,8 +431,9 @@ public partial class Main
     {
         SetProcess(false);
         hud.Hide();
-        foreach (float end in new[] { 3.8f, Landscape.NearGrassEnd, Landscape.FarGrassEnd })
+        foreach (float end in new[] { 3.8f, Landscape.NearGrassEnd, Landscape.VergeEnd, Landscape.FarGrassEnd })
         {
+            if (end==Landscape.VergeEnd && Location!=Somme.TrenchMaps[1]) continue;
             var frames = new Image[17];
             try
             {
@@ -419,6 +442,7 @@ public partial class Main
                     camera.Size = end+.05f*i;
                     yaw = InitialYaw+.002f*i;
                     focus = end<Landscape.NearGrassEnd ? new(TreeSample.X+.025f*i,0,TreeSample.Y)
+                        : end==Landscape.VergeEnd ? new(Location.Zones[2].Cell.X+.025f*i,0,Location.Zones[2].Cell.Y)
                         : new(32+.025f*i,0,15);
                     Aim();
                     troops.Update(view,false,0,camera.Size);

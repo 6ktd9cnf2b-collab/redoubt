@@ -9,6 +9,8 @@ instance uniform float portrait = 0.0;
 instance uniform vec4 posture = vec4(0.0);
 // Kneeling, prone, raised arms and the short impulse of an attack.
 instance uniform vec4 motion = vec4(0.0);
+// Only the shin instances receive a correction at the ankle joint.
+instance uniform float ankle = 0.;
 
 varying vec3 local;
 varying vec4 tint;
@@ -41,7 +43,12 @@ void vertex() {
     int region = int(UV.y + .5);
     vec3 p = local;
     mat2 tilt = turn(posture.w);
-    if (region >= 4) {
+    if (region == 0 && ankle != 0.) {
+        // Shin coordinates are relative to the knee, 49 cm above the sole.
+        mat2 roll = turn(ankle * (1.-smoothstep(-42.,-32.,p.y)));
+        p.yz = roll * (p.yz - vec2(-39.,0.)) + vec2(-39.,0.);
+        NORMAL.yz = roll * NORMAL.yz;
+    } else if (region >= 4) {
         vec3 left = vec3(-16.5, 97.31, -20.31);
         vec3 right = vec3(16.7, 88.4, -25.6);
         vec3 center = .5 * (left + right);
@@ -112,6 +119,15 @@ void vertex() {
         }
         p = pivot(p, tilt);
         NORMAL.yz = tilt * NORMAL.yz;
+    }
+    if (somme_ridge && region != 0) {
+        // Counter-rotate the shoulders against the leading thigh, leaving
+        // the pelvis and planted feet still. Keep the whole rifle rigid.
+        float weight = region >= 4 ? 1. : smoothstep(90.,122.,local.y);
+        float relax = (1.-motion.x)*(1.-motion.y)*(1.-smoothstep(.48,1.,motion.z));
+        mat2 twist = turn(.132*(posture.x-posture.y)*weight*relax);
+        p.xz = twist * p.xz;
+        NORMAL.xz = twist * NORMAL.xz;
     }
     VERTEX = p / 240.;
     NORMAL = normalize(NORMAL);

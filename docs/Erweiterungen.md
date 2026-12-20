@@ -1283,8 +1283,9 @@ Rot und Grün speichern den Abstand vom Mast und von der Oberkante.
 [Troops.cs](../Game/Troops.cs) an [Ensign.gdshaderinc](../Game/Ensign.gdshaderinc).
 Der Ruinenzustand bleibt ohne Mast und Tuch.
 
-In `Landscape.glb` sind nur die drei Grasgruppen in Zentimetern
-modelliert. Baumformen, Trichterränder und Steine verwenden Spielfelder.
+In `Landscape.glb` verwenden die Grasgruppen, die Blühpflanzen und die
+drei Detailstufen von `ScrubL` Zentimeter. Baumformen, Trichterränder und
+Steine verwenden Spielfelder.
 Die drei Trichterraster kodieren die Tiefe relativ zu `Scenario.CraterDepth`.
 Die Importdateien halten Godots automatische Detailstufen für diese
 Modelle ausgeschaltet. Die Materialbilder brauchen Mipmaps und lineare
@@ -1392,7 +1393,10 @@ Mausbewegung, Kamerasprung und einem Trupp, der ohne Eingabe losläuft.
 ## Bildzeiten vergleichen
 
 Für den Bildvergleich an Graben C in Pozières setzt der Prüflauf zwei
-reguläre Einnahmebefehle ab. Sobald sechs Sekunden bis zur Einnahme bleiben,
+reguläre Einnahmebefehle ab. Pro Simulationsschritt läuft die Animation in
+16 Teilschritten. Der Test prüft die Beinbewegung und vergleicht die Haltung
+des vorderen Soldaten und den Winkel seines linken Stiefels beim Zoomen.
+Sobald sechs Sekunden bis zur Einnahme bleiben,
 speichert er den sichtbaren Spielzustand bei den Kameragrößen 2, 5, 9,
 10, 16 und 25 sowie zwei Nahaufnahmen von Dorf und Trupp. Der zweite
 Aufruf führt beide Seiten mit insgesamt 46 Bodentrupps auf C zu und
@@ -1408,7 +1412,8 @@ mkdir -p "$bilder"
 ```
 
 `--zoomfahrt` schwenkt beim Zoomen über die Übergänge der Baum-,
-Trichter- und Grasmodelle bei 3,8, 10 und 25.
+Trichter- und Grasmodelle bei 3,8, 10 und 25. Auf der Grabenkarte
+von Pozières prüft sie zusätzlich bei 18 den Bewuchs um C.
 Die Ausgabe vergleicht den quadratischen Mittelwert der Pixeldifferenzen
 am Wechsel mit dem Median und dem Maximum der 16 Bildpaare. Für die
 Bildprüfung werden pro Übergang drei Ansichten gespeichert. Wiederhole
