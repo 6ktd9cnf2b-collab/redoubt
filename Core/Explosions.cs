@@ -73,13 +73,17 @@ public sealed partial class Battle
     // Nearby figures remain distinguishable. Thin, overlapping clouds add up.
     private bool ClearSight(Piece observer, Piece target)
     {
+        if (Map.IsWinter && !observer.Kind.Artillery() &&
+            !observer.Sees(target.Nearest(observer.Cell),Tick)) return false;
         if (haze.Count==0 || !target.Kind.GroundTroop() && !observer.Kind.GroundTroop())
             return true;
         var from = observer.Nearest(target.Cell);
         return ClearSight(from,target.Nearest(from));
     }
 
-    private bool ClearSight(Cell from,Cell to)
+    private bool ClearSight(Cell from,Cell to) => SmokeClear(haze,from,to);
+
+    internal static bool SmokeClear(IReadOnlyDictionary<Cell,float> haze,Cell from,Cell to)
     {
         if (haze.Count==0) return true;
         int dx = to.X-from.X, dy = to.Y-from.Y;

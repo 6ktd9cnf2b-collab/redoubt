@@ -1,3 +1,140 @@
+# Karpatenwinter 1915
+
+**20. Dezember 2026** · macOS 27.3, Apple M2 Pro, Godot 4.8 .NET,
+Forward+, Metal 4.0. Geprüft wurde der signierte lokale Export für #158.
+Die automatisierte Abnahme ist für diesen Stand vereinbart.
+**Menschliche Proberunden auf beiden Seiten stehen noch aus.**
+Insbesondere die tatsächliche Schwierigkeit und die Lesbarkeit unter
+Zeitdruck sollen dabei nachgeprüft werden.
+
+## Drei Missionen, sechs Rollen
+
+Die [Messreihe mit 144 Partien](karpatenwinter-1915.csv) umfasst die
+Startwerte 1912 bis 1919. Die klassische KI vertritt die gewählte Seite
+auf Normal. Der Gegner spielt auf Leicht, Normal oder Schwer. Blue steht
+für Österreich-Ungarn, Gold für Russland. Zwei Perspektiven derselben
+Normal-Partie sind bewusst enthalten. Die Häufigkeiten beschreiben
+diese Versuchsreihe und erlauben keine Prognose für menschliche Spieler.
+
+| Mission | Siege Österreich-Ungarn / Russland | Laufzeit in s | Feldwechsel | Zielwechsel | längste Wartezeit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Passangriff | 23 / 25 | 81,25–180 | 251–525 | 26–224 | 0 s |
+| Nachschub | 23 / 25 | 35–89,25 | 268–484 | 78–191 | 1,75 s |
+| Rückzug | 21 / 27 | 40–66,25 | 210–240 | 8–16 | 0 s |
+
+Ein Takt dauert 0,25 s. [WinterMatrix](../Checks/WinterMatrix.cs) zählt
+Feld- und Zieländerungen aller eigenen Einheiten beider Seiten, inklusive
+Setzen und Löschen eines Ziels. Als Wartezeit zählt die längste
+ununterbrochene Folge mit `Waiting` oder `WaitFor` je Einheit. Ein
+befohlener Halt geht dabei nicht in die Wartezeit ein. Alle
+Partien endeten regulär. Die volle Frist ist beim Passangriff ein
+Verteidigungssieg. In einer ersten Serie gewann der Angreifer 47 von
+48 Partien. Eine sechste russische Infanteriegruppe und eine nach
+Schwierigkeit gestaffelte Sicherung der Passstraße begrenzen jetzt
+die Wirkung der Gebirgskanone. Beim Nachschub hält eine koordinierte
+Sicherung die Höhe, während ein früher Gegenstoß die Straße freigeben kann.
+
+[Regelprüfungen](../Checks/WinterRules.cs) spielen für jede Lage den
+Verlust eines Kontakts, einen belegten Zugang und den Ausfall der Spitze
+mit aufeinanderfolgenden Beobachtungen durch. Bei direktem Befehl bleiben
+alle vier Autonomiestufen auf Kurs. Die [Auftragsprüfungen](../Checks/WinterCampaign.cs)
+decken u. a. den letzten zulässigen Takt, die Rückeroberung, falsche
+Reihenfolge der Kontrollpunkte, gleichzeitige Ankünfte und die gesperrte
+Talsohle ab. Ohne Gegenwehr dauerte der Passangriff über A 74,5 s,
+über C 94,25 s. Die zweite Lieferung kam nach 66 s an. Beide Arten des
+Rückzugsbefehls brachten die Trupps nach 59,5 s ins Tal.
+
+## Bildkontrolle im Export
+
+[Gesamte Karte](screenshots/karpaten/PassAttack-Blue-Uebersicht.jpg) ·
+[Waldkamm C](screenshots/karpaten/PassAttack-Blue-Kamm.jpg) ·
+[Schutzplatz an der Kehre A](screenshots/karpaten/PassAttack-Blue-Quartier.jpg) ·
+[Schneeschauer aus der Nähe](screenshots/karpaten/PassAttack-Blue-Schnee-Nah.jpg)
+
+| Lage und Abgleich mit den [Einsatzlisten](Uschok-Truppen.md) | Vergleichsbilder |
+| --- | --- |
+| Passangriff · fünf k.u.k. Infanterietrupps, eine Gebirgskanone und sechs russische Trupps. Ö1, T, P, R und B belegen den Abschnitt und die Winterausstattung unterschiedlich genau. | [Kappe, Mantel und Geschütz](screenshots/karpaten/PassAttack-Blue-Stand.jpg) · [Transport auf der Rodel](screenshots/karpaten/PassAttack-Blue-Rodel.jpg) · [Fellmützen an B](screenshots/karpaten/PassAttack-Gold-Stand.jpg) |
+| Nachschub · drei unbewaffnete Lasttrupps, vier Begleittrupps und fünf russische Trupps. Ö2, S und R. Die Lasten stehen für den Train. | [Marschbeginn](screenshots/karpaten/Supply-Blue-Start.jpg) · [Sichtverlust](screenshots/karpaten/Supply-Blue-Schnee.jpg) · [1024 × 640](screenshots/karpaten/Fenster.jpg) |
+| Rückzug · zwei erschöpfte Trupps, drei Trupps der Nachhut und vier Verfolger. Ö2, S, T und R. Der Marsch ins Ungtal ist ein Spielauftrag. | [Erschöpfung und Gruppenauswahl](screenshots/karpaten/Withdrawal-Blue-Start.jpg) · [k.u.k. HQ](screenshots/karpaten/PassAttack-Blue-HQ.jpg) · [russisches HQ](screenshots/karpaten/PassAttack-Gold-HQ.jpg) |
+
+Alle drei Lagen haben je ein HQ pro Seite. Es gibt keine Verstärkungen,
+Bauaufträge oder KI-Nachbestellungen. Die Tests prüfen die Startplätze,
+die erlaubten Typen und die Sperre von Ausbildung und Bau. Wintermodelle,
+Porträts und Bedienleiste unterscheiden die Infanterie und die Lasttrupps.
+Mannlicher M.95, Mosin M1891 und die 7 cm Gebirgskanone M.99 samt Rodel
+sind vereinbarte zeittypische Rekonstruktionen. Lokale Ausgabebelege
+für diese Varianten fehlen. Das [Dossier](Karpatenwinter-1915.md) grenzt
+Auftrag und belegten Verlauf voneinander ab.
+
+[WinterCheck](../Game/WinterCheck.cs) erzeugte je 51 Aufnahmen im Vollbild
+und im kleinen Fenster. Die Auswahl oben zeigt die Bewegung auf Schnee,
+Waffenhaltung, Kennzeichen, Straßenränder, Sichtmaske und Wegvorschau.
+Die Vollbildaufnahmen sind für den Bildvergleich auf 1920 Pixel Breite
+verkleinert. Die Rückprojektion traf auf beiden Seiten alle 2448 Feldmitten
+bei Zoom 2, Zoom 10 und Übersicht mit unterschiedlichen Kamerawinkeln.
+Die HQ-Prüfung verglich bei 100, 80, 50 und 20 Prozent Gesundheit die
+Flagge mit `Scenario.Ensign`. Ruinen verwenden das gemeinsame Modell
+ohne Flagge. Die Detailprüfung vergleicht auf drei Stufen beide Armeen,
+Träger, aufgebaute und verpackte Kanone.
+
+## Bildzeiten am Uschok-Pass
+
+3456 × 2168, Vollbild, Zoom 10, FXAA, 3D-Faktor 1, VSync aus.
+Jeweils 24 Bilder Vorlauf und 120 Messbilder bei einer Kameradrehung um
+0,002 Radiant je Bild. Das normale Motiv folgt der Position des ersten
+eigenen Fußtrupps beim Passangriff. Die Zahl umfasst eigene Einheiten und
+Kontakte einschließlich HQ. Für den direkten Vergleich an der Kehre
+standen zwölf Trupps je Seite um Feld (22,24). Sichtmaske, Schatten,
+Gelände, Figurenanimationen und Bedienleiste blieben aktiv. Im Schauer
+kamen Schneefall und Sichtbegrenzung hinzu. Die Messung hält die taktische
+Lage fest, damit die Kamera denselben Weg durchläuft. Sie erfasst die
+Darstellung ohne gleichzeitig fortschreitende Gefechtssimulation.
+
+| Ansicht | Wetter | Anzahl | Median ms | P95 ms | P99 ms | CPU ms | GPU ms | RSS MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Österreich-Ungarn | klar | 8 | 10,80 | 10,86 | 10,88 | 1,49 | 10,44 | 768 |
+| Österreich-Ungarn | Schnee | 12 | 11,42 | 11,53 | 11,54 | 1,70 | 11,03 | 773 |
+| Russland | klar | 8 | 11,05 | 11,17 | 11,19 | 1,25 | 10,69 | 807 |
+| Russland | Schnee | 8 | 12,35 | 12,46 | 12,51 | 1,60 | 11,96 | 808 |
+| Kehre | klar | 24 | 11,72 | 11,84 | 11,86 | 1,44 | 11,34 | 770 |
+| Kehre | Schnee | 24 | 11,91 | 12,03 | 12,06 | 1,46 | 11,54 | 770 |
+
+CPU ist die mittlere Prozesszeit je Bild, GPU die mittlere Summe der
+von Godot gemessenen Viewport-Zeiten. RSS gibt den residenten Speicher
+am Ende des Laufs an. Alle P99-Werte lagen auf diesem Gerät unter dem
+Zeitbudget von 16,67 ms für 60 Bilder pro Sekunde.
+
+## Reproduktion und Rückwärtskompatibilität
+
+Mit den [Projektwerkzeugen](Erweiterungen.md) im Suchpfad im Projektordner
+ausführen. Für die App-Läufe ist eine grafische macOS-Sitzung erforderlich.
+Die Bildläufe schreiben in das Godot-Benutzerverzeichnis. Für Vergleiche
+die Dateien zwischen den Läufen sichern oder mit `--aufnahme=` getrennte,
+bereits angelegte Ausgabeordner wählen.
+
+```sh
+./pruefen.sh
+checks=Checks/bin/Release/net10.0/Checks.dll
+dotnet "$checks" --netzwerk
+dotnet "$checks" --winter-serie
+python3 build.py macos
+app=build/Redoubt.app/Contents/MacOS/Redoubt
+"$app" --fullscreen --disable-vsync -- --wintertest --messen
+"$app" --fullscreen --disable-vsync -- --wintertest --klein
+"$app" --fullscreen --disable-vsync -- --sommetest --karpaten --klein
+"$app" --fullscreen --disable-vsync -- --sommetest --klein
+"$app" --fullscreen --disable-vsync -- --pakettest
+```
+
+Die 18 Zeilen mit Präfix `WINTER ` zum Startwert 1915 stimmten im Kern
+und im Export vollständig überein. Zwölf zusätzliche Durchläufe mit einer
+zurückgenommenen Gegenseite prüften Sieg und Niederlage jeder Rolle.
+Der Menütest prüfte alle 18 Auswahlen, Einweisungen beider Seiten,
+Abbruch, Neustart, Weiter, Abschluss, Verlust und getrennte Spielstände.
+Die Somme erreichte im bisherigen Menütest 11 von 15 Sternen. Die übrigen
+Gefechte, freie Übung, Übungsheft und lokale Netzwerkprobe einschließlich
+Einladung, Zustimmung und Abbruch bestanden ebenfalls.
+
 # Zugaufträge und Verluste · 20. Dezember 2026
 
 | Prüfablauf | Ergebnis |

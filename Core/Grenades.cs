@@ -14,7 +14,7 @@ public sealed partial class Battle
 
     private bool TryGrenade(Piece actor, Piece target, Piece[] units)
     {
-        if (actor.Kind!=Kind.Infantry || !target.Kind.GroundTroop() || actor.GrenadeAt>Tick ||
+        if (Map.IsWinter || actor.Kind!=Kind.Infantry || !target.Kind.GroundTroop() || actor.GrenadeAt>Tick ||
             !actor.Cell.Within(target.Cell,2))
             return false;
 

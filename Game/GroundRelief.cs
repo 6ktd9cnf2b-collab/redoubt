@@ -40,6 +40,7 @@ internal sealed partial class Landscape
     // including the first frame after changing the visible part of the map.
     internal void PrepareRelief(Camera3D camera, Vector2I size, Viewport.Msaa msaa)
     {
+        if (map.IsWinter) return;
         const int settle = 12;
         var projection = (camera.GlobalTransform,camera.Size,size,msaa);
         if (reliefProjection!=projection)

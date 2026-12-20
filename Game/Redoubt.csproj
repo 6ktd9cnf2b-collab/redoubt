@@ -8,6 +8,7 @@
     <RuntimePack Condition="'$(RuntimeIdentifier)' != '' and '$(Configuration)' != 'Debug'">$(NuGetPackageRoot)/microsoft.netcore.app.runtime.$(RuntimeIdentifier)/$(BundledNETCoreAppPackageVersion)</RuntimePack>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Checks/WinterMatrix.cs" />
     <Compile Include="../art/RenderUnitPictures.cs" Condition="'$(Configuration)' == 'Debug'" />
     <ProjectReference Include="../Core/Core.csproj" />
     <ProjectReference Include="../Inference/Inference.csproj" />

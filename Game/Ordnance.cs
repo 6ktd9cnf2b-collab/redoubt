@@ -9,8 +9,9 @@ using Side = Redoubt.Side;
 internal readonly record struct Ordnance(string Title, string Model,
     float Radius=0, float Height=0, float Length=0, float Elevation=0)
 {
-    internal static Ordnance For(Kind kind, Side side) => (kind,side) switch
+    internal static Ordnance For(Kind kind, Side side, bool winter = false) => (kind,side) switch
     {
+        (Kind.Light,Side.Blue) when winter => new("7 cm Gebirgskanone M.99","M.99",.111f,.193f,.227f,.234f),
         (Kind.Nest,Side.Blue) => new("MG-Nest · Vickers Mk I","Vickers Mk I"),
         (Kind.Nest,Side.Gold) => new("MG-Nest · Maxim MG 08","Maxim MG 08"),
         (Kind.Light,Side.Blue) => new("QF 18-Pounder","QF 18-Pounder",.144f,.254f,.431f,.131f),
@@ -22,12 +23,13 @@ internal readonly record struct Ordnance(string Title, string Model,
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
-    internal static string Name(Kind kind,Side side) =>
-        kind.Outpost() ? For(kind,side).Title : kind.Info().Name;
+    internal static string Name(Kind kind,Side side,bool winter=false) =>
+        winter && kind==Kind.Infantry ? side==Side.Blue ? "Mannlicher M.95" : "Mosin M1891" :
+        kind.Outpost() ? For(kind,side,winter).Title : kind.Info().Name;
 
-    internal static string Role(Kind kind) => kind switch
+    internal static string Role(Kind kind,bool winter=false) => kind switch
     {
-        Kind.Light => "Feldkanone", Kind.Field => "Feldhaubitze", Kind.Heavy => "Schwere Haubitze",
+        Kind.Light when winter => "Gebirgskanone", Kind.Light => "Feldkanone", Kind.Field => "Feldhaubitze", Kind.Heavy => "Schwere Haubitze",
         _ => kind.Info().Name
     };
 
@@ -41,16 +43,16 @@ internal sealed partial class Troops
     private readonly List<(MeshInstance3D Node,float Age)> gunWrecks = [];
 
     private void Operate(Model model, Piece p, int tick, bool running, bool moving,
-        float distance, float delta, FigureMesh.Quality detail)
+        float distance, float delta, FigureMesh.Quality detail, bool winter)
     {
         var root = model.Root;
         var body = model.Bodies[0];
         float age = (tick-p.LastAttack)*(float)Session.StepSeconds+betweenTicks;
         bool nest = p.Kind==Kind.Nest;
         float duration = nest ? 4f/9 : Math.Min(3,p.Stats.Cooldown*(float)Session.StepSeconds);
-        bool firing = !moving && age<duration;
+        bool firing = !p.Packed && !moving && age<duration;
         bool shot = firing && model.Attack!=p.LastAttack;
-        if (!moving && ((p.Assignment is FireOrder && !firing ? p.Target : null) ?? p.LastAim) is Cell aim)
+        if (!p.Packed && !moving && ((p.Assignment is FireOrder && !firing ? p.Target : null) ?? p.LastAim) is Cell aim)
             model.Yaw = Mathf.Atan2(p.Cell.X-aim.X,p.Cell.Y-aim.Y);
         float angle = model.Yaw-root.Rotation.Y;
         if (shot) model.Turn = angle;
@@ -69,7 +71,7 @@ internal sealed partial class Troops
         }
         else
         {
-            var gun = Ordnance.For(p.Kind,p.Side);
+            var gun = Ordnance.For(p.Kind,p.Side,winter);
             if (running && distance<.5f)
                 model.Step = (model.Step+distance/gun.Radius)%Mathf.Tau;
             body.SetInstanceShaderParameter(Drift,new Vector3(model.Step,gun.Radius,gun.Height));

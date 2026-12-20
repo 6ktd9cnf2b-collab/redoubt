@@ -15,6 +15,7 @@ float field_noise(vec2 p) {
 
 global uniform bool somme_ridge;
 global uniform bool pozieres_trenches;
+global uniform bool carpathians;
 
 vec3 daylight(vec2 point, float seconds) {
     if (somme_ridge) {

@@ -53,7 +53,9 @@ Audiodateien samt Prüfsumme. Für die Bearbeitungen der CC0-Aufnahmen
 und die Kompositionen von Redoubt gilt die Projektlizenz.
 
 Die acht Abschussgeräusche für MG und Artillerie (`Nest`, `Light`,
-`Field` und `Heavy` mit `Blue.wav` oder `Gold.wav`) entstehen ohne
+`Field` und `Heavy` mit `Blue.wav` oder `Gold.wav`) und die drei
+Klänge am Uschok-Pass (`Mannlicher.wav`, `Mosin.wav` und
+`MountainGun.wav`) entstehen ohne
 Fremdaufnahmen in [reports.py](art/reports.py). Sie stehen unter der MIT-Lizenz.
 
 ## Gelände, Bilder und Modelle
@@ -64,6 +66,14 @@ Fremdaufnahmen in [reports.py](art/reports.py). Sie stehen unter der MIT-Lizenz.
   Die [110 Messwerte](Core/Relief.cs) und die [Tabellen der Höhenprofile](docs/Hoehenprofile.md#messwerte-und-rechte)
   stammen aus diesem Datensatz. Redoubt interpoliert und überhöht das Gelände.
   Der Quellenhinweis gilt auch für Aufnahmen dieser Landschaften.
+- **[Höhenraster Uschok](docs/Uschok-Gelaende.md)** · Das Gelände wird
+  aus 55 Stützwerten der Skadi-Kacheln N48E022 und N49E022 interpoliert.
+  [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) was accessed on
+  2026-12-20. SRTM data courtesy of the U.S. Geological Survey. Für den
+  Grenzraum ergänzend gemäß [Datenquellen](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md)
+  und [Attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+  gilt bei Verwendung von EU-DEM [die Copernicus-Datenpolitik](https://land.copernicus.eu/en/data-policy).
+  Produced using Copernicus data and information funded by the European Union – EU-DEM layers.
 - **[App-Symbol](Game/AppIcon.png)** · Das Artilleriemotiv entstand am
   15. Dezember 2026 mit ImageGen für Redoubt ohne fremde Bildvorlagen.
   Für die PNG-Datei und die beim Export erzeugten Symbolgrößen

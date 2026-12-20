@@ -140,6 +140,11 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public int? RepairOrder { get; init; }
     public int? Repairing { get; init; }
     public bool Damaged(int tick) => Kind.Repairable() && Ready(tick) && Health < Stats.Health;
+    internal WinterWeather? Weather { get; init; }
+    public bool Carrier { get; init; }
+    public int Fatigue { get; init; }
+    public bool Exhausted => Fatigue>=75;
+    public bool Packed { get; init; }
     public Stats Stats { get; init; } = Kind.Info();
     public bool Ready(int tick) => tick >= ReadyAt;
     public bool Commandable(int tick) => Ready(tick) && (Kind.Mobile() || Kind.Outpost());
@@ -156,7 +161,8 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public bool PioneerActive(int tick) => Kind == Kind.Pioneer && !Underground(tick) && Ready(tick) && MoveAt <= tick;
     public bool Underground(int tick) => Shelter is { } visit && tick>=visit.InsideAt;
     internal bool Observing(int tick) => Ready(tick) && !Underground(tick) && Flight?.OnGround != true;
-    public bool Sees(Cell cell, int tick) => Observing(tick) && Nearest(cell).Within(cell, Stats.Sight);
+    public bool Sees(Cell cell, int tick) => Observing(tick) &&
+        (Weather?.Sees(Nearest(cell),cell,Stats.Sight,tick) ?? Nearest(cell).Within(cell,Stats.Sight));
 }
 
 public record Impact(Cell From, Cell At, Kind Kind, bool Destroyed, Kind? Victim = null, Side? Loss = null)
@@ -286,8 +292,13 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
     public float Ground(Cell cell) => Breaches.Contains(cell) ? Map.Grade(cell.X, cell.Y) - .07f :
         ShellCraters.Contains(cell) ? Map.Grade(cell.X,cell.Y)-Scenario.CraterDepth : Map.Elevation(cell);
 
-    public bool SeesAnyTile(Piece target) => Own.Any(p => p.Sees(target.Nearest(p.Cell),Tick));
-    public bool Visible(Cell cell) => Own.Any(s => s.Sees(cell, Tick));
+    public bool Whiteout { get; init; }
+    public IReadOnlyList<SnowTrack> Tracks { get; init; } = [];
+    internal IReadOnlyDictionary<Cell,float>? WinterSmoke { get; init; }
+    private bool Observes(Piece p,Cell cell) => p.Sees(cell,Tick) &&
+        (WinterSmoke==null || Battle.SmokeClear(WinterSmoke,p.Nearest(cell),cell));
+    public bool SeesAnyTile(Piece target) => Own.Any(p => Observes(p,target.Nearest(p.Cell)));
+    public bool Visible(Cell cell) => Own.Any(s => Observes(s,cell));
 
     // Same visibility query for an entire row-major mask. Visit only the
     // neighbourhood of each observer, including all edges of a large HQ.
@@ -300,13 +311,13 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
         {
             if (!unit.Observing(Tick)) continue;
             var area = unit.Area;
-            int r = unit.Stats.Sight;
+            int r = unit.Stats.Sight+(Map.IsWinter ? 2 : 0);
             int right = Math.Min(width-1,area.Right+r), bottom = Math.Min(height-1,area.Bottom+r);
             for (int y=Math.Max(0,area.Top-r); y<=bottom; y++)
             for (int x=Math.Max(0,area.Left-r); x<=right; x++)
             {
                 int i = y*width+x;
-                if (!visible[i] && unit.Sees(new(x,y),Tick)) visible[i] = true;
+                if (!visible[i] && Observes(unit,new(x,y))) visible[i] = true;
             }
         }
     }
@@ -315,7 +326,7 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
     // at its own tick, even when both snapshots share the same piece.
     public bool SameObservers(BattleView previous)
     {
-        if (Map != previous.Map || Side != previous.Side || Own.Length != previous.Own.Length)
+        if (WinterSmoke!=previous.WinterSmoke || Whiteout!=previous.Whiteout || Map != previous.Map || Side != previous.Side || Own.Length != previous.Own.Length)
             return false;
         for (int i = 0; i < Own.Length; i++)
         {

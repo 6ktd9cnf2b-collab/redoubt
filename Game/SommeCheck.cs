@@ -15,6 +15,12 @@ public partial class Lobby
         {
             await CheckStartSize();
             if (OS.GetCmdlineUserArgs().Contains("--klein")) await TestWindow();
+            if (OS.GetCmdlineUserArgs().Contains("--karpaten"))
+            {
+                await CheckWinterMenu();
+                GetTree().Quit();
+                return;
+            }
             void Hit(Control control) => Click(control.GetGlobalRect().GetCenter());
             void Motion(Vector2 pos)
             {
@@ -245,5 +251,120 @@ public partial class Lobby
             GD.PrintErr(ex.ToString());
             GetTree().Quit(1);
         }
+    }
+
+    private async Task CheckWinterMenu()
+    {
+        void Hit(Control control) => Click(control.GetGlobalRect().GetCenter());
+        Require(sounds.IsTest && CampaignFile(true)!=CampaignFile(false),"Getrennte Testdateien");
+        using var sample=new ConfigFile();
+        sample.SetValue("Sterne",nameof(Chapter.LaBoisselle),2);
+        Require(sample.Save(CampaignFile(false))==Error.Ok,"Somme-Teststand");
+        ReadCampaign();
+        sample.Clear();
+        sample.SetValue("Sterne",nameof(Chapter.PassAttack),"beschädigt");
+        sample.SetValue("Sterne",nameof(Chapter.Withdrawal),999);
+        Require(sample.Save(CampaignFile(true))==Error.Ok,"Winter-Teststand");
+        ReadCampaign(true);
+        Hit(modes[4]);
+        Require(Stage.Id==Chapter.Beaumont && stars[0]==2,"Somme öffnen");
+        Hit(campaigns[1]);
+        Require(Stage.Id==Chapter.PassAttack && stars.Sum()==0 && chapters[1].Disabled &&
+            chapters[2].Disabled && chapters.Skip(3).All(b=>!b.Visible),"Fehlende und beschädigte Einträge");
+        sample.SetValue("Sterne",nameof(Chapter.PassAttack),3);
+        sample.SetValue("Sterne",nameof(Chapter.Supply),1);
+        Require(sample.Save(CampaignFile(true))==Error.Ok,"Testfreigaben");
+        ReadCampaign(true);
+        Refresh();
+        foreach (var mission in CampaignMission.Winter)
+        {
+            Hit(chapters[mission.Index]);
+            foreach (var army in Enum.GetValues<Side>())
+            {
+                Hit(sides[(int)army]);
+                foreach (var d in Enum.GetValues<Difficulty>())
+                {
+                    Hit(levels[(int)d]);
+                    Require(difficulty==d && side==army && Stage==mission && !start.Disabled,
+                        $"Menü {mission.Name} {army} {d}");
+                }
+                await Capture($"Uschok-{mission.Name}-{army}-Menü");
+                Hit(start);
+                await Frame();
+                var active=game!;
+                active.SetProcess(false);
+                Require(active.Current.Match.Paused && active.Current.Match.Campaign?.Player==army,"Einweisung");
+                await Capture($"Uschok-{mission.Name}-{army}-Einweisung");
+                Press(Key.Enter);
+                if (mission.Exit!=null && army==Side.Blue)
+                {
+                    var ids=active.Current.Match.Campaign!.ConvoyIds;
+                    Click(active.ColumnButton(false).GetCenter());
+                    Require(active.Current.Selection.SetEquals(ids),"Kolonne auswählen");
+                    Click(active.ColumnButton(true).GetCenter());
+                    Require(active.Current.Selection.Count>0 && !active.Current.Selection.Overlaps(ids),
+                        "Sicherung getrennt auswählen");
+                }
+                active._Process(1);
+                await Capture($"Uschok-{mission.Name}-{army}-Aufstellung");
+                await LeaveMatch(active);
+            }
+        }
+        ReadCampaign(true);
+        Require(stars.SequenceEqual([3,1,0]),"Abbruch erhält Bestwerte");
+
+        // Start from zero again. Use the same planner as the matrix to issue
+        // player orders and drive the ordinary result, save and menu callbacks.
+        sample.Clear();
+        Require(sample.Save(CampaignFile(true))==Error.Ok,"Neuer Winterspielstand");
+        ReadCampaign(true);
+        Hit(campaigns[1]);
+        Hit(sides[(int)Side.Blue]);
+        Hit(levels[(int)Difficulty.Leicht]);
+        Require(Unlocked==0 && stars.Sum()==0,"Keine vorab freigeschalteten Missionen");
+        Hit(start);
+        foreach (var mission in CampaignMission.Winter)
+        {
+            await Frame();
+            var active=game!;
+            active.SetProcess(false);
+            Require(active.Stage==mission && active.Current.Match.Paused,"Weiter zu "+mission.Name);
+            Press(Key.Enter);
+            var session=active.Current;
+            for (int tick=0;!session.Ended && tick<mission.Limit*Battle.TicksPerSecond;tick++)
+            {
+                BattlePlanner.Play(session.Match,session.Player,Difficulty.Normal);
+                active._Process(Session.StepSeconds);
+            }
+            await Frame();
+            await Drawn();
+            var run=session.Match.Campaign!;
+            Require(session.Ended && run.Stars>0 && stars[mission.Index]==run.Stars,
+                "Sieg "+mission.Name+" · "+run.Result);
+            await Capture($"Uschok-{mission.Name}-Sieg");
+            ReadCampaign(true);
+            Require(stars[mission.Index]==run.Stars && Unlocked==Math.Min(mission.Index+1,Missions.Count-1),
+                "Freischaltung nach Laden "+mission.Name);
+            if (!mission.Last)
+            {
+                Click(active.DialogButton("Weiter   →"));
+                continue;
+            }
+            int best=run.Stars;
+            Click(active.DialogButton("Neu starten"));
+            Require(!session.Ended && session.Match.Campaign is { Stars:0, Arrivals:0 },"Neuer Versuch");
+            active._Process(mission.Limit);
+            await Frame();
+            await Drawn();
+            Require(session.Ended && session.View.Outcome=="Niederlage","Rückzug verpasst");
+            await Capture("Uschok-Verlust");
+            await LeaveMatch(active);
+            ReadCampaign(true);
+            Require(stars.All(n=>n>0) && stars[mission.Index]==best,"Abschluss bleibt nach Niederlage erhalten");
+        }
+        Hit(campaigns[0]);
+        ReadCampaign();
+        Require(Stage.Id==Chapter.Beaumont && stars.Sum()==2,"Somme separat erhalten");
+        GD.Print("KARPATENMENÜ OK · Seiten, Abbruch, Siege, Weiter, Abschluss, Niederlage, Speicherstände");
     }
 }

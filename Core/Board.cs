@@ -31,9 +31,11 @@ public sealed class Board
     public IReadOnlySet<Cell> Trenches { get; }
     public IReadOnlySet<Cell> Ladders { get; }
 
+    private readonly Func<Cell,Cell,int>? travel;
     public Board(int width, int height, IEnumerable<Cell> walls, IEnumerable<Cell>? trenches = null,
-        IEnumerable<Cell>? ladders = null)
+        IEnumerable<Cell>? ladders = null, Func<Cell,Cell,int>? travel=null)
     {
+        this.travel=travel;
         Width = width;
         Height = height;
         blocked = new(walls);
@@ -44,14 +46,14 @@ public sealed class Board
         {
             bool diagonal = c.X != next.X && c.Y != next.Y;
             bool corners = diagonal && !trench[Index(c)];
-            return new Link(next, Index(next), diagonal ? DiagonalCost : StepCost,
+            return new Link(next, Index(next), travel!=null ? 10*travel(c,next) : diagonal ? DiagonalCost : StepCost,
                 corners ? Index(new(c.X,next.Y)) : -1, corners ? Index(new(next.X,c.Y)) : -1);
         }).ToArray()).ToArray();
     }
 
     // A snapshot keeps its own routes when a wall disappears in a later tick.
     internal Board WithoutWalls(IEnumerable<Cell> cells) =>
-        new(Width, Height, blocked.Except(cells), Trenches, Ladders);
+        new(Width, Height, blocked.Except(cells), Trenches, Ladders, travel);
 
     private int Index(Cell cell) => cell.Y * Width + cell.X;
     internal bool Adjacent(Cell from, Cell to)

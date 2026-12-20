@@ -68,6 +68,12 @@ void fragment() {
     } else if (m == 6) {
         EMISSION = vec3(1.,.51,.12)*1.6;
     }
+    if (carpathians && (m==1 || m==2)) {
+        float snow = smoothstep(.36,.67,dot(NORMAL,VIEW_MATRIX[1].xyz)-damage*.37);
+        paint = mix(paint,vec3(.62,.70,.79)*(.87+.16*relief),snow);
+        gloss = mix(gloss,.89,snow);
+        METALLIC *= 1.-snow;
+    }
     float soot = smoothstep(.38,.77,local.x+damage*.75+relief*.16);
     ALBEDO = paint*sky*(m == 23 ? 1. : 1.-damage*.32-soot*.57);
     ROUGHNESS = gloss;

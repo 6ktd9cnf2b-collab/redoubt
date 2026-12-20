@@ -6,7 +6,7 @@ internal sealed partial class FigureMesh
     private static readonly Dye Hair = new("3a2a21", Fabric.Hair);
     private static readonly Dye Edge = new("55493b", Fabric.Metal);
 
-    private void Head()
+    private void Head(string? cap = null)
     {
         Loft(Skin, [new(145, 6, 6, -.2f), new(151, 5.7f, 5.7f, -1), new(157, 5.1f, 6, -2),
             new(161, 6, 7, -2.5f)]);
@@ -43,13 +43,14 @@ internal sealed partial class FigureMesh
                 if (Fine)
                     Cord(new("895342", Fabric.Skin), .31f, new(side * 8.04f, 161, -1.5f),
                         new(side * 8.56f, 163, -1.7f), new(side * 8.32f, 164.5f, -1.2f));
+                if (cap != null) continue;
                 Strap(new(british ? "694934" : "433127", Fabric.Hide), 1.23f, .41f, Vector3.Back,
                     new(side * 8.57f, 168.5f, -5.4f), new(side * 7.3f, 163.4f, -4.25f),
                     new(side * 6.6f, 159.8f, -5.57f), new(side * 4.93f, 155.7f, -8.44f),
                     new(side * 2.8f, 153.7f, -9.32f), new(0, 153.48f, -9.34f));
             }
         }
-        Garment(british ? "Brim" : "Skirt");
+        Garment(cap ?? (british ? "Brim" : "Skirt"));
     }
 
     private static Vector3 SculptFace(Vector3 p, float angle)

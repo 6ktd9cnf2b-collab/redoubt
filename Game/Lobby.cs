@@ -66,7 +66,7 @@ public partial class Lobby : Control
         modes[1] = Choice("Grabenherrschaft", 209, 646, 201, () => SetMode(1));
         modes[2] = Choice("Üben", 419, 646, 154, () => SetMode(2));
         modes[3] = Choice("Wechselnde Front",46,698,255,()=>SetMode(3));
-        modes[4] = Choice("Kampagne · Die Somme",312,698,261,()=>SetMode(4));
+        modes[4] = Choice("Kampagnen",312,698,261,()=>SetMode(4));
         SetupCampaign();
         SetupBook();
         SetupIntro();
@@ -130,14 +130,15 @@ public partial class Lobby : Control
 #endif
         // Keep the player's frame pacing for idle and practice measurements.
         limitFrames = RenderingServer.RenderLoopEnabled && DisplayServer.GetName() != "headless" &&
-            !args.Any(a=>a is "--bedienung" or "--spiele" or "--la-boisselle" or "--uebungskarten" or "--kontextleiste") &&
+            !args.Any(a=>a is "--wintertest" or "--bedienung" or "--spiele" or "--la-boisselle" or "--uebungskarten" or "--kontextleiste") &&
             (!args.Contains("--benchmark") || args.Contains("--uebung") || args.Contains("--leerlauf"));
         SetupFrameRate(!sounds.IsTest && !args.Contains("--anzeigetest"));
         WakeDisplay();
         GetWindow().FocusEntered += WakeDisplay;
         GetWindow().SizeChanged += WakeDisplay;
         DisplayOptions();
-        if (args.Contains("--sommetest")) _ = CheckSomme();
+        if (args.Contains("--wintertest")) _ = CheckWinter();
+        else if (args.Contains("--sommetest")) _ = CheckSomme();
         else if (args.Contains("--pakettest")) _ = CheckPackage();
         else if (args.Contains("--bedienung")) _ = CheckControls();
         else if (args.Contains("--ki-test")) _ = CheckPolicy();
@@ -674,7 +675,7 @@ public partial class Lobby : Control
         else if (book) PaintBook();
         else MapArt();
         Label("REDOUBT", 55, 85, 52, ink, true);
-        Label(campaign ? "Die Somme" : book ? "Übungsheft" : "Somme 1916", 58, 126, 28, ink);
+        Label(campaign ? Stage.CampaignName : book ? "Übungsheft" : "Somme 1916", 58, 126, 28, ink);
         panel.DrawRect(new Rect2(0,638,610,162),paper);
         panel.DrawLine(new(45,638),new(573,638),new Color("ac976f"),1.5f);
         if (moving)
@@ -703,12 +704,13 @@ public partial class Lobby : Control
             panel.DrawTextureRect(preview, new Rect2(682, 155, 508, 150), false);
         if (campaign)
         {
-            Label(Stage.Objective,682,335,17,light,true);
+            Label(Stage.Task(side),682,335,17,light,true);
             string hintText=Stage.Id switch
             {
                 Chapter.Beaumont or Chapter.Pozieres => "Plane Verstärkung aus der Kaserne mit ein.",
                 Chapter.Serre => "Klicke auf die Zugschilder, um deine Verbände auszuwählen.",
                 Chapter.Longueval => "Jeder der beiden Trupps muss zuerst A erreichen.",
+                _ when Stage.IsWinter => Stage.Tip(side),
                 _ => "Wähle einen Trupp. Halte den Zeiger über A für die Wegzeit."
             };
             Label(hintText,682,365,15,paper);

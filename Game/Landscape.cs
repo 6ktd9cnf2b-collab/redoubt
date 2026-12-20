@@ -215,18 +215,38 @@ internal sealed partial class Landscape(Scenario map)
     {
         PrepareTrenches();
         foreach (var cell in map.Board.Cells().Where(map.Crater)) PrepareCrater(cell);
-        soil = GrainMaterial("res://Ground.gdshader");
+        soil = GrainMaterial(map.IsWinter ? "res://Snow.gdshader" : "res://Ground.gdshader");
         marks.Fill(Colors.Black);
         scorch = ImageTexture.CreateFromImage(marks);
         soil.SetShaderParameter("scorch",scorch);
-        soil.SetShaderParameter("soil_scan", GD.Load<Texture2D>("res://Soil.png"));
-        soil.SetShaderParameter("meadow_scan", GD.Load<Texture2D>("res://Meadow.png"));
         soil.SetShaderParameter("loam",Workshop.Bake("Loam"));
-        soil.SetShaderParameter("sward",Workshop.Bake("Sward"));
-        soil.SetShaderParameter("chalk", village || map.Landmark!=null ? .94f : .45f);
+        if (map.IsWinter)
+        {
+            soil.SetShaderParameter("drift",Workshop.Bake("Drift"));
+            soil.SetShaderParameter("slate",Workshop.Bake("Slate"));
+            PrepareRoad();
+        }
+        else
+        {
+            soil.SetShaderParameter("soil_scan", GD.Load<Texture2D>("res://Soil.png"));
+            soil.SetShaderParameter("meadow_scan", GD.Load<Texture2D>("res://Meadow.png"));
+            soil.SetShaderParameter("sward",Workshop.Bake("Sward"));
+            soil.SetShaderParameter("chalk", village || map.Landmark!=null ? .94f : .45f);
+        }
         soil.SetShaderParameter("extent", new Vector2(map.Board.Width, map.Board.Height));
         root.AddChild(Ground);
+        Vegetation.AddChild(meadow);
+        meadow.AddChild(herbs);
+        meadow.AddChild(verge);
         var tiles = BuildGround(Ground,soil);
+        if (map.IsWinter)
+        {
+            root.AddChild(Vegetation);
+            BuildScenery(root);
+            BuildBanks(root);
+            BuildWinter(root);
+            return;
+        }
         BuildRelief(tiles);
 
         for (int y = 0; y < map.Board.Height; y++)
@@ -250,9 +270,6 @@ internal sealed partial class Landscape(Scenario map)
         BindHeights(stone);
         Batch(root, rocks, Workshop.WithMaterial("Flint",stone));
         root.AddChild(Vegetation);
-        Vegetation.AddChild(meadow);
-        meadow.AddChild(herbs);
-        meadow.AddChild(verge);
         Batch(meadow, grasses, Plants("Turf",FarGrassEnd), false, region:6);
         Batch(herbs, grasses, Plants("Blades",NearGrassEnd), false, region:6);
         Batch(herbs, seedHeads, Plants("Ears",NearGrassEnd), false, region:6);
@@ -276,7 +293,7 @@ internal sealed partial class Landscape(Scenario map)
         float lane = map==Somme.TrenchMaps[1] && Math.Abs(x-45)<1.6f ? Mathf.SmoothStep(15,19,z) : 0;
         float street = lane>0 ? Math.Abs(x-CartRoad(z)) : village && !map.HasTracks ? SideRoad(x,z) : 2;
         float distance = Mathf.Min(Mathf.Abs(avenue),street);
-        float road = Mathf.Max(1 - Mathf.SmoothStep(.29f,.72f,distance),tile == '=' ? .29f*(1-lane) : 0);
+        float road = Mathf.Max(1 - Mathf.SmoothStep(.29f,.72f,distance),tile == '=' && !map.IsWinter ? .29f*(1-lane) : 0);
         float rut = 1 - Mathf.SmoothStep(.018f,.108f+.023f*lane,
             Mathf.Min(Mathf.Abs(Mathf.Abs(avenue)-.194f),Mathf.Abs(street-(.194f+.022f*lane))));
         float roughness = Mathf.Sin(14 * x - 5 * z) * Mathf.Cos(12 * z + 4 * x);
@@ -287,6 +304,19 @@ internal sealed partial class Landscape(Scenario map)
             Mathf.Sin(z * 8 + x * 5) * .011f) * (1-.76f*road) - (.032f+.018f*lane)*rut;
         height += lane*road*.012f*(1-rut);
         float mud = map.ValleyWeight(x, z), pool = 0;
+        if (map.IsWinter)
+        {
+            // A narrow packed trail has no wheel ruts. The raised banks of
+            // the pass road break up where the two paths meet.
+            float trail = TrackDistance(x,z,cell,'=');
+            pool = 1-Mathf.SmoothStep(.093f,.32f,trail);
+            float bank = 1-Mathf.SmoothStep(.04f,.32f,Math.Abs(distance-.58f));
+            float drift = Mathf.Sin(1.17f*x+4.4f*z+.73f*Mathf.Cos(2*x));
+            height = grade + (.047f*drift+.017f*roughness+.053f*(growth-.5f))*(1-.89f*road) -
+                .032f*rut + (.093f+.029f*drift)*bank;
+            height = Mathf.Lerp(height,grade-.011f,pool*(1-road)*.89f);
+            growth = 0;
+        }
         float spoil = 0;
         height -= Scenario.ValleyDepth * mud;
         if (map.Landmark is { } crater)
@@ -304,6 +334,8 @@ internal sealed partial class Landscape(Scenario map)
             if (!map.Board.Contains(c))
                 continue;
             char t = map.Terrain(c);
+            if (t=='T' && map.IsWinter)
+                growth = Math.Max(growth,1-Mathf.SmoothStep(.21f,1.05f,new Vector2(x-i,z-j).Length()));
             if (t is not ('O' or '#' or 'r') && !shells.Contains(c)) continue;
             float dx = x - i, dz = z - j;
             if (t is '#' or 'r')
@@ -318,7 +350,7 @@ internal sealed partial class Landscape(Scenario map)
                 Scenario.CraterDepth*Math.Max(stamp.X,0);
             mud = Math.Max(mud,stamp.Y);
             spoil = Math.Max(spoil,stamp.Z);
-            if (bowl.Wet) pool = Math.Max(pool,stamp.W);
+            if (bowl.Wet && !map.IsWinter) pool = Math.Max(pool,stamp.W);
         }
         if (segments.TryGetValue(cell, out var samples))
         {
@@ -418,23 +450,26 @@ internal sealed partial class Landscape(Scenario map)
     // diagonal junctions. The older village keeps its continuous road axis.
     private static readonly Cell[] TrackDirections=[new(1,0),new(0,1),new(1,1),new(1,-1)];
 
-    private float TrackDistance(float x,float z,Cell nearest)
+    private float TrackDistance(float x,float z,Cell nearest,char terrain='p')
     {
+        if (map.IsWinter && terrain=='p') return RoadDistance(x,z,nearest);
         float distance = 2;
         var point = new Vector2(x,z);
         for (int j=nearest.Y-1;j<=nearest.Y+1;j++)
         for (int i=nearest.X-1;i<=nearest.X+1;i++)
         {
             var c = new Cell(i,j);
-            if (!map.Board.Contains(c) || map.Terrain(c)!='p') continue;
+            if (!map.Board.Contains(c) || map.Terrain(c)!=terrain) continue;
             var at = new Vector2(i,j);
             distance = Math.Min(distance,at.DistanceTo(point));
             foreach (var offset in TrackDirections)
             {
                 var d=new Cell(i+offset.X,j+offset.Y);
-                if (map.Board.Contains(d) && map.Terrain(d)=='p')
+                if (map.Board.Contains(d) && map.Terrain(d)==terrain)
                     distance = Math.Min(distance,Geometry2D.GetClosestPointToSegment(point,at,new(d.X,d.Y)).DistanceTo(point));
             }
+            if (terrain=='=' && trailEnds.TryGetValue(c,out var end))
+                distance = Math.Min(distance,Geometry2D.GetClosestPointToSegment(point,at,end).DistanceTo(point));
         }
         return distance;
     }

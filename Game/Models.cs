@@ -8,7 +8,9 @@ internal sealed partial class Models
 {
     // Matches the centre of the envelope in art/works.py and Field.gdshader.
     internal const float Altitude = 2.37f;
-    private readonly Dictionary<(Kind?, Side, FigureMesh.Quality, int, Condition, bool), Mesh> cache = [];
+    private readonly record struct ModelKey(Kind? Type, Side Team, FigureMesh.Quality Quality,
+        int Variant, Condition Damage, bool Occupied, bool Winter, bool Packed);
+    private readonly Dictionary<ModelKey, Mesh> cache = [];
     private readonly ShaderMaterial finish = FieldMaterial();
     private readonly ShaderMaterial gold = FieldMaterial(german:true);
     private readonly ShaderMaterial garrison = FieldMaterial(open:true);
@@ -26,10 +28,10 @@ internal sealed partial class Models
     // A null kind selects an unowned village house. Variant is the facade
     // style for houses and the bit mask of connected edges for barriers.
     public Mesh Get(Kind? type, Side side, FigureMesh.Quality quality, int variant = 0,
-        Condition damage = Condition.Intact, bool occupied = false)
+        Condition damage = Condition.Intact, bool occupied = false, bool winter = false, bool packed = false)
     {
         var team = type?.Barrier() == true || type == null ? Side.Blue : side;
-        var key = (type,team,quality,variant,damage,occupied);
+        var key = new ModelKey(type,team,quality,variant,damage,occupied,winter,packed);
         if (cache.TryGetValue(key, out var existing))
             return existing;
         if (type==Kind.Barracks)
@@ -39,7 +41,9 @@ internal sealed partial class Models
         int level = (int)quality;
         string asset = type switch
         {
+            null when winter => $"LogHut{variant}L{level}_{(int)damage}",
             null => $"House{variant}L{level}_{(int)damage}",
+            Kind.Light when winter => (packed ? "GunSledge" : "MountainGun")+level,
             Kind.HQ => $"Staff{level}_{(int)damage}",
             Kind.Factory => $"Factory{level}_{(int)damage}",
             Kind.Airfield => $"Hangar{level}_{(int)damage}",

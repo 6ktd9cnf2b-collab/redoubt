@@ -44,7 +44,8 @@ public partial class Main
         }
 
         var assets = Enum.GetValues<Condition>().SelectMany(c =>
-            new[]{"Cabin","Staff","Hangar","Factory","House0L","House1L","House2L","House3L"}
+            new[]{"Cabin","Staff","Hangar","Factory","House0L","House1L","House2L","House3L",
+                "LogHut0L","LogHut1L","LogHut2L","LogHut3L"}
                 .Select(model=>model+"{0}_"+(int)c))
             .Concat(["Grey{0}","Khaki{0}","Brim{0}","Skirt{0}","Sack{0}","Shelter{0}","BiplaneBlue{0}","BiplaneGold{0}",
                 "Bayonet{0}","RoofPlume{0}","VillageHaze{0}",
@@ -60,6 +61,7 @@ public partial class Main
             .Concat(Enumerable.Range(0,7).Select(i=>"Tree"+i+"L{0}"))
             .Concat(Enumerable.Range(0,5).Select(i=>"Rim"+i+"L{0}"))
             .Append("ScrubL{0}")
+            .Concat(["FirL{0}","BeechL{0}","ScreeL{0}","BootsL{0}","PostL{0}","LogsL{0}"])
             .Concat(Enumerable.Range(0,4).Select(i=>"Garden"+i+"L{0}"))
             .Concat(Enumerable.Range(0,3).Select(i=>"Debris"+i+"L{0}"))
             .Concat(Enumerable.Range(0,3).Select(i=>"Spoil"+i+"L{0}"))
@@ -93,7 +95,8 @@ public partial class Main
                     throw new Exception($"Ungültiger Radius oder fehlende Schicht {name}{level}");
             }
         }
-        foreach (string name in new[]{"Loam","Timber","Linen","Sward","Bark","Planks"})
+        Check("Snowflake");
+        foreach (string name in new[]{"Loam","Timber","Linen","Sward","Bark","Planks","Drift","Slate"})
         {
             using var image = Workshop.Bake(name).GetImage();
             int width = name=="Linen" ? 512 : 1024;

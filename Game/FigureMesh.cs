@@ -19,10 +19,12 @@ internal sealed partial class FigureMesh
     private readonly record struct Dye(string Tint, Fabric Type = Fabric.Wool);
     private readonly record struct Ring(float Y, float Width, float Depth, float Z = 0, float X = 0);
     private readonly record struct Section(Vector3 At, float Width, float Depth);
-    private readonly Dictionary<(Kind, Side, Quality, Part, int, bool), Mesh> cache = [];
+    private readonly record struct FigureKey(Kind Type, Side Side, Quality Quality, Part Part,
+        int Grade, bool Bayonet, bool Winter, bool Carrier);
+    private readonly Dictionary<FigureKey, Mesh> cache = [];
     private readonly ShaderMaterial finish = new() { Shader = GD.Load<Shader>("res://Uniform.gdshader") };
     private readonly SurfaceTool tool = new();
-    private enum Region { Legs, Upper, Coat, Head, LeftArm, RightArm, Prop }
+    private enum Region { Legs, Upper, Coat, Head, LeftArm, RightArm, Prop, Bolt }
     private Region region;
     private int index;
     private float pivot;
@@ -37,16 +39,24 @@ internal sealed partial class FigureMesh
         finish.SetShaderParameter("cloth",Workshop.Bake("Linen"));
     }
 
-    public Mesh Get(Kind type, Side side, Quality level, Part part = Part.Torso, int grade = 0, bool bayonet = false)
+    public Mesh Get(Kind type, Side side, Quality level, Part part = Part.Torso, int grade = 0,
+        bool bayonet = false, bool winter = false, bool carrier = false)
     {
-        bayonet &= type==Kind.Infantry && part==Part.Torso;
+        bayonet &= !winter && type==Kind.Infantry && part==Part.Torso;
+        carrier &= winter && part==Part.Torso;
         if (part != Part.Torso)
             type = Kind.Infantry;
-        var key = (type, side, level, part, type==Kind.Officer ? grade : 0, bayonet);
+        var key = new FigureKey(type, side, level, part, type==Kind.Officer ? grade : 0, bayonet, winter, carrier);
         if (cache.TryGetValue(key, out var existing))
             return existing;
         quality = level;
-        Palette(side == Side.Blue);
+        Palette(!winter && side == Side.Blue);
+        if (winter)
+        {
+            wool = new(side == Side.Blue ? "637787" : "8a7057");
+            seam = new(side == Side.Blue ? "465466" : "594335");
+            buttons = new("ae9468", Fabric.Metal);
+        }
         pivot = part switch { Part.Thigh => Hip, Part.Shin => Knee, _ => 0 };
         index = 0;
         tool.Clear();
@@ -55,6 +65,24 @@ internal sealed partial class FigureMesh
         region = Region.Legs;
         switch (part)
         {
+            case Part.Torso when winter:
+                region = Region.Coat;
+                Garment($"Greatcoat{side}");
+                region = Region.Head;
+                Head(side == Side.Blue ? "Feldkappe" : "Papakha");
+                region = Region.Upper;
+                Garment(carrier ? "Supplies" : $"Kit{side}");
+                Arms(false);
+                region = Region.Prop;
+                if (carrier)
+                {
+                    Garment("SupplyCase");
+                    break;
+                }
+                Garment(side == Side.Blue ? "Mannlicher" : "Mosin");
+                region = Region.Bolt;
+                Garment($"Bolt{side}");
+                break;
             case Part.Torso:
                 region = Region.Coat;
                 Coat();

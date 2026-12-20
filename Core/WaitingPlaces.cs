@@ -75,8 +75,13 @@ public sealed partial class Battle
             foreach (var unit in group.OrderBy(p=>p.Cell.Distance(goal)).ThenBy(p=>p.Id))
             {
                 int Crowd(Cell c)=>assigned.Sum(a=>Crowding(unit.Kind,c,a.Kind,a.Cell));
+                // A dispersed formation must not stop just outside the exit
+                // when a usable destination inside it is still available.
+                var exit=Campaign is { Mission.Exit: { } gate } run && gate.Cell==goal &&
+                    run.ConvoyIds.Contains(unit.Id) ? gate : null;
                 var options=Places(goal,unit.Cell,members.Count).Where(c=>!taken.Contains(c) && board.Open(c))
-                    .OrderBy(c=>c!=goal).ThenBy(Crowd).ThenBy(c=>c.Distance(goal)).ThenBy(c=>c.Distance(unit.Cell));
+                    .OrderBy(c=>c!=goal).ThenBy(c=>exit!=null && !exit.Contains(c))
+                    .ThenBy(Crowd).ThenBy(c=>c.Distance(goal)).ThenBy(c=>c.Distance(unit.Cell));
                 foreach (var place in options)
                 {
                     if (board.Route(unit.Cell,place,sites,breaches,leaveHouse:unit.Garrisoned)==null) continue;

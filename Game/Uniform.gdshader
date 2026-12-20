@@ -7,7 +7,7 @@ uniform sampler2D cloth : repeat_enable, filter_linear_mipmap;
 instance uniform float portrait = 0.0;
 // Left and right hip swing, gaze, then the forward tilt of the upper body.
 instance uniform vec4 posture = vec4(0.0);
-// Kneeling, prone, raised arms and the short impulse of an attack.
+// Kneeling, prone, raised arms, and impulse (negative during bolt cycling).
 instance uniform vec4 motion = vec4(0.0);
 // Only the shin instances receive a correction at the ankle joint.
 instance uniform float ankle = 0.;
@@ -57,12 +57,21 @@ void vertex() {
         vec3 axis = normalize(right - left);
         vec3 carry = axis;
         carry.yz = tilt * carry.yz;
-        vec3 aim = vec3(.12, .042 * motion.w, -1.);
+        float kick = max(0.,motion.w);
+        vec3 aim = vec3(.12, .042 * kick, -1.);
         mat3 rotation = frame(mix(carry, aim, motion.z)) * transpose(frame(axis));
-        vec3 target = anchor + vec3(-6., 8.6 + motion.y * 1.7, -43. + 5. * motion.y + 2.4 * motion.w);
+        vec3 target = anchor + vec3(-6., 8.6 + motion.y * 1.7, -43. + 5. * motion.y + 2.4 * kick);
         vec3 dest = mix(pivot(center, tilt), target, motion.z);
+        if (motion.w < 0. && (region == 4 || region == 7)) {
+            // The trigger hand reaches the handle, follows it and releases.
+            float t = -motion.w;
+            float grip = smoothstep(0.,.20,t) - smoothstep(.8,1.,t);
+            float slide = smoothstep(.2,.48,t) - smoothstep(.54,.8,t);
+            vec3 hand = region == 4 ? vec3(5.,3.,-4.)*grip : vec3(0.);
+            dest += rotation * frame(axis) * (hand - vec3(7.*slide,0.,0.));
+        }
         vec3 rigid = dest + rotation * (p - center);
-        if (region == 6) {
+        if (region >= 6) {
             p = rigid;
             NORMAL = rotation * NORMAL;
         } else {

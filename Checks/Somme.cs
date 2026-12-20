@@ -129,5 +129,6 @@ internal static class SommeChecks
                     session.Match.Campaign.Stars==0,"Zeitlimit");
         }
         Console.WriteLine("SOMME OK · Front, Kampagne, Wege");
+        WinterCampaignChecks.Run();
     }
 }

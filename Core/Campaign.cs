@@ -1,10 +1,22 @@
 namespace Redoubt;
 
-public enum Chapter { LaBoisselle, Beaumont, Longueval, Serre, Pozieres }
+// Names are persistent keys. Never derive progress from a translated title
+// or from the position of a mission in the campaign menu.
+public enum Chapter { LaBoisselle, Beaumont, Longueval, Serre, Pozieres, PassAttack, Supply, Withdrawal }
 
-public sealed record CampaignMission(Chapter Id, Scenario Map, string Objective, int Limit,
+public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Objective, int Limit,
     int Fast, string Bonus)
 {
+    public bool IsWinter => Id is Chapter.PassAttack or Chapter.Supply or Chapter.Withdrawal;
+    public string CampaignName => IsWinter ? "Karpatenwinter 1915" : "Die Somme";
+    public string Name => Id switch
+    {
+        Chapter.PassAttack => "Passangriff", Chapter.Supply => "Nachschub",
+        Chapter.Withdrawal => "Rückzug", _ => Map.Name
+    };
+    public IReadOnlyList<CampaignMission> Chapters => IsWinter ? Winter : All;
+    public int Index => Chapters.TakeWhile(m=>m.Id!=Id).Count();
+    public bool Last => Index==Chapters.Count-1;
     public bool Opponent => Id is not (Chapter.LaBoisselle or Chapter.Longueval);
     public string SpeedGoal => $"In höchstens {Fast} s gewinnen";
     public static IReadOnlyList<CampaignMission> All { get; } =
@@ -19,14 +31,17 @@ public sealed record CampaignMission(Chapter Id, Scenario Map, string Objective,
     public Battle Create(Side side,int seed)
     {
         var rules=BattleRules.Regular with { Computer=Opponent, Score=Id==Chapter.Pozieres };
-        var starts=Map.Starts.Where(p=>p.Kind==Kind.HQ || Id!=Chapter.Serre && (Opponent || p.Side==side));
+        var starts=IsWinter ? WinterStarts() :
+            Map.Starts.Where(p=>p.Kind==Kind.HQ || Id!=Chapter.Serre && (Opponent || p.Side==side));
+        if (IsWinter && starts.Any(p=>!Allows(p.Side,p.Kind))) throw new ArgumentException(Battle.FixedRoster);
         var match=new Battle(Map,seed,rules,starts);
+        if (IsWinter) match.SetWeather(Id);
         match.BeginCampaign(this,side);
         return match;
     }
 }
 
-public sealed class CampaignRun(CampaignMission mission,Side player)
+public sealed partial class CampaignRun(CampaignMission mission,Side player)
 {
     public CampaignMission Mission { get; } = mission;
     public Side Player { get; } = player;
@@ -34,6 +49,7 @@ public sealed class CampaignRun(CampaignMission mission,Side player)
     public bool Bonus { get; private set; }
     public bool Fast { get; private set; }
     public int Stars { get; private set; }
+    public int? DecisionTick { get; private set; }
     private readonly HashSet<int> convoy = [], passed = [], arrived = [];
     public string Status => Mission.Id switch
     {
@@ -41,16 +57,24 @@ public sealed class CampaignRun(CampaignMission mission,Side player)
         Chapter.Longueval => $"Über A   {passed.Count}/3     ·     In B   {arrived.Count}/2",
         Chapter.Beaumont => $"Zwei Gräben   {Held/Battle.TicksPerSecond}/15 s",
         Chapter.Serre => $"Graben B   {Held/Battle.TicksPerSecond}/30 s",
+        _ when Mission.IsWinter => WinterStatus,
         _ => "300 Punkte"
     };
 
     internal void Register(IEnumerable<Piece> units)
     {
+        if (Mission.IsWinter)
+        {
+            RegisterColumn(units);
+            return;
+        }
         convoy.UnionWith(units.Where(p=>p.Side==Player && p.Kind.Captures()).Select(p=>p.Id));
     }
 
     internal bool Evaluate(int tick,Side?[] control,IEnumerable<Piece> units,bool finalVictory)
     {
+        if (DecisionTick!=null) return true;
+        if (Mission.IsWinter) return EvaluateWinter(tick,control,units);
         int count=control.Count(c=>c==Player);
         bool success;
         switch (Mission.Id)
@@ -85,7 +109,9 @@ public sealed class CampaignRun(CampaignMission mission,Side player)
         }
         Fast=tick<=Mission.Fast*Battle.TicksPerSecond;
         Stars=success ? 1+(Fast ? 1 : 0)+(Bonus ? 1 : 0) : 0;
-        return success || Mission.Limit>0 && tick>=Mission.Limit*Battle.TicksPerSecond;
+        if (!success && (Mission.Limit==0 || tick<Mission.Limit*Battle.TicksPerSecond)) return false;
+        DecisionTick=tick;
+        return true;
     }
 }
 
@@ -96,6 +122,7 @@ public sealed partial class Battle
     internal void BeginCampaign(CampaignMission mission,Side player)
     {
         if (mission.Id==Chapter.Serre) DeployPlatoons();
+        if (mission.IsWinter) PrepareWinter(mission.Id);
         Campaign=new(mission,player);
         Campaign.Register(pieces.Values);
     }
@@ -103,7 +130,14 @@ public sealed partial class Battle
     private void UpdateCampaign()
     {
         if (Campaign is not { } run) return;
-        if (!run.Evaluate(Tick,control,pieces.Values,Finished && winner==run.Player)) return;
+        bool decided=run.Evaluate(Tick,control,pieces.Values,Finished && winner==run.Player);
+        if (run.Mission.IsWinter)
+            foreach (int id in run.Evacuated)
+            {
+                pieces.Remove(id);
+                queue.Remove(id);
+            }
+        if (!decided) return;
         Finished=true;
         winner=run.Stars>0 ? run.Player : run.Player.Other();
     }

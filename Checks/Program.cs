@@ -1,5 +1,19 @@
 using Redoubt;
 
+if (args.FirstOrDefault()=="--winter-serie")
+{
+    foreach(int start in Enumerable.Range(1912,8))
+        foreach(var row in WinterMatrix.Run(start)) Console.WriteLine($"{start} {row}");
+    return;
+}
+
+if (args.FirstOrDefault()=="--winter")
+{
+    WinterRules.Run();
+    foreach(var row in WinterMatrix.Run()) Console.WriteLine(row);
+    return;
+}
+
 if (args.FirstOrDefault()=="--netzwerk")
 {
     DuelChecks.Run();
@@ -22,6 +36,12 @@ if (args.FirstOrDefault()=="--grabenangriff")
 if (args.FirstOrDefault()=="--marsch")
 {
     TrafficChecks.Run();
+    return;
+}
+
+if (args.FirstOrDefault()=="--kampagnentest")
+{
+    WinterCampaignChecks.Run();
     return;
 }
 
@@ -133,6 +153,8 @@ InitiativeChecks.Run();
 BunkerChecks.Run();
 ControlChecks.Check();
 SommeChecks.Run();
+WinterRules.Run();
+foreach(var row in WinterMatrix.Run()) Console.WriteLine(row);
 HeadquartersChecks.Run();
 ReliefChecks.Run();
 AutonomyChecks.Run();

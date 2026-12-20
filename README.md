@@ -47,8 +47,8 @@ läuft die Uhr weiter, solange der andere allein im Abschnitt bleibt.
 
 </details>
 
-In **Redoubt** erlebst du die Schlacht an der Somme im Ersten Weltkrieg
-aus alliierter oder deutscher Sicht. Mit einem Klick wählst du einen ganzen
+In **Redoubt** führst du im Ersten Weltkrieg Trupps an der Somme oder
+in den Waldkarpaten. Mit einem Klick wählst du einen ganzen
 Zug. Einem einzelnen Trupp kannst du jederzeit ein eigenes Ziel geben.
 Mit <kbd>F2</kbd> entscheidest du, wie selbstständig er handelt.
 **Dein direkter Befehl hat Vorrang.**
@@ -61,6 +61,21 @@ Mit **Verluste ersetzen** im Zugmenü bestellst du alle fehlenden
 Mitglieder nach. Der Offizier kommt zuerst, falls er fehlt.
 Fällt der Offizier, zeigt **!** einen möglichen [Führungswechsel](docs/Spielhandbuch.md#wenn-der-offizier-fällt)
 an. Ein freier Offizier übernimmt vor Ort den bisherigen Auftrag.
+
+## Karpatenwinter 1915
+
+[![Der verschneite Aufstieg zur Kehre am Uschok-Pass](Game/Uschok.png)](docs/Karpatenwinter-1915.md)
+
+Am Uschok-Pass stehen sich Österreich-Ungarn und das Russische Kaiserreich
+gegenüber. Im **Passangriff** entscheidet die Höhe B. Beim **Nachschub**
+zählt jede Last, die über A und B nach Sianki gelangt. Im **Rückzug**
+führst du zwei erschöpfte Trupps ins Ungtal oder versuchst, die Kehre A
+vor ihrer Ankunft einzunehmen. Alle drei Missionen sind von beiden Seiten
+spielbar. Deine Einsatzgruppe steht zu Beginn fest.
+
+[Spielanleitung](docs/Spielhandbuch.md#kampagne-karpatenwinter-1915) ·
+[Historische Quellen und Spielentscheidungen](docs/Karpatenwinter-1915.md) ·
+[Bilder und Messungen auf macOS](docs/Abnahme.md#karpatenwinter-1915)
 
 ## Fünf Orte an der Somme
 

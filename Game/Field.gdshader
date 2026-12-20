@@ -270,6 +270,18 @@ void fragment() {
         RIM = .12;
         RIM_TINT = .89;
     }
+    if (carpathians && (m==17 || m==18 || m==21)) {
+        // Broken roof courses expose the dark rafters. The flag keeps its
+        // own fabric and lighting even where the roof falls away.
+        float facing = dot(NORMAL,VIEW_MATRIX[1].xyz);
+        float snow = smoothstep(.29,.69,facing+.17*(grit-.5)-.28*damage);
+        snow *= smoothstep(.14,.46,broad+.2*grit-.37*damage);
+        base = mix(base,vec3(.62,.705,.79),snow);
+        fade = mix(fade,.86+.13*broad+.09*grit,snow);
+        relief = mix(relief,.38*grit+.18*thread,snow);
+        metal *= 1.-snow;
+        rough = mix(rough,.88,snow);
+    }
     if (damage > .0) {
         float falloff = distance(local,vec3(.244,.419,.146)) - .19 * broad - .058 * grit;
         float scorch = 1. - smoothstep(.07 + .24 * damage, .25 + .53 * damage, falloff);

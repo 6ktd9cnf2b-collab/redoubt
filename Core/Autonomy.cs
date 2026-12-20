@@ -29,7 +29,8 @@ public sealed partial class Battle
             if (!pieces.Values.Any(p => p.Side == side && p.PlatoonNumber==null && p.Kind.GroundTroop() && !p.Kind.SupportRole() &&
                 Level(p) == Autonomy.Independent && !p.Directed))
                 continue;
-            PlanTargets(Observe(side),Difficulty.Schwer,true);
+            if (Map.IsWinter) WinterPlan(Observe(side),Difficulty.Schwer,true);
+            else PlanTargets(Observe(side),Difficulty.Schwer,true);
         }
     }
 
