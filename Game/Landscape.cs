@@ -324,13 +324,32 @@ internal sealed partial class Landscape(Scenario map)
         if (segments.TryGetValue(cell, out var samples))
         {
             float edge = float.MaxValue;
+            bool torn = false;
             var point = new Vector2(x, z);
             foreach (var sample in samples)
-                edge = Math.Min(edge, point.DistanceTo(sample.At) - sample.Radius);
+            {
+                float d = point.DistanceTo(sample.At)-sample.Radius;
+                if (d>=edge) continue;
+                edge = d;
+                torn = sample.Torn;
+            }
             float rim = edge + .024f * roughness;
             mud = Math.Max(mud, 1 - Mathf.SmoothStep(.07f, .52f, rim));
             float lip = .104f * (1 - Mathf.SmoothStep(.01f, .23f, Mathf.Abs(rim - .093f)));
-            spoil = Math.Max(spoil,1 - Mathf.SmoothStep(.085f,.49f,Mathf.Abs(rim-.143f)));
+            float width = .49f, chalk = 1;
+            if (torn)
+            {
+                // Shape only the outer earthwork. Preserve the cut along
+                // the planks, the walking surface and the ladder footings.
+                float slip = Slump(x,z);
+                float broken = .5f+.5f*slip;
+                float shoulder = rim-.09f-.075f*slip;
+                lip = (.128f-.052f*broken+.035f*roughness)*
+                    (1-Mathf.SmoothStep(.012f,.177f+.178f*broken,Math.Abs(shoulder)));
+                width += .21f*slip+.09f*roughness;
+                chalk += .39f*slip+.28f*roughness;
+            }
+            spoil = Math.Max(spoil,chalk*(1-Mathf.SmoothStep(.085f,width,Mathf.Abs(rim-.143f))));
             float cut = 1 - Mathf.SmoothStep(-.116f, .095f, rim);
             height = Mathf.Lerp(height + lip, grade - Scenario.TrenchDepth, cut);
         }

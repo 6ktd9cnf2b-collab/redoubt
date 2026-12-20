@@ -14,6 +14,7 @@ varying vec3 world;
 varying vec3 sky;
 varying vec3 pattern;
 varying float datum;
+varying float forefield;
 
 void vertex() {
     world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -21,6 +22,13 @@ void vertex() {
     // These patterns are much broader than the 1/8-cell terrain mesh.
     sky = daylight(world.xz,TIME);
     pattern = vec3(field_noise(world.xz * .41),field_noise(world.xz * 1.25),field_noise(world.xz * 2.2));
+    // Broaden the torn ground across the approach to C. Keep both ends
+    // of the scar soft and stop short of the road and the garden wall.
+    forefield = 0.;
+    if (pozieres_trenches) {
+        vec2 d = abs(world.xz-vec2(37.25,27.7));
+        forefield = (1.-smoothstep(4.6,7.1,d.x))*(1.-smoothstep(2.4,4.85,d.y));
+    }
 }
 
 // A line with a stable width in screen pixels. Drop strokes as the
@@ -69,6 +77,7 @@ void fragment() {
         float wet;
         float pool = 0.;
         float track_water = 0.;
+        float furrow = 0.;
         float spoil;
         if (somme_ridge) {
             // Dry straw on the sparse edges, cooler moss in the thick turf.
@@ -133,6 +142,26 @@ void fragment() {
             spoil = smoothstep(.29,.93,UV.y*(.24+earth+.53*grain));
             vec3 chalk_earth = vec3(.456,.387,.301)+scan*.92;
             soil = mix(soil,chalk_earth,spoil*chalk*(.48+.48*patch));
+            if (forefield>0.) {
+                // Ripped strips of turf, dark seams in the clay and small
+                // flakes of dry chalk. Keep standing water and ruts intact.
+                float area = forefield*(1.-COLOR.r)*(1.-pool)*(1.-map_ink);
+                vec2 drag = other*vec2(3.4,5.25)+pattern.yz*1.48+pattern.xy*.91;
+                float tear = surface_noise(drag);
+                float flake = surface_noise(p*15.3+drag.yx*.86);
+                float bed = .44*tear+.23*flake+.23*pattern.y+.10*grain;
+                float turned = smoothstep(.42,.675,bed+.17*(earth-.5)+.16*mud);
+                float sod = smoothstep(.27,.75,thatch.b+.52*(flake-.5));
+                vec3 torn = mix(vec3(.037,.022,.015)+scan*.46,vec3(.134,.084,.047)+scan,grain);
+                torn *= .63+.51*flake+.39*grain;
+                float chips = smoothstep(.66,.88,grain+.25*(flake-.5));
+                torn += vec3(.38,.32,.239)*chips*(.23+.72*spoil);
+                float cut = area*turned;
+                soil *= 1.+area*((sod-.51)*.85+(flake-.5)*.49);
+                soil = mix(soil,torn,cut*(.87-.46*spoil));
+                grass *= 1.-cut;
+                furrow = area*(.66*(sod-.46)-.42*turned+1.23*(grain-.48)+.57*(flake-.5));
+            }
             soil *= 1.-.35*trail;
         } else {
             soil = mix(scan * 1.28, vec3(.152, .113, .078), .19);
@@ -240,7 +269,7 @@ void fragment() {
         }
         // Screen-space slope of continuous world detail, fading before subpixel aliasing.
         float relief_detail = somme_ridge ? .31*spoil-.31*rut : .25*spoil-.19*rut;
-        float grit = mix(grain*.47 + earth*1.1 + luma*2.7 + relief_detail - .35*trail - 1.37*mark,
+        float grit = mix(grain*.47 + earth*1.1 + luma*2.7 + relief_detail + furrow - .35*trail - 1.37*mark,
             .18*ripple,puddle);
         vec2 slope = (mix(clay.rg,thatch.rg,grass)*2.-1.) * fine * (1.-puddle);
         vec3 detail = mat3(VIEW_MATRIX)*vec3(slope.x,0.,slope.y);

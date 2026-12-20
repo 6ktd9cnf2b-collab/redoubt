@@ -12,8 +12,12 @@ varying float raised;
 void vertex() {
     raised = VERTEX.y;
     world = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
-    world.y = ground_at(world.xz)+raised;
-    VERTEX.y = world.y - MODEL_MATRIX[3].y;
+    // A displaced debris slot has been shrunk and moved below ground.
+    // Reproject only the live instances onto the current height field.
+    if (MODEL_MATRIX[1].y>.01) {
+        world.y = ground_at(world.xz)+raised;
+        VERTEX.y = world.y - MODEL_MATRIX[3].y;
+    }
 }
 
 void fragment() {

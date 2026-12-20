@@ -85,6 +85,22 @@ def lobe(model, level, group, center, axis, width, colour, phase):
     model.loft(rings, linear(colour), (group, phase))
 
 
+def village_haze(level):
+    """Closed hull for a unit ball of airborne dust.
+    All three hulls enclose the same density field, even at facet centres.
+    """
+    m = Model(f"VillageHaze{level}")
+    n = (12, 20, 32)[level]
+    radius = 1.003/cos(pi/n)**2
+    rings = []
+    for j in range(n//2):
+        a = (j+.5)*tau/n-pi*.5
+        rings.append([((radius*cos(a)*cos(i*tau/n),radius*sin(a),
+                        radius*cos(a)*sin(i*tau/n)), .86+.12*sin(a)) for i in range(n)])
+    m.loft(rings, linear('c8b193'), (0,0))
+    m.finish()
+
+
 def roof_plume(level):
     """Rolling smoke from a broken roof. The lower column turns downwind."""
     m = Model(f"RoofPlume{level}")
@@ -176,6 +192,7 @@ if __name__ == "__main__":
     for lod in range(3):
         bayonet(lod)
         roof_plume(lod)
+        village_haze(lod)
     tracer()
     for family, jets, height, heat in [("Infantry", 5, .76, .86), ("Light", 7, .89, .93),
                                        ("Field", 10, 1, 1), ("Heavy", 14, 1.17, 1.07),

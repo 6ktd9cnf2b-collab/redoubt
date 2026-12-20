@@ -14,6 +14,9 @@ internal sealed partial class Troops
     private ShaderMaterial? plumeAsh;
     private Mesh[] billows = [];
     private bool burning;
+    private MeshInstance3D? villageHaze;
+    private ShaderMaterial? dustLight;
+    private Mesh[] hazeHulls = [];
 
     private void UpdateRoofSmoke(BattleView view, FigureMesh.Quality quality)
     {
@@ -44,6 +47,19 @@ internal sealed partial class Troops
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
                 };
                 holder.AddChild(roofPlume);
+                // Ambient dust is independent of the house and its occupants.
+                // Draw it behind fire, signal effects and the tactical markers.
+                hazeHulls = [Workshop.Get("VillageHaze0"),Workshop.Get("VillageHaze1"),Workshop.Get("VillageHaze2")];
+                dustLight = landscape.GrainMaterial("res://VillageHaze.gdshader");
+                dustLight.RenderPriority = -2;
+                villageHaze = new MeshInstance3D
+                {
+                    MaterialOverride = dustLight,
+                    Position = new(39.35f,view.Map.Grade(39.35f,20.36f)+.72f,20.36f),
+                    Scale = new(7.7f,1.53f,3.83f),
+                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+                };
+                holder.AddChild(villageHaze);
             }
         }
         // The tall plume can project beyond the ground fog, so its source
@@ -75,6 +91,12 @@ internal sealed partial class Troops
             roofAsh!.SetShaderParameter(RoofFlow,new Vector2((float)phase,weight));
         if (roofPlume!=null)
         {
+            villageHaze!.Visible = weight>0;
+            if (villageHaze.Visible)
+            {
+                if (villageHaze.Mesh!=hazeHulls[(int)quality]) villageHaze.Mesh = hazeHulls[(int)quality];
+                dustLight!.SetShaderParameter(RoofFlow,new Vector2((float)phase,weight));
+            }
             roofPlume.Visible = burning && weight>0;
             if (!roofPlume.Visible) return;
             if (roofPlume.Mesh!=billows[(int)quality]) roofPlume.Mesh = billows[(int)quality];

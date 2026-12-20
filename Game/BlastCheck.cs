@@ -19,6 +19,13 @@ internal sealed partial class Troops
             if (roofPlume==null || roofPlume.Visible!=show ||
                 show && roofPlume.Mesh!=billows[(int)FigureMesh.Detail(span)] || roofSmoke!.Visible)
                 throw new Exception($"Dachrauch bei C · {start.Side}, Zoom {span}, sichtbar {show}");
+            // Ambient haze must not reveal a change of occupants or damage
+            // behind the fog of war. It fades with zoom, even while paused.
+            if (villageHaze==null || villageHaze.Visible!=(span<15) ||
+                villageHaze.Visible && (villageHaze.Mesh!=hazeHulls[(int)FigureMesh.Detail(span)] ||
+                    !dustLight!.GetShaderParameter(RoofFlow).AsVector2().IsEqualApprox(
+                        new((float)phase,1-Mathf.SmoothStep(11,15,span)))))
+                throw new Exception($"Dorfdunst bei C · {start.Side}, Zoom {span}");
         }
         float Clock() => plumeAsh!.GetShaderParameter(RoofFlow).AsVector2().X;
         Check(seen,9,true,true);
@@ -27,6 +34,7 @@ internal sealed partial class Troops
         Check(seen,12,true);
         if (time!=Clock()) throw new Exception("Dachrauch bewegt sich in der Pause");
         Check(seen,16,false);
+        Check(seen,25,false);
         Check(seen with { Own=[] },9,false);
         foreach (int hp in new[]{150,120,82,41,0})
         {
@@ -38,7 +46,7 @@ internal sealed partial class Troops
         if (Clock()<=time) throw new Exception("Dachrauch steht nach der Pause still");
         camera.Size = initial;
         Reset();
-        GD.Print($"DACHRAUCH OK · {start.Side}");
+        GD.Print($"DACHRAUCH OK · {start.Side} · Dorfdunst und Sicht geprüft");
     }
 }
 
