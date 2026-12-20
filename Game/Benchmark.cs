@@ -39,6 +39,61 @@ public partial class Main
             throw new Exception("Modellansicht konnte nicht gespeichert werden");
     }
 
+    // Two regular capture orders, identical camera and simulation tick on
+    // every run. Take the images from the actual game viewport, including fog.
+    private async Task CaptureTrenchC(string? output)
+    {
+        if (output==null || Location!=Somme.TrenchMaps[1])
+            throw new ArgumentException("--graben-c benötigt --pozieres --graeben --aufnahme=…");
+        SetProcess(false);
+        const int c = 2;
+        var goal = Location.Zones[c].Cell;
+        var lead = view.Own.Single(p=>p.Kind==Kind.Flame);
+        var infantry = view.Own.Single(p=>p.Kind==Kind.Infantry);
+        var battle = session.Match;
+        briefing = battle.Paused = false;
+        battle.SetAutonomy(Player,Autonomy.Manual);
+        session.Select([infantry.Id],false);
+        battle.Order(Player,session.Selection,OrderKind.Capture,c);
+        _Process(17*Session.StepSeconds);
+        battle.Order(Player,[lead.Id],OrderKind.Capture,c);
+        for (int i=0;i<120*Battle.TicksPerSecond && view.Captures[c].Ticks<4*Battle.TicksPerSecond;i++)
+            _Process(Session.StepSeconds);
+        if (view.Captures[c].Claimant!=Player || Remaining(view.Captures[c])!=6)
+            throw new Exception("Graben C wurde nicht erreicht");
+        var squad=view.Own.Single(p=>session.Selection.Contains(p.Id));
+        GD.Print($"GRABEN C · Schritt {view.Tick} · Trupp {squad.Cell} · Ziel {goal}");
+        ResetSounds();
+        // The extra detail views use the same moment, including wind and
+        // cloud cover. Keep the shot centred on the same ladder at each LOD.
+        double speed = Engine.TimeScale;
+        async Task Shot(string name, float span, float x, float z)
+        {
+            camera.Size=span;
+            focus=new(x,0,z);
+            Aim();
+            troops.Update(view,false,0,span);
+            if (!SquadStrip || !InField(new(40,BottomEdge-22)) || InField(GroupButton(0).GetCenter()) ||
+                span<=8 && mapInk!=0 || span>=25 && mapInk!=1 || span>8 && span<25 && !(mapInk>0 && mapInk<1))
+                throw new Exception($"Bedienleiste oder Kartenübergang bei Zoom {span} fehlerhaft");
+            UpdateRings();
+            hud.QueueRedraw();
+            await SaveFigures(output,$"Graben-C-{name}");
+        }
+        try
+        {
+            Engine.TimeScale=0;
+            foreach (int span in new[]{ 9, 5, 2, 10, 16, 25 })
+                await Shot(span.ToString(),span,goal.X-(span>=8 ? .6f : 0f),goal.Y-(span>=8 ? .85f : 0f));
+            await Shot("Dorf",3.3f,41.25f,21);
+            await Shot("Trupp",1.65f,squad.Cell.X,squad.Cell.Y);
+        }
+        finally
+        {
+            Engine.TimeScale=speed;
+        }
+    }
+
     // Display two copies of the live infantry mesh beside each other off the map.
     // The light, materials, animated pieces and faces are the ones used by the game.
     private async Task CaptureFigures(string output)
@@ -440,6 +495,13 @@ public partial class Main
             // Assemble a representative force via the same build rules, without AI orders.
             var match = session.Match;
             var output = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--aufnahme="))?.Split('=', 2)[1];
+            if (OS.GetCmdlineUserArgs().Contains("--graben-c") && !OS.GetCmdlineUserArgs().Contains("--front"))
+            {
+                await CaptureTrenchC(output);
+                CheckFrame();
+                GetTree().Quit();
+                return;
+            }
             if (OS.GetCmdlineUserArgs().Contains("--waffen"))
             {
                 await CheckOrdnance(output);

@@ -100,13 +100,18 @@ public partial class Main : Node3D
         GetWindow().FocusExited += PrepareHelp;
         AddChild(camera);
         SetupSounds();
+        // Low light across the Albert road. Keep the sky cool enough to
+        // separate a khaki uniform from the sunlit chalk at trench level.
+        bool ridge = Location==Somme.Pozieres || Location==Somme.TrenchMaps[1];
+        RenderingServer.GlobalShaderParameterSet("somme_ridge",ridge);
+        RenderingServer.GlobalShaderParameterSet(MapInk,0f);
         AddChild(new DirectionalLight3D
         {
-            RotationDegrees = Location.IsVillage ? new(-46,-37,0) : new(-31,-55,0),
-            ShadowEnabled = true, LightEnergy = Location.IsVillage ? 1.51f : 1.92f,
-            LightColor = new Color(Location.IsVillage ? "fff3df" : "ffe5bf"), DirectionalShadowMaxDistance = 89,
+            RotationDegrees = ridge ? new(-27,-126,0) : Location.IsVillage ? new(-46,-37,0) : new(-31,-55,0),
+            ShadowEnabled = true, LightEnergy = ridge ? 2.95f : Location.IsVillage ? 1.51f : 1.92f,
+            LightColor = new Color(ridge ? "ffe0b0" : Location.IsVillage ? "fff3df" : "ffe5bf"), DirectionalShadowMaxDistance = 89,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
-            ShadowBias = .029f, ShadowNormalBias = .56f, ShadowBlur = 1.25f
+            ShadowBias = .029f, ShadowNormalBias = ridge ? .4f : .56f, ShadowBlur = ridge ? .83f : 1.25f
         });
         AddChild(new WorldEnvironment
         {
@@ -115,14 +120,14 @@ public partial class Main : Node3D
                 BackgroundMode = Godot.Environment.BGMode.Color,
                 BackgroundColor = new Color("202624"),
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
-                AmbientLightColor = new Color("c8daee"), AmbientLightEnergy = .59f,
+                AmbientLightColor = new Color(ridge ? "c6dcfa" : "c8daee"), AmbientLightEnergy = ridge ? .56f : .59f,
                 FogEnabled = true, FogMode = Godot.Environment.FogModeEnum.Depth,
                 // In the orthographic view the pivot is always 50 units away.
-                FogDepthBegin = 47, FogDepthEnd = 82, FogDepthCurve = .87f, FogSkyAffect = 0,
-                FogDensity = Location.IsVillage ? .16f : .22f,
+                FogDepthBegin = ridge ? 50 : 47, FogDepthEnd = ridge ? 68 : 82, FogDepthCurve = .87f, FogSkyAffect = 0,
+                FogDensity = ridge ? .21f : Location.IsVillage ? .16f : .22f,
                 FogLightColor = new Color(Location.IsVillage ? "d4c7af" : "acbdcd"),
                 SsaoEnabled = true, SsaoRadius = OcclusionRadius, SsaoIntensity = 2.4f, SsaoPower = 1.6f,
-                SsaoLightAffect = .28f,
+                SsaoLightAffect = ridge ? .48f : .28f,
                 AdjustmentEnabled = true, AdjustmentContrast = 1.085f, AdjustmentSaturation = .94f
             }
         });
@@ -337,6 +342,15 @@ public partial class Main : Node3D
 
     private void Aim()
     {
+        float ink = Instruments ? Mathf.SmoothStep(8,25,camera.Size) : 0;
+        if (ink!=mapInk)
+        {
+            mapInk = ink;
+            RenderingServer.GlobalShaderParameterSet(MapInk,ink);
+            header.QueueRedraw();
+            groups.QueueRedraw();
+            orders.QueueRedraw();
+        }
         landscape.Detail(camera.Size);
         var b = Location.Board;
         // At tactical zoom the pivot may reach the outermost tile, even
@@ -851,9 +865,10 @@ public partial class Main : Node3D
                 messageTime = 0;
                 if (start.DistanceTo(cursor) > 6)
                 {
-                    var rect = new Rect2(start, cursor - start).Abs().Intersection(FieldArea);
+                    var rect = new Rect2(start, cursor - start).Abs();
+                    bool Inside(Vector2 at) => rect.HasPoint(at) && InField(at);
                     session.Select(view.Own.Where(p => p.Kind.Mobile() && p.Ready(view.Tick) &&
-                        rect.HasPoint(Marker(p))).Select(p => p.Id), button.ShiftPressed);
+                        Inside(Marker(p))).Select(p => p.Id), button.ShiftPressed);
                 }
                 else if (OnMap(cursor))
                 {
@@ -1044,7 +1059,10 @@ public partial class Main : Node3D
     }
 
     internal Rect2 FieldArea => new(LeftEdge,Header,Size.X-LeftEdge,BottomEdge-Header);
-    private bool OnMap(Vector2 p) => FieldArea.HasPoint(p) &&
+    private Rect2 RenderArea => Instruments ? new(0,0,Size.X,BottomEdge+5) : FieldArea;
+    private Rect2 FieldBounds => Instruments ? new(0,Header,Size.X,BottomEdge-Header) : FieldArea;
+    private bool InField(Vector2 p) => FieldBounds.HasPoint(p) && (p.X>=LeftEdge || !VisibleRail.HasPoint(p));
+    private bool OnMap(Vector2 p) => InField(p) &&
         (Inspecting || !FoldButton.HasPoint(p) && !MenuArea.HasPoint(p) && !OverBuildingMenu(p));
     internal Vector2 Screen(Cell cell) => camera.UnprojectPosition(new(cell.X, view.Ground(cell), cell.Y));
     internal Vector2 Marker(Piece p) => camera.UnprojectPosition(troops.Position(p, view));

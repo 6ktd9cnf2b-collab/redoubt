@@ -4,6 +4,32 @@
 
 Die ergänzende [Wiesentextur](../Game/Meadow.png) entstand am 14. Dezember 2026 mit ImageGen aus dem unten dokumentierten Text ohne Bildvorlage. Die Datei enthält 1254 × 1254 Pixel. Beide Texturen, die selbst modellierten Pflanzen und die Vorschaubilder aus dem Spiel werden mit Redoubt unter der [MIT-Lizenz](../LICENSE) weitergegeben.
 
+## Graben C in Pozières
+
+Die [Spielansicht](screenshots/spiel/graben-c.webp) und die
+[Reliefkarte](screenshots/spiel/reliefkarte.webp) zeigen denselben Moment
+der Grabenherrschaft im macOS-Export vom 20. Dezember 2026. Die Aufnahmen
+aus [Benchmark.cs](../Game/Benchmark.cs) wurden von 3456 × 2168 auf
+1600 Pixel Breite verkleinert. Die Bilder und die für Redoubt gezeichneten
+Porträts der [alliierten](../Game/Workshop/AlliedProfile.svg) und
+[deutschen Infanterie](../Game/Workshop/GermanProfile.svg) stehen unter
+der [MIT-Lizenz](../LICENSE). Die Titelschrift lädt das Spiel aus macOS.
+
+Die Linien der Übersicht folgen dem interpolierten [Höhenprofil](Hoehenprofile.md)
+aus heutigen Messwerten von © IGN, RGE ALTI®. Godot erhält die Grundhöhe
+als zweiten UV-Kanal. Die Aushübe der Gräben, Spurrillen und Trichter
+ändern die Linienführung nicht. Der [Bodenshader](../Game/Ground.gdshader)
+blendet eng stehende Striche aus, sobald sie beim Zoomen zu flimmern
+beginnen. Die Papierfarbe, die Schraffuren und die Farbänderung der
+Marschwege folgen derselben Kameragröße von 8 bis 25. Die Sichtprüfung
+und die Projektion der Eingaben bleiben durchgehend aktiv.
+
+Die [Grabenbauteile](../art/works.py) und [Dorfhäuser](../art/scenery.py)
+verwenden die vorhandenen Materialtexturen. Beide Modellgruppen sind
+gemeinsame Bestandteile mehrerer Karten. Für die drei Rauchfäden in
+Pozières verwendet [RoofSmoke.cs](../Game/RoofSmoke.cs) die in Blender
+erzeugte Wolke aus [effects.py](../art/effects.py).
+
 ## Modelle und Oberflächen aus Blender
 
 Für den [Grafikvergleich](Abnahme.md) vom 14. Dezember 2026 entstanden

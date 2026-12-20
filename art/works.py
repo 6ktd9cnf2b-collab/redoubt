@@ -14,27 +14,42 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from workshop import Model, export, linear, power
 from scenery import Scene, WOOD, CLOTH, IRON, EARTH, CORD, SHARD
 
-# Banks.gdshader uses a compact finish palette for its instanced timber.
+# UV.x selects the finish in Banks.gdshader. UV.y separates boards on
+# the muddy floor from the walls and the worn treads of an exit.
 UPRIGHT, CROSSWISE, STUD, BINDING = range(4)
+BOARDS, EXIT = 1, 2
 
 
 def duckboard(level):
     """One transverse slat. Local +Z follows the sampled trench path."""
     m = Scene("Duckboard",level)
+    m.group = BOARDS
     c = .004 if level else 0
-    m.bar((0,0,0),(.52,.034,.11),'f2e8d8',CROSSWISE,edge=c)
+    # A worn centre strip between two rougher, dark, chipped ends.
+    rings = []
+    spans = ((-.26,0,.26),(-.26,-.11,.095,.26),(-.26,-.193,-.094,.071,.18,.26))
+    for x in spans[level]:
+        edge = abs(x)/.26
+        top = .013+.004*edge+.001*cos(41*x)
+        a = -.059+.004*sin(37*x)
+        b = .058+.003*cos(56*x)
+        corners = [(a,-.017),(b,-.017),(b,top),(a,top)]
+        if level:
+            corners = [(a,-.017),(b,-.017),(b,top-c),(b-c,top),(a+c,top),(a,top-c)]
+        rings.append([((x,y,z),1.08-.42*edge**3+(.12 if y==top else -.09)) for z,y in corners])
+    m.loft(rings,linear('f2e8dc'),CROSSWISE,smooth=False)
     for s in (-1,1):
         m.bar((s*.173,-.024,0),(.048,.026,.153),'9c8d75',UPRIGHT,edge=c)
         if level:
             for z in (-.028,.028):
                 x = s*(.173+z*.13)
-                m.bar((x,.017,z),(.011,.004,.011),'53463c',STUD,roundness=5 if m.fine else 0)
+                m.bar((x,.016,z),(.011,.004,.011),'53463c',STUD,roundness=5 if m.fine else 0)
                 if m.fine:
-                    m.bar((x,.019,z),(.005,.002,.006),'928574',STUD,roundness=5)
+                    m.bar((x,.018,z),(.005,.002,.006),'928574',STUD,roundness=5)
         if m.fine:
             # Broken fibres, short side splinters and a water-darkened split.
-            m.bar((s*.21,.017,.007*s),(.099,.0009,.0023),'806f58',CROSSWISE,yaw=s*.041)
-            m.bar((s*.254,-.003,.026),(.035,.019,.016),'d0b894',CROSSWISE,yaw=.13,pitch=.06)
+            m.bar((s*.21,.016,.007*s),(.099,.002,.0023),'806f58',CROSSWISE,yaw=s*.041)
+            m.bar((s*.254,-.003,.026),(.035,.024,.016),'d0b894',CROSSWISE,yaw=.13,pitch=.06)
     m.finish()
 
 
@@ -42,23 +57,37 @@ def wall(level):
     """A short section of revetment. Local +Z points into the bank."""
     m = Scene("Revetment",level)
     c = .0032 if level else 0
-    for i,colour in enumerate(('896446','74523c','997655')):
-        x = (i-1)*.091
-        h = (.382,.404,.37)[i]
-        m.bar((x,.163,.004),(.089,h,.037),colour,pitch=.17,edge=c)
+    # Split the ends along the grain. Keep the uneven heights and
+    # widths on the distant mesh, dropping only the narrower notches.
+    for i,(x,w,h,colour) in enumerate(((-.096,.041,.354,'997856'),
+                                      (-.002,.050,.387,'705342'),
+                                      (.094,.044,.338,'8d6949'))):
+        contour = [(-w,-.032),(w,-.032),(w-.004,h-.009)]
+        if level:
+            if i==1:
+                contour.extend([(.47*w,h-.004),(.19*w,h-.043),(.12*w,h)])
+            elif i==2:
+                contour.extend([(.03*w,h+.003),(-.49*w,h-.015)])
+            contour.append((-.68*w,h+.009))
+        contour.append((-w+.002,h-.012*i))
+        # Front and rear faces lie on parallel inclined planes.
+        rings = [[((x+u+.021*y*(i-1),y,z+.172*(y-.163)),
+                   (.58 if y<0 else 1.07+.13*u/w)) for u,y in contour]
+                 for z in (-.0145,.0225)]
+        m.loft(rings,linear(colour),UPRIGHT,smooth=False)
         if m.fine:
             # Narrow splits follow the lean of the board.
             for j in range(3):
                 y = .317-.023*j
                 m.bar((x+.024*sin(7*i+j*4),y,(y-.163)*.172-.0145),
                       (.0019,.053,.0016),'462e22',pitch=.17,roll=.03*cos(7*i+j*2))
-            m.bar((x-.022,.152,-.019),(.007,.31,.011),'a07a54',pitch=.17)
+            m.bar((x-.022,.152,-.019),(.007,.31,.011),'9b8166',pitch=.17)
     m.bar((0,.273,-.018),(.283,.039,.037),'916b45',CROSSWISE,edge=c)
     if level:
         m.bar((0,.083,-.048),(.28,.029,.036),'5c4532',CROSSWISE,edge=c)
         for x in (-.092,.092):
             m.link((x,.273,-.041),(x,.273,-.035),.012,'504740',STUD,sides=7 if m.fine else 0)
-    m.bar((.013,.185,-.062),(.048,.437,.056),'634931',pitch=.139,edge=c)
+    m.bar((.013,.185,-.062),(.048,.437,.056),'634931',pitch=.139,roll=.03,edge=c)
     if m.fine:
         for i in range(3):
             m.bar((.013,.255+i*.009,-.052),(.056,.007,.066),'574b3e',BINDING,
@@ -71,33 +100,37 @@ def wall(level):
 def ladder(level):
     """The foot is the origin. Inclined rails and treads move as one object."""
     m = Scene("Ladder",level)
+    m.group = EXIT
     angle = atan2(.232,.516)
     c = .005 if level else 0
     for s in (-1,1):
         x = s*.143
-        m.bar((x,.258,.116),(.043,.593,.046),'a57545' if s>0 else 'af804d',pitch=angle,edge=c)
+        # Handholds clear the parapet. Leave the footprint and inclination
+        # of the paired ladders unchanged, including on tight inside bends.
+        m.bar((x,.275,.124),(.045,.631,.049),'b58452' if s>0 else 'bc915e',pitch=angle,edge=c)
         if level:
-            for y in (.05,.493):
+            m.bar((x,.532,.239),(.050,.021,.054),'564737',STUD,pitch=angle,edge=c)
+            for y in ((.05,) if m.fine else (.05,.493)):
                 m.bar((x,y,y*.45),(.048,.023,.051),'514639',STUD,pitch=angle,edge=c)
         if m.fine:
             for i in range(4):
-                y = .467 + i*.009
+                y = .482 + i*.009
                 m.bar((x,y,y*.45),(.05,.008,.055),'917354' if i%2 else 'b1966a',
                       BINDING,pitch=angle,roll=.073*s,edge=.002)
             m.bar((x-.009,.25,.087),(.002,.4,.003),'6e4728',UPRIGHT,pitch=angle)
     for i in range(5):
         y = .091*(i+1)
         z = .45*y-.019
-        m.bar((0,y,z),(.342,.033,.049),('c29b67','b68b53','cca66c')[i%3],
-              CROSSWISE,edge=c,roll=.009*sin(i*7))
+        m.bar((0,y,z),(.342,.036,.059),('cea56d','bc945f','c4a471')[i%3],
+              CROSSWISE,edge=c,roll=.019*sin(i*7))
         if level:
             for s in (-1,1):
-                m.link((s*.143,y,z-.029),(s*.143,y,z-.021),.012,'483d32',STUD,
+                m.link((s*.143,y,z-.034),(s*.143,y,z-.024),.014,'483d32',STUD,
                        sides=8 if m.fine else 0)
         if m.fine:
             for j in range(3):
-                m.bar((.027*sin(i+3*j),y+.016,z+.009*(j-1)),(.127,.002,.003),
-                      'b98e56',CROSSWISE,roll=.009*sin(i*7),yaw=.016*cos(j))
+                m.bar((.027*sin(i+3*j),y+.018,z+.009*(j-1)),(.127,.002,.003),
+                      'd7b885',CROSSWISE,roll=.019*sin(i*7),yaw=.016*cos(j))
     m.finish()
 
 

@@ -100,7 +100,11 @@ public partial class Main
         var battle = session.Match;
         battle.Paused = false;
         var sides = new[] { Player, Player.Other() };
-        bool platoons = OS.GetCmdlineUserArgs().Contains("--zuege");
+        var args = OS.GetCmdlineUserArgs();
+        bool platoons = args.Contains("--zuege");
+        bool trenchC = args.Contains("--graben-c");
+        if (trenchC && (!Instruments || platoons))
+            throw new ArgumentException("Frontmessung an Graben C benötigt --pozieres ohne --zuege");
         int zone,force;
         if (Exercise?.Start.Id==LessonBook.Mass)
         {
@@ -151,15 +155,25 @@ public partial class Main
                 if (error!=null) throw new Exception(error);
             }
             battle.SetAutonomy(Player,Autonomy.Independent);
+            if (trenchC)
+                foreach (var side in sides)
+                {
+                    var orders = battle.Observe(side).Own.Where(p=>p.Kind.GroundTroop() && p.Commandable(battle.Tick));
+                    GD.Print($"AUFTRAG {side} · {battle.Order(side,orders.Select(p=>p.Id),OrderKind.Capture,2)}");
+                }
             view = session.View;
             troops.Reset();
             troops.Update(view,false,0,camera.Size);
-            // Advance the regular session up to the first contested trench.
-            for (int i=0; i<60*Battle.TicksPerSecond && !view.Captures.Any(c=>c.Contested); i++)
+            // The directed comparison follows the first contact around C.
+            // The standard run still waits for a contested trench.
+            bool NearC(Piece p) => p.Kind.GroundTroop() && p.Cell.Within(Location.Zones[2].Cell,6);
+            bool Contact() => trenchC
+                ? view.Own.Any(NearC) && view.Contacts.Any(NearC)
+                : view.Captures.Any(c=>c.Contested);
+            for (int i=0; i<60*Battle.TicksPerSecond && !Contact(); i++)
                 _Process(Session.StepSeconds);
-            if (!view.Captures.Any(c=>c.Contested))
-                throw new Exception("Kein umkämpfter Graben in der Frontmessung");
-            zone = Enumerable.Range(0,view.Control.Length)
+            if (!Contact()) throw new Exception("Kein Kontakt in der Frontmessung");
+            zone = trenchC ? 2 : Enumerable.Range(0,view.Control.Length)
                 .OrderByDescending(i=>view.Captures[i].Contested)
                 .ThenByDescending(i=>view.Own.Concat(view.Contacts).Count(p=>p.Cell.Within(Location.Zones[i].Cell,6)))
                 .First();
@@ -186,7 +200,6 @@ public partial class Main
             }
             return $"FRONTFILM OK {Location.Name}";
         }
-        var args = OS.GetCmdlineUserArgs();
         bool fixedClock = args.Contains("--vergleich");
         bool pan = args.Contains("--kamerafahrt");
         bool checkHud = args.Contains("--hudtest");
@@ -333,6 +346,7 @@ public partial class Main
         double step95 = steps[(int)Math.Ceiling(steps.Count*.95)-1];
         string variant = omit=="nichts" ? "vollständig" : $"ohne {omit}";
         if (pan) variant += ", Kamerafahrt";
+        if (trenchC) variant += ", Einnahmeauftrag C";
         if (platoons) variant += ", mit Zügen";
         string report = $"FRONT {Location.Name} {GetWindow().Size}, Graben {Letter(zone)}, {force} Trupps zu Beginn, " +
             $"bis {visible} im Bild, {tick-start} Schritte, Median {median:F2} ms, P95 {p95:F2} ms, " +

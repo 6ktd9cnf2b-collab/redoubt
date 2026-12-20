@@ -49,7 +49,7 @@ public partial class Main
     private void UpdateGroundArea()
     {
         if (!hud.IsInsideTree()) return;
-        var area = FieldArea.Grow(6);
+        var area = RenderArea.Grow(6);
         var size = Size;
         if (fieldRect.HasArea())
         {
@@ -85,6 +85,11 @@ public partial class Main
 
     private void DrawTop()
     {
+        if (Instruments)
+        {
+            DrawInstruments();
+            return;
+        }
         float middle = Size.X / 2;
         Fill(new(0, 0, Size.X, Header), Ink);
         Fill(new(0, Header - 1, Size.X, 1), new("ad8d57"));
@@ -413,7 +418,7 @@ public partial class Main
         var size = Size;
         float zoom = camera.Size;
         // Allow for the entire compact badge, including the treatment cross.
-        var badges = FieldArea.Grow(40);
+        var badges = FieldBounds.Grow(40);
         foreach (var p in view.Contacts)
             Token(p,false,size,zoom,badges);
         foreach (var p in view.Own)
@@ -583,7 +588,13 @@ public partial class Main
                     foreach (var next in path)
                     {
                         var to = Screen(next);
-                        canvas.DrawDashedLine(from, to, new Color(shade, .8f), 1.5f, 7);
+                        if (Instruments && p.Assignment?.Kind==OrderKind.Capture)
+                        {
+                            // Keep a dark edge throughout the colour change.
+                            canvas.DrawDashedLine(from,to,new Color(Ink,.83f),5,6);
+                            canvas.DrawDashedLine(from,to,Ivory.Lerp(PrussianBlue,Mathf.SmoothStep(.25f,.76f,mapInk)),3,6);
+                        }
+                        else canvas.DrawDashedLine(from, to, new Color(shade, .8f), 1.5f, 7);
                         from = to;
                     }
                 }
@@ -970,7 +981,8 @@ public partial class Main
             Text(reserve,right,y+19,13,Brass);
         }
         DeckText=info;
-        Text(info,Rail+2,y+19,13,color,maxWidth:right-Rail-10);
+        float left=Rail+(SquadStrip ? 18 : 2);
+        Text(info,left,y+19,13,color,maxWidth:right-left-8);
         if (ShowStances)
             DrawStances();
     }

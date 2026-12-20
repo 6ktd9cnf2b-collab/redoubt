@@ -240,10 +240,13 @@ internal sealed partial class Landscape
                 float yaw = Mathf.Atan2(tangent.X,tangent.Y);
                 var across = sample.Across;
                 var center = Floor(sample);
-                var floor = center + Vector3.Up*Random(.011f,.023f) + across*Random(-.024f,.024f);
-                var slat = new Basis(Vector3.Up,yaw+Random(-.049f,.049f))
-                    .ScaledLocal(new(sample.Radius*Random(1.02f,1.17f)/.52f,1,Random(.92f,1.04f)));
-                var stain = new Color(i%3==0 ? "956e4e" : "846343").SrgbToLinear()*Random(.78f,1.09f);
+                var floor = center + Vector3.Up*Random(.010f,.023f) + across*Random(-.034f,.034f);
+                // Turn some of the split boards end for end. Their wear
+                // and stagger stay fixed when the mesh changes detail.
+                float twist = Random(-.072f,.072f);
+                var slat = new Basis(Vector3.Up,yaw+twist+(twist>0 ? Mathf.Pi : 0))
+                    .ScaledLocal(new(sample.Radius*Random(1.01f,1.19f)/.52f,1,Random(.88f,1.08f)));
+                var stain = new Color(twist<-.047f ? "a48664" : "886b52").SrgbToLinear()*Random(.74f,1.14f);
                 deck.Add(new(cell,new(slat,floor),stain));
                 if (fork)
                     continue;
@@ -273,27 +276,37 @@ internal sealed partial class Landscape
                     var b = Floor(next) + side*next.Across*(next.Radius-.066f);
                     var bank = (a+b)*.5f;
                     float width = i+1==path.Count ? .52f : Mathf.Clamp(a.DistanceTo(b)/.14f,.46f,1.56f);
-                    var basis = Facing(side*normal).ScaledLocal(new(width,Random(.94f,1.085f),1));
+                    var basis = Facing(side*normal).ScaledLocal(new(width,Random(.90f,1.10f),1));
                     if (InOpening(bank,basis,ladders)) continue;
-                    float tint = Random(.78f,1.12f);
+                    float tint = Random(.72f,1.13f);
                     walls.Add(new(cell,new(basis,bank),new(tint,tint,tint)));
-                    var lip = bank + normal*(side*.157f) + Vector3.Up*.438f;
-                    lip += Vector3.Up*Random(-.023f,.016f) + normal*Random(-.036f,.036f);
-                    float length = .343f*Mathf.Clamp(width,.68f,1.3f);
-                    Bag(lip,new(.215f,Random(.115f,.151f),length),
-                        i%3==0 ? "a69372" : "897754",turn+Random(-.21f,.21f));
-                    Bag(lip + normal*(.131f*side) - Vector3.Up*.076f,
-                        new(.212f,.138f,length+.018f),"766044",turn+Random(-.13f,.13f));
+                    // Settle groups of sacks together on the earthen lip,
+                    // retaining two courses per panel. Stagger the joints
+                    // along the bank, except at the ladder openings.
+                    float rise = Mathf.Sin(2.7f*bank.X+3.2f*bank.Z);
+                    var lip = bank + normal*(side*.157f+Random(-.029f,.029f));
+                    lip.Y = Mathf.Clamp(FloorAt(lip),bank.Y+.403f,bank.Y+.46f)
+                            + .013f + .018f*rise + Random(-.014f,.014f);
+                    bool exit = map.Board.Ladders.Contains(cell);
+                    float length = (exit ? .293f : .335f)*Mathf.Clamp(width,.61f,1.34f);
+                    Bag(lip,new(.22f,Random(.124f,.162f)+.014f*rise,length),
+                        tint>.93f ? "b09c7a" : "998768",turn+Random(-.22f,.22f));
+                    var offset = new Vector3(-normal.Z,0,normal.X)*(exit ? 0 : length*.23f);
+                    Bag(lip+offset+normal*(.128f*side)-Vector3.Up*(.068f+.012f*rise),
+                        new(.223f,.143f,length+.015f),"88775a",turn+Random(-.17f,.17f));
                 }
             }
             var ground = Point(cell.X,map.Grade(cell.X,cell.Y),cell.Y);
             fill.Add(new(cell,new(new Basis(Vector3.Up,Random(0,Mathf.Tau)),ground),Colors.White));
         }
         var shader = GD.Load<Shader>("res://Banks.gdshader");
+        var loam = Workshop.Bake("Loam");
         var timber = new ShaderMaterial { Shader = shader };
         timber.SetShaderParameter("timber",true);
+        timber.SetShaderParameter("loam",loam);
         timber.SetShaderParameter("surface_map",Workshop.Bake("Planks"));
         var linen = new ShaderMaterial { Shader = shader };
+        linen.SetShaderParameter("loam",loam);
         linen.SetShaderParameter("surface_map",Workshop.Bake("Linen"));
         Fit(root,"Sack",linen,sacks);
         Fit(root,"Duckboard",timber,deck);

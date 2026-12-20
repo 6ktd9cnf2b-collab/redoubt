@@ -59,7 +59,7 @@ public partial class Main
                 // (QUALITY(0)..QUALITY(10) in tonemap.glsl). Allow for
                 // bilinear taps and rounding even on a small window.
                 var transform = viewport.GetFinalTransform()*hud.GetGlobalTransformWithCanvas();
-                var area = (transform*FieldArea).Grow(21);
+                var area = (transform*RenderArea).Grow(21);
                 var start = (Vector2I)area.Position.Floor();
                 var end = (Vector2I)area.End.Ceil();
                 scissor = new Rect2I(start,end-start).Intersection(new Rect2I(default,size));

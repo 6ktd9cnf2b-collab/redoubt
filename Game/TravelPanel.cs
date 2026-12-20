@@ -40,7 +40,7 @@ public partial class Main
             Walk=Battle.PreviewWalk(view,unit,target,zone);
             walkKey=(view,unit.Id,target,zone);
         }
-        var anchor=FieldArea.HasPoint(cursor) ? cursor : Screen(target);
+        var anchor=InField(cursor) ? cursor : Screen(target);
         var text="Kein Weg";
         bool rough=false;
         if (Walk is { } walk)

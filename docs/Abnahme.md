@@ -1,3 +1,36 @@
+# Graben C in Pozières · 20. Dezember 2026
+
+Die [Spielaufnahme](screenshots/spiel/graben-c.webp) und die
+[Übersicht](screenshots/spiel/reliefkarte.webp) zeigen Schritt 97
+der Grabenherrschaft. Die Infanterie steht auf (38,27), ihr Ziel liegt
+auf (41,27). Sechs Sekunden bleiben bis zur Einnahme. Der
+[Prüflauf](Erweiterungen.md#bildzeiten-vergleichen) kontrolliert den
+Übergang zur Reliefkarte und die freie Fläche unter der Gruppenleiste.
+
+Für den getrennten Belastungstest an C bestätigten beide Seiten je 23
+Einnahmeaufträge. Je ein Lauf mit fester und bewegter Kamera auf dem
+Apple M2 Pro, macOS-Export von Godot 4.8 .NET, Metal 4, Forward+, FXAA,
+3456 × 2168 Pixel, Zoom 10, klassische KI und 60 FPS als Obergrenze.
+Die Messung umfasst jeweils 480 Bilder von Schritt 727 bis 759.
+
+| Kamera | Höchstens sichtbare Bodentrupps | Median | 95. Perzentil | 99. Perzentil | GPU pro Bild im Mittel |
+|---|---:|---:|---:|---:|---:|
+| Fest | 26 | 16,65 ms | 17,26 ms | 20,07 ms | 14,54 ms |
+| Schwenk | 25 | 16,60 ms | 18,71 ms | 25,20 ms | 15,26 ms |
+
+Im Mittel erreichten beide Läufe rund 60 Bilder pro Sekunde. Bei den
+32 Bildern mit Simulationsschritt lag das 95. Perzentil bei 30,20 bzw.
+29,59 ms. Die frühere Frontmessung wartet auf den ersten umkämpften
+Abschnitt und führt in dieser Version zu B. Ihre Bildzeiten sind daher
+kein direkter Vorher-nachher-Vergleich für C.
+
+Die Prüfungen für Gebäude, Flaggen, Gräben und Detailwechsel liefen auf
+beiden Karten. In Pozières prüfte die App 85 Grabenfelder und 30 Leitern.
+Bei der Zoomfahrt an den drei Detailgrenzen 3,8, 10 und 25 lagen die
+Bilddifferenzen bei 25,80, 16,72 und 11,56 gegenüber den Medianen von
+25,70, 16,39 und 11,53 der jeweiligen Fahrt. Auch Pakettest, Bedienung,
+Spielabnahme und der Bildvergleich des 3D-Ausschnitts bestanden.
+
 # Oberer Bildschirmrand im macOS-Vollbild · 19. Dezember 2026
 
 Auf dem MacBook mit 3456 × 2234 Pixeln beginnt das Vollbildfenster

@@ -9,6 +9,10 @@ internal sealed partial class Troops
 {
     private const float FigureScale = .74f;
     internal const float Centimetre = FigureScale * FigureMesh.Scale;
+    // Stagger the rear pair along the direction of travel. These offsets
+    // sum to zero, leaving the squad centre and selection point in place.
+    private static readonly Vector3[] FieldOffsets =
+        [new(-.024f,0,-.137f), new(.109f,0,-.071f), new(-.085f,0,.208f)];
     private static readonly StringName Portrait = "portrait", Pose = "posture", Motion = "motion";
 
     private static readonly StringName Swivel = "swivel", Drift = "drift", Collapse = "collapse";
@@ -36,6 +40,7 @@ internal sealed partial class Troops
         private Vector3 rotation;
         private Vector4 posture, motion;
         public Vector3 Position { get; private set; }
+        public Vector3 Slot { get; private set; }
         public float Scale { get; private set; }
         private bool valid;
         private (float Walk, float Swing, float Bend, float Prone, float Bob) legs;
@@ -52,7 +57,7 @@ internal sealed partial class Troops
         public void Form(Vector3 position, float scale)
         {
             // The first terrain sample needs the new global position.
-            body.Position = Position = position;
+            body.Position = Position = Slot = position;
             Scale = scale;
             Invalidate();
         }
@@ -106,7 +111,7 @@ internal sealed partial class Troops
         public Vector3 Envelope => Root.Transform * (Vector3.Up * Models.Altitude + Sway);
         public float Travel, Duration;
         public bool Jump, Climb, Scramble, Descend;
-        public float Step, Walk, Kneel, Prone, Raise, Yaw, Pulse;
+        public float Step, Walk, Kneel, Prone, Raise, Yaw, Pulse, Frontage;
         public int Attack = -100, BurstCount;
 
         public void ScaleTroop(Vector3 scale)
@@ -277,6 +282,7 @@ internal sealed partial class Troops
             delta += (float)skippedTime;
         MarkersMoving = VisibleMotion = false;
         var detail = FigureMesh.Detail(zoom);
+        bool ridge = view.Map == Somme.Pozieres || view.Map == Somme.TrenchMaps[1];
         bool changed = view.Tick != lastTick;
         UpdateBlasts(view, running, changed, delta, zoom);
         if (changed)
@@ -547,13 +553,17 @@ internal sealed partial class Troops
                 return;
 
             bool moving = walking && model.Travel < model.Duration;
+            bool fieldSquad = ridge && p.Kind == Kind.Infantry;
             float dt = running ? delta : 0;
             if (running)
             {
                 var previousRotation = root.Rotation;
                 var rotation = new Vector3(0, Mathf.LerpAngle(previousRotation.Y, model.Yaw, 1 - Mathf.Exp(-14 * dt)), 0);
                 if (previousRotation != rotation) root.Rotation = rotation;
-                model.Step += previous.DistanceTo(root.Position) * 13.45f;
+                // A full cycle covers two steps of twice the 41 cm leg
+                // reach. Infantry use a smaller scale than single figures.
+                const float cadence = Mathf.Tau / (4 * 41 * Centimetre * .73f);
+                model.Step += previous.DistanceTo(root.Position) * (fieldSquad ? cadence : 13.45f);
             }
             bool shooting = p.Firing(view.Tick) && p.Repairing == null;
             if (p.Repairing is int id && view.Own.FirstOrDefault(b => b.Id == id) is Piece site)
@@ -576,12 +586,22 @@ internal sealed partial class Troops
             bool crossing = moving && (model.Jump || model.Climb);
             float slope = moving && (model.Scramble || model.Climb) ?
                 Mathf.Sin(Mathf.Pi * model.Travel / model.Duration) : 0;
+            var formation = fieldSquad ? root.GlobalTransform : default;
+            if (fieldSquad)
+            {
+                // Close ranks on entering cover, independently of camera
+                // zoom and selection. Always sample under the new feet.
+                float space = trench || view.Crater(p.Cell) || p.Shelter != null ? 0 : 1;
+                model.Frontage = moving ? Mathf.MoveToward(model.Frontage,space,dt*6) : space;
+            }
             for (int i = 0; i < model.Bodies.Count; i++)
             {
                 var body = model.Bodies[i];
                 ref var soldier = ref model.Soldiers[i];
                 float time = clock + i * 1.29f;
                 float swing = model.Step + i * 2.16f;
+                // Flatten the speed of the supporting foot through mid-step.
+                if (fieldSquad && model.Walk > 0) swing -= .145f * Mathf.Sin(2 * swing);
                 float stagger = i * .054f;
                 float prone = Mathf.SmoothStep(.38f + stagger, 1, model.Prone);
                 float bend = Mathf.Max(Mathf.SmoothStep(stagger, 1, model.Kneel),
@@ -603,16 +623,26 @@ internal sealed partial class Troops
                 float lean = .021f + breath + .19f * slope
                     + model.Walk * ((trench ? .34f : .12f) + Mathf.Sin(2 * swing) * .026f)
                     + kneel * (trench ? .58f - raise * .41f : .23f - raise * .09f) + .068f * raise;
+                if (fieldSquad && !trench && raise < 1)
+                {
+                    // Vary the load carried over the front foot and the
+                    // direction of attention. Settle both before aiming.
+                    float relaxed = (1 - raise) * (1 - bend);
+                    float bias = (p.Id + i) % 3 - 1;
+                    lean += relaxed * (.061f + .037f*bias + .073f*model.Walk + .66f*breath);
+                    gaze += relaxed * (.12f*bias - .18f*model.Walk*gaze);
+                }
                 lean = Mathf.Lerp(lean, 1.29f, prone);
                 if (p.Repairing != null || p.Treating!=null && p.Station==null)
                     lean += .24f + .11f * Mathf.Sin(time*5);
                 float drop = 42 * kneel + 80 * prone - bob;
-                var local = soldier.Position;
+                var local = fieldSquad ? soldier.Slot + FieldOffsets[i]*model.Frontage : soldier.Position;
                 float floor = ready && !trench && !crossing ?
-                    Mathf.Clamp(landscape.FloorAt(body.GlobalPosition) - root.Position.Y, -.13f, .13f) : 0;
+                    Mathf.Clamp(landscape.FloorAt(fieldSquad ? formation*local : body.GlobalPosition) - root.Position.Y, -.13f, .13f) : 0;
                 local.Y = floor / FigureScale - drop * FigureMesh.Scale * soldier.Scale;
                 float spread = i == 0 ? -.05f : i == 1 ? .23f : -.25f;
-                var rotation = new Vector3(0, spread * (1 - .84f * raise) + .053f * Mathf.Sin(swing) * model.Walk,
+                float twist = fieldSquad ? .098f - .062f*raise : .053f;
+                var rotation = new Vector3(0, spread * (1 - .84f * raise) + twist * Mathf.Sin(swing) * model.Walk,
                     .038f * Mathf.Cos(swing) * model.Walk);
                 soldier.Apply(local, rotation, soldier.Scale, gaze, lean, new(kneel, prone, raise, kick));
             }

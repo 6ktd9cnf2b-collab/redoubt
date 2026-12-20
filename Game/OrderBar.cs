@@ -23,7 +23,7 @@ public partial class Main
         new(OrderKind.Stop,"Halt",Key.S,"Aufträge, Versorgung und Reparatur stoppen. Bodentrupps bleiben bis J oder zum Folgebefehl hier."),
         new(null,"Zentrieren",Key.C,"Kamera auf die ausgewählten Einheiten richten.")
     ];
-    private Rect2 OrderBar => new(0,BottomEdge,Size.X,Bar+OrderHeading);
+    private Rect2 OrderBar => new(0,BottomEdge,Size.X,SquadStrip ? 80 : Bar+OrderHeading);
     private bool OnOrderBar(Vector2 point) => OrderBar.HasPoint(point) && !MiniMap.HasPoint(point);
     private void OrderIcon(OrderKind? kind, Vector2 center, Color color)
     {
@@ -299,9 +299,13 @@ public partial class Main
     private void DrawOrders()
     {
         ArtilleryStatus=null;
-        Fill(OrderBar,Ink);
-        Fill(new(0,BottomEdge,Size.X,1),Hairline);
-        DrawOrderSections();
+        if (SquadStrip) DrawSquadStrip();
+        else
+        {
+            Fill(OrderBar,Ink);
+            Fill(new(0,BottomEdge,Size.X,1),Instruments ? Bronze : Hairline);
+            DrawOrderSections();
+        }
         if (expanded==null || !MenuArea.HasArea()) return;
         Fill(MenuArea,Ink);
         Frame(MenuArea,SectionColor(expanded.Value));

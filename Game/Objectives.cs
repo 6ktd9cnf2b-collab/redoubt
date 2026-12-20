@@ -32,7 +32,7 @@ public partial class Main
             Arrow(at-Vector2.Right*28,1,Brass);
             Arrow(at+Vector2.Right*28,-1,Brass);
         }
-        Text(Countdown(i),at.X,55,13,view.Captures[i].Claimant==Player ? Mine : Enemy,true);
+        Text(Countdown(i),at.X,Instruments ? 52 : 55,13,view.Captures[i].Claimant==Player ? Mine : Enemy,true);
     }
 
     private (Vector2 Edge,Vector2 Badge) MarkerPosition(Zone zone)
@@ -189,25 +189,31 @@ public partial class Main
 
             // Follow the irregular banks, including breached cells. Reuse
             // the same contour as the trench renderer in every camera angle.
-            if (!FieldArea.Grow(Pixels*5+70).HasPoint(at)) continue;
-            foreach (var loop in landscape.Outline(Location,Player,zone.Cell))
+            if (!FieldBounds.Grow(Pixels*5+70).HasPoint(at)) continue;
+            if (!Instruments || view.Control[i]!=null || view.Captures[i].Contested)
             {
-                var outline = loop.Select(p=>camera.UnprojectPosition(new Vector3(p.X,Location.Grade(p.X,p.Y)+.04f,p.Y))).ToArray();
-                canvas.DrawPolyline(outline,new Color(Ink,.64f),4,true);
-                canvas.DrawPolyline(outline,new Color(tint,.92f),1.8f,true);
+                foreach (var loop in landscape.Outline(Location,Player,zone.Cell))
+                {
+                    var outline = loop.Select(p=>camera.UnprojectPosition(new Vector3(p.X,Location.Grade(p.X,p.Y)+.04f,p.Y))).ToArray();
+                    canvas.DrawPolyline(outline,new Color(Ink,.64f),4,true);
+                    canvas.DrawPolyline(outline,new Color(tint,.92f),1.8f,true);
+                }
             }
             var (edge,marker) = MarkerPosition(zone);
             Line(edge,marker,tint,1.6f);
             ZoneMarker(i,marker,17);
-            if (Pixels < 32 || !FieldArea.HasPoint(marker)) continue;
-            string detail = ZoneStatus(i);
+            if (Pixels < 32 || !InField(marker)) continue;
+            string detail = Instruments && view.Control[i]==null && view.Captures[i] is { Contested:false, Claimant:not null } timer
+                ? $"{Remaining(timer)} s" : ZoneStatus(i);
+            if (Instruments && view.Captures[i].Claimant is Redoubt.Side taking)
+                tint = taking==Player ? Mine : Enemy;
             var label = new Rect2(marker+new Vector2(26,-13),
                 new Vector2(interfaceFont.GetStringSize(detail,fontSize:14).X+22,26));
             if (label.End.X > Size.X-10)
                 label.Position -= Vector2.Right*(label.Size.X+52);
             Fill(label,Ink);
             Frame(label,tint);
-            Text(detail,label.Position.X+11,label.Position.Y+18,14,Ivory);
+            Text(detail,label.Position.X+11,label.Position.Y+18,14,Instruments ? tint : Ivory);
         }
     }
 }

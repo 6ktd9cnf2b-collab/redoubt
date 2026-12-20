@@ -104,7 +104,7 @@ public partial class Main
         // Fixed zoom bands avoid resizing render buffers on each zoom frame.
         float span = camera.Size>=20 ? 20 : camera.Size>=10 ? 10 : 5;
         int guard = 21 + Mathf.CeilToInt(OcclusionRadius*size.Y/span);
-        var area = (transform*FieldArea).Grow(guard);
+        var area = (transform*RenderArea).Grow(guard);
         // Keep the four-pixel SSAO grid and its five rotation patterns aligned.
         var start = (Vector2I)(area.Position/20).Floor()*20;
         var end = (Vector2I)(area.End/4).Ceil()*4;
