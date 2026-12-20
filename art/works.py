@@ -17,7 +17,7 @@ from scenery import Scene, WOOD, CLOTH, IRON, EARTH, CORD, SHARD
 # UV.x selects the finish in Banks.gdshader. UV.y separates boards on
 # the muddy floor from the walls and the worn treads of an exit.
 UPRIGHT, CROSSWISE, STUD, BINDING = range(4)
-BOARDS, EXIT = 1, 2
+BOARDS, EXIT, LINING = 1, 2, 3
 
 
 def duckboard(level):
@@ -94,6 +94,57 @@ def wall(level):
                   pitch=.15,roll=.04*sin(i),edge=.002)
         m.link((.004,.391,-.026),(.016,.407,-.021),.016,'a88962')
         m.bar((.012,.219,-.085),(.002,.17,.002),'412819',pitch=.139)
+    m.finish()
+
+
+def lining(level, patched):
+    """Close-boarded revetments at C. The aisle is on the -Z side."""
+    m = Scene("LiningPatch" if patched else "Lining",level)
+    m.group = LINING
+    c = .004 if level else 0
+    # A shallow lean into the bank, with split heads above a continuous rail.
+    # Cuts, height, and the main prop keep their silhouette through all LODs.
+    boards = ((-.103,.037,.422,'937457'),(-.038,.026,.389,'b18b67'),
+              (.023,.033,.401,'846143'),(.098,.040,.417,'b38e63')) if patched else (
+              (-.098,.041,.403,'b28c64'),(-.004,.051,.435,'99744e'),(.093,.042,.394,'a98d71'))
+    m.bar((0,.169,.037),(.28,.413,.023),'493529',pitch=.15)
+    for i,(x,w,h,tone) in enumerate(boards):
+        foot = -.042
+        top = [(w-.004,h-.015),(.62*w,h+.004)]
+        if level:
+            top += [(.15*w,h-.006),(.06*w,h-.061),(-.11*w,h-.009)]
+        outline = [(-w,foot),(w,foot),*top,(-w+.004,h-.022+.019*sin(i))]
+        rings = [[((x+u,y,z+.145*(y-.15)),.54 if y==foot else 1.18+.16*u/w)
+                  for u,y in outline] for z in (-.014,.016)]
+        m.loft(rings,linear(tone),UPRIGHT,False)
+        if level:
+            m.link((x-w+.004,.024,-.034),(x-w+.004,h-.03,.016),.006,
+                   'cbaa7d',UPRIGHT,depth=.006)
+        if m.fine:
+            for j in range(3):
+                a = x+w*.76*sin(i+4*j)
+                y = .158+.04*j
+                m.bar((a,y,-.015+.145*(y-.15)),(.0017,.18-.03*j,.0026),
+                      '593c26',pitch=.144,roll=.022*sin(i-j))
+    for y,z,h,tint in ((.089,-.04,.042,'70523c'),(.325,-.009,.057,'bf9769')):
+        m.bar((0,y,z),(.284,h,.046),tint,CROSSWISE,pitch=.144,edge=c)
+        if level:
+            for x in (-.104,.097):
+                m.link((x,y,z-.033),(x,y,z-.022),.015,'524639',STUD,sides=8 if m.fine else 0)
+    # The cap rests between the lining and the lowest course of sandbags.
+    m.bar((0,.419,.038),(.284,.035,.086),'b89870',CROSSWISE,edge=c)
+    if patched:
+        m.link((-.119,.09,-.071),(.118,.318,-.038),.036,'a58361',UPRIGHT,depth=.029)
+    else:
+        m.bar((-.029,.2,-.062),(.058,.476,.061),'825d3e',pitch=.138,roll=.022,edge=c)
+        if level:
+            m.bar((-.033,.441,-.029),(.05,.01,.054),'d1b089',edge=.004)
+            for j in range(2+level):
+                m.bar((-.032,.307+j*.009,-.047),(.067,.007,.072),'594537',BINDING,
+                      pitch=.138,roll=.048*sin(j*4),edge=.002)
+    if m.fine:
+        m.bar((.047,.438,.031),(.14,.002,.003),'634636',CROSSWISE,yaw=.03)
+        m.bar((-.049,.335,-.032),(.09,.002,.002),'eed5aa',CROSSWISE)
     m.finish()
 
 
@@ -415,6 +466,8 @@ if __name__ == "__main__":
     for lod in range(3):
         duckboard(lod)
         wall(lod)
+        lining(lod,False)
+        lining(lod,True)
         ladder(lod)
         breach(lod)
         for mask in range(16):

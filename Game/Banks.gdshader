@@ -40,7 +40,7 @@ void fragment() {
         metal = 1.-step(.35,abs(UV.x-2.));
         float tie = step(2.5,UV.x);
         float board = 1.-step(.5,abs(UV.y-1.));
-        float tread = step(1.5,UV.y)*step(.5,UV.x)*(1.-step(1.5,UV.x));
+        float tread = (1.-step(.5,abs(UV.y-2.)))*step(.5,UV.x)*(1.-step(1.5,UV.x));
         // Dark waterline on the walls. On the floor the centre is worn
         // clean by boots while soil builds up along the edges of the walk.
         float line = local.y + .082*wood.b + .21*soil;
@@ -55,6 +55,14 @@ void fragment() {
         shade = 1.06 + grit*close - .30*wet + .34*scuff;
         shade += .18*(1.-smoothstep(.001,.004,pixel))*tie*cos(1048.*(local.x+.61*local.y));
         shade = mix(shade,1.18+wood.b,metal);
+        if (UV.y>2.5) {
+            // The sawn ends catch the light above the dark wet footing.
+            float cap = smoothstep(.374,.434,local.y);
+            float rings = sin(195.*plank.y+wood.r*9.+phase);
+            shade *= 1.26-.26*cap+.14*close*rings;
+            shade *= 1.+cap*(1.15*soil+.18*sin(phase));
+            dye *= vec3(1.13,1.06,.96);
+        }
         relief = wood.b*(1.16-.93*metal);
     } else {
         vec2 uv = vec2(local.z,local.x+.66*local.y) + vec2(.11,.29)*phase;

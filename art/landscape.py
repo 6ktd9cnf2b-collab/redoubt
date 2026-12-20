@@ -144,6 +144,11 @@ def smooth(a, b, x):
 
 def radius(style, angle):
     t = angle + style*1.72
+    if style>=3:
+        # Two older, slumped bowls in front of C. Keep the apron inside
+        # the same two-cell stamp as the impact craters.
+        return (.579 + .051*cos(2*t) + .029*sin(3*t) + .028*cos(5*t-.8)
+                + .014*sin(11*t) + .012*cos(17*t+style))
     return (.512 + .035*style + .044*sin(2*t) + .026*cos(3*t+.47)
             + .024*sin(6*t) + .014*cos(9*t+style))
 
@@ -168,6 +173,14 @@ def bowl(style):
             mud = 1-smooth(.78, 1.48, r+.074*ribs)
             spoil = smooth(.46, 1.01, r)*(1-smooth(1.04, 1.42, r))*(.77+.22*ribs)
             puddle = 1-smooth(.12, .67, r+.045*ribs)
+            if style>=3:
+                # Wider flat bed, scoured wall, and a low breach in one rim.
+                slip = .5+.5*cos(a+style)
+                bottom = 1-smooth(.41, 1.07-.12*slip, r)
+                y = -bottom + lip*mass*(.88-.62*slip) + .49*ribs*bottom*(1-bottom)
+                spoil *= .72-.38*slip
+                mud = 1-smooth(.88,1.53,r+.1*ribs)
+                puddle = 1-smooth(.21,.60,r+.071*ribs+.045*sin(3*a+style))
             m.vertex((x, max(-1, y), z), (mud, spoil, puddle))
             if i and j:
                 k = j*n+i
@@ -198,13 +211,17 @@ def ejecta(style, lod):
     m = Model(f"Rim{style}L{lod}")
     rng = Random(4924+style)
     n = (5, 6, 9)[lod]
-    for i in range((23, 57, 134)[lod]):
+    count = (54, 124, 222) if style>=3 else (23, 57, 134)
+    for i in range(count[lod]):
         a = i*2.4+rng.uniform(-.51, .51)
         r = radius(style, a)
         spread = rng.uniform(-.06, .105) if i < 20 else rng.uniform(-.135, .30)
         p = ray(a)*(r+spread)
         wide = rng.uniform(.033, .098) if i < 20 else rng.uniform(.012, .049)
-        if i >= 57:
+        if style>=3:
+            p = ray(a)*(r+rng.uniform(-.20,.32))
+            wide *= .85 if i<20 else 1.19
+        if i >= count[1]:
             wide *= .49
         chalk = i%9 == 4 or i%13 == 3
         dye = "b9ac8e" if chalk else rng.choice(("745338", "644833", "48382c", "896c48", "52412f"))
@@ -396,6 +413,10 @@ if __name__ == "__main__":
         for lod in range(3):
             ejecta(style, lod)
             rubble(style, lod)
+    for style in (3,4):
+        bowl(style)
+        for lod in range(3):
+            ejecta(style, lod)
     for style in range(4):
         for lod in range(3):
             tree(style, lod)

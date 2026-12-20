@@ -14,6 +14,7 @@ float field_noise(vec2 p) {
 }
 
 global uniform bool somme_ridge;
+global uniform bool pozieres_trenches;
 global uniform float map_ink;
 
 vec3 daylight(vec2 point, float seconds) {
@@ -23,6 +24,14 @@ vec3 daylight(vec2 point, float seconds) {
         vec2 p = vec2(dot(point, vec2(.076,-.049)),dot(point, vec2(.076,.124)));
         float gap = smoothstep(.16, .79, field_noise(p + vec2(.017,-.011)*seconds));
         vec3 sun = mix(vec3(.48,.57,.72),vec3(1.34,1.26,1.14),gap);
+        if (pozieres_trenches) {
+            // Narrow openings in the low cloud run along the sun's azimuth.
+            // The broad cloud layer underneath keeps the bands irregular.
+            vec2 along = vec2(dot(point,vec2(.18,.09)),dot(point,vec2(-.425,.85)));
+            float opening = field_noise(along+vec2(16.65,8.06)+vec2(.013,-.024)*seconds);
+            float shaft = smoothstep(.40,.87,.72*opening+.28*gap);
+            sun = mix(vec3(.35,.435,.56),vec3(1.52,1.32,1.12),shaft);
+        }
         return mix(sun,vec3(1.37,1.39,1.41),map_ink);
     }
     float cloud = smoothstep(.18, .79, field_noise(point * .123 + vec2(.018,-.004) * seconds));

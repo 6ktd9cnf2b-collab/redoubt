@@ -839,8 +839,11 @@ Feldern und #62 drei freie Trupps über das Szenariosystem aus #51
 prüfen können. Die Testaufstellung ist kein Eintrag in `LessonBook`.
 
 Das normale Szenario bleibt erhalten. `Scenario.WithObjectives` ersetzt
-für die Grabenherrschaft nur die alten Zonen und legt auf freien Feldern
-drei zusammenhängende Abschnitte an. Die Spaltenfolge folgt jeweils
+für die Grabenherrschaft die alten Zonen und legt auf freien Feldern
+drei zusammenhängende Abschnitte an. Vor C in Pozières kommen die
+beiden Trichter aus `Somme.PozieresForefield` hinzu. Sie belegen freie
+Felder mit `O` und unterliegen damit den normalen Regeln für Deckung,
+Ausstiegszeit und Geschütze. Die Spaltenfolge der Abschnitte folgt jeweils
 aufeinanderfolgenden Zeilen. Auch `Contest` in `PositionOrders.cs`
 verwendet diese Reihenfolge. Prüfe bei anderen Formen alle Wege, die
 Zugänge der beiden Seiten und die Konturen aus jeder Kamerarichtung.
@@ -1291,7 +1294,12 @@ und drei Trümmergruppen in je drei Detailstufen. Die Prüfung mit
 `--benchmark --pozieres --graeben --ausstattung` kontrolliert die
 Verdrängung der Modelle durch Baumaßnahmen, Ruinen und Trichter sowie
 die Tiefe der beiden Fahrspuren.
-Die drei Trichterraster kodieren die Tiefe relativ zu `Scenario.CraterDepth`.
+Die fünf Trichterraster kodieren die Tiefe relativ zu `Scenario.CraterDepth`.
+Die Formen 0 bis 2 sind auch für neue Einschläge vorgesehen. 3 und 4
+gehören in der Reihenfolge von `PozieresForefield` zu den beiden breiten
+Trichtern vor C. Die beiden Wandmodelle `Lining` und `LiningPatch` aus
+[`art/works.py`](../art/works.py) verwenden die gleiche Orientierung wie
+`Revetment`. Ihre lokale Z-Achse zeigt in die Böschung.
 Die Importdateien halten Godots automatische Detailstufen für diese
 Modelle ausgeschaltet. Die Materialbilder brauchen Mipmaps und lineare
 Farbwerte. Danach wie oben neu importieren und exportieren.
@@ -1403,8 +1411,9 @@ reguläre Einnahmebefehle ab. Pro Simulationsschritt läuft die Animation in
 des vorderen Soldaten und den Winkel seines linken Stiefels beim Zoomen.
 Sobald sechs Sekunden bis zur Einnahme bleiben,
 speichert er den sichtbaren Spielzustand bei den Kameragrößen 2, 5, 9,
-10, 16 und 25 sowie die vier Nahaufnahmen `Graben-C-Dorf.png`,
-`Graben-C-Garten.png`, `Graben-C-Strasse.png` und `Graben-C-Trupp.png`.
+10, 16 und 25 sowie die sechs Nahaufnahmen `Graben-C-Dorf.png`,
+`Graben-C-Garten.png`, `Graben-C-Strasse.png`, `Graben-C-Trichter.png`,
+`Graben-C-Graben.png` und `Graben-C-Trupp.png`.
 Bei einer einzeln gewählten Infanteriegruppe außerhalb eines Zuges prüft
 er auch die Reihenfolge der Befehle in der unteren Leiste. Auf Vorrücken,
 Deckung, Stellung und Halt folgt Freigeben. Der zweite

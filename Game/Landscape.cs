@@ -225,7 +225,6 @@ internal sealed partial class Landscape(Scenario map)
         soil.SetShaderParameter("loam",Workshop.Bake("Loam"));
         soil.SetShaderParameter("sward",Workshop.Bake("Sward"));
         soil.SetShaderParameter("chalk", village || map.Landmark!=null ? .94f : .45f);
-        soil.SetShaderParameter("wet_road",map==Somme.TrenchMaps[1]);
         soil.SetShaderParameter("extent", new Vector2(map.Board.Width, map.Board.Height));
         root.AddChild(Ground);
         var tiles = BuildGround(Ground,soil);
@@ -314,12 +313,13 @@ internal sealed partial class Landscape(Scenario map)
                 mud = Math.Max(mud,1-Mathf.SmoothStep(.31f,.86f,r));
                 continue;
             }
-            var stamp = craters[c].Sample(dx,dz);
+            var bowl = craters[c];
+            var stamp = bowl.Sample(dx,dz);
             height = Mathf.Lerp(height,CraterFloor(c),Math.Max(-stamp.X,0)) +
                 Scenario.CraterDepth*Math.Max(stamp.X,0);
             mud = Math.Max(mud,stamp.Y);
             spoil = Math.Max(spoil,stamp.Z);
-            if ((i + j*3)%4!=0) pool = Math.Max(pool,stamp.W);
+            if (bowl.Wet) pool = Math.Max(pool,stamp.W);
         }
         if (segments.TryGetValue(cell, out var samples))
         {

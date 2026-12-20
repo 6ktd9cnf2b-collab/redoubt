@@ -9,7 +9,6 @@ uniform sampler2D loam : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D sward : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D scorch : repeat_disable, filter_linear;
 uniform float chalk;
-uniform bool wet_road;
 uniform vec4 field_area = vec4(0.,0.,1.,1.);
 varying vec3 world;
 varying vec3 sky;
@@ -89,7 +88,7 @@ void fragment() {
             wet = pool;
             if (COLOR.r > 0.) {
                 float road = smoothstep(.12,.83,COLOR.r*(.55+earth));
-                float bend = wet_road && abs(p.x-45.)<1.6 ? smoothstep(15.,19.,p.y) : 0.;
+                float bend = pozieres_trenches && abs(p.x-45.)<1.6 ? smoothstep(15.,19.,p.y) : 0.;
                 float lane = UV.x + (pattern.y-.5)*.055 + (grain-.5)*.037;
                 float spread = .047 + .043*pattern.z + min(.043,.5*footprint) + .032*bend;
                 float wheel = abs(lane-(.194+.022*bend));
@@ -171,14 +170,22 @@ void fragment() {
         float ripple = 0.;
         vec3 up = mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
         if (COLOR.b > .04 || track_water>0.) {
-            vec2 d = fract(p+.5)-.5;
-            float shape = field_hash(floor(p+.5))-.5;
-            d += (pattern.xy-.5)*.043;
-            d.x += .63*shape*d.y;
-            float radius = (somme_ridge ? .119 : .099) + .06*patch + .061*shape + .064*(earth-.5) + .044*(grain-.5);
-            float basin = length(d*vec2(1.+shape*.28,1.-shape*.35)) + .082*(.54-COLOR.b);
-            float edge = somme_ridge ? max(.009,footprint*.55) : .013;
-            puddle = 1.-smoothstep(radius-edge,radius+edge,basin);
+            if (pozieres_trenches) {
+                // Follow the irregular waterline baked into the Blender bowls.
+                float level = COLOR.b+.21*(grain-.5)+.19*(earth-.5);
+                float shore = .067+min(.16,footprint*2.7);
+                puddle = smoothstep(.47-shore,.47+shore,level);
+                pool = smoothstep(.09,.5,COLOR.b);
+            } else {
+                vec2 d = fract(p+.5)-.5;
+                float shape = field_hash(floor(p+.5))-.5;
+                d += (pattern.xy-.5)*.043;
+                d.x += .63*shape*d.y;
+                float radius = (somme_ridge ? .119 : .099) + .06*patch + .061*shape + .064*(earth-.5) + .044*(grain-.5);
+                float basin = length(d*vec2(1.+shape*.28,1.-shape*.35)) + .082*(.54-COLOR.b);
+                float edge = somme_ridge ? max(.009,footprint*.55) : .013;
+                puddle = 1.-smoothstep(radius-edge,radius+edge,basin);
+            }
             ripple = surface_noise(other * vec2(47.,109.) + vec2(.73,.2)*TIME);
             if (somme_ridge) {
                 track_water *= 1.-strike;
@@ -192,6 +199,11 @@ void fragment() {
             float grazing = 1.-clamp(dot(up,VIEW),0.,1.);
             float reflection = (.16+.64*grazing*grazing+.12*ripple)*(.36+.64*pool);
             reflection += track_water*(.13*(grain-.84)+.17*ripple);
+            if (pozieres_trenches) {
+                // The muddy rim reflects less sky than the open water.
+                float depth = smoothstep(.44,.94,COLOR.b);
+                reflection *= mix(.59+.33*depth,1.,track_water);
+            }
             soil = mix(soil,mix(vec3(.05,.042,.032),vec3(.49,.64,.78),reflection),puddle);
             ROUGHNESS = mix(clamp(.94-.26*mud-.25*rut-.32*low-.31*wet-.19*trail,.26,.98),.18,puddle);
         } else {

@@ -10,7 +10,9 @@ Die [Spielansicht](screenshots/spiel/graben-c.webp) und die
 [Reliefkarte](screenshots/spiel/reliefkarte.webp) zeigen denselben Moment
 der Grabenherrschaft im macOS-Export vom 20. Dezember 2026. Die Aufnahmen
 aus [Benchmark.cs](../Game/Benchmark.cs) wurden von 3456 × 2168 auf
-1600 Pixel Breite verkleinert. Die Nahaufnahmen von [Garten und Schutt](screenshots/spiel/graben-c-garten.webp)
+1600 Pixel Breite verkleinert. Die Nahaufnahmen von [Granattrichter](screenshots/spiel/graben-c-trichter.webp),
+[Holzverschalung](screenshots/spiel/graben-c-verschalung.webp),
+[Garten und Schutt](screenshots/spiel/graben-c-garten.webp)
 und [Fahrspuren](screenshots/spiel/graben-c-strasse.webp) zeigen denselben
 Spielstand bei 1360 Pixeln Bildbreite. Die Bilder und die für Redoubt gezeichneten
 Porträts der [alliierten](../Game/Workshop/AlliedProfile.svg) und
@@ -31,6 +33,25 @@ verwenden die vorhandenen Materialtexturen. Beide Modellgruppen sind
 gemeinsame Bestandteile mehrerer Karten. Für die drei Rauchfäden in
 Pozières verwendet [RoofSmoke.cs](../Game/RoofSmoke.cs) die in Blender
 erzeugte Wolke aus [effects.py](../art/effects.py).
+
+Die beiden tiefen Granattrichter vor C stammen aus [landscape.py](../art/landscape.py).
+Die Raster `Bowl3` und `Bowl4` geben die unregelmäßige Form des Aushubs,
+den feuchten Rand und die Wasserlinie vor. [TerrainModels.cs](../Game/TerrainModels.cs)
+dreht und streckt die Erdklumpen aus `Rim3L` und `Rim4L` zusammen mit dem
+jeweiligen Raster. Beim Zoomen bleibt so der Rand an derselben Stelle.
+
+Nur Graben C in Pozières erhält die beiden Wandvarianten `Lining` und
+`LiningPatch` aus Blender. [Trenchwork.cs](../Game/Trenchwork.cs) ordnet
+die Bretter und Querstreben auch an den runden Grabenenden an und lässt
+die Leitern frei. Die Laufbretter folgen dort der Breite der Rundung.
+Die Modelle stehen unter der [MIT-Lizenz](../LICENSE).
+
+Auf der gesamten Grabenkarte von Pozières steht die [Sonne](../Game/Main.cs)
+21 Grad über dem Horizont. [Weather.gdshaderinc](../Game/Weather.gdshaderinc)
+lässt schmale Lücken in der Wolkendecke über die Landschaft ziehen.
+Boden, Pflanzen und Uniformen wechseln an denselben Stellen vom kühlen
+Schatten ins warme Licht. Die [historischen Bezüge und gestalterischen
+Entscheidungen](Somme-1916.md) sind für die Schlacht festgehalten.
 
 Auf der Grabenkarte von Pozières wachsen zwischen den Gräsern der Grundschicht
 gebogene Halme, Blattrosetten und einzelne Blütenstände. Die [Verteilung](../Game/Landscape.cs)

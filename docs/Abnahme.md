@@ -1,11 +1,48 @@
+# Trichter, Verschalung und Streiflicht an Graben C · 20. Dezember 2026
+
+Die [Spielaufnahme](screenshots/spiel/graben-c.webp) und die
+[Reliefkarte](screenshots/spiel/reliefkarte.webp) zeigen die Einnahme von C
+mit sechs Sekunden Restzeit. Der Trupp bei (38,27) läuft auf (41,27) zu.
+Mit den zusätzlichen Trichtern erreicht der Prüflauf diesen Stand in
+Schritt 99. Die Nahaufnahmen von [Trichter](screenshots/spiel/graben-c-trichter.webp),
+[Verschalung](screenshots/spiel/graben-c-verschalung.webp),
+[Garten und Schutt](screenshots/spiel/graben-c-garten.webp) und
+[Fahrspuren](screenshots/spiel/graben-c-strasse.webp) zeigen denselben
+Moment im signierten macOS-Export. Bei Zoom 9 waren beide neuen Trichter
+und die untere Einheitenleiste im Vollbild und bei 1024 × 640 Pixeln sichtbar.
+
+Der Spielkerntest prüft für beide Seiten die Deckung, die Tiefe und die
+zusätzliche halbe Sekunde beim Verlassen der Trichter auf (34,27) und
+(40,28). In der HQ-Variante bleiben beide Felder frei. Die Höhenprüfung
+in Pozières umfasste 12.160 Feldmitten und 2.080 Bauecken. Auf der
+Grabenkarte prüfte der Export 85 Grabenfelder mit 30 Leitern. An allen
+sieben Feldern von C bleiben die Zugänge zwischen den Brettern offen.
+Bei Einsturz und Wiederherstellung wechselten die Bauteile in allen drei
+Detailstufen wie vorgesehen. Die Prüfungen für 136 Gruppen von Mauern
+und Trümmern sowie für die Tiefe der Fahrspuren bestanden ebenfalls.
+
+Bei der Zoomfahrt betrug die Bilddifferenz an den Übergängen bei
+3,8, 10, 18 und 25 jeweils 20,02, 15,14, 7,63 und 11,69. Die Mediane
+der zugehörigen Bildfolgen lagen bei 19,90, 14,81, 7,62 und 11,66.
+
+Der [Belastungstest](Erweiterungen.md#bildzeiten-vergleichen) auf dem M2 Pro
+lief mit 46 Trupps bei Zoom 10 und 3456 × 2168 Pixeln. Beide Messungen
+umfassten 480 Bilder von Schritt 727 bis 759 mit einer Obergrenze von 60 Bildern/s.
+
+| Kamera | Trupps im Bild, höchstens | Bilder/s | Median | 95. Perzentil | 99. Perzentil | GPU pro Bild im Mittel |
+|---|---:|---:|---:|---:|---:|---:|
+| Fest | 27 | 60,02 | 16,62 ms | 17,07 ms | 19,66 ms | 16,25 ms |
+| Schwenk | 26 | 57,77 | 17,23 ms | 17,84 ms | 18,98 ms | 16,92 ms |
+
+Gegenüber dem vorigen Durchlauf war jeweils ein Trupp mehr gleichzeitig
+sichtbar. Die mittlere GPU-Zeit pro Bild stieg um 0,02 ms bei fester Kamera
+und um 0,26 ms beim Schwenk. Das 95. Perzentil der Bildzeiten mit
+Simulationsschritt betrug 21,05 ms bzw. 27,03 ms.
+
 # Gärten und Seitenweg an Graben C · 20. Dezember 2026
 
-Die [Spielaufnahme](screenshots/spiel/graben-c.webp), die
-[Übersicht](screenshots/spiel/reliefkarte.webp) und die Nahaufnahmen von
-[Garten und Schutt](screenshots/spiel/graben-c-garten.webp) und
-[Fahrspuren](screenshots/spiel/graben-c-strasse.webp) stammen aus dem
-signierten macOS-Export. Alle zeigen Schritt 97 der Grabenherrschaft.
-Der Trupp bei (38,27) läuft auf (41,27) zu. Bei der Auswahl eines
+Der damalige Prüflauf erreichte sechs Sekunden Restzeit in Schritt 97
+der Grabenherrschaft. Bei der Auswahl eines
 einzelnen Infanterietrupps außerhalb eines Zuges stehen Vorrücken, Deckung,
 Stellung und Halt als erste Gruppe neben dem Porträt. Freigeben bleibt
 über J erreichbar. Die Leiste war im Vollbild und im 1024 × 640 Pixel

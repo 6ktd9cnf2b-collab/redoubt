@@ -216,14 +216,43 @@ internal sealed partial class Landscape
 
     private void BuildBanks(Node3D root)
     {
-        List<Fitting> sacks = [], deck = [], walls = [], fill = [];
+        List<Fitting> sacks = [], deck = [], walls = [], fill = [], lining = [], repairs = [];
         var ladders = LadderLayout();
         var surface = Models.FieldMaterial();
+        void LineEnd(Cell cell, Sample end)
+        {
+            // A one-link course starts at the blind end. Fit a short fan of
+            // planks into the rounded cut, clear of the two opposed ladders.
+            var center = Floor(end);
+            var outward = new Vector3(-end.Tangent.X,0,-end.Tangent.Y);
+            float radius = end.Radius-.084f;
+            int count = Math.Max(3,Mathf.RoundToInt(Mathf.Pi*radius/.26f));
+            float width = radius*Mathf.Tan(Mathf.Pi/(2*count))/.14f;
+            for (int j=0;j<count;j++)
+            {
+                var n = outward.Rotated(Vector3.Up,Mathf.Pi*((j+.5f)/count-.5f));
+                var at = center+n*radius;
+                var basis = Facing(n).ScaledLocal(new(width,1+.03f*Mathf.Cos(j*4),1));
+                if (InOpening(at,basis,ladders)) continue;
+                (j%3==0 ? repairs : lining).Add(new(cell,new(basis,at),Colors.White));
+                var top = at+n*.151f+Vector3.Up*.474f;
+                var bag = Facing(n).ScaledLocal(new(width*.302f,.115f,.174f));
+                sacks.Add(new(cell,new(bag,top),new Color("ac9773").SrgbToLinear()));
+            }
+            for (float d=.131f;d<radius-.05f;d+=.131f)
+            {
+                float chord = 2*Mathf.Sqrt(radius*radius-d*d);
+                var slat = Facing(outward).ScaledLocal(new(chord/.52f,1,1));
+                deck.Add(new(cell,new(slat,center+outward*d+Vector3.Up*.014f),new Color("96765a").SrgbToLinear()));
+            }
+        }
+
         doorways = Enum.GetValues<FigureMesh.Quality>()
             .Select(level => Workshop.WithMaterial($"Shelter{(int)level}",surface)).ToArray();
         foreach (var (cell, path) in courses)
         {
             parts[cell] = [];
+            bool boarded = map==Somme.TrenchMaps[1] && map.Zones[2].Contains(cell);
             void Bag(Vector3 at, Vector3 size, string colour, float yaw)
             {
                 var (pose,tint) = Scatter(at,size,colour,yaw);
@@ -231,7 +260,9 @@ internal sealed partial class Landscape
             }
 
             bool bunker = map.Bunkers.Contains(cell);
-            bool fork = map.Board.TrenchLinks(cell).Count() > 2;
+            int links = map.Board.TrenchLinks(cell).Count();
+            bool fork = links>2;
+            if (boarded && links==1) LineEnd(cell,path[0]);
             int rear = Rear(cell,path[path.Count/2]);
             for (int i = 0; i < path.Count; i++)
             {
@@ -244,9 +275,12 @@ internal sealed partial class Landscape
                 // Turn some of the split boards end for end. Their wear
                 // and stagger stay fixed when the mesh changes detail.
                 float twist = Random(-.072f,.072f);
+                float span = sample.Radius*Random(1.01f,1.19f);
+                if (boarded) span = Math.Max(span,2*(sample.Radius-.117f));
                 var slat = new Basis(Vector3.Up,yaw+twist+(twist>0 ? Mathf.Pi : 0))
-                    .ScaledLocal(new(sample.Radius*Random(1.01f,1.19f)/.52f,1,Random(.88f,1.08f)));
+                    .ScaledLocal(new(span/.52f,1,Random(.88f,1.08f)));
                 var stain = new Color(twist<-.047f ? "a48664" : "886b52").SrgbToLinear()*Random(.74f,1.14f);
+                if (boarded) stain *= 1.24f;
                 deck.Add(new(cell,new(slat,floor),stain));
                 if (fork)
                     continue;
@@ -277,9 +311,17 @@ internal sealed partial class Landscape
                     var bank = (a+b)*.5f;
                     float width = i+1==path.Count ? .52f : Mathf.Clamp(a.DistanceTo(b)/.14f,.46f,1.56f);
                     var basis = Facing(side*normal).ScaledLocal(new(width,Random(.90f,1.10f),1));
+                    if (boarded)
+                    {
+                        // Keep the cap just above the earth even on the outside
+                        // of a bend. The paired exits must stay open on both banks.
+                        bank -= side*normal*.021f;
+                        basis.Y = Vector3.Up*(1.012f+.76f*(basis.Y.Y-1));
+                    }
                     if (InOpening(bank,basis,ladders)) continue;
                     float tint = Random(.72f,1.13f);
-                    walls.Add(new(cell,new(basis,bank),new(tint,tint,tint)));
+                    var panels = !boarded ? walls : (cell.Y+i/2+side)%3==0 ? repairs : lining;
+                    panels.Add(new(cell,new(basis,bank),new(tint,tint,tint)));
                     // Settle groups of sacks together on the earthen lip,
                     // retaining two courses per panel. Stagger the joints
                     // along the bank, except at the ladder openings.
@@ -289,11 +331,14 @@ internal sealed partial class Landscape
                             + .013f + .018f*rise + Random(-.014f,.014f);
                     bool exit = map.Board.Ladders.Contains(cell);
                     float length = (exit ? .293f : .335f)*Mathf.Clamp(width,.61f,1.34f);
-                    Bag(lip,new(.22f,Random(.124f,.162f)+.014f*rise,length),
+                    // A low western parapet leaves the coping and the duckboards visible.
+                    if (boarded) lip += normal*(.032f*side) + Vector3.Up*(side*normal.X<0 ? -.013f : .012f);
+                    float size = boarded ? .87f : 1;
+                    Bag(lip,new(.22f*size,(Random(.124f,.162f)+.014f*rise)*size,length),
                         tint>.93f ? "b09c7a" : "998768",turn+Random(-.22f,.22f));
                     var offset = new Vector3(-normal.Z,0,normal.X)*(exit ? 0 : length*.23f);
                     Bag(lip+offset+normal*(.128f*side)-Vector3.Up*(.068f+.012f*rise),
-                        new(.223f,.143f,length+.015f),"88775a",turn+Random(-.17f,.17f));
+                        new(.223f*size,.143f*size,length+.015f),"88775a",turn+Random(-.17f,.17f));
                 }
             }
             var ground = Point(cell.X,map.Grade(cell.X,cell.Y),cell.Y);
@@ -311,6 +356,8 @@ internal sealed partial class Landscape
         Fit(root,"Sack",linen,sacks);
         Fit(root,"Duckboard",timber,deck);
         Fit(root,"Revetment",timber,walls);
+        if (lining.Count>0) Fit(root,"Lining",timber,lining);
+        if (repairs.Count>0) Fit(root,"LiningPatch",timber,repairs);
         Fit(root,"Ladder",timber,ladders);
         Fit(root,"Breach",surface,fill,fill:true);
     }
