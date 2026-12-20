@@ -97,16 +97,17 @@ public partial class Main
     internal Rect2 BatchRect(int i) => BarButton(494+i*100,95);
     private Rect2 OfficerCard(int i)
     {
-        float step=(Size.X-Rail-4)/(PlatoonRecruits.Length+1);
-        float y=CardDeckTop+28;
-        return new(Rail+i*step,y,step-5,Size.Y-5-y);
+        float margin=SquadStrip ? 15 : 0;
+        float step=(Size.X-Rail-4-2*margin)/(PlatoonRecruits.Length+1);
+        float y=CardDeckTop+(SquadStrip ? 27 : 28);
+        return new(Rail+margin+i*step,y,step-5,Size.Y-(SquadStrip ? 10 : 5)-y);
     }
 
     private Rect2 OfficerButton(int i,int q)
     {
         var card=OfficerCard(i);
         float w=(card.Size.X-64)/3;
-        return new(card.Position.X+62+q*w,card.End.Y-21,w-4,18);
+        return new(card.Position.X+62+q*w,card.End.Y-(SquadStrip ? 17 : 21),w-4,SquadStrip ? 16 : 18);
     }
 
     private void BuildCard(Kind kind)
@@ -317,8 +318,9 @@ public partial class Main
         var types=PlatoonRecruits;
         var group=FocusedPlatoon();
         var box = OfficerCard(types.Length);
-        Fill(box,box.HasPoint(cursor) ? Hover : Active);
-        Frame(box,box.HasPoint(cursor) ? Mine : Brass);
+        bool strip=SquadStrip;
+        Fill(box,box.HasPoint(cursor) ? Hover : strip ? new Color(Bronze,.08f) : Active);
+        Frame(box,box.HasPoint(cursor) ? Mine : strip ? Bronze : Brass);
         float x = box.GetCenter().X, y = box.Position.Y;
         int present = group==null ? 0 : view.Members(group.Number).Count(p=>p.Kind!=Kind.Officer);
         int queued = group==null ? 0 : types.Sum(k=>view.Pending(group.Number,k));
@@ -327,7 +329,7 @@ public partial class Main
         bool ready = view.Own.Any(p=>p.Kind==Kind.Barracks && p.Ready(view.Tick));
         bool full = group==null && !view.CanFormPlatoon;
         Text(full ? "Zehn Züge erreicht" : ready ? $"{group?.Strength.Length ?? 0} / {Platoon.Limit} Plätze belegt" :
-            "N   Kaserne bauen",x,y+41,12,ready && !full ? Mine : Enemy,true);
+            "N   Kaserne bauen",x,y+(strip ? 39 : 41),12,ready && !full ? Mine : Enemy,true);
         for (int i=0; i<types.Length; i++)
         {
             var card = OfficerCard(i);
@@ -335,12 +337,21 @@ public partial class Main
             int places = view.PlacesFor(group,kind);
             var stats = Location.Info(kind);
             var pos = card.Position;
-            Fill(card,Slate);
-            Frame(card,Trim);
-            Picture(kind,new(pos.X+31,card.GetCenter().Y),42);
-            Text(stats.Name,pos.X+62,pos.Y+12,13,Ivory);
+            if (strip)
+            {
+                if (i>0) Line(pos,pos+Vector2.Down*card.Size.Y,Burnish);
+                RoleBadge(kind,new(pos.X+31,card.GetCenter().Y),16);
+                Title(stats.Name,pos.X+62,pos.Y+12,14,Ivory);
+            }
+            else
+            {
+                Fill(card,Slate);
+                Frame(card,Trim);
+                Picture(kind,new(pos.X+31,card.GetCenter().Y),42);
+                Text(stats.Name,pos.X+62,pos.Y+12,13,Ivory);
+            }
             string cost = view.UnlimitedSupply ? "Kostenlos" : $"{stats.Cost} Nachschub";
-            Text($"{cost}  ·  {stats.Seconds} s",pos.X+62,pos.Y+23,11,Muted);
+            Text($"{cost}  ·  {stats.Seconds} s",pos.X+62,pos.Y+23,11,strip ? Bronze : Muted);
             for (int j=0;j<Quantities.Length;j++)
             {
                 var r = OfficerButton(i,j);

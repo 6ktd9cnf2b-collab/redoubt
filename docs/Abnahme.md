@@ -1,3 +1,28 @@
+# Kontextleiste für Fußtrupps und Artillerie in Pozières · 20. Dezember 2026
+
+In der Grabenherrschaft verwenden einzelne Trupps, Zugmitglieder,
+Offiziere, Geschütze, ganze Züge und gemischte Gruppen dieselbe
+[Kontextleiste](screenshots/spiel/kontextleiste.webp). Der Gesundheitsbalken
+bezieht sich auf alle markierten Einheiten. Die Ausbildung bleibt beim
+Offizier und seinem Zug innerhalb der 130 logischen Pixel am unteren Rand.
+MG-Nester, Flugzeuge und Gebäude behalten ihre bisherigen Bedienelemente.
+
+Der [Prüflauf](Erweiterungen.md#kontextleiste-in-pozières-prüfen) im
+signierten macOS-Export erfasste je Spielseite und Fenstergröße alle
+511 Kombinationen der neun Einheitentypen. Bei 1024 × 640 und
+3456 × 2168 Pixeln passten Beschriftungen, Menüs und Klickflächen.
+Nach dem Abbruch der Zielwahl ließ sich ein zusätzlicher Infanterietrupp
+bestellen. Bei gemischter Auswahl blieben alle vier Feuerbefehle sichtbar.
+Die schwere Haubitze beendete das Dauerfeuer per Schaltfläche. Die
+Feldhaubitze zeigte bei Munitionsmangel die Zeit bis zur Lieferung.
+
+Paketprüfung, Bedienprüfung, Übungsheft und Kampagne bestanden. Die Abnahme im
+Fenster und im Vollbild ergab auf beiden Grabenkarten in allen zwölf
+Partien dieselben Sieger und Endstände. Bei 46 Trupps an Graben C
+und Zoom 10 lieferten die beiden Messungen über je 480 Bilder auf dem
+M2 Pro im Vollbild 58,66 Bilder/s mit fester Kamera und 56,50 Bilder/s
+beim Schwenken. Das 95. Perzentil der Bildzeit lag bei 17,46 und 18,22 ms.
+
 # Pozières in 3D bei jeder Zoomstufe · 20. Dezember 2026
 
 Der signierte macOS-Export zeigte beim [Start der Grabenherrschaft](screenshots/spiel/pozieres-start.webp)

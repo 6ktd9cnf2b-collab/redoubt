@@ -524,6 +524,20 @@ Am unteren Bildschirmrand erscheinen von links nach rechts die Bereiche, die zu
 deiner Auswahl passen. Die Taste steht jeweils rechts auf der Schaltfläche.
 Zeige auf einen ausgegrauten Befehl, um den Grund zu erfahren.
 
+In der **Grabenherrschaft in Pozières** erkennst du Fußtrupps und
+Geschütze am Abzeichen neben dem Porträt. Der Balken zeigt die
+verbleibende Gesundheit der gesamten Auswahl. Wählst du den führenden
+Offizier oder seinen ganzen Zug, siehst du darunter, wie viele Mitglieder
+dem Zugauftrag folgen und welche Marschtaktik gilt. In der unteren Reihe
+kannst du Verstärkung bestellen.
+
+![Die Kontextleiste für einen Sanitäter, eine schwere Haubitze im Dauerfeuer, einen ganzen Zug und eine gemischte Gruppe](screenshots/spiel/kontextleiste.webp)
+
+Bronzefarbene Linien trennen die Befehlsgruppen. Bei Geschützen stehen
+rechts die Zeit bis zum nächsten Schuss und der Munitionsvorrat. Wählst du
+auch Fußtrupps, findest du den Vorrat neben den Haltungen. Auf den
+übrigen Karten kennzeichnen farbige Überschriften die drei Bereiche.
+
 | Bereich | Was du dort findest | Menü |
 | --- | --- | --- |
 | **Allgemein** · Türkis | **Halt**, **Angreifen** und persönliche Befehle wie **Vorrücken**, **Deckung**, **Stellung** und **Freigeben**. | **Mehr** enthält zusätzliche Einzelbefehle, die Zielbuchstaben und bei gemischter Auswahl Befehle für einzelne Truppengattungen. |

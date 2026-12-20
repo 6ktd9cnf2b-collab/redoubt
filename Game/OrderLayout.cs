@@ -7,6 +7,7 @@ using System.Linq;
 public partial class Main
 {
     private static readonly OrderMenu[] OrderMenus=Enum.GetValues<OrderMenu>();
+    private const float BatteryWidth=275;
     private static Color SectionColor(OrderMenu id) => id switch
     {
         OrderMenu.General=>Mine, OrderMenu.Skills=>ShelterTint, _=>Brass
@@ -25,33 +26,41 @@ public partial class Main
     private sealed record SectionLayout(Rect2 Header, Rect2[] Buttons, Rect2 Menu);
     private OrderContext? layoutContext;
     private Vector2 layoutSize;
+    private bool layoutCompact;
     private SectionLayout[] orderLayout=[];
     private SectionLayout[] OrderLayout
     {
         get
         {
             var current=Commands;
-            if (!ReferenceEquals(layoutContext,current) || layoutSize!=Size)
+            // Targeting hides the officer's recruiting row between ticks.
+            bool compact=CompactStrip;
+            if (!ReferenceEquals(layoutContext,current) || layoutSize!=Size || layoutCompact!=compact)
             {
                 layoutContext=current;
                 layoutSize=Size;
-                orderLayout=ArrangeOrders(current);
+                layoutCompact=compact;
+                orderLayout=ArrangeOrders(current,compact);
             }
             return orderLayout;
         }
     }
 
-    private SectionLayout[] ArrangeOrders(OrderContext current)
+    private SectionLayout[] ArrangeOrders(OrderContext current,bool compact)
     {
         const float gap=4, divide=16;
         var sections=current.Sections;
         var layout=new SectionLayout[sections.Length];
         var widths=new float[sections.Length][];
         int items=0;
-        bool strip=SquadStrip;
-        float offset=strip ? 218 : 0;
+        bool strip=current.Strip;
+        float offset=strip ? 224 : 0;
         float spare=Size.X-Rail-8+divide-offset-(strip ? 12 : 0);
-        if (!current.HasGround && current.Units.Any(p=>p.Kind.Artillery())) spare-=275;
+        if (!current.HasGround && current.Units.Any(p=>p.Kind.Artillery())) spare-=BatteryWidth;
+        // In the strip the shortcut and count flank the icon, above the
+        // caption. Only the classic panel has section headings.
+        Font font=strip ? displayType : interfaceFont;
+        float Width(string label) => font.GetStringSize(label,fontSize:11).X;
         foreach (var section in sections)
         {
             int n=section.Buttons.Length+(section.Entries.Length>0 ? 1 : 0);
@@ -61,38 +70,44 @@ public partial class Main
             {
                 var order=section.Buttons[i];
                 string label=order==blade ? "Bajonett Auto" : Caption(order);
-                float labelWidth=interfaceFont.GetStringSize(label,fontSize:11).X;
+                float labelWidth=Width(label);
                 if (order==blade)
                 {
                     int count=Recipients(order);
-                    labelWidth=Math.Max(labelWidth,interfaceFont.GetStringSize($"Bajonett {count}/{count}",fontSize:11).X);
+                    labelWidth=Math.Max(labelWidth,Width($"Bajonett {count}/{count}"));
                 }
-                row[i]=Math.Max(58,labelWidth+KeySpace(order)+8);
+                row[i]=strip ? Math.Max(Shortcut(order).Length>1 ? 62 : 54,labelWidth+8) :
+                    Math.Max(58,labelWidth+KeySpace(order)+8);
             }
             if (section.Entries.Length>0)
-                row[^1]=interfaceFont.GetStringSize(MenuLabel(section),fontSize:12).X+32;
+                row[^1]=strip ? Math.Max(48,displayType.GetStringSize(MenuLabel(section),fontSize:12).X+8) :
+                    interfaceFont.GetStringSize(MenuLabel(section),fontSize:12).X+32;
             float minimum=section.Id==OrderMenu.Skills ? 158 : 134;
-            if (n==1) row[0]=Math.Max(row[0],minimum);
+            if (!strip && n==1) row[0]=Math.Max(row[0],minimum);
             items+=n;
             spare-=divide+row.Sum()+gap*(n-1);
         }
         // Labels and keys take priority over counts. Reserve for the largest
         // possible count so a change of orders cannot shift the next click.
-        foreach (var section in sections)
-        for (int i=0;i<section.Buttons.Length;i++)
+        if (!strip)
         {
-            var order=section.Buttons[i];
-            int count=order==release ? current.Units.Count(p=>p.Kind.GroundTroop()) :
-                order==cease ? current.Units.Count(p=>p.Kind.Artillery()) : Recipients(order);
-            float badge=BadgeWidth(order,count);
-            if (badge>spare) continue;
-            widths[(int)section.Id][i]+=badge;
-            spare-=badge;
+            foreach (var section in sections)
+            for (int i=0;i<section.Buttons.Length;i++)
+            {
+                var order=section.Buttons[i];
+                int count=order==release ? current.Units.Count(p=>p.Kind.GroundTroop()) :
+                    order==cease ? current.Units.Count(p=>p.Kind.Artillery()) : Recipients(order);
+                float badge=BadgeWidth(order,count);
+                if (badge>spare) continue;
+                widths[(int)section.Id][i]+=badge;
+                spare-=badge;
+            }
         }
         // The four lead orders share the taller icons with the portrait.
         // Only distribute spare room, keeping all other labels and keys.
         float weight=strip && spare>0 ? .65f : 0;
-        float extra=items==0 ? 0 : strip ? spare/(items+4*weight) : Math.Min(50,spare/items);
+        int lead=Math.Min(4,current.Section(OrderMenu.General).Buttons.Length);
+        float extra=items==0 ? 0 : strip ? spare/(items+lead*weight) : Math.Min(50,spare/items);
         float x=Rail+offset;
         foreach (var section in sections)
         {
@@ -102,9 +117,10 @@ public partial class Main
             Rect2 menu=default;
             for (int i=0;i<widths[index].Length;i++)
             {
-                bool primary=section.Id==OrderMenu.General && i<4;
+                bool primary=section.Id==OrderMenu.General && i<lead;
                 float width=widths[index][i]+extra*(primary ? 1+weight : 1);
-                var r=new Rect2(Mathf.Round(x),BottomEdge+(strip ? 10 : 19),Mathf.Round(x+width)-Mathf.Round(x),strip ? 64 : 30);
+                var r=new Rect2(Mathf.Round(x),BottomEdge+(compact ? 6 : strip ? 10 : 19),
+                    Mathf.Round(x+width)-Mathf.Round(x),compact ? 45 : strip ? 64 : 30);
                 if (i<buttons.Length) buttons[i]=r;
                 else menu=r;
                 x+=width+gap;
@@ -195,20 +211,26 @@ public partial class Main
             Line(peak,arrow+Vector2.Right*5,color,1.5f);
         }
         if (!current.HasGround && SelectedGuns() is { Length:>0 } guns)
+            DrawArtilleryStatus(guns,end+14,BottomEdge+19,Size.X-end-18);
+    }
+
+    private void DrawArtilleryStatus(Piece[] guns,float x,float y,float width)
+    {
+        string reserve=GunReserve(guns);
+        ArtilleryStatus=reserve;
+        bool firing=guns.Any(p=>p.Assignment is FireOrder);
+        int? next=guns.Where(p=>(!firing || p.Assignment is FireOrder) && view.HasAmmunition(p))
+            .Min(p=>(int?)p.NextShot);
+        if (next is int at)
         {
-            string reserve=GunReserve(guns);
-            ArtilleryStatus=reserve;
-            bool firing=guns.Any(p=>p.Assignment is FireOrder);
-            int? next=guns.Where(p=>(!firing || p.Assignment is FireOrder) && view.HasAmmunition(p))
-                .Min(p=>(int?)p.NextShot);
-            if (next is int at)
-            {
-                int secs=Mathf.CeilToInt((at-view.Tick)/(float)Battle.TicksPerSecond);
-                string status=secs>0 ? $"Nächster Schuss in {secs} s" : "Artillerie bereit";
-                ArtilleryStatus=status+"   ·   "+reserve;
-                Text(status,end+14,BottomEdge+19,12,Brass,maxWidth:Size.X-end-18);
-            }
-            Text(reserve,end+14,BottomEdge+37,12,next==null ? Enemy : Brass,maxWidth:Size.X-end-18);
+            int secs=Mathf.CeilToInt((at-view.Tick)/(float)Battle.TicksPerSecond);
+            string status=secs>0 ? $"Nächster Schuss in {secs} s" : "Artillerie bereit";
+            ArtilleryStatus=status+"   ·   "+reserve;
+            if (SquadStrip) Title(status,x,y,17,Ivory);
+            else Text(status,x,y,12,Brass,maxWidth:width);
         }
+        else if (SquadStrip) Title(firing ? "Feuerpause" : "Nachschub nötig",x,y,17,Ivory);
+        int size=SquadStrip && interfaceFont.GetStringSize(reserve,fontSize:12).X>width ? 11 : 12;
+        Text(reserve,x,y+18,size,next==null ? Enemy : Brass,maxWidth:width);
     }
 }

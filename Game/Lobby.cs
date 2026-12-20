@@ -156,6 +156,7 @@ public partial class Lobby : Control
                     frontDeadline = Time.GetTicksMsec()+60_000;
             }
             Choose(args.Contains("--pozieres") ? 1 : 0);
+            if (args.Contains("--kontextleiste") && args.Contains("--deutsch")) SetSide(Side.Gold);
             if (front && args.Contains("--serre"))
             {
                 SetMode(2);

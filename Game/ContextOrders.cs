@@ -9,7 +9,7 @@ public partial class Main
     // stays open across simulation ticks. Selection can change between ticks.
     private sealed record PlatoonContext(Platoon Group, Piece Officer, int Following, int Total, bool Direct);
     private sealed record OrderSection(OrderMenu Id, OrderButton[] Buttons, OrderButton[] Entries);
-    private sealed record OrderContext(Piece[] Units, bool HasGround, OrderSection[] Sections,
+    private sealed record OrderContext(Piece[] Units, bool HasGround, bool Strip, OrderSection[] Sections,
         HashSet<int> Assault,PlatoonContext? Platoon=null)
     {
         public OrderSection Section(OrderMenu menu) => Sections[(int)menu];
@@ -71,7 +71,10 @@ public partial class Main
             else skills.Add(blade);
         }
 
-        bool strip=UseSquadStrip(units);
+        // A mixed selection with buildings, MG nests or aircraft still uses
+        // the general panel. Never describe just a subset in the portrait.
+        bool strip=Instruments && units.Length>0 && units.Length==contextIds.Count &&
+            units.All(p=>p.Kind.GroundTroop() || p.Kind.Artillery());
         if (troops>0)
         {
             var march=ButtonFor(OrderKind.Advance) with { Scope=UnitScope.Ground };
@@ -82,7 +85,7 @@ public partial class Main
             if (!strip) general.Add(release);
         }
         if (units.Length>0) general.Add(ButtonFor(OrderKind.Stop));
-        if (strip) general.Add(release);
+        if (strip && troops>0) general.Add(release);
         if (units.Any(p=>p.Stats.Power>0))
             (guns && troops>0 ? more : general).Add(attack);
 
@@ -152,7 +155,7 @@ public partial class Main
         // Preserve the most frequent actions. Extra abilities stay with their
         // troop type, never in the menu for general orders or platoon command.
         int slots=formation!=null && !guns ? 2 : 4;
-        return new(units,troops>0,[
+        return new(units,troops>0,strip,[
             new(OrderMenu.General,general.ToArray(),more.ToArray()),
             new(OrderMenu.Skills,skills.Take(slots).ToArray(),skills.Skip(slots).ToArray()),
             new(OrderMenu.Platoon,officerOrders.ToArray(),management.ToArray())

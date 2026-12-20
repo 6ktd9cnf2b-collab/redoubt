@@ -621,8 +621,11 @@ public partial class Main
                 GetTree().Quit();
                 return;
             }
-            if (output!=null) await CaptureRelief(output);
-            if (output != null && !Location.IsVillage)
+            bool stripTest=OS.GetCmdlineUserArgs().Contains("--kontextleiste");
+            if (stripTest && !Instruments)
+                throw new ArgumentException("--kontextleiste benötigt --pozieres --graeben");
+            if (!stripTest && output!=null) await CaptureRelief(output);
+            if (!stripTest && output != null && !Location.IsVillage)
             {
                 if (OS.GetCmdlineUserArgs().Contains("--explosion"))
                 {
@@ -709,7 +712,7 @@ public partial class Main
                 if (match.Train(Player,factory.Id,kind) is string failure)
                     throw new Exception(failure);
             var post = session.View.Own.Single(p=>p.Kind == Kind.Barracks);
-            var plan=new PlatoonPlan([..Roster.Menu.Where(k=>k.Trained())]);
+            var plan=new PlatoonPlan(stripTest ? PlatoonPlan.Types : [..Roster.Menu.Where(k=>k.Trained())]);
             if (match.PlanOfficer(Player,post.Id,plan) is string failurePlan)
                 throw new Exception(failurePlan);
             int duration=Math.Max(Guns.Sum(k=>k.Info().BuildTicks),
@@ -727,6 +730,13 @@ public partial class Main
             view = session.View;
             // Setup advanced the simulation without drawing intermediate movement.
             troops.Reset();
+            if (stripTest)
+            {
+                await CheckSquadStrip(output);
+                CheckFrame();
+                GetTree().Quit();
+                return;
+            }
             foreach (float size in new float[] { overview, 10, 5, 2 })
             {
                 var subject = view.Own.First(p => p.Kind == Kind.Infantry).Cell;
