@@ -23,8 +23,12 @@ void vertex() {
     VERTEX.z += dot(sway,normalize(MODEL_MATRIX[2].xyz));
     // Clear vegetation displaced by a new shell crater, even in fog.
     fade = max(fade,smoothstep(.008,.025,abs(ground_at(root)-MODEL_MATRIX[3].y)));
-    VERTEX *= 1. - fade;
-    blades = COLOR.rgb * mix(.65, seeds ? 1.7 : 1.42, height);
+    VERTEX *= (1. - fade)*(1. - map_ink);
+    // Keep roots in shade and let the upper leaves bleach to straw.
+    // The stalks and their seed heads retain the same per-clump tint.
+    vec3 tip = seeds ? vec3(1.75,1.66,1.39) : vec3(1.67,1.49,1.12);
+    blades = somme_ridge ? COLOR.rgb * mix(vec3(.39,.46,.48),tip,height)
+                         : COLOR.rgb * mix(.65, seeds ? 1.7 : 1.42, height);
     NORMAL = vec3(0.,1.,0.);
 }
 
@@ -32,5 +36,5 @@ void fragment() {
     if (!FRONT_FACING) NORMAL = -NORMAL;
     ALBEDO = blades * daylight(NODE_POSITION_WORLD.xz,TIME);
     ROUGHNESS = .92;
-    BACKLIGHT = blades * .28;
+    BACKLIGHT = somme_ridge ? ALBEDO * .32 : blades * .28;
 }

@@ -24,6 +24,7 @@ public partial class Main
         clustered.Clear();
         if (camera.Size<20 || view.Platoons.Length==0) return;
         var reserved=new List<Rect2>();
+        if (Instruments && LeftEdge>0) reserved.Add(VisibleRail);
         for (int i=0;i<Location.Zones.Count;i++)
             reserved.Add(new(MapBadge(i)-Vector2.One*21,Vector2.One*42));
         foreach (var p in view.Own)
@@ -37,7 +38,7 @@ public partial class Main
         foreach (var platoon in view.Platoons)
         {
             var members=view.Members(platoon.Number).ToArray();
-            var visible=members.Where(p=>!p.Garrisoned && !p.Underground(view.Tick) && FieldArea.HasPoint(Marker(p))).ToArray();
+            var visible=members.Where(p=>!p.Garrisoned && !p.Underground(view.Tick) && InField(Marker(p))).ToArray();
             if (visible.Length<3) continue;
             var middle=visible.MaxBy(p=>visible.Count(q=>q.Cell.Within(p.Cell,4)))!;
             var nearby=visible.Where(p=>p.Cell.Within(middle.Cell,4)).ToArray();
@@ -51,7 +52,7 @@ public partial class Main
                 foreach (int sign in new[]{-1,1})
                 {
                     var box=new Rect2(center+new Vector2(sign*109-59,row*33-14),new Vector2(118,28));
-                    if (!FieldArea.Encloses(box.Grow(3)) || reserved.Any(r=>r.Intersects(box.Grow(2)))) continue;
+                    if (!FieldBounds.Encloses(box.Grow(3)) || reserved.Any(r=>r.Intersects(box.Grow(2)))) continue;
                     label=box;
                     break;
                 }
@@ -72,7 +73,7 @@ public partial class Main
             foreach (var member in view.Members(number))
             {
                 var point=Marker(member);
-                if (FieldArea.HasPoint(point))
+                if (InField(point))
                     canvas.DrawArc(point,9,0,Mathf.Tau,20,Brass,2,true);
             }
         foreach (var mark in Markers)

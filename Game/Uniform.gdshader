@@ -196,8 +196,46 @@ void fragment() {
     }
     vec2 bump = vec2(-dFdx(relief), dFdy(relief));
     NORMAL = normalize(NORMAL + vec3(bump, 0.) * near * .51);
-    ALBEDO = pigment;
-    ALBEDO *= daylight(NODE_POSITION_WORLD.xz,TIME);
+    vec3 sky = daylight(NODE_POSITION_WORLD.xz,TIME);
+    if (somme_ridge && m != 3) {
+        // Keep small silhouettes legible in the low sun. Broad highlights
+        // follow the animated surface, while stains stay in garment space.
+        float facing = clamp(abs(dot(NORMAL,VIEW)),0.,1.);
+        float edge = (1.-facing)*(1.-facing);
+        float top = max(0.,dot(NORMAL,VIEW_MATRIX[1].xyz));
+        float fade = portrait-1.;
+        float rim = .011;
+        if (m == 0 || m == 1) {
+            // The wool darkens at the hem. Exposed canvas catches more
+            // light, especially across the shoulders and rolled blanket.
+            float hem = 1.-smoothstep(74.,113.,local.y+18.*(broad-.5));
+            float dust = hem*smoothstep(.33,.79,broad+.24*(fine-.5));
+            pigment *= m == 1 ? 1.19+.23*top : 1.05+.28*top+.065*fade;
+            pigment = mix(pigment,vec3(.076,.046,.026),dust*.36);
+            rough -= .13*dust;
+            rim = m == 1 ? .051 : .028;
+            RIM = m == 1 ? .26 : .18;
+        } else if (m == 2) {
+            // Leg meshes use their joint as the origin. Mud is thickest
+            // at the soles, leaving the leather equipment above dry.
+            float mud = 1.-smoothstep(-46.,-30.,local.y+6.*(broad-.5));
+            pigment = mix(pigment,vec3(.123,.077,.041),mud*(.19+.42*broad));
+            rough = mix(rough,.42,mud);
+        } else if ((m == 4 || m == 5) && local.y > 154.) {
+            // A scuffed helmet crown and the turned rim are still visible
+            // when the distant mesh no longer has a separate metal band.
+            float crown = smoothstep(166.,178.,local.y);
+            pigment *= 1.09+.18*fade+.42*top;
+            pigment += vec3(.12,.093,.052)*top*(.28+wear+.35*crown);
+            rough = mix(.56,.39,top)+.06*(broad-.5);
+            rim = .086;
+        } else if (m == 6) {
+            pigment *= vec3(1.28,1.09,.92);
+        }
+        // Sky fill on the top planes and a thin warm grazing highlight.
+        EMISSION = pigment*(.055+.085*top) + vec3(1.,.78,.51)*rim*edge*sky;
+    }
+    ALBEDO = pigment*sky;
     METALLIC = metallic;
     ROUGHNESS = rough;
 }

@@ -19,7 +19,7 @@ public partial class Main
     private BattleView? miniView;
     private Rect2 miniBounds;
     private BattleView? objectiveView;
-    private (Transform3D Camera, float Zoom, Rect2 Field) objectiveProjection;
+    private (Transform3D Camera, float Zoom, Rect2 Field, Rect2 Rail) objectiveProjection;
 
     private void SetupHudLayers()
     {
@@ -54,6 +54,7 @@ public partial class Main
             else
             {
                 DrawOrders();
+                if (SquadStrip) return;
                 Fill(new(0,CardDeckTop,Size.X,Deck-OrderHeading),Ink);
                 Fill(new(Rail,CardDeckTop,Size.X-Rail,1),Trim);
             }
@@ -152,7 +153,7 @@ public partial class Main
 
     private void UpdateObjectives()
     {
-        var projection = (camera.Transform,camera.Size,FieldArea);
+        var projection = (camera.Transform,camera.Size,FieldArea,Instruments && !folded ? VisibleRail : default);
         if (objectiveView==null || objectiveProjection!=projection ||
             objectiveView.Side!=view.Side || objectiveView.Front?.Active!=view.Front?.Active ||
             !objectiveView.Control.SequenceEqual(view.Control) || !objectiveView.Captures.SequenceEqual(view.Captures))

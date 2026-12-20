@@ -48,7 +48,9 @@ public partial class Main
         var layout=new SectionLayout[sections.Length];
         var widths=new float[sections.Length][];
         int items=0;
-        float spare=Size.X-Rail-8+divide;
+        bool strip=SquadStrip;
+        float offset=strip ? 218 : 0;
+        float spare=Size.X-Rail-8+divide-offset-(strip ? 12 : 0);
         if (!current.HasGround && current.Units.Any(p=>p.Kind.Artillery())) spare-=275;
         foreach (var section in sections)
         {
@@ -87,8 +89,8 @@ public partial class Main
             widths[(int)section.Id][i]+=badge;
             spare-=badge;
         }
-        float extra=items==0 ? 0 : Math.Min(50,spare/items);
-        float x=Rail;
+        float extra=items==0 ? 0 : strip ? spare/items : Math.Min(50,spare/items);
+        float x=Rail+offset;
         foreach (var section in sections)
         {
             int index=(int)section.Id;
@@ -98,7 +100,7 @@ public partial class Main
             for (int i=0;i<widths[index].Length;i++)
             {
                 float width=widths[index][i]+extra;
-                var r=new Rect2(Mathf.Round(x),BottomEdge+19,Mathf.Round(x+width)-Mathf.Round(x),30);
+                var r=new Rect2(Mathf.Round(x),BottomEdge+(strip ? 10 : 19),Mathf.Round(x+width)-Mathf.Round(x),strip ? 64 : 30);
                 if (i<buttons.Length) buttons[i]=r;
                 else menu=r;
                 x+=width+gap;

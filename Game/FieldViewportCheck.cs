@@ -60,7 +60,7 @@ public partial class Main
             }
             if (first.GetSize()!=window.Size || cropped.GetSize()!=window.Size || reference.GetSize()!=window.Size)
                 throw new Exception("Feldaufnahme hat falsche Größe");
-            var bounds = window.GetFinalTransform()*hud.GetGlobalTransformWithCanvas()*FieldArea;
+            var bounds = window.GetFinalTransform()*hud.GetGlobalTransformWithCanvas()*RenderArea;
             static float Difference(Color diff) => (Mathf.Abs(diff.R)+Mathf.Abs(diff.G)+Mathf.Abs(diff.B))*85;
             double error=0, borderError=0, initialError=0;
             int samples=0, border=0;

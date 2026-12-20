@@ -1391,6 +1391,22 @@ Mausbewegung, Kamerasprung und einem Trupp, der ohne Eingabe losläuft.
 
 ## Bildzeiten vergleichen
 
+Für den Bildvergleich an Graben C in Pozières setzt der Prüflauf zwei
+reguläre Einnahmebefehle ab. Sobald sechs Sekunden bis zur Einnahme bleiben,
+speichert er den sichtbaren Spielzustand bei den Kameragrößen 2, 5, 9,
+10, 16 und 25 sowie zwei Nahaufnahmen von Dorf und Trupp. Der zweite
+Aufruf führt beide Seiten mit insgesamt 46 Bodentrupps auf C zu und
+wartet auf sichtbaren Feindkontakt im Umkreis von sechs Feldern.
+Nach 55 Bildern Vorlauf beginnt die Messung.
+
+```sh
+app="$PWD/build/Redoubt.app/Contents/MacOS/Redoubt"
+bilder="$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen/Graben-C"
+mkdir -p "$bilder"
+"$app" --fullscreen --fixed-fps 60 -- --benchmark --pozieres --graeben --graben-c --aufnahme="$bilder"
+"$app" --fullscreen --max-fps 60 -- --benchmark --pozieres --front --vergleich --graben-c --kamerafahrt --spielrate
+```
+
 `--zoomfahrt` schwenkt beim Zoomen über die Übergänge der Baum-,
 Trichter- und Grasmodelle bei 3,8, 10 und 25.
 Die Ausgabe vergleicht den quadratischen Mittelwert der Pixeldifferenzen

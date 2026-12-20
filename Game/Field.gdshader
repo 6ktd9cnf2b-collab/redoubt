@@ -182,13 +182,19 @@ void fragment() {
             rough = .54;
         } else {
             base = mix(base, vec3(.134,.147,.059), moss * .39);
-            vec2 tile = vec2(local.x*16.,(abs(local.z)+local.y*.21)*24.);
+            // The broken edges of the eight stepped courses in scenery.py
+            // run along these same mortar joints, also in the distant mesh.
+            vec2 tile = vec2(local.x/.064,abs(local.z)/.045);
             tile.x += .5*mod(floor(tile.y),2.);
-            vec2 edge = abs(fract(tile)-.5);
-            float joint = smoothstep(.429,.492,max(edge.x,edge.y))*close;
-            fade *= .71 + .21*hash(vec3(floor(tile),.37)) + .16*streak + .21*grit - .34*joint;
-            relief -= joint*.32;
-            rough = .73;
+            vec2 edge = (.5-abs(fract(tile)-.5))*vec2(.064,.045);
+            float detail = 1.-smoothstep(.013,.041,px);
+            float joint = stripe(min(edge.x,edge.y)-.0021,px*.4);
+            float fired = hash(vec3(floor(tile),.37));
+            float wear = smoothstep(.58,.85,grit*.45+streak*.55);
+            fade *= .66+.31*streak+.26*grit+detail*(.49*(fired-.5)-.44*joint);
+            base = mix(base,vec3(.33,.263,.173),wear*.24);
+            relief += (.21*fired-.42*joint)*detail;
+            rough = .71+.17*wear;
         }
     } else if (m == 19) {
         float grain = noise(vec3((local.x+local.z)*17., local.y*462.+broad*3.1, 2.4));

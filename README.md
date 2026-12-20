@@ -14,10 +14,10 @@
 # Wohin schickst du den nächsten Trupp?
 
 **Pozières, 23. Juli 1916.** Noch sechs Sekunden, dann gehört dir Graben C.
-Am anderen Ende des Dorfes braucht der Gegner noch neun Sekunden für A.
-Dazwischen liegt B. Der Graben ist noch frei.
+Am anderen Ende des Dorfes braucht der Gegner noch fünf Sekunden für A.
+Bei B beginnt er gerade mit der Einnahme.
 
-[![Pozières in der Grabenherrschaft. Oben laufen die Uhren für A und C. Links zeigt die Kaserne die Restzeit für die Infanterie.](docs/Grabenherrschaft.png)](docs/Grabenherrschaft.png)
+[![Pozières in der Grabenherrschaft. Der ausgewählte Trupp rückt auf Graben C vor. Die Kopfzeile zeigt die verbleibende Zeit für alle drei Gräben.](docs/screenshots/spiel/graben-c.webp)](docs/screenshots/spiel/graben-c.webp)
 
 <details>
 <summary><strong>Zu A</strong> · Ich will die gegnerische Uhr stoppen.</summary>

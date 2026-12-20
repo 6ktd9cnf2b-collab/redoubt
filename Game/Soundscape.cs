@@ -78,7 +78,7 @@ public partial class Main
         if (view.Tick<nextStep || camera.Size>=22 || Tactical) return;
         // A group moving together should not produce dozens of simultaneous steps.
         var movers=view.Own.Where(p=>p.Kind.GroundTroop() && !p.Underground(view.Tick) &&
-            previous.Own.Any(old=>old.Id==p.Id && old.Cell!=p.Cell) && FieldArea.HasPoint(Screen(p.Cell)))
+            previous.Own.Any(old=>old.Id==p.Id && old.Cell!=p.Cell) && InField(Screen(p.Cell)))
             .OrderBy(p=>DistanceToFocus(p.Cell));
         Cell? first=null;
         foreach (var mover in movers)

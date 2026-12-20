@@ -14,6 +14,10 @@ public partial class Main
     private float LeftEdge => folded || Inspecting ? 0 : Rail;
     private float BottomEdge => DeckTop - (Inspecting ? 0 : Bar);
     private Rect2 Sidebar => new(0,Header,Rail,BottomEdge-Header);
+    // Keep room for the rows that can appear when a platoon is selected.
+    // The part left open underneath the shortened list is playable terrain.
+    private Rect2 VisibleRail => !Instruments || EntryCount>=RowCount ? Sidebar :
+        new(0,Header,Rail,SidebarRow(Math.Max(0,EntryCount-1)).End.Y+9-Header);
     internal Rect2 FoldButton => new(folded ? 0 : Rail-38,Header+5,30,25);
     internal Rect2 GroupButton(int i) => new(8+i%2*(GroupWidth+4),Header+35+i/2*GroupStep,GroupWidth,GroupStep-4);
     internal Rect2 ClearButton(int i) => new(GroupButton(i).End.X-18,GroupButton(i).Position.Y,18,18);
@@ -228,8 +232,14 @@ public partial class Main
     {
         if (!folded)
         {
-            Fill(Sidebar,Ink);
-            Fill(new(Rail-1,Header,1,Sidebar.Size.Y),Hairline);
+            int entries = EntryCount;
+            firstRow = Math.Clamp(firstRow,0,Math.Max(0,entries-RowCount));
+            if (Instruments) Plate(VisibleRail.Grow(-2));
+            else
+            {
+                Fill(Sidebar,Ink);
+                Fill(new(Rail-1,Header,1,Sidebar.Size.Y),Hairline);
+            }
             var pole = new Vector2(11,Header+9);
             Line(pole,pole+new Vector2(0,17),Brass,2);
             canvas.DrawColoredPolygon([pole,pole+new Vector2(16,0),pole+new Vector2(12,5),
@@ -276,8 +286,6 @@ public partial class Main
             Frame(AllButton,Trim);
             Text("Mobil  Q",AllButton.GetCenter().X,ListTop-40,12,Ivory,true);
             Line(new(8,ListTop-31),new(Rail-8,ListTop-31),Trim);
-            int entries = EntryCount;
-            firstRow = Math.Clamp(firstRow,0,Math.Max(0,entries-RowCount));
             Text(firstRow<FirstBuilding ? "ZÜGE" : "GEBÄUDE",9,ListTop-12,12,Brass);
             if (entries > RowCount)
             {
@@ -386,7 +394,7 @@ public partial class Main
     }
 
     private bool InSidebar(Vector2 point) => !MenuArea.HasPoint(point) &&
-        (FoldButton.HasPoint(point) || !folded && Sidebar.HasPoint(point));
+        (FoldButton.HasPoint(point) || !folded && VisibleRail.HasPoint(point));
 
     private bool PanelClick(InputEventMouseButton click, bool right)
     {
