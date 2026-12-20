@@ -73,7 +73,7 @@ public partial class Main
 
         // A mixed selection with buildings, MG nests or aircraft still uses
         // the general panel. Never describe just a subset in the portrait.
-        bool strip=Instruments && units.Length>0 && units.Length==contextIds.Count &&
+        bool strip=units.Length>0 && units.Length==contextIds.Count &&
             units.All(p=>p.Kind.GroundTroop() || p.Kind.Artillery());
         if (troops>0)
         {

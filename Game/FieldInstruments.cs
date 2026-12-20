@@ -5,8 +5,8 @@ using System.Linq;
 
 public partial class Main
 {
-    // One layer of instruments in the ordinary trench match. Keep the
-    // existing hit boxes for the score, economy, F2 and pause controls.
+    // Only the header, sidebar and field framing are specific to Pozières.
+    // The bottom strip follows the selection in BuildCommands on every map.
     private bool Instruments => Location==Somme.TrenchMaps[1] && Stage==null && Exercise==null && !FrontMode;
     private readonly SystemFont displayType = new() { FontNames=["Iowan Old Style","Georgia","Times"] };
     private Texture2D? alliedPrint, germanPrint;

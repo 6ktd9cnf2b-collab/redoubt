@@ -173,7 +173,7 @@ public partial class Lobby
         await Frame();
         await Capture("Trommelfeuer");
         Click(active.Marker(match.View.Own.First(p=>p.Kind==Kind.Sniper)));
-        active.CheckSection(Main.OrderMenu.General,"Vorrücken","Deckung","Stellung","Freigeben","Halt","Angreifen","Patrouille","Einnehmen","Rückzug");
+        active.CheckSection(Main.OrderMenu.General,"Vorrücken","Deckung","Stellung","Halt","Freigeben","Angreifen","Patrouille","Einnehmen","Rückzug");
         Click(active.BarrageStop.GetCenter());
         await Drawn();
         Require(active.DeckText=="Feuer eingestellt   ·   3 Stellungen","Rückmeldung zum Gesamtstopp");
@@ -321,7 +321,7 @@ public partial class Lobby
         var medic=members.Single(p=>p.Kind==Kind.Medic);
         var infantry=members.First(p=>p.Kind==Kind.Infantry);
         active.CheckMissionButtons(members.Length);
-        active.CheckSection(Main.OrderMenu.General,"Deckung","Stellung","Freigeben","Halt","Angreifen");
+        active.CheckSection(Main.OrderMenu.General,"Deckung","Stellung","Halt","Freigeben","Angreifen");
         active.CheckSection(Main.OrderMenu.Skills,"Bajonett","Versorgen");
         Click(active.ListButton(Main.OrderMenu.Skills).GetCenter());
         Require(active.MenuFits(Main.OrderMenu.Skills),"Spezialfähigkeiten des Zugs");

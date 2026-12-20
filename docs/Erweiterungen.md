@@ -1386,14 +1386,17 @@ Verkleinern die Nachbarbilder getrennt. Der Export lädt die fertige
 Textur mit Mipmaps. `--bedienung` prüft die Bilder beider Seiten, die
 Abmessungen des Spielfelds und die Klickflächen.
 
-## Kontextleiste in Pozières prüfen
+## Kontextleiste auf allen Karten prüfen
 
-Für die Grabenherrschaft in Pozières gilt dieselbe Leiste für alle
-sechs Fußtrupparten und drei Geschützklassen. Das schließt einzelne
-Zugmitglieder, Offiziere, ganze Züge und gemischte Gruppen ein.
-[ContextOrders.cs](../Game/ContextOrders.cs) legt die Darstellung für
-die gesamte Auswahl fest. [FieldInstruments.cs](../Game/FieldInstruments.cs)
-zeichnet das Seitenporträt mit den Symbolen aus [Emblems.cs](../Game/Emblems.cs).
+[ContextOrders.cs](../Game/ContextOrders.cs) wählt die Leiste anhand der
+gesamten Auswahl. Alle markierten Einheiten müssen einsatzbereite Fußtrupps
+oder Geschütze sein. Mit MG-Nestern, Flugzeugen oder Gebäuden bleiben
+die bisherigen Bedienelemente erhalten. `Instruments` bestimmt in der
+Grabenherrschaft von Pozières weiterhin die Kopfzeile, die Seitenleiste
+und den Spielfeldausschnitt. Der untere Rand belegt überall 130 logische Pixel.
+
+[FieldInstruments.cs](../Game/FieldInstruments.cs) zeichnet das Seitenporträt
+mit den Symbolen aus [Emblems.cs](../Game/Emblems.cs).
 Ist die Ausbildung sichtbar, hält [OrderLayout.cs](../Game/OrderLayout.cs)
 Platz für die zusätzliche Reihe frei. Die Zielwahl kann die Ausbildung
 zwischen zwei Simulationsschritten ausblenden. Prüfe deshalb auch nach
@@ -1401,18 +1404,34 @@ dem Abbruch die Flächen für Klicks und Hinweise.
 
 ```sh
 app="$PWD/build/Redoubt.app/Contents/MacOS/Redoubt"
-bilder="$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen/Kontextleiste"
+bilder="$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen/Kontext-154"
 mkdir -p "$bilder/alliierte" "$bilder/deutsch"
-"$app" --fullscreen -- --benchmark --pozieres --graeben --kontextleiste --aufnahme="$bilder/alliierte"
-"$app" --fullscreen -- --benchmark --pozieres --graeben --kontextleiste --deutsch --aufnahme="$bilder/deutsch"
+"$app" --fullscreen -- --benchmark --kontextleiste --alle-karten --klein --aufnahme="$bilder/alliierte"
+"$app" --fullscreen -- --benchmark --kontextleiste --alle-karten --klein --deutsch --aufnahme="$bilder/deutsch"
+"$app" --fullscreen -- --benchmark --kontextleiste --alle-karten
+"$app" --fullscreen -- --benchmark --kontextleiste --alle-karten --deutsch
 ```
 
-Wiederhole beide Läufe mit `--klein` und eigenen Ausgabeordnern für
-1024 × 640 Pixel. Ohne `--aufnahme` laufen die Prüfungen ohne Bilddateien.
-[ControlsCheck.cs](../Game/ControlsCheck.cs) prüft 511 nichtleere
-Kombinationen der neun Typen, die vier direkten Feuerbefehle,
-Zugverwaltung, Ausbildung und Feuerpause. Kommen MG-Nester oder
-Flugzeuge zur Auswahl hinzu, bleibt die allgemeine Leiste zuständig.
+[ControlsCheck.cs](../Game/ControlsCheck.cs) beginnt mit der Grabenherrschaft
+in Pozières. Für jede der 511 nichtleeren Kombinationen aus sechs
+Fußtrupparten und drei Geschützklassen speichert der Test die Beschriftung,
+Taste und Klickfläche jedes Direktbefehls und Menüs. Er vergleicht damit
+Beaumont-Hamel, beide HQ-Gefechte, beide Partien mit wechselnder Front
+und die fünf freien Übungen. Der Test fasst gleichartige Zugmitglieder
+zusammen. In der freien Übung baut er nur die fehlende Artillerie.
+
+Die fünf Kampagnenmissionen und alle zwölf Aufgaben des Übungshefts
+verwenden ihre eigenen Aufstellungen. Der Test öffnet jede Aufgabe geführt,
+selbstständig und als Herausforderung mit Startwert 10001. Er prüft die
+Zielbuchstaben der jeweiligen Karte einschließlich beider Varianten von Serre.
+Der [lokale Netzwerktest](Netzwerk.md#prüfungen-wiederholen) prüft dieselbe
+Leiste im 1 gegen 1.
+
+Für eine Einzelaufnahme lasse `--alle-karten` weg. Ohne weitere Optionen
+startet das HQ-Gefecht in Beaumont-Hamel. Mit `--pozieres` wechselst du
+den Ort, mit `--graeben`, `--wechselnde-front` oder `--uebung` die Spielweise.
+Der Referenzaufruf bleibt `--benchmark --pozieres --graeben --kontextleiste`.
+Ohne `--aufnahme` läuft die Prüfung ohne Bilddateien.
 
 ## Leistung im Leerlauf messen
 

@@ -1,6 +1,7 @@
 using Godot;
 using Redoubt;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Side = Redoubt.Side;
@@ -125,83 +126,151 @@ public partial class Main
         }
     }
 
-    // The benchmark builds a real platoon, guns, MG and aircraft. Exercise
-    // every combination of troop types in the same frame and viewport.
-    private async Task CheckSquadStrip(string? output)
+    // Also used on the live selection in the loopback match.
+    internal void CheckStripSelection()
+    {
+        if (!SquadStrip || Commands.All.Contains(release)!=Commands.HasGround ||
+            Commands.All.Any(o=>o.Kind==OrderKind.Capture)!=Commands.Units.Any(p=>p.Kind.Captures()))
+            throw new Exception("Falsche Leiste, Freigabe oder Zielwahl");
+        if (SelectedGuns().Length>0)
+            CheckSection(OrderMenu.Skills,"Dauerfeuer","Trommelfeuer","Sperrfeuer","Feuer einstellen");
+        else CheckOrderLayout();
+        if (ShowStances && (StanceButton(0).Position.Y<OrderBar.End.Y || StanceButton(0).Position.X<MiniMap.End.X ||
+            StanceButton(Stances.Length-1).End.X>Size.X || CompactStrip && StanceButton(0).End.Y>OfficerCard(0).Position.Y))
+            throw new Exception("Befehle verdecken Haltung oder Ausbildung");
+
+        var previous=cursor;
+        foreach (var menu in OrderMenus.Where(ShowList))
+        {
+            expanded=menu;
+            if (!MenuFits(menu)) throw new Exception($"{menu} überragt das Feld");
+            if (OpenList.Any(o=>o.Kind==OrderKind.Capture))
+                for (int i=0;i<view.Control.Length;i++)
+                {
+                    cursor=ZoneButton(i).GetCenter();
+                    if (PointedOrder().Zone!=i || PanelHint()?.StartsWith(Letter(i))!=true)
+                        throw new Exception($"Ziel {Letter(i)} fehlt im Menü {menu}");
+                }
+            expanded=null;
+        }
+        cursor=previous;
+    }
+
+    internal readonly record struct StripTarget(string Label,Key Key,Rect2 Rect);
+
+    // Compare the same types across maps, even if a platoon has several
+    // squads of a given type or they were recruited in a different order.
+    private void CheckStripChoices(Piece[] force,Dictionary<int,StripTarget[]>? reference)
+    {
+        var groups=force.GroupBy(p=>p.Kind).OrderBy(g=>g.Key).ToArray();
+        if (groups.Length==0 || reference!=null && !groups.Select(g=>g.Key).ToHashSet().SetEquals(Recruits.Concat(Guns)))
+            throw new Exception("Testaufstellung für die Kontextleiste unvollständig");
+        foreach (var other in view.Own.Where(p=>!p.Kind.GroundTroop() && !p.Kind.Artillery()))
+        {
+            session.Select([other.Id],false);
+            if (SquadStrip) throw new Exception($"Kontextleiste mit {other.Kind}");
+            if (!other.Commandable(view.Tick)) continue;
+            session.Select([force[0].Id],true);
+            if (SquadStrip) throw new Exception($"Gemischte Kontextleiste mit {other.Kind}");
+        }
+        for (int mask=1;mask<1<<groups.Length;mask++)
+        {
+            session.Select(groups.Where((_,i)=>(mask & 1<<i)!=0).SelectMany(g=>g).Select(p=>p.Id),false);
+            CheckStripSelection();
+            if (reference==null) continue;
+            var targets=BarOrders().Select(b=>new StripTarget(Caption(b.Order),b.Order.Key,b.Rect))
+                .Concat(Commands.Sections.Where(s=>ShowList(s.Id))
+                    .Select(s=>new StripTarget(MenuLabel(s),Key.None,ListButton(s.Id)))).ToArray();
+            if (!reference.TryAdd(mask,targets) && !reference[mask].SequenceEqual(targets))
+                throw new Exception($"Abweichende Befehle oder Klickflächen bei Auswahl {mask} in {Location.Name}");
+        }
+        int count=(1<<groups.Length)-1;
+        GD.Print($"KONTEXTLEISTE · {Location.Name} · {Player} · {view.Control.Length} Ziele · {count} {(count==1 ? "Auswahl" : "Auswahlen")} · {Size}");
+    }
+
+    internal async Task CheckSquadStrip(string? output,string prefix,Dictionary<int,StripTarget[]> reference)
     {
         SetProcess(false);
+        bool full=Stage==null && Exercise==null;
+        if (full) PrepareBenchmark(true);
+        if (session.Attempt is { AwaitingPrediction:true } quiz) quiz.Predict(0);
         Resume();
         CheckPanelLayout();
-        var platoon=view.Members(view.Platoons.Single().Number).ToArray();
+        int top=Exercise!=null ? 118 : Stage!=null || FrontMode ? 104 : 62;
+        if (Stopped || Size.Y-FieldArea.End.Y!=130 || FieldArea.Position.Y!=top)
+            throw new Exception("Spielstart oder Spielfeldgrenze der Kontextleiste");
+
         var guns=view.Own.Where(p=>p.Kind.Artillery()).ToArray();
-        var force=platoon.Concat(guns).ToArray();
-        if (!force.Select(p=>p.Kind).ToHashSet().SetEquals(Recruits.Concat(Guns)))
-            throw new Exception("Testaufstellung für die Kontextleiste unvollständig");
-        void Select(params Piece[] pieces) => session.Select(pieces.Select(p=>p.Id),false);
-        foreach (var other in view.Own.Where(p=>p.Kind is Kind.Nest or Kind.Biplane))
-        {
-            Select(other,platoon[0]);
-            if (SquadStrip) throw new Exception($"Kontextleiste mit {other.Kind}");
-        }
-        for (int mask=1;mask<1<<force.Length;mask++)
-        {
-            Select(force.Where((_,i)=>(mask & 1<<i)!=0).ToArray());
-            if (!SquadStrip || Commands.All.Contains(release)!=Commands.HasGround)
-                throw new Exception($"Falsche Leiste oder Freigabe für Auswahl {mask}");
-            if (SelectedGuns().Length>0)
-                CheckSection(OrderMenu.Skills,"Dauerfeuer","Trommelfeuer","Sperrfeuer","Feuer einstellen");
-            else CheckOrderLayout();
-            if (ShowStances && OrderBar.Intersects(StanceButton(0)) ||
-                TrainingOfficer()!=null && OrderBar.Intersects(OfficerCard(0)))
-                throw new Exception("Befehle verdecken Haltung oder Ausbildung");
-            foreach (var menu in OrderMenus.Where(ShowList))
-            {
-                expanded=menu;
-                if (!MenuFits(menu)) throw new Exception($"{menu} überragt das Feld bei Auswahl {mask}");
-                expanded=null;
-            }
-        }
-        GD.Print($"KONTEXTLEISTE · {Player} · {(1<<force.Length)-1} Auswahlen · {Size}");
+        var foot=full ? view.Members(view.Platoons[0].Number).ToArray() :
+            view.Own.Where(p=>p.Kind.GroundTroop()).ToArray();
+        var force=foot.Concat(guns).ToArray();
+        CheckStripChoices(force,full ? reference : null);
 
         async Task Shot(string name,params Piece[] pieces)
         {
-            Select(pieces);
+            session.Select(pieces.Select(p=>p.Id),false);
+            CheckStripSelection();
             cursor=Vector2.Zero;
-            Center(pieces[0].Cell);
+            if (Exercise==null) Center(pieces[0].Cell);
             troops.Update(view,false,0,camera.Size);
             UpdateRings();
             hud.QueueRedraw();
-            if (output!=null) await SaveFigures(output,name);
+            if (output!=null) await SaveFigures(output,prefix+name);
             else for (int i=0;i<3;i++)
                 await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-            if (!SquadStrip || !Commands.HasGround && ArtilleryStatus?.Contains("Munition")!=true)
+            if (!SquadStrip || !Commands.HasGround && ArtilleryStatus?.Contains(
+                view.UnlimitedSupply ? "Munition unbegrenzt" : "Munition")!=true)
                 throw new Exception($"Kontextleiste oder Munition fehlt für {name}");
         }
-        foreach (var unit in force) await Shot(unit.Kind.ToString(),unit);
-        await Shot("Artillerie",guns);
-        await Shot("Gemischt",force);
-        await Shot("Zug",platoon);
-        CheckMissionButtons(platoon.Length);
+
+        foreach (var unit in force.DistinctBy(p=>p.Kind)) await Shot(unit.Kind.ToString(),unit);
+        if (guns.Length>1) await Shot("Artillerie",guns);
+        if (foot.Length>0 && guns.Length>0) await Shot("Gemischt",force);
+        foreach (var group in view.Platoons.Skip(1))
+        {
+            session.Select(view.Members(group.Number).Select(p=>p.Id),false);
+            CheckStripSelection();
+        }
+        if (view.Platoons.Length>0) await Shot("Zug",view.Members(view.Platoons[0].Number).ToArray());
+        if (!full) return;
+
+        CheckMissionButtons(foot.Length);
         void ClickOrder(OrderButton order)
         {
             cursor=BarOrders().Single(b=>b.Order==order).Rect.GetCenter();
             if (PointedOrder().Order!=order || PanelHint()==null || !OrderClick(false))
                 throw new Exception($"Befehl {order.Caption} nicht erreichbar");
         }
-        ClickOrder(Commands.Section(OrderMenu.Platoon).Buttons.First(o=>o.Key==Key.M));
+        var position=Commands.Section(OrderMenu.Platoon).Buttons.Single(o=>o.Key==Key.M);
+        ClickOrder(position);
         if (!Advancing || CompactStrip) throw new Exception("Zugziel fehlt");
         CheckOrderLayout();
-        Choose(null);
+        DiscardPlot();
         if (!CompactStrip || OrderLayout.Any(row=>row.Buttons.Any(r=>r.Intersects(StanceButton(0)))))
             throw new Exception("Zugleiste nach Zielwahl");
-        cursor=OfficerButton(0,0).GetCenter();
-        if (OrderClick(false) || !OfficerClick(false) || view.Pending(view.Platoons.Single().Number,Kind.Infantry)!=1)
-            throw new Exception("Ausbildung über die Zugleiste");
+        if (!Practice)
+        {
+            cursor=OfficerButton(0,0).GetCenter();
+            int number=view.Platoons.Single().Number;
+            if (OrderClick(false) || !OfficerClick(false) || view.Pending(number,Kind.Infantry)!=1)
+                throw new Exception("Ausbildung über die Zugleiste");
+        }
         Choose(null);
+        var goal=Location.Zones[view.Front?.Active ?? (Location.Zones.Count-1)].Cell;
+        ClickOrder(position);
+        PlotPoint(goal);
+        if (view.Platoons[0].Order?.Goal!=goal || !Highlighted(position))
+            throw new Exception("Zugziel nicht bestätigt");
+        session.Select([foot.First(p=>p.Kind==Kind.Infantry).Id],false);
+        ClickOrder(Commands.All.Single(o=>o.Key==Key.V));
+        if (!ActiveOrder(Key.V) || Recipients(release)!=1) throw new Exception("Stellung fehlt");
+        ClickOrder(release);
+        if (ActiveOrder(Key.V) || Disabled(release)==null) throw new Exception("Stellung nicht freigegeben");
 
         var gun=guns.Single(p=>p.Kind==Kind.Heavy);
-        session.Order([gun.Id],OrderKind.Barrage,point:Location.Zones[2].Cell);
-        view=session.View;
+        session.Select(force.Select(p=>p.Id),false);
+        ClickOrder(bombard);
+        PlotPoint(goal);
         await Shot("Dauerfeuer",gun);
         if (Recipients(cease)!=1 || !Highlighted(bombard)) throw new Exception("Dauerfeuer fehlt");
         ClickOrder(cease);
@@ -210,19 +279,94 @@ public partial class Main
         Choose(null);
         var field=guns.Single(p=>p.Kind==Kind.Field);
         var target=view.Board.Cells().Where(c=>field.Stats.Reaches(field.Cell,c))
-            .MinBy(c=>c.Distance(Location.Zones[2].Cell));
+            .MinBy(c=>c.Distance(goal));
         session.Order([field.Id],OrderKind.Barrage,point:target);
         for (int i=0;i<3*Battle.DeliveryTicks && session.View.HasAmmunition(field);i++) session.Match.Advance();
         view=session.View;
+        if (Practice)
+        {
+            await Shot("Unbegrenzt",field);
+            if (!view.UnlimitedSupply || !Highlighted(bombard)) throw new Exception("Unbegrenzte Munition fehlt");
+            SwitchSide();
+            if (Player==InitialSide || SquadStrip) throw new Exception("Leiste nach Seitenwechsel");
+            await Shot("Seitenwechsel",view.Members(1).ToArray());
+            return;
+        }
         await Shot("Feuerpause",field);
         if (ArtilleryStatus!=$"Dauerfeuer · Warte auf Munition · {view.DeliverySeconds} s")
             throw new Exception($"Feuerpause fehlt · {ArtilleryStatus}");
+        int delivery=Battle.DeliveryTicks-view.Tick%Battle.DeliveryTicks;
+        for (int i=0;i<=delivery;i++) session.Match.Advance();
+        view=session.View;
+        await Shot("Lieferung",field);
+        if (view.Own.Single(p=>p.Id==field.Id).LastAttack!=view.Tick || !Highlighted(bombard) ||
+            ArtilleryStatus?.Contains("Munition für ca.")!=true)
+            throw new Exception($"Feuer nicht wieder aufgenommen · {ArtilleryStatus}");
     }
 }
 
 // --bedienung uses the exported game's viewport, clock and real command paths.
 public partial class Lobby
 {
+    // --benchmark --kontextleiste keeps the single-map invocation for
+    // individual captures. --alle-karten reuses the actual lobby launches.
+    private async Task CheckContextMaps()
+    {
+        var args=OS.GetCmdlineUserArgs();
+        string? output=args.FirstOrDefault(a=>a.StartsWith("--aufnahme="))?.Split('=',2)[1];
+        var window=GetWindow();
+        var expected=(window.Mode,window.Size);
+        var reference=new Dictionary<int,Main.StripTarget[]>();
+        async Task Run(string prefix,Lesson? lesson=null)
+        {
+            GD.Print($"KONTEXTTEST {(prefix.Length==0 ? Map.Name : prefix.TrimEnd('-'))}");
+            Launch(lesson);
+            var active=game ?? throw new Exception("Testpartie fehlt");
+            await active.CheckSquadStrip(output,prefix,reference);
+            using var frame=window.GetTexture().GetImage();
+            if ((window.Mode,window.Size)!=expected || frame.GetSize()!=window.Size)
+                throw new Exception($"Bildausgabe geändert · {window.Mode} {frame.GetSize()}");
+            Return();
+            await Frame();
+        }
+
+        if (!args.Contains("--alle-karten"))
+        {
+            if (args.Contains("--wechselnde-front")) SetMode(3);
+            await Run("");
+        }
+        else
+        {
+            // Start with the reference layout in the Pozières trench match.
+            foreach (var (mode,maps) in new[]{ (1,Somme.TrenchMaps), (0,Somme.Maps),
+                                                (3,Somme.TrenchMaps), (2,Somme.PracticeMaps) })
+            {
+                SetMode(mode);
+                for (int i=maps.Count-1;i>=0;i--)
+                {
+                    Choose(i);
+                    await Run($"{modes[mode].Text}-{Map.Name}-");
+                }
+            }
+            SetMode(4);
+            foreach (var mission in CampaignMission.All)
+            {
+                missionIndex=(int)mission.Id;
+                Refresh();
+                await Run($"Kampagne-{mission.Id}-");
+            }
+            SetMode(2);
+            foreach (var entry in LessonBook.Entries)
+            foreach (var mode in Enum.GetValues<LessonMode>())
+            {
+                int seed=mode==LessonMode.Challenge ? LessonBook.FirstVariant+1 : LessonBook.ReferenceSeed;
+                var lesson=LessonBook.Open(new(entry.Id,entry.Version,side,seed,mode,Source:RunSource.Check));
+                await Run($"{entry.Id}-{mode}-",lesson);
+            }
+        }
+        GD.Print($"KONTEXTLEISTE OK · {side} · {window.Mode} {window.Size}");
+    }
+
     private void CheckPointer(Main active,Vector2 point,string expected,bool alt=false)
     {
         using var motion=new InputEventMouseMotion { Position=point, GlobalPosition=point, AltPressed=alt };
