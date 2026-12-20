@@ -119,6 +119,20 @@ public sealed partial class Battle
         !unit.Packed && unit.Kind.Artillery() && map.Board.Contains(aim) && unit.Stats.Reaches(unit.Cell,aim) &&
         !((map.TrenchVictory || unit.Kind==Kind.Heavy) && map.Headquarters(unit.Side.Other()).Contains(aim));
 
+    // Decide whether F needs a field click before issuing (or queuing) an order.
+    // Use the same contacts and target rules as AttackNearest, including smoke.
+    public bool HasArtilleryTarget(BattleView view, IEnumerable<Piece> guns) =>
+        guns.Any(gun => gun.Side==view.Side && gun.Kind.Artillery() && gun.Commandable(view.Tick) &&
+            view.Contacts.Any(enemy => CanAttack(gun,enemy,view)));
+
+    private static bool InAttackRange(Piece unit, Piece enemy, BattleView view)
+    {
+        if (unit.Kind.Mobile() && !unit.Kind.Artillery()) return true;
+        var aim=enemy.AimFrom(unit);
+        return unit.Kind.Artillery() ? CanBombard(unit,view.Map,aim) && !view.FriendlyHouse(aim) :
+            unit.Stats.Reaches(unit.Cell,aim);
+    }
+
     private bool CanAttack(Piece unit, Piece enemy, BattleView view) =>
         unit.Stats.Power > 0 && !Ignored(enemy) &&
         // Enemy HQs stay marked on the map even when out of sight.
@@ -126,7 +140,7 @@ public sealed partial class Battle
         ClearSight(unit,enemy) &&
         (!enemy.Kind.Airborne() || unit.Kind.CanEngageAir() &&
             (enemy.Kind == Kind.Balloon || enemy.Ready(view.Tick))) &&
-        (unit.Kind.Mobile() && !unit.Kind.Artillery() || unit.Stats.Reaches(unit.Cell,enemy.AimFrom(unit)));
+        InAttackRange(unit,enemy,view);
 
     private bool AttackNearest(Piece unit, BattleView view)
     {

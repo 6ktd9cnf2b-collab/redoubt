@@ -22,7 +22,8 @@ public partial class Lobby
     private static string[][] PassKeys(bool gun)
     {
         string[] commands=[..bindings[0].Where(row=>row.Split('|')[0] is not
-            ("G" or "Umschalt + G" or "I" or "T" or "Umschalt + T" or "E")),
+            ("G" or "Umschalt + G" or "I" or "T" or "Umschalt + T" or "E"))
+            .Select(row=>!gun && row.StartsWith("F|") ? "F|Feind angreifen" : row),
             "T|Rückzug", "Umschalt + T|Rückzug aller Fußtrupps"];
         string[] selection=[..bindings[1].Where(row=>row.Split('|')[0] is not
             ("X" or "Z + Ziffer" or "Zugmenü" or "Shift + Rechtsklick" or "Rechtsklick")),

@@ -465,6 +465,43 @@ public partial class Lobby
         }
     }
 
+    private async Task CheckGunAttack(Main active)
+    {
+        var session=active.Current;
+        Piece Gun() => session.View.Own.Single(p=>p.Kind.Artillery());
+        var gun=Gun();
+        var aim=gun.Cell with { X=gun.Cell.X+10 };
+        Click(active.Marker(gun));
+        Require(session.Selection.SetEquals([gun.Id]) && !session.View.Visible(aim),"Gebirgskanone ohne Sichtkontakt");
+        Click(active.OrderRect(OrderKind.Attack).GetCenter());
+        await Drawn();
+        Require(active.DeckText.Contains("4–12 Felder"),"Reichweite bei manueller Zielwahl");
+        await Capture(active.Practice ? "Übung-Gebirgskanone-Zielwahl" : "Gebirgskanone-Zielwahl");
+        Click(active.Screen(gun.Cell));
+        Require(Gun().Assignment==null && session.Selection.Contains(gun.Id),"Mindestabstand der Gebirgskanone");
+        Click(active.Screen(aim));
+        active._Process(Session.StepSeconds);
+        var shot=Gun();
+        Require(shot.Assignment is FireOrder { Mode:OrderKind.Barrage } && shot.LastAim==aim,
+            "Angreifen über die Leiste feuert auf das gewählte Feld");
+        Press(Key.F);
+        Press(Key.Escape);
+        Require(session.Selection.Contains(gun.Id) && Gun()==shot,"Abbruch erhält den Feuerauftrag");
+        Press(Key.S);
+        Press(Key.F);
+        var next=aim with { X=aim.X+1 };
+        Click(active.ExercisePoint(next));
+        Require(Gun().Target==next && Gun().NextShot==shot.NextShot,"F und Minikarte erhalten die Nachladezeit");
+        Press(Key.F,shift:true);
+        Click(active.Screen(aim),MouseButton.Right);
+        Require(Gun().Target==next,"Rechtsklick bricht die Zielwahl ab");
+        Click(active.Screen(new(30,24)),MouseButton.Right);
+        Press(Key.F);
+        await Drawn();
+        Require(Gun().Packed && active.DeckText.Contains("Transport"),"Transport statt Reichweitenfehler");
+        GD.Print($"GEBIRGSKANONE OK · {(active.Practice ? "Übung" : "Kampagne")}");
+    }
+
     private async Task CheckFreePractice()
     {
         try
@@ -565,6 +602,8 @@ public partial class Lobby
                         RestartGame();
                         Require(session.Match!=original,"Neues Übungsgefecht · "+label);
                         CheckPracticeStart(active,map,setup,player);
+                        if (map.IsWinter && setup==0 && player==Side.Blue)
+                            await CheckGunAttack(active);
                         await LeaveMatch(active);
                         Require(practice && !book && location==index && practiceSetup==setup && side==player &&
                             Map==map,"Übungsauswahl nach Rückkehr · "+label);

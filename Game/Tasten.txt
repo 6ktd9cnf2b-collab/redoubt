@@ -1,5 +1,5 @@
 Befehle
-F|Feind angreifen
+F|Angreifen, ggf. Geschützziel wählen
 G|Nächsten Graben stürmen
 Umschalt + G|Grabenangriff aller Züge
 M|Vorrücken, dann Ziel wählen

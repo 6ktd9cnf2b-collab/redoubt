@@ -179,7 +179,7 @@ internal static class WinterRules
         const Side side=Side.Blue;
         var battle=Solo(side,new(14,25),Kind.Light);
         BattleView View()=>battle.Observe(side);
-        Piece Gun()=>View().Own.Single();
+        Piece Gun()=>View().Own.Single(p=>p.Kind.Artillery());
         Cell target=new(30,24);
         Check(Battle.GunDestinationError(View(),new HashSet<int>{0},new(16,26))!=null,"Tiefschnee");
         var plan=Battle.PreviewWalk(View(),Gun(),target)!;
@@ -193,5 +193,15 @@ internal static class WinterRules
         battle.Command(side,[0],null);
         for(int i=0;i<=Battle.RollTicks;i++) battle.Advance();
         Check(!Gun().Packed && Gun().Cell==target && Gun().Assignment==null,"Abbruch");
+
+        // A scout can spot a target beyond the gun's own sight and the Somme light gun's range.
+        var aim=new Cell(20,24);
+        battle.Add(side.Other(),Kind.Infantry,aim,0);
+        Check(!battle.HasArtilleryTarget(View(),[Gun()]),"Kein verdecktes Angriffsziel");
+        battle.Add(side,Kind.Infantry,new(21,24),0);
+        Check(battle.HasArtilleryTarget(View(),[Gun()]),"Aufgeklärtes Angriffsziel");
+        battle.Order(side,[Gun().Id],OrderKind.Attack);
+        battle.Advance();
+        Check(Gun().LastAim==aim,"Gebirgskanone feuert auf Sichtmeldung");
     }
 }

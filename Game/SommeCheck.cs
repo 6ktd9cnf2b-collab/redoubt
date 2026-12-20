@@ -307,6 +307,8 @@ public partial class Lobby
                 }
                 active._Process(1);
                 await Capture($"Uschok-{mission.Name}-{army}-Aufstellung");
+                if (mission.Id==Chapter.PassAttack && army==Side.Blue)
+                    await CheckGunAttack(active);
                 await LeaveMatch(active);
             }
         }

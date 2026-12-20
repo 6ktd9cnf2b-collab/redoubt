@@ -140,6 +140,11 @@ public partial class Main
         p.Kind.Artillery() ? UnitScope.Artillery : UnitScope.Other;
     private static readonly OrderButton assault = new(OrderKind.Assault,"Graben stürmen",Key.G,
         "Graben anklicken. G stürmt die nächste Linie, Umschalt + G schickt alle Züge.",Scope:UnitScope.Ground);
+    private static readonly OrderButton gunAttack = ButtonFor(OrderKind.Attack) with
+    {
+        Scope=UnitScope.Artillery,
+        Hint="Auf das Feld eines sichtbaren Gegners feuern. Ist keiner in Reichweite, Zielfeld für Dauerfeuer anklicken."
+    };
     private static readonly OrderButton bombard = new(OrderKind.Barrage,"Dauerfeuer",Key.F,
         "Ein Kartenfeld wählen, auch im Nebel. Die Artillerie feuert bis zum Stopp.",Scope:UnitScope.Artillery);
     private static readonly OrderButton drum = new(OrderKind.Assault,"Trommelfeuer",Key.None,
@@ -349,6 +354,18 @@ public partial class Main
         if (order==blade) { ToggleBayonet(); return; }
         Choose(null);
         var list=order.Scope;
+        if (list==UnitScope.Artillery)
+        {
+            var guns=SelectedGuns();
+            if (guns.Length>0 && guns.All(p=>p.Packed))
+            {
+                Notify(guns.Any(p=>p.Target!=null) ? "Gebirgskanone im Transport   ·   S zum Anhalten und Aufbauen" :
+                    "Gebirgskanone wird aufgebaut   ·   Aufbau abwarten");
+                return;
+            }
+            if (order.Kind==OrderKind.Attack && !session.Match.HasArtilleryTarget(view,guns))
+                order=bombard;
+        }
         if (order.Helper is Kind helper)
         {
             assisting=helper;

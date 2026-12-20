@@ -194,8 +194,12 @@ bleibt die Rast im Freien möglich. Eine Rast heilt keine Verwundung.
 Die **Gebirgskanone** lässt sich mit Rechtsklick über die Passstraße
 und die schmalen Pfade verlegen. Abbau und Aufbau dauern je zwei
 Sekunden. Mit **S** lässt sich der Marsch abbrechen. Die Bedienung
-baut die Kanone am Haltepunkt wieder auf. **Umschalt + F** befiehlt
-Dauerfeuer, **I** Sperrfeuer. Die Reichweite beträgt 4 bis 12 Felder.
+baut die Kanone am Haltepunkt wieder auf. Wähle die aufgebaute Kanone
+und drücke **F** oder klicke auf **Angreifen**. Ist kein sichtbarer Gegner
+in Reichweite, klicke auf ein Feld zwischen den beiden Reichweitenringen
+(4 bis 12 Felder). Die Kanone feuert auf dieses Feld, bis du **Feuer
+einstellen** wählst oder einen neuen Auftrag gibst. Mit **Umschalt + F**
+wählst du das Feld immer selbst. **I** startet die Zielwahl für Sperrfeuer.
 Die Gewehrtrupps führen hier weder Handgranaten noch aufgepflanzte
 Bajonette. Nur bewaffnete Infanterie kann einen Hinterhalt legen.
 
@@ -737,7 +741,7 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 
 | Taste | Schaltfläche | Wirkung |
 | --- | --- | --- |
-| F | Angreifen | Einheiten bevorzugen sichtbare Flammenwerfer in Reichweite. Sonst wählen sie den nächsten angreifbaren Gegner. Bei Sichtverlust oder Ausschaltung endet die Verfolgung. Artillerie behält das gewählte Feld als Ziel. |
+| F | Angreifen | Einheiten bevorzugen sichtbare Flammenwerfer in Reichweite. Sonst wählen sie den nächsten angreifbaren Gegner. Bei Sichtverlust oder Ausschaltung endet die Verfolgung. Artillerie behält das gewählte Feld als Ziel. Greifen nur Geschütze an und findet keines ein Ziel, wählst du das Feld selbst. |
 | G | [Graben stürmen](#grabenangriff-und-trommelfeuer) | Die Auswahl greift den nächsten erreichbaren gegnerischen Graben an. |
 | Umschalt + G | Grabenangriff aller Züge | Jeder geführte Zug mit freien Sturmtrupps greift die nächste erreichbare Linie an. Die Auswahl bleibt erhalten. |
 | M | Vorrücken / Position | Ziel anklicken. Trupps halten zum Kampf an und setzen den Marsch anschließend fort. Für einen geführten Zug gilt die [Zugtaktik](#taktik-bei-feindkontakt). |
@@ -1676,9 +1680,14 @@ weiter hinten gelegenen Linie. Ein **Rechtsklick** auf freien Boden verlegt
 die Auswahl mit halber Infanteriegeschwindigkeit. Gräben einschließlich
 Leitern und Einbruchstellen, Trichter und die Talsenke sind gesperrt.
 
-Geschütze feuern nur auf Befehl. **F** wählt einen sichtbaren Gegner,
-**Umschalt + F** ein Feld und **I** eine Linie. **Angreifen** steht bei
-den allgemeinen Befehlen, bei mitgewählten Fußtrupps im Menü **Mehr**. **Dauerfeuer**,
+Geschütze feuern nur auf Befehl. **Angreifen** (**F**) nimmt das Feld
+eines sichtbaren Gegners in Reichweite unter Feuer. Findet keines der
+gewählten Geschütze ein Ziel, öffnet sich die Zielwahl für **Dauerfeuer**.
+Klicke auf der Karte oder Minikarte ein Feld in Reichweite an. Mit
+**Esc** oder Rechtsklick bleibt der bisherige Auftrag erhalten.
+Bei einer gemischten Auswahl wählst du unter **Mehr** den Befehl
+**Angriff · Artillerie**, um nur die Geschütze zu beauftragen.
+**Umschalt + F** lässt dich immer ein Feld wählen, **I** eine Linie. **Dauerfeuer**,
 **Trommelfeuer**, **Sperrfeuer** und **Feuer einstellen** stehen direkt
 in der Leiste.
 Ein Feuerauftrag beendet die Fahrt nach dem aktuellen Schritt. Erst im

@@ -52,6 +52,12 @@ public partial class Lobby
         var before=match.View.Own;
         Click(active.Special("Feuer einstellen").GetCenter());
         Require(before.SequenceEqual(match.View.Own),"Inaktiver Teilstopp verändert Aufträge");
+        Click(active.ListButton(Main.OrderMenu.General).GetCenter());
+        Click(active.GunAttackEntry.GetCenter());
+        await Drawn();
+        Require(active.DeckText.Contains("Zielfeld anklicken"),"Angriff nur für Artillerie ohne Sichtziel");
+        Press(Key.Escape);
+        Require(before.SequenceEqual(match.View.Own),"Abbruch des Teilangriffs verändert Aufträge");
         await Frame();
         await Capture("Artilleriebefehle");
         Click(active.OrderRect(OrderKind.Barrage).GetCenter());

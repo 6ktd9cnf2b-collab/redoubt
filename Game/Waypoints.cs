@@ -24,6 +24,10 @@ public partial class Main
     private Piece[] SelectedGuns() => view.Own.Where(p=>session.Selection.Contains(p.Id) &&
         p.Kind.Artillery() && p.Ready(view.Tick)).ToArray();
 
+    private static string? GunRange(Piece[] guns) =>
+        guns.Length>0 && guns.All(p=>p.Kind==guns[0].Kind) ?
+            $"{guns[0].Stats.MinimumRange}–{guns[0].Stats.Range} Felder" : null;
+
     private bool CanPlot(OrderKind order,UnitScope? list) => view.Own.Any(p =>
         session.Selection.Contains(p.Id) && p.Commandable(view.Tick) && (list==null || Category(p)==list) &&
         (order switch
@@ -61,7 +65,12 @@ public partial class Main
         if (plotting==OrderKind.FireLine)
             return plotStart==null ? "Sperrfeuer   ·   Linie ziehen oder zwei Felder anklicken   ·   Esc bricht ab" :
                 "Sperrfeuer   ·   Endpunkt wählen   ·   Rot wird ausgelassen   ·   Esc bricht ab";
-        string action = plotting==OrderKind.Barrage ? "Dauerfeuer   ·   Kartenfeld wählen" :
+        if (plotting==OrderKind.Barrage)
+        {
+            string range=GunRange(SelectedGuns()) is string reach ? $" ({reach})" : "";
+            return $"Dauerfeuer   ·   Zielfeld anklicken{range}   ·   Esc oder Rechtsklick zum Abbrechen";
+        }
+        string action =
             plotting==OrderKind.Ambush ? "Hinterhalt   ·   Haus oder Trichter wählen" :
             plotting==OrderKind.Assault ? "Gegnerischen Graben wählen" :
             plotting==OrderKind.Advance && Commands.Platoon is { Direct:true } ? "Position   ·   Zugziel anklicken" :
@@ -128,8 +137,10 @@ public partial class Main
             var guns = SelectedGuns();
             if (Location.Headquarters(Player.Other()).Contains(point) && guns.All(p=>p.Kind==Kind.Heavy))
                 return "Schwere Artillerie kann das gegnerische HQ nicht direkt anvisieren";
-            return view.Board.Contains(point) && guns.Any(p=>Battle.CanBombard(p,Location,point)) ?
-                null : "Keine ausgewählte Artillerie in Reichweite";
+            if (!view.Board.Contains(point)) return "Ein Kartenfeld wählen";
+            if (guns.Any(p=>Battle.CanBombard(p,Location,point))) return null;
+            return GunRange(guns) is string range ? $"Außer Reichweite   ·   Zulässiger Abstand   {range}" :
+                "Keine ausgewählte Artillerie in Reichweite";
         }
         if (Battle.PointError(view,point) is string error)
             return error;
