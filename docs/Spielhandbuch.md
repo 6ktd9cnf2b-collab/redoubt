@@ -21,7 +21,7 @@ beginne mit dem [Schnellstart im Gefecht](#schnellstart-im-gefecht).
 | Grabenherrschaft | Mit drei Gräben um 300 Punkte spielen. Beide HQs bleiben unzerstörbar. | Zehn Sekunden ohne Gegner im Abschnitt sichern den Besitz bis zur Rückeroberung. |
 | [Wechselnde Front](#wechselnde-front) | Zwei Runden gewinnen. | In jeder Runde zählt die Besitzzeit an einem anderen Graben. |
 | Kampagnen | Spiele die fünf Missionen an der [Somme](#kampagne-die-somme) oder drei am [Uschok-Pass](#kampagne-karpatenwinter-1915). | Die Einweisung nennt Ziel und Zeitlimit. |
-| Üben | In der freien Übung beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | In der freien Übung gelten die Zonenregeln des HQ-Gefechts. Im Heft steht das Regelwerk bei der Aufgabe. |
+| Üben | Auf allen sechs Karten beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | Die freie Übung hat keine Siegbedingung. Im Heft steht das Regelwerk bei der Aufgabe. |
 
 HQ-Gefecht, Grabenherrschaft und freie Übung haben kein Zeitlimit. Fallen im HQ-Gefecht beide Hauptquartiere im
 selben Schritt, endet die Partie unentschieden.
@@ -467,9 +467,29 @@ Bestzeit aus. Menschliche Versuche fließen nicht ins KI-Training ein.
 
 ### Freie Übung
 
-Wähle **Üben → Freie Übung**, eine Karte, deine Startseite und **Übung
-starten**. Auf allen fünf Karten führst du beide Seiten. Jede hat ein HQ und
-**drei vollständige Züge**. Zu jedem Zug gehören ein Offizier, sechs
+Unter **Üben → Freie Übung** kannst du sofort an allen sechs Orten üben.
+Wähle die Karte, gegebenenfalls die Variante, deine Startseite und
+**Übung starten**. Wenn du aus der Kampagnenauswahl oder einem
+Grabenmodus zu **Üben** wechselst, ist die passende Karte vorausgewählt.
+Ein Klick auf das Kartenbild oder den Ortsnamen wählt die erste Variante.
+
+![Alle sechs Orte und die drei Aufstellungen am Uschok-Pass](screenshots/spiel/freie-uebung.png)
+
+| Ort | Auswahl |
+| --- | --- |
+| Beaumont-Hamel, Pozières und Serre | **Grundkarte** mit A und B oder [**Grabenabschnitte** mit A, B und C](screenshots/spiel/serre-uebung.png). Einen Abschnitt übernimmst du nach zehn Sekunden allein im Graben. |
+| La Boisselle und Longueval | Grundkarte mit Krater oder Dorf und Wald. |
+| Uschok-Pass | **Passangriff** mit Gebirgskanone, **Nachschub** mit drei unbewaffneten Lasttrupps oder **Rückzug** mit zwei erschöpften Trupps. |
+
+Am **Uschok-Pass** übst du mit der festen Einsatzgruppe der gewählten
+Lage. Alle drei Aufstellungen stehen auch vor dem ersten Kampagnensieg
+bereit. Die [Winterregeln](#kampagne-karpatenwinter-1915) gelten weiterhin.
+Probiere etwa aus, was ein russischer Posten vom Kamm aus vor und während
+eines Schneeschauers sieht. Trupps am Talausgang oder bei Sianki bleiben
+steuerbar. Es gibt keine Lieferwertung und keinen Eintrag im Kampagnenstand.
+
+An der **Somme** hat jede Seite ein HQ und **drei vollständige Züge**.
+Zu jedem Zug gehören ein Offizier, sechs
 Infanterietrupps, zwei Flammenwerfer, zwei Scharfschützen, ein Pionier
 und ein Sanitäter.
 
@@ -487,9 +507,10 @@ Auswahlgruppen und ihre eigenen F2-Einstellungen.
 
 Es gibt keine Gegner-KI, kein Zeitlimit und keine Siegbedingung. Die
 Trupps reagieren weiter entsprechend ihren Aufträgen und ihrer Autonomie.
-Nachschub und Artilleriemunition sind beidseits unbegrenzt. Baugebiete,
-Bauzeiten und die Dauer der Ausbildung bleiben gleich. Besetze A oder B, um weiter vorn
-zu bauen. **R** stellt die sechs Züge wieder her und wechselt zurück zur
+Nachschub und Artilleriemunition sind beidseits unbegrenzt. An der Somme
+bleiben die Baugebiete, Bauzeiten und die Dauer der Ausbildung erhalten.
+Am Uschok-Pass gibt es keinen Bau und keine Nachbestellungen.
+**R** stellt die gewählte Aufstellung wieder her und wechselt zurück zur
 Startseite. Über die **Leertaste** und **Zur Auswahl** kommst du ins Hauptmenü.
 
 #### La Boisselle am 1. Juli 1916
@@ -624,7 +645,7 @@ Beim Heranzoomen siehst du wieder die Einzeltrupps.
 
 ### Befehlsleiste
 
-Auf allen fünf Karten findest du bei gleicher Auswahl die Befehle an
+Auf den fünf Somme-Karten findest du bei gleicher Auswahl die Befehle an
 derselben Stelle. Das gilt auch im **1 gegen 1**, in der Kampagne und
 beim Üben. Das Porträt zeigt deine Seite, die Abzeichen kennzeichnen
 Fußtrupps und Geschütze. Der Balken zeigt die verbleibende Gesundheit

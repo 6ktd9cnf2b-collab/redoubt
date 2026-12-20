@@ -644,6 +644,7 @@ public partial class Lobby
         await CheckSideSwitch(active);
         await CheckAmbush(active);
         await LeaveExercise();
+        Click(modes[0].GetGlobalRect().GetCenter());
         Click(levels[(int)Difficulty.Normal].GetGlobalRect().GetCenter());
         GD.Print("ÜBUNG UND TASTEN OK");
     }

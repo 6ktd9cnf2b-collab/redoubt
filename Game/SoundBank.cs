@@ -18,7 +18,7 @@ internal sealed class SoundBank
     private readonly Dictionary<(Kind,Redoubt.Side,bool),AudioStream> reports=[];
     private int sampleSurface;
     internal bool IsTest { get; }=OS.GetCmdlineUserArgs().Any(a=>a is "--abnahme" or "--bedienung" or
-        "--wintertest" or "--sommetest" or "--spiele" or "--pakettest" or "--benchmark" or "--uebungskarten" or "--la-boisselle"
+        "--wintertest" or "--freie-uebung" or "--sommetest" or "--spiele" or "--pakettest" or "--benchmark" or "--uebungskarten" or "--la-boisselle"
         or "--ki-test" or "--beendentest");
     private string FileName => IsTest ? "user://ton-test.cfg" : "user://ton.cfg";
 

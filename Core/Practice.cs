@@ -1,5 +1,33 @@
 namespace Redoubt;
 
+public static class Practice
+{
+    public static IReadOnlyList<Scenario> Maps { get; } = [..Somme.PracticeMaps,Uschok.Map];
+
+    private static readonly IReadOnlyList<Scenario>[] trenches =
+    [
+        [Somme.Beaumont,Somme.TrenchMaps[0]],
+        [Somme.Pozieres,Somme.TrenchMaps[1]],
+        [Somme.Serre,Somme.SerreSections]
+    ];
+
+    public static IReadOnlyList<Scenario> Variants(Scenario map) =>
+        trenches.FirstOrDefault(pair=>pair.Contains(map)) ?? [map];
+
+    // The chosen Somme map already includes its terrain variant. At Uschok
+    // the same terrain hosts three different starting forces and weather cycles.
+    public static Battle Create(Scenario map,int seed,int setup=0) =>
+        new(map,seed,practice:true,setup);
+
+    internal static IEnumerable<Deployment> Starts(Scenario map,int setup)
+    {
+        if (!map.IsWinter) return map.Starts.Where(p=>p.Kind==Kind.HQ);
+        if (setup<0 || setup>=CampaignMission.Winter.Count)
+            throw new ArgumentOutOfRangeException(nameof(setup));
+        return CampaignMission.Winter[setup].WinterStarts();
+    }
+}
+
 public sealed partial class Battle
 {
     private static readonly Kind[] practicePlatoon =

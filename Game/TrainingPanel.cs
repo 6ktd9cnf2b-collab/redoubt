@@ -114,6 +114,11 @@ public partial class Main
 
     private void BuildCard(Kind kind)
     {
+        if (WinterPractice)
+        {
+            Notify("Am Uschok-Pass sind Trupps und Gebäude fest vorgegeben.");
+            return;
+        }
         if (!kind.Mobile())
         {
             if (SelectedBuilding!=null)

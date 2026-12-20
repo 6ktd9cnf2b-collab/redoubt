@@ -56,9 +56,11 @@ public partial class Main
             var button = SideButton;
             Fill(button,button.HasPoint(cursor) ? Hover : Slate);
             Frame(button,Brass);
-            Text(Player==Redoubt.Side.Blue ? "Alliierte" : "Deutsches Reich",button.Position.X+11,button.Position.Y+18,15,Mine);
+            string army=WinterPractice ? Location.Unit(Player) :
+                Player==Redoubt.Side.Blue ? "Alliierte" : "Deutsches Reich";
+            Text(army,button.Position.X+11,button.Position.Y+18,WinterPractice ? 13 : 15,Mine);
             Text("Seite wechseln",button.Position.X+11,button.Position.Y+35,13,Ivory);
-            Text("F3",button.End.X-22,button.Position.Y+27,15,Brass,true);
+            Text("F3",button.End.X-22,button.Position.Y+(WinterPractice ? 35 : 27),15,Brass,true);
         }
     }
 
@@ -96,6 +98,10 @@ public partial class Main
         {
             Health(view.Own.FirstOrDefault(p=>p.Kind==Kind.HQ),mid-246,Mine,"Eigenes HQ");
             if (!Practice) Health(view.Contacts.FirstOrDefault(p=>p.Kind==Kind.HQ),mid+65,Enemy,"Gegnerisches HQ");
+        }
+        else if (PracticeObjectives)
+        {
+            Title(WinterPractice ? "Ziele" : "Gräben",mid-210,37,16,Brass,true);
         }
         else if (ColumnButtons)
         {
@@ -164,7 +170,7 @@ public partial class Main
         if (view.UnlimitedSupply)
         {
             int font=StripFont("Unbegrenzt",75,15);
-            Title("Unbegrenzt",stock+35,37,font,Ivory);
+            if (!Location.IsWinter) Title("Unbegrenzt",stock+35,37,font,Ivory);
             Title("Unbegrenzt",ammo+32,37,font,Ivory);
             return;
         }

@@ -47,10 +47,14 @@ public sealed partial class Battle
     private Side? winner;
 
     public Battle(Scenario map, int seed = 1916, bool practice = false)
-        : this(map,seed,practice,map.Starts.Where(s=>!practice || s.Kind==Kind.HQ))
+        : this(map,seed,practice,setup:0) { }
+
+    internal Battle(Scenario map,int seed,bool practice,int setup)
+        : this(map,seed,practice,practice ? Practice.Starts(map,setup) : map.Starts)
     {
-        if (practice && !map.IsWinter)
-            DeployPlatoons();
+        if (!practice) return;
+        if (map.IsWinter) PrepareWinter(CampaignMission.Winter[setup].Id);
+        else DeployPlatoons();
     }
 
     internal Battle(Scenario map, int seed, bool practice, IEnumerable<Deployment> starts)

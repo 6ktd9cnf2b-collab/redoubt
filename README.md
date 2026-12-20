@@ -105,10 +105,12 @@ Zwei Zusatzaufgaben je Karte bringen dir bis zu 15 Sterne insgesamt.
 | [![Ein Einschlag erhellt den Graben neben einem kahlen Baum in Beaumont-Hamel.](docs/screenshots/spiel/beaumont-hamel.jpg)](docs/screenshots/spiel/beaumont-hamel.jpg) | [![In Pozières nähern sich Trupps einem besetzten Graben, über dem noch Rauch liegt.](docs/screenshots/spiel/pozieres.jpg)](docs/screenshots/spiel/pozieres.jpg) |
 | Vom Hang zur Y-Schlucht liegt fast alles offen. Ein kahler Baum hilft dir, dich zwischen den Trichtern zu orientieren. | Folge der Dorfstraße zwischen Häusern und Gärten zum Höhenrücken. Dreh die Kamera, bis du in den Graben blicken kannst. |
 
-In der [freien Übung](docs/Spielhandbuch.md#freie-übung) kommen **La Boisselle**,
-**Longueval** und **Serre** dazu. Wechsle mit <kbd>F3</kbd> die Seite.
-Die Kamera bleibt stehen. Was war eben noch zu sehen und verschwindet
-jetzt im Dunkeln?
+Unter [Üben → Freie Übung](docs/Spielhandbuch.md#freie-übung) kannst du
+alle sechs Orte sofort spielen. Probiere in **Beaumont-Hamel**, **Pozières**
+und **Serre** auch die Grabenabschnitte aus. Am **Uschok-Pass** stehen
+die Aufstellungen für Passangriff, Nachschub und Rückzug bereit.
+Mit <kbd>F3</kbd> wechselst du die Seite bei unveränderter Kameraposition.
+So kannst du sehen, welche Trupps die andere Seite erkennt.
 
 | [La Boisselle · 1. Juli](docs/Somme-1916.md#la-boisselle--1-juli-1916-vormittag) | [Longueval · 15. Juli](docs/Somme-1916.md#longueval-und-delville-wood--15-juli-1916-morgens) |
 | :--- | :--- |

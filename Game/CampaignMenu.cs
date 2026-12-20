@@ -18,17 +18,15 @@ public partial class Lobby
     private string CampaignFile(bool winter) =>
         $"user://{(winter ? "karpatenwinter-1915" : "somme")}{(sounds.IsTest ? "-test" : "")}.cfg";
 
-    private Texture2D winterPreview=null!;
     private Texture2D ChapterPreview => Stage.Id switch
     {
         Chapter.Beaumont => trenchPreviews[0], Chapter.Pozieres => trenchPreviews[1],
         Chapter.LaBoisselle => previews[2], Chapter.Longueval => previews[3],
-        Chapter.Serre => previews[4], _ => winterPreview
+        Chapter.Serre => previews[4], _ => previews[5]
     };
 
     private void SetupCampaign()
     {
-        if (ResourceLoader.Exists("res://Uschok.png")) winterPreview=GD.Load<Texture2D>("res://Uschok.png");
         if (!sounds.IsTest)
         {
             ReadCampaign();
@@ -83,8 +81,8 @@ public partial class Lobby
     {
         foreach (var b in levels) b.Disabled=campaign && !Stage.Opponent;
         foreach (var b in campaigns) b.Visible=campaign;
-        sides[0].Text=campaign && winterCampaign ? "Österreich-Ungarn" : "Alliierte";
-        sides[1].Text=campaign && winterCampaign ? "Russisches Kaiserreich" : "Deutsches Reich";
+        sides[0].Text=!book && Map.IsWinter ? "Österreich-Ungarn" : "Alliierte";
+        sides[1].Text=!book && Map.IsWinter ? "Russisches Kaiserreich" : "Deutsches Reich";
         for (int i=0;i<chapters.Length;i++)
         {
             var b=chapters[i];

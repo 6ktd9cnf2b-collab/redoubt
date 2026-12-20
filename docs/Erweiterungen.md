@@ -828,9 +828,14 @@ Modellübergabe der freien Trupps bleibt unverändert.
 
 ## Ein Ziel oder eine Karte ergänzen
 
-Für eine reine Übungskarte wie [La Boisselle](../Core/LaBoisselle.cs)
-ergänze `Somme.PracticeMaps`, die Ortswahl und die Vorschau in
-[Lobby.cs](../Game/Lobby.cs). `Somme.Maps` und `Somme.TrenchMaps`
+Die freie Übung verwendet den gemeinsamen Katalog
+[`Practice.Maps`](../Core/Practice.cs). Er enthält die fünf Einträge
+aus `Somme.PracticeMaps` sowie den Uschok-Pass. Füge neue Orte dort und
+bei den Vorschaubildern in [Lobby.cs](../Game/Lobby.cs) ein.
+[PracticeMenu.cs](../Game/PracticeMenu.cs) übernimmt beim Wechsel zu
+**Üben** den Ort und die Variante aus der bisherigen Auswahl.
+`Practice.Variants` ordnet der Grundkarte gegebenenfalls die Variante
+mit Grabenabschnitten zu. `Somme.Maps` und `Somme.TrenchMaps`
 bestimmen die regulären Gefechte und die Vergleichsreihen aus #30.
 Das Heft verwendet für Übungsvarianten desselben Orts die Vorschau
 der Grundkarte. [Longueval und Serre](../Core/PracticeMaps.cs)
@@ -839,8 +844,13 @@ Mittellinien entstehen aus den benachbarten Wegfeldern. Bei Longueval
 beschreibt `ClosePassage` für den Zeitvergleich eine neue Instanz,
 bei Serre ergänzt `WithObjectives` die drei Grabenabschnitte.
 Aufstellung, Schäden durch Übungsereignisse, Hinweise und Auswertung
-gehören zur jeweiligen Aufgabe. Die freie Übung verwendet weiterhin
-die gemeinsame Aufstellung aus [Practice.cs](../Core/Practice.cs).
+gehören zur jeweiligen Aufgabe. In der freien Übung an der Somme
+erzeugt `DeployPlatoons` drei vollständige Züge je Seite.
+`Practice.Create` verwendet am Uschok-Pass den gewählten Index
+in `CampaignMission.Winter` für Trupps, Wetter und Anfangszustand.
+Die Regeln bleiben `BattleRules.FreePractice`. Es entsteht kein
+`CampaignRun`. Dadurch bleiben Trupps an beiden Ausgängen steuerbar.
+Die eigenständige Zielwahl lässt die unbewaffneten Lasttrupps aus.
 
 In La Boisselle steht `C` für die Mitte des Großkraters. Halte den
 gesamten Umriss in der Karte frei. Der Konstruktor weist Überschneidungen
@@ -1031,7 +1041,8 @@ angefordertes Release.
    [Build-Skript](../.github/release.py) prüft die SHA-256-Werte der
    Godot-Downloads, exportiert das Spiel und entpackt das fertige ZIP.
    Der Aufruf `--headless -- --pakettest` startet darin drei Gefechtsmodi
-   auf je zwei Karten, alle fünf Missionen und die freie Übung auf allen fünf Karten.
+   auf je zwei Karten, die fünf Somme-Missionen und alle elf freien
+   Aufstellungen auf sechs Karten.
    Auf dem Mac werden außerdem Signatur und Architekturen geprüft.
 4. Nur der Tag-Lauf erzeugt nach beiden erfolgreichen Tests einen
    Release-Entwurf mit den ZIPs und `SHA256SUMS.txt`. Vor der Veröffentlichung
@@ -1093,6 +1104,7 @@ app="$PWD/build/Redoubt.app/Contents/MacOS/Redoubt"
 ausgabe="$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen"
 mkdir -p "$ausgabe/abnahme" "$ausgabe/bilder" "$ausgabe/ausfahrten" "$ausgabe/effekte"
 "$app" --windowed -- --sommetest --fensterstart --klein --aufnahme="$ausgabe/abnahme"
+"$app" --fullscreen -- --freie-uebung --klein --aufnahme="$ausgabe/abnahme"
 "$app" --fullscreen -- --bedienung --klein --aufnahme="$ausgabe/abnahme"
 "$app" --fullscreen -- --bedienung --aufnahme="$ausgabe/bilder"
 "$app" --fullscreen -- --spiele --klein --aufnahme="$ausgabe/abnahme"
@@ -1487,7 +1499,7 @@ Für jede der 511 nichtleeren Kombinationen aus sechs
 Fußtrupparten und drei Geschützklassen speichert der Test die Beschriftung,
 Taste und Klickfläche jedes Direktbefehls und Menüs. Er vergleicht damit
 Beaumont-Hamel, beide HQ-Gefechte, beide Partien mit wechselnder Front
-und die fünf freien Übungen. Der Test fasst gleichartige Zugmitglieder
+und die fünf Somme-Grundkarten im freien Üben. Der Test fasst gleichartige Zugmitglieder
 zusammen. In der freien Übung baut er nur die fehlende Artillerie.
 
 Die fünf Kampagnenmissionen und alle zwölf Aufgaben des Übungshefts
@@ -1497,7 +1509,12 @@ Zielbuchstaben der jeweiligen Karte einschließlich beider Varianten von Serre.
 Der [lokale Netzwerktest](Netzwerk.md#prüfungen-wiederholen) prüft alle
 drei Leisten im 1 gegen 1.
 
-Prüfe für die freie Übung zusätzlich `--la-boisselle` und `--uebungskarten`.
+[`Checks.dll --uebungskarten`](../Checks/FreePractice.cs) prüft den
+gesamten Katalog auf beiden Seiten, einschließlich der Ausgabe von
+Befehlen, des Wetters und der Neustarts. [`--freie-uebung`](../Game/ExportCheck.cs)
+prüft im Spiel die sechs Kartenbilder, die elf Aufstellungen und beide
+Startseiten. Der Lauf wechselt durch Kampagne, Übungsheft und HQ-Gefecht.
+Prüfe für die Somme-Orte zusätzlich `--la-boisselle` und `--uebungskarten`.
 [LaBoisselleCheck.cs](../Game/LaBoisselleCheck.cs) klickt das gleiche Ziel
 auf dem Gelände und auf der Minikarte an. Der gezeichnete Weg muss mit
 der [Vorschau des Spielkerns](../Core/TravelPreview.cs) vor dem Auftrag

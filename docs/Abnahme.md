@@ -1,3 +1,22 @@
+# Freie Übung auf allen Karten · 20. Dezember 2026
+
+Im signierten macOS-Export auf dem M2 Pro mit Godot 4.8 .NET, Metal 4.0
+und Forward+ bestand der Lauf `--freie-uebung` im Vollbild mit 3456 × 2168
+und mit `--klein` bei 1024 × 640. Je Lauf starteten alle elf Aufstellungen
+von beiden Seiten. Die [Auswahl](screenshots/spiel/freie-uebung.png)
+zeigt die sechs Orte. In der [Grabenübung](screenshots/spiel/serre-uebung.png)
+liegen A, B und C links vom Seitenwechsel.
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| Kartenwahl | Pozières behielt beim Wechsel aus der Grabenherrschaft seine Abschnitte. Ein Klick auf das Vorschaubild öffnete die Grundkarte. Aus der Winterkampagne blieb die gewählte Nachschubaufstellung erhalten. |
+| 22 Starts je Fenstergröße | Die fünf Somme-Grundkarten und drei Grabenvarianten starteten mit drei Zügen je Seite. Am Uschok-Pass stimmten Trupparten, Positionen, Lasten und Erschöpfung mit der jeweiligen Kampagnenlage überein. |
+| Getrennte Befehle | Die erste Seite hielt Stellung, die zweite kniete. F3 und die Schaltfläche wechselten die Seite ohne Zeitfortschritt oder Übernahme der Auswahl. R stellte den Ausgangszustand einschließlich Startseite wieder her. |
+| Fortschritt | Der Winterspielstand und die Sterne blieben unverändert. Übungsheft und HQ-Gefecht öffneten mit ihren eigenen Regeln. Die separaten Menütests beider Kampagnen bestanden ebenfalls. |
+| Kern und Paket | `./pruefen.sh`, lokale Netzwerkprobe und `--headless -- --pakettest` bestanden. Im Kern blieben je zwei Trupps an beiden Ausgängen bis Sekunde 301 ohne Wertung im Spiel. |
+
+[Prüfbefehle und Testumfang](Erweiterungen.md) · [Spielanleitung](Spielhandbuch.md#freie-übung)
+
 # Karpatenwinter 1915
 
 **20. Dezember 2026** · macOS 27.3, Apple M2 Pro, Godot 4.8 .NET,

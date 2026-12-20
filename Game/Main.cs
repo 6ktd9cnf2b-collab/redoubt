@@ -55,6 +55,7 @@ public partial class Main : Node3D
     public event Action? Help;
     internal event Action<int>? NewLayout;
     public bool Practice { get; init; }
+    internal int PracticeSetup { get; init; }
     public Lesson? Exercise { get; init; }
     public bool FrontMode { get; init; }
     public CampaignMission? Stage { get; init; }
@@ -70,7 +71,7 @@ public partial class Main : Node3D
         var args=OS.GetCmdlineUserArgs();
         bool benchmark = args.Contains("--benchmark");
         bool scripted = benchmark || args.Any(a=>a is "--bedienung" or "--abnahme" or "--pakettest"
-            or "--la-boisselle" or "--uebungskarten" or "--beendentest");
+            or "--la-boisselle" or "--uebungskarten" or "--freie-uebung" or "--beendentest");
         if (Connection!=null)
             StartNetwork(Connection);
         else if (Exercise!=null)
@@ -82,7 +83,8 @@ public partial class Main : Node3D
                 int seed=args.Contains("--wintertest") || args.Contains("--sommetest") && Location.IsWinter
                     ? 1915 : scripted || args.Contains("--sommetest") ? 1916 : System.Random.Shared.Next();
                 if (Stage!=null) return Stage.Create(InitialSide,seed);
-                return FrontMode ? Battle.FrontMatch(Location,seed) : new Battle(Location,seed,Practice);
+                if (Practice) return Redoubt.Practice.Create(Location,seed,PracticeSetup);
+                return FrontMode ? Battle.FrontMatch(Location,seed) : new Battle(Location,seed);
             }
             session = new Session(CreateMatch,InitialSide,Level);
             session.Match.SetAutonomy(Player, InitialAutonomy);
@@ -457,7 +459,7 @@ public partial class Main : Node3D
                 if (previousReason!=Policy.Reason && duel==null)
                 {
                     Notify(Policy.Status);
-                    if (!Policy.Active) Policy.Bind(session.Match);
+                    if (!Location.IsWinter && !Policy.Active) Policy.Bind(session.Match);
                 }
                 var previous = view;
                 view = session.View;

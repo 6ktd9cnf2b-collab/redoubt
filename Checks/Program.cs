@@ -82,6 +82,12 @@ if (args.FirstOrDefault()=="--la-boisselle")
     return;
 }
 
+if (args.FirstOrDefault()=="--uebungskarten")
+{
+    FreePracticeChecks.Run();
+    return;
+}
+
 if (args.FirstOrDefault()=="--uebungsheft")
 {
     LessonChecks.Run();
@@ -192,6 +198,7 @@ static void CheckRulesAndLessons()
     AmbushChecks.Run();
     AmbushPlannerChecks.Run();
     PracticeChecks.Run();
+    FreePracticeChecks.Run();
     LaBoisselleChecks.Run();
     LessonChecks.Run();
 }
