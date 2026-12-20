@@ -7,7 +7,7 @@ using System.Linq;
 internal sealed partial class Landscape
 {
     // Each run follows the boundary between two squares. Leave the path
-    // through the middle of the garden and the doorsteps free.
+    // beside the tree and the doorsteps free.
     private static readonly (int Style, float X, float Z, bool AlongZ)[] GardenEdges =
     [
         (0,34,20.5f,false), (1,35,20.5f,false), (2,35.5f,20,true),

@@ -4,6 +4,44 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 
+internal sealed partial class Troops
+{
+    internal void CheckRoofPlume(BattleView start, Piece soldier)
+    {
+        if (start.Map!=Somme.TrenchMaps[1]) return;
+        var observer = soldier with { Cell=new(40,22) };
+        var seen = start with { Own=[observer], Contacts=[] };
+        float initial = camera.Size;
+        void Check(BattleView scene,float span,bool show,bool running=false)
+        {
+            camera.Size = span;
+            Update(scene,running,.25f,span);
+            if (roofPlume==null || roofPlume.Visible!=show ||
+                show && roofPlume.Mesh!=billows[(int)FigureMesh.Detail(span)] || roofSmoke!.Visible)
+                throw new Exception($"Dachrauch bei C · {start.Side}, Zoom {span}, sichtbar {show}");
+        }
+        float Clock() => plumeAsh!.GetShaderParameter(RoofFlow).AsVector2().X;
+        Check(seen,9,true,true);
+        float time = Clock();
+        Check(seen,2,true);
+        Check(seen,12,true);
+        if (time!=Clock()) throw new Exception("Dachrauch bewegt sich in der Pause");
+        Check(seen,16,false);
+        Check(seen with { Own=[] },9,false);
+        foreach (int hp in new[]{150,120,82,41,0})
+        {
+            var houses = seen.Houses.ToDictionary();
+            houses[GardenRoof] = hp;
+            Check(seen with { Houses=houses },9,hp is 82 or 41);
+        }
+        Check(seen,9,true,true);
+        if (Clock()<=time) throw new Exception("Dachrauch steht nach der Pause still");
+        camera.Size = initial;
+        Reset();
+        GD.Print($"DACHRAUCH OK · {start.Side}");
+    }
+}
+
 public partial class Main
 {
     // Read the nodes only in this test. Simulate lost instance parameters on
@@ -85,6 +123,7 @@ public partial class Main
             troops.Reset();
             var start = session.Match.Observe(side);
             var soldier = start.Own.First(p=>p.Kind==Kind.Infantry) with { Cell=new(22,12) };
+            troops.CheckRoofPlume(start,soldier);
             CheckPoses(start,soldier);
             foreach (float zoom in new[]{12f,6f,.92f})
             {

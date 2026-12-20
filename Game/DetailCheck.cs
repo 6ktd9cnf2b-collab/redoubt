@@ -47,9 +47,9 @@ public partial class Main
             new[]{"Cabin","Staff","Hangar","Factory","House0L","House1L","House2L","House3L"}
                 .Select(model=>model+"{0}_"+(int)c))
             .Concat(["Grey{0}","Khaki{0}","Brim{0}","Skirt{0}","Sack{0}","Shelter{0}","BiplaneBlue{0}","BiplaneGold{0}",
-                "Bayonet{0}",
+                "Bayonet{0}","RoofPlume{0}",
                 "CanvasSmall{0}","CanvasLarge{0}","LeatherSmall{0}","LeatherLarge{0}","RollLow{0}","RollHigh{0}",
-                "Duckboard{0}","Revetment{0}","Lining{0}","LiningPatch{0}",
+                "Duckboard{0}","Revetment{0}","Lining{0}","LiningPatch{0}","TrenchCrate{0}",
                 "Ladder{0}","Breach{0}","BalloonBlue{0}","BalloonGold{0}",
                 "BalloonRuin{0}","WireRuin{0}","SandbagsRuin{0}"])
             .Concat(from kind in Positions where kind.Outpost()
@@ -57,7 +57,7 @@ public partial class Main
                     from state in new[] {"","Ruin"}
                     select $"{kind}{side}{state}{{0}}")
             .Concat(Enumerable.Range(0,16).SelectMany(i=>new[]{"Wire"+i+"L{0}","Sandbags"+i+"L{0}"}))
-            .Concat(Enumerable.Range(0,5).Select(i=>"Tree"+i+"L{0}"))
+            .Concat(Enumerable.Range(0,7).Select(i=>"Tree"+i+"L{0}"))
             .Concat(Enumerable.Range(0,5).Select(i=>"Rim"+i+"L{0}"))
             .Append("ScrubL{0}")
             .Concat(Enumerable.Range(0,4).Select(i=>"Garden"+i+"L{0}"))

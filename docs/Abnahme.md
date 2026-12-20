@@ -1,14 +1,53 @@
-# Trichter, Verschalung und Streiflicht an Graben C · 20. Dezember 2026
+# Gartenbäume, Dachrauch und Kisten an Graben C · 20. Dezember 2026
 
 Die [Spielaufnahme](screenshots/spiel/graben-c.webp) und die
 [Reliefkarte](screenshots/spiel/reliefkarte.webp) zeigen die Einnahme von C
-mit sechs Sekunden Restzeit. Der Trupp bei (38,27) läuft auf (41,27) zu.
-Mit den zusätzlichen Trichtern erreicht der Prüflauf diesen Stand in
-Schritt 99. Die Nahaufnahmen von [Trichter](screenshots/spiel/graben-c-trichter.webp),
-[Verschalung](screenshots/spiel/graben-c-verschalung.webp),
-[Garten und Schutt](screenshots/spiel/graben-c-garten.webp) und
-[Fahrspuren](screenshots/spiel/graben-c-strasse.webp) zeigen denselben
-Moment im signierten macOS-Export. Bei Zoom 9 waren beide neuen Trichter
+in Schritt 99 mit sechs Sekunden Restzeit. Der Trupp auf (38,27) rückt
+nach (41,27) vor. Der signierte macOS-Export zeigt die untere Einheitenleiste
+bei Zoom 9 im Vollbild und bei 1024 × 640 Pixeln vollständig.
+
+* **[Gärten](screenshots/spiel/graben-c-garten.webp).** Die Stämme stehen
+  auf den gesperrten Feldern (38,22) und (36,21). Für jeden Baum und jede
+  Seite ergaben 100 Schüsse mit denselben Startwerten genauso viele
+  Fehlschüsse wie hinter dem Vergleichsbaum. Der Weg vom Gartentor
+  (39,22) zum Graben bleibt offen. Auf der HQ-Karte bleiben beide Felder frei.
+* **[Rauch über den Häusern](screenshots/spiel/graben-c-rauch.webp).**
+  Für beide Seiten prüfte der Export fünf Schadensstufen des Hauses auf
+  (41,21), den Sichtverlust und die Kameragrößen 2, 9, 12 und 16.
+  Die Bewegung hielt in der Pause an und setzte beim Weiterspielen wieder ein.
+* **[Kisten](screenshots/spiel/graben-c-kisten.webp).** Eine Kiste steht an
+  der Biegung, zwei weitere sind an der
+  [Verschalung](screenshots/spiel/graben-c-verschalung.webp) gestapelt.
+  Der Test prüfte den Abstand zu Laufweg und Leitern einschließlich der
+  Seilgriffe. Beim Einsturz und Wiederherstellen der Grabenfelder wechselten
+  Kisten und Wandteile bei Zoom 2, 6 und 12 gemeinsam.
+
+Die Nahaufnahmen von [Trichter](screenshots/spiel/graben-c-trichter.webp)
+und [Fahrspuren](screenshots/spiel/graben-c-strasse.webp) zeigen denselben
+Spielstand. Die Prüfungen erfassten 12.160 Feldmitten, 2.080 Bauecken,
+85 Grabenfelder, 30 Leitern und 136 Gruppen von Mauern und Trümmern.
+Bei der Zoomfahrt lag die Bilddifferenz an den Übergängen 3,8, 10, 18
+und 25 bei 20,02, 15,40, 7,64 und 11,80. Die Mediane der jeweiligen
+Bildfolgen betrugen 19,90, 15,07, 7,63 und 11,77.
+
+Der [Belastungstest](Erweiterungen.md#bildzeiten-vergleichen) auf dem M2 Pro
+lief mit 46 Trupps bei Zoom 10 und 3456 × 2168 Pixeln. Beide Messungen
+umfassten 480 Bilder von Schritt 727 bis 759 mit einer Obergrenze von 60 Bildern/s.
+
+| Kamera | Trupps im Bild, höchstens | Bilder/s | Median | 95. Perzentil | 99. Perzentil | GPU pro Bild im Mittel |
+|---|---:|---:|---:|---:|---:|---:|
+| Fest | 27 | 59,93 | 16,64 ms | 17,17 ms | 18,23 ms | 16,33 ms |
+| Schwenk | 26 | 57,41 | 17,34 ms | 17,98 ms | 19,04 ms | 17,04 ms |
+
+Gegenüber dem vorigen Durchlauf blieb die Höchstzahl sichtbarer Trupps
+gleich. Die GPU brauchte im Mittel 0,08 ms mehr pro Bild bei fester Kamera
+und 0,12 ms mehr beim Schwenk. Das 95. Perzentil der Bildzeiten mit
+Simulationsschritt betrug 20,70 ms bzw. 27,41 ms.
+
+# Trichter, Verschalung und Streiflicht an Graben C · 20. Dezember 2026
+
+Schon im Prüflauf mit den zusätzlichen Trichtern blieben in Schritt 99
+sechs Sekunden bis zur Einnahme. Bei Zoom 9 waren beide neuen Trichter
 und die untere Einheitenleiste im Vollbild und bei 1024 × 640 Pixeln sichtbar.
 
 Der Spielkerntest prüft für beide Seiten die Deckung, die Tiefe und die

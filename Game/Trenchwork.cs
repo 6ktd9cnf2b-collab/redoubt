@@ -217,6 +217,7 @@ internal sealed partial class Landscape
     private void BuildBanks(Node3D root)
     {
         List<Fitting> sacks = [], deck = [], walls = [], fill = [], lining = [], repairs = [];
+        List<Fitting> crates = [];
         var ladders = LadderLayout();
         var surface = Models.FieldMaterial();
         void LineEnd(Cell cell, Sample end)
@@ -263,6 +264,24 @@ internal sealed partial class Landscape
             int links = map.Board.TrenchLinks(cell).Count();
             bool fork = links>2;
             if (boarded && links==1) LineEnd(cell,path[0]);
+            if (boarded && cell.Y is 26 or 28)
+            {
+                // Tuck the cases against the eastern bank, clear of the paired exits.
+                // Allow for the lining, its projecting posts and half the case depth.
+                var sample = path[path.Count/2];
+                var normal = sample.Across.X<0 ? -sample.Across : sample.Across;
+                bool stack = cell.Y==28;
+                float scale = stack ? 1f : .78f;
+                var foot = Floor(sample)+normal*(sample.Radius-.186f-.081f*scale)+Vector3.Up*.031f;
+                var frame = Facing(normal);
+                crates.Add(new(cell,new(frame.ScaledLocal(Vector3.One*scale),foot),Colors.White));
+                if (stack)
+                {
+                    var lid = foot+Vector3.Up*.154f+frame.X*.012f;
+                    var top = frame.Rotated(Vector3.Up,-.094f).ScaledLocal(new(.88f,.76f,.85f));
+                    crates.Add(new(cell,new(top,lid),new Color(.72f,.81f,.66f)));
+                }
+            }
             int rear = Rear(cell,path[path.Count/2]);
             for (int i = 0; i < path.Count; i++)
             {
@@ -358,6 +377,7 @@ internal sealed partial class Landscape
         Fit(root,"Revetment",timber,walls);
         if (lining.Count>0) Fit(root,"Lining",timber,lining);
         if (repairs.Count>0) Fit(root,"LiningPatch",timber,repairs);
+        if (crates.Count>0) Fit(root,"TrenchCrate",timber,crates);
         Fit(root,"Ladder",timber,ladders);
         Fit(root,"Breach",surface,fill,fill:true);
     }

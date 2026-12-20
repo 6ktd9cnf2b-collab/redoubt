@@ -450,7 +450,7 @@ Die Grabenverläufe, die Lage der Leitern im jeweiligen Graben und der Abstand d
 
 **Spielerische Ergänzung.** Auf Wunsch des Auftraggebers gibt es neben HQ-Gefecht und freier Übung das Erobern und Halten mehrerer Gräben. Nur in dieser Variante ersetzen drei zusätzliche Abschnitte die Kontrollzonen A und B. Die Bögen im Mittelteil sind frei entworfen. Je sieben zusammenhängende Felder und drei beidseitige Ausstiege geben beiden Seiten Zugang und lassen Raum für mehrere Trupps. Häuser, Wege, Trichter, ursprüngliche Grabenlinien und Startplätze bleiben bestehen. Die Abschnitte A, B und C sind keine historisch benannten Stellungen. Die Variante führt keine weiteren Verbände oder Ausrüstungsgegenstände ein.
 
-**Graben C in Pozières.** Abgetretene [Laufbretter, Holzverschalungen und Leitern](../art/works.py) machen den Verlauf des Grabens und seine Ausstiege erkennbar. An den [Dorfhäusern](../art/scenery.py) zeigen Lücken in der Ziegeldeckung, freiliegende Sparren und Schutt vor den Mauern die Schadensstufe. Die oben genannten Aufnahmen belegen weder diese Einzelschäden noch die [drei glimmenden Dächer](../Game/RoofSmoke.cs) an ihren Spielorten am 23. Juli. Die Rauchfäden erscheinen nur im Sichtbereich und beeinflussen weder Sicht noch Zielerfassung. Die tief stehende Sonne soll die Böschungen hervorheben. Ihr Stand gibt keine belegte Uhrzeit wieder.
+**Graben C in Pozières.** Abgetretene [Laufbretter, Holzverschalungen und Leitern](../art/works.py) machen den Verlauf des Grabens und seine Ausstiege erkennbar. An den [Dorfhäusern](../art/scenery.py) zeigen Lücken in der Ziegeldeckung, freiliegende Sparren und Schutt vor den Mauern die Schadensstufe. Die oben genannten Aufnahmen belegen weder diese Einzelschäden noch die [drei glimmenden Dächer](../Game/RoofSmoke.cs) an ihren Spielorten am 23. Juli. Der Rauch erscheint nur im Sichtbereich und beeinflusst weder Sicht noch Zielerfassung. Die tief stehende Sonne soll die Böschungen hervorheben. Ihr Stand gibt keine belegte Uhrzeit wieder.
 
 Die Aufnahme [EZ0097 des Australian War Memorial](https://www.awm.gov.au/collection/EZ0097)
 zeigt von der Straße nach Bapaume aus die zerstörten Gärten von Pozières.
@@ -480,6 +480,30 @@ Auf Wunsch des Auftraggebers gelten die beiden Trichter auf (34,27) und
 wie bei den übrigen Trichtern zwei zusätzliche Spielschritte an, also
 eine halbe Sekunde. Die Felder gehören zur Grabenkarte von Pozières.
 Im HQ-Gefecht bleiben sie frei.
+
+**Gartenbäume, Dachrauch und Vorräte bei C.** Die beiden Bäume auf
+(38,22) und (36,21) gehören nur zur Grabenkarte. Wie vom Auftraggeber
+gewünscht ist jedes Stammfeld gesperrt. Der Stamm schützt eine
+unmittelbar dahinter stehende Einheit bei direktem Beschuss aus der
+entsprechenden Richtung. Der Durchgang bei (39,22) bleibt frei.
+Die oben genannte Aufnahme [EZ0097, Bildbeschreibung](https://www.awm.gov.au/collection/EZ0097)
+zeigt die Gärten erst nach dem hier gespielten Tag. Die beiden Standorte,
+die verbliebenen Blätter und die Bruchstellen sind frei gestaltet.
+Die unterschiedlichen Kronen machen die beiden Deckungsplätze erkennbar.
+
+Der dichtere Rauch über dem Haus auf (41,21) dient der Orientierung
+zwischen den Gärten und dem Seitenweg. Er folgt der Spielzeit und ist
+nur sichtbar, solange die eigene Seite das beschädigte Haus sieht.
+Die Sichtberechnung für Gefechtsrauch bleibt unverändert.
+
+Als Vergleich für die Kisten dient der australische Munitionskasten
+[REL/19088, Australian War Memorial, Felder „Date made“ und „Description“](https://www.awm.gov.au/collection/C222564).
+Der auf etwa 1914 bis 1918 datierte Kasten hat Stahlbeschläge an den
+Ecken und Seilgriffe. Die gelbe Beschriftung kam laut Museum erst 1960
+hinzu. Die Spielmodelle tragen nur angedeutete helle Farbspuren. Für
+Inhalt, Herkunft und Standorte der drei Kisten im fiktiven Graben C
+gibt es keinen Beleg. Sie stehen seitlich an der Verschalung und haben
+keine Auswirkung auf Nachschub, Munition oder Deckung.
 
 Die [Gräser und Sträucher](Gelaende.md#graben-c-in-pozières) markieren den Übergang von der Wiese zur aufgewühlten Erde. Ihre Verteilung und die Bruchstellen an Dächern und Mauern sind frei gestaltet. Die drei [Infanteristen](../Game/Troops.cs) eines Trupps tragen ihre Gewehre auf unterschiedlicher Höhe und gehen leicht versetzt, damit sich die Figuren aus der Draufsicht voneinander abheben. Das ändert weder die Marschgeschwindigkeit noch die Deckung.
 

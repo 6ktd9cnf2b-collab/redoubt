@@ -12,7 +12,9 @@ der Grabenherrschaft im macOS-Export vom 20. Dezember 2026. Die Aufnahmen
 aus [Benchmark.cs](../Game/Benchmark.cs) wurden von 3456 × 2168 auf
 1600 Pixel Breite verkleinert. Die Nahaufnahmen von [Granattrichter](screenshots/spiel/graben-c-trichter.webp),
 [Holzverschalung](screenshots/spiel/graben-c-verschalung.webp),
-[Garten und Schutt](screenshots/spiel/graben-c-garten.webp)
+[Gartenbäumen](screenshots/spiel/graben-c-garten.webp),
+[Dachrauch](screenshots/spiel/graben-c-rauch.webp),
+[Kisten](screenshots/spiel/graben-c-kisten.webp)
 und [Fahrspuren](screenshots/spiel/graben-c-strasse.webp) zeigen denselben
 Spielstand bei 1360 Pixeln Bildbreite. Die Bilder und die für Redoubt gezeichneten
 Porträts der [alliierten](../Game/Workshop/AlliedProfile.svg) und
@@ -30,9 +32,22 @@ und die Projektion der Eingaben bleiben durchgehend aktiv.
 
 Die [Grabenbauteile](../art/works.py) und [Dorfhäuser](../art/scenery.py)
 verwenden die vorhandenen Materialtexturen. Beide Modellgruppen sind
-gemeinsame Bestandteile mehrerer Karten. Für die drei Rauchfäden in
-Pozières verwendet [RoofSmoke.cs](../Game/RoofSmoke.cs) die in Blender
-erzeugte Wolke aus [effects.py](../art/effects.py).
+gemeinsame Bestandteile mehrerer Karten. Von den drei schwelenden Dächern
+in Pozières erhält nur das Haus bei (41,21) auf der Grabenkarte die dichte
+Rauchfahne `RoofPlume` aus [effects.py](../art/effects.py). Die beiden
+anderen Dächer und die HQ-Variante behalten die dünnen Rauchfäden.
+[RoofSmoke.cs](../Game/RoofSmoke.cs) zeigt den Rauch bei sichtbarem Haus
+in den Schadensstufen `Broken` und `Gutted`. Beim Herauszoomen verblasst
+er zwischen den Kameragrößen 11 und 15. [RoofPlume.gdshader](../Game/RoofPlume.gdshader)
+bewegt die Schwaden und die Glut im Takt der Spielzeit. In der Pause
+stehen beide still.
+
+Die beiden Gartenbäume aus [landscape.py](../art/landscape.py) haben
+niedrige Astgabeln und unterschiedlich stark ausgebrochene Kronen.
+[TerrainModels.cs](../Game/TerrainModels.cs) setzt die Stämme mittig
+auf die gesperrten Felder der Grabenkarte. Beim Wechsel der Detailstufe
+bleiben die Ansatzpunkte der Zweige erhalten. In der Nähe sind die
+einzelnen Blätter entlang der Mittelrippe gefaltet.
 
 Die beiden tiefen Granattrichter vor C stammen aus [landscape.py](../art/landscape.py).
 Die Raster `Bowl3` und `Bowl4` geben die unregelmäßige Form des Aushubs,
@@ -44,6 +59,10 @@ Nur Graben C in Pozières erhält die beiden Wandvarianten `Lining` und
 `LiningPatch` aus Blender. [Trenchwork.cs](../Game/Trenchwork.cs) ordnet
 die Bretter und Querstreben auch an den runden Grabenenden an und lässt
 die Leitern frei. Die Laufbretter folgen dort der Breite der Rundung.
+Eine einzelne Kiste und ein Stapel aus zwei Kisten stehen seitlich
+auf den Bohlen. [Banks.gdshader](../Game/Banks.gdshader) unterscheidet
+die feuchten Kufen von den helleren Deckelbrettern. Stürzt ein Feld ein,
+verschwinden die Kisten dort zusammen mit der Verschalung.
 Die Modelle stehen unter der [MIT-Lizenz](../LICENSE).
 
 Auf der gesamten Grabenkarte von Pozières steht die [Sonne](../Game/Main.cs)
@@ -119,8 +138,9 @@ stehen unter der [MIT-Lizenz](../LICENSE).
   in [Models.glb](../Game/Workshop/Models.glb). Bei einer Kameragröße
   unter 3,8 nutzt Godot die feinen Modelle, ab 10 die einfachsten.
   Die Kleidung folgt den bisherigen Bewegungen der Figuren.
-* [effects.py](../art/effects.py) erzeugt für [Effects.glb](../Game/Workshop/Effects.glb)
-  drei Detailstufen der Bajonett-Requisite und je vier Explosionsformen
+* [effects.py](../art/effects.py) erzeugt 47 Modelle für
+  [Effects.glb](../Game/Workshop/Effects.glb). Dazu gehören je drei
+  Detailstufen von Bajonett und Dachrauch sowie je vier Explosionsformen
   für Handgranaten, leichte Artillerie, Feldartillerie, schwere Artillerie
   und Flammenwerfer. Jede Form hat zwei Detailstufen mit identischer
   Anordnung der Wolken. Godot wechselt bei Kameragröße 10 zur gröberen
@@ -145,17 +165,18 @@ stehen unter der [MIT-Lizenz](../LICENSE).
   [Waffenvorbilder](Somme-1916.md#mg-und-artillerie-im-juli-1916)
   gibt es eine bemannte und eine zerstörte Fassung in drei Detailstufen.
   Räder und Helme nutzen dieselben Blender-Funktionen wie die übrigen Modelle.
-* [works.py](../art/works.py) erzeugt 126 Modelle in
-  [Works.glb](../Game/Workshop/Works.glb). Bohlenwege, Wandsegmente
+* [works.py](../art/works.py) erzeugt 135 Modelle in
+  [Works.glb](../Game/Workshop/Works.glb). Bohlenwege, Kisten, Wandsegmente
   und Leitern folgen der Mittellinie des Grabens. Beim Einsturz
   ersetzt ein Haufen aus Erde und gebrochenen Brettern die Teile des
   betroffenen Feldes. Für Stacheldraht und Sandsackwälle gibt es je
   16 Verbindungsformen in drei Detailstufen. Hinzu kommen beide
   Beobachtungsballone mit Bodenstation, Trümmer und einzelne Bruchstücke.
-* [landscape.py](../art/landscape.py) erzeugt 28 Modelle in
-  [Landscape.glb](../Game/Workshop/Landscape.glb). Vier Baumformen
-  und drei Varianten des Trichterrandes haben jeweils drei Detailstufen.
-  Hinzu kommen drei Höhenraster, ein Stein und drei Pflanzengruppen.
+* [landscape.py](../art/landscape.py) erzeugt 68 Modelle in
+  [Landscape.glb](../Game/Workshop/Landscape.glb). Sechs Baumformen,
+  fünf Trichterränder, vier Gartenmauern, drei Trümmergruppen und ein
+  Strauch haben jeweils drei Detailstufen. Hinzu kommen fünf Höhenraster,
+  ein Stein und fünf Pflanzengruppen.
   Alle Formen und Materialien sind eigene Entwürfe. Der beschädigte
   Baumbestand und einzelne belaubte Bäume in Pozières folgen den
   [Kartenbeschreibungen](Somme-1916.md). Die Anordnung einzelner Äste,

@@ -36,5 +36,9 @@ void fragment() {
     }
     ALBEDO = tint * daylight(NODE_POSITION_WORLD.xz,TIME);
     EMISSION = ALBEDO*.086;
+    if (UV.x>3.5) {
+        // Thin, sunlit tips of the surviving orchard leaves.
+        EMISSION += tint*vec3(.89,.59,.19)*smoothstep(.67,1.34,local.y);
+    }
     ROUGHNESS = .93;
 }

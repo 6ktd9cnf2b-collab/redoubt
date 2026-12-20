@@ -64,7 +64,7 @@ def lobe(model, level, group, center, axis, width, colour, phase):
     long = Vector(axis)
     side = long.normalized().orthogonal().normalized()
     front = long.normalized().cross(side)
-    n, rows = ((6, 4), (13, 9))[level]
+    n, rows = ((6, 4), (13, 9), (19, 13))[level]
     if group == SPARK:
         n, rows = 4, 2
     elif group == JET:
@@ -83,6 +83,33 @@ def lobe(model, level, group, center, axis, width, colour, phase):
             ring.append((point, .89+.28*ripple+.1*t))
         rings.append(ring)
     model.loft(rings, linear(colour), (group, phase))
+
+
+def roof_plume(level):
+    """Rolling smoke from a broken roof. The lower column turns downwind."""
+    m = Model(f"RoofPlume{level}")
+    rng = Random(2316)
+    wind = Vector((1,0,.49))
+    up = Vector((0,1,0))
+    side = wind.cross(up).normalized()
+    # Keep every billow on the same streamline when the camera zooms.
+    for i in range(13):
+        t = i/12
+        axis = (up*(1.15-.56*t)+wind*(.26+2.5*t)).normalized()
+        centre = up*(.085+1.15*t-.28*t*t)+wind*(.26*t+1.25*t*t)
+        centre += side*(.064*sin(11*t)+.034*cos(23*t)) + up*(.042*sin(19*t))
+        radius = .109+.235*t+.032*sin(9*t)
+        lobe(m, level, CLOUD, centre, axis*radius*1.35, radius, '554f49', .37+i*1.45)
+        for j in range(3):
+            a = 2.4*i+tau*j/3
+            edge = side*cos(a)+axis.cross(side)*sin(a)
+            p = centre + edge*radius*rng.uniform(.65,1.08)
+            w = radius*rng.uniform(.39,.73)
+            lobe(m, level, CLOUD, p, axis*w*1.17, w, '858079', rng.uniform(.3,6.1))
+    for i in range(7):
+        p = Vector((.078*cos(i*2.4),.012,.063*sin(i*2.4)))
+        lobe(m,level,CORE,p,(.028,.051+.034*cos(i*4),.009),.039,'eb631d',.5+i)
+    m.finish()
 
 
 def burst(kind, index, level, count, height, heat):
@@ -148,6 +175,7 @@ if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for lod in range(3):
         bayonet(lod)
+        roof_plume(lod)
     tracer()
     for family, jets, height, heat in [("Infantry", 5, .76, .86), ("Light", 7, .89, .93),
                                        ("Field", 10, 1, 1), ("Heavy", 14, 1.17, 1.07),
