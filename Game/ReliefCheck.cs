@@ -7,22 +7,23 @@ using System.Threading.Tasks;
 internal sealed partial class Landscape
 {
     // Measure the imported geometry after placement, including the downhill
-    // side of each tuft. Test both moving layers even when currently hidden.
+    // side of each tuft. Test all grass layers even when currently hidden.
     internal void CheckGrass()
     {
-        int clumps = 0, fine = 0, ears = 0;
+        int clumps = 0, fine = 0, ears = 0, extra = 0, nearC = 0;
         float bladeHeight = 0, earHeight = 0;
         // Check both gust directions at the full extension of Meadow.gdshader,
         // including the largest horizontal scale factor.
         var wind = new Vector3(.91f,0,.38f)*Troops.Centimetre*1.04f;
         var forward = wind*1.81f;
         var backward = wind*.89f;
-        foreach (var node in meadow.GetChildren().Concat(herbs.GetChildren()).OfType<MultiMeshInstance3D>())
+        foreach (var node in meadow.GetChildren().Concat(herbs.GetChildren()).Concat(verge.GetChildren()).OfType<MultiMeshInstance3D>())
         {
             var batch = node.Multimesh;
             var material = (ShaderMaterial)batch.Mesh.SurfaceGetMaterial(0);
             bool seeds = material.GetShaderParameter("seeds").AsBool();
             if (seeds) ears += batch.InstanceCount;
+            else if (node.GetParent()==verge) extra += batch.InstanceCount;
             else if (node.GetParent()==meadow) clumps += batch.InstanceCount;
             else fine += batch.InstanceCount;
             using var arrays = batch.Mesh.SurfaceGetArrays(0);
@@ -30,6 +31,12 @@ internal sealed partial class Landscape
             for (int i=0; i<batch.InstanceCount; i++)
             {
                 var placed = batch.GetInstanceTransform(i);
+                if (node.GetParent()==verge)
+                {
+                    var c=map.Zones[2].Cell;
+                    var root=placed.Origin;
+                    if (new Vector2(root.X-c.X,root.Z-c.Y).LengthSquared()<25) nearC++;
+                }
                 foreach (var vertex in points)
                 {
                     var tip = placed*vertex;
@@ -44,7 +51,9 @@ internal sealed partial class Landscape
         }
         if (bladeHeight<12 || earHeight<20 || ears==0 || clumps==0 || fine!=clumps)
             throw new Exception("Gras oder Fruchtstände fehlen");
-        GD.Print($"GRAS OK · {clumps} Büschel bis {bladeHeight:F1} cm, {ears} mit Ähren bis {earHeight:F1} cm");
+        if (map==Somme.TrenchMaps[1] && nearC<200)
+            throw new Exception($"Zu wenig Bewuchs um Graben C · {nearC} zusätzliche Pflanzen");
+        GD.Print($"GRAS OK · {clumps} Büschel bis {bladeHeight:F1} cm, {ears} mit Ähren bis {earHeight:F1} cm, {extra} zusätzliche Pflanzen ({nearC} bei C)");
     }
 }
 

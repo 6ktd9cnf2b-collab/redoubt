@@ -58,6 +58,7 @@ public partial class Main
             .Concat(Enumerable.Range(0,16).SelectMany(i=>new[]{"Wire"+i+"L{0}","Sandbags"+i+"L{0}"}))
             .Concat(Enumerable.Range(0,5).Select(i=>"Tree"+i+"L{0}"))
             .Concat(Enumerable.Range(0,3).Select(i=>"Rim"+i+"L{0}"))
+            .Append("ScrubL{0}")
             .Append("LochnagarL{0}");
         foreach (var asset in assets)
         {
@@ -69,7 +70,7 @@ public partial class Main
                 previous = count;
             }
         }
-        foreach (string name in new[]{"Turf","Blades","Ears","Flint","Bowl0","Bowl1","Bowl2","Clod","Splinter","BrickChip","Tracer"})
+        foreach (string name in new[]{"Turf","Blades","Ears","BentGrass","MeadowFlower","Flint","Bowl0","Bowl1","Bowl2","Clod","Splinter","BrickChip","Tracer"})
             Check(name);
         foreach (var kind in Troops.BurstKinds)
         for (int i=0;i<Explosion.Variants;i++)

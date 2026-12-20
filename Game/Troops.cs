@@ -12,8 +12,8 @@ internal sealed partial class Troops
     // Stagger the rear pair along the direction of travel. These offsets
     // sum to zero, leaving the squad centre and selection point in place.
     private static readonly Vector3[] FieldOffsets =
-        [new(-.024f,0,-.137f), new(.109f,0,-.071f), new(-.085f,0,.208f)];
-    private static readonly StringName Portrait = "portrait", Pose = "posture", Motion = "motion";
+        [new(-.032f,0,-.164f), new(.167f,0,-.022f), new(-.135f,0,.186f)];
+    private static readonly StringName Portrait = "portrait", Pose = "posture", Motion = "motion", Ankle = "ankle";
 
     private static readonly StringName Swivel = "swivel", Drift = "drift", Collapse = "collapse";
 
@@ -21,7 +21,7 @@ internal sealed partial class Troops
     {
         public readonly MeshInstance3D Hip, Knee;
         public Vector3 Rotation;
-        public float Flex;
+        public float Flex, Foot;
 
         public Leg(MeshInstance3D body, int side)
         {
@@ -43,7 +43,7 @@ internal sealed partial class Troops
         public Vector3 Slot { get; private set; }
         public float Scale { get; private set; }
         private bool valid;
-        private (float Walk, float Swing, float Bend, float Prone, float Bob) legs;
+        private (float Walk, float Swing, float Bend, float Prone, float Bob, float Stagger) legs;
 
         public void Invalidate() => valid = false;
 
@@ -62,14 +62,14 @@ internal sealed partial class Troops
             Invalidate();
         }
 
-        public void PoseLegs(float walk, float swing, float bend, float prone, float bob)
+        public void PoseLegs(float walk, float swing, float bend, float prone, float bob, float stagger=0)
         {
             // Breathing and looking around do not move the legs.
-            var next = (walk, walk==0 ? 0 : swing, bend, prone, bob);
+            var next = (walk, walk==0 ? 0 : swing, bend, prone, bob, stagger);
             if (valid && legs==next) return;
             legs = next;
-            PoseLeg(ref left, !valid, -1, walk, swing + Mathf.Pi, bend, prone, bob);
-            PoseLeg(ref right, !valid, 1, walk, swing, bend, prone, bob);
+            PoseLeg(ref left, !valid, -1, walk, swing + Mathf.Pi, bend, prone, bob, stagger);
+            PoseLeg(ref right, !valid, 1, walk, swing, bend, prone, bob, stagger);
         }
 
         public void Apply(Vector3 position, Vector3 turn, float scale, float gaze, float lean, Vector4 movement)
@@ -552,8 +552,9 @@ internal sealed partial class Troops
             if (!p.Kind.GroundTroop())
                 return;
 
-            bool moving = walking && model.Travel < model.Duration;
             bool fieldSquad = ridge && p.Kind == Kind.Infantry;
+            bool moving = walking && (model.Travel < model.Duration ||
+                fieldSquad && p.MoveAt>view.Tick && p.Target!=null);
             float dt = running ? delta : 0;
             if (running)
             {
@@ -599,9 +600,15 @@ internal sealed partial class Troops
                 var body = model.Bodies[i];
                 ref var soldier = ref model.Soldiers[i];
                 float time = clock + i * 1.29f;
+                float bias = (p.Id + i) % 3 - 1;
                 float swing = model.Step + i * 2.16f;
                 // Flatten the speed of the supporting foot through mid-step.
-                if (fieldSquad && model.Walk > 0) swing -= .145f * Mathf.Sin(2 * swing);
+                if (fieldSquad && model.Walk > 0)
+                {
+                    // Vary cadence without drifting into lockstep over a long march.
+                    swing += .31f*bias*Mathf.Sin(.071f*model.Step);
+                    swing -= .145f * Mathf.Sin(2 * swing);
+                }
                 float stagger = i * .054f;
                 float prone = Mathf.SmoothStep(.38f + stagger, 1, model.Prone);
                 float bend = Mathf.Max(Mathf.SmoothStep(stagger, 1, model.Kneel),
@@ -611,7 +618,15 @@ internal sealed partial class Troops
                     Mathf.SmoothStep(stagger, 1, model.Raise));
                 float kick = model.Pulse * raise;
                 float bob = model.Walk * (4.8f * Mathf.Cos(2 * swing) - 5.4f);
-                soldier.PoseLegs(model.Walk, swing, bend, prone, bob);
+                float leadFoot = 0;
+                if (fieldSquad)
+                {
+                    // Shift weight to the back leg at rest. The ankle solver
+                    // needs a little more knee flexion at full extension.
+                    leadFoot = bias<0 ? -16 : 12 + 6*bias;
+                    bob -= (1-bend)*(2.8f+.9f*bias);
+                }
+                soldier.PoseLegs(model.Walk, swing, bend, prone, bob, leadFoot);
                 // Steady the torso as the weapon comes up. At full aim neither
                 // breathing nor looking around needs a new posture each frame.
                 float gaze = 0, breath = 0;
@@ -623,14 +638,26 @@ internal sealed partial class Troops
                 float lean = .021f + breath + .19f * slope
                     + model.Walk * ((trench ? .34f : .12f) + Mathf.Sin(2 * swing) * .026f)
                     + kneel * (trench ? .58f - raise * .41f : .23f - raise * .09f) + .068f * raise;
-                if (fieldSquad && !trench && raise < 1)
+                float carry = raise;
+                if (fieldSquad && raise < 1)
                 {
                     // Vary the load carried over the front foot and the
                     // direction of attention. Settle both before aiming.
                     float relaxed = (1 - raise) * (1 - bend);
-                    float bias = (p.Id + i) % 3 - 1;
-                    lean += relaxed * (.061f + .037f*bias + .073f*model.Walk + .66f*breath);
-                    gaze += relaxed * (.12f*bias - .18f*model.Walk*gaze);
+                    lean += relaxed * (.109f + .049f*bias + .14f*model.Walk + .66f*breath);
+                    gaze += (1-raise)*(.17f*bias - .32f*model.Walk*gaze);
+                    // Keep the rifle close to the chest, with the same
+                    // rigid grip for both hands all the way to full aim.
+                    carry += relaxed*(.18f+.086f*bias+.011f*Mathf.Sin(2*time)
+                        + model.Walk*(.27f+.048f*Mathf.Cos(2*swing+.65f)));
+                }
+                if (ridge && trench)
+                {
+                    float watch = (1-raise)*(1-prone);
+                    lean += watch*(.086f+.062f*bias+.036f*Mathf.Sin(time*1.14f));
+                    gaze += watch*.28f*Mathf.Sin(time*.62f + i);
+                    if (p.Kind==Kind.Flame)
+                        carry += watch*(1-bend)*(.12f+.17f*i+.027f*Mathf.Sin(2*time));
                 }
                 lean = Mathf.Lerp(lean, 1.29f, prone);
                 if (p.Repairing != null || p.Treating!=null && p.Station==null)
@@ -641,10 +668,10 @@ internal sealed partial class Troops
                     Mathf.Clamp(landscape.FloorAt(fieldSquad ? formation*local : body.GlobalPosition) - root.Position.Y, -.13f, .13f) : 0;
                 local.Y = floor / FigureScale - drop * FigureMesh.Scale * soldier.Scale;
                 float spread = i == 0 ? -.05f : i == 1 ? .23f : -.25f;
-                float twist = fieldSquad ? .098f - .062f*raise : .053f;
+                float twist = fieldSquad ? .053f - .035f*raise : .053f;
                 var rotation = new Vector3(0, spread * (1 - .84f * raise) + twist * Mathf.Sin(swing) * model.Walk,
                     .038f * Mathf.Cos(swing) * model.Walk);
-                soldier.Apply(local, rotation, soldier.Scale, gaze, lean, new(kneel, prone, raise, kick));
+                soldier.Apply(local, rotation, soldier.Scale, gaze, lean, new(kneel, prone, carry, kick));
             }
         }
     }
@@ -680,18 +707,20 @@ internal sealed partial class Troops
     }
 
     private static void PoseLeg(ref Leg leg, bool initial, float side, float walk,
-        float rhythm, float kneel, float prone, float bob)
+        float rhythm, float kneel, float prone, float bob, float stagger)
     {
         // Set the foot on the ground during the support phase, then lift it on the return arc.
-        float reach = Mathf.Lerp(side * 9.5f, 41 * Mathf.Sin(rhythm), walk);
+        float reach = Mathf.Lerp(side * (stagger==0 ? 9.5f : stagger), 41 * Mathf.Sin(rhythm), walk);
         float lift = walk * 18 * Mathf.Max(0, Mathf.Cos(rhythm));
-        float down = FigureMesh.Hip - .55f + bob - lift;
+        // Solve to the ankle while the sole is planted. Only let the toe
+        // trail the shin on the return stroke. Cover poses keep the old rig.
+        float plant = stagger==0 ? 0 : (1-kneel)*(1-prone);
+        float down = FigureMesh.Hip - .55f + bob - lift - 10*plant;
         float thigh = FigureMesh.Hip - FigureMesh.Knee;
-        float cosine = (reach * reach + down * down - thigh * thigh - FigureMesh.Knee * FigureMesh.Knee)
-            / (2 * thigh * FigureMesh.Knee);
+        float shin = FigureMesh.Knee - 10*plant;
+        float cosine = (reach * reach + down * down - thigh * thigh - shin * shin) / (2 * thigh * shin);
         float flex = Mathf.Acos(Mathf.Clamp(cosine, -1, 1));
-        float angle = Mathf.Atan2(reach, down) + Mathf.Atan2(FigureMesh.Knee * Mathf.Sin(flex),
-            thigh + FigureMesh.Knee * Mathf.Cos(flex));
+        float angle = Mathf.Atan2(reach, down) + Mathf.Atan2(shin * Mathf.Sin(flex), thigh + shin * Mathf.Cos(flex));
         angle = Mathf.Lerp(angle, side < 0 ? 1.5f : -.18f, kneel);
         flex = Mathf.Lerp(flex, side < 0 ? 1.47f : 1.65f, kneel);
         angle = Mathf.Lerp(angle, -1.44f, prone);
@@ -703,6 +732,12 @@ internal sealed partial class Troops
         {
             leg.Knee.Rotation = new(-flex, 0, 0);
             leg.Flex = flex;
+        }
+        float foot = plant * (angle-flex) * (1-.028f*lift);
+        if (initial || foot != leg.Foot)
+        {
+            leg.Knee.SetInstanceShaderParameter(Ankle,foot);
+            leg.Foot = foot;
         }
     }
 

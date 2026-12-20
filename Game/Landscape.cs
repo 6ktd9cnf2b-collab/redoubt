@@ -18,7 +18,8 @@ internal sealed partial class Landscape(Scenario map)
     private Vector4 shadedArea = new(0,0,1,1);
     private readonly Node3D meadow = new();
     private readonly Node3D herbs = new();
-    internal const float NearGrassEnd = 10, FarGrassEnd = 25;
+    private readonly Node3D verge = new();
+    internal const float NearGrassEnd = 10, VergeEnd = 18, FarGrassEnd = 25;
     private readonly bool village = map.IsVillage;
     private const int Subdivisions = 8;
     private readonly int columns = (map.Board.Width + 12) * Subdivisions;
@@ -37,6 +38,7 @@ internal sealed partial class Landscape(Scenario map)
     {
         meadow.Visible = span < FarGrassEnd;
         herbs.Visible = span < NearGrassEnd;
+        verge.Visible = span < VergeEnd;
         DetailScenery(span);
     }
 
@@ -165,7 +167,8 @@ internal sealed partial class Landscape(Scenario map)
             groundZ[k] = vertices[k].Z;
             colors[k] = surfaces[sample];
             uv[k] = tracks[sample];
-            if (profile!=null) profile[k].X = map.Grade(vertices[k].X,vertices[k].Z);
+            if (profile!=null)
+                profile[k] = new(map.Grade(vertices[k].X,vertices[k].Z),VergeWeight(vertices[k],colors[k]));
             float dx = u==0 || u==columns ? 0 : heights[sample-1]-heights[sample+1];
             float dz = v==0 || v==rows ? 0 : heights[sample-stride]-heights[sample+stride];
             normals[k] = new Vector3(dx,2f/Subdivisions,dz).Normalized();
@@ -250,9 +253,11 @@ internal sealed partial class Landscape(Scenario map)
         root.AddChild(Vegetation);
         Vegetation.AddChild(meadow);
         meadow.AddChild(herbs);
+        meadow.AddChild(verge);
         Batch(meadow, grasses, Plants("Turf",FarGrassEnd), false, region:6);
         Batch(herbs, grasses, Plants("Blades",NearGrassEnd), false, region:6);
         Batch(herbs, seedHeads, Plants("Ears",NearGrassEnd), false, region:6);
+        if (map==Somme.TrenchMaps[1]) GrowVerge();
         BuildScenery(root);
         rocks.Clear();
         grasses.Clear();
@@ -438,15 +443,99 @@ internal sealed partial class Landscape(Scenario map)
             .14f*Mathf.Cos(u*3.4f + v*1.8f)*Mathf.Sin(v*4.7f - u*2.4f),0,1);
     }
 
-    private Mesh Plants(string name, float fadeEnd)
+    private Mesh Plants(string name, float fadeEnd) => Workshop.WithMaterial(name,PlantMaterial(name=="Ears",fadeEnd));
+
+    private ShaderMaterial PlantMaterial(bool seeds, float fadeEnd)
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Meadow.gdshader") };
         BindHeights(material);
-        material.SetShaderParameter("seeds",name=="Ears");
+        material.SetShaderParameter("seeds",seeds);
         material.SetShaderParameter("fade_end",fadeEnd);
         material.SetShaderParameter("scorch",scorch);
         material.SetShaderParameter("extent",new Vector2(map.Board.Width,map.Board.Height));
-        return Workshop.WithMaterial(name,material);
+        return material;
+    }
+
+    // Two scales of broken patches rather than a uniform lawn. Sample the
+    // same field for the colour under the leaves and for their distribution.
+    private static float VergeWeight(Vector3 p, Color surface)
+    {
+        float u=p.X+.38f*Mathf.Sin(3.1f*p.Z+.7f*p.X);
+        float v=p.Z+.27f*Mathf.Cos(2.6f*p.X-.5f*p.Z);
+        float tufts=.28f*Mathf.Sin(6.6f*u+4.3f*v)+.19f*Mathf.Cos(9.1f*v-1.6f*u)
+            +.17f*Mathf.Sin(16*u-9*v)*Mathf.Cos(14*v+3*u);
+        float weight=Mathf.SmoothStep(.27f,.85f,surface.A+tufts+.1f);
+        return weight*(1-Mathf.SmoothStep(.05f,.32f,surface.R))*(1-Mathf.SmoothStep(.12f,.56f,surface.G));
+    }
+
+    private void GrowVerge()
+    {
+        int Sample(Vector3 p) => Mathf.RoundToInt((p.Z+6)*Subdivisions)*(columns+1)
+            + Mathf.RoundToInt((p.X+6)*Subdivisions);
+
+        // Keep this stream independent from the placement of stones and trees.
+        var scatter=new Random(23071916);
+        var leaves=new List<(Transform3D,Color)>();
+        var flowers=new List<(Transform3D,Color)>();
+        var straw=new Color("d0ab61");
+        var green=new Color("718134");
+        var scrub=new List<(Transform3D,Color)>();
+        foreach (var cell in map.Board.Cells())
+        {
+            if (map.Terrain(cell) is not ('.' or 'T' or '=')) continue;
+            bool garden=Board.Cardinal(cell).Any(c=>map.Board.Contains(c) && map.Terrain(c) is '#' or 'T' or '=');
+            bool hasScrub=false;
+            for (int i=0;i<38;i++)
+            {
+                var p=new Vector3(cell.X+scatter.NextSingle()-.5f,0,cell.Y+scatter.NextSingle()-.5f);
+                int sample=Sample(p);
+                var surface=surfaces[sample];
+                float density=VergeWeight(p,surface);
+                if (density<.12f || density<scatter.NextSingle() || tracks[sample].Y>.57f) continue;
+                float floor=FloorAt(p);
+                float drop=0;
+                for (int j=-1;j<=1;j++)
+                for (int k=-1;k<=1;k++)
+                    drop=Math.Max(drop,Math.Abs(floor-FloorAt(p+new Vector3(j*.055f,0,k*.055f))));
+                if (drop>.021f) continue;
+                float height=Math.Min(.69f+.31f*scatter.NextSingle(),1-(drop-.003f)/(19*Troops.Centimetre));
+                float width=.74f+.3f*scatter.NextSingle();
+                var basis=new Basis(Vector3.Up,scatter.NextSingle()*Mathf.Tau)
+                    .ScaledLocal(new Vector3(width,height,width)*Troops.Centimetre);
+                p.Y=floor-.003f;
+                var tint=straw.Lerp(green,Mathf.Clamp(surface.A+.3f*scatter.NextSingle(),0,1))
+                    .SrgbToLinear()*(.81f+.59f*scatter.NextSingle());
+                bool flower=density>.69f && scatter.Next(7)==0;
+                (flower ? flowers : leaves).Add((new Transform3D(basis,p),tint));
+                // A few spreading woody stems on the edge of a garden.
+                // Leave the middle of the square and all exits unobstructed.
+                if (hasScrub || surface.G>.22f || tracks[sample].X<.66f ||
+                    Math.Max(Math.Abs(p.X-cell.X),Math.Abs(p.Z-cell.Y))<.32f ||
+                    scatter.Next(garden ? 3 : 31)!=0) continue;
+                int cluster=2+scatter.Next(4);
+                var colour=new Color(.44f,.56f,.37f).Lerp(new Color(.96f,.75f,.5f),scatter.NextSingle());
+                float radius=.07f+scatter.NextSingle()*.12f;
+                for (int k=0;k<cluster;k++)
+                {
+                    var q=k==0 ? p : p+new Vector3(radius*Mathf.Sin(2.4f*k),0,radius*Mathf.Cos(2.4f*k));
+                    int index=Sample(q);
+                    if (Math.Abs(q.X-cell.X)>.47f || Math.Abs(q.Z-cell.Y)>.47f ||
+                        tracks[index].X<.66f || surfaces[index].G>.22f) continue;
+                    q.Y=FloorAt(q)-.007f;
+                    float size=.42f+.66f*scatter.NextSingle();
+                    float spread=.52f+size;
+                    var twigs=new Basis(Vector3.Up,scatter.NextSingle()*Mathf.Tau)
+                        .ScaledLocal(new Vector3(spread,size,spread)*Troops.Centimetre);
+                    scrub.Add((new Transform3D(twigs,q),colour));
+                    hasScrub=true;
+                }
+            }
+        }
+        Batch(verge,leaves,Plants("BentGrass",VergeEnd),false,region:5);
+        Batch(verge,flowers,Plants("MeadowFlower",VergeEnd),false,region:5);
+        var hedges=new Node3D();
+        meadow.AddChild(hedges);
+        Place(hedges,"ScrubL",PlantMaterial(false,FarGrassEnd),scrub,.02f);
     }
 
     private void Grass(Vector3 p, Cell cell)

@@ -323,13 +323,26 @@ def headquarters(level,loss):
 
 
 
+def torn_tile(m,x,y,z,side,pitch,edge,colour,seed):
+    """Split one hanging tile diagonally and lift its surviving lip."""
+    rng = Random(seed)
+    span = rng.uniform(.017,.048)
+    centre = Vector((x,y+.004,z))
+    across = Vector((edge,rng.uniform(-.52,.38),rng.uniform(-.23,.23)))
+    down = Vector((0,-sin(pitch)*side,cos(pitch)))
+    normal = Vector((0,cos(pitch),sin(pitch)))
+    outline = [(-.009,-.024),(span,-.023),(span*.67,.004),(span*.21,.025),(-.009,.025)]
+    m.loft([[(centre + across*u + down*v + normal*w,light) for u,v in outline]
+            for w,light in ((-.006,.53),(.007,1.21))],linear(colour),TILE,False)
+
+
 def tiled_roof(m,h,rise,colour,style,loss):
     """Keep the same torn courses and exposed timbers across all three LODs."""
     angle = atan2(rise,.36)
     length = hypot(rise,.36)
     if loss:
         # A dark attic floor is visible through the gaps between the rafters.
-        m.bar((0,h,0),(.756,.012,.577),'352921',WOOD)
+        m.bar((0,h,0),(.756,.012,.577),'221912',WOOD)
         for i in range(-2 if m.level else 0,3):
             m.bar((.136*i,h+.012,0),(.027,.027,.576),'624532')
     for s in (-1,1):
@@ -341,9 +354,9 @@ def tiled_roof(m,h,rise,colour,style,loss):
             # Each course may survive on one or both sides of the breach.
             # Tile joints line up with the staggered courses in Field.gdshader.
             left, right = 7,7
-            if damage==1 and 1<=i<=5:
-                left = (3,3,1,2,4)[i-1] - style%3
-                right = (5,6,6,5,5)[i-1] - style%3
+            if damage==1 and i<=6:
+                left = (4,2,2,0,1,3,4)[i] - style%3
+                right = (6,7,6,7,6,7,6)[i] - style%3
             elif damage==2:
                 left = ((5,3,2,1,0,1,2,4),(1,0,1,-1,0,3,4,5))[style%2][i]
             elif damage==3:
@@ -358,25 +371,37 @@ def tiled_roof(m,h,rise,colour,style,loss):
                 # Shallow, overlapping lips catch light even at normal play zoom.
                 m.bar(((x0+x1)/2,y,s*.36*depth),(x1-x0,.016,length/courses+.006),colour,TILE,
                       pitch=s*(angle-.105 if courses>1 else angle),edge=.002 if m.fine else 0)
+                if m.level and (a>-7 or b<7):
+                    torn_tile(m,x1 if b<7 else x0,y,s*.36*depth,s,angle,
+                              1 if b<7 else -1,colour,style*86+i*7+a)
             if damage and i%2 and (m.level or i==3):
-                # Broken battens project just beyond the last intact tile.
-                end = .38 if damage==1 else left*.064+.087
+                end = min(.397,left*.064+(.094 if i==3 else .178))
                 m.bar(((end-.385)*.5,y-.018,s*.36*depth),(end+.385,.013,.017),
-                      '997050',pitch=s*angle)
-                if m.fine and damage>=2:
-                    m.bar((end-.058,y-.006,s*.36*depth),(.046,.016,.047),colour,TILE,
-                          pitch=s*angle,roll=-.12*i,yaw=.22*s)
+                      'c8985f',pitch=s*angle)
+                if damage==1 and right<7:
+                    m.link((.409,y-.022,s*.36*depth),(right*.064-.084,y-.036,s*.36*depth),
+                           .014,'bb9059',depth=.021)
         for i in range(-3,4):
             if not damage and abs(i)!=3:
                 continue
             if (damage==3 and i>=0) or (loss==3 and i>=2):
                 continue
-            end = .53 if damage==2 and i==1 else 1.
+            broken = damage in (1,2) and i==1 and loss<3
+            end = .29 if broken else 1.
             x = i*.136
             m.link((x,h+rise-.037,0),(x,h+rise*(1-end)-.026,s*.36*end),
-                   .022,'805837',depth=.036)
-        overhang = (.446,.446,.407,-.057)[damage]
+                   .023,'a67646' if damage else '805837',depth=.036)
+            if broken:
+                m.link((x,h-.021,s*.356),(x+.037,h+rise*.33,s*.212),.023,'ae7d47',depth=.031)
+                if m.level:
+                    for j in range(3):
+                        m.link((x+.028+.008*j,h+rise*.33,s*.213),
+                               (x+.024+.012*j,h+rise*.33+.031-.009*j,s*(.171+.008*j)),
+                               .007,'f3cb8b')
+        overhang = (.446,.446,.142,-.057)[damage]
         m.bar(((overhang-.446)*.5,h-.019,s*.356),(overhang+.446,.034,.027),'593827')
+        if damage>=2:
+            m.link((overhang,h-.018,s*.356),(overhang+.192,h-.124,s*.381),.025,'92623e')
     if loss>=2:
         # A splintered truss remains attached to the top of the right wall.
         m.link((.363,h,.273),(.243,h+.117,-.178),.028,'694227')
@@ -385,13 +410,18 @@ def tiled_roof(m,h,rise,colour,style,loss):
             for i in range(3+loss):
                 m.bar((.257+.065*sin(i*3),h+.032,.186*cos(i)),(.162,.019,.027),
                       '755339',yaw=2.1*i,roll=.241*sin(i*4))
-    ridge = (.896,.896,.684,.39)[loss]
+    ridge = (.896,.612,.481,.328)[loss]
     beam = (.896,.896,.882,.629)[loss]
     m.bar((beam*.5-.448,h+rise-.026,0),(beam,.047,.045),'523521')
     caps = (1,7,14)[m.level]
     for i in range(caps):
         m.bar(((i+.5)*ridge/caps-.448,h+rise+.011,0),(ridge/caps-.001,.037,.058),
               colour,TILE,edge=.008)
+    if loss:
+        m.bar((ridge-.441,h+rise+.022,.026),(.076,.03,.067),colour,TILE,
+              yaw=.32,roll=-.39,edge=.005)
+        if loss==1:
+            m.bar((.392,h+rise+.011,0),(.112,.037,.058),colour,TILE,edge=.008)
 
 
 def fallen_masonry(m,style,loss):
@@ -401,21 +431,80 @@ def fallen_masonry(m,style,loss):
             continue
         rng = Random(2471+style+9*side)
         x = (.296+.024*sin(style*5))*side
-        height = .043+.032*loss*(1 if side>0 else .52)
+        height = .056+.038*loss*(1 if side>0 else .52)
         # These skirts start below the plinth to sit on sloping terrain.
         m.loft([[((x+.148*scale*cos(t),y,.303+.159*scale*sin(t)),light)
                  for t in (tau*i/8 for i in range(8))]
                 for y,scale,light in ((-.079,1,.42),(.008,.96,.72),(height,.31,1))],
                linear('89725c'),SHARD,False)
-        for i in range(loss*(2,6,11)[m.level]):
+        for i in range((5+loss)*(1,3,6)[m.level]):
             t = rng.uniform(-.32,pi+.32)
             r = rng.uniform(.18,1.)
             y = .013+height*min(1,(1.-r)*1.39)
             m.bar((x+.139*r*cos(t),y,.307+.134*r*sin(t)),
-                  (rng.uniform(.027,.079),.031,.04),rng.choice(('b26742','87432b','6a5142','c4aa82')),
+                  (rng.uniform(.027,.079),.031,.04),rng.choice(('c77b4e','98472c','735441','dec397')),
                   SHARD,pitch=rng.uniform(-.72,.72),yaw=t,roll=rng.uniform(-.62,.62))
+        # A fan of detached bricks and lime flakes spreads out from the pile.
+        # The lowest points are buried, including on the downhill side.
+        rng = Random(541+style+side)
+        for i in range((5,15,34)[m.level]):
+            t = rng.uniform(-.47,2.38)
+            r = rng.uniform(.14,.269)
+            dx = max(.151,abs(x)+r*cos(t))*side
+            z = .31+r*sin(t)
+            size = rng.uniform(.023,.055)
+            m.bar((dx,.004,z),(size,size*.88,.034),rng.choice(('d99e6b','dfc9a0','9b4d2e','9e815c')),
+                  SHARD,pitch=.62*sin(i),yaw=t,roll=rng.uniform(-.83,.77))
         if loss>=2:
             m.link((x+.08*side,.03,.43),(x-.105*side,height+.029,.307),.024,'694329',depth=.046)
+            m.link((side*.515,.014,.194),(x,height+.026,.351),.035,'a78054',depth=.025)
+
+
+def broken_corner(m,h,style,wall,mat):
+    """Keep the windows below a stepped breach. Show the inside of the lintel."""
+    shelf = .429
+    m.bar((0,shelf/2,0),(.76,shelf,.581),wall,mat)
+    m.bar((-.201,(h+shelf)/2,0),(.358,h-shelf,.581),wall,mat)
+    m.bar((.179,(h+shelf)/2,-.096),(.402,h-shelf,.389),wall,mat)
+    m.bar((.179,h-.009,.181),(.39,.024,.027),'453525')
+    for i,frac in enumerate((1,.78,.34,0,.24,.14)):
+        if not frac:
+            continue
+        top = shelf+(h-shelf)*frac
+        x = .011+.067*i
+        m.bar((x,(top+shelf)/2,.246),(.067,top-shelf,.089),wall,mat)
+        m.bar((x,top+.009,.267),(.061,.019,.052),'bc7253',SHARD,yaw=.23*sin(i+style))
+    if m.level:
+        for i in range(3):
+            m.bar((.024+.134*i,h-.019,.178),(.017,.029,.155),'775233',pitch=.27*i)
+        m.link((.041,.435,.307),(.293,.42,.329),.022,'845330',depth=.036)
+
+
+def damaged_front(m,h,rise,loss,shutter):
+    # Broken plaster curls back from a dark joint above the lintel.
+    if m.level and h>.46:
+        top = h if loss==1 else h-.042
+        line = [(-.221,.414),(-.187,.428),(-.196,.449),(-.146,.453),(-.115,top)]
+        for (u,y),(v,z) in zip(line,line[1:]):
+            m.link((u,y,.292),(v,z,.292),.009,'423025',SHARD,depth=.009)
+            if m.fine:
+                m.link((u-.004,y,.293),(v-.004,z,.293),.003,'e6c6a0',SHARD)
+    if shutter:
+        # A single hinge holds the shutter clear of the playable opening.
+        m.bar((.369,.319,.347),(.058,.185,.021),shutter,SIDING,
+              yaw=-.61,pitch=-.29,roll=.21)
+        m.link((.334,.387,.327),(.378,.398,.361),.012,'3e3426',IRON)
+        if m.level:
+            m.link((.384,.255,.35),(.421,.261,.386),.012,'49352a',IRON)
+    if loss>=2:
+        m.link((.365,.044,.426),(.341,.326,.373),.027,'966b42')
+        # Stump of a brick chimney with staggered courses and a dark flue.
+        y = h+rise
+        m.bar((-.303,y-.073,-.099),(.086,.192,.084),'8f4931',BRICK)
+        m.bar((-.302,y+.025,-.099),(.059,.004,.061),'271d19',SHARD)
+        for i in range(3):
+            m.bar((-.331+.029*i,y+.035,-.124),(.026,.026,.037),'bd7250',BRICK,roll=-.07*i)
+        m.bar((-.335,y+.049,-.084),(.029,.053,.045),'a15732',BRICK)
 
 
 def house(level,style,loss):
@@ -433,10 +522,14 @@ def house(level,style,loss):
     if loss<4:
         # Keep the wall at each playable opening even when the roof caves in.
         h = min(eave,.436 if loss==3 else .65)
-        b((0,h/2,0),(.76,h,.581),wall,mat)
+        if loss==2:
+            broken_corner(m,h,style,wall,mat)
+        else:
+            b((0,h/2,0),(.76,h,.581),wall,mat)
         b((0,.086,.291),(.792,.077,.022),'866453',BRICK)
         for side in (-1,1):
-            b((side*.38,h/2,0),(.028,h,.58),wall,mat)
+            side_h = .429 if loss==2 and side==1 else h
+            b((side*.38,side_h/2,0),(.028,side_h,.58),wall,mat)
             m.window(side*.395,.306,0,side*pi/2,.161,.188,frame,shutter,True,
                      broken=loss>=2 and side==1)
             if loss<2 or side<0:
@@ -448,10 +541,10 @@ def house(level,style,loss):
                      .168 if barn else .19,frame,shutter,True,broken=loss>=3 or (loss>0 and side==1))
             if level:
                 for s in (-1,1):
-                    b((side*.373,h/2,s*.284),(.039,h,.039),'583923' if barn else 'b18061',
+                    b((side*.373,side_h/2,s*.284),(.039,side_h,.039),'583923' if barn else 'b18061',
                       WOOD if barn else BRICK)
             if style==3:
-                b((side*.367,h/2,.31),(.039,h,.039),'4f4235')
+                b((side*.367,side_h/2,.31),(.039,side_h,.039),'4f4235')
         m.window(0,.307,-.293,pi,.159,.18,frame,shutter,True)
         if barn:
             for s in (-1,1):
@@ -484,7 +577,9 @@ def house(level,style,loss):
                     for i in range(4):
                         b((-.171+i*.024,.419,.303),(.019,.042,.016),'beac92',BRICK)
         tiled_roof(m,h,rise,clay,style,loss)
-        if loss<3:
+        if loss:
+            damaged_front(m,h,rise,loss,shutter)
+        if loss<2:
             m.chimney(-.303,h+rise+.112,-.099)
         if level and loss<2:
             for s in (-1,1):

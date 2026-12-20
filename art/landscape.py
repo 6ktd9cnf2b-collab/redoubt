@@ -66,6 +66,76 @@ def grass(name, count, segments, limit, seed):
     m.finish()
 
 
+def verge(flowering):
+    """A low rosette under arched leaves or a few spent flower heads."""
+    m = Model("MeadowFlower" if flowering else "BentGrass")
+    rng = Random(2319 if flowering else 4261)
+    for i in range(10 if flowering else 16):
+        a = i*2.4 + rng.uniform(-.45, .45)
+        out, across = ray(a), ray(a+pi/2)
+        foot = out*rng.uniform(.25, 3.4)
+        long = not flowering and i % 3 != 0
+        h = rng.uniform(11, 18.1) if long else rng.uniform(4.5, 10.2)
+        reach = rng.uniform(5, 12.5)
+        w = rng.uniform(.44, .89) if long else rng.uniform(1.05, 2.25)
+        crease = foot + UP*h*.77 + out*(reach*.38)
+        tip = foot + UP*(h if long else h*.37) + out*reach + across*rng.uniform(-2, 2)
+        tint = (1, .9, .64) if long and i % 2 else (.68, .92, .54)
+        base = [m.vertex(foot+across*w*s*.36, tint, .32) for s in (-1, 1)]
+        fold = [m.vertex(crease+across*w*s, tint, .78+.21*s) for s in (-1, 1)]
+        end = m.vertex(tip, tint)
+        m.face((*base, *reversed(fold)), (0, 0), True)
+        m.face((*fold, end), (0, 0), True)
+    if flowering:
+        for i in range(3):
+            angle = i*2.4
+            point = UP*(18.1-2.7*i) + ray(angle)*(3.1+2.4*i)
+            edge = ray(angle+pi/2)*.24
+            m.face([m.vertex(p, (.68, .78, .35)) for p in
+                    (-edge, edge, point+edge*.65, point-edge*.65)], (0, 0))
+            for j in range(5):
+                outer = point + ray(angle+j*tau/5)*1.58 + UP*(.4*sin(j+angle))
+                wing = ray(angle+j*tau/5+pi/2)*.9
+                m.face([m.vertex(point, (1, .48, .05)), m.vertex(outer-wing, (1, .89, .64)),
+                        m.vertex(outer+wing, (1, .94, .72))], (2, 0))
+    m.finish()
+
+
+def scrub(level):
+    """Low, woody shoots at the edges of the gardens, in centimetres."""
+    m = Model(f"ScrubL{level}")
+    for i in range(13):
+        rng = Random(899+i)
+        a = i*2.4+rng.uniform(-.31, .31)
+        out, across = ray(a), ray(a+pi/2)
+        reach = rng.uniform(19, 39)
+        start = out*4 - UP*4
+        top = UP*(69-.93*reach) + out*reach
+        elbow = top*.61+across*rng.uniform(-6, 6)
+        for root, tip in ((start, elbow), (elbow, top)):
+            m.face([m.vertex(p, linear("816540")) for p in (root-across, root+across,
+                    tip+across*.52, tip-across*.52)], (3, 0))
+        # Keep the outline and change only the number of leaf pairs.
+        for j in range((2, 4, 7)[level]):
+            t = (.86, .32, .62, .08, .74, .48, .21)[j]
+            node = elbow.lerp(top,t)
+            for side in (-1, 1):
+                axis = ray(a+side*(1.3+.38*sin(4*j+i)))
+                tip = node + axis*rng.uniform(8, 15) + UP*rng.uniform(-5, 6)
+                edge = UP.cross(axis)*rng.uniform(3.2, 5.2)
+                mid = node.lerp(tip,.48)+UP*rng.uniform(1, 4)
+                colour = linear(rng.choice(("899043","b79f50","757c33","606a31","cac169","acb256")))
+                m.face([m.vertex(p, colour, light) for p, light in
+                        ((node,.25),(mid-edge,.71),(tip,1.22),(mid+edge,.95))], (3, 0))
+        if i%3==1:
+            for j in range(4+level):
+                wing = ray(a+j*2.4)
+                edge = wing.cross(UP)*1.6
+                p = top + wing*3.4 + UP*(1.6*sin(i+j))
+                m.face([m.vertex(v, linear("e5c777")) for v in (top, p-edge, p+edge)], (3, 0))
+    m.finish()
+
+
 def smooth(a, b, x):
     u = min(1, max(0, (x-a)/(b-a)))
     return u*u*(3-2*u)
@@ -313,6 +383,10 @@ if __name__ == "__main__":
     grass("Turf", 5, 2, 17, 187)
     grass("Blades", 9, 3, 19, 731)
     grass("Ears", 2, 4, 26, 229)
+    verge(False)
+    verge(True)
+    for level in range(3):
+        scrub(level)
     pebble = Model("Flint")
     clod(pebble, Vector((0, 0, 0)), (.51, .49, .43), .34, "ffffff", 6, 42, 0)
     pebble.finish()

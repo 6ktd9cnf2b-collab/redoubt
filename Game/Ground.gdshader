@@ -75,6 +75,10 @@ void fragment() {
             float lush = smoothstep(.35,.8,COLOR.a + (patch-.5)*.34);
             vec3 turf = field * mix(vec3(1.55,1.19,.76),vec3(.51,.89,.62),lush);
             turf *= 1.+(thatch.b-.5)*fine*1.41;
+            // Root shadows persist as the middle-distance clumps taper off.
+            float verge = UV2.y*(1.-trail);
+            turf *= 1.-verge*(.34+.48*(.5-thatch.b));
+            grass = mix(grass,1.,verge*.55);
             soil = mix(scan + vec3(.013,.012,.011),turf,grass);
 
             // UV.x is distance to the road centre. Keep the two wheel tracks

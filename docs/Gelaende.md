@@ -30,6 +30,19 @@ gemeinsame Bestandteile mehrerer Karten. Für die drei Rauchfäden in
 Pozières verwendet [RoofSmoke.cs](../Game/RoofSmoke.cs) die in Blender
 erzeugte Wolke aus [effects.py](../art/effects.py).
 
+Auf der Grabenkarte von Pozières wachsen zwischen den Gräsern der Grundschicht
+gebogene Halme, Blattrosetten und einzelne Blütenstände. Die [Verteilung](../Game/Landscape.cs)
+folgt der Bodenbedeckung und spart Spuren und steile Grabenränder aus.
+Der zweite UV-Kanal speichert neben der Höhe das Gewicht der Pflanzengruppen.
+Damit bleibt die dunklere Bodenfarbe beim Herauszoomen erhalten. Die kleinen
+Gruppen verschwinden bis Zoom 18, die niedrigen Sträucher bis Zoom 25.
+Alle Formen stammen aus [landscape.py](../art/landscape.py).
+
+Die vier Dorfhaustypen zeigen je nach Schaden gebrochene Ziegelreihen,
+aufgesplitterte Sparren, beschädigte Schornsteine und abgelösten Putz.
+Die Fenster bleiben bei Besetzung nutzbar. Größe und Verteilung der
+Schutthaufen sind Teil des Modells und ändern weder Wegfindung noch Deckung.
+
 ## Modelle und Oberflächen aus Blender
 
 Für den [Grafikvergleich](Abnahme.md) vom 14. Dezember 2026 entstanden

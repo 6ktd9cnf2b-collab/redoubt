@@ -1,11 +1,42 @@
-# Graben C in Pozières · 20. Dezember 2026
+# Bewuchs, Gebäudeschäden und Infanterie an Graben C · 20. Dezember 2026
 
 Die [Spielaufnahme](screenshots/spiel/graben-c.webp) und die
 [Übersicht](screenshots/spiel/reliefkarte.webp) zeigen Schritt 97
-der Grabenherrschaft. Die Infanterie steht auf (38,27), ihr Ziel liegt
-auf (41,27). Sechs Sekunden bleiben bis zur Einnahme. Der
-[Prüflauf](Erweiterungen.md#bildzeiten-vergleichen) kontrolliert den
-Übergang zur Reliefkarte und die freie Fläche unter der Gruppenleiste.
+der Grabenherrschaft. Die Infanterie bewegt sich über (38,27) auf (41,27)
+zu. Sechs Sekunden bleiben bis zur Einnahme. Der [Prüflauf](Erweiterungen.md#bildzeiten-vergleichen)
+aktualisiert die Animation 16-mal pro Spielschritt und hält sie für die
+Aufnahmen an. Beinhaltung und Fußwinkel blieben über alle Kameragrößen
+hinweg erhalten.
+
+Im Radius von fünf Feldern um C stehen 1.083 zusätzliche Grasbüschel und
+Blühpflanzen, auf der gesamten Grabenkarte 32.323. Die Sträucher sind
+dabei ausgenommen. Die höchsten Halme maßen 18,6 cm, die Ähren
+23,4 cm. Beim Ausblenden der neuen Gräser um Zoom 18 betrug die
+Bilddifferenz 7,73 bei einem Median von 7,73 über die Fahrt. Die übrigen
+Übergänge bei 3,8, 10 und 25 lagen bei 25,90, 17,00 und 11,55 gegenüber
+den Medianen von 25,76, 16,58 und 11,53.
+
+Alle vier Hausformen bestanden die Modellprüfung in fünf Schadensstufen
+und drei Detailstufen. Die Nahaufnahmen zeigen unter anderem die
+Fensterbesatzung hinter dem abgesplitterten Putz. Graben- und
+Flaggenprüfung liefen in Pozières und Beaumont-Hamel jeweils im
+HQ-Gefecht und in der Grabenherrschaft.
+
+Beim Belastungstest an C erhielten 46 Trupps Einnahmeaufträge. Die Messung
+umfasste wie im vorherigen Lauf je 480 Bilder von Schritt 727 bis 759 bei
+Zoom 10 auf dem M2 Pro mit 3456 × 2168 Pixeln und einer Obergrenze von 60
+Bildern pro Sekunde.
+
+| Kamera | Trupps im Bild, höchstens | Bilder/s | Median | 95. Perzentil | 99. Perzentil | GPU pro Bild im Mittel |
+|---|---:|---:|---:|---:|---:|---:|
+| Fest | 26 | 59,98 | 16,64 ms | 17,23 ms | 24,97 ms | 15,68 ms |
+| Schwenk | 25 | 59,27 | 16,70 ms | 17,25 ms | 25,24 ms | 16,42 ms |
+
+Die GPU brauchte bei fester Kamera im Mittel 1,14 ms mehr pro Bild, beim
+Schwenk 1,16 ms mehr. Bei den 32 Bildern mit Simulationsschritt lag das
+95. Perzentil der Bildzeit bei 34,24 bzw. 34,58 ms.
+
+# Graben C vor der Überarbeitung von Wiese, Dorf und Trupp · 20. Dezember 2026
 
 Für den getrennten Belastungstest an C bestätigten beide Seiten je 23
 Einnahmeaufträge. Je ein Lauf mit fester und bewegter Kamera auf dem
