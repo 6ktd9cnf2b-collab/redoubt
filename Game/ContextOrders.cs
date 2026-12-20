@@ -54,18 +54,18 @@ public partial class Main
         else if (formation!=null)
             retreat=retreat with { Hint="Freie Mitglieder ziehen sich gedeckt zurück. Umschalt + T löst auch Einzelaufträge aller Fußtrupps ab." };
 
-        if (guns) skills.AddRange([bombard,drum,fireLine,cease]);
+        if (guns) skills.AddRange(Location.IsWinter ? [bombard,fireLine,cease] : [bombard,drum,fireLine,cease]);
         if (Has(Kind.Medic)) skills.Add(aid);
         if (Has(Kind.Pioneer)) skills.Add(repair);
-        if (Has(Kind.Infantry)) skills.Add(ButtonFor(OrderKind.Ambush) with { Scope=UnitScope.Ground });
+        if (units.Any(p=>p.Kind==Kind.Infantry && !p.Carrier)) skills.Add(ButtonFor(OrderKind.Ambush) with { Scope=UnitScope.Ground });
         var (led,individual)=Battle.AssaultSelection(view,units);
         var attackers=individual.Select(p=>p.Id).ToHashSet();
         foreach (var group in led)
             if (!units.Any(p=>p.Id==group.Leader && p.HasHouseOrder))
                 attackers.UnionWith(view.Members(group.Number).Where(p=>p.CanFollowPlatoon &&
                     Battle.CanAssault(p.Kind)).Select(p=>p.Id));
-        if (led.Length>0 || attackers.Count>0) skills.Add(assault);
-        if (Has(Kind.Infantry))
+        if (!Location.IsWinter && (led.Length>0 || attackers.Count>0)) skills.Add(assault);
+        if (!Location.IsWinter && Has(Kind.Infantry))
         {
             if (formation!=null && !guns) skills.Insert(0,blade);
             else skills.Add(blade);

@@ -29,10 +29,21 @@ public partial class Main
         }
         if (session.Match.Campaign is { } run)
         {
-            int limit=run.Mission.Limit;
-            Title($"Die Somme   ·   {(int)run.Mission.Id+1}/{CampaignMission.All.Count}",24,88,18,Brass);
-            Text(run.Mission.Objective,229,88,16,Ivory);
-            Text(run.Status,Size.X*.67f,88,16,Brass,true);
+            var m=run.Mission;
+            int limit=m.Limit;
+            Title($"{m.Index+1}/{m.Chapters.Count}   ·   {(m.IsWinter ? m.Name : m.CampaignName)}",24,88,18,Brass);
+            if (m.IsWinter)
+            {
+                Text(m.Task(Player),229,78,15,Ivory);
+                Text(run.Status,655,78,15,Brass);
+                Text($"+   {m.FirstGoal(Player)}       +   {m.SecondGoal(Player)}",229,96,14,Muted);
+                Text(run.NextHint,827,96,14,Ivory);
+            }
+            else
+            {
+                Text(m.Objective,229,88,16,Ivory);
+                Text(run.Status,Size.X*.67f,88,16,Brass,true);
+            }
             Text(limit>0 ? $"Noch {limit-view.Tick/Battle.TicksPerSecond} s" :
                 $"{view.Tick/Battle.TicksPerSecond} s",Size.X-150,88,16,Ivory);
         }
@@ -42,8 +53,8 @@ public partial class Main
     {
         void Row(string s,int y,Color color,int size=17) => Text(s,c.X,c.Y+y,size,color,true);
         string title=view.Finished ? view.Outcome : briefing ? Stage!=null ?
-            $"Die Somme   ·   Mission {(int)Stage.Id+1} von 5" : "Wechselnde Front" : "Pause";
-        if (Stage?.Id==Chapter.Pozieres && view.Outcome=="Sieg") title="Die Somme abgeschlossen";
+            $"{Stage.CampaignName}   ·   {Stage.Name}" : "Wechselnde Front" : "Pause";
+        if (Stage is { Last:true } && view.Outcome=="Sieg") title=Stage.CampaignName+" abgeschlossen";
         Row(title,-75,Ivory,26);
         Line(c+new Vector2(-305,-54),c+new Vector2(305,-54),Hairline);
         if (view.Front is { } front)
@@ -63,15 +74,17 @@ public partial class Main
         else if (session.Match.Campaign is { } run)
         {
             var m=run.Mission;
-            Row(m.Objective,-26,Ivory,18);
+            Row(m.Task(Player),-29,Ivory,18);
             string Extra(bool met) => !view.Finished ? "+  " : run.Stars>0 && met ? "✓  " : "–  ";
-            Row(Extra(run.Fast)+m.SpeedGoal,1,Brass);
-            Row(Extra(run.Bonus)+m.Bonus,26,Brass);
+            Row(Extra(run.Fast)+m.FirstGoal(Player),-6,Brass);
+            Row(Extra(run.Bonus)+m.SecondGoal(Player),16,Brass);
+            if (m.IsWinter) Row(view.Finished ? run.Result : m.Rule,39,Ivory,15);
             string info=m.Opponent ? $"Gegner   {Level}" : "Ohne Gegner";
             if (m.Limit>0) info+=$"   ·   Zeitlimit {m.Limit} s";
             Row(!view.Finished ? info+"   ·   Rechtsklick auf Zielbuchstaben" :
                 run.Stars>0 ? $"{run.Stars}/3 Sterne   ·   {recordMessage}" :
-                m.Id==Chapter.Pozieres ? $"Punkte   {view.Score} zu {view.RivalScore}" : "Zeit abgelaufen   ·   Erneut versuchen",62,Muted,16);
+                m.Id==Chapter.Pozieres ? $"Punkte   {view.Score} zu {view.RivalScore}" :
+                m.IsWinter ? "Keine Sterne   ·   Erneut versuchen" : "Zeit abgelaufen   ·   Erneut versuchen",62,Muted,16);
         }
     }
 }

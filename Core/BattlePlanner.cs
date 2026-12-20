@@ -18,6 +18,11 @@ public static class BattlePlanner
         if (!game.Rules.Computer || game.Paused || game.Finished || decision%interval != 0)
             return;
         var view = game.Observe(side);
+        if (view.Map.IsWinter)
+        {
+            game.WinterPlan(view,difficulty,false);
+            return;
+        }
         if (view.Own.Any(p=>p.Kind==Kind.Officer) || view.Platoons.Length!=0)
             view = CoordinatePlatoons(game,view);
         var engaged = view.Map.TrenchVictory ? [] : TrenchOrders(game,view);

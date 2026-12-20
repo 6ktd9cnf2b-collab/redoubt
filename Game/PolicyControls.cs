@@ -127,7 +127,7 @@ public partial class Main
 
     private void SetupPolicy()
     {
-        if (Connection==null) Policy.Bind(session.Match);
+        if (Connection==null && !Location.IsWinter) Policy.Bind(session.Match);
         PausePolicy=new(Policy,Preferences,true);
         var root=PausePolicy.Root;
         hud.AddChild(root);
@@ -136,6 +136,6 @@ public partial class Main
         root.OffsetRight=363;
         root.OffsetTop=Exercise!=null ? 229 : 189;
         root.OffsetBottom=root.OffsetTop+67;
-        actions.VisibilityChanged+=()=>root.Visible=Connection==null && actions.Visible && !session.Ended;
+        actions.VisibilityChanged+=()=>root.Visible=Connection==null && !Location.IsWinter && actions.Visible && !session.Ended;
     }
 }

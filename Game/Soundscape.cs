@@ -105,13 +105,16 @@ public partial class Main
         if (Sounds.Gain(Sound.Distance)<=0) return;
         // Only locate a muzzle if its crew is visible. An unseen MG
         // retains the anonymous impact sound at the visible target.
-        var guns=seen.Own.Concat(seen.Contacts).Where(p=>p.Kind.Outpost() && p.LastAttack==seen.Tick)
+        bool winter=seen.Map.IsWinter;
+        var guns=seen.Own.Concat(seen.Contacts).Where(p=>p.LastAttack==seen.Tick &&
+            (p.Kind.Outpost() || winter && p.Kind==Kind.Infantry && !p.Carrier &&
+                seen.Impacts.Any(i=>!i.Melee && i.From==p.Cell && i.Kind==Kind.Infantry && i.Loss==null)))
             .OrderBy(p=>DistanceToFocus(p.Cell)).Take(2).ToArray();
         foreach (var gun in guns)
-            EmitAt(Sound.Distance,gun.Cell,Sounds.Report(gun));
+            EmitAt(Sound.Distance,gun.Cell,Sounds.Report(gun,winter));
         if (guns.Length==2) return;
         var hits=seen.Impacts.Where(i=>!i.Melee && i.Loss==null &&
-            !(i.Kind==Kind.Nest && guns.Any(g=>g.Cell==i.From)) &&
+            !((i.Kind==Kind.Nest || winter && i.Kind==Kind.Infantry) && guns.Any(g=>g.Cell==i.From)) &&
             !seen.Explosions.Any(e=>e.Born==seen.Tick && e.At==i.At)).Select(i=>i.At);
         foreach (var cell in seen.FiringGuns().Concat(hits).Distinct().Where(c=>!guns.Any(g=>g.Cell==c))
                      .OrderBy(DistanceToFocus).Take(2-guns.Length))

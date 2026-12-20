@@ -18,7 +18,7 @@ public partial class Main
         var target=zone is int i ? Location.Zones[i].Cell : MiniMap.HasPoint(cursor) ? MiniCell() : hover;
         if (!view.Board.Contains(target)) return;
         var selected=view.Own.Where(p=>session.Selection.Contains(p.Id) && p.Commandable(view.Tick) &&
-            (zone!=null ? p.Kind.Captures() : p.Kind.GroundTroop())).ToArray();
+            (zone!=null ? p.Kind.Captures() : p.Kind.GroundTroop() || Location.IsWinter && p.Kind.Artillery())).ToArray();
         if (selected.Length==0) return;
         if (zone==null && OnMap(cursor))
         {
@@ -42,7 +42,7 @@ public partial class Main
         }
         var anchor=InField(cursor) ? cursor : Screen(target);
         var text="Kein Weg";
-        bool rough=false;
+        bool rough=false, climb=false, deep=false;
         if (Walk is { } walk)
         {
             var from=unit.Cell;
@@ -50,6 +50,14 @@ public partial class Main
             {
                 bool slowStep=view.TravelTicks(from,cell)>=(from.X!=cell.X && from.Y!=cell.Y ? 5 : 4)
                     || view.Board.Trenches.Contains(cell) || view.Crater(from);
+                if (Location.IsWinter)
+                {
+                    bool uphill=Uschok.Rise(from,cell)>=9;
+                    bool snow=Location.Terrain(cell) is not ('p' or '=');
+                    climb|=uphill;
+                    deep|=snow;
+                    slowStep=uphill || snow;
+                }
                 rough|=slowStep;
                 var a=Screen(from);
                 var b=Screen(cell);
@@ -61,7 +69,14 @@ public partial class Main
             string goal=walk.Waiting ? "Warteplatz" : zone is int z ? Letter(z) : "Ankunft";
             text=$"{who}{goal} in ca. {Math.Ceiling(walk.Ticks*Session.StepSeconds)} s";
         }
-        const string terrain="Gold   ·   langsamer";
+        string conditions=(climb,deep) switch
+        {
+            (true,true)=> "Anstieg und Tiefschnee", (true,false)=>"Anstieg",
+            (false,true)=>"Tiefschnee", _=>"Gebahnter Weg"
+        };
+        string terrain=!Location.IsWinter ? "Gold   ·   langsamer" : unit.Kind.Artillery()
+            ? "Zerlegen · Transport · Aufbau" : $"{conditions}   ·   Erschöpfung {unit.Fatigue} %";
+        rough|=Location.IsWinter && Walk!=null;
         float w=26+Math.Max(interfaceFont.GetStringSize(text,fontSize:15).X,
             rough ? interfaceFont.GetStringSize(terrain,fontSize:13).X : 0);
         float h=rough ? 52 : 30;

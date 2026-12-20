@@ -107,7 +107,7 @@ internal sealed partial class Landscape
         }
         foreach (var origin in dirty) DrawPatch(origin.X,origin.Z,patches[origin]);
         UploadHeights();
-        soil.SetShaderParameter("reuse_relief",false);
+        if (!map.IsWinter) soil.SetShaderParameter("reuse_relief",false);
         stillFrames=0;
         UpdateRims();
     }
@@ -158,6 +158,7 @@ internal sealed partial class Landscape
             Place(root,"LochnagarL",clay,[(new Transform3D(Basis.Identity,origin),Colors.White)],2.5f);
         }
 
+        if (map.IsWinter) return;
         var bark = new ShaderMaterial { Shader = GD.Load<Shader>("res://Bark.gdshader") };
         bark.SetShaderParameter("bark",Workshop.Bake("Bark"));
         var trees = new List<(int Style, Transform3D Transform, Color Color)>();

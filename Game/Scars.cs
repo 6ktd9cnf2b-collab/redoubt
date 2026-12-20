@@ -43,6 +43,7 @@ internal sealed partial class Landscape
         UpdateBanks(view.Breaches);
         UpdateCraters(view.ShellCraters);
         UpdateGardens(view);
+        if (map.IsWinter) UpdateFootprints(view);
         bool dirty = false;
         if (view.Tick==0 && (HasTracks || impressions.Count>0))
         {
@@ -51,7 +52,7 @@ internal sealed partial class Landscape
             HasTracks = false;
             dirty = true;
         }
-        if (previous!=null && previous.Tick+1==view.Tick && previous.Side==view.Side)
+        if (!map.IsWinter && previous!=null && previous.Tick+1==view.Tick && previous.Side==view.Side)
         {
             // Both endpoints must have been observed on consecutive ticks.
             // Never join the last and next sighting across a gap in vision.

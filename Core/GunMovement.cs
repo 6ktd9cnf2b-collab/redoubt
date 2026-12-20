@@ -13,10 +13,12 @@ public sealed partial class Battle
     }
 
     private static bool GunGround(Board board, Scenario map, IReadOnlySet<Cell> craters, Cell cell) =>
-        board.Open(cell) && !map.RoughGround.Contains(cell) && !craters.Contains(cell);
+        board.Open(cell) && (!map.IsWinter || map.Terrain(cell) is 'p' or '=') && !map.RoughGround.Contains(cell) && !craters.Contains(cell);
 
     public static string? GunDestinationError(BattleView view, IReadOnlySet<int> selected, Cell goal)
     {
+        if (view.Map.IsWinter && view.Board.Contains(goal) && view.Map.Terrain(goal) is not ('p' or '='))
+            return "Gebirgskanone nur an Passstraße oder Pfad aufstellen";
         if (!GunGround(view.Board,view.Map,view.ShellCraters,goal)) return "Geschütze brauchen ebenen Boden";
         if (view.Own.Any(p=>selected.Contains(p.Id) && p.Kind.Artillery() && p.Cell==goal)) return null;
         return view.Own.Concat(view.Contacts).Any(p=>p.Kind!=Kind.Biplane && p.Occupies(goal)) ? OccupiedSite : null;
@@ -47,11 +49,15 @@ public sealed partial class Battle
         return blocked;
     }
 
+    private static Func<Cell,bool>? GunPath(Scenario map,Piece? gun) => map.IsWinter
+        ? c=>map.Terrain(c)=='p' || gun?.Kind==Kind.Light && map.Terrain(c)=='='
+        : null;
+
     public static Cell[]? GunRoute(BattleView view, Cell start, Cell goal)
     {
         var gun=view.Own.FirstOrDefault(p=>p.Kind.Artillery() && p.Cell==start);
         var blocked=GunObstacles(view,gun);
-        return blocked.Contains(goal) ? null : view.Board.Route(start,goal,blocked,firstStep:GunObstacles(view));
+        return blocked.Contains(goal) ? null : view.Board.Route(start,goal,blocked,allowed:GunPath(view.Map,gun),firstStep:GunObstacles(view));
     }
 
     private Cell? GunPosition(Piece gun)
@@ -103,10 +109,12 @@ public sealed partial class Battle
             foreach (var c in candidates)
             {
                 if (reserved.Count==0 && c!=goal || reserved.Contains(c) ||
-                    (blocked.Contains(c) || taken.Contains(c)) && c!=gun.Cell || board.Route(gun.Cell,c,lane)==null)
+                    (blocked.Contains(c) || taken.Contains(c)) && c!=gun.Cell || board.Route(gun.Cell,c,lane,allowed:GunPath(Map,gun))==null)
                     continue;
                 reserved.Add(c);
                 pieces[gun.Id] = gun with { Target=c==gun.Cell ? null : c,
+                    Packed=Map.IsWinter && (gun.Packed || c!=gun.Cell),
+                    MoveAt=Map.IsWinter && !gun.Packed && c!=gun.Cell ? Tick+RollTicks : gun.MoveAt,
                     Assignment=c==gun.Cell ? null : new GunMove(false), LastAim=null };
                 break;
             }
@@ -126,20 +134,23 @@ public sealed partial class Battle
                 pieces[gun.Id] = gun with { Target=GunPosition(gun) };
             return;
         }
-        var blocked=TravelObstacles(board,gun,Tick,pieces.Values);
+        var blocked=Map.IsWinter ? TravelObstacles(Observe(gun.Side),gun) : TravelObstacles(board,gun,Tick,pieces.Values);
         blocked.UnionWith(Map.RoughGround);
         blocked.UnionWith(shellCraters);
-        if (!blocked.Contains(goal) && board.Route(gun.Cell,goal,blocked,firstStep:occupied) is {Length:>0} path)
+        if (!blocked.Contains(goal) && board.Route(gun.Cell,goal,blocked,allowed:GunPath(Map,gun),firstStep:occupied) is {Length:>0} path)
             plans.Add(new(gun,path));
         else
-            pieces[gun.Id] = gun with { Target=null, Assignment=order.Automatic ? order : null };
+            pieces[gun.Id] = gun with { Target=null, MoveAt=Map.IsWinter ? Tick+RollTicks : gun.MoveAt,
+                Assignment=order.Automatic ? order : null };
     }
 
     private void StepGun(Piece gun,Cell next,HashSet<Cell> occupied)
     {
         occupied.Remove(gun.Cell);
         occupied.Add(next);
-        pieces[gun.Id]=gun with { Cell=next, MoveAt=Tick+2*TravelTicks(gun.Cell,next),
+        if (Map.IsWinter) Footsteps(gun.Cell,next);
+        pieces[gun.Id]=gun with { Cell=next, MoveAt=Tick+2*TravelTicks(gun.Cell,next)+
+                (Map.IsWinter && next==gun.Target ? RollTicks : 0),
             Target=next==gun.Target ? null : gun.Target, Assignment=next==gun.Target ? null : gun.Assignment };
     }
 }

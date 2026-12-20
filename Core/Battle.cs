@@ -49,7 +49,7 @@ public sealed partial class Battle
     public Battle(Scenario map, int seed = 1916, bool practice = false)
         : this(map,seed,practice,map.Starts.Where(s=>!practice || s.Kind==Kind.HQ))
     {
-        if (practice)
+        if (practice && !map.IsWinter)
             DeployPlatoons();
     }
 
@@ -75,6 +75,7 @@ public sealed partial class Battle
         scatter = new Random(seed ^ 0x564f);
         Map = map;
         Rules = rules;
+        if (map.IsWinter) weather=new(seed,Chapter.PassAttack);
         board = map.Board;
         foreach (var cell in map.Board.Cells())
             if (map.Terrain(cell) == '#')
@@ -91,9 +92,10 @@ public sealed partial class Battle
 
     internal void Add(Side side, Kind kind, Cell cell, int readyAt, int? health = null)
     {
+        if (!(Campaign?.Mission.Allows(side,kind) ?? Map.Allows(side,kind))) throw new ArgumentException(FixedRoster);
         pieces.Add(nextId, new Piece(nextId, side, kind, cell, health ?? kind.Info().Health, readyAt)
         {
-            Stats = Map.Info(kind),
+            Stats = Map.Info(kind), Weather=weather,
             Grade = kind == Kind.Officer ? new Random(unchecked(Seed + nextId * 7919)).Next(3) : 0,
             Opposite = kind==Kind.Factory ? Footprint.Site(kind,cell).Opposite :
                 kind==Kind.HQ && Map.Headquarters(side).Opposite!=cell
@@ -122,7 +124,7 @@ public sealed partial class Battle
     {
         using var timing = SimulationProfile.Current?.Views.Measure();
         Piece[] own = pieces.Values.Where(p => p.Side == side).ToArray();
-        bool Visible(Cell c) => own.Any(p => p.Sees(c, Tick));
+        bool Visible(Cell c) => own.Any(p => p.Sees(c, Tick) && (!Map.IsWinter || ClearSight(p.Nearest(c),c)));
         var contacts = pieces.Values.Where(p => p.Side != side && (p.Kind == Kind.HQ || SeenByOpponent(p,own)))
             .Select(p => p with {
                 RollFrom = p.RollFrom is Cell gate && Footprint.Site(Kind.Factory,gate).Cells().Any(Visible) ? gate : null,
@@ -143,6 +145,9 @@ public sealed partial class Battle
         return new BattleView(Map, side, Tick, supply[(int)side], Income(side), own, contacts,
             [.. control], effects, new HashSet<Cell>(breaches), Finished, result)
         {
+            Whiteout=weather?.Storm(Tick)==true,
+            WinterSmoke=Map.IsWinter && haze.Count>0 ? new Dictionary<Cell,float>(haze) : null,
+            Tracks=trail.Count==0 ? [] : trail.Values.Where(t=>Visible(t.Cell) && Visible(t.From)).ToArray(),
             Platoons = [..platoons[(int)side].Values.OrderBy(g=>g.Number)],
             Succession = succession[(int)side],
             DefaultAutonomy = defaults[(int)side],
@@ -168,6 +173,7 @@ public sealed partial class Battle
 
     public static string? PlacementError(BattleView view, Kind kind, Cell cell)
     {
+        if (view.Map.IsWinter) return FixedRoster;
         if (!kind.Trained() && !Roster.Menu.Contains(kind))
             return "Nicht baubar";
         if (view.Finished)
@@ -285,6 +291,7 @@ public sealed partial class Battle
 
     public string? Dismantle(Side side, int id)
     {
+        if (Map.IsWinter) return FixedRoster;
         if (Paused || Finished || !pieces.TryGetValue(id, out var piece) || piece.Side != side ||
             piece.Kind == Kind.HQ || (piece.Ready(Tick) && piece.Kind.Mobile() && (!piece.Kind.Artillery() || piece.InTransit(Tick))))
             return "Kein eigener Bau ausgewählt";
@@ -359,6 +366,7 @@ public sealed partial class Battle
                 return "Außerhalb der Karte";
             if (Map.TrenchVictory && Map.Headquarters(side.Other()).Contains(goal))
                 return ProtectedHeadquarters;
+            if (piece.Packed) return "Gebirgskanone noch im Transport";
             if (piece.Kind==Kind.Heavy && Map.Headquarters(side.Other()).Contains(goal))
                 return "Schwere Artillerie kann das gegnerische HQ nicht direkt anvisieren";
             if (!piece.Kind.Mobile() || piece.Kind.Artillery())
@@ -414,6 +422,7 @@ public sealed partial class Battle
                 Station = null, Joining = false, Waiting = false, WaitFor = null, HoldingCover = false, FightingOnMarch = false,
                 Treating = null, PatientOrder = null, AidBase = null,
                 Response = null, Duty = null, Halted = halt && unit.Kind.GroundTroop(),
+                MoveAt = unit.Packed && target==null ? Math.Max(unit.MoveAt,Tick+RollTicks) : unit.MoveAt,
                 Target = recall ? null : target, Automatic = null, Entering = false,
                 Assignment = null,
                 WindowOrder = unit.Garrisoned && target is Cell aim && unit.Cell.Within(aim, unit.Stats.Range) &&
@@ -435,6 +444,7 @@ public sealed partial class Battle
         DelegateOrders();
         if (Paused) return;
         Tick++;
+        if (weather!=null) WinterTick();
         impacts.Clear();
         ArrangeFormations();
         PrepareAid();
@@ -576,7 +586,8 @@ public sealed partial class Battle
             }
             var opponent = occupant?.Side==piece.Side ? null : occupant;
             bool enemyHQ = opponent?.Kind==Kind.HQ;
-            bool enemyGoal = piece.Assignment?.Kind==OrderKind.Attack || opponent!=null;
+            bool enemyGoal = piece.Assignment?.Kind==OrderKind.Attack || opponent!=null &&
+                (!Map.IsWinter || Spots(piece,opponent));
             bool close = opponent!=null && ApproachForMelee(piece,opponent);
             if (goal == piece.Cell || piece.Assignment is not MarchOrder and not AmbushOrder && piece.Assignment?.Kind != OrderKind.Retreat &&
                 occupied.Contains(goal) && !enemyGoal && piece.Cell.Within(goal, 1) && piece.WaitFor==null &&
@@ -593,7 +604,8 @@ public sealed partial class Battle
             var limit = piece.Automatic?.RouteLimit(View(piece.Side),piece);
             // A route must not bend around an unseen ambush. The actual
             // step below still checks physical occupancy and blocked corners.
-            var known=TravelObstacles(board,piece,Tick,pieces.Values);
+            var known=Map.IsWinter ? TravelObstacles(View(piece.Side),piece) :
+                TravelObstacles(board,piece,Tick,pieces.Values);
             // Try another approach before giving up a reserved trench seat.
             if (piece.Assignment is RetreatToPost && queue.TryGetValue(id,out var delay) &&
                 Tick-delay.Since>=TicksPerSecond && delay.Next!=goal)
@@ -621,9 +633,13 @@ public sealed partial class Battle
         occupied?.Remove(piece.Cell);
         occupied?.Add(next);
         bool arrived = piece.Target==next;
+        var (delay,fatigue)=Map.IsWinter
+            ? WinterStep(Map,piece,piece.Cell,next,piece.Fatigue,Tick)
+            : (TravelTicks(piece.Cell,next),0);
+        if (Map.IsWinter && !entered) Footsteps(piece.Cell,next);
         var moved = piece with
         {
-            Cell = next, MoveAt = Tick + TravelTicks(piece.Cell,next), Repairing = null,
+            Cell = next, MoveAt = Tick + delay, Fatigue=fatigue, Repairing = null,
             Waiting = false, HoldingCover = false,
             Garrisoned = entered, WindowOrder = false,
             // Seeking cover (D or a reaction) is temporary like a defensive
@@ -740,7 +756,7 @@ public sealed partial class Battle
         ObserveMedics(visible);
         foreach (var actor in units)
         {
-            if (actor.Stats.Power == 0 || !actor.Ready(Tick) || actor.NextShot > Tick || actor.InTransit(Tick) ||
+            if (actor.Carrier || actor.Stats.Power == 0 || !actor.Ready(Tick) || actor.NextShot > Tick || actor.InTransit(Tick) ||
                 actor.Response is {Shell:true} || actor.Automatic?.Bunker!=null ||
                 actor.Repairing != null || actor.Flight is { OnMission: false })
                 continue;
@@ -757,7 +773,8 @@ public sealed partial class Battle
                 continue;
             }
             bool house = !actor.Entering && actor.Target is Cell site && houses.GetValueOrDefault(site)>0 &&
-                actor.Stats.Reaches(actor.Cell,site);
+                actor.Stats.Reaches(actor.Cell,site) &&
+                (!Map.IsWinter || actor.Sees(site,Tick) && ClearSight(actor.Cell,site));
             if (house)
             {
                 var cell = actor.Target!.Value;
@@ -813,7 +830,7 @@ public sealed partial class Battle
                     smallArms[target.Id] = actor;
                 impacts.Add(new Impact(actor.Cell, target.AimFrom(actor), actor.Kind, false, miss ? null : target.Kind));
             }
-            pieces[actor.Id] = actor with { FireAt = Tick + actor.Stats.Cooldown, LastAttack = Tick };
+            pieces[actor.Id] = actor with { FireAt = Tick + actor.Stats.Cooldown+(actor.Exhausted ? 2 : 0), LastAttack = Tick };
         }
 
         FireReadyGuns();

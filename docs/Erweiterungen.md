@@ -896,6 +896,52 @@ die Zielwahl. Beim Testen führt `--sommetest` im Spiel alle fünf Missionen
 mit Eingaben im Fenster durch. Die Ton- und Kampagnentests schreiben nur
 in eigene Testdateien.
 
+### Winterkarte und Missionsdaten
+
+[Uschok.cs](../Core/Uschok.cs) liefert den gemeinsamen Kartensatz mit
+drei Kontrollzonen und zwei Ausgängen. Der Modus benutzt den vorhandenen
+zehnsekündigen Besitzwechsel und schützt die Hauptquartiere. `Rules.Score`
+bleibt aus. Die Ausgänge sind Richtungsmarken. Ihre Felder zählen nur für
+die beim Start registrierten Trupps in [WinterCampaign.cs](../Core/WinterCampaign.cs).
+[WinterBriefing.cs](../Core/WinterBriefing.cs) enthält Ziele und Zeitgrenzen.
+Die beiden Kampagnen verwenden die Namen der `Chapter`-Einträge als
+persistente Schlüssel und getrennte ConfigFile-Dateien.
+
+- Die gerichteten Kanten des `Board` tragen die zehnfachen Schrittzeiten
+  für die Wegsuche. Die unveränderte Heuristik unterschätzt die Restzeit.
+  Die Passstraße kostet zwei Takte, der Pfad drei und tiefer Schnee fünf.
+  Die diagonale Grundzeit wird mit 1,4 multipliziert und gerundet. Pro
+  0,16 Spieleinheiten Anstieg kommt etwa ein Takt hinzu. Ein Takt
+  entspricht 0,25 s. Der Trupp erreicht das erste Feld mit seinem nächsten
+  freien Schritt. Die Schrittkosten bestimmen die Wartezeit bis zum nächsten.
+- [Winter.cs](../Core/Winter.cs) prüft den Sichtstrahl 0,12 Spieleinheiten
+  über beiden Feldmitten. Auf der längeren Achse zählt jeder ganzzahlige
+  Zwischenpunkt, auf der kürzeren die nächstgelegene Feldmitte.
+  Erst ein höherer Rücken verdeckt das Ziel. Liegt es mindestens 0,32
+  Einheiten tiefer, kommen zwei Sichtfelder hinzu. Schussweite und
+  indirektes Feuer folgen weiterhin den Waffendaten.
+- Die Wetterphase ergibt sich aus ganzen Spielsekunden plus den drei
+  niederwertigsten Bits des Startwerts, modulo 60. Die Sicht sinkt
+  im Passangriff von Sekunde 28 bis vor 40 auf zwei Felder, beim Nachschub
+  von 20 bis vor 38, im Rückzug von 12 bis vor 26. Pro Feld bleibt nur
+  der letzte Abdruck für bis zu 32 Sekunden, während eines Schauers
+  höchstens sechs. Beide Enden müssen für die beobachtende Seite sichtbar
+  sein. Die Aufnahme enthält weder Besitzer noch Einheitenkennung.
+- Die Belastung pro Schritt entspricht der Grundzeit einschließlich
+  Steigung abzüglich eines Takts. Im Schauer kommt ein Punkt hinzu.
+  Die Zusatzzeit für Erschöpfung und Traglast erhöht die Belastung
+  nicht weiter. [Wegvorschau](../Core/TravelPreview.cs) und Simulation
+  verwenden dieselbe Funktion. Stehende Trupps erholen sich ohne Feuer.
+- [WinterPlanner.cs](../Core/WinterPlanner.cs) verwendet die Sicht der
+  eigenen Seite, die eigenen Transporte und öffentliche Kontrollziele.
+  Er plant auf Leicht, Normal und Schwer alle vier, zwei bzw. jede
+  Sekunde neu. Auf Stufe 4 der eigenen Autonomie nimmt er ausschließlich
+  freie Trupps an. Das gelernte Somme-Modell bleibt in der Winterkampagne
+  ungebunden. Die Winterpartien gehen in keine Trainingsreihe ein.
+
+Alle Faktoren und Schwellen sind Spielwerte. [Quellen](Karpatenwinter-1915.md)
+und [Abnahme](Abnahme.md#karpatenwinter-1915) führen die Belege und Prüfbefehle.
+
 ### Räumliche Wiedergabe
 
 [SpatialAudio.cs](../Game/SpatialAudio.cs) führt den `AudioListener3D`
@@ -921,9 +967,9 @@ der Entfernungsdämpfung angewendet. Der Spitzenbegrenzer liegt am Ausgang.
 Zwei Stereospieler blenden die Klavierstücke über zwei Sekunden ineinander.
 Die drei Schrittgruppen teilen sich einen Regler.
 
-MG und Artillerie verwenden pro Modell ein eigenes synthetisches Geräusch
+MG, Artillerie und die beiden Gewehre am Uschok-Pass verwenden pro Modell ein eigenes synthetisches Geräusch
 auf dem Bus für Gefechtsgeräusche. `python3 art/reports.py` erzeugt die
-acht Monodateien ohne externe Aufnahmen. [Soundscape.cs](../Game/Soundscape.cs)
+elf Monodateien ohne externe Aufnahmen. [Soundscape.cs](../Game/Soundscape.cs)
 nimmt die Schussposition nur aus den eigenen und den aufgeklärten Einheiten.
 Bei verdecktem MG bleibt der unbestimmte Trefferklang am sichtbaren Ziel.
 

@@ -1,78 +1,118 @@
 using Godot;
 using Redoubt;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 public partial class Lobby
 {
-    private bool campaign, moving;
+    private bool campaign, moving, winterCampaign;
     private int missionIndex;
-    private CampaignMission Stage => CampaignMission.All[missionIndex];
-    private readonly Button[] chapters=new Button[CampaignMission.All.Count];
-    private readonly int[] stars=new int[CampaignMission.All.Count];
+    private IReadOnlyList<CampaignMission> Missions => winterCampaign ? CampaignMission.Winter : CampaignMission.All;
+    private CampaignMission Stage => Missions[missionIndex];
+    private readonly Button[] campaigns=new Button[2];
+    private readonly Button[] chapters=new Button[Math.Max(CampaignMission.All.Count,CampaignMission.Winter.Count)];
+    private readonly int[] sommeStars=new int[CampaignMission.All.Count], winterStars=new int[CampaignMission.Winter.Count];
+    private int[] stars => winterCampaign ? winterStars : sommeStars;
     private int Unlocked => Math.Min(stars.TakeWhile(n=>n>0).Count(),stars.Length-1);
-    private string CampaignFile => sounds.IsTest
-        ? "user://somme-test.cfg" : "user://somme.cfg";
+    private string CampaignFile(bool winter) =>
+        $"user://{(winter ? "karpatenwinter-1915" : "somme")}{(sounds.IsTest ? "-test" : "")}.cfg";
+
+    private Texture2D winterPreview=null!;
     private Texture2D ChapterPreview => Stage.Id switch
     {
         Chapter.Beaumont => trenchPreviews[0], Chapter.Pozieres => trenchPreviews[1],
-        Chapter.LaBoisselle => previews[2], Chapter.Longueval => previews[3], _ => previews[4]
+        Chapter.LaBoisselle => previews[2], Chapter.Longueval => previews[3],
+        Chapter.Serre => previews[4], _ => winterPreview
     };
+
     private void SetupCampaign()
     {
-        if (!sounds.IsTest) ReadCampaign();
+        if (ResourceLoader.Exists("res://Uschok.png")) winterPreview=GD.Load<Texture2D>("res://Uschok.png");
+        if (!sounds.IsTest)
+        {
+            ReadCampaign();
+            ReadCampaign(true);
+        }
+        void SelectCampaign(bool winter)
+        {
+            winterCampaign=winter;
+            missionIndex=Unlocked;
+            Refresh();
+        }
+        campaigns[0]=Choice("Die Somme",46,145,255,()=>SelectCampaign(false));
+        campaigns[1]=Choice("Karpatenwinter 1915",312,145,261,()=>SelectCampaign(true));
         for (int i=0;i<chapters.Length;i++)
         {
             int index=i;
-            var button=Choice("",46,200+55*i,526,()=>{missionIndex=index; Refresh();});
+            var button=Choice("",46,229+51*i,526,()=>{missionIndex=index; Refresh();});
             button.AddThemeColorOverride("font_disabled_color",new Color("606966"));
             button.AddThemeStyleboxOverride("disabled",Box(new Color("ccc2a8")));
             chapters[i]=button;
         }
     }
 
-    private void ReadCampaign()
+    private void ReadCampaign(bool winter=false)
     {
+        var best=winter ? winterStars : sommeStars;
+        Array.Clear(best);
         using var config=new ConfigFile();
-        if (config.Load(CampaignFile)!=Error.Ok) return;
-        foreach (var m in CampaignMission.All)
-            stars[(int)m.Id]=Math.Clamp(config.GetValue("Sterne",m.Id.ToString(),0).AsInt32(),0,3);
+        if (config.Load(CampaignFile(winter))!=Error.Ok) return;
+        foreach (var m in winter ? CampaignMission.Winter : CampaignMission.All)
+        {
+            var value=config.GetValue("Sterne",m.Id.ToString(),0);
+            if (value.VariantType==Variant.Type.Int && value.AsInt64() is >=1 and <=3)
+                best[m.Index]=value.AsInt32();
+        }
     }
 
     private string SaveCampaign(CampaignRun run)
     {
-        int i=(int)run.Mission.Id;
-        stars[i]=Math.Max(run.Stars,stars[i]);
+        var mission=run.Mission;
+        var best=mission.IsWinter ? winterStars : sommeStars;
+        int i=mission.Index;
+        best[i]=Math.Max(run.Stars,best[i]);
         using var config=new ConfigFile();
-        foreach (var m in CampaignMission.All)
-            config.SetValue("Sterne",m.Id.ToString(),stars[(int)m.Id]);
-        return config.Save(CampaignFile)==Error.Ok ?
-            $"Bestwert {stars[i]}/3   ·   Kampagne {stars.Sum()}/15 Sterne" : "Fortschritt nur für diese Sitzung gespeichert";
+        foreach (var m in mission.Chapters)
+            config.SetValue("Sterne",m.Id.ToString(),best[m.Index]);
+        return config.Save(CampaignFile(mission.IsWinter))==Error.Ok ?
+            $"Bestwert {best[i]}/3   ·   Kampagne {best.Sum()}/{best.Length*3} Sterne" : "Fortschritt nur für diese Sitzung gespeichert";
     }
 
     private void RefreshCampaign()
     {
         foreach (var b in levels) b.Disabled=campaign && !Stage.Opponent;
+        foreach (var b in campaigns) b.Visible=campaign;
+        sides[0].Text=campaign && winterCampaign ? "Österreich-Ungarn" : "Alliierte";
+        sides[1].Text=campaign && winterCampaign ? "Russisches Kaiserreich" : "Deutsches Reich";
         for (int i=0;i<chapters.Length;i++)
         {
             var b=chapters[i];
-            b.Visible=campaign;
-            if (!campaign) continue;
+            b.Visible=campaign && i<Missions.Count;
+            if (!b.Visible) continue;
             b.Disabled=i>Unlocked;
             string state=b.Disabled ? "Gesperrt" : stars[i]>0 ? $"{stars[i]}/3 Sterne" : "Offen";
-            b.Text=$"{i+1:00}      {CampaignMission.All[i].Map.Name}      ·      {state}";
+            b.Text=$"{i+1:00}      {Missions[i].Name}      ·      {state}";
         }
-        if (campaign) Highlight(chapters,missionIndex);
+        if (!campaign) return;
+        Highlight(campaigns,winterCampaign ? 1 : 0);
+        Highlight(chapters,missionIndex);
     }
 
     private void PaintCampaign()
     {
         panel.DrawRect(new Rect2(0,0,610,638),paper);
-        Label("KAMPAGNE    /    FÜNF SCHAUPLÄTZE",46,178,16,ink,true);
-        Label($"{stars.Sum()} / 15 Sterne",435,178,17,ink,true);
-        Label("Zusatzsterne bei einem Sieg",46,501,20,ink,true);
-        Label("01     "+Stage.SpeedGoal,46,536,17,ink);
-        Label("02     "+Stage.Bonus,46,566,17,ink);
-        Label("Die Reihenfolge folgt dem Spielverlauf. Jede Mission startet neu.",46,614,15,ink);
+        Label(winterCampaign ? "DREI MISSIONEN AM USCHOK-PASS" : "FÜNF SCHAUPLÄTZE",46,217,16,ink,true);
+        Label($"{stars.Sum()} / {stars.Length*3} Sterne",435,217,17,ink,true);
+        if (winterCampaign)
+        {
+            Label(Stage.HistorySource,46,412,16,ink,true);
+            Paragraph(Stage.History,46,437,16,ink);
+        }
+        Label("Zusatzsterne bei einem Sieg",46,511,20,ink,true);
+        Label("01     "+Stage.FirstGoal(side),46,540,17,ink);
+        Label("02     "+Stage.SecondGoal(side),46,568,17,ink);
+        Label(winterCampaign ? "Wege, Truppzahlen und Zeitgrenzen sind für das Spiel entworfen." :
+            "Die Reihenfolge folgt dem Spielverlauf. Jede Mission startet neu.",46,614,15,ink);
     }
 }

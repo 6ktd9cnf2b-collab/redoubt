@@ -23,7 +23,7 @@ public sealed partial class Battle
         var sites = view.Board.Cells().Where(c=>view.Crater(c) || view.StandingHouse(c)).ToHashSet();
         var closest = new Dictionary<Cell,int>();
         var costs = new Dictionary<Cell,int>();
-        foreach (var unit in view.Own.Where(p=>selected.Contains(p.Id) && p.Kind==Kind.Infantry &&
+        foreach (var unit in view.Own.Where(p=>selected.Contains(p.Id) && p.Kind==Kind.Infantry && !p.Carrier &&
                      p.Ready(view.Tick)).OrderBy(p=>p.Id))
         {
             foreach (var (site,cost) in AmbushCosts(view,unit,sites))
@@ -62,7 +62,7 @@ public sealed partial class Battle
 
     private string Ambush(BattleView view, Piece[] group, Cell? point)
     {
-        if (!group.Any(p=>p.Kind==Kind.Infantry))
+        if (!group.Any(p=>p.Kind==Kind.Infantry && !p.Carrier))
             return "Infanterie wählen";
         if (point is not Cell site || !Crater(site) && !view.StandingHouse(site))
             return "Trichter oder stehendes Dorfgebäude wählen";

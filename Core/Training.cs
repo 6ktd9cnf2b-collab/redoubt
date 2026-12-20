@@ -82,7 +82,7 @@ public sealed partial class Battle
     public const string NeedsPlatoon = "Diesen Trupp bei einem Offizier oder mit einer Zugvorlage bestellen";
 
     public string? Train(Side side, int building, Kind kind, int count = 1)
-        => Enqueue(side,building,new(kind,count));
+        => Map.IsWinter ? FixedRoster : Enqueue(side,building,new(kind,count));
 
     // School (or the officer's plan) has reserved room for the whole order.
     private void QueuePlatoon(Piece post,int number,Batch[] jobs,bool continuing=false)

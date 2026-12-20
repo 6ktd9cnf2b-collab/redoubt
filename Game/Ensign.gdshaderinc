@@ -38,6 +38,12 @@ float star(vec2 p, float radius, float points, float aa) {
 }
 
 vec3 flag_colour(vec2 uv, float aa) {
+    if (ensign == 3)
+        return mix(vec3(.012),vec3(.98,.56,.012),smoothstep(.5-aa,.5+aa,uv.y));
+    if (ensign == 4) {
+        vec3 col = mix(vec3(.97,.95,.92),vec3(.011,.09,.48),smoothstep(1./3.-aa,1./3.+aa,uv.y));
+        return mix(col,vec3(.68,.015,.022),smoothstep(2./3.-aa,2./3.+aa,uv.y));
+    }
     if (ensign == 2) {
         vec3 col = mix(vec3(.009),vec3(.973,.957,.92),smoothstep(1./3.-aa,1./3.+aa,uv.y));
         return mix(col,vec3(.723,.014,.017),smoothstep(2./3.-aa,2./3.+aa,uv.y));

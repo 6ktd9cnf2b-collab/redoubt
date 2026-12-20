@@ -85,7 +85,16 @@ public partial class Main
     {
         Fill(new(Vector2.Zero,Size),Ink);
         Text("TAKTISCHE KARTE     /     "+Location.Name,32,42,21,Ivory);
-        Text("N   ↑",Size.X-78,42,19,Brass);
+        if (Location.IsWinter)
+        {
+            Text("N",Size.X-78,42,19,Brass);
+            var north = new Vector2(.56f,-.31f).Normalized();
+            var tip = new Vector2(Size.X-32,29);
+            Line(tip-north*23,tip,Brass,2);
+            foreach (var angle in new[] { -.52f,.52f })
+                Line(tip,tip-north.Rotated(angle)*9,Brass,2);
+        }
+        else Text("N   ↑",Size.X-78,42,19,Brass);
     }
 
     private void DrawTacticalKey()

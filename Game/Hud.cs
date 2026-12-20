@@ -522,6 +522,14 @@ public partial class Main
             DrawOccupant(p,selected,tint);
             return;
         }
+        string? columnMark=Stage?.Exit!=null && session.Match.Campaign!.ConvoyIds.Contains(p.Id)
+            ? Stage.Id==Chapter.Supply ? "L" : "R" : null;
+        if (columnMark!=null && !(selected && session.Selection.Count==1))
+        {
+            var tag=at+Vector2.Up*(selected || zoom<10 ? pixels*.61f+27 : Math.Max(15,pixels*.86f));
+            canvas.DrawCircle(tag,10,Ink);
+            Text(columnMark,tag.X,tag.Y+5,14,Brass,true);
+        }
         if (own && clustered.Contains(p.Id))
         {
             if (selected) DrawSelection(at,10);
@@ -594,9 +602,16 @@ public partial class Main
         if (!own)
             canvas.DrawColoredPolygon([origin + new Vector2(-5, -8), origin + new Vector2(5, -8),
                 origin + new Vector2(0, -3)], Enemy);
+        if (own && p.Exhausted)
+        {
+            var badge=origin+new Vector2(width*.5f+10,1);
+            canvas.DrawCircle(badge,8,Ink);
+            Text("!",badge.X,badge.Y+5,14,Brass,true);
+        }
         if (hq || !ready || selected && session.Selection.Count == 1)
         {
             string label = !ready ? $"{(p.ReadyAt - view.Tick + 3) / 4} s" : hq ? "HQ" : p.Name;
+            if (columnMark!=null) label=columnMark+" · "+label;
             float w = ThemeDB.FallbackFont.GetStringSize(label, fontSize: 13).X + 14;
             Fill(new(origin.X - w / 2, origin.Y - 22, w, 20), Ink);
             Text(label, origin.X, origin.Y - 7, 13, ready ? tint : Brass, true);
@@ -788,7 +803,8 @@ public partial class Main
         }
         else if (SelectedGuns() is { Length:>0 } battery && !ShowStances)
         {
-            string title = battery.Length==1 ? Ordnance.Name(battery[0].Kind,battery[0].Side)+"   ·   " : "";
+            string title = battery.Length==1 ? Ordnance.Name(battery[0].Kind,battery[0].Side,Location.IsWinter)+"   ·   " : "";
+            if (battery.Any(p=>p.Packed)) title+="Abbau / Transport / Aufbau   ·   ";
             info = messageTime>0 ? message : title+"Rechtsklick   Verlegen     Umschalt + F   Dauerfeuer     I   Sperrfeuer     S   Halt";
         }
         else if (CanOrderAssault && AtCursor(view.Own)==null)
@@ -803,7 +819,7 @@ public partial class Main
         {
             int hp = view.Houses[house];
             info = hp == 0 ? "Hausruine   ·   20 % Deckung   ·   Neubau räumt die Trümmer" :
-                HouseHint(house,hp);
+                (Location.IsWinter && Uschok.Shelter(house) ? "Wärmestube   ·   12 % Erholung/s   ·   " : "")+HouseHint(house,hp);
         }
         else if (view.WreckAt(hover) is Wreck wreck)
             info = $"Trümmer   ·   {Ordnance.Name(wreck.Kind,wreck.Side)}   ·   20 % Deckung   ·   Neubau räumt die Trümmer";
@@ -824,7 +840,7 @@ public partial class Main
         else if (Location.ObjectiveTrench(hover))
         {
             int zone = Enumerable.Range(0,Location.Zones.Count).First(i=>Location.Zones[i].Contains(hover));
-            info = $"Graben {Letter(zone)}   ·   {ZoneStatus(zone)}   ·   Rechtsklick auf die Raute zum Einnehmen";
+            info = $"{(Location.IsWinter ? "Ziel" : "Graben")} {Letter(zone)}   ·   {ZoneStatus(zone)}   ·   Rechtsklick auf die Raute zum Einnehmen";
         }
         else if (Location.Board.Trenches.Contains(hover))
         {
@@ -856,7 +872,7 @@ public partial class Main
                 state = unit.Repairing != null ? "Repariert" : "Auf dem Weg zu";
                 extra = $" {site.Stats.Name}   ·   {site.Health} / {site.Stats.Health}";
             }
-            if (unit.Kind==Kind.Infantry && unit.Assignment is not AmbushOrder)
+            if (!Location.IsWinter && unit.Kind==Kind.Infantry && unit.Assignment is not AmbushOrder)
             {
                 int seconds = Mathf.CeilToInt((unit.GrenadeAt-view.Tick)/(float)Battle.TicksPerSecond);
                 extra = seconds>0 ? $"   ·   Handgranate in {seconds} s" : "   ·   Handgranate bereit";
@@ -866,7 +882,12 @@ public partial class Main
             else if (view.Cover(unit.Cell))
                 extra += "   ·   In Deckung";
             if (unit.PlatoonNumber is int n) extra += $"   ·   {n}. Zug";
-            info = $"{unit.Name}   ·   {unit.Health} / {unit.Stats.Health}   ·   {state}{extra}" +
+            if (Location.IsWinter)
+            {
+                string rest=unit.Garrisoned && Uschok.Shelter(unit.Cell) ? "warm · 12 %/s" : view.Whiteout ? "Rast · 1 %/s" : "Rast · 3 %/s";
+                extra=$"   ·   Erschöpfung {unit.Fatigue} %   ·   {(unit.Exhausted ? "Marsch & Feuer langsamer" : rest)}";
+            }
+            info = $"{(Location.IsWinter && !unit.Carrier ? Ordnance.Name(unit.Kind,unit.Side,true) : unit.Name)}   ·   {unit.Health} / {unit.Stats.Health}   ·   {state}{extra}" +
                 (unit.CanRelease ? "   ·   J   Freigeben" : "");
         }
         else if (view.Lines.FirstOrDefault() is ConstructionLine plan && session.Selection.Count==0)
@@ -874,7 +895,7 @@ public partial class Main
                 (!view.UnlimitedSupply && view.Supply<plan.Kind.Info().Cost ? "   ·   Wartet auf Nachschub" : "");
         else if (AtCursor(view.Own.Concat(view.Contacts)) is Piece p)
             info = p.Kind==Kind.HQ && Location.TrenchVictory ? $"{p.Stats.Name}   ·   {p.Stats.Hint}" :
-                $"{Ordnance.Name(p.Kind,p.Side)}    {p.Health} / {p.Stats.Health}    ·    {p.Stats.Hint}";
+                $"{(p.Carrier ? p.Stats.Name : Ordnance.Name(p.Kind,p.Side,Location.IsWinter))}    {p.Health} / {p.Stats.Health}    ·    {p.Stats.Hint}";
         else if (session.Selection.Count > 0)
             info = $"{session.Selection.Count} ausgewählt     Rechtsklick   Auftrag      S   Halt      Q   Alle Trupps";
         else
@@ -951,7 +972,12 @@ public partial class Main
                 canvas.DrawPolyline([..polygon, polygon[0]], new Color(Mine, .82f), 1.4f, true);
             }
         }
-        if (Location.TrenchVictory)
+        if (Location.IsWinter)
+        {
+            foreach(var place in view.Houses.Where(h=>h.Value>0 && Uschok.Shelter(h.Key)))
+                canvas.DrawCircle(At(place.Key),large ? 5 : 2,Brass);
+        }
+        else if (Location.TrenchVictory)
             for (int i=0; i<Location.Zones.Count; i++)
                 canvas.DrawPolyline(Location.Zones[i].Section.Select(At).ToArray(),ZoneColor(i),3,true);
         foreach (var p in view.Own.Concat(view.Contacts))
@@ -999,6 +1025,7 @@ public partial class Main
                 else DrawSelection(At(unit.Cell),6);
         if (!large && Guide.Unit is int guided && view.Own.FirstOrDefault(p=>p.Id==guided) is Piece suggested)
             canvas.DrawCircle(At(suggested.Cell),7,Brass,false,2,true);
+        if (Stage?.Exit is { } exit) DrawWinterExit(At(exit.Cell),!large);
         for (int i=0; i<Location.Zones.Count; i++)
         {
             var spot = At(Location.Zones[i].Cell);
@@ -1014,6 +1041,13 @@ public partial class Main
             canvas.DrawCircle(badge,8,Ink);
             canvas.DrawCircle(badge,7,ZoneColor(i));
             Text(Letter(i),badge.X,badge.Y+4,11,Ink,true);
+        }
+        if (!large && Stage?.Id==Chapter.PassAttack && session.Match.Campaign is { } run)
+        {
+            string action=view.Control[1]==Player ? "B halten" : "B nehmen";
+            int remaining=run.Mission.Limit-view.Tick/Battle.TicksPerSecond;
+            Fill(new(rect.Position.X,rect.End.Y-16,rect.Size.X,16),Ink);
+            Text($"{action}  ·  {run.Held/Battle.TicksPerSecond}/30  ·  {remaining} s",rect.GetCenter().X,rect.End.Y-4,12,Brass,true);
         }
     }
 

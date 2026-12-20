@@ -19,12 +19,17 @@ internal static class UnitPictures
         (Kind.Wire,Flag.UnionJack), (Kind.Sandbags,Flag.UnionJack),
         ..Enum.GetValues<Flag>().Select(f=>(Kind.HQ,f)),
         (Kind.Nest,Flag.AustralianBlueEnsign),(Kind.Light,Flag.AustralianBlueEnsign),
-        (Kind.Field,Flag.AustralianBlueEnsign)
+        (Kind.Field,Flag.AustralianBlueEnsign),
+        (Kind.Infantry,Flag.AustriaHungary),(Kind.Infantry,Flag.Russia),(Kind.Light,Flag.AustriaHungary)
     ];
 
     internal static Vector2I Origin(int index) => new(index%Columns*Tile,index/Columns*Tile);
     internal static Rect2 Region(Kind kind,Flag flag)
     {
+        if (flag is Flag.AustriaHungary or Flag.Russia &&
+            kind is not (Kind.HQ or Kind.Barracks or Kind.Factory or Kind.Airfield or Kind.Infantry) &&
+            (kind!=Kind.Light || flag==Flag.Russia))
+            flag=flag==Flag.Russia ? Flag.BlackWhiteRed : Flag.UnionJack;
         if (kind.Barrier() || flag==Flag.AustralianBlueEnsign && kind is not
             (Kind.HQ or Kind.Barracks or Kind.Factory or Kind.Airfield or Kind.Nest or Kind.Light or Kind.Field))
             flag=Flag.UnionJack;

@@ -26,6 +26,10 @@ lights_and_shadows/directional_shadow/size=4096
 
 [shader_globals]
 
+carpathians={
+"type": "bool",
+"value": false
+}
 somme_ridge={
 "type": "bool",
 "value": false

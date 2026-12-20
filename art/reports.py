@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 dr-dimitri
 # SPDX-License-Identifier: MIT
 
-"""Generate eight illustrative, mono gun reports. No sampled recordings."""
+"""Generate illustrative, mono gun reports. No sampled recordings."""
 from array import array
 from math import exp, sin, tanh, tau
 from pathlib import Path
@@ -13,7 +13,7 @@ RATE = 44100
 OUT = Path(__file__).resolve().parents[1] / "Game" / "Workshop" / "Ton"
 
 
-def report(name, seed, bass, decay, crack, mg):
+def report(name, seed, bass, decay, crack, mg=False, winter=False):
     rng = Random(seed)
     # A volley is a single sound event. The spacing matches the four
     # flashes in the shader. The simulation still resolves one attack.
@@ -43,6 +43,19 @@ def report(name, seed, bass, decay, crack, mg):
         for i in range(offset,len(mix)):
             filtered += .085*(samples[i-offset]-filtered)
             mix[i] += filtered*gain
+    if winter:
+        # Two separated reflections on the mountain slopes. A soft metallic
+        # return marks the manually operated bolt on the infantry rifles.
+        for seconds,gain in [(.188,.26),(.392,.15)]:
+            offset=round(seconds*RATE)
+            for i in range(offset,len(mix)):
+                mix[i]+=samples[i-offset]*gain
+        if name!="MountainGun":
+            for seconds,freq in [(.391,1630),(.612,1060)]:
+                onset=round(seconds*RATE)
+                for i in range(round(.058*RATE)):
+                    t=i/RATE
+                    mix[onset+i]+=.21*(rng.uniform(-1,1)+sin(tau*freq*t))*exp(-145*t)
     data = array('h',(round(21700*tanh(x)*min(1,(len(mix)-i)/1200)) for i,x in enumerate(mix)))
     if sys.byteorder!='little':
         data.byteswap()
@@ -59,3 +72,6 @@ if __name__ == '__main__':
         ('HeavyBlue',46,.235,.31), ('HeavyGold',53,.212,.37)
     ]):
         report(name,1916+i,bass,decay,crack,name.startswith('Nest'))
+    report("Mannlicher",1895,224,.033,.91,winter=True)
+    report("Mosin",1891,180,.046,.73,winter=True)
+    report("MountainGun",1899,118,.085,.64,winter=True)

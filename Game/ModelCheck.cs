@@ -11,6 +11,7 @@ public partial class Main
     private static void CheckModels()
     {
         var shapes = new Models();
+        CheckWinterModels(shapes);
         foreach (var side in Enum.GetValues<Redoubt.Side>())
         foreach (var kind in Positions.Concat(new[] { Kind.Biplane, Kind.Airfield, Kind.Factory, Kind.Wire, Kind.Sandbags }))
         {
@@ -68,6 +69,51 @@ public partial class Main
         }
         GD.Print("STELLUNGEN UND BALLONE OK");
         GD.Print("FLUGMODELLE UND BEFESTIGUNGEN OK");
+    }
+
+    // Exercise every LOD through the same caches used on returning from
+    // the Somme. A carrier has a rigid case but no moving rifle bolt.
+    private static void CheckWinterModels(Models shapes)
+    {
+        var figures = new FigureMesh();
+        var blue = Redoubt.Side.Blue;
+        var gold = Redoubt.Side.Gold;
+        var muzzle = Ordnance.For(Kind.Light,blue,winter:true).Muzzle();
+        int[] previous = new int[5];
+        foreach (var level in Enum.GetValues<FigureMesh.Quality>())
+        {
+            Mesh[] models = [
+                figures.Get(Kind.Infantry,blue,level,winter:true),
+                figures.Get(Kind.Infantry,gold,level,winter:true),
+                figures.Get(Kind.Infantry,blue,level,winter:true,carrier:true),
+                shapes.Get(Kind.Light,blue,level,winter:true),
+                shapes.Get(Kind.Light,blue,level,winter:true,packed:true)
+            ];
+            if (models.Distinct().Count()!=models.Length ||
+                models.Contains(figures.Get(Kind.Infantry,blue,level)) ||
+                models.Contains(figures.Get(Kind.Infantry,gold,level)) ||
+                models.Contains(shapes.Get(Kind.Light,blue,level)))
+                throw new Exception($"Wintermodelle nicht getrennt · {level}");
+            for (int i=0;i<models.Length;i++)
+            {
+                using var arrays = models[i].SurfaceGetArrays(0);
+                var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var uv = arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                var groups = uv.Select(v=>Mathf.RoundToInt(v.Y)).ToHashSet();
+                if (vertices.Length<=previous[i] || vertices.Any(v=>!v.IsFinite()) || uv.Length!=vertices.Length)
+                    throw new Exception($"Wintermodell oder Detailstufe ungültig · {i} {level}");
+                previous[i]=vertices.Length;
+                if (i<3 && (!groups.IsSupersetOf([1,2,3,4,5,6]) || groups.Contains(7)!=(i!=2)))
+                    throw new Exception($"Mantel, Mütze, Gepäck oder Verschluss fehlt · {i} {level}");
+                if (i==3 && (!groups.IsSupersetOf([18,19,22,23]) ||
+                    !Enumerable.Range(0,vertices.Length).Any(j=>Mathf.RoundToInt(uv[j].Y)==18 &&
+                        vertices[j].DistanceTo(muzzle)<.002f)))
+                    throw new Exception($"Mündungsfeuer oder Bedienung der M.99 · {level}");
+                if (i==4 && !groups.SetEquals([1,20,21]))
+                    throw new Exception($"Bewegungsgruppen der Geschützrodel · {level}");
+            }
+        }
+        GD.Print("WINTERTRUPPEN UND GEBIRGSKANONE OK");
     }
 
     // Both sides of the actual map in the same light. Freeze only the

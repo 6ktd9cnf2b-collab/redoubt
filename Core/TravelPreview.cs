@@ -8,8 +8,18 @@ public sealed partial class Battle
     {
         if (path.Length==0) return 0;
         int ticks=Math.Max(1,unit.MoveAt-view.Tick);
+        int fatigue=unit.Fatigue;
         for (int i=0;i<path.Length-1;i++)
-            ticks+=view.TravelTicks(i==0 ? unit.Cell : path[i-1],path[i]);
+        {
+            Cell from=i==0 ? unit.Cell : path[i-1];
+            if (view.Map.IsWinter)
+            {
+                var step=WinterStep(view.Map,unit,from,path[i],fatigue,view.Tick+ticks);
+                ticks+=step.Delay;
+                fatigue=step.Fatigue;
+            }
+            else ticks+=view.TravelTicks(from,path[i]);
+        }
         return ticks;
     }
 
@@ -17,6 +27,15 @@ public sealed partial class Battle
     // reserves a destination or discloses a hidden unit blocking the way.
     public static TravelPreview? PreviewWalk(BattleView view,Piece unit,Cell target,int? zone=null)
     {
+        if (view.Map.IsWinter && unit.Side==view.Side && unit.Kind.Artillery() && unit.Commandable(view.Tick))
+        {
+            if (GunDestinationError(view,new HashSet<int>{unit.Id},target)!=null ||
+                GunRoute(view,unit.Cell,target) is not {Length:>0} route) return null;
+            int ticks=RollTicks+(unit.Packed ? Math.Max(1,unit.MoveAt-view.Tick) : RollTicks);
+            for (int i=0;i<route.Length;i++)
+                ticks+=2*view.TravelTicks(i==0 ? unit.Cell : route[i-1],route[i]);
+            return new(route,ticks,false);
+        }
         if (unit.Side!=view.Side || !unit.Commandable(view.Tick) || !unit.Kind.GroundTroop() ||
             !view.Board.Contains(target)) return null;
         Cell[]? path;

@@ -32,7 +32,7 @@ public partial class Main
     private Rect2 ObjectivePlate => new(Size.X*.5f-262,4,524,54);
     private Rect2 SupplyPlate => new(Size.X-405,6,260,51);
     private Rect2 MissionPlate => new(9,62,Size.X-18,Header-65);
-    private string LocationHint => Stage!=null ? $"Die Somme   ·   Mission {(int)Stage.Id+1} von {CampaignMission.All.Count}   ·   {ModeName}" :
+    private string LocationHint => Stage!=null ? $"{Stage.CampaignName}   ·   Mission {Stage.Index+1} von {Stage.Chapters.Count}   ·   {ModeName}" :
         Exercise!=null ? $"Übungsheft   ·   {ModeName}" : Practice ? ModeName :
         $"{(FrontMode ? "Wechselnde Front" : Location.TrenchVictory ? "Grabenherrschaft" : "HQ-Gefecht")}   ·   {ModeName}";
 
@@ -79,7 +79,7 @@ public partial class Main
         Line(origin+new Vector2(-23*scale,3),origin+new Vector2(23*scale,3),Bronze);
         Line(new(divider,15),new(divider,48),Burnish);
         Title(Location.Name,x,31,StripFont(Location.Name,LocationPlate.End.X-x-10,23),Ivory);
-        Text(Location.Date,x+1,48,13,Brass);
+        Text(Location.IsWinter ? "26.1. – 2.2.1915" : Location.Date,x+1,48,13,Brass);
     }
 
     private void DrawStandings()
@@ -97,9 +97,14 @@ public partial class Main
             Health(view.Own.FirstOrDefault(p=>p.Kind==Kind.HQ),mid-246,Mine,"Eigenes HQ");
             if (!Practice) Health(view.Contacts.FirstOrDefault(p=>p.Kind==Kind.HQ),mid+65,Enemy,"Gegnerisches HQ");
         }
+        else if (ColumnButtons)
+        {
+            DrawColumnButtons();
+        }
         else if (!session.Match.Rules.Score)
         {
-            Title($"Deine Gräben   {view.Control.Count(c=>c==Player)}",mid-185,37,16,Mine,true);
+            string sites=Stage is { IsWinter:true } ? "Deine Ziele" : "Deine Gräben";
+            Title($"{sites}   {view.Control.Count(c=>c==Player)}",mid-185,37,16,Mine,true);
             Title($"Gegner   {view.Control.Count(c=>c==Player.Other())}",mid+185,37,16,Enemy,true);
         }
         else
@@ -131,9 +136,24 @@ public partial class Main
     {
         float stock=SupplyPlate.Position.X+11, ammo=AmmunitionArea.Position.X+12;
         Plate(SupplyPlate);
-        Frame(new Rect2(stock+2,21,26,20),Bronze,2);
-        Line(new(stock+3,22),new(stock+27,40),Bronze,2);
-        Line(new(stock+3,40),new(stock+27,22),Bronze,2);
+        if (Location.IsWinter)
+        {
+            int troops=view.Own.Count(p=>p.Kind.GroundTroop());
+            Title(view.Whiteout ? "Schneetreiben" : "Klare Sicht",stock,30,16,Ivory);
+            Text(view.Whiteout ? "Sicht bis 2 Felder" : $"{troops} Fußtrupps",stock,47,12,Brass);
+            if (!view.Own.Any(p=>p.Kind.Artillery()))
+            {
+                Title(Player==Redoubt.Side.Blue ? "k.u.k." : "Russland",ammo+12,30,17,Mine);
+                Text("1915",ammo+13,47,12,Brass);
+                return;
+            }
+        }
+        else
+        {
+            Frame(new Rect2(stock+2,21,26,20),Bronze,2);
+            Line(new(stock+3,22),new(stock+27,40),Bronze,2);
+            Line(new(stock+3,40),new(stock+27,22),Bronze,2);
+        }
         Line(new(ammo-12,15),new(ammo-12,48),Burnish);
         for (int i=0;i<3;i++)
         {
@@ -148,8 +168,11 @@ public partial class Main
             Title("Unbegrenzt",ammo+32,37,font,Ivory);
             return;
         }
-        Title(view.Supply.ToString(),stock+38,32,21,Ivory);
-        Text($"+{view.Income} / s",stock+39,47,12,Brass);
+        if (!Location.IsWinter)
+        {
+            Title(view.Supply.ToString(),stock+38,32,21,Ivory);
+            Text($"+{view.Income} / s",stock+39,47,12,Brass);
+        }
         Title($"{view.Ammunition}/{Battle.MaxAmmunition}",ammo+32,32,20,
             view.Ammunition<Kind.Heavy.Info().AmmunitionCost ? Enemy : Ivory);
         Text($"+{view.AmmunitionDelivery} in {view.DeliverySeconds} s",ammo+33,47,12,Brass);
@@ -238,7 +261,7 @@ public partial class Main
         var gun=units.FirstOrDefault(p=>p.Kind.Artillery());
         bool mixed=current.HasGround && gun!=null;
         var group=current.Platoon;
-        string title=same ? Ordnance.Role(kind) : !current.HasGround ? "Artillerie" : mixed ? "Mischgruppe" : "Fußtrupps";
+        string title=same ? Ordnance.Role(kind,Location.IsWinter) : !current.HasGround ? "Artillerie" : mixed ? "Mischgruppe" : "Fußtrupps";
         string detail="";
         if (group is { Direct:true })
         {
@@ -254,11 +277,28 @@ public partial class Main
             detail=$"{number}. Zug";
 
         float y=BottomEdge;
-        var print=Player==Redoubt.Side.Blue
-            ? alliedPrint ??= GD.Load<Texture2D>("res://Workshop/AlliedProfile.svg")
-            : germanPrint ??= GD.Load<Texture2D>("res://Workshop/GermanProfile.svg");
-        canvas.DrawTextureRect(print,compact ? new(Rail+14,y+6,52,45) : new(Rail+10,y+9,80,70),false);
         var role=group is { Direct:true } ? Kind.Officer : mixed ? units.First(p=>p.Kind.GroundTroop()).Kind : kind;
+        if (Location.IsWinter)
+        {
+            Picture(role,compact ? new(Rail+39,y+28) : new(Rail+48,y+42),compact ? 46 : 68);
+            int carriers=units.Count(p=>p.Carrier);
+            if (carriers==units.Length)
+            {
+                title=carriers==1 ? "Lasttrupp" : "Lasttrupps";
+                detail="Unbewaffnet";
+            }
+            else if (carriers>0)
+                detail=$"{carriers} mit Last";
+            else if (same && gun!=null)
+                detail=gun.Packed ? "Zerlegt" : "Aufgebaut";
+        }
+        else
+        {
+            var print=Player==Redoubt.Side.Blue
+                ? alliedPrint ??= GD.Load<Texture2D>("res://Workshop/AlliedProfile.svg")
+                : germanPrint ??= GD.Load<Texture2D>("res://Workshop/GermanProfile.svg");
+            canvas.DrawTextureRect(print,compact ? new(Rail+14,y+6,52,45) : new(Rail+10,y+9,80,70),false);
+        }
         if (mixed) RoleBadge(role,new(Rail+44,y+62),15);
         RoleBadge(gun?.Kind ?? role,new(Rail+(compact ? 63 : 76),y+(compact ? 37 : 62)),compact ? 12 : 15);
         float x=Rail+(compact ? 82 : 96), width=Rail+211-x;

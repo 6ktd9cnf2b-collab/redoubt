@@ -9,7 +9,7 @@ public sealed partial record Piece
     // Derive the temporary state from the current order and terrain. Cancelling an
     // assault or stepping out of cover must not change the player's preference.
     internal bool BayonetActive(Board board, IReadOnlySet<Cell> breaches,Platoon? group) =>
-        Kind==Kind.Infantry && (ManualBayonet || Concealed || Assignment?.Kind==OrderKind.Assault ||
+        Weather==null && !Carrier && Kind==Kind.Infantry && (ManualBayonet || Concealed || Assignment?.Kind==OrderKind.Assault ||
             CanFollowPlatoon && group is { Leader:not null,Order.Sweep.Secured:false } ||
             board.Trenches.Contains(Cell) && !breaches.Contains(Cell));
 }
@@ -28,10 +28,11 @@ public sealed partial class Battle
     {
         if (Paused || Finished)
             return "Partie angehalten";
+        if (Map.IsWinter) return FixedRoster;
         var group = ids.Distinct().Select(id=>pieces.GetValueOrDefault(id)).ToArray();
         if (group.Any(p=>p==null || p.Side!=side || !p.Ready(Tick)))
             return "Einheit nicht verfügbar";
-        var infantry = group.OfType<Piece>().Where(p=>p.Kind==Kind.Infantry).ToArray();
+        var infantry = group.OfType<Piece>().Where(p=>p.Kind==Kind.Infantry && !p.Carrier).ToArray();
         if (infantry.Length==0)
             return "Infanterie wählen";
         foreach (var unit in infantry)

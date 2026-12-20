@@ -55,6 +55,7 @@ public sealed partial class Battle
             return guns==0 ? "Kein Feld der Linie in Reichweite" :
                 $"Sperrfeuer   ·   {guns} von {group.Length} in Reichweite";
         }
+        if (Map.IsWinter && kind==OrderKind.Assault) return "Keine Schützengräben am Pass";
         if (kind == OrderKind.Assault)
             return Assault(group,view,point);
         if (kind == OrderKind.Stop)
@@ -108,14 +109,14 @@ public sealed partial class Battle
         {
             OrderKind.Attack => "Angriff", OrderKind.Retreat => "Rückzug",
             OrderKind.Hold => "Stellung halten", OrderKind.Cover => "In Deckung gehen",
-            OrderKind.Capture => $"{(Map.TrenchVictory ? "Graben" : "Kontrollzone")} {(char)('A'+zone!.Value)}",
+            OrderKind.Capture => $"{(Map.TrenchVictory && !Map.IsWinter ? "Graben" : "Kontrollzone")} {(char)('A'+zone!.Value)}",
             _ => "Auftrag"
         };
         return $"{label}   ·   {given} von {group.Length} bestätigt";
     }
 
     public static bool CanBombard(Piece unit,Scenario map,Cell aim) =>
-        unit.Kind.Artillery() && map.Board.Contains(aim) && unit.Stats.Reaches(unit.Cell,aim) &&
+        !unit.Packed && unit.Kind.Artillery() && map.Board.Contains(aim) && unit.Stats.Reaches(unit.Cell,aim) &&
         !((map.TrenchVictory || unit.Kind==Kind.Heavy) && map.Headquarters(unit.Side.Other()).Contains(aim));
 
     private bool CanAttack(Piece unit, Piece enemy, BattleView view) =>
@@ -144,6 +145,8 @@ public sealed partial class Battle
     }
 
     private bool Withdraw(Piece unit, BattleView view, Piece? rendezvous=null) =>
+        Campaign is { Mission.Id:Chapter.Withdrawal } run && run.ConvoyIds.Contains(unit.Id) ?
+            WithdrawToExit(unit,view) :
         unit.Kind.GroundTroop() && WithdrawToPost(unit,view) || WithdrawToLandmark(unit,view,rendezvous,out _);
 
     private bool WithdrawToLandmark(Piece unit, BattleView view, Piece? rendezvous,out Piece? chosen)

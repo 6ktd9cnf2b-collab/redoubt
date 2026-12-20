@@ -79,7 +79,8 @@ public partial class Main : Node3D
         {
             Battle CreateMatch()
             {
-                int seed=scripted || args.Contains("--sommetest") ? 1916 : System.Random.Shared.Next();
+                int seed=args.Contains("--wintertest") || args.Contains("--sommetest") && Location.IsWinter
+                    ? 1915 : scripted || args.Contains("--sommetest") ? 1916 : System.Random.Shared.Next();
                 if (Stage!=null) return Stage.Create(InitialSide,seed);
                 return FrontMode ? Battle.FrontMatch(Location,seed) : new Battle(Location,seed,Practice);
             }
@@ -108,8 +109,10 @@ public partial class Main : Node3D
         bool ridge = Location==Somme.Pozieres || lowSun;
         RenderingServer.GlobalShaderParameterSet("somme_ridge",ridge);
         RenderingServer.GlobalShaderParameterSet("pozieres_trenches",lowSun);
+        RenderingServer.GlobalShaderParameterSet("carpathians",Location.IsWinter);
         var (rotation, energy, sunlight, sky, ambient) = (lowSun,ridge,Location.IsVillage) switch
         {
+            _ when Location.IsWinter => (new Vector3(-29,-54,0),2.02f,"ffebce","c6deff",.69f),
             (true,_,_) => (new Vector3(-21,-117,0),3.37f,"ffd39a","cdd3e0",.49f),
             (_,true,_) => (new Vector3(-27,-126,0),2.95f,"ffe0b0","c6dcfa",.56f),
             (_,_,true) => (new Vector3(-46,-37,0),1.51f,"fff3df","c8daee",.59f),
@@ -122,27 +125,29 @@ public partial class Main : Node3D
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
             ShadowBias = .029f, ShadowNormalBias = ridge ? .4f : .56f, ShadowBlur = ridge ? .83f : 1.25f
         });
-        AddChild(new WorldEnvironment
+        var atmosphere = new WorldEnvironment
         {
             Environment = new Godot.Environment
             {
                 BackgroundMode = Godot.Environment.BGMode.Color,
-                BackgroundColor = new Color("202624"),
+                BackgroundColor = new Color(Location.IsWinter ? "303d4b" : "202624"),
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
                 AmbientLightColor = new Color(sky), AmbientLightEnergy = ambient,
                 FogEnabled = true, FogMode = Godot.Environment.FogModeEnum.Depth,
                 // In the orthographic view the pivot is always 50 units away.
                 FogDepthBegin = ridge ? 50 : 47, FogDepthEnd = ridge ? 68 : 82, FogDepthCurve = .87f, FogSkyAffect = 0,
                 FogDensity = ridge ? .21f : Location.IsVillage ? .16f : .22f,
-                FogLightColor = new Color(lowSun ? "e6bb91" : Location.IsVillage ? "d4c7af" : "acbdcd"),
+                FogLightColor = new Color(Location.IsWinter ? "c4d9ed" : lowSun ? "e6bb91" : Location.IsVillage ? "d4c7af" : "acbdcd"),
                 SsaoEnabled = true, SsaoRadius = OcclusionRadius, SsaoIntensity = 2.4f, SsaoPower = 1.6f,
                 SsaoLightAffect = ridge ? .48f : .28f,
                 AdjustmentEnabled = true, AdjustmentContrast = lowSun ? 1.07f : 1.085f,
                 AdjustmentSaturation = lowSun ? .88f : .94f
             }
-        });
+        };
+        AddChild(atmosphere);
         landscape = new Landscape(Location);
         landscape.Build(this);
+        if (Location.IsWinter) landscape.WinterLight(atmosphere.Environment);
         troops = new Troops(this, landscape, camera);
         interfaceFont.BaseFont = ThemeDB.FallbackFont;
         SetupField(args);
@@ -182,7 +187,7 @@ public partial class Main : Node3D
             child.QueueFree();
         }
         actions.Visible = Stopped;
-        PausePolicy.Root.Visible=Connection==null && Stopped && !session.Ended;
+        PausePolicy.Root.Visible=Connection==null && !Location.IsWinter && Stopped && !session.Ended;
         if (Stopped) PausePolicy.Refresh();
         hud.QueueRedraw();
         if (!Stopped)
@@ -210,7 +215,7 @@ public partial class Main : Node3D
         }
         else if (!session.Ended)
             ActionButton(briefing ? "Losspielen" : "Fortsetzen", Resume);
-        if (session.Ended && view.Outcome=="Sieg" && Stage!=null && Stage.Id!=Chapter.Pozieres)
+        if (session.Ended && view.Outcome=="Sieg" && Stage is { Last:false })
             ActionButton("Weiter   →",()=>NextMission?.Invoke());
         if (!briefing && Connection==null)
             ActionButton("Neu starten", RequestRestart);
@@ -273,7 +278,7 @@ public partial class Main : Node3D
 
     private void ResetAttempt()
     {
-        Policy.Bind(session.Match);
+        if (!Location.IsWinter) Policy.Bind(session.Match);
         slow = false;
         recordMessage = "";
         MarchTrials=null;
@@ -507,6 +512,8 @@ public partial class Main : Node3D
                     UpdateCursor();
             }
         }
+        if (Location.IsWinter && landscape.Snowfall(view,focus,camera.Size,(float)elapsed) && !Stopped)
+            Motion?.Invoke();
         Mix((float)delta);
         // Always inspect fresh simulation states. Between them only animate
         // when drawing, carrying elapsed time into the next visible frame.
@@ -948,6 +955,7 @@ public partial class Main : Node3D
             ToggleAutonomy();
             return;
         }
+        if (WinterClick(right,button.ShiftPressed)) return;
         if (ZoneAt(cursor) is int zone)
         {
             if (right)

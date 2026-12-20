@@ -83,6 +83,24 @@ def relief(name, size):
              - .34*np.exp(-7*chips**2) + .083*noise(242, 89, x, v)
              + .076*noise(463, 384))
         scale = .0031
+    elif name == "Drift":
+        # A low windward ramp and steep lee face. Grains cluster into crust
+        # along each crest, with scattered indentations from falling snow.
+        y = v + .021*noise(4, 6) + .008*noise(11, 17)
+        wave = TAU*(7*y + u + .29*noise(5, 6))
+        facets = noise(132, 169) + .41*noise(441, 421)
+        h = (.27*np.sin(wave) - .11*np.sin(2*wave) + .41*noise(5, 17, u, y)
+             + .17*noise(11, 49, u, y) + .088*facets + .042*noise(390, 427)
+             - .236*np.maximum(0, -facets-1.11))
+        scale = .00232
+    elif name == "Slate":
+        # Fracture planes run across cleaved plates at a shallower angle.
+        y = v + .013*noise(7, 9) + .004*noise(19, 39)
+        bed = np.sin(TAU*(11*y+3*u+.32*noise(7, 7)))
+        joint = noise(13, 6) + .15*noise(31, 24)
+        h = (.34*np.tanh(5*bed) - .63*np.exp(-56*joint**2)
+             + .23*noise(13, 49, u, y) + .12*noise(53, 201) + .09*noise(441, 386))
+        scale = .0042
     elif name == "Sward":
         # Matted, overlapping leaves. Each stroke has a central fold, an
         # arched spine and a tapered tip. Evaluate across the tile boundary.

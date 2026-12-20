@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace Redoubt;
 
-public enum Flag { UnionJack, AustralianBlueEnsign, BlackWhiteRed }
+public enum Flag { UnionJack, AustralianBlueEnsign, BlackWhiteRed, AustriaHungary, Russia }
 
 public record Deployment(Side Side, Cell Cell, Kind Kind);
 
@@ -15,7 +15,10 @@ public sealed class Scenario
     public string AlliedUnit { get; }
     public string GermanUnit { get; }
     public Flag AlliedFlag { get; init; } = Flag.UnionJack;
-    public Flag Ensign(Side side) => side==Side.Blue ? AlliedFlag : Flag.BlackWhiteRed;
+    public bool IsWinter { get; }
+    public bool Allows(Side side,Kind kind) => !IsWinter || kind is Kind.Infantry or Kind.HQ || side==Side.Blue && kind==Kind.Light;
+    public Flag OpposingFlag { get; init; } = Flag.BlackWhiteRed;
+    public Flag Ensign(Side side) => side==Side.Blue ? AlliedFlag : OpposingFlag;
     public Board Board { get; }
     public IReadOnlySet<Cell> Bunkers { get; }
     internal IReadOnlySet<Cell> RoughGround { get; }
@@ -23,6 +26,8 @@ public sealed class Scenario
     private readonly Stats light, field;
     public Stats Info(Kind kind) => kind switch
     {
+        Kind.Light when IsWinter => light with { Name="Gebirgskanone", Description="Zerlegbar   ·   Straße und Pfade", Range=12 },
+        Kind.HQ when IsWinter => kind.Info() with { Description="Gefechtsstand   ·   feste Einsatzgruppe" },
         Kind.HQ when TrenchVictory => kind.Info() with { Description = "Unzerstörbare Basis   ·   Gräben bringen Siegpunkte" },
         Kind.Light => light,
         Kind.Field => field,
@@ -45,9 +50,11 @@ public sealed class Scenario
         params string[] terrain)
         : this(name, date, introduction, allied, german, terrain, null) { }
 
-    private Scenario(string name, string date, string introduction, string allied, string german,
-        string[] terrain, Zone[]? sections)
+    internal Scenario(string name, string date, string introduction, string allied, string german,
+        string[] terrain, Zone[]? sections, Relief? winter=null)
     {
+        IsWinter=winter!=null;
+        Profile=winter;
         if (terrain.Length == 0 || terrain.Any(row => row.Length != terrain[0].Length) ||
             string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(date) ||
             string.IsNullOrWhiteSpace(introduction) || string.IsNullOrWhiteSpace(allied) ||
@@ -82,7 +89,7 @@ public sealed class Scenario
         var ladders = new List<Cell>();
         var starts = new List<Deployment>();
         List<Cell>[] wings = [[],[]];
-        Kind Role(Side side) => starts.Count(s => s.Side == side && s.Kind != Kind.HQ) switch
+        Kind Role(Side side) => IsWinter ? Kind.Infantry : starts.Count(s => s.Side == side && s.Kind != Kind.HQ) switch
         {
             0 => Kind.Infantry, 1 => Kind.Sniper, _ => Kind.Flame
         };
@@ -118,7 +125,8 @@ public sealed class Scenario
                 if (crater.Basin(c)) walls.Add(c);
                 rough.Add(c);
             }
-        Board = new Board(rows[0].Length, rows.Length, walls, trenches, ladders);
+        Board = new Board(rows[0].Length, rows.Length, walls, trenches, ladders,
+            IsWinter ? (from,to)=>WinterTicks(from,to) : null);
         if (zones.Count != (TrenchVictory ? 3 : 2) || Enum.GetValues<Side>().Any(side =>
             starts.Count(s => s.Side == side) != 4 ||
             starts.Count(s => s.Side == side && s.Kind == Kind.HQ) != 1) ||
@@ -221,8 +229,16 @@ public sealed class Scenario
             _ => ValleyDepth*ValleyWeight(cell.X,cell.Y)
         });
 
+    private int WinterTicks(Cell from,Cell to)
+    {
+        int baseTicks=Terrain(to) switch { 'p'=>2, '='=>3, _=>5 };
+        if (from.X!=to.X && from.Y!=to.Y) baseTicks=(baseTicks*14+5)/10;
+        return baseTicks+Math.Max(0,Uschok.Rise(from,to)+7)/16;
+    }
+
     public int TravelTicks(Cell from, Cell to, IReadOnlySet<Cell>? shellCraters=null)
     {
+        if (IsWinter) return WinterTicks(from,to);
         if (Board.Trenches.Contains(from) && !Board.Trenches.Contains(to))
             return 5;
         int ticks = shellCraters?.Contains(to)==true ? 3 : Terrain(to) switch { '=' or 'p' => 2, '~' or 'L' or 'v' => 4, _ => 3 };

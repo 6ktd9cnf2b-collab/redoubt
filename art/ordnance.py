@@ -37,12 +37,15 @@ def oval(m, center, size, colour, mat=CLOTH):
              for t in (tau*i/n for i in range(n))] for u,r in slices],linear(colour),mat)
 
 
-def crew(m, blue, foot, yaw, hands, group=TURN, kneel=False, cap=False, scale=.00265):
+def crew(m, blue, foot, yaw, hands, group=TURN, kneel=False, cap=False, scale=.00265,
+         winter_cap=None):
     """Pose a miniature about its feet. Hands are given in weapon space.
     Keep the headgear profiles of the infantry rigs, including the rolled rim.
     """
     skin, shadow = ('ca916e','935e46') if cap else ('daa581','9e7055')
     coat, trouser, web = ('867044','6f5c39','bda479') if blue else ('63716a','505a53','513627')
+    if winter_cap:
+        coat, trouser, web = '637787','465466','50382a'
     x0,y0,z0 = foot
     c,s = cos(yaw),sin(yaw)
     def p(x,y,z):
@@ -73,6 +76,8 @@ def crew(m, blue, foot, yaw, hands, group=TURN, kneel=False, cap=False, scale=.0
     # Fitted tunic, overhanging hem, stand collar and webbing.
     n = (7,14,24)[m.level]
     profile = [(-7,22,16),(15,18,14),(37,22,15),(49,20,12),(55,9,8)]
+    if winter_cap:
+        profile.insert(0,(-23 if kneel else -42,28,21))
     def ring(v,w,d):
         return [(p(w*sin(t),hip+v,d*cos(t)-v*.17),.95+.06*sin(6*t+v))
                 for t in (tau*i/n for i in range(n))]
@@ -86,22 +91,30 @@ def crew(m, blue, foot, yaw, hands, group=TURN, kneel=False, cap=False, scale=.0
             seam((i*14,hip+39,6),(i*11,hip+52,-7),4,web)
             seam((i*11,hip+52,-7),(i*13,hip+43,-20),4,web)
             seam((i*13,hip+43,-20),(i*13,hip+20,-16),4,web)
-            box((i*7,hip+34,-19),(9,11,3),trouser,edge=.002)
-            box((i*7,hip+38,-21),(10,4,2),coat,edge=.002)
+            if winter_cap:
+                box((i*5,hip+53,-18),(7,7,3),trouser,edge=.002)
+                for v in (26,34,42):
+                    box((i*5,hip+v,-15-.17*v),(2.2,2.2,1.8),BRASS,IRON)
+            else:
+                box((i*7,hip+34,-19),(9,11,3),trouser,edge=.002)
+                box((i*7,hip+38,-21),(10,4,2),coat,edge=.002)
             box((i*14,hip+16,-16),(10,12,6),web,PAINT,edge=.003)
             box((i*14,hip+20,-19),(10.7,4,1.8),trouser)
         box((0,hip+17,-19),(8,5,2),BRASS,IRON)
         box((-14,hip+8,12),(16,19,10),'887753',edge=.005)
         seam((-22,hip+14,17),(-7,hip+14,17),2.6,web)
-        if m.fine:
+        if m.fine and not winter_cap:
             for v in (25,31,37,43):
                 box((0,hip+v,-15-.17*v),(1.6,1.6,1.2),'a08956',IRON)
     head = hip+68
     oval(m,p(0,head,-13),(9.2*scale,12.5*scale,10*scale),skin,EARTH)
+    if winter_cap:
+        oval(m,p(0,head,-8),(9.6*scale,11*scale,7.6*scale),'493328',CLOTH)
     if m.level:
         for i in (-1,1):
             oval(m,p(i*9,head-1,-12),(2*scale,3.8*scale,2.4*scale),shadow,EARTH)
-            seam((i*9,head+3,-12),(i*4.5,head-9,-18),1.4,'453122',PAINT)
+            if not winter_cap:
+                seam((i*9,head+3,-12),(i*4.5,head-9,-18),1.4,'453122',PAINT)
             if m.fine:
                 box((i*4,head,-22),(3.1,1.2,1.2),'392826',EARTH)
                 seam((i*2,head+2,-23),(i*6.4,head+2.6,-21),1.1,'693e26')
@@ -112,10 +125,11 @@ def crew(m, blue, foot, yaw, hands, group=TURN, kneel=False, cap=False, scale=.0
         limb(p(0,head+6,-13),p(0,head+12,-13),26,coat)
         box((0,head+5,-24),(2.8,2.8,1),'d5bfa2',IRON)
     else:
-        hat = HELMET(m.level,blue,assemble=True)
+        hat = winter_cap or HELMET(m.level,blue,assemble=True)
         start = len(m.points)
         for (x,z,y),rgb in zip(hat.points,hat.colours,strict=True):
-            m.vertex(p(x,y-161+head,-z-11),rgb[:3])
+            at = p(1.16*x,y-164+head,-1.13*z-11) if winter_cap else p(x,y-161+head,-z-11)
+            m.vertex(at,rgb[:3])
         for face,(material,smooth) in zip(hat.faces,hat.styles,strict=True):
             m.face([start+i for i in face],IRON if material==4 else PAINT,smooth)
     if group==LOADER:
@@ -134,7 +148,7 @@ def crew(m, blue, foot, yaw, hands, group=TURN, kneel=False, cap=False, scale=.0
             limb(elbow.lerp(wrist,.69),elbow.lerp(wrist,.87),14,trouser)
             # AIF sleeve patches at Pozières only. The heavy battery is
             # represented as British support, even on the Australian map.
-            if blue and not m.name.startswith('Heavy'):
+            if blue and not winter_cap and not m.name.startswith('Heavy'):
                 center = shoulder.lerp(elbow,.28)
                 outer = p(i*7.7,0,0)-p(0,0,0)
                 def patch(y,z):

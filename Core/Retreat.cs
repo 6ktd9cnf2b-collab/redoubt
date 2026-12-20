@@ -88,6 +88,23 @@ public sealed partial class Battle
             AwaitRetreat(unit);
     }
 
+    // Both T and Shift+T lead the two marked squads down to the valley.
+    // A blocked exit uses the existing retry interval for unassigned retreats.
+    private bool WithdrawToExit(Piece unit,BattleView view)
+    {
+        if (unit.Target is Cell current && Uschok.Ungtal.Contains(current) &&
+            unit.Assignment?.Kind==OrderKind.Retreat && !unit.Waiting) return true;
+        var blocked=Blocked(unit,view);
+        var reserved=Reserved(unit);
+        AllowPassage(unit,view,blocked,reserved);
+        var available=Uschok.Ungtal.Sites().Where(c=>!blocked.Contains(c) && !reserved.Contains(c)).ToHashSet();
+        if (board.Closest(unit.Cell,available,blocked,breaches,unit.Garrisoned) is not Cell goal ||
+            Command(unit.Side,[unit.Id],goal)!=null)
+            AwaitRetreat(unit);
+        else pieces[unit.Id]=pieces[unit.Id] with { Assignment=new(OrderKind.Retreat) };
+        return true;
+    }
+
     private void ReturnToLine(BattleView view,Piece[] troops)
     {
         // A column can initially surround one of its members. Keep starting

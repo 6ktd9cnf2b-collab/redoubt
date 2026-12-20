@@ -1,0 +1,145 @@
+Startwert,Mission,Seite,Gegner,Endtakt,Sterne,Feldwechsel,Zielwechsel,Längste Wartezeit in Takten,Ergebnis
+1912,PassAttack,Blue,Leicht,325,3,454,37,0,"81,25 s · Pass gehalten · Haltezeit 30 s"
+1912,PassAttack,Blue,Normal,375,2,363,94,0,"93,75 s · Pass gehalten · Haltezeit 30 s"
+1912,PassAttack,Blue,Schwer,720,0,256,32,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1912,PassAttack,Gold,Leicht,720,3,415,145,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1912,PassAttack,Gold,Normal,375,0,363,94,0,"93,75 s · Pass gehalten · Haltezeit 30 s"
+1912,PassAttack,Gold,Schwer,355,0,395,116,0,"88,75 s · Pass gehalten · Haltezeit 30 s"
+1912,Supply,Blue,Leicht,274,3,385,103,0,"68,5 s · Zweite Lieferung in Sianki"
+1912,Supply,Blue,Normal,248,0,324,128,0,62 s · Zwei Lasttrupps ausgefallen
+1912,Supply,Blue,Schwer,212,0,282,89,0,53 s · Zwei Lasttrupps ausgefallen
+1912,Supply,Gold,Leicht,164,3,303,95,0,41 s · Zwei Lasttrupps ausgefallen
+1912,Supply,Gold,Normal,248,3,324,128,0,62 s · Zwei Lasttrupps ausgefallen
+1912,Supply,Gold,Schwer,284,0,426,161,0,71 s · Zweite Lieferung in Sianki
+1912,Withdrawal,Blue,Leicht,238,2,235,11,0,"59,5 s · Beide Trupps im Ungtal"
+1912,Withdrawal,Blue,Normal,181,0,210,15,0,"45,25 s · Russland hat A eingenommen"
+1912,Withdrawal,Blue,Schwer,209,0,214,14,0,"52,25 s · Russland hat A eingenommen"
+1912,Withdrawal,Gold,Leicht,163,3,215,13,0,"40,75 s · Russland hat A eingenommen"
+1912,Withdrawal,Gold,Normal,181,3,210,15,0,"45,25 s · Russland hat A eingenommen"
+1912,Withdrawal,Gold,Schwer,181,3,210,15,0,"45,25 s · Russland hat A eingenommen"
+1913,PassAttack,Blue,Leicht,342,3,396,39,0,"85,5 s · Pass gehalten · Haltezeit 30 s"
+1913,PassAttack,Blue,Normal,720,0,371,108,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1913,PassAttack,Blue,Schwer,720,0,254,29,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1913,PassAttack,Gold,Leicht,720,3,525,224,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1913,PassAttack,Gold,Normal,720,2,371,108,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1913,PassAttack,Gold,Schwer,358,0,369,108,0,"89,5 s · Pass gehalten · Haltezeit 30 s"
+1913,Supply,Blue,Leicht,280,3,341,89,0,70 s · Zweite Lieferung in Sianki
+1913,Supply,Blue,Normal,260,0,332,127,0,65 s · Zwei Lasttrupps ausgefallen
+1913,Supply,Blue,Schwer,212,0,282,89,0,53 s · Zwei Lasttrupps ausgefallen
+1913,Supply,Gold,Leicht,160,3,300,93,0,40 s · Zwei Lasttrupps ausgefallen
+1913,Supply,Gold,Normal,260,3,332,127,0,65 s · Zwei Lasttrupps ausgefallen
+1913,Supply,Gold,Schwer,288,0,484,191,0,72 s · Zweite Lieferung in Sianki
+1913,Withdrawal,Blue,Leicht,238,2,235,11,0,"59,5 s · Beide Trupps im Ungtal"
+1913,Withdrawal,Blue,Normal,185,0,210,15,0,"46,25 s · Russland hat A eingenommen"
+1913,Withdrawal,Blue,Schwer,215,0,219,14,0,"53,75 s · Russland hat A eingenommen"
+1913,Withdrawal,Gold,Leicht,161,3,213,13,0,"40,25 s · Russland hat A eingenommen"
+1913,Withdrawal,Gold,Normal,185,3,210,15,0,"46,25 s · Russland hat A eingenommen"
+1913,Withdrawal,Gold,Schwer,185,3,210,15,0,"46,25 s · Russland hat A eingenommen"
+1914,PassAttack,Blue,Leicht,342,3,401,37,0,"85,5 s · Pass gehalten · Haltezeit 30 s"
+1914,PassAttack,Blue,Normal,358,2,371,105,0,"89,5 s · Pass gehalten · Haltezeit 30 s"
+1914,PassAttack,Blue,Schwer,720,0,253,28,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1914,PassAttack,Gold,Leicht,423,0,377,130,0,"105,75 s · Pass gehalten · Haltezeit 30 s"
+1914,PassAttack,Gold,Normal,358,0,371,105,0,"89,5 s · Pass gehalten · Haltezeit 30 s"
+1914,PassAttack,Gold,Schwer,344,0,403,120,0,86 s · Pass gehalten · Haltezeit 30 s
+1914,Supply,Blue,Leicht,274,3,357,94,0,"68,5 s · Zweite Lieferung in Sianki"
+1914,Supply,Blue,Normal,299,2,368,131,0,"74,75 s · Zweite Lieferung in Sianki"
+1914,Supply,Blue,Schwer,208,0,280,89,0,52 s · Zwei Lasttrupps ausgefallen
+1914,Supply,Gold,Leicht,161,3,300,97,0,"40,25 s · Zwei Lasttrupps ausgefallen"
+1914,Supply,Gold,Normal,299,0,368,131,0,"74,75 s · Zweite Lieferung in Sianki"
+1914,Supply,Gold,Schwer,289,0,454,170,3,"72,25 s · Zweite Lieferung in Sianki"
+1914,Withdrawal,Blue,Leicht,238,2,235,11,0,"59,5 s · Beide Trupps im Ungtal"
+1914,Withdrawal,Blue,Normal,181,0,211,16,0,"45,25 s · Russland hat A eingenommen"
+1914,Withdrawal,Blue,Schwer,213,0,217,14,0,"53,25 s · Russland hat A eingenommen"
+1914,Withdrawal,Gold,Leicht,160,3,213,13,0,40 s · Russland hat A eingenommen
+1914,Withdrawal,Gold,Normal,181,3,211,16,0,"45,25 s · Russland hat A eingenommen"
+1914,Withdrawal,Gold,Schwer,181,3,211,16,0,"45,25 s · Russland hat A eingenommen"
+1915,PassAttack,Blue,Leicht,338,3,399,37,0,"84,5 s · Pass gehalten · Haltezeit 30 s"
+1915,PassAttack,Blue,Normal,720,0,392,105,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1915,PassAttack,Blue,Schwer,720,0,252,26,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1915,PassAttack,Gold,Leicht,419,0,377,130,0,"104,75 s · Pass gehalten · Haltezeit 30 s"
+1915,PassAttack,Gold,Normal,720,3,392,105,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1915,PassAttack,Gold,Schwer,344,0,394,110,0,86 s · Pass gehalten · Haltezeit 30 s
+1915,Supply,Blue,Leicht,276,3,385,91,0,69 s · Zweite Lieferung in Sianki
+1915,Supply,Blue,Normal,323,2,438,165,0,"80,75 s · Zweite Lieferung in Sianki"
+1915,Supply,Blue,Schwer,197,0,281,93,0,"49,25 s · Zwei Lasttrupps ausgefallen"
+1915,Supply,Gold,Leicht,161,3,305,98,0,"40,25 s · Zwei Lasttrupps ausgefallen"
+1915,Supply,Gold,Normal,323,0,438,165,0,"80,75 s · Zweite Lieferung in Sianki"
+1915,Supply,Gold,Schwer,278,0,424,153,0,"69,5 s · Zweite Lieferung in Sianki"
+1915,Withdrawal,Blue,Leicht,238,2,235,11,0,"59,5 s · Beide Trupps im Ungtal"
+1915,Withdrawal,Blue,Normal,204,0,220,15,0,51 s · Russland hat A eingenommen
+1915,Withdrawal,Blue,Schwer,238,2,223,12,0,"59,5 s · Beide Trupps im Ungtal"
+1915,Withdrawal,Gold,Leicht,160,3,213,13,0,40 s · Russland hat A eingenommen
+1915,Withdrawal,Gold,Normal,204,3,220,15,0,51 s · Russland hat A eingenommen
+1915,Withdrawal,Gold,Schwer,204,3,220,15,0,51 s · Russland hat A eingenommen
+1916,PassAttack,Blue,Leicht,337,3,426,32,0,"84,25 s · Pass gehalten · Haltezeit 30 s"
+1916,PassAttack,Blue,Normal,380,2,352,97,0,95 s · Pass gehalten · Haltezeit 30 s
+1916,PassAttack,Blue,Schwer,720,0,251,26,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1916,PassAttack,Gold,Leicht,720,2,389,131,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1916,PassAttack,Gold,Normal,380,0,352,97,0,95 s · Pass gehalten · Haltezeit 30 s
+1916,PassAttack,Gold,Schwer,347,0,381,107,0,"86,75 s · Pass gehalten · Haltezeit 30 s"
+1916,Supply,Blue,Leicht,301,2,358,97,0,"75,25 s · Zweite Lieferung in Sianki"
+1916,Supply,Blue,Normal,319,2,383,147,0,"79,75 s · Zweite Lieferung in Sianki"
+1916,Supply,Blue,Schwer,191,0,279,95,0,"47,75 s · Zwei Lasttrupps ausgefallen"
+1916,Supply,Gold,Leicht,161,3,301,100,0,"40,25 s · Zwei Lasttrupps ausgefallen"
+1916,Supply,Gold,Normal,319,0,383,147,0,"79,75 s · Zweite Lieferung in Sianki"
+1916,Supply,Gold,Schwer,304,0,358,125,0,76 s · Zweite Lieferung in Sianki
+1916,Withdrawal,Blue,Leicht,238,2,235,11,0,"59,5 s · Beide Trupps im Ungtal"
+1916,Withdrawal,Blue,Normal,204,0,220,15,0,51 s · Russland hat A eingenommen
+1916,Withdrawal,Blue,Schwer,223,0,222,14,0,"55,75 s · Russland hat A eingenommen"
+1916,Withdrawal,Gold,Leicht,160,3,213,13,0,40 s · Russland hat A eingenommen
+1916,Withdrawal,Gold,Normal,204,3,220,15,0,51 s · Russland hat A eingenommen
+1916,Withdrawal,Gold,Schwer,204,3,220,15,0,51 s · Russland hat A eingenommen
+1917,PassAttack,Blue,Leicht,333,3,411,31,0,"83,25 s · Pass gehalten · Haltezeit 30 s"
+1917,PassAttack,Blue,Normal,720,0,370,130,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1917,PassAttack,Blue,Schwer,720,0,251,31,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1917,PassAttack,Gold,Leicht,720,2,402,132,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1917,PassAttack,Gold,Normal,720,3,370,130,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1917,PassAttack,Gold,Schwer,336,0,365,101,0,84 s · Pass gehalten · Haltezeit 30 s
+1917,Supply,Blue,Leicht,357,2,332,88,0,"89,25 s · Zweite Lieferung in Sianki"
+1917,Supply,Blue,Normal,323,2,383,148,0,"80,75 s · Zweite Lieferung in Sianki"
+1917,Supply,Blue,Schwer,191,0,279,95,0,"47,75 s · Zwei Lasttrupps ausgefallen"
+1917,Supply,Gold,Leicht,150,3,292,95,0,"37,5 s · Zwei Lasttrupps ausgefallen"
+1917,Supply,Gold,Normal,323,0,383,148,0,"80,75 s · Zweite Lieferung in Sianki"
+1917,Supply,Gold,Schwer,257,3,328,118,0,"64,25 s · Zwei Lasttrupps ausgefallen"
+1917,Withdrawal,Blue,Leicht,238,2,234,11,0,"59,5 s · Beide Trupps im Ungtal"
+1917,Withdrawal,Blue,Normal,253,2,229,9,0,"63,25 s · Beide Trupps im Ungtal"
+1917,Withdrawal,Blue,Schwer,199,0,210,12,0,"49,75 s · Russland hat A eingenommen"
+1917,Withdrawal,Gold,Leicht,173,3,216,11,0,"43,25 s · Russland hat A eingenommen"
+1917,Withdrawal,Gold,Normal,253,0,229,9,0,"63,25 s · Beide Trupps im Ungtal"
+1917,Withdrawal,Gold,Schwer,253,0,229,9,0,"63,25 s · Beide Trupps im Ungtal"
+1918,PassAttack,Blue,Leicht,368,3,332,33,0,92 s · Pass gehalten · Haltezeit 30 s
+1918,PassAttack,Blue,Normal,720,0,480,199,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1918,PassAttack,Blue,Schwer,720,0,252,32,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1918,PassAttack,Gold,Leicht,720,2,403,136,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1918,PassAttack,Gold,Normal,720,3,480,199,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1918,PassAttack,Gold,Schwer,720,2,374,102,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1918,Supply,Blue,Leicht,298,3,368,82,0,"74,5 s · Zweite Lieferung in Sianki"
+1918,Supply,Blue,Normal,214,0,317,138,0,"53,5 s · Zwei Lasttrupps ausgefallen"
+1918,Supply,Blue,Schwer,183,0,268,91,0,"45,75 s · Zwei Lasttrupps ausgefallen"
+1918,Supply,Gold,Leicht,143,3,290,88,0,"35,75 s · Zwei Lasttrupps ausgefallen"
+1918,Supply,Gold,Normal,214,3,317,138,0,"53,5 s · Zwei Lasttrupps ausgefallen"
+1918,Supply,Gold,Schwer,252,3,323,120,0,63 s · Zwei Lasttrupps ausgefallen
+1918,Withdrawal,Blue,Leicht,238,2,233,11,0,"59,5 s · Beide Trupps im Ungtal"
+1918,Withdrawal,Blue,Normal,243,2,229,8,0,"60,75 s · Beide Trupps im Ungtal"
+1918,Withdrawal,Blue,Schwer,238,2,225,10,0,"59,5 s · Beide Trupps im Ungtal"
+1918,Withdrawal,Gold,Leicht,265,0,240,11,0,"66,25 s · Beide Trupps im Ungtal"
+1918,Withdrawal,Gold,Normal,243,0,229,8,0,"60,75 s · Beide Trupps im Ungtal"
+1918,Withdrawal,Gold,Schwer,243,0,229,8,0,"60,75 s · Beide Trupps im Ungtal"
+1919,PassAttack,Blue,Leicht,370,3,326,27,0,"92,5 s · Pass gehalten · Haltezeit 30 s"
+1919,PassAttack,Blue,Normal,720,0,368,126,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1919,PassAttack,Blue,Schwer,720,0,252,33,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1919,PassAttack,Gold,Leicht,720,3,455,163,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1919,PassAttack,Gold,Normal,720,3,368,126,0,180 s · Frist abgelaufen · Haltezeit 0 s
+1919,PassAttack,Gold,Schwer,340,0,372,100,0,85 s · Pass gehalten · Haltezeit 30 s
+1919,Supply,Blue,Leicht,305,3,358,78,0,"76,25 s · Zweite Lieferung in Sianki"
+1919,Supply,Blue,Normal,318,2,371,143,7,"79,5 s · Zweite Lieferung in Sianki"
+1919,Supply,Blue,Schwer,184,0,273,97,0,46 s · Zwei Lasttrupps ausgefallen
+1919,Supply,Gold,Leicht,140,3,284,86,0,35 s · Zwei Lasttrupps ausgefallen
+1919,Supply,Gold,Normal,318,0,371,143,7,"79,5 s · Zweite Lieferung in Sianki"
+1919,Supply,Gold,Schwer,252,3,324,117,0,63 s · Zwei Lasttrupps ausgefallen
+1919,Withdrawal,Blue,Leicht,238,2,236,11,0,"59,5 s · Beide Trupps im Ungtal"
+1919,Withdrawal,Blue,Normal,243,2,229,8,0,"60,75 s · Beide Trupps im Ungtal"
+1919,Withdrawal,Blue,Schwer,238,2,225,10,0,"59,5 s · Beide Trupps im Ungtal"
+1919,Withdrawal,Gold,Leicht,164,3,212,11,0,41 s · Russland hat A eingenommen
+1919,Withdrawal,Gold,Normal,243,0,229,8,0,"60,75 s · Beide Trupps im Ungtal"
+1919,Withdrawal,Gold,Schwer,243,0,229,8,0,"60,75 s · Beide Trupps im Ungtal"

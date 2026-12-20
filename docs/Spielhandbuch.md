@@ -8,7 +8,7 @@ beginne mit dem [Schnellstart im Gefecht](#schnellstart-im-gefecht).
 
 | Was möchtest du tun? | Kapitel |
 | --- | --- |
-| Eine Partie einrichten | [Spielweisen](#fünf-spielweisen) · [1 gegen 1](#1-gegen-1-im-netzwerk) · [Kampagne](#kampagne-die-somme) · [Ton](#ton-und-lautstärke) · [Grabenherrschaft](#grabenherrschaft) · [Computergegner](#computergegner) |
+| Eine Partie einrichten | [Spielweisen](#fünf-spielweisen) · [1 gegen 1](#1-gegen-1-im-netzwerk) · [Die Somme](#kampagne-die-somme) · [Karpatenwinter 1915](#kampagne-karpatenwinter-1915) · [Ton](#ton-und-lautstärke) · [Grabenherrschaft](#grabenherrschaft) · [Computergegner](#computergegner) |
 | Die Steuerung lernen | [Übungsheft](#übungsheft) · [Freie Übung](#freie-übung) · [Tastenbelegung](#tastenbelegung) · [Kamera und Pause](#kamera-und-pause) |
 | Trupps führen | [Taktikübersicht](Taktik.md) · [Gruppen und Befehle](#gruppen-und-befehle) · [Zugführung](#einen-zug-führen-lassen) · [Autonomie](#autonomie-der-eigenen-bodentrupps) · [Sanitätsdienst](#sanitätsdienst) |
 | Die Basis ausbauen | [Einheiten und Bauten](#einheiten-und-bauten) · [Ausbildung](#kaserne-und-warteschlange) · [Baubereiche](#baubereiche) · [Reparaturen](#befestigungen-und-reparaturen) |
@@ -20,7 +20,7 @@ beginne mit dem [Schnellstart im Gefecht](#schnellstart-im-gefecht).
 | HQ-Gefecht | Das gegnerische Hauptquartier zerstören und das eigene schützen. | A und B gehören der Seite, die dort allein steht. Leere und umkämpfte Zonen sind neutral. |
 | Grabenherrschaft | Mit drei Gräben um 300 Punkte spielen. Beide HQs bleiben unzerstörbar. | Zehn Sekunden ohne Gegner im Abschnitt sichern den Besitz bis zur Rückeroberung. |
 | [Wechselnde Front](#wechselnde-front) | Zwei Runden gewinnen. | In jeder Runde zählt die Besitzzeit an einem anderen Graben. |
-| [Kampagne „Die Somme“](#kampagne-die-somme) | Fünf Missionen abschließen und bis zu 15 Sterne sammeln. | Die Einweisung nennt Ziel und Zeitlimit. |
+| Kampagnen | Spiele die fünf Missionen an der [Somme](#kampagne-die-somme) oder drei am [Uschok-Pass](#kampagne-karpatenwinter-1915). | Die Einweisung nennt Ziel und Zeitlimit. |
 | Üben | In der freien Übung beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | In der freien Übung gelten die Zonenregeln des HQ-Gefechts. Im Heft steht das Regelwerk bei der Aufgabe. |
 
 HQ-Gefecht, Grabenherrschaft und freie Übung haben kein Zeitlimit. Fallen im HQ-Gefecht beide Hauptquartiere im
@@ -119,6 +119,93 @@ Longueval spielst du ohne Gegner. In Beaumont-Hamel und Pozières lohnt
 sich der Blick auf die Ausbildung in der Kaserne. Der Spielablauf der
 Kampagne und die [historischen Schauplätze](Somme-1916.md) sind getrennt
 dokumentiert.
+
+### Kampagne „Karpatenwinter 1915“
+
+Wähle unter **Kampagnen** den **Karpatenwinter 1915**. Du kannst jede
+Mission für Österreich-Ungarn oder das Russische Kaiserreich auf Leicht,
+Normal oder Schwer spielen. Ein Sieg öffnet die nächste Mission. **Weiter**
+behält Seite und Stufe bei. Über **Zur Auswahl** kannst du beides ändern.
+Jeder Sieg bringt einen Stern. Die zwei Zusatzsterne zählen nur bei einem
+Sieg. Von allen Versuchen je Mission bleibt der höchste Wert gespeichert.
+Insgesamt sind neun Sterne möglich. Die Datei
+`user://karpatenwinter-1915.cfg` ist vom Somme-Spielstand getrennt.
+
+**Orientierung.** Links unten liegt das Ungtal, rechts der Weg nach Sianki.
+Die Straße führt über die Kehre **A** zur Passhöhe **B**. Der Waldkamm **C**
+eröffnet einen zweiten Anmarsch. Rechtsklick auf einen Zielbuchstaben
+schickt ausgewählte Fußtrupps zur Einnahme, Linksklick zeigt den Ort.
+Zur Übernahme muss deine Seite zehn Sekunden allein im Ziel stehen.
+Warten neben dem Ziel genügt nicht. Bei Feindkontakt im Ziel oder
+Leerstand bricht die Einnahme ab. Der letzte Besitzer behält den Abschnitt
+bis zur abgeschlossenen Übernahme. Beide HQs bleiben geschützt. Es gibt
+keine Verstärkungen und keine Punkte für gehaltene Ziele.
+
+**Passangriff · 26. Januar · 180 s.** Russland hält anfangs B.
+Österreich-Ungarn muss B einnehmen und dann 30 Sekunden durchgehend
+besitzen. Die Uhr läuft auch bei Gegenwehr weiter. Erobert Russland B
+zurück, beginnt die Haltezeit wieder bei null. Werden die 30 Sekunden
+genau mit Fristende erreicht, siegt Österreich-Ungarn. Andernfalls gewinnt
+Russland bei Ablauf der Zeit.
+
+**Nachschub · 30.–31. Januar · 210 s.** Mit **Lasttrupps** wählst du die
+drei unbewaffneten Trupps mit **L** aus, mit **Eskorte** die Sicherung.
+Schicke die Kolonne erst nach **A**, dann nach **B** und schließlich per
+Rechtsklick auf **Sianki →** zum Ausgang. Jede Last muss beide Ziele in
+dieser Reihenfolge erreichen. Die Durchfahrt genügt. Die Eskorte kann
+unterdessen den Waldkamm sichern. An der Anzeige siehst du, wie viele
+Lasttrupps warten, unterwegs sind, ankamen oder ausfielen. Die zweite
+Lieferung bringt den Sieg, auch im letzten Schritt. Russland gewinnt,
+sobald zwei Lasttrupps ausfallen oder bei Fristende weniger als zwei
+Lieferungen angekommen sind.
+
+**Rückzug · 1.–2. Februar · 180 s.** Wähle **Rückzügler** und drücke
+**T**, um die zwei erschöpften Trupps mit **R** zum Ausgang **← Ungtal**
+zu schicken. Du kannst ihnen auch einzeln Wege vorgeben. Die **Nachhut**
+muss die Kehre A bis zur zweiten Rettung sichern. **Umschalt + T** ruft
+auch die Nachhut zurück und kann A entblößen. Russland gewinnt bei
+Einnahme von A, beim Ausfall eines Rückzugstrupps oder bei Fristende
+mit weniger als zwei Geretteten. Bei gleichzeitiger zweiter Rettung und
+Einnahme von A gewinnt Russland.
+
+| Mission | Zusatzsterne für Österreich-Ungarn | Zusatzsterne für Russland |
+| --- | --- | --- |
+| Passangriff | Sieg in höchstens 120 s · Zum Schluss C halten | B nie verlieren · Zum Schluss C halten |
+| Nachschub | Sieg in höchstens 150 s · Keinen Lasttrupp verlieren | Keine Lieferung durchlassen · Zum Schluss B halten |
+| Rückzug | Sieg in höchstens 120 s · Die gesamte Nachhut bewahren | A erobern · Keinen Trupp ins Tal entkommen lassen |
+
+**Winterbedingungen.** Auf der Straße kommen Trupps schneller voran als
+im tiefen Schnee. Steile Anstiege und Lasten kosten Zeit. Im Schneetreiben
+sinkt die Sichtweite auf zwei Felder. Erschöpfte Trupps gehen langsamer.
+Lass sie außerhalb des Gefechts rasten. In einer intakten Schutzhütte
+erholen sie sich besonders schnell. Löse müde Posten rechtzeitig ab,
+damit der Gegner die Kehre während der Rast nicht übernehmen kann.
+
+Die Wegvorschau zeigt die geschätzte Ankunft des vordersten Trupps.
+Goldene Abschnitte markieren Steigungen und Tiefschnee. Ab **75 %**
+Erschöpfung dauert jeder Schritt eine halbe Sekunde länger. Auch die
+Feuerpause verlängert sich um eine halbe Sekunde. **S** hält den
+Trupp an. Ohne Feuer erholt er sich um drei Prozentpunkte pro Sekunde,
+im Schneetreiben um einen. Die goldenen Punkte auf der Minikarte
+markieren Wärmestuben. Per Rechtsklick kann ein Trupp einziehen und
+zwölf Prozentpunkte pro Sekunde zurückgewinnen. Ist das Haus zerstört,
+bleibt die Rast im Freien möglich. Eine Rast heilt keine Verwundung.
+
+Die **Gebirgskanone** lässt sich mit Rechtsklick über die Passstraße
+und die schmalen Pfade verlegen. Abbau und Aufbau dauern je zwei
+Sekunden. Mit **S** lässt sich der Marsch abbrechen. Die Bedienung
+baut die Kanone am Haltepunkt wieder auf. **Umschalt + F** befiehlt
+Dauerfeuer, **I** Sperrfeuer. Die Reichweite beträgt 4 bis 12 Felder.
+Die Gewehrtrupps führen hier weder Handgranaten noch aufgepflanzte
+Bajonette. Nur bewaffnete Infanterie kann einen Hinterhalt legen.
+
+**Historischer Rahmen.** Für den 26. Januar ist die russische Räumung
+der Passhöhe überliefert. Der Kampf unmittelbar auf B mit einer
+österreichisch-ungarischen Gebirgskanone und der Überfall auf die
+Kolonne sind entworfene Spielsituationen. Der letzte Auftrag zeigt die
+Rettung einzelner Trupps. Die Gruppe Szurmay ging zum Pass zurück.
+Die [Quellen zur Winterkampagne](Karpatenwinter-1915.md) erläutern die
+Datierung und die Grenzen der Rekonstruktion.
 
 ### Ton und Lautstärke
 
