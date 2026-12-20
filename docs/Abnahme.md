@@ -1,10 +1,54 @@
-# Gartenbäume, Dachrauch und Kisten an Graben C · 20. Dezember 2026
+# Aufgewühlte Erde, Grabenränder und Dorfdunst bei C · 20. Dezember 2026
 
 Die [Spielaufnahme](screenshots/spiel/graben-c.webp) und die
 [Reliefkarte](screenshots/spiel/reliefkarte.webp) zeigen die Einnahme von C
 in Schritt 99 mit sechs Sekunden Restzeit. Der Trupp auf (38,27) rückt
-nach (41,27) vor. Der signierte macOS-Export zeigt die untere Einheitenleiste
-bei Zoom 9 im Vollbild und bei 1024 × 640 Pixeln vollständig.
+nach (41,27) vor. Alle drei Nahaufnahmen stammen aus demselben Spielstand.
+Im signierten macOS-Export waren der markierte Trupp, der Weg zur Leiter
+und die untere Einheitenleiste bei Zoom 9 sowohl im Vollbild als auch im
+Fenster mit 1024 × 640 Pixeln sichtbar.
+In allen zwölf Vergleichspartien der Grabenherrschaft auf beiden Karten
+stimmten Sieger und Endstand mit dem vorigen Prüflauf überein.
+
+* **[Vorfeld](screenshots/spiel/graben-c-erde.webp).** Die Grabenkarte
+  von Pozières enthält 45 Gruppen aufgerissener Grasnarben und 45 Gruppen
+  Lehmschollen. Bei einem neuen Trichter verschwanden die betroffenen
+  Gruppen und beim Zurücksetzen kehrten sie an ihre Ausgangsorte zurück.
+* **[Böschung](screenshots/spiel/graben-c-boeschung.webp).** Weitere
+  44 Gruppen liegen außen am Wall. Die Prüfung kontrollierte Bodenhöhe
+  und Abstand zu Graben, Leitern und Radspuren. Sie umfasste auch den
+  Einsturz und Wiederaufbau der 85 Grabenfelder mit 30 Leitern. Die
+  Projektion stimmte an 12.160 Feldmitten und 2.080 Bauecken.
+* **[Dunst](screenshots/spiel/graben-c-dunst.webp).** Der Export prüfte
+  beide Seiten bei Zoom 2, 9, 12, 16 und 25. Bei Sichtverlust verschwand
+  der Dachrauch. Der Dunst blieb bei gleicher Kameragröße unverändert.
+  In der Pause stand die Bewegung still. Ab Zoom 15 war der Dunst
+  ausgeblendet. Die drei Hüllen aus Blender umschließen das gesamte
+  Staubvolumen mit 140, 396 und 1.020 Dreiecken.
+
+Bei der Zoomfahrt lag die Bilddifferenz an den Übergängen 3,8, 10, 18
+und 25 bei 20,02, 15,00, 7,80 und 11,96. Die Mediane der jeweiligen
+Bildfolgen betrugen 19,90, 14,69, 7,80 und 11,94.
+
+Der [Belastungstest](Erweiterungen.md#bildzeiten-vergleichen) auf dem M2 Pro
+lief mit 46 Trupps bei Zoom 10 und 3456 × 2168 Pixeln. Beide Messungen
+umfassten 480 Bilder von Schritt 727 bis 759 mit einer Obergrenze von 60 Bildern/s.
+
+| Kamera | Trupps im Bild, höchstens | Bilder/s | Median | 95. Perzentil | 99. Perzentil | GPU pro Bild im Mittel |
+|---|---:|---:|---:|---:|---:|---:|
+| Fest | 27 | 57,15 | 17,40 ms | 17,95 ms | 19,01 ms | 17,13 ms |
+| Schwenk | 26 | 55,19 | 18,08 ms | 18,66 ms | 19,84 ms | 17,76 ms |
+
+Im Vergleich zum vorigen Durchlauf sank die Bildrate bei fester Kamera
+um 2,78 Bilder/s und beim Schwenk um 2,22 Bilder/s. Die mittlere GPU-Zeit
+pro Bild stieg um 0,80 ms bzw. 0,72 ms. Das 95. Perzentil der Bildzeiten
+mit Simulationsschritt betrug 28,52 ms bzw. 28,71 ms.
+
+# Gartenbäume, Dachrauch und Kisten an Graben C · 20. Dezember 2026
+
+Im früheren Prüflauf mit den Gartenbäumen blieben bei Schritt 99 ebenfalls
+sechs Sekunden bis zur Einnahme. Die untere Einheitenleiste war bei Zoom 9
+im Vollbild und bei 1024 × 640 Pixeln vollständig sichtbar.
 
 * **[Gärten](screenshots/spiel/graben-c-garten.webp).** Die Stämme stehen
   auf den gesperrten Feldern (38,22) und (36,21). Für jeden Baum und jede

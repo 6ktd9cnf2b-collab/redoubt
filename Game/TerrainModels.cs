@@ -149,6 +149,8 @@ internal sealed partial class Landscape
         {
             BuildGardens(root);
             BuildDebris(root,clay);
+            BuildForefield(root,clay);
+            BuildApron(root,clay);
         }
         if (map.Landmark is { Center: var center })
         {

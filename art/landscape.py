@@ -206,6 +206,51 @@ def clod(m, center, size, angle, dye, n, seed, material):
     m.loft(rings, linear(dye), (material, 0), False)
 
 
+def spoil(style, lod):
+    """Broken sod, thrown clay, and a narrow strip of excavated chalk.
+    Local X follows the scar or the bank. Positive Z faces away from the trench.
+    """
+    m = Model(f"Spoil{style}L{lod}")
+    rng = Random(7654+style)
+    bank = style == 2
+    for i in range((8, 24, 49)[lod]):
+        # A few overhanging slabs, then successively smaller chips in their lee.
+        t = rng.uniform(-1, 1)
+        side = rng.uniform(-1, 1)
+        if bank:
+            p = Vector((.21*t, 0, .068*side + .025*sin(4*t)))
+            if i>=6:
+                p.z += .19*rng.random()**2
+        else:
+            reach = .26 if style==0 else .39
+            p = Vector((reach*t, 0, .072*sin(t*3)+side*(.14-.06*t*t)))
+        r = rng.uniform(.048,.104) if i<5 else rng.uniform(.012,.049) if i<19 else rng.uniform(.004,.023)
+        if bank:
+            r *= .63 if i<6 else .79
+        chalk = rng.random() < (.07,.22,.33)[style]
+        turf = style==0 and i<4
+        colours = ('756738','8f8045','645734') if turf else (
+            ('dbcaad','b1a789','aa9475') if chalk else ('6a4930','876444','423127','664e3e','937355'))
+        tilt = rng.uniform(-.62,.62) + (.46 if style==1 else 0)
+        size = (r, r*rng.uniform(.27,.55), r*rng.uniform(.41,.90))
+        clod(m, p, size, tilt, rng.choice(colours), (4,5,8)[lod], 731*i+91, 2 if turf else int(chalk))
+        if turf:
+            # A fringe of straw folded against the detached sod.
+            straw = Random(i+519)
+            for j in range((2,6,12)[lod]):
+                root = p + ray(2.4*j)*.57*r
+                v = ray(tilt+straw.uniform(-.81,.81))
+                across = v.cross(UP)*.006
+                tip = root + v*straw.uniform(.04,.13) + UP*straw.uniform(.022,.061)
+                bend = (root+tip)*.5 + UP*.021
+                dye = linear('b19657' if j%2 else '91834f')
+                base = [m.vertex(root+across*s,dye,.46) for s in (-1,1)]
+                knee = [m.vertex(bend+across*s*.68,dye,.92) for s in (-1,1)]
+                m.face((*base,*reversed(knee)), (2,0))
+                m.face((*knee,m.vertex(tip,dye)), (2,0))
+    m.finish()
+
+
 def ejecta(style, lod):
     """Clay plates, loose chalk, broken turf and small splinters on the rim."""
     m = Model(f"Rim{style}L{lod}")
@@ -480,6 +525,7 @@ if __name__ == "__main__":
         bowl(style)
         for lod in range(3):
             ejecta(style, lod)
+            spoil(style, lod)
             rubble(style, lod)
     for style in (3,4):
         bowl(style)

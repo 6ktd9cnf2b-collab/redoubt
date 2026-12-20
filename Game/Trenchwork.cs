@@ -6,7 +6,7 @@ using System.Linq;
 
 internal sealed partial class Landscape
 {
-    private readonly record struct Sample(Vector2 At, Vector2 Tangent, float Radius)
+    private readonly record struct Sample(Vector2 At, Vector2 Tangent, float Radius, bool Torn)
     {
         public Vector3 Across => new(Tangent.Y,0,-Tangent.X);
     }
@@ -20,7 +20,7 @@ internal sealed partial class Landscape
 
     // Blend half-edges through each cell with a quadratic curve. The height field,
     // revetments, planks and ladders all use this same centreline.
-    private static List<Sample> Course(Vector2 c,Vector2[] ends)
+    private static List<Sample> Course(Vector2 c,Vector2[] ends,bool torn=false)
     {
         var path = new List<Sample>();
         if (ends.Length==0)
@@ -45,7 +45,7 @@ internal sealed partial class Landscape
                 var point = left.Lerp(right,t);
                 float radius = .464f + .091f * Mathf.Sin(point.Y * .95f + point.X * .57f)
                     + .058f * Mathf.Cos(point.X * 1.3f - point.Y * .56f);
-                path.Add(new(point,(right-left).Normalized(),radius));
+                path.Add(new(point,(right-left).Normalized(),radius,torn));
             }
         }
     }
@@ -56,7 +56,7 @@ internal sealed partial class Landscape
         {
             var c = new Vector2(cell.X,cell.Y);
             var ends = map.Board.TrenchLinks(cell).Select(n=>(new Vector2(n.X,n.Y)+c)/2).ToArray();
-            var path = courses[cell] = Course(c,ends);
+            var path = courses[cell] = Course(c,ends,map==Somme.TrenchMaps[1] && map.Zones[2].Contains(cell));
             for (int y=-1;y<=1;y++)
             for (int x=-1;x<=1;x++)
             {
@@ -145,6 +145,50 @@ internal sealed partial class Landscape
     // The local +Z axis of a Blender panel or ladder points into the bank.
     private static Basis Facing(Vector3 outward) => new(Vector3.Up.Cross(outward),Vector3.Up,outward);
 
+    // Sample one continuous field across panel seams, including the two
+    // rounded ends. A breach in the parapet exposes a wider tongue of spoil.
+    private static float Slump(float x,float z) =>
+        .56f*Mathf.Sin(4.3f*x+5.1f*z)+.27f*Mathf.Cos(9.8f*z-6.3f*x)+.17f*Mathf.Sin(13.7f*x-9.2f*z);
+
+    private void BuildApron(Node3D root,ShaderMaterial clay)
+    {
+        var strips = new List<(Transform3D,Color)>();
+        var exits = LadderLayout();
+        void Scatter(Sample sample,Vector3 normal)
+        {
+            var edge = Floor(sample)+normal*sample.Radius;
+            float slump = Slump(edge.X,edge.Z);
+            var crest = edge+normal*(.278f+.142f*slump);
+            var ground = Surface(crest);
+            var cell = new Cell(Mathf.RoundToInt(ground.X),Mathf.RoundToInt(ground.Z));
+            if (map.Crater(cell) || map.Terrain(cell)=='=' || Math.Abs(ground.X-CartRoad(ground.Z))<.95f)
+                return;
+            var point = new Vector2(ground.X,ground.Z);
+            // Inside a sharp bend the opposite bank can be closer.
+            if (segments.TryGetValue(cell,out var others) &&
+                others.Any(p=>p.At.DistanceTo(point)<p.Radius+.105f)) return;
+            var basis = Facing(normal).Rotated(Vector3.Up,.43f*slump)
+                .ScaledLocal(new(.88f+.38f*slump,1,1.05f+.48f*slump));
+            if (InOpening(ground,basis,exits)) return;
+            strips.Add((new(basis,ground),Colors.White));
+        }
+        foreach (var cell in map.Zones[2].Section)
+        {
+            var path = courses[cell];
+            for (int i=1;i<path.Count;i+=3)
+            {
+                Scatter(path[i],path[i].Across);
+                Scatter(path[i],-path[i].Across);
+            }
+            if (map.Board.TrenchLinks(cell).Count()!=1) continue;
+            var end = path[0];
+            var outward = new Vector3(-end.Tangent.X,0,-end.Tangent.Y);
+            for (int i=-2;i<=2;i++)
+                Scatter(end,outward.Rotated(Vector3.Up,i*.57f));
+        }
+        ScatterDebris(root,"Spoil2L",clay,strips);
+    }
+
     private void Fit(Node3D root,string asset,ShaderMaterial surface,List<Fitting> pieces,bool fill=false)
     {
         var slots = new Slot[pieces.Count];
@@ -220,6 +264,19 @@ internal sealed partial class Landscape
         List<Fitting> crates = [];
         var ladders = LadderLayout();
         var surface = Models.FieldMaterial();
+        void Parapet(Cell cell,Transform3D pose,Color tint,bool outer=false)
+        {
+            // Part of the second course has slid outwards. Leave short
+            // stretches of bare coping between the surviving groups.
+            var at = pose.Origin;
+            float slip = Slump(at.X,at.Z);
+            if (slip>(outer ? .21f : .52f)) return;
+            float sag = Mathf.SmoothStep(-.56f,.59f,slip);
+            at.Y -= .043f*sag;
+            var tilt = pose.Basis.Rotated(Vector3.Up,.34f*slip)
+                .ScaledLocal(new(1,.98f-.24f*sag,1-.16f*sag));
+            sacks.Add(new(cell,new(tilt,at),tint*(1-.23f*sag)));
+        }
         void LineEnd(Cell cell, Sample end)
         {
             // A one-link course starts at the blind end. Fit a short fan of
@@ -238,7 +295,7 @@ internal sealed partial class Landscape
                 (j%3==0 ? repairs : lining).Add(new(cell,new(basis,at),Colors.White));
                 var top = at+n*.151f+Vector3.Up*.474f;
                 var bag = Facing(n).ScaledLocal(new(width*.302f,.115f,.174f));
-                sacks.Add(new(cell,new(bag,top),new Color("ac9773").SrgbToLinear()));
+                Parapet(cell,new(bag,top),new Color("ac9773").SrgbToLinear());
             }
             for (float d=.131f;d<radius-.05f;d+=.131f)
             {
@@ -253,11 +310,12 @@ internal sealed partial class Landscape
         foreach (var (cell, path) in courses)
         {
             parts[cell] = [];
-            bool boarded = map==Somme.TrenchMaps[1] && map.Zones[2].Contains(cell);
-            void Bag(Vector3 at, Vector3 size, string colour, float yaw)
+            bool boarded = path[0].Torn;
+            void Bag(Vector3 at, Vector3 size, string colour, float yaw,bool outer=false)
             {
                 var (pose,tint) = Scatter(at,size,colour,yaw);
-                sacks.Add(new(cell,pose,tint));
+                if (boarded) Parapet(cell,pose,tint,outer);
+                else sacks.Add(new(cell,pose,tint));
             }
 
             bool bunker = map.Bunkers.Contains(cell);
@@ -356,8 +414,9 @@ internal sealed partial class Landscape
                     Bag(lip,new(.22f*size,(Random(.124f,.162f)+.014f*rise)*size,length),
                         tint>.93f ? "b09c7a" : "998768",turn+Random(-.22f,.22f));
                     var offset = new Vector3(-normal.Z,0,normal.X)*(exit ? 0 : length*.23f);
-                    Bag(lip+offset+normal*(.128f*side)-Vector3.Up*(.068f+.012f*rise),
-                        new(.223f*size,.143f*size,length+.015f),"88775a",turn+Random(-.17f,.17f));
+                    float drift = boarded ? .055f*Slump(lip.X,lip.Z) : 0;
+                    Bag(lip+offset+normal*((.128f+drift)*side)-Vector3.Up*(.068f+.012f*rise),
+                        new(.223f*size,.143f*size,length+.015f),"88775a",turn+Random(-.17f,.17f),outer:true);
                 }
             }
             var ground = Point(cell.X,map.Grade(cell.X,cell.Y),cell.Y);

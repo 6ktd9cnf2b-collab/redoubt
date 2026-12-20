@@ -21,9 +21,11 @@ internal sealed partial class Landscape
         }
         if (map!=Somme.TrenchMaps[1])
         {
-            if (gardenPieces.Count!=0) throw new Exception("Gärten außerhalb der Grabenkarte Pozières");
+            if (gardenPieces.Count!=0 || scenery.Any(s=>s.Prefix.StartsWith("Spoil")))
+                throw new Exception("Gärten oder Aushub außerhalb der Grabenkarte Pozières");
             return;
         }
+        CheckSpoil(start);
         var cell = new Cell(39,22);
         var near = gardenPieces.Where(p=>p.A==cell || p.B==cell).ToArray();
         if (near.All(p=>p.A==p.B) || near.All(p=>p.A!=p.B) ||
@@ -52,7 +54,38 @@ internal sealed partial class Landscape
         float SurfaceAt(float offset) => FloorAt(new(CartRoad(z)+offset,0,z));
         if (SurfaceAt(0)<=Math.Max(SurfaceAt(-.216f),SurfaceAt(.216f)))
             throw new Exception("Fahrspuren neben Graben C fehlen");
-        GD.Print($"GARTENMAUERN UND TRÜMMER OK · {gardenPieces.Count} Gruppen");
+        GD.Print($"GARTENMAUERN UND TRÜMMER OK · {gardenPieces.Count} Gruppen einschließlich Aushub");
+    }
+
+    private void CheckSpoil(BattleView start)
+    {
+        var exits = LadderLayout();
+        foreach (var prefix in new[]{"Spoil0L","Spoil1L","Spoil2L"})
+        {
+            var batches = scenery.Single(s=>s.Prefix==prefix).Batches.ToHashSet();
+            var groups = gardenPieces.Where(p=>batches.Contains(p.Slot.Batch)).ToArray();
+            if (groups.Length==0) throw new Exception($"Fehlender Aushub · {prefix}");
+            foreach (var group in groups)
+            {
+                var pose = group.Pose;
+                var at = pose.Origin;
+                if (!Mathf.IsEqualApprox(at.Y,FloorAt(at)) || map.Crater(group.A) ||
+                    Math.Abs(at.X-CartRoad(at.Z))<.95f || InOpening(at,pose.Basis,exits))
+                    throw new Exception($"Aushub versetzt oder im Zugang · {prefix} bei {at}");
+                var point = new Vector2(at.X,at.Z);
+                if (segments.TryGetValue(group.A,out var nearby) &&
+                    nearby.Any(s=>s.At.DistanceTo(point)<s.Radius+.10f))
+                    throw new Exception($"Aushub im Graben · {prefix} bei {at}");
+            }
+            var first = groups[0];
+            UpdateGardens(start with { ShellCraters=[first.A] });
+            if (first.Slot.Batch.GetInstanceTransform(first.Slot.Index).Origin.Y>first.Pose.Origin.Y-1)
+                throw new Exception($"Aushub über neuem Trichter · {prefix}");
+            UpdateGardens(start);
+            if (!first.Slot.Batch.GetInstanceTransform(first.Slot.Index).IsEqualApprox(first.Pose))
+                throw new Exception($"Aushub nach Neustart fehlt · {prefix}");
+            GD.Print($"AUSHUB OK · {prefix} · {groups.Length} Gruppen");
+        }
     }
 
     internal void CheckFittings()

@@ -505,6 +505,25 @@ Inhalt, Herkunft und Standorte der drei Kisten im fiktiven Graben C
 gibt es keinen Beleg. Sie stehen seitlich an der Verschalung und haben
 keine Auswirkung auf Nachschub, Munition oder Deckung.
 
+**Aufgewühlter Boden, Grabenränder und Dunst bei C.** Die hellen
+Kreideflecken im Aushub folgen der Bildbeschreibung der
+[Luftaufnahme J00275 vom 23. Juni 1916](https://www.awm.gov.au/collection/C1756).
+[Ernest Brooks, EZ0100 vom 28. August, Vordergrund](https://www.awm.gov.au/collection/EZ0100)
+belegt Sandsäcke bei Centre Way. Die Aufnahme
+[E00012 vom Oktober, Bildbeschreibung](https://www.awm.gov.au/collection/C450179)
+zeigt die Zerstörung von Gräben südlich der Straße nach Bapaume, die am
+23. und 24. Juli angelegt worden waren. Diese Quellen rahmen den Spieltag
+zeitlich ein. Die einzelnen Schollen, die stellenweise abgesackte Brustwehr
+und die frei liegenden Bretter sind für den Spielausschnitt entworfen.
+Die offenen Stellen machen die Leitern besser erkennbar. Sie ändern weder
+Deckung noch Ausstiegszeit.
+
+Der [Rückblick des Australian War Memorial, Abschnitt zum Angriff am 23. Juli](https://www.awm.gov.au/commemoration/speeches/fromelles-pozieres-we-remember)
+beschreibt das Bombardement und den Ziegelstaub im Dorf. Farbe, Ausdehnung
+und Bewegung des leichten Dunstes sind eine gestalterische Annahme. Der
+Dunst trennt die Dächer optisch vom Graben im Vordergrund. Er beeinflusst
+weder die Sichtweite noch die Zielerfassung.
+
 Die [Gräser und Sträucher](Gelaende.md#graben-c-in-pozières) markieren den Übergang von der Wiese zur aufgewühlten Erde. Ihre Verteilung und die Bruchstellen an Dächern und Mauern sind frei gestaltet. Die drei [Infanteristen](../Game/Troops.cs) eines Trupps tragen ihre Gewehre auf unterschiedlicher Höhe und gehen leicht versetzt, damit sich die Figuren aus der Draufsicht voneinander abheben. Das ändert weder die Marschgeschwindigkeit noch die Deckung.
 
 **Vereinbarte Wertung.** Zehn ununterbrochene Sekunden mit eigenen Bodentrupps und ohne Gegner im Abschnitt sichern den Besitz. Er bleibt nach dem Abzug bis zur Rückeroberung erhalten. Jeder Graben gibt je Spielsekunde einen Punkt und die bisherige Gebietsversorgung. Das Ziel sind 300 Punkte. Beide Hauptquartiere sind in dieser Spielweise auch bei indirekten Treffern unzerstörbar. Als Spielregel wird jede volle Sekunde nach der Besitzprüfung gewertet. Erreichen beide Seiten im selben Schritt das Ziel, entscheidet die höhere Summe, bei gleicher Summe endet die Partie unentschieden. Die zusätzlichen Abschnitte gelten weiter als Ziel, wenn Teile einstürzen.

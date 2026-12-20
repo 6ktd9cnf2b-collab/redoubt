@@ -14,7 +14,10 @@ aus [Benchmark.cs](../Game/Benchmark.cs) wurden von 3456 × 2168 auf
 [Holzverschalung](screenshots/spiel/graben-c-verschalung.webp),
 [Gartenbäumen](screenshots/spiel/graben-c-garten.webp),
 [Dachrauch](screenshots/spiel/graben-c-rauch.webp),
-[Kisten](screenshots/spiel/graben-c-kisten.webp)
+[Kisten](screenshots/spiel/graben-c-kisten.webp),
+[aufgewühlter Erde](screenshots/spiel/graben-c-erde.webp),
+[Grabenrand](screenshots/spiel/graben-c-boeschung.webp),
+[Dorfdunst](screenshots/spiel/graben-c-dunst.webp)
 und [Fahrspuren](screenshots/spiel/graben-c-strasse.webp) zeigen denselben
 Spielstand bei 1360 Pixeln Bildbreite. Die Bilder und die für Redoubt gezeichneten
 Porträts der [alliierten](../Game/Workshop/AlliedProfile.svg) und
@@ -42,6 +45,14 @@ er zwischen den Kameragrößen 11 und 15. [RoofPlume.gdshader](../Game/RoofPlume
 bewegt die Schwaden und die Glut im Takt der Spielzeit. In der Pause
 stehen beide still.
 
+Über den Gärten liegt eine dünne Schicht Staub. Für jeden Bildpunkt
+berechnet [VillageHaze.gdshader](../Game/VillageHaze.gdshader), wie weit
+der Blick durch den Dunst bis zum ersten Dach, Baum oder Bodenstück reicht.
+Die drei Blender-Modelle umschließen denselben Raum. So bleibt die Schicht
+beim Drehen und Zoomen am Dorf. Die Farbe reicht vom warmen Streiflicht
+über den Gärten bis zum kühleren Schatten hinter den Häusern. Wie der
+Dachrauch verblasst der Dunst zwischen Zoom 11 und 15.
+
 Die beiden Gartenbäume aus [landscape.py](../art/landscape.py) haben
 niedrige Astgabeln und unterschiedlich stark ausgebrochene Kronen.
 [TerrainModels.cs](../Game/TerrainModels.cs) setzt die Stämme mittig
@@ -54,6 +65,18 @@ Die Raster `Bowl3` und `Bowl4` geben die unregelmäßige Form des Aushubs,
 den feuchten Rand und die Wasserlinie vor. [TerrainModels.cs](../Game/TerrainModels.cs)
 dreht und streckt die Erdklumpen aus `Rim3L` und `Rim4L` zusammen mit dem
 jeweiligen Raster. Beim Zoomen bleibt so der Rand an derselben Stelle.
+
+Im Vorfeld setzt [Gardens.cs](../Game/Gardens.cs) abgerissene Grasnarben
+und ausgeworfene Lehmschollen in lockeren Gruppen. Der Bodenshader mischt
+die feuchten Furchen mit der Wiese. Die Pfützen und Radspuren bleiben
+ausgespart. Der [Shader der Erdschollen](../Game/Rim.gdshader) legt die
+einzelnen Bruchstücke auf die Dreiecke des aktuellen Geländes. Neue
+Trichter, sichtbare Bauten und Ruinen verdrängen die Gruppen am jeweiligen Ort.
+
+An den Böschungen bestimmt dieselbe Funktion `Slump` die Höhe und Breite
+des Erdwalls, die Verteilung der Kreide und die Lage der Sandsäcke.
+In den Lücken an der Brustwehr tritt die Verschalung hervor. Der Graben
+behält seine Mittellinie, die Höhe des Laufwegs und die Leiteröffnungen.
 
 Nur Graben C in Pozières erhält die beiden Wandvarianten `Lining` und
 `LiningPatch` aus Blender. [Trenchwork.cs](../Game/Trenchwork.cs) ordnet
@@ -138,9 +161,9 @@ stehen unter der [MIT-Lizenz](../LICENSE).
   in [Models.glb](../Game/Workshop/Models.glb). Bei einer Kameragröße
   unter 3,8 nutzt Godot die feinen Modelle, ab 10 die einfachsten.
   Die Kleidung folgt den bisherigen Bewegungen der Figuren.
-* [effects.py](../art/effects.py) erzeugt 47 Modelle für
+* [effects.py](../art/effects.py) erzeugt 50 Modelle für
   [Effects.glb](../Game/Workshop/Effects.glb). Dazu gehören je drei
-  Detailstufen von Bajonett und Dachrauch sowie je vier Explosionsformen
+  Detailstufen von Bajonett, Dachrauch und Dunst sowie je vier Explosionsformen
   für Handgranaten, leichte Artillerie, Feldartillerie, schwere Artillerie
   und Flammenwerfer. Jede Form hat zwei Detailstufen mit identischer
   Anordnung der Wolken. Godot wechselt bei Kameragröße 10 zur gröberen
@@ -172,10 +195,11 @@ stehen unter der [MIT-Lizenz](../LICENSE).
   betroffenen Feldes. Für Stacheldraht und Sandsackwälle gibt es je
   16 Verbindungsformen in drei Detailstufen. Hinzu kommen beide
   Beobachtungsballone mit Bodenstation, Trümmer und einzelne Bruchstücke.
-* [landscape.py](../art/landscape.py) erzeugt 68 Modelle in
+* [landscape.py](../art/landscape.py) erzeugt 77 Modelle in
   [Landscape.glb](../Game/Workshop/Landscape.glb). Sechs Baumformen,
-  fünf Trichterränder, vier Gartenmauern, drei Trümmergruppen und ein
-  Strauch haben jeweils drei Detailstufen. Hinzu kommen fünf Höhenraster,
+  fünf Trichterränder, vier Gartenmauern, drei Trümmergruppen, drei
+  Gruppen aus Grasnarben, Lehm und Kreide sowie ein Strauch haben jeweils
+  drei Detailstufen. Hinzu kommen fünf Höhenraster,
   ein Stein und fünf Pflanzengruppen.
   Alle Formen und Materialien sind eigene Entwürfe. Der beschädigte
   Baumbestand und einzelne belaubte Bäume in Pozières folgen den

@@ -1312,7 +1312,16 @@ Laufweg und die Leitern sowie die Standorte der Gartenbäume.
 `Tree5L` und `Tree6L` gehören in dieser Reihenfolge zu den Feldern
 aus `PozieresGardenTrees`. Der Test mit `--benchmark --graeben --pozieres --effekte`
 prüft den Rauch über dem Garten für beide Seiten bei wechselnder Sicht,
-Schadensstufe, Pause und Kameragröße.
+Schadensstufe, Pause und Kameragröße. Der Dorfdunst bleibt dabei von
+Sicht und Hauszustand unabhängig. Für alle drei Stufen von `VillageHaze`
+muss die Blender-Hülle die Einheitskugel vollständig umschließen. Die
+Dichteberechnung in [VillageHaze.gdshader](../Game/VillageHaze.gdshader)
+endet an der ersten undurchsichtigen Oberfläche im Blickstrahl.
+`Spoil0L` und `Spoil1L` verteilen Grasnarben und Lehm vor dem Graben.
+Bei `Spoil2L` verläuft die lokale X-Achse entlang der Böschung und
+die positive Z-Achse zeigt vom Graben weg. `--ausstattung` prüft alle
+drei Gruppen auf Bodenhöhe und Abstand zu Graben, Leitern und Fahrspuren.
+Ein neuer Einschlag verdrängt die Gruppe am betroffenen Ort.
 Die Importdateien halten Godots automatische Detailstufen für diese
 Modelle ausgeschaltet. Die Materialbilder brauchen Mipmaps und lineare
 Farbwerte. Danach wie oben neu importieren und exportieren.
@@ -1424,9 +1433,10 @@ reguläre Einnahmebefehle ab. Pro Simulationsschritt läuft die Animation in
 des vorderen Soldaten und den Winkel seines linken Stiefels beim Zoomen.
 Sobald sechs Sekunden bis zur Einnahme bleiben,
 speichert er den sichtbaren Spielzustand bei den Kameragrößen 2, 5, 9,
-10, 16 und 25 sowie die sieben Nahaufnahmen `Graben-C-Dorf.png`,
+10, 16 und 25 sowie die zehn Nahaufnahmen `Graben-C-Dorf.png`,
 `Graben-C-Garten.png`, `Graben-C-Strasse.png`, `Graben-C-Trichter.png`,
-`Graben-C-Graben.png`, `Graben-C-Kisten.png` und `Graben-C-Trupp.png`.
+`Graben-C-Graben.png`, `Graben-C-Kisten.png`, `Graben-C-Erde.png`,
+`Graben-C-Boeschung.png`, `Graben-C-Dunst.png` und `Graben-C-Trupp.png`.
 Bei einer einzeln gewählten Infanteriegruppe außerhalb eines Zuges prüft
 er auch die Reihenfolge der Befehle in der unteren Leiste. Auf Vorrücken,
 Deckung, Stellung und Halt folgt Freigeben. Der zweite

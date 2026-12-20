@@ -116,6 +116,9 @@ public partial class Main
             await Shot("Trichter",3.1f,39.58f,27.87f);
             await Shot("Graben",3.1f,42.01f,28.27f);
             await Shot("Kisten",1.65f,42.15f,28.04f);
+            await Shot("Erde",3.9f,36.57f,28.2f);
+            await Shot("Boeschung",3.65f,42.43f,29.03f);
+            await Shot("Dunst",6.4f,40.5f,21.5f);
             var centre = body.GetParent<Node3D>().Position;
             await Shot("Trupp",1.65f,centre.X,centre.Z);
         }

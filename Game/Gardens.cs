@@ -99,16 +99,52 @@ internal sealed partial class Landscape
         }
 
         for (int style=0;style<heaps.Length;style++)
+            ScatterDebris(root,$"Debris{style}L",clay,heaps[style]);
+    }
+
+    private void BuildForefield(Node3D root, ShaderMaterial clay)
+    {
+        var scatter = new Random(231907);
+        var sod = new List<(Transform3D,Color)>();
+        var loam = new List<(Transform3D,Color)>();
+        void Scatter(Vector3 p, float angle, float size, bool grassy)
         {
-            var items = heaps[style];
-            var slots = new Slot[items.Count];
-            Place(root,$"Debris{style}L",clay,items,.52f,slots);
-            for (int i=0;i<items.Count;i++)
-            {
-                var pose = items[i].Item1;
-                var cell = new Cell(Mathf.RoundToInt(pose.Origin.X),Mathf.RoundToInt(pose.Origin.Z));
-                gardenPieces.Add(new(slots[i],pose,cell,cell));
-            }
+            var cell = new Cell(Mathf.RoundToInt(p.X),Mathf.RoundToInt(p.Z));
+            if (map.Terrain(cell)!='.' || segments.ContainsKey(cell) ||
+                Math.Abs(p.X-CartRoad(p.Z))<1.12f) return;
+            var basis = new Basis(Vector3.Up,angle).ScaledLocal(new(size,1,size));
+            (grassy ? sod : loam).Add((new(basis,Surface(p)),Colors.White));
+        }
+
+        // Fractured sod lies along the lips. Smaller sprays of clay point
+        // away from each impact, leaving intact strips of grass between them.
+        foreach (var crater in Somme.PozieresForefield)
+        for (int i=0;i<26;i++)
+        {
+            float angle = 2.4f*i+scatter.NextSingle()*.61f;
+            var radial = new Vector3(Mathf.Cos(angle),0,-Mathf.Sin(angle));
+            float distance = .82f+1.23f*scatter.NextSingle();
+            var at = new Vector3(crater.X,0,crater.Y)+radial*distance;
+            Scatter(at,angle+(i%3==0 ? Mathf.Pi/2 : 0),.55f+scatter.NextSingle()*.53f,i%3==0);
+        }
+        for (int i=0;i<67;i++)
+        {
+            var p = new Vector3(31.5f+scatter.NextSingle()*12.6f,0,23.8f+scatter.NextSingle()*7.45f);
+            Scatter(p,.62f+scatter.NextSingle()*1.23f,.48f+.55f*scatter.NextSingle(),i%3!=0);
+        }
+        ScatterDebris(root,"Spoil0L",clay,sod);
+        ScatterDebris(root,"Spoil1L",clay,loam);
+    }
+
+    private void ScatterDebris(Node3D root,string prefix,ShaderMaterial clay,List<(Transform3D,Color)> items)
+    {
+        var slots = new Slot[items.Count];
+        Place(root,prefix,clay,items,.52f,slots);
+        for (int i=0;i<items.Count;i++)
+        {
+            var pose = items[i].Item1;
+            var cell = new Cell(Mathf.RoundToInt(pose.Origin.X),Mathf.RoundToInt(pose.Origin.Z));
+            gardenPieces.Add(new(slots[i],pose,cell,cell));
         }
     }
 
