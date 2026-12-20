@@ -336,14 +336,31 @@ internal static partial class PlatoonChecks
         Step(g,4);
         g.Dismantle(Gold,enemy);
         var v = g.Observe(Blue);
-        Require(v.Members(1).Count()==1 && v.Missing(v.Platoons[0]).Single().Kind==Kind.Infantry,"Soll nach Verlust");
-        Require(g.Reinforce(Blue,1,true)==null && g.Reinforce(Blue,1,true)!=null,"Ersatz doppelt");
-        Require(g.CancelTraining(Blue,school,0,true) && g.Reinforce(Blue,1,true)==null,"Ersatzstorno");
-        Require(g.Reinforce(Blue,1,false)==null && g.Reinforce(Blue,1,false)!=null,"Verstärkung doppelt");
-        Step(g,120);
+        Require(v.Members(1).Count()==1 && v.Missing(v.Platoons[0]).SequenceEqual([
+            new(Kind.Officer,1,1),new(Kind.Infantry,1,1)]),"Soll nach Verlust einschließlich Offizier");
+        var plan=new PlatoonPlan([Kind.Infantry,Kind.Sniper]);
+        Require(g.PlanOfficer(Blue,school,plan)==null && g.PlanOfficer(Blue,school,plan)==null &&
+            g.Reinforce(Blue,1)==null && g.Reinforce(Blue,1)!=null,"Ersatz genau einmal bestellen");
+        TrainingLine Line()=>g.Observe(Blue).Training[school];
+        Require(Line().Batches is [{Plan:not null},{Kind:Kind.Officer,PlatoonNumber:1},
+            {Kind:Kind.Infantry,PlatoonNumber:1},{Plan:not null}],"Ersatz vor dem zweiten Zug");
+        Step(g,Kind.Officer.Info().BuildTicks);
+        Require(Line().Batches is [{Kind:Kind.Infantry,PlatoonNumber:2},{Kind:Kind.Sniper,PlatoonNumber:2},
+            {Kind:Kind.Officer,PlatoonNumber:1},{Kind:Kind.Infantry,PlatoonNumber:1},{Plan:not null}],
+            "Angefangener Zug vor dem Ersatz, Ersatzoffizier vor Infanterie");
+        Require(g.CancelTraining(Blue,school,2,true) && g.Train(Blue,school,Kind.Pioneer)==null,
+            "Nur den Ersatzoffizier stornieren und einen freien Pionier bestellen");
+        Step(g,Kind.Infantry.Info().BuildTicks);
+        Require(g.Reinforce(Blue,1)==null && g.Reinforce(Blue,1)!=null &&
+            Line().Batches is [{Kind:Kind.Pioneer,PlatoonNumber:null},{Kind:Kind.Sniper,PlatoonNumber:2},
+                {Kind:Kind.Officer,PlatoonNumber:1},{Kind:Kind.Infantry,Count:1,PlatoonNumber:1},{Plan:not null}],
+            "Während der Unterbrechung nur den fehlenden Offizier erneut vor dem Trupp einreihen");
+        Require(g.CancelTraining(Blue,school,4,true),"Wartenden Zug stornieren");
+        Step(g,220);
         var after = g.Observe(Blue);
-        Require(after.Platoons.Single() is {Leader:not null,Order.Task:Mission.Defend} &&
-            after.Members(1).Count()==3,"Ersatz übernimmt Auftrag");
+        Require(after.Platoons.Single(p=>p.Number==1) is {Leader:not null,Order.Task:Mission.Defend} &&
+            after.Members(1).Count()==3 && after.Members(2).Count()==3 && after.Training.Count==0,
+            "Beide Züge vollständig, Ersatz übernimmt Auftrag");
     }
 
     private static void Transfers()
@@ -376,11 +393,11 @@ internal static partial class PlatoonChecks
         int direct = before.Members(1).First().Id;
         game.Order(Blue,[direct],OrderKind.Hold);
         game.SetAutonomy(Blue,Autonomy.Independent);
-        Require(game.Reinforce(Blue,1,true)==null,"Bestellung");
+        Require(game.Reinforce(Blue,1)==null,"Bestellung");
         game.Dismantle(Blue,school);
         Require(session.View.Pending(1,Kind.Officer)==0,"Verlorene Kaserne");
         int next = Add(game,Kind.Officer,new(15,12));
-        Require(game.ReplaceOfficer(Blue,1,next)==null && game.Reinforce(Blue,1,true)!=null,"Freier Ersatz");
+        Require(game.ReplaceOfficer(Blue,1,next)==null && game.Reinforce(Blue,1)!=null,"Freier Ersatz");
         game.Advance();
         Require(session.View.Platoons.Single() is {Leader:null,Replacement:not null},"Übernahme aus der Ferne");
         Step(game,70);
@@ -398,7 +415,7 @@ internal static partial class PlatoonChecks
         game.Advance();
         game.Dismantle(Gold,rival);
         var doors = Board.Cardinal(new(2,7)).Select(c=>Add(game,Kind.Sandbags,c)).ToArray();
-        Require(game.Reinforce(Blue,1,true)==null,"Bestellung bei blockiertem Ausgang");
+        Require(game.Reinforce(Blue,1)==null,"Bestellung bei blockiertem Ausgang");
         Step(game,Kind.Officer.Info().BuildTicks+1);
         Require(game.Observe(Blue).Training[post].Count==1 && game.Disband(Blue,1)==null,"Warten am Ausgang");
         game.Dismantle(Blue,doors[0]);

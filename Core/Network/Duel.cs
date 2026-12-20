@@ -121,14 +121,14 @@ public sealed partial class Battle
             PlayerAction.Build => 1,
             PlayerAction.Train or PlayerAction.Recruit => input.Option,
             PlayerAction.Plan => (input.Value==0 ? 1 : 0)+input.Plan!.Roster.Length,
-            PlayerAction.Reinforce => input.Option==1 ? 1 : Platoon.Limit,
-            PlayerAction.Fill => input.Plan!.Roster.Length,
+            PlayerAction.Reinforce => platoons[(int)side].TryGetValue(input.Value,out var group) ?
+                Observe(side).Missing(group).Sum(b=>b.Count) : 0,
+            PlayerAction.Form => input.Plan!.Roster.Length,
             _ => 0
         };
         if (added==0) return null;
-        int reserved=pieces.Values.Count(p=>p.Side==side && p.Kind.Mobile())+
-            training.Where(pair=>pieces[pair.Key].Side==side).Sum(pair=>pair.Value.Batches.Sum(
-                batch=>batch.Count+(batch.Plan?.Roster.Length ?? 0)));
+        long reserved=pieces.Values.Count(p=>p.Side==side && p.Kind.Mobile())+
+            training.Where(pair=>pieces[pair.Key].Side==side).Sum(pair=>pair.Value.Reserved);
         if (input.Action==PlayerAction.Plan && input.Value!=0 &&
             training.TryGetValue(input.Ids[0],out var line) && input.Value<=line.Batches.Length)
             reserved-=line.Batches[input.Value-1].Plan?.Roster.Length ?? 0;
@@ -180,10 +180,11 @@ public sealed partial class Battle
         }
         foreach (var (id,line) in training.OrderBy(pair=>pair.Key))
         {
-            w.Write(id); w.Write(line.ReadyAt ?? -1);
+            w.Write(id); w.Write(line.ReadyAt ?? -1); w.Write(line.ActivePlatoon ?? -1);
             foreach (var batch in line.Batches)
             {
                 w.Write((int)batch.Kind); w.Write(batch.Count); w.Write(batch.PlatoonNumber ?? -1);
+                w.Write(batch.NewSlots);
                 w.Write(batch.Plan?.TakeFree ?? false);
                 if (batch.Plan!=null) foreach (var kind in batch.Plan.Roster) w.Write((byte)kind);
             }

@@ -679,9 +679,6 @@ oder entfernst. Schalte die Option für einen kleineren Zug aus.
 **Als Vorlage speichern** merkt sich die Zusammensetzung unter deinem
 Namen auch für spätere Partien. Dort kannst du eigene Vorlagen ersetzen
 oder löschen. Laufende Aufträge behalten ihre bisherige Aufstellung.
-Du kannst auch bei einem bestehenden Zug eine kleinere Vorlage
-entwerfen und speichern. **−** ändert nur den Entwurf. Die Trupps
-im Zug und ihre laufenden Bestellungen bleiben erhalten.
 
 **Freie Infanterie übernehmen** prüft einmalig beim Verlassen der Kaserne,
 welche eigenen Infanterietrupps der Offizier sehen und erreichen kann.
@@ -705,17 +702,11 @@ Ausbildungsbeginn fällig. Beim Sammeln hält der Zug die Ausgänge
 einer aktiven Kaserne frei, soweit Platz ist. Hast du den Offizier
 am Ausgang angehalten, gib ihn mit **J** wieder frei.
 
-**Bestehenden Zug auffüllen.** Klicke auf **+** in der Zugzeile
-links oder wähle den Offizier und klicke unten rechts auf **Zug
-auffüllen**. Bei einem freien Offizier heißt die Schaltfläche **Zug
-planen**. Die Spalte **Im Zug + bestellt** zählt laufende Bestellungen
-mit. Wähle eine Vorlage oder **Aktuelles Zugsoll**. Die Übernahme
-freier Infanterie erfolgt hier direkt beim Bestätigen. Falls die
-Aufstellung mit den vorhandenen und bestellten Trupps mehr als zwölf
-Plätze bräuchte, kannst du das Soll anpassen. Niemand wird automatisch
-herausgelöst. Nach Verlusten füllst du den Zug bei Bedarf erneut auf.
-
-![Der Offizier hat fünf freie Infanterietrupps übernommen. Zur Vorlage Schützenzug fehlen sieben Trupps.](screenshots/spiel/zug-auffuellen.png)
+Bei einem **freien Offizier** öffnet **Zug planen** die Vorlagen.
+Mit **Zug bilden** übernimmt er die gewählte freie Infanterie sofort
+und bestellt die übrigen Trupps. Wenn er nur freie Trupps übernimmt,
+heißt die Schaltfläche **Übernehmen**. Bei einem bestehenden Zug kannst
+du einzelne Trupps nachbestellen oder im Zugmenü [Verluste ersetzen](#verluste-ersetzen).
 
 #### Trupps einzeln zuweisen und befehligen
 
@@ -846,7 +837,7 @@ Die Mitglieder bleiben zusammen auswählbar.
 Sie sichern ihre Positionen, versorgen Verwundete und behalten persönliche
 Aufträge. Wähle den Zug und mit Umschalt einen freien Offizier. Mit
 **Offizier zuweisen** übernimmt er, sobald er den Zug erreicht. Alternativ
-kannst du einen **Ersatzoffizier bestellen** oder den **Zug auflösen**.
+kannst du **Verluste ersetzen** oder den **Zug auflösen**.
 Der neue Offizier setzt den letzten Zugauftrag fort. Fallen alle übrigen
 Mitglieder, während er unterwegs ist, übernimmt er den Zug an seinem
 Standort. Du kannst dann bei ihm die fehlenden Trupps nachbestellen.
@@ -877,10 +868,20 @@ Mit **F2** oder direkt im Führungswechsel schaltest du auf
 **Automatisch anschließen** für eine Übernahme ohne Rückfrage um.
 Die Einstellung bleibt für die nächste Partie gespeichert.
 
-Im Zugmenü siehst du den aktuellen Bestand, das Soll, laufende Bestellungen
-und die Kosten. **Verluste ersetzen** bestellt die fehlenden Mitglieder
-einmalig in einer Kaserne. Neue Bestellungen füllen zuerst passende
-Ersatzplätze. Sie belegen sofort einen Platz, auch während der Ausbildung.
+#### Verluste ersetzen
+
+Im Zugmenü siehst du Bestand, Soll, laufende Bestellungen und die
+Gesamtkosten für den Ersatz. **Verluste ersetzen** bestellt mit einem
+Klick alle fehlenden Einheiten bis zum bisherigen Soll. Fehlt der
+Offizier, bildet die Kaserne ihn zuerst aus. Den gleichen Befehl findest
+du im Fenster **Führungswechsel**. Bereits bestellte oder unterwegs
+befindliche Einheiten zählen mit. Bei weiteren Verlusten kannst du den
+Befehl erneut geben.
+
+![Im Zugmenü in Serre fehlt nur der Offizier. Sein Ersatz kostet 100 Nachschub.](screenshots/spiel/verluste-ersetzen.png)
+
+Einzelbestellungen beim Offizier besetzen zuerst passende Ersatzplätze.
+Sie belegen sofort einen Platz, auch während der Ausbildung.
 Die Kaserne zeigt die Zugnummer. Ein Storno gibt neu bestellte Plätze frei.
 Herausgelöste Trupps senken das Soll. Nachschub wird erst bei
 Ausbildungsbeginn fällig.
@@ -1468,6 +1469,16 @@ Jede fertige Kaserne hat eine eigene Warteschlange. Wähle sie links oder
 auf der Karte aus. Bei einem Gebäudewechsel siehst du die Warteschlange
 ab dem laufenden Auftrag. Mit den Pfeilen kannst du weitere Aufträge ansehen.
 
+Mehrere Kasernen arbeiten parallel. Einen Zugplan führt dieselbe Kaserne
+vom Offizier bis zum letzten bestellten Trupp aus. Die gerade laufende
+Einheit wird immer fertig. Danach gilt folgende Reihenfolge.
+
+1. Direkt bestellte **Pioniere und Sanitäter ohne Zugbindung** kommen
+   in der Reihenfolge deiner Bestellungen an die Reihe.
+2. Die Kaserne setzt den **angefangenen Zug** fort.
+3. Sie bildet den bestellten **Ersatz für Verluste** aus.
+4. Erst dann beginnt sie den **nächsten Zugplan**.
+
 **Infanterie, Scharfschützen und Flammenwerfer** erhältst du nur im Zug.
 Wähle eine [Zugvorlage](#zugvorlagen) oder bestelle beim Offizier mit
 **1**, **2** oder **3** gezielt Trupps für seinen Zug nach.
@@ -1475,8 +1486,9 @@ Wähle eine [Zugvorlage](#zugvorlagen) oder bestelle beim Offizier mit
 **Pioniere (P)**, **Offiziere (O)** und **Sanitäter (Y)** kannst du direkt
 in der Kaserne bestellen. Für das Beispiel unten klicke auf **+10** beim
 Pionier, je **+5** beim Offizier und Sanitäter und zweimal auf **+1** beim
-Pionier. Aufeinanderfolgende gleiche Einzelaufträge fasst die Kaserne
-zusammen. Mit **Esc** oder **Zurück** verlässt du die Leiste.
+Pionier. Die fünf Offiziere rücken hinter die freien Spezialisten.
+Aufeinanderfolgende gleiche Einzelaufträge fasst die Kaserne zusammen.
+Mit **Esc** oder **Zurück** verlässt du die Leiste.
 
 ![Die Kaserne bietet drei Einzelaufträge und die Zugplanung an. Unten warten 22 Einheiten in vier Aufträgen.](screenshots/spiel/kaserne.png)
 

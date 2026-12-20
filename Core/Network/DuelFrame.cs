@@ -63,7 +63,7 @@ internal static class DuelFrame
                 Cell? point=(tag & 64)!=0 ? new(reader.ReadByte(),reader.ReadByte()) : null;
                 Cell? end=(tag & 128)!=0 ? new(reader.ReadByte(),reader.ReadByte()) : null;
                 PlatoonPlan? plan=null;
-                if (action is PlayerAction.Plan or PlayerAction.Fill)
+                if (action is PlayerAction.Plan or PlayerAction.Form)
                 {
                     int spec=reader.ReadByte();
                     int length=spec & 127;

@@ -373,7 +373,7 @@ public partial class Lobby
         Add(0,0);
         Add(0,0);
         if (!match.View.Training.TryGetValue(id,out var line) || !line.Batches.SequenceEqual(
-            [new Batch(Kind.Pioneer,10),new Batch(Kind.Officer,5),new Batch(Kind.Medic,5),new Batch(Kind.Pioneer,2)]) ||
+            [new Batch(Kind.Pioneer,10),new Batch(Kind.Medic,5),new Batch(Kind.Pioneer,2),new Batch(Kind.Officer,5)]) ||
             match.View.Supply!=supply-Kind.Pioneer.Info().Cost)
             throw new Exception("Ausbildung über die Kasernenleiste fehlgeschlagen");
         active._Process(1.5);
@@ -385,10 +385,10 @@ public partial class Lobby
             await Frame();
             await Capture($"{active.Location.Name}-Kaserne");
         }
-        Click(active.BatchRect(3).GetCenter(),MouseButton.Right);
+        Click(active.BatchRect(2).GetCenter(),MouseButton.Right);
         if (match.View.Training[id].Count!=21)
             throw new Exception("Einzelstorno");
-        Click(active.BatchRect(1).GetCenter()+Vector2.Right*36);
+        Click(active.BatchRect(3).GetCenter()+Vector2.Right*36);
         if (match.View.Training[id].Count!=16)
             throw new Exception("Sammelstorno");
         Press(Key.Escape);
@@ -463,8 +463,8 @@ public partial class Lobby
         Require(active.BuildingMenu==null,"Zugauftrag ohne Gebäudeauswahl");
         var fourth=active.SidebarRow(3).GetCenter();
         Click(Main.PlatoonButton(active.SidebarRow(3)).GetCenter());
-        Require(active.PlannerOpen,"Auffüllen über die Zugzeile");
-        Press(Key.Escape);
+        Require(!active.PlannerOpen && !active.OfficerPlanCard.HasArea() && match.Selection.SetEquals([leader]),
+            "Die ganze Zugzeile wählt den Zug, Einzelbestellungen bleiben verfügbar");
         Click(Free(Kind.Medic));
         Click(fourth,MouseButton.Right,shift:true);
         if (match.View.Members(group.Number).Count()!=2)
@@ -602,24 +602,18 @@ public partial class Lobby
         int taken=match.View.Members(4).Count(p=>p.Kind==Kind.Infantry);
         Require(taken>0 && platoon.Strength.Length==taken && match.View.Training.Count==0,
             "Offizier übernimmt nur freie Infanterie bei Abschluss");
-        Click(Main.PlatoonButton(active.SidebarRow(3)).GetCenter());
-        await Capture("Zug-auffüllen");
+        Require(match.Match.Disband(match.Player,4)==null,"Zug für neuen Plan auflösen");
+        active._Process(Session.StepSeconds);
+        match.Select([platoon.Leader!.Value],false);
+        Click(active.OfficerPlanCard.GetCenter());
+        Require(active.PlannerOpen,"Neuer Zug beim freien Offizier");
+        Click(active.PlanFree.GetCenter());
+        await Capture("Zug-bilden");
         Click(active.PlanSubmit.GetCenter());
-        Require(match.View.Training[post.Id].Count==12-taken && match.View.Pending(4,Kind.Sniper)==2 &&
+        int enlisted=match.View.Members(4).Count(p=>p.Kind==Kind.Infantry);
+        Require(enlisted>0 && match.View.Training[post.Id].Count==12-enlisted && match.View.Pending(4,Kind.Sniper)==2 &&
             match.View.Pending(4,Kind.Pioneer)==1 && match.View.Pending(4,Kind.Medic)==1,
-            "Übernommene Infanterie beim Auffüllen des Schützenzugs anrechnen");
-        Click(Main.PlatoonButton(active.SidebarRow(3)).GetCenter());
-        Click(active.PresetButton.GetCenter());
-        Click(active.NewRoster.GetCenter());
-        foreach (int row in new[]{0,1})
-        {
-            Click(active.AdjustButton(row,true).GetCenter());
-            Click(active.AdjustButton(row,false).GetCenter());
-        }
-        Require(active.PlannedSquads==0 && match.View.Members(4).Count()==taken+1 &&
-            match.View.Training[post.Id].Count==12-taken,
-            "Eigene Vorlage trotz vorhandener und bestellter Trupps korrigieren");
-        Press(Key.Escape);
+            "Übernommene Infanterie beim Bilden des Schützenzugs anrechnen");
         GD.Print("KASERNE IM NIEMANDSLAND OK");
     }
 }

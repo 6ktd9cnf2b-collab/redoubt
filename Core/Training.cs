@@ -9,12 +9,68 @@ public readonly record struct Batch(Kind Kind, int Count, int? PlatoonNumber = n
     // Plans belong to a single officer, never to the building or the saved preset.
     public PlatoonPlan? Plan { get; init; }
     public bool CanPlan => Kind==Kind.Officer && PlatoonNumber==null;
+    internal bool FreeSupport => PlatoonNumber==null && Kind is Kind.Pioneer or Kind.Medic;
+    internal Batch Tail => this with { Count=Count-1, NewSlots=Math.Min(NewSlots,Count-1) };
 }
 public sealed record TrainingLine(ImmutableArray<Batch> Batches, int? ReadyAt = null)
 {
     public int Count => Batches.Sum(b => b.Count);
+    internal long Reserved => Batches.Sum(b=>(long)b.Count+(b.Plan?.Roster.Length ?? 0));
     internal int PlannedOfficers => Batches.Count(b=>b.Plan!=null);
     public Kind Current => Batches[0].Kind;
+
+    // Keep the platoon's turn even while a free specialist is being trained
+    // or the next squad is waiting for supply.
+    internal int? ActivePlatoon { get; init; }
+
+    internal TrainingLine Remaining(ImmutableArray<Batch> batches,bool restart) => new(batches,restart ? null : ReadyAt)
+    {
+        ActivePlatoon=ActivePlatoon is int number && batches.Any(b=>b.PlatoonNumber==number) ? number : null
+    };
+
+    internal TrainingLine Start(int readyAt)
+    {
+        var line=this with { ReadyAt=readyAt };
+        if (Batches[0].PlatoonNumber is not int number || number==ActivePlatoon) return line;
+        // Individual orders for several officers can arrive interleaved.
+        // When one starts, gather its pending squads in their original order.
+        return line with { ActivePlatoon=number, Batches=[..Batches.OrderBy(b=>b.PlatoonNumber!=number)] };
+    }
+
+    private enum Priority { FreeSupport, Active, Replacement, Regular }
+
+    private Priority Rank(Batch batch) => batch.FreeSupport ? Priority.FreeSupport :
+        batch.PlatoonNumber==null ? Priority.Regular :
+        batch.PlatoonNumber==ActivePlatoon ? Priority.Active :
+        batch.NewSlots<batch.Count ? Priority.Replacement : Priority.Regular;
+
+    internal TrainingLine Insert(Batch job)
+    {
+        var priority=Rank(job);
+        bool Before(Batch other) => priority<Rank(other) ||
+            job is { Kind:Kind.Officer, PlatoonNumber:int n } && other.PlatoonNumber==n;
+
+        var batches=Batches;
+        int index=0;
+        if (ReadyAt!=null)
+        {
+            // Only the first unit has been paid for. A priority order may
+            // interrupt a series, but never this unit or its deadline.
+            var first=batches[0];
+            if (first.Count>1 && Before(first))
+                batches=batches.SetItem(0,first with { Count=1, NewSlots=first.Count==first.NewSlots ? 1 : 0 })
+                    .Insert(1,first.Tail);
+            index=1;
+        }
+        while (index<batches.Length && !Before(batches[index])) index++;
+        if (index>0 && batches[index-1] is { Plan:null } previous && job.Plan==null &&
+            previous.Kind==job.Kind && previous.PlatoonNumber==job.PlatoonNumber)
+            batches=batches.SetItem(index-1,job with
+                { Count=previous.Count+job.Count, NewSlots=previous.NewSlots+job.NewSlots });
+        else
+            batches=batches.Insert(index,job);
+        return this with { Batches=batches };
+    }
 }
 
 public sealed partial class Battle
@@ -28,9 +84,19 @@ public sealed partial class Battle
     public string? Train(Side side, int building, Kind kind, int count = 1)
         => Enqueue(side,building,new(kind,count));
 
+    // School (or the officer's plan) has reserved room for the whole order.
+    private void QueuePlatoon(Piece post,int number,Batch[] jobs,bool continuing=false)
+    {
+        var line=training.GetValueOrDefault(post.Id) ?? new TrainingLine([]);
+        if (continuing) line=line with { ActivePlatoon=number };
+        foreach (var job in jobs) line=line.Insert(job with { PlatoonNumber=number });
+        training[post.Id]=line;
+        if (!continuing) StartNext(post);
+    }
+
     private string? Enqueue(Side side, int building, Batch job)
     {
-        var (kind,count,number,added) = job;
+        var (kind,count,number,_) = job;
         if (Paused || Finished)
             return "Partie angehalten";
         if (!kind.Trained() && !kind.Artillery() || count < 1)
@@ -41,16 +107,9 @@ public sealed partial class Battle
             post.Kind != (kind.Artillery() ? Kind.Factory : Kind.Barracks) || !post.Ready(Tick))
             return kind.Artillery() ? "Fertige eigene Waffenfabrik wählen" : "Fertige eigene Kaserne wählen";
         var line = training.GetValueOrDefault(building) ?? new TrainingLine([]);
-        if (count > int.MaxValue - line.Count)
+        if (line.Reserved+count+(job.Plan?.Roster.Length ?? 0)>int.MaxValue)
             return "Warteschlange zu lang";
-        var batches = line.Batches;
-        if (batches.Length > 0 && batches[^1].Kind == kind && batches[^1].PlatoonNumber == number &&
-            job.Plan==null && batches[^1].Plan==null)
-            batches = batches.SetItem(batches.Length-1,job with
-                { Count=batches[^1].Count+count, NewSlots=batches[^1].NewSlots+added });
-        else
-            batches = batches.Add(job);
-        training[building] = line with { Batches = batches };
+        training[building]=line.Insert(job);
         StartNext(post);
         return null;
     }
@@ -71,7 +130,7 @@ public sealed partial class Battle
             training.Remove(building);
         else
         {
-            training[building] = new(remaining,remove && index == 0 ? null : line.ReadyAt);
+            training[building]=line.Remaining(remaining,remove && index==0);
             StartNext(post);
         }
         // Releasing the last slot can disband the platoon. It must not
@@ -111,7 +170,7 @@ public sealed partial class Battle
             return;
         if (!Rules.UnlimitedSupply)
             supply[owner] -= stats.Cost;
-        training[post.Id] = line with { ReadyAt = Tick + stats.BuildTicks };
+        training[post.Id]=line.Start(Tick+stats.BuildTicks);
     }
 
     private void UpdateTraining()
@@ -132,19 +191,17 @@ public sealed partial class Battle
                 continue;
             var batch = line.Batches[0];
             var remaining = batch.Count == 1 ? line.Batches.RemoveAt(0) :
-                line.Batches.SetItem(0,batch with { Count=batch.Count-1, NewSlots=Math.Min(batch.NewSlots,batch.Count-1) });
+                line.Batches.SetItem(0,batch.Tail);
             if (remaining.IsEmpty)
                 training.Remove(id);
             else
-            {
-                training[id] = new(remaining);
-                StartNext(post);
-            }
-            // First remove this officer's reservation. New orders may use
-            // this same queue, including when its last batch just finished.
-            if (batch.Plan is PlatoonPlan plan && FillPlatoon(post.Side,recruit,plan)!=null &&
+                training[id]=line.Remaining(remaining,true);
+            // Release the officer's reservation, then insert his squads at
+            // this school before the next officer can consume any supply.
+            if (batch.Plan is PlatoonPlan plan && FormPlatoon(post.Side,recruit,plan,post)!=null &&
                 defaults[(int)post.Side]>=Autonomy.Support)
                 BeginPosting(pieces[recruit],post.Id);
+            if (training.ContainsKey(id)) StartNext(post);
         }
     }
 

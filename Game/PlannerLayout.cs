@@ -5,8 +5,7 @@ using System.Linq;
 
 public partial class Main
 {
-    // Same position and controls for a new plan, an order in progress and
-    // an existing platoon. Even the exercise HUD leaves 392 px at 1024×640.
+    // Even the exercise HUD leaves 392 px at 1024×640.
     internal Rect2 PlannerRect => new(LeftEdge+(folded ? 36 : 5),
         Header+(BottomEdge-Header-382)/2,436,382);
     private Rect2 PlanRect(float x,float y,float width,float height) =>
@@ -26,9 +25,7 @@ public partial class Main
     internal Rect2 PresetRow(int i) => PlanRect(14,79+33*i,408,30);
     internal Rect2 NewRoster => PlanRect(102,280,232,29);
     private Rect2 PresetArrow(bool next) => PlanRect(next ? 344 : 14,280,78,29);
-    private int PresetCount => platoonBook.Presets.Count+(EditingGroup==null ? 0 : 1);
-    private PlatoonPreset PresetAt(int index) => index<platoonBook.Presets.Count ?
-        platoonBook.Presets[index] : new("Aktuelles Zugsoll",EditingGroup!.Strength);
+    private int PresetCount => platoonBook.Presets.Count;
 
     private void PlanButton(Rect2 rect,string label,bool active=false,bool enabled=true)
     {
@@ -43,15 +40,13 @@ public partial class Main
         get
         {
             if (editingRoster && draft.Roster.IsEmpty) return "Mindestens einen Trupp wählen";
-            if (!quote.Fits) return "Zu viele belegte Plätze";
             bool reserved=planIndex is int i && view.Training[planSource!.Id].Batches[i].Plan!=null;
-            if (EditingGroup==null && !reserved && !view.CanFormPlatoon &&
+            if (!reserved && !view.CanFormPlatoon &&
                 (!draft.Roster.IsEmpty || draft.TakeFree)) return "Zehn Züge erreicht";
             if (AtSchool) return null;
             if (quote.Count>0 && !view.Own.Any(p=>p.Kind==Kind.Barracks && p.Ready(view.Tick)))
                 return "Kaserne erforderlich";
             if (quote.Count+quote.Volunteers.Length>0) return null;
-            if (!draft.Roster.IsEmpty) return "Soll bereits erreicht";
             return draft.TakeFree ? "Keine Übernahme möglich" : "Infanterieübernahme wählen";
         }
     }
@@ -66,8 +61,7 @@ public partial class Main
         Frame(r,Mine,1.8f);
         Picture(Kind.Officer,o+new Vector2(26,21),34);
         string title=orphan!=null ? $"{orphan.Number}. Zug   ·   Offizier gefallen" :
-            AtSchool ? planIndex==null ? "Zug zusammenstellen" : "Offiziersauftrag ändern" :
-            EditingGroup is Platoon group ? $"{group.Number}. Zug auffüllen" : "Zug bilden";
+            AtSchool ? planIndex==null ? "Zug zusammenstellen" : "Offiziersauftrag ändern" : "Zug bilden";
         Text(title,o.X+49,o.Y+26,17,Brass);
         Text(duel==null ? "Pause" : "Live",o.X+356,o.Y+25,12,Muted,true);
         PlanButton(PlanClose,"×");
@@ -81,7 +75,7 @@ public partial class Main
         if (editingRoster)
         {
             Text("TRUPPENTYP",o.X+15,o.Y+86,11,Brass);
-            Text(AtSchool ? "NEU" : "IM ZUG + BESTELLT",o.X+241,o.Y+86,11,Brass,true);
+            Text("NEU",o.X+241,o.Y+86,11,Brass,true);
             Text($"SOLL   {draft.Roster.Length} / 12",o.X+364,o.Y+86,11,Brass,true);
             for (int i=0;i<PlatoonPlan.Types.Length;i++)
             {
@@ -91,13 +85,9 @@ public partial class Main
                 var y=row.GetCenter().Y;
                 Picture(kind,new(o.X+30,y),28);
                 Text(kind.Info().Name,o.X+53,y+4,13,Ivory);
-                var existing=EditingGroup;
-                int present=existing==null ? 0 : view.Members(existing.Number).Count(p=>p.Kind==kind);
-                int pending=existing==null ? 0 : view.Pending(existing.Number,kind);
                 int goal=draft.Roster.Count(k=>k==kind);
-                string count=AtSchool ? quote.Orders.Where(b=>b.Kind==kind).Sum(b=>b.Count).ToString() :
-                    pending==0 ? present.ToString() : $"{present} + {pending}";
-                Text(count,o.X+241,y+4,13,present+pending>goal ? Brass : Muted,true);
+                int count=quote.Orders.Where(b=>b.Kind==kind).Sum(b=>b.Count);
+                Text(count.ToString(),o.X+241,y+4,13,Muted,true);
                 PlanButton(AdjustButton(i,false),"−",enabled:CanAdjust(kind,false));
                 Text(goal.ToString(),o.X+364,y+5,15,Ivory,true);
                 PlanButton(AdjustButton(i,true),"+",enabled:CanAdjust(kind,true));
@@ -124,11 +114,10 @@ public partial class Main
             quote.Count>0 ? squads+" ausbilden" : "Keine neuen Bestellungen";
         var problem=PlanProblem;
         Text(problem ?? result,o.X+13,o.Y+346,14,problem==null ? Ivory : Brass,maxWidth:260);
-        string info=plannerMessage!="" ? plannerMessage :
-            problem!=null && !quote.Fits ? "Vorhandene Trupps bleiben im Zug" : price;
+        string info=plannerMessage!="" ? plannerMessage : price;
         Text(info,o.X+13,o.Y+365,12,plannerMessage=="" ? Muted : Brass,maxWidth:262);
         PlanButton(PlanSubmit,AtSchool ? planIndex==null ? "Ausbilden" : "Plan ändern" :
-            quote.Count==0 ? "Übernehmen" : "Auffüllen",true,problem==null);
+            quote.Count==0 ? "Übernehmen" : "Zug bilden",true,problem==null);
     }
 
     private void DrawPresets()
@@ -136,7 +125,7 @@ public partial class Main
         var o=PlannerRect.Position;
         for (int i=0;i<PresetPage && i+presetOffset<PresetCount;i++)
         {
-            var preset=PresetAt(i+presetOffset);
+            var preset=platoonBook.Presets[i+presetOffset];
             string count=preset.Roster.IsEmpty ? "" : $"    ·    {preset.Roster.Length} Trupps";
             PlanButton(PresetRow(i),preset.Name+count,preset.Name==PresetName);
         }
@@ -147,7 +136,7 @@ public partial class Main
             PlanButton(PresetArrow(true),"Weiter",enabled:presetOffset+PresetPage<PresetCount);
             Text($"{presetOffset+1} – {presetOffset+PresetPage} von {PresetCount}",o.X+218,o.Y+329,13,Muted,true);
         }
-        Text("Vorhandene und bestellte Trupps zählen mit.",o.X+15,o.Y+358,13,Ivory);
+        Text("Freie Infanterie lässt sich beim Bilden des Zugs übernehmen.",o.X+15,o.Y+358,13,Ivory);
     }
 
     private void DrawPresetName()

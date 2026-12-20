@@ -981,3 +981,17 @@ dienen der Spielbalance. Die Zahlen sind Spielwerte.
 - Artillerie hinterlässt am Einschlagort auf offenem Boden einen
   Granattrichter mit den bisherigen Regeln für Deckung, verzögerten
   Ausstieg und Bauverbot. Im Graben gilt weiter die Einsturzregel.
+
+## Reihenfolge in der Kaserne · 20. Dezember 2026
+
+Auf Wunsch des Auftraggebers bildet jede Kaserne einen geplanten Zug
+vollständig selbst aus. Mehrere Kasernen arbeiten parallel. Direkt
+bestellte Pioniere und Sanitäter ohne Zugbindung rücken hinter die
+laufende einzelne Einheit. Danach setzt die Kaserne den angefangenen
+Zug fort. Bestellter Ersatz folgt vor dem nächsten neuen Zug.
+
+Im Zugmenü und im Führungswechsel bestellt **Verluste ersetzen** alle
+noch fehlenden Mitglieder, zuerst den Offizier. Das Plus an der Zugzeile
+und die Karte zum Auffüllen beim führenden Offizier entfallen.
+Einzelbestellungen beim Offizier, die Zuweisung eines freien Offiziers
+und Vorlagen für neue Züge bleiben verfügbar.

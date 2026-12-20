@@ -56,7 +56,9 @@ Mit <kbd>F2</kbd> entscheidest du, wie selbstständig er handelt.
 Infanterie, Scharfschützen und Flammenwerfer bildest du im Zug aus.
 Zeige links auf die Zeile der **Kaserne**, um das Menü zu öffnen.
 Dort kannst du [eigene Zugvorlagen](docs/Spielhandbuch.md#zugvorlagen)
-speichern. Mit **+** am Zug bestellst du die fehlenden Trupps nach.
+speichern. Jede Kaserne bildet einen Zug nach dem anderen aus.
+Mit **Verluste ersetzen** im Zugmenü bestellst du alle fehlenden
+Mitglieder nach. Der Offizier kommt zuerst, falls er fehlt.
 Fällt der Offizier, zeigt **!** einen möglichen [Führungswechsel](docs/Spielhandbuch.md#wenn-der-offizier-fällt)
 an. Ein freier Offizier übernimmt vor Ort den bisherigen Auftrag.
 

@@ -1,3 +1,34 @@
+# Zugaufträge und Verluste · 20. Dezember 2026
+
+| Prüfablauf | Ergebnis |
+| --- | --- |
+| Zwei Zugpläne an eine Kaserne geben, einen dritten an die zweite. | Auf beiden Seiten arbeiteten die Kasernen parallel. Auch bei einer freien zweiten Kaserne blieb jeder Zug bis zum letzten Trupp am ursprünglichen Standort. |
+| Während einer Infanterieserie einen freien Pionier und einen freien Sanitäter bestellen. | Termin und Kosten der laufenden Einheit blieben gleich. Danach folgten Pionier, Sanitäter und die restlichen Trupps des begonnenen Zugs. Auch nach einer Wartezeit auf Nachschub setzte die Kaserne den Zug fort. |
+| Bei zwei Zugplänen den gefallenen Offizier und einen Trupp eines anderen Zugs ersetzen. | Der erste Zug wurde fertig. Danach kamen der fehlende Offizier, der Trupp und der nächste Zugplan. Nach einem Einzelstorno ließ sich allein der noch fehlende Offizier nachbestellen. |
+| Bei intakter Führung zwei Infanterietrupps verlieren. | **Verluste ersetzen** bestellte genau zwei Trupps. Wiederholte Befehle erzeugten keine Doppelbestellungen. |
+
+Im signierten macOS-Export bei 1024 × 640 Pixeln zeigte die
+[Kaserne](screenshots/spiel/kaserne.png) die freien Spezialisten vor
+der Offiziersserie. In Serre bestellte die alliierte Seite den Ersatz
+über das [Zugmenü](screenshots/spiel/verluste-ersetzen.png), die deutsche
+Seite über den [Führungswechsel](screenshots/spiel/fuehrungswechsel.png).
+Beide Übergaben gelangen. Das Plus beim bestehenden Zug und die Karte
+zum Auffüllen aus der Prüfung vom 18. Dezember entfallen.
+Einzelbestellungen beim Offizier und die Planung mit einem freien
+Offizier bestanden die Bedienprüfung.
+
+Die Abnahme umfasste zwölf HQ-Gefechte und zwölf Grabenpartien.
+Alle 22 Übungsläufe, der Pakettest und die sechs Netzwerkpartien mit
+Version 4 bestanden. Der Ausgangstest prüfte 934 Kasernenstandorte mit
+je fünf und zehn Trupps. Im Großgefecht mit 39 sichtbaren Trupps bei
+Zoom 10 und 29 lag der Median der Bildzeit auf dem M2 Pro ohne VSync
+zwischen 8,32 und 8,37 ms.
+
+Ein früher Fensterlauf blieb beim Großgefecht stehen. Je ein Lauf
+brach bei der Prüfung des HQ-Menüs und bei „Sprung nach Rückkehr“ ab.
+Die Ursachen blieben offen. Die Wiederholungen mit `--always-on-top`
+und `--disable-vsync` bestanden.
+
 # Kopfzeile und Seitenleiste auf allen Karten · 20. Dezember 2026
 
 Die Grabenherrschaft in [Pozières](screenshots/spiel/kontext-pozieres.png)

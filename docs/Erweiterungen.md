@@ -534,13 +534,18 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   zur Partie. Nur ausdrücklich gespeicherte Vorlagen gehören in die Datei.
 - [Zugvorlagen](../Core/PlatoonPlans.cs) speichern das Soll für bis zu
   zwölf Trupps. Die Kaserne hält pro geplantem Offizier einen eigenen
-  Auftrag. Erst nach dem Entfernen dieses Auftrags aus der Warteschlange
-  darf derselbe Standort weitere Trupps für den neuen Zug ausbilden.
-  `PreviewPlatoon` rechnet Mitglieder und laufende Bestellungen an.
-  `FillPlatoon` prüft die tatsächliche Belegung, Sicht und Erreichbarkeit
-  bei der Übernahme erneut. `NewSlots` zählt nur die bestellten Trupps,
-  die das bisherige Soll erweitern. Ein kleineres Soll nach Verlusten
-  lässt bei reinen Ersatzbestellungen den Wert null.
+  Auftrag. `UpdateTraining` entfernt die Reservierung und lässt
+  `FormPlatoon` die Trupps an derselben Kaserne einreihen, bevor der
+  nächste Auftrag Nachschub verbraucht. `PreviewPlatoon` prüft bei der
+  Übernahme freier Infanterie Sicht und Erreichbarkeit erneut.
+  Vorlagen gelten für neue Züge in der Kaserne oder bei freien Offizieren.
+- `TrainingLine.ActivePlatoon` hält den angefangenen Zug auch bei
+  Nachschubmangel oder eingeschobenen freien Pionieren und Sanitätern
+  fest. Nur die erste Einheit einer bezahlten Serie behält ihren Termin.
+  `Insert` trennt den Rest bei Bedarf ab und erhält die neuen Plätze
+  am Ende der Serie. `Start` zieht weitere Einzelbestellungen desselben
+  Zugs beim Ausbildungsbeginn vor. Nach freien Spezialisten und dem laufenden Zug
+  folgen Ersatzbestellungen und dann neue Züge. Kasernen arbeiten parallel.
 - [Führungswechsel](../Core/Succession.cs) prüft einmal pro Spielsekunde
   führungslose Züge ohne Ersatz. `RefreshOffers` aktualisiert die
   Vorschläge beim Öffnen des Dialogs auch ohne Spielschritt.
@@ -566,7 +571,11 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   manuellen Storno die Hälfte der bezahlten Einheit. Sonstige Aufträge
   verlieren die Zugbindung und behalten ihre Frist. Die Ziffer 0 wählt mit Z den zehnten Zug.
   Erst das Loslassen eines einzeln gedrückten Z löst die Einnahme aus.
-- `TrainForOfficer` verwendet dieselbe Warteschlange wie `Reinforce`.
+- `Reinforce` bestellt alle von `BattleView.Missing` ermittelten Verluste
+  in einer Kaserne. Der Offizier steht an erster Stelle, sofern er fehlt
+  und weder bestellt noch unterwegs ist. Zugmenü und Führungswechsel
+  verwenden dafür denselben Befehl und dieselbe Kostenberechnung.
+  `TrainForOfficer` erlaubt weiterhin Einzelbestellungen.
   `Batch.NewSlots` zählt den Teil am Ende der Bestellung, der das Soll
   erhöht. Zuerst wird Ersatz ausgeliefert. Ein Storno beginnt am Ende.
   Beim Verlust der Kaserne entfallen nur die noch offenen neuen Plätze.

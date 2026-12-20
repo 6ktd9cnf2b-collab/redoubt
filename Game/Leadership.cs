@@ -87,10 +87,10 @@ public partial class Main
         string? error;
         if (AcceptLeadership.HasPoint(cursor) && group.Offer is OfficerOffer offer)
             error=session.Submit(new(PlayerAction.Accept,group.Number,offer.Destination ?? 0,[offer.OfficerId]));
-        else if (order && group.Replacement==null && view.Pending(group.Number,Kind.Officer)==0)
-            error=session.Submit(new(PlayerAction.Reinforce,group.Number,1));
+        else if (order && view.Missing(group).Any())
+            error=session.Submit(new(PlayerAction.Reinforce,group.Number));
         else return;
-        RecordInput(view.Tick,"Führungswechsel",session.Selection,error ?? "OK",training:order);
+        RecordInput(view.Tick,order ? "Verluste ersetzen" : "Führungswechsel",session.Selection,error ?? "OK",training:order);
         view=session.View;
         if (error!=null)
         {
@@ -100,13 +100,14 @@ public partial class Main
         }
         if (duel!=null)
         {
-            Notify("Führungswechsel vorgemerkt");
+            Notify(order ? "Verluste ersetzen · vorgemerkt" : "Führungswechsel vorgemerkt");
             ClosePlanner();
             return;
         }
         var target=view.Own.FirstOrDefault(p=>session.Selection.Contains(p.Id))?.PlatoonNumber;
         if (target is int n) PickPlatoon(n,false,false);
-        Notify(target!=group.Number ? $"Anschluss an Zug {target}" : "Ersatzoffizier übernimmt bei Ankunft");
+        Notify(order ? "Verluste ersetzen · bestätigt" :
+            target!=group.Number ? $"Anschluss an Zug {target}" : "Ersatzoffizier übernimmt bei Ankunft");
         ClosePlanner();
     }
 
@@ -129,8 +130,11 @@ public partial class Main
             "Ein freier Offizier führt den bisherigen Auftrag weiter.",o.X+14,o.Y+116,13,Muted);
         PlanButton(AcceptLeadership,offer?.Destination is int target ? $"Alle dem {target}. Zug anschließen" :
             "Freiem Offizier die Führung übergeben",true,offer!=null);
-        string cost=view.UnlimitedSupply ? "kostenlos" : $"{Kind.Officer.Info().Cost} Nachschub";
-        PlanButton(OrderLeadership,$"Ersatzoffizier bestellen   ·   {cost}",enabled:!pending);
+        var missing=view.Missing(group).ToArray();
+        string cost=missing.Length==0 ? "Keine offenen Verluste" : ReplacementCost(missing);
+        PlanButton(OrderLeadership,$"Verluste ersetzen   ·   {cost}",enabled:missing.Length>0);
+        if (missing.Length>0)
+            Text($"Ausbildung   ·   {ReplacementUnits(missing)}",o.X+14,o.Y+247,13,Muted);
         Text("Wenn ein Offizier fällt   ·   F2",o.X+14,o.Y+266,14,Brass);
         PlanButton(ChangeLeadership,SuccessionLabel+"   ›",true);
         string detail=view.Succession switch

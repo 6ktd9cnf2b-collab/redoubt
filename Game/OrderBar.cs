@@ -590,9 +590,8 @@ public partial class Main
         if (row<FirstBuilding)
         {
             var group=view.Platoons[row];
-            if (PlatoonButton(SidebarRow(row-firstRow)).HasPoint(cursor))
-                return group.Leader==null ? "Führungswechsel   ·   Anschluss prüfen oder Ersatzoffizier bestellen" :
-                    "Zug auffüllen   ·   Vorlage auswählen, anpassen oder speichern";
+            if (group.Leader==null && PlatoonButton(SidebarRow(row-firstRow)).HasPoint(cursor))
+                return "Führungswechsel   ·   Anschluss prüfen oder Verluste ersetzen";
             if (group.Leader!=null && CanEnlist)
                 return "Umschalt + Rechtsklick   ·   Gewählte Trupps diesem Offizier unterstellen";
             return $"{group.Number}. Zug · {group.Status(view)} · Klick wählt alle · Doppelklick zentriert";

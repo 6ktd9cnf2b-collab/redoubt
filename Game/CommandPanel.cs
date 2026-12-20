@@ -436,13 +436,9 @@ public partial class Main
         {
             Choose(null);
             var group=view.Platoons[index];
-            bool plan=!click.ShiftPressed && PlatoonButton(SidebarRow(index-firstRow)).HasPoint(cursor);
-            PickPlatoon(group.Number,click.ShiftPressed,!plan && click.DoubleClick);
-            if (plan)
-            {
-                if (group.Leader is int id) OpenPlanner(view.Own.Single(p=>p.Id==id));
-                else OpenSuccession(group);
-            }
+            bool succession=group.Leader==null && !click.ShiftPressed && PlatoonButton(SidebarRow(index-firstRow)).HasPoint(cursor);
+            PickPlatoon(group.Number,click.ShiftPressed,!succession && click.DoubleClick);
+            if (succession) OpenSuccession(group);
         }
         else
         {

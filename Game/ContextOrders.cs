@@ -147,7 +147,7 @@ public partial class Main
                 units.All(p=>p.Kind==Kind.Officer || p.PlatoonNumber==focus.Number),
             Management.Defend => formation==null && focus?.Leader!=null,
             Management.Tactic or Management.Recall => focus?.Leader!=null,
-            Management.Request or Management.Commission => focus is { Leader:null },
+            Management.Commission => focus is { Leader:null, Replacement:null } && view.Pending(focus.Number,Kind.Officer)==0,
             Management.Reinforce => focus!=null && view.Missing(focus).Any(),
             _ => focus!=null
         }).Select(o=>o.Action==Management.Tactic ? o with { Caption="Taktik · "+focus!.TacticLabel } : o));

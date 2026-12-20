@@ -19,8 +19,6 @@ public partial class Main
     private string plannerMessage="";
     internal bool PlannerOpen => planSource!=null || orphan!=null;
     private bool AtSchool => planSource?.Kind==Kind.Barracks;
-    private Platoon? EditingGroup => planSource?.PlatoonNumber is int n ?
-        view.Platoons.Single(g=>g.Number==n) : null;
     private static bool SameRoster(ImmutableArray<Kind> a,ImmutableArray<Kind> b) =>
         a.Length==b.Length && a.Order().SequenceEqual(b.Order());
     private string PresetName => editingRoster && draft.Roster.IsEmpty ? "Eigene Aufstellung" : selectedPreset?.Name ??
@@ -75,8 +73,6 @@ public partial class Main
 
     private bool CanAdjust(Kind kind,bool add)
     {
-        // The draft can be saved for another platoon. PreviewPlatoon keeps
-        // existing and ordered squads when applying it to this one.
         if (!add) return draft.Roster.Contains(kind);
         return draft.Roster.Length<Platoon.Limit || fillRest && kind!=Kind.Infantry &&
             draft.Roster.Contains(Kind.Infantry);
@@ -105,9 +101,9 @@ public partial class Main
     private void SubmitPlan()
     {
         var source=planSource!;
-        string? error=session.Submit(new(AtSchool ? PlayerAction.Plan : PlayerAction.Fill,
+        string? error=session.Submit(new(AtSchool ? PlayerAction.Plan : PlayerAction.Form,
             (planIndex ?? -1)+1,Units:[source.Id],Plan:draft));
-        RecordInput(view.Tick,AtSchool ? "PlanOfficer" : "FillPlatoon",[source.Id],error ?? "OK",training:true);
+        RecordInput(view.Tick,AtSchool ? "PlanOfficer" : "FormPlatoon",[source.Id],error ?? "OK",training:true);
         if (error!=null) { plannerMessage=error; return; }
         view=session.View;
         if (AtSchool && planIndex==null)
@@ -118,8 +114,6 @@ public partial class Main
                 $"Bestellt   ·   {view.Training[source.Id].Count} in der Warteschlange";
             return;
         }
-        if (!AtSchool && session.Selection.Count>1 && EditingGroup is Platoon group)
-            session.Selection.UnionWith(view.Members(group.Number).Select(p=>p.Id));
         Notify(AtSchool ? "Aufstellung aktualisiert" :
             $"{quote.Volunteers.Length} übernommen   ·   {quote.Count} neu bestellt");
         ClosePlanner();
@@ -220,8 +214,7 @@ public partial class Main
             for (int i=0;i<PresetPage && i+presetOffset<PresetCount;i++)
                 if (PresetRow(i).HasPoint(cursor))
                 {
-                    selectedPreset=PresetAt(i+presetOffset);
-                    if (i+presetOffset<platoonBook.Presets.Count) lastPreset=selectedPreset;
+                    selectedPreset=lastPreset=platoonBook.Presets[i+presetOffset];
                     var roster=selectedPreset.Roster;
                     editingRoster=!roster.IsEmpty;
                     fillRest=roster.Length==Platoon.Limit;

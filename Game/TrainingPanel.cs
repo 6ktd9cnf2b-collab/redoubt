@@ -46,7 +46,7 @@ public partial class Main
         if (right || cursor.Y<CardDeckTop || TrainingOfficer() is not Piece officer) return false;
         if (cursor.Y<OfficerCard(0).Position.Y || MiniMap.HasPoint(cursor))
             return false;
-        if (OfficerCard(PlatoonRecruits.Length).HasPoint(cursor))
+        if (OfficerPlanCard.HasPoint(cursor))
         {
             OpenPlanner(officer);
             return true;
@@ -95,10 +95,12 @@ public partial class Main
     internal int BatchSlots => Math.Max(1,(int)((Size.X-634)/100));
     private Rect2 QueueArrow(bool forward) => BarButton(forward ? 494+BatchSlots*100 : 460,29);
     internal Rect2 BatchRect(int i) => BarButton(494+i*100,95);
+    private int OfficerCardCount => PlatoonRecruits.Length+(Commands.Platoon==null ? 1 : 0);
+    internal Rect2 OfficerPlanCard => Commands.Platoon==null ? OfficerCard(PlatoonRecruits.Length) : default;
     private Rect2 OfficerCard(int i)
     {
         float margin=SquadStrip ? 15 : 0;
-        float step=(Size.X-Rail-4-2*margin)/(PlatoonRecruits.Length+1);
+        float step=(Size.X-Rail-4-2*margin)/OfficerCardCount;
         float y=CardDeckTop+(SquadStrip ? 27 : 28);
         return new(Rail+margin+i*step,y,step-5,Size.Y-(SquadStrip ? 10 : 5)-y);
     }
@@ -154,7 +156,14 @@ public partial class Main
             Notify(error);
         else
         {
-            if (duel==null) firstBatch = Math.Max(0,view.Training[post.Id].Batches.Length-BatchSlots);
+            if (duel==null)
+            {
+                var batches=view.Training[post.Id].Batches;
+                int index=batches.Length-1;
+                if (kind is Kind.Pioneer or Kind.Medic)
+                    while (index>0 && (batches[index].Kind!=kind || batches[index].PlatoonNumber!=null)) index--;
+                firstBatch=Math.Max(0,index+1-BatchSlots);
+            }
             messageTime = 0;
         }
     }
@@ -315,19 +324,21 @@ public partial class Main
     {
         var types=PlatoonRecruits;
         var group=FocusedPlatoon();
-        var box = OfficerCard(types.Length);
         bool strip=SquadStrip;
-        Fill(box,box.HasPoint(cursor) ? Hover : strip ? new Color(Bronze,.08f) : Active);
-        Frame(box,box.HasPoint(cursor) ? Mine : strip ? Bronze : Brass);
-        float x = box.GetCenter().X, y = box.Position.Y;
-        int present = group==null ? 0 : view.Members(group.Number).Count(p=>p.Kind!=Kind.Officer);
-        int queued = group==null ? 0 : types.Sum(k=>view.Pending(group.Number,k));
-        Text(group==null ? "Zug planen   ›" : $"{group.Number}. Zug auffüllen   ›",x,y+13,12,Brass,true);
-        Text($"{present} im Zug  ·  {queued} bestellt",x,y+27,12,Ivory,true);
-        bool ready = view.Own.Any(p=>p.Kind==Kind.Barracks && p.Ready(view.Tick));
-        bool full = group==null && !view.CanFormPlatoon;
-        Text(full ? "Zehn Züge erreicht" : ready ? $"{group?.Strength.Length ?? 0} / {Platoon.Limit} Plätze belegt" :
-            "N   Kaserne bauen",x,y+(strip ? 39 : 41),12,ready && !full ? Mine : Enemy,true);
+        var box=OfficerPlanCard;
+        if (box.HasArea())
+        {
+            Fill(box,box.HasPoint(cursor) ? Hover : strip ? new Color(Bronze,.08f) : Active);
+            Frame(box,box.HasPoint(cursor) ? Mine : strip ? Bronze : Brass);
+            float x=box.GetCenter().X, y=box.Position.Y;
+            Text("Zug planen   ›",x,y+13,12,Brass,true);
+            Text("Vorlage wählen",x,y+27,12,Ivory,true);
+            bool ready=view.Own.Any(p=>p.Kind==Kind.Barracks && p.Ready(view.Tick));
+            bool full=!view.CanFormPlatoon;
+            Text(full ? "Zehn Züge erreicht" : ready ? $"Bis zu {Platoon.Limit} Trupps" :
+                "N   Kaserne bauen",x,y+(strip ? 39 : 41),12,ready && !full ? Mine : Enemy,true);
+            if (box.HasPoint(cursor)) hint="Zugvorlage wählen, speichern oder freie Infanterie übernehmen.";
+        }
         for (int i=0; i<types.Length; i++)
         {
             var card = OfficerCard(i);
@@ -369,6 +380,6 @@ public partial class Main
                     hint = $"{count} × {stats.Name}   ·   Für {post.Name} ausbilden und automatisch unterstellen.";
             }
         }
-        return box.HasPoint(cursor) ? "Zugvorlage wählen, speichern oder freie Infanterie übernehmen." : hint;
+        return hint;
     }
 }

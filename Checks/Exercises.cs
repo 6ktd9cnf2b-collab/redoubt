@@ -348,13 +348,13 @@ internal static partial class ExerciseChecks
                     Require(match.ReplaceOfficer(side,1,6)==null && game.View.Platoons.Single().Leader==null,"Zuweisung");
                 else
                 {
-                    Require(match.Reinforce(side,1,true)==null && match.Reinforce(side,1,true)!=null,"Bestellung");
+                    Require(match.Reinforce(side,1)==null && match.Reinforce(side,1)!=null,"Bestellung");
                     game.Step();
                     if (challenge)
                     {
                         Require(match.CancelTraining(side,6,0,true),"Storno");
                         game.Step();
-                        Require(match.Reinforce(side,1,true)==null,"Erneut bestellen");
+                        Require(match.Reinforce(side,1)==null,"Erneut bestellen");
                     }
                 }
                 break;

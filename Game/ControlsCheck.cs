@@ -105,7 +105,7 @@ public partial class Main
         CheckInstruments();
         if (FieldArea.Position.X!=176 || Size.Y-FieldArea.End.Y!=130 ||
             !Sidebar.Encloses(SidebarRow(RowCount-1)) || MiniMap.Intersects(OfficerCard(0)) ||
-            OfficerCard(PlatoonRecruits.Length).End.X>Size.X)
+            OfficerCard(OfficerCardCount-1).End.X>Size.X)
             throw new Exception($"Leisten überlappen oder verdecken die Karte bei {Size}");
         for (int i=0;i<PlatoonRecruits.Length;i++)
         for (int q=0;q<Quantities.Length;q++)
