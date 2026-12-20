@@ -126,6 +126,39 @@ public partial class Lobby
         Require(game==null && book,"Übungsheft nach Lagewechsel");
     }
 
+    private async Task CheckReplacement(Lesson lesson,string tag)
+    {
+        var exercise=LessonBook.Open(lesson.Start with { Mode=LessonMode.Independent,Source=RunSource.Check });
+        Launch(exercise);
+        await Frame();
+        var active=game ?? throw new Exception("Führungswechsel ohne freien Offizier");
+        active.SetProcess(false);
+        Press(Key.Enter);
+        var row=active.SidebarRow(0);
+        if (lesson.Start.Side==Side.Blue)
+        {
+            Click(row.GetCenter());
+            Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
+            Require(active.MenuFits(Main.OrderMenu.Platoon),"Zugmenü nach Führungsausfall");
+            await Capture(tag+"-Zugmenü");
+            Click(active.ManagementEntry(Main.Management.Reinforce).GetCenter());
+        }
+        else
+        {
+            Click(Main.PlatoonButton(row).GetCenter());
+            await Capture(tag+"-Ersatz");
+            Click(active.OrderLeadership.GetCenter());
+        }
+        Require(!active.PlannerOpen && active.Current.View.Pending(1,Kind.Officer)==1,
+            "Verluste ersetzen bei fehlendem Offizier");
+        active._Process(exercise.Limit*Session.StepSeconds);
+        await Frame();
+        Require(active.Current.Result?.State==AttemptState.Solved,"Übergabe nach Ersatzbestellung");
+        Click(active.DialogButton("Zur Auswahl"));
+        await Frame();
+        Require(game==null && book,"Übungsheft nach Ersatzbestellung");
+    }
+
     private async Task CheckExercises()
     {
         try
@@ -516,6 +549,7 @@ public partial class Lobby
                     await Frame();
                     Check(game==null && book,"Übungsheft");
                     if (entry.Id==LessonBook.Passage) await CheckMarchReview(lesson,tag);
+                    if (entry.Id==LessonBook.Leader) await CheckReplacement(lesson,tag);
                     GD.Print($"ÜBUNG OK {tag}");
                 }
             }

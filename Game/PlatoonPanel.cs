@@ -22,8 +22,8 @@ public partial class Main
             r.End.X-22,pos.Y+15,11,Patina,true);
         string status=group.Offer is { } offer ? offer.Destination is int n ? $"Zu Zug {n} wechseln" :
             "Offizier verfügbar" : group.Status(view);
-        Text(status,pos.X+7,pos.Y+31,12,group.Offer!=null ? Mine : Ivory,maxWidth:r.Size.X-39);
-        PlanButton(PlatoonButton(r),group.Offer!=null ? "!" : leader==null ? "…" : "+",group.Offer!=null);
+        Text(status,pos.X+7,pos.Y+31,12,group.Offer!=null ? Mine : Ivory,maxWidth:r.Size.X-(leader==null ? 39 : 14));
+        if (leader==null) PlanButton(PlatoonButton(r),group.Offer!=null ? "!" : "…",group.Offer!=null);
     }
 
     private void PickPlatoon(int number,bool extend,bool center)
@@ -75,7 +75,7 @@ public partial class Main
         return true;
     }
 
-    internal enum Management { Enlist, Detach, Defend, Tactic, Recall, Commission, Request, Reinforce, Disband }
+    internal enum Management { Enlist, Detach, Defend, Tactic, Recall, Commission, Reinforce, Disband }
     private static readonly OrderButton[] administration =
     [
         new(null,"Zug bilden / unterstellen",Key.None,"Einen Offizier und bis zu zwölf Fußtrupps wählen.",Action:Management.Enlist),
@@ -84,8 +84,7 @@ public partial class Main
         new(null,"Taktik",Key.None,"Klicken, um die Marschtaktik dieses Zugs zu wechseln.",Action:Management.Tactic),
         new(null,"Sicherung zurückrufen",Key.None,"Die Sicherung bricht den Kampf ab und sucht einen sicheren Weg zum Offizier.",Action:Management.Recall),
         new(null,"Offizier zuweisen",Key.None,"Mit einem führungslosen Zug einen freien Offizier markieren.",Action:Management.Commission),
-        new(null,"Ersatzoffizier bestellen",Key.None,"Ersatz in einer Kaserne ausbilden und vor Ort übernehmen lassen.",Action:Management.Request),
-        new(null,"Verluste ersetzen",Key.None,"Fehlende Trupps einmalig bestellen. Nachschub wird bei Ausbildungsbeginn fällig.",Action:Management.Reinforce),
+        new(null,"Verluste ersetzen",Key.None,"Alle Verluste einmalig nachbestellen. Fehlt der Offizier, kommt er zuerst.",Action:Management.Reinforce),
         new(null,"Zug auflösen",Key.None,"Trupps freigeben. Offene Aufträge für Infanterie, Scharfschützen und Flammenwerfer stornieren.",Action:Management.Disband)
     ];
 
@@ -125,13 +124,12 @@ public partial class Main
             Management.Commission when officer!=null && selected.Count(p=>p.Kind==Kind.Officer)==1 =>
                 session.Submit(new(PlayerAction.Replace,n,Units:[officer.Id])),
             Management.Commission => "Einen freien Offizier hinzuwählen",
-            Management.Request => session.Submit(new(PlayerAction.Reinforce,n,1)),
             Management.Reinforce => session.Submit(new(PlayerAction.Reinforce,n)),
             Management.Disband => session.Submit(new(PlayerAction.Disband,n)),
             _ => "Unbekannter Auftrag"
         };
         var label = administration.Single(o=>o.Action==action).Caption;
-        RecordInput(view.Tick,label,ids,error ?? "OK",training:action is Management.Request or Management.Reinforce);
+        RecordInput(view.Tick,label,ids,error ?? "OK",training:action==Management.Reinforce);
         view = session.View;
         if (duel!=null)
         {
@@ -151,6 +149,16 @@ public partial class Main
         }
         Notify(error ?? $"{label} · bestätigt");
         routes.Clear();
+    }
+
+    private string ReplacementCost(Batch[] missing) => view.UnlimitedSupply ? "kostenlos" :
+        $"{missing.Sum(b=>b.Kind.Info().Cost*b.Count)} Nachschub";
+
+    private static string ReplacementUnits(Batch[] missing)
+    {
+        int count=missing.Where(b=>b.Kind!=Kind.Officer).Sum(b=>b.Count);
+        string squads=count==1 ? "1 Trupp" : $"{count} Trupps";
+        return count==0 ? "Offizier" : missing[0].Kind==Kind.Officer ? $"Offizier + {squads}" : squads;
     }
 
     private const int StrengthHeight = 178;
@@ -181,13 +189,11 @@ public partial class Main
             Text(group.Strength.Count(k=>k==kind).ToString(),x+201,y+22,14,Ivory,true);
             Text(view.Pending(group.Number,kind).ToString(),x+249,y+22,14,Patina,true);
         }
-        int cost = view.UnlimitedSupply ? 0 : missing.Sum(b=>b.Kind.Info().Cost*b.Count);
-        string officer = group.Leader!=null || group.Replacement!=null ? "" :
-            view.Pending(group.Number,Kind.Officer)>0 ? "  ·  Offizier bestellt" :
-            view.UnlimitedSupply ? "  ·  Offizier frei" : $"  ·  Offizier {Kind.Officer.Info().Cost}";
+        string losses=missing.Length>0 ? $"{ReplacementUnits(missing)}  ·  {ReplacementCost(missing)}" :
+            group.Leader==null ? group.Status(view) : "Keine offenen Verluste";
         bool retreat=group.Order?.Task==Mission.Retreat;
         bool split=group.Screen!=null || group.Bound!=null || retreat;
-        Text($"{missing.Sum(b=>b.Count)} fehlen  ·  {cost} Nachschub{officer}",x,y+(split || decision!=null ? 42 : 51),13,Brass);
+        Text(losses,x,y+(split || decision!=null ? 42 : 51),13,Brass);
         if (retreat)
             Text(group.Status(view),x,y+61,13,Mine);
         if (group.Screen is { } contact)

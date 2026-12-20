@@ -83,7 +83,7 @@ public static class BattlePlanner
         foreach (var group in view.Platoons.Where(p=>p.Leader==null && p.Replacement==null))
             if (view.Pending(group.Number,Kind.Officer)==0 && view.Supply>=Kind.Officer.Info().Cost &&
                 !view.Own.Any(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null))
-                game.Reinforce(side,group.Number,true);
+                game.Reinforce(side,group.Number);
         if (game.Campaign?.Mission.Id==Chapter.Serre)
         {
             foreach (var group in view.Platoons.Where(p=>p.Leader!=null && p.Order==null))

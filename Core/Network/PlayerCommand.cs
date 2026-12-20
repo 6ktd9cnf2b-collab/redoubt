@@ -6,7 +6,7 @@ public enum PlayerAction
 {
     Target, Order, Assist, Retreat, CeaseFire, Release, Dismantle,
     Build, Line, Posture, Bayonet, Autonomy, Succession, Train, Recruit,
-    Cancel, Plan=17, Fill, Enlist, Detach, Defend, Tactic, Recall,
+    Cancel, Plan=17, Form, Enlist, Detach, Defend, Tactic, Recall,
     Replace, Reinforce, Disband, Accept
 }
 
@@ -30,7 +30,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
         bool group=Value is >=1 and <=Platoon.PerSide;
         bool flag=Option<=1;
         bool plain=Value==0 && Option==0;
-        if ((Action is PlayerAction.Plan or PlayerAction.Fill) != (Plan!=null) || Plan is { Valid:false })
+        if ((Action is PlayerAction.Plan or PlayerAction.Form) != (Plan!=null) || Plan is { Valid:false })
             return false;
         if (Action is not (PlayerAction.Target or PlayerAction.Order or PlayerAction.Assist
             or PlayerAction.Build or PlayerAction.Line) && cells!=0) return false;
@@ -65,12 +65,12 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
                 PlatoonPlan.Types.Contains((Kind)Value),
             PlayerAction.Cancel => count==1 && flag,
             PlayerAction.Plan => count==1 && Option==0,
-            PlayerAction.Fill => count==1 && plain,
+            PlayerAction.Form => count==1 && plain,
             PlayerAction.Detach => group && count>0 && Option==0,
             PlayerAction.Tactic => group && count==0 && Enum.IsDefined((MarchTactic)Option),
             PlayerAction.Defend or PlayerAction.Recall or PlayerAction.Disband => group && count==0 && Option==0,
             PlayerAction.Replace => group && count==1 && Option==0,
-            PlayerAction.Reinforce => group && count==0 && flag,
+            PlayerAction.Reinforce => group && count==0 && Option==0,
             PlayerAction.Accept => group && count==1 && Option<=Platoon.PerSide,
             _ => false
         };
@@ -100,7 +100,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             case PlayerAction.Recruit: return battle.TrainForOfficer(side,Id,(Kind)Value,Option);
             case PlayerAction.Cancel: return battle.CancelTraining(side,Id,Value,Option==1) ? null : "Auftrag nicht verfügbar";
             case PlayerAction.Plan: return battle.PlanOfficer(side,Id,Plan!,Value==0 ? null : Value-1);
-            case PlayerAction.Fill: return battle.FillPlatoon(side,Id,Plan!);
+            case PlayerAction.Form: return battle.FormPlatoon(side,Id,Plan!);
             case PlayerAction.Enlist: return battle.Enlist(side,Ids);
             case PlayerAction.Detach: return battle.Detach(side,Value,Ids);
             case PlayerAction.Defend:
@@ -113,7 +113,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             case PlayerAction.Tactic: return battle.SetTactic(side,Value,(MarchTactic)Option);
             case PlayerAction.Recall: return battle.RecallScreen(side,Value);
             case PlayerAction.Replace: return battle.ReplaceOfficer(side,Value,Id);
-            case PlayerAction.Reinforce: return battle.Reinforce(side,Value,Option==1);
+            case PlayerAction.Reinforce: return battle.Reinforce(side,Value);
             case PlayerAction.Disband: return battle.Disband(side,Value);
             case PlayerAction.Accept: return battle.AcceptOffer(side,Value,new(Id,Option==0 ? null : Option));
             default: throw new InvalidDataException();

@@ -118,6 +118,8 @@ public partial record BattleView
 
     public IEnumerable<Batch> Missing(Platoon group)
     {
+        if (group.Leader==null && group.Replacement==null && Pending(group.Number,Kind.Officer)==0)
+            yield return new(Kind.Officer,1,group.Number);
         foreach (var kind in group.Strength.Distinct())
         {
             int need = Vacancies(group,kind);
@@ -273,7 +275,7 @@ public sealed partial class Battle
             if (remaining.IsEmpty) training.Remove(id);
             else
             {
-                training[id]=new(remaining,restart ? null : line.ReadyAt);
+                training[id]=line.Remaining(remaining,restart);
                 if (restart) StartNext(pieces[id]);
             }
         }
@@ -295,26 +297,24 @@ public sealed partial class Battle
         return null;
     }
 
-    public string? Reinforce(Side side, int number, bool officer)
+    public string? Reinforce(Side side, int number)
     {
         if (Paused || Finished) return "Partie angehalten";
         if (!platoons[(int)side].TryGetValue(number,out var group)) return "Zug nicht verfügbar";
         var view = Observe(side);
-        if (officer && (group.Leader!=null || group.Replacement!=null || view.Pending(number,Kind.Officer)>0))
-            return "Ersatz bereits vorhanden";
-        Batch[] jobs = officer ? [new(Kind.Officer,1,number)] : view.Missing(group).ToArray();
+        var jobs=view.Missing(group).ToArray();
         if (jobs.Length==0) return "Keine offenen Plätze";
         int count = jobs.Sum(b=>b.Count);
         var post = School(view,group.Rally,count);
         if (post==null) return "Zuerst eine Kaserne bereitstellen";
-        foreach (var batch in jobs) Enqueue(side,post.Id,batch);
-        if (officer) platoons[(int)side][number]=group with { Offer=null };
+        QueuePlatoon(post,number,jobs);
+        if (jobs[0].Kind==Kind.Officer) platoons[(int)side][number]=group with { Offer=null };
         return null;
     }
 
     private static Piece? School(BattleView view, Cell rally, int count) =>
         view.Own.Where(p=>p.Kind==Kind.Barracks && p.Ready(view.Tick) &&
-                (view.Training.GetValueOrDefault(p.Id)?.Count ?? 0)<=int.MaxValue-count)
+                (view.Training.GetValueOrDefault(p.Id)?.Reserved ?? 0)<=int.MaxValue-count)
             .MinBy(p=>(view.Training.GetValueOrDefault(p.Id)?.Count ?? 0,p.Cell.Distance(rally),p.Id));
 
     private void LostMember(Piece lost)

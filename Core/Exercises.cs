@@ -280,7 +280,7 @@ public static partial class LessonBook
         return Exercise(s,"Führungswechsel",Somme.SerreSections,
             new(ready ? "Weise dem Zug einen freien Offizier zu. Warte die Übergabe ab."
                 : s.Mode==LessonMode.Challenge ? "Bestelle Ersatz, storniere und bestelle erneut. Halte den Zug zusammen."
-                : "Bestelle einen Ersatzoffizier. Erhalte Zugauftrag und persönlichen Halt.",new(x+6*d,19)),
+                : "Wähle „Verluste ersetzen“. Erhalte Zugauftrag und persönlichen Halt.",new(x+6*d,19)),
             [new(s.Side,new(x,19),Kind.Officer),new(s.Side,new(x,20),Kind.Infantry),
              new(s.Side,new(x,18),Kind.Infantry),new(s.Side,new(x+d,19),Kind.Infantry),
              new(s.Side,new(x-d*(ready ? 8 : 3+Layout(s)%3),19),ready ? Kind.Officer : Kind.Barracks)],

@@ -62,12 +62,12 @@ erweitern die eigene Sicht.
 Züge. Ein Zug umfasst den Offizier und bis zu zwölf weitere Trupps.
 Mit **Umschalt + Rechtsklick** auf den Offizier oder seine Zugzeile
 unterstellst du ihm ausgewählte Trupps. Über **Zug** oder **Zug verwalten**
-kannst du Mitglieder herauslösen, Verluste ersetzen, bei Führungsausfall
-einen Offizier zuweisen oder bestellen und den Zug auflösen.
+kannst du Mitglieder herauslösen, einen freien Offizier zuweisen oder
+den Zug auflösen. **Verluste ersetzen** bestellt einmalig alle fehlenden
+Mitglieder, bei Führungsausfall zuerst den Offizier. Die Kaserne beendet
+einen angefangenen Zug und bildet den Ersatz vor neuen Zugplänen aus.
 
-Mit **+** an der Zugzeile kannst du den Zug nach einer
-[Vorlage](Spielhandbuch.md#zugvorlagen) auffüllen. Nach einem
-Führungsausfall meldet **!** einen möglichen Wechsel. Ein freier
+Nach einem Führungsausfall meldet **!** einen möglichen Wechsel. Ein freier
 Offizier setzt den bisherigen Auftrag fort. Beim Anschluss an einen
 anderen Zug gilt dessen Auftrag. Soll der Zug eine wichtige Position
 halten, belasse **F2** auf **Anschluss vorschlagen** oder wähle

@@ -4,7 +4,10 @@ internal static partial class PlatoonChecks
 {
     private static void Templates()
     {
-        SmallerTemplate();
+        TrainingPriorities();
+        WaitingForSupply();
+        PendingPlatoons();
+        ReplacementSlots();
         OnlyExit();
         var g=Field();
         int school=Add(g,Kind.Barracks,new(9,8));
@@ -36,17 +39,16 @@ internal static partial class PlatoonChecks
             view.Own.Single(p=>p.Id==held).CanRelease && view.Own.Single(p=>p.Id==distant).PlatoonNumber==null &&
             view.Pending(1,Kind.Infantry)==1 && view.Pending(1,Kind.Sniper)==1 && view.Pending(1,Kind.Pioneer)==1,
             "Verfügbarkeit erst beim Austritt prüfen, fehlende Trupps einmal bestellen");
-        Require(g.FillPlatoon(Blue,officer,plan)!=null && g.Observe(Blue).Training[school].Count==3,"Doppelbestellung");
+        Require(g.FormPlatoon(Blue,officer,plan)!=null && g.Observe(Blue).Training[school].Count==3,"Doppelbestellung");
         int late=Add(g,Kind.Infantry,new(9,11));
         g.Advance();
         Require(g.Observe(Blue).Own.Single(p=>p.Id==late).PlatoonNumber==null,"Keine dauerhafte Übernahme");
         var more=plan with { Roster=plan.Roster.Add(Kind.Infantry).Add(Kind.Medic) };
-        Require(g.FillPlatoon(Blue,officer,more)==null && g.Observe(Blue).Pending(1,Kind.Medic)==1 &&
-            g.Observe(Blue).Members(1).Any(p=>p.Id==late),"Laufende Bestellungen anrechnen");
-        Require(g.FillPlatoon(Blue,officer,new([..Enumerable.Repeat(Kind.Flame,12)]))!=null &&
-            g.Observe(Blue).Platoons.Single().Strength.Length==6,"Überfüllung ohne Teilauftrag abgewiesen");
+        Require(g.FormPlatoon(Blue,officer,more)!=null && g.TrainForOfficer(Blue,officer,Kind.Medic)==null &&
+            g.Observe(Blue).Pending(1,Kind.Medic)==1 && g.Enlist(Blue,[officer,late])==null,
+            "Bestehende Züge durch Einzelbestellungen und Unterstellen erweitern");
         Require(g.CancelTraining(Blue,school,3,true) &&
-            g.Observe(Blue).Platoons.Single().Strength.Length==5,"Storno gibt Vorlagenplatz frei");
+            g.Observe(Blue).Platoons.Single().Strength.Length==5,"Storno gibt den neuen Platz frei");
         var plain=Field();
         int post=Add(plain,Kind.Barracks,new(8,8));
         var gather=new PlatoonPlan([],true);
@@ -65,7 +67,94 @@ internal static partial class PlatoonChecks
             "Zehn Züge einschließlich Plänen, Storno und Seitentrennung");
     }
 
-    private static void SmallerTemplate()
+    private static void TrainingPriorities()
+    {
+        foreach (var side in new[]{Blue,Gold})
+        {
+            var g=Field();
+            int school=Add(g,Kind.Barracks,new(6,8),side);
+            int other=Add(g,Kind.Barracks,new(23,8),side);
+            var first=new PlatoonPlan([Kind.Infantry,Kind.Infantry,Kind.Medic]);
+            var second=new PlatoonPlan([Kind.Sniper]);
+            Require(g.PlanOfficer(side,school,first)==null && g.PlanOfficer(side,school,second)==null &&
+                g.PlanOfficer(side,other,new([Kind.Pioneer]))==null,"Drei Zugpläne an zwei Kasernen");
+            Step(g,Kind.Officer.Info().BuildTicks);
+            var view=g.Observe(side);
+            Require(view.Training[school].Batches is [{Kind:Kind.Infantry,Count:2,PlatoonNumber:1},
+                {Kind:Kind.Medic,PlatoonNumber:1},{Plan:var queued}] && queued==second &&
+                view.Training[other].Batches is [{Kind:Kind.Pioneer,PlatoonNumber:2}] &&
+                view.Supply==Battle.StartingSupply+Battle.BaseIncome*8-2*Kind.Officer.Info().Cost-
+                    Kind.Infantry.Info().Cost-Kind.Pioneer.Info().Cost,"Jeder Zug bleibt an seiner Kaserne");
+            Step(g,2);
+            var before=g.Observe(side);
+            Require(g.Train(side,school,Kind.Pioneer)==null && g.Train(side,school,Kind.Medic)==null,
+                "Freie Spezialisten während der Infanterieserie");
+            var line=g.Observe(side).Training[school];
+            Require(line.ReadyAt==before.Training[school].ReadyAt && before.Supply==g.Observe(side).Supply &&
+                before.Training[school].Batches[0].Count==2 && line.Batches.SequenceEqual([
+                new(Kind.Infantry,1,1,1),new(Kind.Pioneer,1),new(Kind.Medic,1),
+                new(Kind.Infantry,1,1,1),new(Kind.Medic,1,1,1),new Batch(Kind.Officer,1) { Plan=second }]),
+                "Nur die laufende Einheit bleibt vor den freien Spezialisten");
+            Require(g.CancelTraining(side,school,3,true) && g.Observe(side).Platoons[0].Strength.Length==2,
+                "Storno des abgetrennten Restauftrags");
+            Step(g,Kind.Infantry.Info().BuildTicks-2);
+            Require(g.Observe(side).Training[school].Current==Kind.Pioneer &&
+                g.Observe(side).Members(1).Count()==2,"Pionier direkt nach der laufenden Einheit");
+        }
+
+        var game=Field();
+        int post=Add(game,Kind.Barracks,new(9,8));
+        Add(game,Kind.Barracks,new(22,8));
+        Require(game.PlanOfficer(Blue,post,new([Kind.Infantry,Kind.Medic]))==null &&
+            game.PlanOfficer(Blue,post,new([Kind.Pioneer]))==null,"Zwei Zugpläne");
+        Step(game,Kind.Officer.Info().BuildTicks+Kind.Infantry.Info().BuildTicks+Kind.Medic.Info().BuildTicks);
+        var after=game.Observe(Blue);
+        Require(after.Members(1).Count()==3 && after.Platoons.Length==1 && after.Training.Count==1 &&
+            after.Training[post].Batches is [{Kind:Kind.Officer,Plan:not null}] &&
+            after.Training[post].ReadyAt==game.Tick+Kind.Officer.Info().BuildTicks,
+            "Erst den Zug fertigstellen, auch wenn eine andere Kaserne leer ist");
+        Step(game,Kind.Officer.Info().BuildTicks+Kind.Pioneer.Info().BuildTicks);
+        Require(game.Observe(Blue).Members(2).Count()==2 && game.Observe(Blue).Training.Count==0,
+            "Zweiter Zug vollständig ausgebildet");
+    }
+
+    private static void WaitingForSupply()
+    {
+        var g=Field();
+        int post=Add(g,Kind.Barracks,new(6,8));
+        Require(g.PlanOfficer(Blue,post,new([Kind.Flame]))==null &&
+            g.PlanOfficer(Blue,post,new([Kind.Infantry]))==null &&
+            g.Train(Blue,Add(g,Kind.Barracks,new(15,8)),Kind.Officer)==null &&
+            g.Train(Blue,Add(g,Kind.Barracks,new(24,8)),Kind.Officer)==null,"Nachschub auf drei Kasernen verteilen");
+        Step(g,Kind.Officer.Info().BuildTicks);
+        TrainingLine Line()=>g.Observe(Blue).Training[post];
+        Require(Line() is {Current:Kind.Flame,ReadyAt:null} &&
+            g.Train(Blue,post,Kind.Medic)==null && Line().Current==Kind.Medic &&
+            Line().ReadyAt==g.Tick+Kind.Medic.Info().BuildTicks,"Freier Sanitäter vor einem noch unbezahlten Trupp");
+        Step(g,Kind.Medic.Info().BuildTicks);
+        Require(Line() is {ReadyAt:null,Batches:[{Kind:Kind.Flame,PlatoonNumber:1},{Plan:not null}]},
+            "Angefangener Zug wartet nach dem Sanitäter weiter auf Nachschub");
+        Step(g,12*Battle.TicksPerSecond);
+        Require(Line() is {Current:Kind.Flame,ReadyAt:not null},"Mit genügend Nachschub denselben Zug fortsetzen");
+    }
+
+    private static void PendingPlatoons()
+    {
+        var g=Field();
+        int post=Add(g,Kind.Barracks,new(6,8));
+        int first=Add(g,Kind.Officer,new(10,8));
+        int second=Add(g,Kind.Officer,new(11,8));
+        Require(g.Train(Blue,post,Kind.Medic)==null &&
+            g.TrainForOfficer(Blue,first,Kind.Infantry)==null &&
+            g.TrainForOfficer(Blue,second,Kind.Medic)==null &&
+            g.TrainForOfficer(Blue,first,Kind.Pioneer)==null,"Abwechselnd bei zwei Offizieren bestellen");
+        Step(g,Kind.Medic.Info().BuildTicks);
+        Require(g.Observe(Blue).Training[post].Batches is [
+            {Kind:Kind.Infantry,PlatoonNumber:1},{Kind:Kind.Pioneer,PlatoonNumber:1},{Kind:Kind.Medic,PlatoonNumber:2}],
+            "Alle offenen Einzelbestellungen des begonnenen Zugs vor dem nächsten Zug");
+    }
+
+    private static void ReplacementSlots()
     {
         foreach (bool demolish in new[]{false,true})
         {
@@ -79,17 +168,21 @@ internal static partial class PlatoonChecks
             g.Order(Blue,[first,second],OrderKind.Hold);
             Step(g,5);
             g.Dismantle(Gold,nest);
-            Require(g.Observe(Blue).Members(1).Count()==1,"Zwei Ausfälle vor Vorlagenwechsel");
-            Require(g.FillPlatoon(Blue,officer,new([Kind.Infantry,Kind.Medic]))==null,
-                "Weniger Infanterie und einen neuen Sanitäter bestellen");
+            Require(g.Observe(Blue).Members(1).Count()==1,"Zwei Ausfälle bei intakter Führung");
+            Require(g.TrainForOfficer(Blue,officer,Kind.Infantry)==null &&
+                g.TrainForOfficer(Blue,officer,Kind.Medic)==null,"Eine Ersatzinfanterie und einen neuen Sanitäter bestellen");
             var line=g.Observe(Blue).Training[post];
             Require(demolish ? g.Dismantle(Blue,post)==null :
                 g.CancelTraining(Blue,post,0,false) && g.CancelTraining(Blue,post,0,true),
-                "Bestellungen nach Vorlagenwechsel zurücknehmen");
+                "Ersatz und Neuzugang zurücknehmen");
             var view=g.Observe(Blue);
             Require(line.Batches[0].NewSlots==0 && line.Batches[1].NewSlots==1 &&
-                view.Missing(view.Platoons.Single()).Single()==new Batch(Kind.Infantry,1,1),
-                "Nur neue Plätze freigeben, reduziertes Ersatzsoll erhalten");
+                view.Missing(view.Platoons.Single()).Single()==new Batch(Kind.Infantry,2,1),
+                "Nur neue Plätze freigeben, Ersatzsoll erhalten");
+            if (!demolish)
+                Require(g.Reinforce(Blue,1)==null && g.Reinforce(Blue,1)!=null &&
+                    g.Observe(Blue).Training[post].Batches is [{Kind:Kind.Infantry,Count:2,PlatoonNumber:1,NewSlots:0}],
+                    "Bei intakter Führung nur die beiden fehlenden Trupps nachbestellen");
         }
     }
 
@@ -179,7 +272,7 @@ internal static partial class PlatoonChecks
         b.SetSuccession(Blue,Succession.Automatic);
         Step(b,4);
         Require(b.Observe(Blue).Platoons.Length==2,"Reservierte Plätze im Zielzug");
-        Require(b.Reinforce(Blue,1,true)==null,"Ersatz bestellen");
+        Require(b.Reinforce(Blue,1)==null,"Ersatz bestellen");
         Add(b,Kind.Officer,new(11,10));
         Step(b,4);
         Require(b.Observe(Blue).Platoons[0] is {Leader:null,Replacement:null,Offer:null} &&
@@ -200,7 +293,7 @@ internal static partial class PlatoonChecks
         var empty=Orphan(casualty:true);
         int last=empty.Observe(Blue).Members(1).Single().Id;
         int school=Add(empty,Kind.Barracks,new(3,8));
-        Require(empty.Reinforce(Blue,1,true)==null,"Ersatz vor dem Herauslösen");
+        Require(empty.Reinforce(Blue,1)==null,"Ersatz vor dem Herauslösen");
         int? ready=empty.Observe(Blue).Training[school].ReadyAt;
         Require(empty.Detach(Blue,1,[last])==null &&
             empty.Observe(Blue).Platoons.Length==0 && empty.Observe(Blue).Training[school].ReadyAt==ready &&

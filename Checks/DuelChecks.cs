@@ -17,9 +17,9 @@ internal static class DuelChecks
     internal static void Run()
     {
         var settings=new DuelSettings(1,DuelMode.Front,Side.Gold);
-        Require(settings.Encode().SequenceEqual(new byte[]{3,1,2,1}),"Format der Einladung");
-        Reject(()=>DuelSettings.Decode([2,1,2,1]));
-        Reject(()=>DuelSettings.Decode([3,1,2,1,4,3,2,1]));
+        Require(settings.Encode().SequenceEqual(new byte[]{4,1,2,1}),"Format der Einladung");
+        Reject(()=>DuelSettings.Decode([3,1,2,1]));
+        Reject(()=>DuelSettings.Decode([4,1,2,1,4,3,2,1]));
         Require(DuelSettings.Decode(settings.Encode())==settings,"Spielauswahl");
         for (int i=0;i<4;i++)
         {
@@ -49,8 +49,8 @@ internal static class DuelChecks
         var first=DuelCommitment.Seed(offer,Side.Blue,blue);
         var second=DuelCommitment.Seed(offer,Side.Gold,gold);
         var game=DuelCommitment.Start(offer,Side.Blue,blue,gold,second);
-        Require(Convert.ToHexString(first)=="07D15772E263538DD3D5727FC8DE4590F8A58B0587C2C6CB7D26781872BE491F" &&
-            Convert.ToHexString(game)=="05FD9A5E095CAB6276404CC51620A166CE296B0DB4359690C7E718193212B607" &&
+        Require(Convert.ToHexString(first)=="45E401C5691641CF175749EB5CABF8957561808881F4D870AF01EA2956CBC1C6" &&
+            Convert.ToHexString(game)=="264A4B5947C4E6547A187F054062EE7D90E064386A78D00DA0D5C15F14E1E491" &&
             game.SequenceEqual(DuelCommitment.Start(offer,Side.Gold,gold,blue,first)),"Gemeinsamer Start");
         Reject(()=>DuelCommitment.Start(offer,Side.Blue,blue,blue,first));
         Reject(()=>DuelCommitment.Start(offer,Side.Gold,gold,gold,first));
@@ -61,7 +61,7 @@ internal static class DuelChecks
         var salt=blue[..16];
         var idle=DuelFrame.Encode(1,0,[])[2..];
         var digest=DuelCommitment.Step(game,Side.Gold,salt,idle);
-        Require(Convert.ToHexString(digest)=="E620CCDCCDF72F96F2A982EBCC998AF96AF6D8264F5542D1DDF8DC32C366FCA9",
+        Require(Convert.ToHexString(digest)=="A63F1B9E16FFD013067A5A3117B1663EB06F877124295870AFB5D91ABEDEA038",
             "Verbindlicher Leerlauf");
         DuelCommitment.Verify(game,Side.Gold,salt,idle,digest);
         Reject(()=>DuelCommitment.Verify(game,Side.Blue,salt,idle,digest));
@@ -104,11 +104,11 @@ internal static class DuelChecks
             new(PlayerAction.Train,(int)Kind.Officer,10,[1]), new(PlayerAction.Recruit,0,12,[2]),
             new(PlayerAction.Cancel,3,1,[2]),
             new(PlayerAction.Plan,2,Units:[2],Plan:new([Kind.Medic,Kind.Pioneer],true)),
-            new(PlayerAction.Fill,Units:[99],Plan:new([Kind.Infantry])),
+            new(PlayerAction.Form,Units:[99],Plan:new([Kind.Infantry])),
             new(PlayerAction.Enlist,Units:[2,3]), new(PlayerAction.Detach,1,Units:[2,3]),
             new(PlayerAction.Defend,1), new(PlayerAction.Tactic,1,3),
             new(PlayerAction.Recall,1), new(PlayerAction.Replace,1,Units:[2]),
-            new(PlayerAction.Reinforce,1,1), new(PlayerAction.Disband,1), new(PlayerAction.Accept,1,2,[7])
+            new(PlayerAction.Reinforce,1), new(PlayerAction.Disband,1), new(PlayerAction.Accept,1,2,[7])
         ];
         Require(actions.Select(c=>c.Action).SequenceEqual(Enum.GetValues<PlayerAction>()),"Befehl fehlt");
         byte[] reference=[13,0,1,0,0,0,64,0,0,2,1,150,1,5,6];
@@ -126,6 +126,7 @@ internal static class DuelChecks
         Reject(()=>DuelFrame.Decode([1,0,0,0,0,0,0,1,255,255,255,255,255],1,0,map));
         Reject(()=>DuelFrame.Decode(DuelFrame.Encode(1,0,Enumerable.Repeat(actions[3],9).ToArray())[2..],1,0,map));
         PlayerCommand[] invalid=[
+            new(PlayerAction.Reinforce,1,1),
             new((PlayerAction)62), new(PlayerAction.Target,Units:[1,1]), new(PlayerAction.Defend,1,Point:new(1,1)),
             new(PlayerAction.Target,Units:[-1]), new(PlayerAction.Build,(int)Kind.HQ,Point:new(1,2)),
             new(PlayerAction.Order,255,Units:[0]), new(PlayerAction.Order,(int)OrderKind.Capture,4,[2]),
