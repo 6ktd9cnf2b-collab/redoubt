@@ -16,7 +16,7 @@ public partial class Main
     private Rect2 Sidebar => new(0,Header,Rail,BottomEdge-Header);
     // Keep room for the rows that can appear when a platoon is selected.
     // The part left open underneath the shortened list is playable terrain.
-    private Rect2 VisibleRail => !Instruments || EntryCount>=RowCount ? Sidebar :
+    private Rect2 VisibleRail => EntryCount>=RowCount ? Sidebar :
         new(0,Header,Rail,SidebarRow(Math.Max(0,EntryCount-1)).End.Y+9-Header);
     internal Rect2 FoldButton => new(folded ? 0 : Rail-38,Header+5,30,25);
     internal Rect2 GroupButton(int i) => new(8+i%2*(GroupWidth+4),Header+35+i/2*GroupStep,GroupWidth,GroupStep-4);
@@ -234,12 +234,7 @@ public partial class Main
         {
             int entries = EntryCount;
             firstRow = Math.Clamp(firstRow,0,Math.Max(0,entries-RowCount));
-            if (Instruments) Plate(VisibleRail.Grow(-2));
-            else
-            {
-                Fill(Sidebar,Ink);
-                Fill(new(Rail-1,Header,1,Sidebar.Size.Y),Hairline);
-            }
+            Plate(VisibleRail.Grow(-2));
             var pole = new Vector2(11,Header+9);
             Line(pole,pole+new Vector2(0,17),Brass,2);
             canvas.DrawColoredPolygon([pole,pole+new Vector2(16,0),pole+new Vector2(12,5),

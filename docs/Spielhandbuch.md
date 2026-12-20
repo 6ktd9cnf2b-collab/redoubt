@@ -480,11 +480,28 @@ nach dem Beenden gespeichert. Spieltempo, Auflösung und Effekte bleiben gleich.
 
 ## Gruppen und Befehle
 
+Oben links stehen Ort und Datum. Zeige auf den Ortsnamen, um die
+Spielweise zu sehen. Daneben stellst du mit **F2** die Autonomie ein.
+In der Mitte siehst du im [HQ-Gefecht](screenshots/spiel/kopf-hq.png)
+den Zustand beider Hauptquartiere und in der Grabenherrschaft den
+Punktestand. In der Spielweise [Wechselnde Front](screenshots/spiel/kopf-front.png)
+markiert der weiße Ring das aktuelle Ziel. Darunter stehen Runde,
+Restzeit und nächstes Ziel. In der Kampagne und im Übungsheft findest
+du dort deinen Auftrag und deinen Fortschritt.
+
+Die Kiste rechts zeigt den Nachschub, die Geschosse daneben die
+Artilleriemunition. Zeige für Einzelheiten auf das jeweilige Symbol.
+**F1** öffnet die Hilfe. Ganz rechts pausierst du die Partie.
+Im **1 gegen 1** öffnet ein Klick auf **Esc** das Menü und die Partie läuft weiter.
+
 Links stehen deine sechs **Gruppen**, darunter die **Züge** und die
 [Gebäude](#einheiten-und-bauten). Jeder Zug hat eine Zeile mit Stärke
 und Auftrag. Bei vielen Zügen und Gebäuden blätterst du mit dem Mausrad,
 dem Trackpad oder den beiden Pfeilen neben der Überschrift. Der Pfeil oben klappt
-die Seitenleiste ein und aus.
+die Seitenleiste ein und aus. Auf dem freien Gelände unter der letzten
+Zeile kannst du Einheiten auswählen und Befehle geben. Die
+[Spielaufnahmen im Vergleich](Abnahme.md#kopfzeile-und-seitenleiste-auf-allen-karten--20-dezember-2026)
+zeigen, wie sich beide Leisten an die Spielweise anpassen.
 
 1. Wähle Einheiten auf der Karte mit Klick oder Rahmen. Halte **Umschalt**
    gedrückt, um einzelne Einheiten hinzuzufügen oder aus der Auswahl zu nehmen.

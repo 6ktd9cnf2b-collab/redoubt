@@ -1,3 +1,71 @@
+# Kopfzeile und Seitenleiste auf allen Karten · 20. Dezember 2026
+
+Die Grabenherrschaft in [Pozières](screenshots/spiel/kontext-pozieres.png)
+war die Vorlage. Im signierten macOS-Export blieben Ort und Datum,
+Autonomie, Ziele, Nachschub, Munition, Hilfe und Menü in allen
+Spielweisen an derselben Stelle. Die folgenden Aufnahmen zeigen,
+wie sich der Inhalt je nach Spielregel ändert.
+
+| Spielaufnahme | Kopfzeile | Seitenleiste |
+| --- | --- | --- |
+| [HQ-Gefecht in Pozières](screenshots/spiel/kopf-hq.png) | Beide HQ-Balken und die Ziele A und B | Ein Mitglied des ersten Zugs ist ausgewählt. |
+| [Grabenherrschaft in Beaumont-Hamel](screenshots/spiel/kontext-beaumont.png) | Punkte, Zuwachs je Sekunde und drei Gräben | Unter der Waffenfabrik bleibt Gelände frei. |
+| [Wechselnde Front in Beaumont-Hamel](screenshots/spiel/kopf-front.png) | Der weiße Ring um B liegt im Rahmen. Nach 15 Sekunden folgt A. | Der Rahmen endet nach den drei Gebäudezeilen. |
+| [Kampagne in Serre](screenshots/spiel/kontext-serre.png) | Gehaltene Gräben, Auftrag und Haltezeit für B | Alle drei Züge und Gebäude sind erreichbar. |
+| [Freie Übung in La Boisselle](screenshots/spiel/la-boisselle.png) | Seitenwechsel mit F3 und unbegrenzte Vorräte | Alle sechs Gruppenplätze sind frei. |
+| [Zwei Abschnitte im Übungsheft](screenshots/spiel/zwei-abschnitte.png) | Ziel und Hinweis lassen Platz für Zeitlupe und Seitenwechsel. | Die Kaserne ist einsatzbereit. |
+
+Beim [Vergleich](Erweiterungen.md#kontextleiste-auf-allen-karten-prüfen)
+mit ausgewählter Infanterie bei 1024 × 640 Pixeln war die Mitte der
+Kopfzeile (362 × 32 ab 331, 7) für jede Gefechtsart auf beiden Karten
+pixelgleich. Das galt je Seite auch für die fünf freien Übungen. Die
+Gruppenplätze (112 × 122 ab 6, 57 bzw. ab 6, 87 bei wechselnder Front)
+stimmten beim Vergleich der Karten überein. Die Aufnahmen zur
+Kontextleiste unten zeigen nun auch die gemeinsame Kopf- und Seitenleiste.
+
+Die Prüfung lief für beide Seiten bei 1024 × 640 und 3456 × 2168 Pixeln.
+Insgesamt prüfte sie 208 Spielstarts mit 23.112 Auswahlen. Jeder der vier
+Läufe umfasste sechs Gefechte, fünf freie Übungen, die fünf Missionen
+und die zwölf Aufgaben in den drei Varianten des Übungshefts. Die
+Herausforderungen verwendeten den Startwert 10001.
+
+Ein alliierter Vollbildlauf brach mit `EXC_BAD_ACCESS` im Hauptthread
+ab. Die Ursache ist offen. Zwei Wiederholungen mit `--always-on-top`
+und `--disable-vsync` sowie ein Lauf mit den dokumentierten
+Standardeinstellungen bestanden mit derselben App. Alle drei Protokolle
+stimmten für die 52 Spielstarts überein.
+
+Im Fenster und im Vollbild hatten zwölf HQ-Gefechte, zwölf Grabenpartien
+und 22 Übungsläufe jeweils dieselben Ergebnisse. F1, F2, F3, Zeitlupe,
+Minikarte, das Ein- und Ausklappen und die [laufende Produktion](screenshots/spiel/produktion.png)
+blieben bedienbar. Der Kampagnentest erreichte 11 von 15 Sternen.
+Im lokalen Netzwerktest auf einem Mac liefen die sechs Partien als
+Gastgeber in Beaumont-Hamel und als Gast in Pozières.
+
+In der freien Übung in Serre behandelte der bisherige Test eigene
+Fußtrupps als dauerhafte Hindernisse. Die Wegprüfung vergleicht nun die
+gezeichnete Route mit der Vorschau des Spielkerns vor dem Befehl. In
+Serre, Longueval und La Boisselle stimmten auf beiden Seiten Ziel und
+Weg nach Klicks auf das Gelände und die Minikarte überein.
+
+Die Aufnahme in Pozières zeigte gleichzeitig die gegnerische Einnahme
+von A, das Ausrufezeichen am umkämpften Graben B und den eigenen Graben C.
+Die Fortschrittsbögen und das Ausrufezeichen blieben innerhalb des Rahmens.
+In Beaumont-Hamel waren bei eingeklappter Seitenleiste alle drei
+Restzeiten unter den Zielbuchstaben lesbar.
+
+Die vier [Kameravergleiche](../Game/FieldViewportCheck.cs) in Beaumont-Hamel
+und Pozières bestanden bei beiden Fenstergrößen. Beim Schwenken, nach dem
+Einklappen sowie in der Übersicht und aus der Nähe blieb der mittlere
+Fehler am Bildrand unter einer RGB-Stufe je Farbkanal. Im Vollbild mit
+46 Trupps und Zoom 10 zeichneten sich Kopf- und Seitenleiste je 32-mal in
+480 Bildern neu, einmal je Simulationsschritt.
+
+Im Großgefecht in Serre waren alle 39 Trupps sichtbar. Bei Zoom 10 lag
+der Median der Bildzeit im Vollbild auf dem M2 Pro bei 14,94 ms für die
+Alliierten und 14,83 ms für das Deutsche Reich. In der Übersicht bei
+Zoom 29 waren es 16,32 und 16,58 ms.
+
 # Kontextleiste auf allen Karten · 20. Dezember 2026
 
 Im signierten macOS-Export auf dem M2 Pro blieb die Kontextleiste auf
@@ -9,7 +77,7 @@ aus dem ersten Zug bei 1024 × 640 Pixeln.
 | Spielaufnahme | Spielweise | Ziele | Was sich oberhalb der Leiste ändert |
 | --- | --- | --- | --- |
 | [Pozières](screenshots/spiel/kontext-pozieres.png) | Grabenherrschaft | A, B, C | Die Referenz zeigt den Punktestand über dem Gelände. |
-| [Beaumont-Hamel](screenshots/spiel/kontext-beaumont.png) | Grabenherrschaft | A, B, C | Kopfzeile und Gruppenleiste begrenzen das Spielfeld. |
+| [Beaumont-Hamel](screenshots/spiel/kontext-beaumont.png) | Grabenherrschaft | A, B, C | Die Gruppenleiste endet unter der Waffenfabrik. |
 | [La Boisselle](screenshots/spiel/kontext-la-boisselle.png) | Freie Übung | A, B | F3 wechselt die Seite. |
 | [Longueval](screenshots/spiel/kontext-longueval.png) | Freie Übung | A, B | Beide Seiten verfügen über unbegrenzten Nachschub. |
 | [Serre](screenshots/spiel/kontext-serre.png) | Kampagne | A, B, C | Die Missionszeile zeigt die Haltezeit für B. |

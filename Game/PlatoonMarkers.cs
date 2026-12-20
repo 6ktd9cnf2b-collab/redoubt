@@ -24,7 +24,7 @@ public partial class Main
         clustered.Clear();
         if (camera.Size<20 || view.Platoons.Length==0) return;
         var reserved=new List<Rect2>();
-        if (Instruments && LeftEdge>0) reserved.Add(VisibleRail);
+        if (LeftEdge>0) reserved.Add(VisibleRail);
         for (int i=0;i<Location.Zones.Count;i++)
             reserved.Add(new(MapBadge(i)-Vector2.One*21,Vector2.One*42));
         foreach (var p in view.Own)

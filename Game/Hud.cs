@@ -18,9 +18,9 @@ public partial class Main
     private static readonly Color Enemy = new("ff8865");
     private static readonly Color Hairline = new("636656");
     internal Rect2 MiniMap => new(8,DeckTop+6,Rail-16,Deck-12);
-    internal Rect2 SideButton => Exercise==null ? new(Size.X*.5f+67,9,193,44) : new(Size.X-209,66,193,44);
+    internal Rect2 SideButton => Exercise==null ? new(ObjectivePlate.End.X-195,10,183,42) : new(Size.X-209,66,193,44);
     internal Rect2 KeyButton => new(Size.X-119,12,44,38);
-    internal Rect2 AmmunitionArea => new(Size.X-266,5,142,52);
+    internal Rect2 AmmunitionArea => new(SupplyPlate.End.X-133,SupplyPlate.Position.Y,133,SupplyPlate.Size.Y);
     private string AmmunitionHint => view.UnlimitedSupply ? "In der freien Übung ist die Artilleriemunition unbegrenzt." :
         $"Alle {Battle.DeliveryTicks/Battle.TicksPerSecond} s kommen {Battle.BaseAmmunitionDelivery} plus 1 je eigener Zone. " +
         $"Pro Schuss   ·   Leicht {Kind.Light.Info().AmmunitionCost}   ·   Feld {Kind.Field.Info().AmmunitionCost}" +
@@ -83,94 +83,6 @@ public partial class Main
             p.GrenadeAt >= view.Tick || p.FireAt >= view.Tick || p.Firing(previous.Tick) ||
             p.Response != null || p.Assignment != null ||
             session.Selection.Contains(p.Id) && view.Stance(p) != previous.Stance(p));
-
-    private void DrawTop()
-    {
-        if (Instruments)
-        {
-            DrawInstruments();
-            return;
-        }
-        float middle = Size.X / 2;
-        Fill(new(0, 0, Size.X, Header), Ink);
-        Fill(new(0, Header - 1, Size.X, 1), new("ad8d57"));
-        Text(Location.Name, 22, 28, 20, Ivory);
-        Text(Stage!=null ? $"Die Somme   /   Mission {(int)Stage.Id+1} von 5" :
-            FrontMode ? $"Wechselnde Front   /   {ModeName}" : Exercise!=null ? $"Übungsheft   /   {ModeName}" : Location.TrenchVictory ? $"Grabenherrschaft   /   {ModeName}" :
-            $"{Location.Date}    /    {ModeName}", 22, 49, 13, Muted);
-        AutonomyStatus();
-        void Health(Piece? hq, float x, Color tint, string title)
-        {
-            float percent = hq == null ? 0 : (float)hq.Health / hq.Stats.Health;
-            float width = 202;
-            if (x<AutonomyButton.End.X+12)
-            {
-                width -= AutonomyButton.End.X+12-x;
-                x = AutonomyButton.End.X+12;
-            }
-            Text(title, x, 25, 14, tint);
-            Text($"{Mathf.CeilToInt(percent * 100)} %", x + width-45, 25, 14, Ivory);
-            Fill(new(x, 35, width, 7), new("364342"));
-            Fill(new(x, 35, width * percent, 7), tint);
-            for (int i = 1; i < 10; i++)
-                Fill(new(x + width * i/10, 35, 1, 7), Ink);
-        }
-        DrawModeStrip();
-        if (view.Front is { } front)
-        {
-            RoundScore(middle-278,Player,front);
-            RoundScore(middle+129,Player.Other(),front);
-        }
-        else if (Stage?.Id is Chapter.Serre or Chapter.Beaumont)
-        {
-            Text("Deine Gräben   "+view.Control.Count(c=>c==Player),middle-273,37,16,Mine);
-            Text("Gegner   "+view.Control.Count(c=>c==Player.Other()),middle+138,37,16,Enemy);
-        }
-        else if (Location.TrenchVictory)
-            DrawScores(middle);
-        else
-            Health(view.Own.FirstOrDefault(p => p.Kind == Kind.HQ), middle - 273, Mine, "Eigenes HQ");
-        if (session.Attempt is { } run)
-            DrawLessonStrip(run);
-        if (CanSwitch)
-        {
-            var button = SideButton;
-            Fill(button,button.HasPoint(cursor) ? Hover : Slate);
-            Frame(button,Brass);
-            Text(Player==Redoubt.Side.Blue ? "Alliierte" : "Deutsches Reich",button.Position.X+11,button.Position.Y+18,15,Mine);
-            Text("Seite wechseln",button.Position.X+11,button.Position.Y+35,13,Ivory);
-            Text("F3",button.End.X-22,button.Position.Y+27,15,Brass,true);
-        }
-        else if (!Location.TrenchVictory)
-            Health(view.Contacts.FirstOrDefault(p => p.Kind == Kind.HQ), middle + 71, Enemy, "Gegnerisches HQ");
-        for (int i = 0; i < view.Control.Length; i++)
-            HeaderObjective(i);
-        float stock = Size.X - 394;
-        float ammo = AmmunitionArea.Position.X;
-        Text("NACHSCHUB", stock, 21, 12, Brass);
-        Text("MUNITION", ammo, 21, 12, Brass);
-        if (view.UnlimitedSupply)
-        {
-            Text("Unbegrenzt",stock,47,18,Ivory);
-            Text("Unbegrenzt",ammo,47,18,Ivory);
-        }
-        else
-        {
-            Text(view.Supply.ToString(),stock,47,20,Ivory);
-            Text($"+{view.Income} / s",stock+59,46,15,Brass);
-            Text($"{view.Ammunition}/{Battle.MaxAmmunition}",ammo,47,20,
-                view.Ammunition<Kind.Heavy.Info().AmmunitionCost ? Enemy : Ivory);
-            Text($"+{view.AmmunitionDelivery} in {view.DeliverySeconds} s",ammo+65,46,13,Brass);
-        }
-        Fill(KeyButton,KeyButton.HasPoint(cursor) ? Hover : Slate);
-        Frame(KeyButton,Hairline);
-        Text("F1",KeyButton.GetCenter().X,37,16,Brass,true);
-        Fill(PauseButton, PauseButton.HasPoint(cursor) ? new("46544f") : new("293636"));
-        Frame(PauseButton, Hairline);
-        if (duel!=null) Text("Esc",PauseButton.GetCenter().X,37,15,Ivory,true);
-        else for (int i = 0; i < 2; i++)
-            Fill(new(Size.X - 49 + 10 * i, 23, 5, 16), Ivory);
-    }
 
     private void Diamond(Vector2 p, float r, Color c)
     {
@@ -589,7 +501,7 @@ public partial class Main
                     foreach (var next in path)
                     {
                         var to = Screen(next);
-                        if (Instruments && p.Assignment?.Kind==OrderKind.Capture)
+                        if (PozieresTrenchMatch && p.Assignment?.Kind==OrderKind.Capture)
                         {
                             // Keep the route legible over sunlit chalk.
                             canvas.DrawDashedLine(from,to,new Color(Ink,.83f),5,6);

@@ -149,8 +149,11 @@ public partial class Main
             crater.Center with { X=crater.Center.X+(Player==Side.Blue ? 6 : -6) };
         var unit = view.Own.Where(p=>p.Kind==Kind.Infantry).MinBy(p=>p.Cell.Distance(crater?.Center ?? target))!;
         session.Select([unit.Id],false);
-        var occupied = view.Own.Concat(view.Contacts).OccupiedCells();
-        var expected = view.Board.Route(unit.Cell,target,occupied,view.Breaches);
+        // Friendly foot troops can share a passage. Compare the drawn route
+        // with the pre-order preview, including its first-step occupancy rules.
+        var expected = Battle.PreviewWalk(view,unit,target)?.Path;
+        if (expected is not { Length:>0 } || expected[^1]!=target)
+            throw new Exception($"Kein Vorschauweg für {Player} von {unit.Cell} nach {target}");
         foreach (var position in new[]{Screen(target),MiniPoint(target)})
         {
             session.Order([unit.Id],OrderKind.Stop);
@@ -160,7 +163,7 @@ public partial class Main
             order(position);
             hud.QueueRedraw();
             await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-            if (session.View.Own.Single(p=>p.Id==unit.Id).Target!=target || expected==null ||
+            if (session.View.Own.Single(p=>p.Id==unit.Id).Target!=target ||
                 !routes.TryGetValue((unit.Cell,target,0),out var path) || !path.SequenceEqual(expected) ||
                 crater!=null && (path.Any(crater.Basin) || !path.Any(crater.Contains)))
                 throw new Exception($"Wegvorschau {Player} von {unit.Cell} nach {target} bei {position}");

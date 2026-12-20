@@ -403,7 +403,11 @@ und Eröffnungen mit den regulären Starttrupps ab.
 ## Produktion und Bewegung
 
 Die [Seitenleiste](../Game/CommandPanel.cs) zeigt Gruppen, je eine Zeile
-pro Zug, das eigene HQ sowie Kasernen und Waffenfabriken. Fehlt eine
+pro Zug, das eigene HQ sowie Kasernen und Waffenfabriken. `VisibleRail`
+endet bei kurzen Listen unter der letzten Zeile. Verwende dieses Rechteck
+für den Rahmen, die Trefferprüfung und den Platz für Zugschilder. Die
+Kamera zentriert weiterhin auf `FieldArea`. Unter der Liste nimmt die
+Karte bis zum linken Fensterrand Befehle an. Fehlt eine
 Kaserne oder Waffenfabrik, öffnet ein Klick die Bauvorschau. Bei HQ und
 fertigen Produktionsgebäuden öffnet das Überfahren der gesamten Zeile
 das Menü. `PreviewProduction` verwendet dieselben Zeilen wie die
@@ -1132,8 +1136,9 @@ Seite. Prüfe in `CheckTrails` in [Benchmark.cs](../Game/Benchmark.cs)
 auch den Verlust des Sichtkontakts.
 
 [FieldViewport.cs](../Game/FieldViewport.cs) beschränkt die 3D-Ausgabe
-im laufenden Spiel auf das sichtbare Rechteck mit einem Rand für
-Umgebungsverdeckung und Kantenglättung. Die Kamera im `SubViewport`
+im laufenden Spiel auf `RenderArea` mit einem Rand für Umgebungsverdeckung
+und Kantenglättung. Das Gelände reicht hinter die getrennten Felder der
+Kopfzeile und die einklappbare Seitenleiste. Die Kamera im `SubViewport`
 teilt sich die Welt mit der Fensterkamera. Bei orthografischer Projektion
 bleibt die Höhe pro physischem Pixel gleich. Der Versatz der Bildmitten
 verschiebt die Kamera entlang ihrer lokalen Achsen. Das Fenster zeichnet
@@ -1148,8 +1153,8 @@ Für die Kantenglättung kommen 21 physische Pixel hinzu. Dadurch bleiben
 die Puffer beim Schwenken und innerhalb eines Zoombereichs gleich groß.
 Unter Zoom 5, bei Pause, auf der taktischen Karte, bei ausgeblendeter
 Oberfläche oder während eines Fensterwechsels übernimmt die Fensterkamera.
-Es gibt pro Bild nur eine aktive 3D-Ausgabe. Bei Änderungen an deckenden
-Leisten `FieldArea` und die Bedingungen für den Ausschnitt mitprüfen.
+Es gibt pro Bild nur eine aktive 3D-Ausgabe. Prüfe bei Änderungen an den
+Leisten auch `RenderArea`, `InField` und die Bedingungen für den Ausschnitt.
 
 Bei ruhender Kamera berechnet [GroundRelief.cs](../Game/GroundRelief.cs)
 nach zwölf Bildern die Helligkeiten beider Bodentexturen, die feine
@@ -1388,12 +1393,19 @@ Abmessungen des Spielfelds und die Klickflächen.
 
 ## Kontextleiste auf allen Karten prüfen
 
+[FieldInstruments.cs](../Game/FieldInstruments.cs) zeichnet die Kopfzeile
+für alle Karten und Spielweisen. Die erste Reihe belegt 62 logische Pixel.
+In der Mitte stehen je nach Regeln die HQ-Balken, Punkte, gehaltenen
+Gräben oder Rundensiege. [Objectives.cs](../Game/Objectives.cs) legt die
+Zielbuchstaben und ihre Klickflächen fest. Die zweite Reihe erhöht die
+Kopfzeile bei wechselnder Front und in der Kampagne auf 104, im Übungsheft
+auf 118 Pixel. Halte den Seitenwechsel und die Zeitlupe darin frei.
+
 [ContextOrders.cs](../Game/ContextOrders.cs) wählt die Leiste anhand der
 gesamten Auswahl. Alle markierten Einheiten müssen einsatzbereite Fußtrupps
 oder Geschütze sein. Mit MG-Nestern, Flugzeugen oder Gebäuden bleiben
-die bisherigen Bedienelemente erhalten. `Instruments` bestimmt in der
-Grabenherrschaft von Pozières weiterhin die Kopfzeile, die Seitenleiste
-und den Spielfeldausschnitt. Der untere Rand belegt überall 130 logische Pixel.
+die bisherigen Bedienelemente erhalten. Der untere Rand belegt überall
+130 logische Pixel.
 
 [FieldInstruments.cs](../Game/FieldInstruments.cs) zeichnet das Seitenporträt
 mit den Symbolen aus [Emblems.cs](../Game/Emblems.cs).
@@ -1404,7 +1416,7 @@ dem Abbruch die Flächen für Klicks und Hinweise.
 
 ```sh
 app="$PWD/build/Redoubt.app/Contents/MacOS/Redoubt"
-bilder="$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen/Kontext-154"
+bilder="$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen/Instrumente"
 mkdir -p "$bilder/alliierte" "$bilder/deutsch"
 "$app" --fullscreen -- --benchmark --kontextleiste --alle-karten --klein --aufnahme="$bilder/alliierte"
 "$app" --fullscreen -- --benchmark --kontextleiste --alle-karten --klein --deutsch --aufnahme="$bilder/deutsch"
@@ -1413,7 +1425,10 @@ mkdir -p "$bilder/alliierte" "$bilder/deutsch"
 ```
 
 [ControlsCheck.cs](../Game/ControlsCheck.cs) beginnt mit der Grabenherrschaft
-in Pozières. Für jede der 511 nichtleeren Kombinationen aus sechs
+in Pozières. Bei jedem Start prüft `CheckInstruments` die Rahmen und
+Klickflächen der Kopfzeile, die Hinweise für Ort, Nachschub und Munition
+sowie die Zeilen der Seitenleiste und das freie Gelände darunter.
+Für jede der 511 nichtleeren Kombinationen aus sechs
 Fußtrupparten und drei Geschützklassen speichert der Test die Beschriftung,
 Taste und Klickfläche jedes Direktbefehls und Menüs. Er vergleicht damit
 Beaumont-Hamel, beide HQ-Gefechte, beide Partien mit wechselnder Front
@@ -1424,8 +1439,14 @@ Die fünf Kampagnenmissionen und alle zwölf Aufgaben des Übungshefts
 verwenden ihre eigenen Aufstellungen. Der Test öffnet jede Aufgabe geführt,
 selbstständig und als Herausforderung mit Startwert 10001. Er prüft die
 Zielbuchstaben der jeweiligen Karte einschließlich beider Varianten von Serre.
-Der [lokale Netzwerktest](Netzwerk.md#prüfungen-wiederholen) prüft dieselbe
-Leiste im 1 gegen 1.
+Der [lokale Netzwerktest](Netzwerk.md#prüfungen-wiederholen) prüft alle
+drei Leisten im 1 gegen 1.
+
+Prüfe für die freie Übung zusätzlich `--la-boisselle` und `--uebungskarten`.
+[LaBoisselleCheck.cs](../Game/LaBoisselleCheck.cs) klickt das gleiche Ziel
+auf dem Gelände und auf der Minikarte an. Der gezeichnete Weg muss mit
+der [Vorschau des Spielkerns](../Core/TravelPreview.cs) vor dem Auftrag
+übereinstimmen. Das gilt auch bei dicht stehenden eigenen Fußtrupps.
 
 Für eine Einzelaufnahme lasse `--alle-karten` weg. Ohne weitere Optionen
 startet das HQ-Gefecht in Beaumont-Hamel. Mit `--pozieres` wechselst du

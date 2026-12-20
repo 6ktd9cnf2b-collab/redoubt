@@ -179,11 +179,11 @@ public partial class Main
     {
         var lesson = run.Lesson;
         bool own = run.Ended || Player==lesson.Start.Side;
-        Line(new(0,59),new(Size.X,59),Hairline);
+        Plate(MissionPlate);
         string title=lesson.Start.Id switch {
             LessonBook.Passage => "Feindkontakt", LessonBook.Bounds => "Sprungwechsel", _ => lesson.Title
         };
-        Text(title,22,82,title.Length>19 ? 14 : 16,Brass,false,193);
+        Title(title,22,82,StripFont(title,193,18),Brass);
         Text($"Noch {Math.Ceiling((lesson.Limit-view.Tick)*Session.StepSeconds)} s",22,104,16,Ivory);
         string hint = Guide.Text ?? run.Hint(Player);
         if (hint!="" && lesson.Start.Id==LessonBook.Passage && run.Current==1 &&
@@ -203,7 +203,7 @@ public partial class Main
         string goal = run.Ended ? $"{run.Completed} von {run.Required} erreicht" :
             $"Ziel {run.Completed+1} von {run.Required}    ·    {lesson.Goals[run.Current].Title}";
         if (run.Status!="" && !run.Ended) goal+="    ·    "+run.Status;
-        Text(own ? goal : "Perspektive der Gegenseite",229,82,16,
+        Text(own ? $"{lesson.ModeName}   ·   {goal}" : "Perspektive der Gegenseite",229,82,16,
             run.Lesson.Start.Id==LessonBook.Drum && run.Completed==2 ? Brass : Ivory,false,SlowButton.Position.X-245);
         Text(!own ? "Mit F3 zurück zur Aufgabe" : hint.Length>0 ? hint :
             lesson.Plan?.Brief ?? $"{lesson.Assignment}    ·    {lesson.Profile}",229,104,15,Muted,false,SlowButton.Position.X-245);

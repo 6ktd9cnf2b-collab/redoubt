@@ -10,7 +10,11 @@ public partial class Main
 
     internal Vector2 ZoneBadge(int i) =>
         new(Size.X*.5f + (i-(Location.Zones.Count-1)*.5f)*(Location.TrenchVictory ? 78 : 46),
-            Location.TrenchVictory ? 20 : 30);
+            Location.TrenchVictory ? 24 : 30);
+
+    // Keep progress arcs, the active front and contested badges clear of the frame.
+    private int HeaderRadius => view.Front!=null ? 13 : Location.TrenchVictory ? 14 : 20;
+    private static readonly Vector2 HeaderContestOffset=new(16,-8);
 
     private static int Remaining(CaptureState capture) =>
         Mathf.CeilToInt((Battle.CaptureTicks-capture.Ticks)*Session.StepSeconds);
@@ -25,14 +29,14 @@ public partial class Main
     private void HeaderObjective(int i)
     {
         var at=ZoneBadge(i);
-        ZoneMarker(i,at,Location.TrenchVictory ? 16 : 20);
+        ZoneMarker(i,at,HeaderRadius,inHeader:true);
         if (!Location.TrenchVictory) return;
         if (Guide.Zone==i)
         {
             Arrow(at-Vector2.Right*28,1,Brass);
             Arrow(at+Vector2.Right*28,-1,Brass);
         }
-        Text(Countdown(i),at.X,Instruments ? 52 : 55,13,view.Captures[i].Claimant==Player ? Mine : Enemy,true);
+        Text(Countdown(i),at.X,52,13,view.Captures[i].Claimant==Player ? Mine : Enemy,true);
     }
 
     private (Vector2 Edge,Vector2 Badge) MarkerPosition(Zone zone)
@@ -75,12 +79,16 @@ public partial class Main
     private int? ZoneAt(Vector2 point)
     {
         for (int i=0; i<Location.Zones.Count; i++)
+        {
             if (point.DistanceSquaredTo(ZoneBadge(i)) <= 22*22 ||
-                Location.TrenchVictory && new Rect2(ZoneBadge(i).X-38,38,76,21).HasPoint(point) ||
-                blueprint==null && !Targeting && expanded==null &&
-                (MiniMap.HasPoint(point) && point.DistanceSquaredTo(MiniBadge(i)) <= 8*8 ||
-                 OnMap(point) && point.DistanceSquaredTo(MapBadge(i)) <= 17*17))
+                Location.TrenchVictory && new Rect2(ZoneBadge(i).X-38,38,76,21).HasPoint(point))
                 return i;
+            if (blueprint!=null || Targeting || expanded!=null) continue;
+            if (MiniMap.HasPoint(point) && point.DistanceSquaredTo(MiniBadge(i)) <= 8*8) return i;
+            if (!OnMap(point)) continue;
+            var badge=MapBadge(i);
+            if (InField(badge) && point.DistanceSquaredTo(badge)<=17*17) return i;
+        }
         return null;
     }
 
@@ -97,7 +105,7 @@ public partial class Main
         return $"{owner}   ·   {who} in {remaining} s";
     }
 
-    private void ZoneMarker(int i, Vector2 center, float size)
+    private void ZoneMarker(int i, Vector2 center, float size, bool inHeader=false)
     {
         var tint = ZoneColor(i);
         if (view.Front?.Active==i)
@@ -116,7 +124,7 @@ public partial class Main
         var capture = view.Captures[i];
         if (capture.Contested)
         {
-            var badge = center+new Vector2(12,-12);
+            var badge = center+(inHeader ? HeaderContestOffset : new Vector2(12,-12));
             canvas.DrawCircle(badge,8,Ink);
             Text("!",badge.X,badge.Y+5,14,Brass,true);
         }
@@ -126,19 +134,6 @@ public partial class Main
             canvas.DrawArc(center,size+2,-Mathf.Pi/2,Mathf.Tau*progress-Mathf.Pi/2,40,
                 capture.Claimant==Player ? Mine : Enemy,3,true);
         }
-    }
-
-    private void DrawScores(float middle)
-    {
-        void Score(float left, string title, int points, Color tint)
-        {
-            Text(title,left,25,13,tint);
-            Text(view.Finished ? $"{points} Pkt." : $"{points} / {Battle.VictoryScore}",left+83,25,13,Ivory);
-            Fill(new(left,35,149,7),Trim);
-            Fill(new(left,35,149*Math.Min(1,points/(float)Battle.VictoryScore),7),tint);
-        }
-        Score(middle-278,$"Du   +{view.Control.Count(c=>c==Player)}/s",view.Score,Mine);
-        Score(middle+129,$"Gegner   +{view.Control.Count(c=>c==Player.Other())}/s",view.RivalScore,Enemy);
     }
 
     private void DrawCaptureNotice()
@@ -183,14 +178,15 @@ public partial class Main
             if (!Location.TrenchVictory)
             {
                 Ellipse(at,Pixels*1.28f,new Color(tint,.85f),2);
-                ZoneMarker(i,MapBadge(i),17);
+                var badge=MapBadge(i);
+                if (InField(badge)) ZoneMarker(i,badge,17);
                 continue;
             }
 
             // Follow the irregular banks, including breached cells. Reuse
             // the same contour as the trench renderer in every camera angle.
             if (!FieldBounds.Grow(Pixels*5+70).HasPoint(at)) continue;
-            if (!Instruments || view.Control[i]!=null || view.Captures[i].Contested)
+            if (!PozieresTrenchMatch || view.Control[i]!=null || view.Captures[i].Contested)
             {
                 foreach (var loop in landscape.Outline(Location,Player,zone.Cell))
                 {
@@ -200,12 +196,13 @@ public partial class Main
                 }
             }
             var (edge,marker) = MarkerPosition(zone);
+            if (!InField(marker)) continue;
             Line(edge,marker,tint,1.6f);
             ZoneMarker(i,marker,17);
-            if (Pixels < 32 || !InField(marker)) continue;
-            string detail = Instruments && view.Control[i]==null && view.Captures[i] is { Contested:false, Claimant:not null } timer
+            if (Pixels < 32) continue;
+            string detail = PozieresTrenchMatch && view.Control[i]==null && view.Captures[i] is { Contested:false, Claimant:not null } timer
                 ? $"{Remaining(timer)} s" : ZoneStatus(i);
-            if (Instruments && view.Captures[i].Claimant is Redoubt.Side taking)
+            if (PozieresTrenchMatch && view.Captures[i].Claimant is Redoubt.Side taking)
                 tint = taking==Player ? Mine : Enemy;
             var label = new Rect2(marker+new Vector2(26,-13),
                 new Vector2(interfaceFont.GetStringSize(detail,fontSize:14).X+22,26));
@@ -213,7 +210,7 @@ public partial class Main
                 label.Position -= Vector2.Right*(label.Size.X+52);
             Fill(label,Ink);
             Frame(label,tint);
-            Text(detail,label.Position.X+11,label.Position.Y+18,14,Instruments ? tint : Ivory);
+            Text(detail,label.Position.X+11,label.Position.Y+18,14,PozieresTrenchMatch ? tint : Ivory);
         }
     }
 }

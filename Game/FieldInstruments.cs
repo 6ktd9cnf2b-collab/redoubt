@@ -5,9 +5,6 @@ using System.Linq;
 
 public partial class Main
 {
-    // Only the header, sidebar and field framing are specific to Pozières.
-    // The bottom strip follows the selection in BuildCommands on every map.
-    private bool Instruments => Location==Somme.TrenchMaps[1] && Stage==null && Exercise==null && !FrontMode;
     private readonly SystemFont displayType = new() { FontNames=["Iowan Old Style","Georgia","Times"] };
     private Texture2D? alliedPrint, germanPrint;
     private static readonly Color Bronze = new("bea374"), Burnish = new("745f42");
@@ -31,25 +28,96 @@ public partial class Main
         Line(new(a.X+cut,b.Y-3),b-new Vector2(cut,3),Burnish);
     }
 
-    private void DrawInstruments()
+    private static Rect2 LocationPlate => new(9,6,205,51);
+    private Rect2 ObjectivePlate => new(Size.X*.5f-262,4,524,54);
+    private Rect2 SupplyPlate => new(Size.X-405,6,260,51);
+    private Rect2 MissionPlate => new(9,62,Size.X-18,Header-65);
+    private string LocationHint => Stage!=null ? $"Die Somme   ·   Mission {(int)Stage.Id+1} von {CampaignMission.All.Count}   ·   {ModeName}" :
+        Exercise!=null ? $"Übungsheft   ·   {ModeName}" : Practice ? ModeName :
+        $"{(FrontMode ? "Wechselnde Front" : Location.TrenchVictory ? "Grabenherrschaft" : "HQ-Gefecht")}   ·   {ModeName}";
+
+    private void DrawTop()
     {
-        float mid = Size.X/2, stock=Size.X-394, ammo=AmmunitionArea.Position.X;
-        Plate(new(9,6,205,51));
-        var origin=new Vector2(49,39);
+        DrawLocation();
+        AutonomyStatus();
+        DrawStandings();
+        DrawSupply();
+        Plate(KeyButton,6);
+        Plate(PauseButton,6);
+        Text("F1",KeyButton.GetCenter().X,37,16,KeyButton.HasPoint(cursor) ? Mine : Ivory,true);
+        var tone=PauseButton.HasPoint(cursor) ? Mine : Ivory;
+        if (duel!=null) Text("Esc",PauseButton.GetCenter().X,37,15,tone,true);
+        else for (int i=0;i<2;i++) Fill(new(Size.X-49+10*i,23,5,16),tone);
+
+        if (session.Attempt is { } run) DrawLessonStrip(run);
+        else DrawModeStrip();
+        if (CanSwitch)
+        {
+            var button = SideButton;
+            Fill(button,button.HasPoint(cursor) ? Hover : Slate);
+            Frame(button,Brass);
+            Text(Player==Redoubt.Side.Blue ? "Alliierte" : "Deutsches Reich",button.Position.X+11,button.Position.Y+18,15,Mine);
+            Text("Seite wechseln",button.Position.X+11,button.Position.Y+35,13,Ivory);
+            Text("F3",button.End.X-22,button.Position.Y+27,15,Brass,true);
+        }
+    }
+
+    private void DrawLocation()
+    {
+        Plate(LocationPlate);
+        // Give longer names more room without moving the F2 button.
+        bool wide=displayType.GetStringSize(Location.Name,fontSize:19).X>103;
+        float divider=wide ? 57 : 86, x=wide ? 66 : 101;
+        var origin=new Vector2(wide ? 33 : 49,39);
+        float scale=wide ? .73f : 1;
         for (int i=0;i<19;i++)
         {
-            var ray=Vector2.FromAngle(Mathf.Pi+i*Mathf.Pi/18);
+            var ray=Vector2.FromAngle(Mathf.Pi+i*Mathf.Pi/18)*scale;
             Line(origin+ray*13,origin+ray*(i%2==0 ? 24 : 19),Bronze,i%2==0 ? 1.6f : 1);
         }
-        canvas.DrawArc(origin,10,Mathf.Pi,Mathf.Tau,20,Brass,3,true);
-        Line(origin-new Vector2(23,-3),origin+new Vector2(23,3),Bronze);
-        Line(new(86,15),new(86,48),Burnish);
-        Title(Location.Name,101,31,23,Ivory);
-        Text(Location.Date,102,48,13,Brass);
-        AutonomyStatus();
+        canvas.DrawArc(origin,10*scale,Mathf.Pi,Mathf.Tau,20,Brass,3,true);
+        Line(origin+new Vector2(-23*scale,3),origin+new Vector2(23*scale,3),Bronze);
+        Line(new(divider,15),new(divider,48),Burnish);
+        Title(Location.Name,x,31,StripFont(Location.Name,LocationPlate.End.X-x-10,23),Ivory);
+        Text(Location.Date,x+1,48,13,Brass);
+    }
 
-        Plate(new(mid-262,4,524,54));
+    private void DrawStandings()
+    {
+        float mid=ObjectivePlate.GetCenter().X;
+        Plate(ObjectivePlate);
         for (int i=0;i<view.Control.Length;i++) HeaderObjective(i);
+        if (view.Front is { } front)
+        {
+            RoundScore(mid-246,Player,front);
+            RoundScore(mid+122,Player.Other(),front);
+        }
+        else if (!Location.TrenchVictory)
+        {
+            Health(view.Own.FirstOrDefault(p=>p.Kind==Kind.HQ),mid-246,Mine,"Eigenes HQ");
+            if (!Practice) Health(view.Contacts.FirstOrDefault(p=>p.Kind==Kind.HQ),mid+65,Enemy,"Gegnerisches HQ");
+        }
+        else if (!session.Match.Rules.Score)
+        {
+            Title($"Deine Gräben   {view.Control.Count(c=>c==Player)}",mid-185,37,16,Mine,true);
+            Title($"Gegner   {view.Control.Count(c=>c==Player.Other())}",mid+185,37,16,Enemy,true);
+        }
+        else
+        {
+            Counter(mid-249,view.Score,view.Control.Count(c=>c==Player),Mine);
+            Counter(mid+113,view.RivalScore,view.Control.Count(c=>c==Player.Other()),Enemy);
+        }
+
+        void Health(Piece? hq,float left,Color tint,string title)
+        {
+            float percent=hq==null ? 0 : (float)hq.Health/hq.Stats.Health;
+            const int width=181;
+            Title(title,left,28,16,tint);
+            Text($"{Mathf.CeilToInt(percent*100)} %",left+width-21,28,14,Ivory,true);
+            Fill(new(left,37,width,6),Burnish);
+            Fill(new(left,37,width*percent,6),tint);
+            for (int i=1;i<10;i++) Fill(new(left+width*i/10f,37,1,6),Ink);
+        }
         void Counter(float left, int total, int rate, Color tint)
         {
             Title(total.ToString(),left+25,39,26,tint,true);
@@ -57,14 +125,15 @@ public partial class Main
             Fill(new(left+53,36,72,3),Burnish);
             Fill(new(left+53,36,72*Math.Min(1,total/(float)Battle.VictoryScore),3),tint);
         }
-        Counter(mid-249,view.Score,view.Control.Count(c=>c==Player),Mine);
-        Counter(mid+113,view.RivalScore,view.Control.Count(c=>c==Player.Other()),Enemy);
-        Plate(new(stock-11,6,260,51));
+    }
+
+    private void DrawSupply()
+    {
+        float stock=SupplyPlate.Position.X+11, ammo=AmmunitionArea.Position.X+12;
+        Plate(SupplyPlate);
         Frame(new Rect2(stock+2,21,26,20),Bronze,2);
         Line(new(stock+3,22),new(stock+27,40),Bronze,2);
         Line(new(stock+3,40),new(stock+27,22),Bronze,2);
-        Title(view.Supply.ToString(),stock+38,32,21,Ivory);
-        Text($"+{view.Income} / s",stock+39,47,12,Brass);
         Line(new(ammo-12,15),new(ammo-12,48),Burnish);
         for (int i=0;i<3;i++)
         {
@@ -72,15 +141,18 @@ public partial class Main
             canvas.DrawColoredPolygon([new(x,39),new(x,24),new(x+2.5f,18),new(x+5,24),new(x+5,39)],Bronze);
             Line(new(x,34),new(x+5,34),Ink);
         }
+        if (view.UnlimitedSupply)
+        {
+            int font=StripFont("Unbegrenzt",75,15);
+            Title("Unbegrenzt",stock+35,37,font,Ivory);
+            Title("Unbegrenzt",ammo+32,37,font,Ivory);
+            return;
+        }
+        Title(view.Supply.ToString(),stock+38,32,21,Ivory);
+        Text($"+{view.Income} / s",stock+39,47,12,Brass);
         Title($"{view.Ammunition}/{Battle.MaxAmmunition}",ammo+32,32,20,
             view.Ammunition<Kind.Heavy.Info().AmmunitionCost ? Enemy : Ivory);
         Text($"+{view.AmmunitionDelivery} in {view.DeliverySeconds} s",ammo+33,47,12,Brass);
-        Plate(KeyButton,6);
-        Plate(PauseButton,6);
-        Text("F1",KeyButton.GetCenter().X,37,16,KeyButton.HasPoint(cursor) ? Mine : Ivory,true);
-        var tone=PauseButton.HasPoint(cursor) ? Mine : Ivory;
-        if (duel!=null) Text("Esc",PauseButton.GetCenter().X,37,15,tone,true);
-        else for (int i=0;i<2;i++) Fill(new(Size.X-49+10*i,23,5,16),tone);
     }
 
     private void SquadIcon(OrderButton order,Vector2 at,Color tint)

@@ -275,11 +275,9 @@ public partial class Main
             Text(status,Rail+2,DeckTop+19,13,Brass);
         }
         if (RecruitHint(post) is string product) hint=product;
-        if (InSidebar(cursor) && PanelHint() is string panel) hint=panel;
+        if ((cursor.Y<Header || InSidebar(cursor)) && PanelHint() is string panel) hint=panel;
         if (showStop && BarrageStop.HasPoint(cursor))
             hint = "Alle eigenen Feueraufträge der Artillerie beenden";
-        if (AmmunitionArea.HasPoint(cursor))
-            hint = AmmunitionHint;
         DeckText = PlannerOpen ? "Beim Ausbildungsende prüft der Offizier, welche Infanterie frei, in Sicht und erreichbar ist." :
             messageTime>0 ? message : hint;
         Text(DeckText,Rail+2,DeckTop+56,14,Ivory,maxWidth:Size.X-Rail-14);

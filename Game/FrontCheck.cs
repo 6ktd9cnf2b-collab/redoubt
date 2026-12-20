@@ -103,7 +103,7 @@ public partial class Main
         var args = OS.GetCmdlineUserArgs();
         bool platoons = args.Contains("--zuege");
         bool trenchC = args.Contains("--graben-c");
-        if (trenchC && (!Instruments || platoons))
+        if (trenchC && (!PozieresTrenchMatch || platoons))
             throw new ArgumentException("Frontmessung an Graben C benötigt --pozieres ohne --zuege");
         int zone,force;
         if (Exercise?.Start.Id==LessonBook.Mass)

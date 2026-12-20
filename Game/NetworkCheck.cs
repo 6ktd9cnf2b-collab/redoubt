@@ -70,6 +70,7 @@ public partial class Lobby
                 Require(active.Current.Match.Seed==opponent.Session.Match.Seed,"Gemeinsamer Startwert");
                 Require(active.Player==other.Player.Other() && active.Location==other.Settings.Map &&
                     active.FrontMode==(matchMode==DuelMode.Front) && !active.Current.Match.Paused,"Netzwerkspiel gestartet");
+                active.CheckInstruments();
                 Press(Key.Q);
                 active.CheckStripSelection();
                 if (matchMode==DuelMode.Trenches)
