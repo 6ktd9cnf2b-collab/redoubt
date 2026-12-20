@@ -153,7 +153,7 @@ public partial class Main
 
     private void UpdateObjectives()
     {
-        var projection = (camera.Transform,camera.Size,FieldArea,Instruments && !folded ? VisibleRail : default);
+        var projection = (camera.Transform,camera.Size,FieldArea,LeftEdge>0 ? VisibleRail : default);
         if (objectiveView==null || objectiveProjection!=projection ||
             objectiveView.Side!=view.Side || objectiveView.Front?.Active!=view.Front?.Active ||
             !objectiveView.Control.SequenceEqual(view.Control) || !objectiveView.Captures.SequenceEqual(view.Captures))

@@ -308,9 +308,11 @@ bei 1024 × 640 Pixeln. Sie stehen unter der MIT-Lizenz dieses Projekts.
 | Aufnahme | Datum | Prüflauf mit `--klein --aufnahme=…` | Dateiname im Prüflauf |
 | --- | --- | --- | --- |
 | [Grabenherrschaft](Grabenherrschaft.png) | 18. Dezember 2026 | `--abnahme` | `Pozières-Einnahme.png` |
-| [Kaserne und Warteschlange](screenshots/spiel/kaserne.png) | 18. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Kaserne.png` |
-| [Laufende Produktion](screenshots/spiel/produktion.png) | 18. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Produktion.png` |
-| [Waffenfabrik bei fehlendem Nachschub](screenshots/spiel/waffenfabrik.png) | 18. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Waffenfabrik.png` |
+| [HQ-Gefecht in Pozières](screenshots/spiel/kopf-hq.png) | 20. Dezember 2026 | `--benchmark --kontextleiste --alle-karten` | `HQ-Gefecht-Pozières-Infantry.png` |
+| [Wechselnde Front in Beaumont-Hamel](screenshots/spiel/kopf-front.png) | 20. Dezember 2026 | `--sommetest` | `Wechsel.png` |
+| [Kaserne und Warteschlange](screenshots/spiel/kaserne.png) | 20. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Kaserne.png` |
+| [Laufende Produktion](screenshots/spiel/produktion.png) | 20. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Produktion.png` |
+| [Waffenfabrik bei fehlendem Nachschub](screenshots/spiel/waffenfabrik.png) | 20. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Waffenfabrik.png` |
 | [Befehlsliste vor der Änderung](Infanterie-vorher.png) | 14. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Grabenauswahl.png` |
 | [Befehlsliste nach der Änderung](Infanterie-nachher.png) | 15. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Grabenauswahl.png` |
 | [Kontextleiste in Pozières](screenshots/spiel/kontext-pozieres.png) | 20. Dezember 2026 | `--benchmark --kontextleiste --alle-karten` | `Grabenherrschaft-Pozières-Infantry.png` |
@@ -326,15 +328,15 @@ bei 1024 × 640 Pixeln. Sie stehen unter der MIT-Lizenz dieses Projekts.
 | [Feldartillerie wartet auf Munition](screenshots/spiel/feuerpause.png) | 17. Dezember 2026 | `--abnahme` | `Pozières-Feuerpause.png` |
 | [Mauszeiger beim Versorgen](screenshots/spiel/versorgen.png) | 20. Dezember 2026 | `--spiele` | `sanitaetsdienst-Blue-Versorgen.png` |
 | [Zugauswahl in Serre](Serre-Auswahl.png) | 20. Dezember 2026 | `--spiele` | `infanteriemassenangriff-Blue-Zug.png` |
-| [Sprungwechsel in Serre](screenshots/spiel/ueberschlagend.png) | 18. Dezember 2026 | `--spiele` | `sprungwechsel-Blue-Beginn.png` |
+| [Sprungwechsel in Serre](screenshots/spiel/ueberschlagend.png) | 20. Dezember 2026 | `--spiele` | `sprungwechsel-Blue-Beginn.png` |
 | [Spielauswahl](screenshots/spiel/spielauswahl.png) | 16. Dezember 2026 | `--sommetest` | `Start.png` |
 | [Tonregler](screenshots/spiel/ton.png) | 16. Dezember 2026 | `--sommetest` | `Ton.png` |
 | [Taktische Karte](screenshots/spiel/taktische-karte.png) | 17. Dezember 2026 | `--sommetest` | `Karte.png` |
-| [Zwei Abschnitte](screenshots/spiel/zwei-abschnitte.png) | 18. Dezember 2026 | `--bedienung` | `Unterwegs-Blue.png` |
-| [La Boisselle](screenshots/spiel/la-boisselle.png) | 15. Dezember 2026 | `--la-boisselle` | `LaBoisselle-Blue-10.png` |
-| [Longueval](screenshots/spiel/longueval.png) | 15. Dezember 2026 | `--spiele` | `sanitaetsdienst-Blue-Spiel.png` |
-| [Serre](screenshots/spiel/serre.png) | 17. Dezember 2026 | `--spiele` | `infanteriemassenangriff-Gold-Großgefecht.png` |
-| [Wettlauf um 300](screenshots/spiel/wettlauf.png) | 15. Dezember 2026 | `--spiele` | `wettlauf-Blue-Ende.png` |
+| [Zwei Abschnitte](screenshots/spiel/zwei-abschnitte.png) | 20. Dezember 2026 | `--bedienung` | `Unterwegs-Blue.png` |
+| [La Boisselle](screenshots/spiel/la-boisselle.png) | 20. Dezember 2026 | `--la-boisselle` | `LaBoisselle-Blue-10.png` |
+| [Longueval](screenshots/spiel/longueval.png) | 20. Dezember 2026 | `--spiele` | `sanitaetsdienst-Blue-Spiel.png` |
+| [Serre](screenshots/spiel/serre.png) | 20. Dezember 2026 | `--spiele` | `infanteriemassenangriff-Gold-Großgefecht.png` |
+| [Wettlauf um 300](screenshots/spiel/wettlauf.png) | 20. Dezember 2026 | `--spiele` | `wettlauf-Blue-Ende.png` |
 
 Die drei JPEGs in [der Spielgalerie](screenshots/spiel) entstanden am
 15. Dezember 2026 mit Godot 4.8 .NET und Metal. Für die eigenen Aufnahmen

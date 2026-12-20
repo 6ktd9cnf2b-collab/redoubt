@@ -102,7 +102,8 @@ public partial class Main
 
     internal void CheckPanelLayout()
     {
-        if (FieldArea.Position.X>176 || Size.Y-FieldArea.End.Y>130 ||
+        CheckInstruments();
+        if (FieldArea.Position.X!=176 || Size.Y-FieldArea.End.Y!=130 ||
             !Sidebar.Encloses(SidebarRow(RowCount-1)) || MiniMap.Intersects(OfficerCard(0)) ||
             OfficerCard(PlatoonRecruits.Length).End.X>Size.X)
             throw new Exception($"Leisten überlappen oder verdecken die Karte bei {Size}");
@@ -111,6 +112,52 @@ public partial class Main
             if (!OfficerCard(i).Encloses(OfficerButton(i,q)) || OfficerCard(i).Intersects(MiniMap))
                 throw new Exception($"Ausbildung außerhalb der Karte für {PlatoonRecruits[i]}");
         GD.Print($"LEISTEN {Size} · Spielfeld {FieldArea.Size} · {RowCount} Zeilen");
+    }
+
+    // Run before selecting units, with the sidebar expanded, in every scenario.
+    internal void CheckInstruments()
+    {
+        Rect2[] panels=[LocationPlate,AutonomyButton,ObjectivePlate,SupplyPlate,KeyButton,PauseButton];
+        var top=new Rect2(0,0,Size.X,62);
+        if (panels.Any(p=>!top.Encloses(p) || OnMap(p.GetCenter())) ||
+            panels.Zip(panels.Skip(1)).Any(pair=>pair.First.End.X>pair.Second.Position.X) ||
+            !SupplyPlate.Encloses(AmmunitionArea))
+            throw new Exception($"Kopfzeile bei {Size} überlappt");
+        if (Header>62 && !new Rect2(0,62,Size.X,Header-62).Encloses(MissionPlate) ||
+            Exercise!=null && (!MissionPlate.Encloses(SlowButton) || CanSwitch && SlowButton.Intersects(SideButton)) ||
+            CanSwitch && !(Exercise==null ? ObjectivePlate : MissionPlate).Encloses(SideButton))
+            throw new Exception("Auftrag, Zeitlupe oder Seitenwechsel außerhalb der Kopfzeile");
+        for (int i=0;i<view.Control.Length;i++)
+        {
+            var center=ZoneBadge(i);
+            // Include the progress stroke even before either side starts capturing.
+            int radius=HeaderRadius+(view.Front?.Active==i ? 6 : 4);
+            var badge=new Rect2(center,Vector2.Zero);
+            if (!ObjectivePlate.Encloses(badge.Grow(radius)) ||
+                !ObjectivePlate.Encloses(new Rect2(center+HeaderContestOffset,Vector2.Zero).Grow(8)) ||
+                ZoneAt(center)!=i ||
+                Location.TrenchVictory && ZoneAt(new(center.X,52))!=i)
+                throw new Exception($"Ziel {Letter(i)} außerhalb der Kopfleiste oder nicht erreichbar");
+        }
+        var previous=cursor;
+        cursor=LocationPlate.GetCenter();
+        if (PanelHint()?.Contains(ModeName)!=true) throw new Exception("Spielweise im Ortshinweis fehlt");
+        cursor=SupplyPlate.Position+new Vector2(30,25);
+        if (PanelHint()?.StartsWith("Nachschub")!=true) throw new Exception("Nachschubhinweis fehlt");
+        cursor=AmmunitionArea.GetCenter();
+        if (PanelHint()!=AmmunitionHint) throw new Exception("Munitionshinweis fehlt");
+        cursor=previous;
+
+        var rail=VisibleRail;
+        if (!rail.Encloses(FoldButton) || !rail.Encloses(GroupButton(Session.GroupCount-1)) ||
+            InField(GroupButton(0).GetCenter()) || !RenderArea.Encloses(FieldBounds))
+            throw new Exception("Karte oder Gruppenleiste verdeckt");
+        for (int row=0;row<Math.Min(EntryCount,RowCount);row++)
+            if (!rail.Encloses(SidebarRow(row)) || !InSidebar(SidebarRow(row).GetCenter()))
+                throw new Exception($"Zeile {row+1} der Seitenleiste nicht erreichbar");
+        var below=new Vector2(Rail/2,rail.End.Y+4);
+        if (EntryCount<RowCount && (InSidebar(below) || !OnMap(below)))
+            throw new Exception("Freies Gelände unter der Seitenleiste gesperrt");
     }
 
     internal void CheckUnitPictures()

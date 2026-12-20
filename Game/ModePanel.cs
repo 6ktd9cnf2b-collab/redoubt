@@ -8,31 +8,33 @@ public partial class Main
     private void RoundScore(float left,Side side,MovingFront front)
     {
         Color color=side==Player ? Mine : Enemy;
-        Text(side==Player ? "Du" : "Gegner",left,24,14,color);
-        Text($"{front.Wins(side)} / 2",left+90,24,15,Ivory);
-        Fill(new(left,34,144,6),Trim);
-        Fill(new(left,34,144f*front.Held(side)/MovingFront.Duration,6),color);
-        Text($"{front.Held(side)*Session.StepSeconds:0.##} s gehalten",left,55,12,color);
+        Title(side==Player ? "Du" : "Gegner",left,24,17,color);
+        Text($"{front.Wins(side)} / 2",left+85,24,15,Ivory);
+        Fill(new(left,30,123,3),Burnish);
+        Fill(new(left,30,123f*front.Held(side)/MovingFront.Duration,3),color);
+        Text($"{front.Held(side)*Session.StepSeconds:0.##} s gehalten",left,48,12,color);
     }
 
     private void DrawModeStrip()
     {
         if (view.Front==null && Stage==null) return;
-        Fill(new(0,62,Size.X,41),Slate);
+        Plate(MissionPlate);
         if (view.Front is { } front)
         {
-            Text($"RUNDE   {front.Round}      /      ZIEL   {Letter(front.Active)}",24,89,17,Brass);
-            Text($"Noch {Math.Ceiling(front.Remaining*Session.StepSeconds)} s",Size.X*.5f,89,18,Ivory,true);
+            Title("Wechselnde Front",24,88,18,Brass);
+            Text($"Runde {front.Round}   ·   Ziel {Letter(front.Active)}",229,88,17,Ivory);
+            Text($"Noch {Math.Ceiling(front.Remaining*Session.StepSeconds)} s",Size.X*.5f,88,18,Ivory,true);
             Text(front.Next is int next ? $"Danach   →   {Letter(next)}" : "Zwei Rundensiege entscheiden",
-                Size.X-262,89,16,front.Next!=null ? Brass : Muted);
+                Size.X-275,88,16,front.Next!=null ? Brass : Muted);
         }
         if (session.Match.Campaign is { } run)
         {
             int limit=run.Mission.Limit;
-            Text(run.Mission.Objective,22,89,16,Ivory);
-            Text(run.Status,Size.X*.51f,89,16,Brass,true);
+            Title($"Die Somme   ·   {(int)run.Mission.Id+1}/{CampaignMission.All.Count}",24,88,18,Brass);
+            Text(run.Mission.Objective,229,88,16,Ivory);
+            Text(run.Status,Size.X*.67f,88,16,Brass,true);
             Text(limit>0 ? $"Noch {limit-view.Tick/Battle.TicksPerSecond} s" :
-                $"{view.Tick/Battle.TicksPerSecond} s",Size.X-150,89,16,Ivory);
+                $"{view.Tick/Battle.TicksPerSecond} s",Size.X-150,88,16,Ivory);
         }
     }
 

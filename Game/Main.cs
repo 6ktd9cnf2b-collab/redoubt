@@ -58,6 +58,8 @@ public partial class Main : Node3D
     public Lesson? Exercise { get; init; }
     public bool FrontMode { get; init; }
     public CampaignMission? Stage { get; init; }
+    // The local path and trench markings on the chalk are independent of the HUD layout.
+    private bool PozieresTrenchMatch => Location==Somme.TrenchMaps[1] && Stage==null && Exercise==null && !FrontMode;
     internal Func<CampaignRun,string>? FinishMission;
     internal event Action? NextMission;
     private bool CanSwitch => session.Match.Rules.SwitchSides;
@@ -1058,8 +1060,10 @@ public partial class Main : Node3D
     }
 
     internal Rect2 FieldArea => new(LeftEdge,Header,Size.X-LeftEdge,BottomEdge-Header);
-    private Rect2 RenderArea => Instruments ? new(0,0,Size.X,BottomEdge+5) : FieldArea;
-    private Rect2 FieldBounds => Instruments ? new(0,Header,Size.X,BottomEdge-Header) : FieldArea;
+    // Render behind the separate plates. Keep framing centred on the
+    // unobstructed rectangle, but allow orders below the last sidebar row.
+    private Rect2 RenderArea => new(0,0,Size.X,BottomEdge+5);
+    private Rect2 FieldBounds => new(0,Header,Size.X,BottomEdge-Header);
     private bool InField(Vector2 p) => FieldBounds.HasPoint(p) && (p.X>=LeftEdge || !VisibleRail.HasPoint(p));
     private bool OnMap(Vector2 p) => InField(p) &&
         (Inspecting || !FoldButton.HasPoint(p) && !MenuArea.HasPoint(p) && !OverBuildingMenu(p));

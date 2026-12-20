@@ -307,7 +307,7 @@ public partial class Main
         else
         {
             Fill(OrderBar,Ink);
-            Fill(new(0,BottomEdge,Size.X,1),Instruments ? Bronze : Hairline);
+            Fill(new(0,BottomEdge,Size.X,1),PozieresTrenchMatch ? Bronze : Hairline);
             DrawOrderSections();
         }
         if (expanded==null || !MenuArea.HasArea()) return;
@@ -497,12 +497,16 @@ public partial class Main
 
     private string? PanelHint()
     {
+        if (LocationPlate.HasPoint(cursor)) return LocationHint;
         if (CanSwitch && SideButton.HasPoint(cursor))
             return "F3   Seite wechseln   ·   H zum eigenen HQ";
         if (AutonomyButton.HasPoint(cursor))
             return "F2   Autonomie für die Auswahl oder als Vorgabe ändern   ·   J   Halt oder Stellung freigeben";
         if (AmmunitionArea.HasPoint(cursor))
             return AmmunitionHint;
+        if (SupplyPlate.HasPoint(cursor))
+            return view.UnlimitedSupply ? "Nachschub unbegrenzt" :
+                $"Nachschub   ·   {view.Supply} verfügbar   ·   +{view.Income} pro Sekunde";
         if (ZoneAt(cursor) is int index)
             return $"{Letter(index)}   ·   {ZoneStatus(index)}   ·   Klick zum Zentrieren   ·   Rechtsklick zum Einnehmen";
         if (BarrageStop.HasPoint(cursor) && BarrageCount>0)
