@@ -167,12 +167,13 @@ ohne die Entfernung auf der Karte ab.
 Sekunden und für B zehn. Die gestrichelte Linie führt deinen zweiten Trupp
 zur Leiter.*
 
-In Pozières geht die Landschaft beim Herauszoomen in eine
-[Reliefkarte](screenshots/spiel/reliefkarte.webp) über. Die feinen Linien
-zeigen das Gefälle. Schraffuren markieren Grasflächen. Du kannst in der
-Übersicht weiterhin Trupps auswählen und Befehle erteilen. Dunklere
-Bereiche liegen außerhalb deiner Sicht. Die freie Fläche unter der
-Gebäudeliste gehört zum Spielfeld.
+In Pozières siehst du beim [Start](screenshots/spiel/pozieres-start.webp)
+das ganze Schlachtfeld in 3D. Auch wenn du [weit herauszoomst](screenshots/spiel/graben-c-fern.webp),
+bleiben die Landschaft, die blauen Truppringe und der helle Marschweg
+zum Graben sichtbar. Dunklere Bereiche liegen außerhalb deiner Sicht.
+Du kannst bei jedem Zoom Trupps auswählen und Befehle erteilen.
+Die freie Fläche unter der Gebäudeliste gehört zum Spielfeld.
+Unten links bleibt die Minikarte sichtbar. Halte **Tab** für die taktische Karte.
 
 Auf beiden Karten ersetzen drei zusätzliche Gräben im Mittelfeld die
 bisherigen Zonen. Jeder hat sieben zusammenhängende Felder und drei

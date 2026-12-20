@@ -1427,7 +1427,9 @@ Mausbewegung, Kamerasprung und einem Trupp, der ohne Eingabe losläuft.
 
 ## Bildzeiten vergleichen
 
-Für den Bildvergleich an Graben C in Pozières setzt der Prüflauf zwei
+Für den Bildvergleich an Graben C in Pozières prüft der Lauf zuerst,
+ob bei maximalem Zoomabstand alle Feldmitten sichtbar sind. Er speichert
+die Startansicht als `Pozieres-Start.png` und setzt anschließend zwei
 reguläre Einnahmebefehle ab. Pro Simulationsschritt läuft die Animation in
 16 Teilschritten. Der Test prüft die Beinbewegung und vergleicht die Haltung
 des vorderen Soldaten und den Winkel seines linken Stiefels beim Zoomen.
@@ -1437,6 +1439,10 @@ speichert er den sichtbaren Spielzustand bei den Kameragrößen 2, 5, 9,
 `Graben-C-Garten.png`, `Graben-C-Strasse.png`, `Graben-C-Trichter.png`,
 `Graben-C-Graben.png`, `Graben-C-Kisten.png`, `Graben-C-Erde.png`,
 `Graben-C-Boeschung.png`, `Graben-C-Dunst.png` und `Graben-C-Trupp.png`.
+Bei 9, 10, 16 und 25 vergleicht der Test die mittlere Helligkeit von 81
+Bildpunkten auf dem Feld (37,28). Die Toleranz von 0,18 gegenüber Zoom 9
+auf der Skala von 0 bis 1 lässt Änderungen durch die Grasmodelle zu und
+erkennt das Aufhellen des Bodens durch die frühere Papierkarte.
 Bei einer einzeln gewählten Infanteriegruppe außerhalb eines Zuges prüft
 er auch die Reihenfolge der Befehle in der unteren Leiste. Auf Vorrücken,
 Deckung, Stellung und Halt folgt Freigeben. Der zweite

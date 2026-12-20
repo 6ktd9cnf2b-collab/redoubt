@@ -30,13 +30,14 @@ public partial class Main
             throw new Exception("Filmaufnahme fehlgeschlagen");
     }
 
-    private async Task SaveFigures(string output, string name)
+    private async Task SaveFigures(string output, string name, Action<Image>? inspect = null)
     {
         for (int i = 0; i < 4; i++)
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using var frame = GetViewport().GetTexture().GetImage();
         if (frame.SavePng($"{output}/{name}.png") != Error.Ok)
             throw new Exception("Modellansicht konnte nicht gespeichert werden");
+        inspect?.Invoke(frame);
     }
 
     // Two regular capture orders, identical camera and simulation tick on
@@ -51,7 +52,12 @@ public partial class Main
         var lead = view.Own.Single(p=>p.Kind==Kind.Flame);
         var infantry = view.Own.Single(p=>p.Kind==Kind.Infantry);
         var battle = session.Match;
-        briefing = battle.Paused = false;
+        Resume();
+        // Check the actual opening view before any orders or camera overrides.
+        if (!Mathf.IsEqualApprox(camera.Size,overview) || !view.Board.Cells().All(cell=>FieldArea.HasPoint(Screen(cell))))
+            throw new Exception("Beim Start in Pozières muss das gesamte Schlachtfeld sichtbar sein");
+        await SaveFigures(output,"Pozieres-Start");
+        GD.Print($"START POZIÈRES · Zoom {camera.Size:F1} · {view.Board.Width*view.Board.Height} Felder im Bild");
         battle.SetAutonomy(Player,Autonomy.Manual);
         session.Select([infantry.Id],false);
         battle.Order(Player,session.Selection,OrderKind.Capture,c);
@@ -87,6 +93,27 @@ public partial class Main
             .SequenceEqual(new[]{Key.M,Key.D,Key.V,Key.S,Key.J}))
             throw new Exception("Reihenfolge der Infanteriebefehle");
         ResetSounds();
+        // Compare the same patch of open ground in the frozen scene. Allow for
+        // changes in grass detail and projection, but not a switch to pale paper.
+        float? nearLight = null;
+        void CheckGround(Image frame)
+        {
+            var center = Screen(new(37,28));
+            var transform = GetWindow().GetFinalTransform();
+            float light = 0;
+            for (int y=-4;y<=4;y++)
+            for (int x=-4;x<=4;x++)
+            {
+                var p = (Vector2I)(transform*(center+new Vector2(x,y*Inclination)*(.1f*Pixels)));
+                light += frame.GetPixel(p.X,p.Y).Luminance;
+            }
+            light /= 81;
+            nearLight ??= light;
+            GD.Print($"VORFELD · Zoom {camera.Size} · Helligkeit {light:F3}");
+            if (Mathf.Abs(light-nearLight.Value)>.18f)
+                throw new Exception($"Helligkeit des Vorfelds ändert sich beim Zoomen von {nearLight} auf {light}");
+        }
+
         // The extra detail views use the same moment, including wind and
         // cloud cover. Keep the shot centred on the same ladder at each LOD.
         double speed = Engine.TimeScale;
@@ -98,12 +125,11 @@ public partial class Main
             troops.Update(view,false,0,span);
             if (Pose()!=pose || Ankle()!=angle)
                 throw new Exception($"Schritthaltung bei Zoom {span} verändert");
-            if (!SquadStrip || !InField(new(40,BottomEdge-22)) || InField(GroupButton(0).GetCenter()) ||
-                span<=8 && mapInk!=0 || span>=25 && mapInk!=1 || span>8 && span<25 && !(mapInk>0 && mapInk<1))
-                throw new Exception($"Bedienleiste oder Kartenübergang bei Zoom {span} fehlerhaft");
+            if (!SquadStrip || !InField(new(40,BottomEdge-22)) || InField(GroupButton(0).GetCenter()))
+                throw new Exception($"Bedienleiste bei Zoom {span} fehlerhaft");
             UpdateRings();
             hud.QueueRedraw();
-            await SaveFigures(output,$"Graben-C-{name}");
+            await SaveFigures(output,$"Graben-C-{name}",span>=9 ? CheckGround : null);
         }
         try
         {

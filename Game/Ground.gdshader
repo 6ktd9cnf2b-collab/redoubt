@@ -13,12 +13,10 @@ uniform vec4 field_area = vec4(0.,0.,1.,1.);
 varying vec3 world;
 varying vec3 sky;
 varying vec3 pattern;
-varying float datum;
 varying float forefield;
 
 void vertex() {
     world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-    datum = UV2.x;
     // These patterns are much broader than the 1/8-cell terrain mesh.
     sky = daylight(world.xz,TIME);
     pattern = vec3(field_noise(world.xz * .41),field_noise(world.xz * 1.25),field_noise(world.xz * 2.2));
@@ -29,14 +27,6 @@ void vertex() {
         vec2 d = abs(world.xz-vec2(37.25,27.7));
         forefield = (1.-smoothstep(4.6,7.1,d.x))*(1.-smoothstep(2.4,4.85,d.y));
     }
-}
-
-// A line with a stable width in screen pixels. Drop strokes as the
-// projected spacing approaches two pixels, keeping the major contours.
-float pen(float coordinate, float width) {
-    float pixel = max(.0001,fwidth(coordinate));
-    float d = abs(fract(coordinate+.5)-.5)/pixel;
-    return (1.-smoothstep(width-.5,width+.5,d))*(1.-smoothstep(.19,.46,pixel));
 }
 
 void fragment() {
@@ -86,7 +76,7 @@ void fragment() {
             vec3 turf = field * mix(vec3(1.55,1.19,.76),vec3(.51,.89,.62),lush);
             turf *= 1.+(thatch.b-.5)*fine*1.41;
             // Root shadows persist as the middle-distance clumps taper off.
-            float verge = UV2.y*(1.-trail);
+            float verge = UV2.x*(1.-trail);
             turf *= 1.-verge*(.34+.48*(.5-thatch.b));
             grass = mix(grass,1.,verge*.55);
             soil = mix(scan + vec3(.013,.012,.011),turf,grass);
@@ -145,7 +135,7 @@ void fragment() {
             if (forefield>0.) {
                 // Ripped strips of turf, dark seams in the clay and small
                 // flakes of dry chalk. Keep standing water and ruts intact.
-                float area = forefield*(1.-COLOR.r)*(1.-pool)*(1.-map_ink);
+                float area = forefield*(1.-COLOR.r)*(1.-pool);
                 vec2 drag = other*vec2(3.4,5.25)+pattern.yz*1.48+pattern.xy*.91;
                 float tear = surface_noise(drag);
                 float flake = surface_noise(p*15.3+drag.yx*.86);
@@ -245,28 +235,6 @@ void fragment() {
         float border = max(margin.x, margin.y);
         float light = 1.0 - 0.77 * smoothstep(0.0, 1.28, border);
         ALBEDO = soil*sky*light;
-        if (map_ink>0.) {
-            // Warm rag paper and engraved olive strokes for the sward.
-            float warp = (pattern.z-.5)*.24 + (patch-.5)*.6;
-            float strokes = pen(dot(p,vec2(17.,13.))+warp,1.04);
-            float pasture = smoothstep(.3,.73,grass*(.85+.22*pattern.y));
-            float grade = datum/.011;
-            float lines = max(.42*pen(grade,.73),.59*pen(grade*.2,1.01));
-            vec2 grid = abs(fract((p+.5)/2.)-.5)*2.;
-            float crosshair = (1.-smoothstep(.039,.061,max(grid.x,grid.y)))
-                * (1.-smoothstep(.002,.003+footprint*.61,min(grid.x,grid.y)));
-            float cut = clamp(max(mud,spoil)*.74+pool*.76,0.,1.);
-            vec3 paper = vec3(.76,.589,.45)*(.82+grain*.16+earth*.15);
-            paper *= 1.-.33*rut-.13*trail-.34*strike;
-            paper = mix(paper,vec3(.113,.122,.054),pasture*(.105+.48*strokes));
-            paper = mix(paper,vec3(.19,.079,.023),lines*(1.-COLOR.r));
-            paper = mix(paper,vec3(.04,.081,.12),.51*crosshair);
-            paper = mix(paper,vec3(.43,.285,.183)*(.73+.55*earth),cut);
-            paper = mix(paper,vec3(.24,.35,.42),puddle);
-            ALBEDO = mix(ALBEDO,light*paper*.43,map_ink);
-            EMISSION = paper*light*map_ink*.52;
-            ROUGHNESS = mix(ROUGHNESS,.93,map_ink);
-        }
         // Screen-space slope of continuous world detail, fading before subpixel aliasing.
         float relief_detail = somme_ridge ? .31*spoil-.31*rut : .25*spoil-.19*rut;
         float grit = mix(grain*.47 + earth*1.1 + luma*2.7 + relief_detail + furrow - .35*trail - 1.37*mark,
@@ -274,6 +242,7 @@ void fragment() {
         vec2 slope = (mix(clay.rg,thatch.rg,grass)*2.-1.) * fine * (1.-puddle);
         vec3 detail = mat3(VIEW_MATRIX)*vec3(slope.x,0.,slope.y);
         NORMAL = mix(NORMAL,up,puddle);
-        NORMAL = normalize(NORMAL + (detail*(somme_ridge ? 1.06 : .91) + vec3(-dFdx(grit), dFdy(grit), .0) * mix(.09, .43, fine))*(1.-.83*map_ink));
+        NORMAL = normalize(NORMAL + detail*(somme_ridge ? 1.06 : .91)
+            + vec3(-dFdx(grit), dFdy(grit), .0) * mix(.09, .43, fine));
     }
 }

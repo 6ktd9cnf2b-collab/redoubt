@@ -590,9 +590,9 @@ public partial class Main
                         var to = Screen(next);
                         if (Instruments && p.Assignment?.Kind==OrderKind.Capture)
                         {
-                            // Keep a dark edge throughout the colour change.
+                            // Keep the route legible over sunlit chalk.
                             canvas.DrawDashedLine(from,to,new Color(Ink,.83f),5,6);
-                            canvas.DrawDashedLine(from,to,Ivory.Lerp(PrussianBlue,Mathf.SmoothStep(.25f,.76f,mapInk)),3,6);
+                            canvas.DrawDashedLine(from,to,Ivory,3,6);
                         }
                         else canvas.DrawDashedLine(from, to, new Color(shade, .8f), 1.5f, 7);
                         from = to;

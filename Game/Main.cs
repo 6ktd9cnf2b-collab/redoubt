@@ -106,7 +106,6 @@ public partial class Main : Node3D
         bool ridge = Location==Somme.Pozieres || lowSun;
         RenderingServer.GlobalShaderParameterSet("somme_ridge",ridge);
         RenderingServer.GlobalShaderParameterSet("pozieres_trenches",lowSun);
-        RenderingServer.GlobalShaderParameterSet(MapInk,0f);
         var (rotation, energy, sunlight, sky, ambient) = (lowSun,ridge,Location.IsVillage) switch
         {
             (true,_,_) => (new Vector3(-21,-117,0),3.37f,"ffd39a","cdd3e0",.49f),
@@ -351,15 +350,6 @@ public partial class Main : Node3D
 
     private void Aim()
     {
-        float ink = Instruments ? Mathf.SmoothStep(8,25,camera.Size) : 0;
-        if (ink!=mapInk)
-        {
-            mapInk = ink;
-            RenderingServer.GlobalShaderParameterSet(MapInk,ink);
-            header.QueueRedraw();
-            groups.QueueRedraw();
-            orders.QueueRedraw();
-        }
         landscape.Detail(camera.Size);
         var b = Location.Board;
         // At tactical zoom the pivot may reach the outermost tile, even

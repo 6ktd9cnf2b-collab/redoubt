@@ -18,7 +18,6 @@ public partial class Main
                 selected && TrenchHover && SelectedAttacker(piece) && InTrenchRange(piece);
             bool unit = piece.Kind.Mobile();
             var color = unit ? (selected ? SelectedBlue : UnitBlue) : Ivory;
-            if (unit && mapInk>0) color = color.Lerp(PrussianBlue,mapInk);
             troops.UpdateRing(piece, alert ? Enemy : color, show, selected, segmented:unit);
         }
     }
