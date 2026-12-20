@@ -1,8 +1,46 @@
+# Gärten und Seitenweg an Graben C · 20. Dezember 2026
+
+Die [Spielaufnahme](screenshots/spiel/graben-c.webp), die
+[Übersicht](screenshots/spiel/reliefkarte.webp) und die Nahaufnahmen von
+[Garten und Schutt](screenshots/spiel/graben-c-garten.webp) und
+[Fahrspuren](screenshots/spiel/graben-c-strasse.webp) stammen aus dem
+signierten macOS-Export. Alle zeigen Schritt 97 der Grabenherrschaft.
+Der Trupp bei (38,27) läuft auf (41,27) zu. Bei der Auswahl eines
+einzelnen Infanterietrupps außerhalb eines Zuges stehen Vorrücken, Deckung,
+Stellung und Halt als erste Gruppe neben dem Porträt. Freigeben bleibt
+über J erreichbar. Die Leiste war im Vollbild und im 1024 × 640 Pixel
+großen Fenster vollständig sichtbar.
+
+Die Grabenkarte von Pozières enthält 14 Mauerabschnitte und 122 Gruppen
+von Trümmern. Die Prüfung am Gartentor umfasst den Wechsel zwischen
+freiem Feld, Trichter, eigenem und gesichtetem Gebäude, Ruine und
+Infanterie. Neben C liegen beide Radspuren tiefer als der Mittelstreifen.
+Alle 12.160 Messungen an Feldmitten und 2.080 an Bauecken bestanden
+die Höhenprüfung. Die Graben- und Flaggenprüfungen liefen für beide
+Seiten in Pozières und Beaumont-Hamel jeweils mit und ohne Grabenherrschaft.
+
+Bei der Zoomfahrt betrug die Bilddifferenz an den Übergängen bei
+3,8, 10, 18 und 25 jeweils 25,87, 17,56, 7,80 und 11,85. Die Mediane
+der zugehörigen Bildfolgen lagen bei 25,73, 17,13, 7,79 und 11,81.
+
+Der [Belastungstest](Erweiterungen.md#bildzeiten-vergleichen) auf dem M2 Pro
+lief mit 46 Trupps bei Zoom 10 und 3456 × 2168 Pixeln. Beide Messungen
+umfassten 480 Bilder von Schritt 727 bis 759 mit einer Obergrenze von 60 Bildern/s.
+
+| Kamera | Trupps im Bild, höchstens | Bilder/s | Median | 95. Perzentil | 99. Perzentil | GPU pro Bild im Mittel |
+|---|---:|---:|---:|---:|---:|---:|
+| Fest | 26 | 59,88 | 16,59 ms | 17,20 ms | 18,51 ms | 16,23 ms |
+| Schwenk | 25 | 58,59 | 16,94 ms | 17,57 ms | 19,28 ms | 16,66 ms |
+
+Gegenüber dem vorherigen Durchlauf stieg die mittlere GPU-Zeit pro
+Bild um 0,55 ms bei fester Kamera und um 0,24 ms beim Schwenk.
+Das 95. Perzentil der Bildzeiten mit Simulationsschritt betrug
+30,57 ms bzw. 28,71 ms.
+
 # Bewuchs, Gebäudeschäden und Infanterie an Graben C · 20. Dezember 2026
 
-Die [Spielaufnahme](screenshots/spiel/graben-c.webp) und die
-[Übersicht](screenshots/spiel/reliefkarte.webp) zeigen Schritt 97
-der Grabenherrschaft. Die Infanterie bewegt sich über (38,27) auf (41,27)
+Auch der vorherige Durchlauf hielt Schritt 97 der Grabenherrschaft fest.
+Die Infanterie bewegt sich über (38,27) auf (41,27)
 zu. Sechs Sekunden bleiben bis zur Einnahme. Der [Prüflauf](Erweiterungen.md#bildzeiten-vergleichen)
 aktualisiert die Animation 16-mal pro Spielschritt und hält sie für die
 Aufnahmen an. Beinhaltung und Fußwinkel blieben über alle Kameragrößen

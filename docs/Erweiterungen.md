@@ -1284,8 +1284,13 @@ Rot und Grün speichern den Abstand vom Mast und von der Oberkante.
 Der Ruinenzustand bleibt ohne Mast und Tuch.
 
 In `Landscape.glb` verwenden die Grasgruppen, die Blühpflanzen und die
-drei Detailstufen von `ScrubL` Zentimeter. Baumformen, Trichterränder und
-Steine verwenden Spielfelder.
+drei Detailstufen von `ScrubL` Zentimeter. Baumformen, Trichterränder,
+Steine und die [Gartenmodelle](../art/gardens.py) verwenden Spielfelder.
+Das Skript `art/landscape.py` exportiert auch die vier Mauerformen
+und drei Trümmergruppen in je drei Detailstufen. Die Prüfung mit
+`--benchmark --pozieres --graeben --ausstattung` kontrolliert die
+Verdrängung der Modelle durch Baumaßnahmen, Ruinen und Trichter sowie
+die Tiefe der beiden Fahrspuren.
 Die drei Trichterraster kodieren die Tiefe relativ zu `Scenario.CraterDepth`.
 Die Importdateien halten Godots automatische Detailstufen für diese
 Modelle ausgeschaltet. Die Materialbilder brauchen Mipmaps und lineare
@@ -1398,7 +1403,11 @@ reguläre Einnahmebefehle ab. Pro Simulationsschritt läuft die Animation in
 des vorderen Soldaten und den Winkel seines linken Stiefels beim Zoomen.
 Sobald sechs Sekunden bis zur Einnahme bleiben,
 speichert er den sichtbaren Spielzustand bei den Kameragrößen 2, 5, 9,
-10, 16 und 25 sowie zwei Nahaufnahmen von Dorf und Trupp. Der zweite
+10, 16 und 25 sowie die vier Nahaufnahmen `Graben-C-Dorf.png`,
+`Graben-C-Garten.png`, `Graben-C-Strasse.png` und `Graben-C-Trupp.png`.
+Bei einer einzeln gewählten Infanteriegruppe außerhalb eines Zuges prüft
+er auch die Reihenfolge der Befehle in der unteren Leiste. Auf Vorrücken,
+Deckung, Stellung und Halt folgt Freigeben. Der zweite
 Aufruf führt beide Seiten mit insgesamt 46 Bodentrupps auf C zu und
 wartet auf sichtbaren Feindkontakt im Umkreis von sechs Feldern.
 Nach 55 Bildern Vorlauf beginnt die Messung.

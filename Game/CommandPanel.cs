@@ -85,10 +85,10 @@ public partial class Main
         Line(tip,at+new Vector2(-direction*3,6),tone,2);
     }
 
-    private void Strip(Vector2 at, float width, int health, int max)
+    private void Strip(Vector2 at, float width, int health, int max, float height=3)
     {
-        Fill(new(at,new(width,3)),new("0f1919"));
-        Fill(new(at,new(width*health/max,3)),health*3<=max ? Enemy : health*2<max ? Brass : Mine);
+        Fill(new(at,new(width,height)),new("0f1919"));
+        Fill(new(at,new(width*health/max,height)),health*3<=max ? Enemy : health*2<max ? Brass : Mine);
     }
 
     private string Activity(Piece unit, int tick)

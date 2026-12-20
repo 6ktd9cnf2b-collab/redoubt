@@ -142,6 +142,11 @@ internal sealed partial class Landscape
         clay.SetShaderParameter("chalk",village || map.Landmark!=null ? 1f : .57f);
         for (int i=0;i<Bowls.Length;i++)
             Place(root,$"Rim{i}L",clay,craters.Values.Where(c=>c.Style==i).Select(c=>(c.Rim,Colors.White)).ToList(),.52f);
+        if (map==Somme.TrenchMaps[1])
+        {
+            BuildGardens(root);
+            BuildDebris(root,clay);
+        }
         if (map.Landmark is { Center: var center })
         {
             var origin = new Vector3(center.X,map.Elevation(center),center.Y);

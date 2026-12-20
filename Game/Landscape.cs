@@ -225,6 +225,7 @@ internal sealed partial class Landscape(Scenario map)
         soil.SetShaderParameter("loam",Workshop.Bake("Loam"));
         soil.SetShaderParameter("sward",Workshop.Bake("Sward"));
         soil.SetShaderParameter("chalk", village || map.Landmark!=null ? .94f : .45f);
+        soil.SetShaderParameter("wet_road",map==Somme.TrenchMaps[1]);
         soil.SetShaderParameter("extent", new Vector2(map.Board.Width, map.Board.Height));
         root.AddChild(Ground);
         var tiles = BuildGround(Ground,soil);
@@ -272,17 +273,21 @@ internal sealed partial class Landscape(Scenario map)
         float grade = map.Grade(gx, gz);
         char tile = map.Board.Contains(cell) ? map.Terrain(cell) : '.';
         float avenue = map.HasTracks ? TrackDistance(x,z,cell) : village ? z + Scenario.RoadAxis(x)*.515f - 24.25f : 2;
-        float street = village && !map.HasTracks ? SideRoad(x,z) : 2;
+        // The cart road winds around the garden craters. Keep the centre
+        // of each travel cell on its metalled surface and the junction fixed.
+        float lane = map==Somme.TrenchMaps[1] && Math.Abs(x-45)<1.6f ? Mathf.SmoothStep(15,19,z) : 0;
+        float street = lane>0 ? Math.Abs(x-CartRoad(z)) : village && !map.HasTracks ? SideRoad(x,z) : 2;
         float distance = Mathf.Min(Mathf.Abs(avenue),street);
-        float road = Mathf.Max(1 - Mathf.SmoothStep(.29f,.72f,distance),tile == '=' ? .29f : 0);
-        float rut = 1 - Mathf.SmoothStep(.018f,.108f,
-            Mathf.Min(Mathf.Abs(Mathf.Abs(avenue)-.194f),Mathf.Abs(street-.194f)));
+        float road = Mathf.Max(1 - Mathf.SmoothStep(.29f,.72f,distance),tile == '=' ? .29f*(1-lane) : 0);
+        float rut = 1 - Mathf.SmoothStep(.018f,.108f+.023f*lane,
+            Mathf.Min(Mathf.Abs(Mathf.Abs(avenue)-.194f),Mathf.Abs(street-(.194f+.022f*lane))));
         float roughness = Mathf.Sin(14 * x - 5 * z) * Mathf.Cos(12 * z + 4 * x);
         float growth = Growth(x,z);
         if (map.HasTracks && village)
             growth = Mathf.Lerp(growth,1,.46f*Mathf.SmoothStep(43,51,x)*(1-road));
         float height = grade + (roughness * .017f + (growth-.5f) * .068f +
-            Mathf.Sin(z * 8 + x * 5) * .011f) * (1-.76f*road) - .032f*rut;
+            Mathf.Sin(z * 8 + x * 5) * .011f) * (1-.76f*road) - (.032f+.018f*lane)*rut;
+        height += lane*road*.012f*(1-rut);
         float mud = map.ValleyWeight(x, z), pool = 0;
         float spoil = 0;
         height -= Scenario.ValleyDepth * mud;
@@ -416,6 +421,12 @@ internal sealed partial class Landscape(Scenario map)
         return distance;
     }
 
+    private static float CartRoad(float z)
+    {
+        float bend = -.39f+.49f*Mathf.SmoothStep(19,31,z)+.043f*Mathf.Sin(1.34f*z);
+        return 45+Mathf.SmoothStep(15,19,z)*bend;
+    }
+
     private static float SideRoad(float x, float z)
     {
         float distance = 2;
@@ -533,6 +544,22 @@ internal sealed partial class Landscape(Scenario map)
         }
         Batch(verge,leaves,Plants("BentGrass",VergeEnd),false,region:5);
         Batch(verge,flowers,Plants("MeadowFlower",VergeEnd),false,region:5);
+        // A little denser against the sheltered ends of the garden walls.
+        foreach (var (style,x,z,alongZ) in GardenEdges)
+        {
+            var axis = alongZ ? Vector3.Back : Vector3.Right;
+            var side = axis.Cross(Vector3.Up);
+            for (int i=0;i<5;i++)
+            {
+                var at = new Vector3(x,0,z)+axis*((style%2==0 ? -.38f : .38f)+scatter.NextSingle()*.26f-.13f)
+                    +side*(i<3 ? .136f : -.143f);
+                var cell = new Cell(Mathf.RoundToInt(at.X),Mathf.RoundToInt(at.Z));
+                if (map.Terrain(cell)!='.' || surfaces[Sample(at)].G>.37f) continue;
+                float size=.57f+scatter.NextSingle()*.62f;
+                var pose=new Basis(Vector3.Up,i*2.4f).ScaledLocal(new Vector3(1.37f,size,1.37f)*Troops.Centimetre);
+                scrub.Add((new Transform3D(pose,Surface(at,-.008f)),new Color(.49f,.5f,.29f)));
+            }
+        }
         var hedges=new Node3D();
         meadow.AddChild(hedges);
         Place(hedges,"ScrubL",PlantMaterial(false,FarGrassEnd),scrub,.02f);

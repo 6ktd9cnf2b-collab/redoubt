@@ -59,6 +59,8 @@ public partial class Main
             .Concat(Enumerable.Range(0,5).Select(i=>"Tree"+i+"L{0}"))
             .Concat(Enumerable.Range(0,3).Select(i=>"Rim"+i+"L{0}"))
             .Append("ScrubL{0}")
+            .Concat(Enumerable.Range(0,4).Select(i=>"Garden"+i+"L{0}"))
+            .Concat(Enumerable.Range(0,3).Select(i=>"Debris"+i+"L{0}"))
             .Append("LochnagarL{0}");
         foreach (var asset in assets)
         {

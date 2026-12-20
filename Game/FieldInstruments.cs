@@ -89,8 +89,54 @@ public partial class Main
 
     // Give detached foot squads a larger row of controls. Commands and
     // help still come from the selection, including unavailable actions.
-    private bool SquadStrip => Instruments && Commands.Units is [{ Kind:Kind.Infantry, PlatoonNumber:null }]
+    private bool UseSquadStrip(Piece[] units) => Instruments && units is [{ Kind:Kind.Infantry, PlatoonNumber:null }]
         && TrainingPost==null;
+    private bool SquadStrip => UseSquadStrip(Commands.Units);
+
+    private void SquadIcon(OrderKind? kind,Vector2 at,Color tint)
+    {
+        Vector2 P(float x,float y) => at+new Vector2(x,y);
+        var shade=tint.Lerp(Ink,.49f);
+        var glint=tint.Lerp(Ivory,.43f);
+        switch (kind)
+        {
+            case OrderKind.Advance:
+                foreach (int y in new[]{-12,-1})
+                {
+                    canvas.DrawColoredPolygon([P(-14,y+13),P(0,y),P(14,y+13),
+                        P(8,y+13),P(0,y+6),P(-8,y+13)],tint);
+                    Line(P(-14,y+13),P(0,y),glint);
+                    Line(P(0,y+6),P(8,y+13),shade,2);
+                }
+                break;
+            case OrderKind.Cover:
+                for (int row=0;row<3;row++)
+                for (int i=0;i<=row;i++)
+                {
+                    float x=12*i-6*row,y=7*row-6;
+                    canvas.DrawColoredPolygon([P(x-6,y+3),P(x-5,y-2),P(x-3,y-3),
+                        P(x+3,y-3),P(x+5,y-1),P(x+6,y+3)],tint);
+                    Line(P(x-5,y+2),P(x+5,y+2),shade,2);
+                    Line(P(x-4,y-1),P(x+3,y-2),glint);
+                }
+                break;
+            case OrderKind.Hold:
+                Line(P(-7,12),P(-7,-14),tint,2);
+                canvas.DrawCircle(P(-7,-14),1.6f,glint);
+                canvas.DrawColoredPolygon([P(-5,-13),P(14,-7),P(-5,0)],tint);
+                canvas.DrawColoredPolygon([P(-5,-8),P(14,-7),P(-5,0)],shade);
+                Line(P(-14,12),P(0,12),tint,2);
+                break;
+            case OrderKind.Stop:
+                canvas.DrawPolyline([P(-5,-13),P(5,-13),P(13,-5),P(13,5),P(5,13),
+                    P(-5,13),P(-13,5),P(-13,-5),P(-5,-13)],tint,2.8f,true);
+                Line(P(-5,-13),P(5,-13),glint);
+                break;
+            default:
+                OrderIcon(kind,at,tint);
+                break;
+        }
+    }
 
     private void DrawSquadStrip()
     {
@@ -109,8 +155,9 @@ public partial class Main
             ? alliedPrint ??= GD.Load<Texture2D>("res://Workshop/AlliedProfile.svg")
             : germanPrint ??= GD.Load<Texture2D>("res://Workshop/GermanProfile.svg");
         canvas.DrawTextureRect(print,new(Rail+10,y+9,80,70),false);
-        Title(unit.Stats.Name,Rail+99,y+40,21,Ivory);
-        Strip(new(Rail+99,y+53),99,unit.Health,unit.Stats.Health);
+        Title(unit.Stats.Name,Rail+99,y+39,22,Ivory);
+        Fill(new(Rail+98,y+50,102,11),Burnish);
+        Strip(new(Rail+99,y+51),100,unit.Health,unit.Stats.Health,9);
         Line(new(Rail+15,y+80),new(Size.X-23,y+80),Burnish);
         foreach (var section in Commands.Sections)
         {
@@ -123,8 +170,12 @@ public partial class Main
                 bool lit=enabled && (Highlighted(order) || button.HasPoint(cursor));
                 bool danger=order.Kind is OrderKind.Attack or OrderKind.Assault;
                 var tint=!enabled ? Patina : lit ? Mine : danger ? Enemy : Brass;
+                bool primary=section.Id==OrderMenu.General && i<4;
+                if (primary) Fill(button,new Color(Bronze,.046f));
                 if (lit) Fill(button,Hover);
                 Line(button.Position+new Vector2(-2,6),new(button.Position.X-2,button.End.Y-6),Burnish);
+                if (i==0 || order==release)
+                    Line(button.Position+new Vector2(-3,4),new(button.Position.X-3,button.End.Y-4),Bronze,2);
                 var at=button.GetCenter()+Vector2.Up*10;
                 if (order==blade)
                 {
@@ -136,10 +187,12 @@ public partial class Main
                     canvas.DrawArc(at+new Vector2(1,-4),6,Mathf.Pi,Mathf.Tau,12,tint,2,true);
                     Frame(new Rect2(at+new Vector2(-8,0),new Vector2(14,10)),tint,2);
                 }
-                else OrderIcon(order.Kind,at,tint);
+                else SquadIcon(order.Kind,at,tint);
                 Text(Shortcut(order),button.End.X-12,button.Position.Y+15,11,tint,true);
                 var label=MeasureCommand(order,button.Size.X,Recipients(order));
-                Title(label.Label,at.X,button.End.Y-8,button.Size.X<102 ? 14 : 16,enabled ? Ivory : Muted,true);
+                int font=primary ? 18 : 15;
+                while (font>11 && displayType.GetStringSize(label.Label,fontSize:font).X>button.Size.X-6) font--;
+                Title(label.Label,at.X,button.End.Y-6,font,enabled ? Ivory : Muted,true);
             }
             if (!row.Menu.HasArea()) continue;
             var menu=row.Menu;
