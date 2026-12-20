@@ -153,9 +153,8 @@ internal sealed partial class Landscape(Scenario map)
         var groundZ = new float[count];
         var colors = new Color[count];
         var uv = new Vector2[count];
-        // Contours follow the underlying relief, without ruts, dugouts or
-        // transient craters. Reuse the same datum across patch boundaries.
-        var profile = map==Somme.TrenchMaps[1] ? new Vector2[count] : null;
+        // The extra grass around C leaves root shadows in the ground material.
+        var vergeWeights = map==Somme.TrenchMaps[1] ? new Vector2[count] : null;
         var faces = new int[width*height*6];
         int index = 0;
         for (int j=0; j<=height; j++)
@@ -167,8 +166,8 @@ internal sealed partial class Landscape(Scenario map)
             groundZ[k] = vertices[k].Z;
             colors[k] = surfaces[sample];
             uv[k] = tracks[sample];
-            if (profile!=null)
-                profile[k] = new(map.Grade(vertices[k].X,vertices[k].Z),VergeWeight(vertices[k],colors[k]));
+            if (vergeWeights!=null)
+                vergeWeights[k] = new(VergeWeight(vertices[k],colors[k]),0);
             float dx = u==0 || u==columns ? 0 : heights[sample-1]-heights[sample+1];
             float dz = v==0 || v==rows ? 0 : heights[sample-stride]-heights[sample+stride];
             normals[k] = new Vector3(dx,2f/Subdivisions,dz).Normalized();
@@ -188,7 +187,7 @@ internal sealed partial class Landscape(Scenario map)
         arrays[(int)Mesh.ArrayType.Normal] = normals;
         arrays[(int)Mesh.ArrayType.Color] = colors;
         arrays[(int)Mesh.ArrayType.TexUV] = uv;
-        if (profile!=null) arrays[(int)Mesh.ArrayType.TexUV2] = profile;
+        if (vergeWeights!=null) arrays[(int)Mesh.ArrayType.TexUV2] = vergeWeights;
         arrays[(int)Mesh.ArrayType.Index] = faces;
         mesh.ClearSurfaces();
         arrays[(int)Mesh.ArrayType.Custom0] = groundZ;

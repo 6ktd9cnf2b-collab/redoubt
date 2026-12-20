@@ -9,9 +9,6 @@ public partial class Main
     // existing hit boxes for the score, economy, F2 and pause controls.
     private bool Instruments => Location==Somme.TrenchMaps[1] && Stage==null && Exercise==null && !FrontMode;
     private readonly SystemFont displayType = new() { FontNames=["Iowan Old Style","Georgia","Times"] };
-    private static readonly StringName MapInk = "map_ink";
-    private float mapInk;
-    private static readonly Color PrussianBlue = new("163d63"), Vellum = new("f5e1c4");
     private Texture2D? alliedPrint, germanPrint;
     private static readonly Color Bronze = new("bea374"), Burnish = new("745f42");
     private void Title(string text, float x, float y, int size, Color ink, bool center=false)
@@ -26,10 +23,10 @@ public partial class Main
         var b=r.End;
         Vector2[] outline = [new(a.X+cut,a.Y),new(b.X-cut,a.Y),new(b.X,a.Y+cut),new(b.X,b.Y-cut),
             new(b.X-cut,b.Y),new(a.X+cut,b.Y),new(a.X,b.Y-cut),new(a.X,a.Y+cut)];
-        canvas.DrawColoredPolygon(outline,Ink.Lerp(new Color("172e46"),mapInk));
+        canvas.DrawColoredPolygon(outline,Ink);
         Vector2[] edge=[..outline,outline[0]];
         canvas.DrawPolyline(edge,new Color("0d1114"),4,true);
-        canvas.DrawPolyline(edge,Bronze.Lerp(Vellum,mapInk),1.3f+2*mapInk,true);
+        canvas.DrawPolyline(edge,Bronze,1.3f,true);
         Line(a+new Vector2(cut,3),new(b.X-cut,a.Y+3),new("70644b"));
         Line(new(a.X+cut,b.Y-3),b-new Vector2(cut,3),Burnish);
     }
@@ -37,7 +34,6 @@ public partial class Main
     private void DrawInstruments()
     {
         float mid = Size.X/2, stock=Size.X-394, ammo=AmmunitionArea.Position.X;
-        if (mapInk>0) Fill(new(0,0,Size.X,Header),new Color(Vellum,mapInk));
         Plate(new(9,6,205,51));
         var origin=new Vector2(49,39);
         for (int i=0;i<19;i++)

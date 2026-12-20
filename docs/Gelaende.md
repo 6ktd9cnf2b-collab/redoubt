@@ -6,9 +6,10 @@ Die ergänzende [Wiesentextur](../Game/Meadow.png) entstand am 14. Dezember 2026
 
 ## Graben C in Pozières
 
-Die [Spielansicht](screenshots/spiel/graben-c.webp) und die
-[Reliefkarte](screenshots/spiel/reliefkarte.webp) zeigen denselben Moment
-der Grabenherrschaft im macOS-Export vom 20. Dezember 2026. Die Aufnahmen
+Die [Startansicht](screenshots/spiel/pozieres-start.webp) zeigt das ganze
+Schlachtfeld. Die Aufnahmen bei [Zoom 9](screenshots/spiel/graben-c.webp)
+und [Zoom 25](screenshots/spiel/graben-c-fern.webp) zeigen denselben Moment
+der Grabenherrschaft im macOS-Export vom 20. Dezember 2026. Die Bilder
 aus [Benchmark.cs](../Game/Benchmark.cs) wurden von 3456 × 2168 auf
 1600 Pixel Breite verkleinert. Die Nahaufnahmen von [Granattrichter](screenshots/spiel/graben-c-trichter.webp),
 [Holzverschalung](screenshots/spiel/graben-c-verschalung.webp),
@@ -24,14 +25,14 @@ Porträts der [alliierten](../Game/Workshop/AlliedProfile.svg) und
 [deutschen Infanterie](../Game/Workshop/GermanProfile.svg) stehen unter
 der [MIT-Lizenz](../LICENSE). Die Titelschrift lädt das Spiel aus macOS.
 
-Die Linien der Übersicht folgen dem interpolierten [Höhenprofil](Hoehenprofile.md)
-aus heutigen Messwerten von © IGN, RGE ALTI®. Godot erhält die Grundhöhe
-als zweiten UV-Kanal. Die Aushübe der Gräben, Spurrillen und Trichter
-ändern die Linienführung nicht. Der [Bodenshader](../Game/Ground.gdshader)
-blendet eng stehende Striche aus, sobald sie beim Zoomen zu flimmern
-beginnen. Die Papierfarbe, die Schraffuren und die Farbänderung der
-Marschwege folgen derselben Kameragröße von 8 bis 25. Die Sichtprüfung
-und die Projektion der Eingaben bleiben durchgehend aktiv.
+Beim Herauszoomen bleibt die 3D-Landschaft bis zum bisherigen maximalen
+Bildausschnitt sichtbar. Der automatische Wechsel zur Papierkarte mit
+Höhenlinien entfällt. Die Minikarte und die taktische Karte auf **Tab**
+bleiben unverändert. Das interpolierte [Höhenprofil](Hoehenprofile.md)
+aus heutigen Messwerten von © IGN, RGE ALTI® bestimmt weiterhin die Form
+des Geländes. Über den zweiten UV-Kanal erhält der [Bodenshader](../Game/Ground.gdshader)
+die Dichte des zusätzlichen Bewuchses bei C. So bleiben die dunklen
+Grasansätze sichtbar, wenn in der Ferne die einzelnen Halme verschwinden.
 
 Die [Grabenbauteile](../art/works.py) und [Dorfhäuser](../art/scenery.py)
 verwenden die vorhandenen Materialtexturen. Beide Modellgruppen sind
@@ -268,7 +269,11 @@ Ab vier Millionen Bildpunkten nutzt die 3D-Ansicht FXAA und eine niedrigere Stuf
 
 Die zwei Beleuchtungen, vorbeiziehende Wolkenschatten, Wind und Bodennässe sind gestalterische Entscheidungen. [Weather.gdshaderinc](../Game/Weather.gdshaderinc) berechnet die Wolkenschatten aus den Weltkoordinaten. Boden, Bäume, Gräben, Gebäude und Trupps werden unter derselben Wolke gemeinsam dunkler. Die Rindenstruktur in [Bark.gdshader](../Game/Bark.gdshader) folgt der Biegung der Äste. Bruchflächen und Blätter erhalten eigene Farben.
 
-In der Kartenübersicht blendet [`DrawFog`](../Game/Hud.cs) das Gelände jenseits der bespielbaren Fläche in den Hintergrund aus. Bei Änderungen an Kontrast, Sättigung oder Hintergrundfarbe in [Main.cs](../Game/Main.cs) die Randfarbe der Sichtmaske erneut mit dem gerenderten Hintergrund abgleichen. Die Sichtprüfung auf den Spielfeldern bleibt davon unabhängig.
+Am Spielfeldrand blendet [`UpdateFog`](../Game/Hud.cs) das Gelände jenseits
+der bespielbaren Fläche in den Hintergrund aus. Bei Änderungen an Kontrast,
+Sättigung oder Hintergrundfarbe in [Main.cs](../Game/Main.cs) die Randfarbe
+der Sichtmaske erneut mit dem gerenderten Hintergrund abgleichen. Die
+Sichtprüfung auf den Spielfeldern bleibt davon unabhängig.
 
 Für den helleren Aushub in Pozières war die [Beschreibung der Luftaufnahme J00275, Australian War Memorial](https://www.awm.gov.au/collection/C1756) ausschlaggebend. Das Foto diente ausschließlich als Quelle für die Interpretation. Die Datenlage und die Abweichungen sind im [Schlachtdossier](Somme-1916.md) festgehalten.
 

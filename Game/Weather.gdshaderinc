@@ -15,7 +15,6 @@ float field_noise(vec2 p) {
 
 global uniform bool somme_ridge;
 global uniform bool pozieres_trenches;
-global uniform float map_ink;
 
 vec3 daylight(vec2 point, float seconds) {
     if (somme_ridge) {
@@ -32,7 +31,7 @@ vec3 daylight(vec2 point, float seconds) {
             float shaft = smoothstep(.40,.87,.72*opening+.28*gap);
             sun = mix(vec3(.35,.435,.56),vec3(1.52,1.32,1.12),shaft);
         }
-        return mix(sun,vec3(1.37,1.39,1.41),map_ink);
+        return sun;
     }
     float cloud = smoothstep(.18, .79, field_noise(point * .123 + vec2(.018,-.004) * seconds));
     return mix(vec3(.67,.73,.81), vec3(1.15,1.12,1.06),cloud);

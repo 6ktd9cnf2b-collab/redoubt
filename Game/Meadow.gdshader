@@ -24,7 +24,7 @@ void vertex() {
     VERTEX.z += dot(sway,normalize(MODEL_MATRIX[2].xyz));
     // Clear vegetation displaced by a new shell crater, even in fog.
     fade = max(fade,smoothstep(.008,.025,abs(ground_at(root)-MODEL_MATRIX[3].y)));
-    VERTEX *= (1. - fade)*(1. - map_ink);
+    VERTEX *= 1. - fade;
     // Keep roots in shade and let the upper leaves bleach to straw.
     // The stalks and their seed heads retain the same per-clump tint.
     vec3 tip = seeds ? vec3(1.75,1.66,1.39) : vec3(1.67,1.49,1.12);

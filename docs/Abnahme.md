@@ -1,7 +1,50 @@
+# Pozières in 3D bei jeder Zoomstufe · 20. Dezember 2026
+
+Der signierte macOS-Export zeigte beim [Start der Grabenherrschaft](screenshots/spiel/pozieres-start.webp)
+beide Hauptquartiere und die drei Ziele. Die Kamera erfasste alle 2.432
+Feldmitten im Vollbild und im kleinen Fenster. Bei der Einnahme von C
+blieben Boden, Straßen und Trichter von der [Nahansicht](screenshots/spiel/graben-c.webp)
+bis zur [Fernansicht](screenshots/spiel/graben-c-fern.webp) in 3D sichtbar.
+Die blaue Markierung des ausgewählten Trupps und der helle Marschweg
+zur Leiter waren in beiden Ansichten erkennbar.
+
+Die [Bildprüfung](Erweiterungen.md#bildzeiten-vergleichen) verglich die
+mittlere Helligkeit des Vorfelds in Schritt 99 bei angehaltener Spielzeit.
+Die größte Abweichung gegenüber Zoom 9 betrug 0,030 auf der Skala von 0 bis 1.
+
+| Bildgröße | Zoom beim Start | Zoom 9 | Zoom 10 | Zoom 16 | Zoom 25 |
+|---|---:|---:|---:|---:|---:|
+| 3456 × 2168 | 57,5 | 0,386 | 0,382 | 0,379 | 0,369 |
+| 1024 × 640 | 58,6 | 0,381 | 0,370 | 0,375 | 0,351 |
+
+Beim Wechsel der Detailstufe auf Zoom 25 betrug die Bilddifferenz 9,40.
+Der Median aller 16 Bildpaare dieser Zoomfahrt lag bei 9,38.
+
+Im Vollbild mit 3456 × 2168 Pixeln auf dem M2 Pro betrug der Median der
+Bildzeit beim größten Bildausschnitt 14,22 ms. Alle 18 eigenen Einheiten
+und Gebäude waren sichtbar. Der Belastungstest an C lief mit 46 Trupps bei Zoom 10
+über je 480 Bilder von Schritt 727 bis 759. Beim ersten Versuch mit
+fester Kamera blieb die Bildausgabe unvollständig. Die Tabelle enthält
+die vollständigen Messungen im aktiven Spielfenster.
+
+| Kamera | Trupps im Bild, höchstens | Bilder/s | Median | 95. Perzentil |
+|---|---:|---:|---:|---:|
+| Fest | 27 | 57,96 | 17,19 ms | 17,93 ms |
+| Schwenk | 26 | 56,77 | 17,57 ms | 18,16 ms |
+
+Die Abnahme bestand im Vollbild und im Fenster mit 1024 × 640 Pixeln.
+In zwei früheren Fensterläufen schlug die Prüfung der HQ-Vorschau beim
+Überfahren mit der Maus fehl. Der separate Fensterlauf bestand mit
+demselben Export. Die Kameraprüfung umfasste Minikarte, Drehung und
+Draufsicht. Der Somme-Test bestätigte den Sprung über die taktische
+Karte mit unverändertem Zoom und unveränderter Auswahl. In allen zwölf
+Partien der Grabenherrschaft stimmten Sieger und Endstand auf beiden
+Karten mit dem vorigen Export überein.
+
 # Aufgewühlte Erde, Grabenränder und Dorfdunst bei C · 20. Dezember 2026
 
 Die [Spielaufnahme](screenshots/spiel/graben-c.webp) und die
-[Reliefkarte](screenshots/spiel/reliefkarte.webp) zeigen die Einnahme von C
+[damalige Reliefkarte](screenshots/spiel/reliefkarte.webp) zeigen die Einnahme von C
 in Schritt 99 mit sechs Sekunden Restzeit. Der Trupp auf (38,27) rückt
 nach (41,27) vor. Alle drei Nahaufnahmen stammen aus demselben Spielstand.
 Im signierten macOS-Export waren der markierte Trupp, der Weg zur Leiter
