@@ -25,6 +25,14 @@ Porträts der [alliierten](../Game/Workshop/AlliedProfile.svg) und
 [deutschen Infanterie](../Game/Workshop/GermanProfile.svg) stehen unter
 der [MIT-Lizenz](../LICENSE). Die Titelschrift lädt das Spiel aus macOS.
 
+Der [Vergleich der Kontextleisten](screenshots/spiel/kontextleiste.webp)
+zeigt die unteren 280 Pixel aus vier eigenen Aufnahmen des macOS-Exports
+vom 20. Dezember 2026 in halber Größe. Der [Prüflauf](Erweiterungen.md#kontextleiste-in-pozières-prüfen)
+lieferte von oben nach unten `Medic.png` der Alliierten, `Dauerfeuer.png`
+und `Zug.png` der deutschen Seite sowie `Gemischt.png` der Alliierten.
+Die Abzeichen stammen aus [Emblems.cs](../Game/Emblems.cs). Für die
+Aufnahmen und die Symbole gilt die [MIT-Lizenz](../LICENSE).
+
 Beim Herauszoomen bleibt die 3D-Landschaft bis zum bisherigen maximalen
 Bildausschnitt sichtbar. Der automatische Wechsel zur Papierkarte mit
 Höhenlinien entfällt. Die Minikarte und die taktische Karte auf **Tab**

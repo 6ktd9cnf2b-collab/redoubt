@@ -23,7 +23,9 @@ public partial class Main
         new(OrderKind.Stop,"Halt",Key.S,"Aufträge, Versorgung und Reparatur stoppen. Bodentrupps bleiben bis J oder zum Folgebefehl hier."),
         new(null,"Zentrieren",Key.C,"Kamera auf die ausgewählten Einheiten richten.")
     ];
-    private Rect2 OrderBar => new(0,BottomEdge,Size.X,SquadStrip ? 80 : Bar+OrderHeading);
+    private bool SquadStrip => Commands.Strip;
+    private bool CompactStrip => SquadStrip && TrainingOfficer()!=null;
+    private Rect2 OrderBar => new(0,BottomEdge,Size.X,SquadStrip && !CompactStrip ? 80 : Bar+OrderHeading);
     private bool OnOrderBar(Vector2 point) => OrderBar.HasPoint(point) && !MiniMap.HasPoint(point);
     private void OrderIcon(OrderKind? kind, Vector2 center, Color color)
     {
@@ -224,6 +226,27 @@ public partial class Main
         return new(label,font,available,reserve,badge,icon);
     }
 
+    private void CommandIcon(OrderButton order,Vector2 at,Color tint,bool large=false)
+    {
+        if (order==blade)
+        {
+            Line(at+new Vector2(-9,9),at+new Vector2(-3,3),tint,4);
+            Line(at+new Vector2(-7,-1),at+new Vector2(1,7),tint,2);
+            canvas.DrawColoredPolygon([at+new Vector2(-4,1),at+new Vector2(10,-10),at+new Vector2(-1,4)],tint);
+        }
+        else if (order==release)
+        {
+            canvas.DrawArc(at+new Vector2(1,-4),6,Mathf.Pi,Mathf.Tau,12,tint,2,true);
+            Line(at+new Vector2(-5,-4),at-Vector2.Right*5,tint,2);
+            Frame(new Rect2(at+new Vector2(-8,0),new Vector2(14,10)),tint,2);
+        }
+        else if (order.Action==Management.Defend) OrderIcon(OrderKind.Hold,at,tint);
+        else if (order.Action!=null) Arrow(at,1,tint);
+        else if (order.Helper is Kind role) SupportIcon(role,at,tint);
+        else if (large) SquadIcon(order,at,tint);
+        else OrderIcon(order.Kind,at,tint);
+    }
+
     private void DrawCommand(Rect2 r,OrderButton order,bool menu)
     {
         bool enabled=Disabled(order)==null;
@@ -246,26 +269,7 @@ public partial class Main
             Fill(badge,Ink);
             Text(count.ToString(),badge.GetCenter().X,mid.Y+4,12,enabled ? Mine : Patina,true);
         }
-        if (text.Icon)
-        {
-            var at=new Vector2(r.Position.X+18,mid.Y);
-            if (order==blade)
-            {
-                Line(at+new Vector2(-9,9),at+new Vector2(-3,3),tint,4);
-                Line(at+new Vector2(-7,-1),at+new Vector2(1,7),tint,2);
-                canvas.DrawColoredPolygon([at+new Vector2(-4,1),at+new Vector2(10,-10),at+new Vector2(-1,4)],tint);
-            }
-            else if (order==release)
-            {
-                canvas.DrawArc(at+new Vector2(1,-4),6,Mathf.Pi,Mathf.Tau,12,tint,2,true);
-                Line(at+new Vector2(-5,-4),at-Vector2.Right*5,tint,2);
-                Frame(new Rect2(at+new Vector2(-8,0),new Vector2(14,10)),tint,2);
-            }
-            else if (order.Action==Management.Defend) OrderIcon(OrderKind.Hold,at,tint);
-            else if (order.Action!=null) Arrow(at,1,tint);
-            else if (order.Helper is Kind role) SupportIcon(role,at,tint);
-            else OrderIcon(order.Kind,at,tint);
-        }
+        if (text.Icon) CommandIcon(order,new(r.Position.X+18,mid.Y),tint);
         Text(text.Label,r.End.X-text.KeySpace-text.Width,mid.Y+4,text.Font,enabled ? Ivory : Patina,maxWidth:text.Width);
         if (order.Key!=Key.None)
         {

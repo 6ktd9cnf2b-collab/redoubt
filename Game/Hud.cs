@@ -28,7 +28,8 @@ public partial class Main
     private Rect2 PauseButton => new(Size.X - 65, 12, 47, 38);
     private const float OrderHeading = 16;
     private float CardDeckTop => DeckTop+OrderHeading;
-    private Rect2 DeckButton(float x,float width) => new(x,CardDeckTop+(TrainingOfficer()==null ? 28 : 3),width,22);
+    private Rect2 DeckButton(float x,float width) => new(x-(SquadStrip ? 9 : 0),
+        CardDeckTop+(TrainingOfficer()!=null ? 3 : SquadStrip ? 38 : 28),width,22);
 
     private void Text(string text, float x, float y, int size, Color color, bool center = false, float maxWidth = -1)
     {
@@ -971,7 +972,7 @@ public partial class Main
             info = DrawPlatoonRecruits(officer,info);
             if (messageTime>0) info = message;
         }
-        else y+=25;
+        else y+=SquadStrip ? 35 : 25;
         float right = SelectedOccupant!=null ? ExitHouseButton.Position.X : ShowStances ? StanceButton(0).Position.X : Size.X;
         // Ground commands fill the usual artillery status space in a mixed selection.
         if (Commands.HasGround && SelectedGuns() is {Length:>0} guns)

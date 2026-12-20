@@ -54,9 +54,11 @@ public partial class Main
         foreach (var group in Commands.Sections)
         {
             var header=OrderLayout[(int)group.Id].Header;
-            if (group.Buttons.Length+group.Entries.Length>0 &&
+            if (!SquadStrip && group.Buttons.Length+group.Entries.Length>0 &&
                 (!OrderBar.Encloses(header) || header.Size.X<interfaceFont.GetStringSize(SectionTitle(group.Id),fontSize:12).X+10))
                 throw new Exception($"Überschrift {group.Id} abgeschnitten bei {Size}");
+            if (SquadStrip && ShowList(group.Id))
+                CheckCaption(MenuLabel(group),ListButton(group.Id));
             foreach (var order in group.Buttons.Concat(group.Entries))
             {
                 bool skill=order.Helper!=null || order==blade || order==cease ||
@@ -67,9 +69,19 @@ public partial class Main
                     throw new Exception($"{order.Caption} in {group.Id} statt {expected}");
             }
         }
+        void CheckCaption(string label,Rect2 r)
+        {
+            if (displayType.GetStringSize(label,fontSize:11).X>r.Size.X-6)
+                throw new Exception($"Beschriftung {label} abgeschnitten bei {Size}");
+        }
         foreach (var (rect,order) in BarOrders())
         {
             if (order.Key==Key.C) continue;
+            if (SquadStrip)
+            {
+                CheckCaption(order==blade ? BayonetLabel() : Caption(order),rect);
+                continue;
+            }
             var text=MeasureCommand(order,rect.Size.X,Recipients(order));
             float width=interfaceFont.GetStringSize(text.Label,fontSize:text.Font).X;
             if (width>text.Width)
@@ -111,6 +123,100 @@ public partial class Main
             if (!picture.GetUsedRect().HasArea())
                 throw new Exception($"Leeres Einheitenbild für {kind} / {flag}");
         }
+    }
+
+    // The benchmark builds a real platoon, guns, MG and aircraft. Exercise
+    // every combination of troop types in the same frame and viewport.
+    private async Task CheckSquadStrip(string? output)
+    {
+        SetProcess(false);
+        Resume();
+        CheckPanelLayout();
+        var platoon=view.Members(view.Platoons.Single().Number).ToArray();
+        var guns=view.Own.Where(p=>p.Kind.Artillery()).ToArray();
+        var force=platoon.Concat(guns).ToArray();
+        if (!force.Select(p=>p.Kind).ToHashSet().SetEquals(Recruits.Concat(Guns)))
+            throw new Exception("Testaufstellung für die Kontextleiste unvollständig");
+        void Select(params Piece[] pieces) => session.Select(pieces.Select(p=>p.Id),false);
+        foreach (var other in view.Own.Where(p=>p.Kind is Kind.Nest or Kind.Biplane))
+        {
+            Select(other,platoon[0]);
+            if (SquadStrip) throw new Exception($"Kontextleiste mit {other.Kind}");
+        }
+        for (int mask=1;mask<1<<force.Length;mask++)
+        {
+            Select(force.Where((_,i)=>(mask & 1<<i)!=0).ToArray());
+            if (!SquadStrip || Commands.All.Contains(release)!=Commands.HasGround)
+                throw new Exception($"Falsche Leiste oder Freigabe für Auswahl {mask}");
+            if (SelectedGuns().Length>0)
+                CheckSection(OrderMenu.Skills,"Dauerfeuer","Trommelfeuer","Sperrfeuer","Feuer einstellen");
+            else CheckOrderLayout();
+            if (ShowStances && OrderBar.Intersects(StanceButton(0)) ||
+                TrainingOfficer()!=null && OrderBar.Intersects(OfficerCard(0)))
+                throw new Exception("Befehle verdecken Haltung oder Ausbildung");
+            foreach (var menu in OrderMenus.Where(ShowList))
+            {
+                expanded=menu;
+                if (!MenuFits(menu)) throw new Exception($"{menu} überragt das Feld bei Auswahl {mask}");
+                expanded=null;
+            }
+        }
+        GD.Print($"KONTEXTLEISTE · {Player} · {(1<<force.Length)-1} Auswahlen · {Size}");
+
+        async Task Shot(string name,params Piece[] pieces)
+        {
+            Select(pieces);
+            cursor=Vector2.Zero;
+            Center(pieces[0].Cell);
+            troops.Update(view,false,0,camera.Size);
+            UpdateRings();
+            hud.QueueRedraw();
+            if (output!=null) await SaveFigures(output,name);
+            else for (int i=0;i<3;i++)
+                await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            if (!SquadStrip || !Commands.HasGround && ArtilleryStatus?.Contains("Munition")!=true)
+                throw new Exception($"Kontextleiste oder Munition fehlt für {name}");
+        }
+        foreach (var unit in force) await Shot(unit.Kind.ToString(),unit);
+        await Shot("Artillerie",guns);
+        await Shot("Gemischt",force);
+        await Shot("Zug",platoon);
+        CheckMissionButtons(platoon.Length);
+        void ClickOrder(OrderButton order)
+        {
+            cursor=BarOrders().Single(b=>b.Order==order).Rect.GetCenter();
+            if (PointedOrder().Order!=order || PanelHint()==null || !OrderClick(false))
+                throw new Exception($"Befehl {order.Caption} nicht erreichbar");
+        }
+        ClickOrder(Commands.Section(OrderMenu.Platoon).Buttons.First(o=>o.Key==Key.M));
+        if (!Advancing || CompactStrip) throw new Exception("Zugziel fehlt");
+        CheckOrderLayout();
+        Choose(null);
+        if (!CompactStrip || OrderLayout.Any(row=>row.Buttons.Any(r=>r.Intersects(StanceButton(0)))))
+            throw new Exception("Zugleiste nach Zielwahl");
+        cursor=OfficerButton(0,0).GetCenter();
+        if (OrderClick(false) || !OfficerClick(false) || view.Pending(view.Platoons.Single().Number,Kind.Infantry)!=1)
+            throw new Exception("Ausbildung über die Zugleiste");
+        Choose(null);
+
+        var gun=guns.Single(p=>p.Kind==Kind.Heavy);
+        session.Order([gun.Id],OrderKind.Barrage,point:Location.Zones[2].Cell);
+        view=session.View;
+        await Shot("Dauerfeuer",gun);
+        if (Recipients(cease)!=1 || !Highlighted(bombard)) throw new Exception("Dauerfeuer fehlt");
+        ClickOrder(cease);
+        if (Recipients(cease)!=0 || Disabled(cease)==null) throw new Exception("Feuer nicht eingestellt");
+        ResetSounds();
+        Choose(null);
+        var field=guns.Single(p=>p.Kind==Kind.Field);
+        var target=view.Board.Cells().Where(c=>field.Stats.Reaches(field.Cell,c))
+            .MinBy(c=>c.Distance(Location.Zones[2].Cell));
+        session.Order([field.Id],OrderKind.Barrage,point:target);
+        for (int i=0;i<3*Battle.DeliveryTicks && session.View.HasAmmunition(field);i++) session.Match.Advance();
+        view=session.View;
+        await Shot("Feuerpause",field);
+        if (ArtilleryStatus!=$"Dauerfeuer · Warte auf Munition · {view.DeliverySeconds} s")
+            throw new Exception($"Feuerpause fehlt · {ArtilleryStatus}");
     }
 }
 

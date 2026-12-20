@@ -1386,6 +1386,34 @@ Verkleinern die Nachbarbilder getrennt. Der Export lädt die fertige
 Textur mit Mipmaps. `--bedienung` prüft die Bilder beider Seiten, die
 Abmessungen des Spielfelds und die Klickflächen.
 
+## Kontextleiste in Pozières prüfen
+
+Für die Grabenherrschaft in Pozières gilt dieselbe Leiste für alle
+sechs Fußtrupparten und drei Geschützklassen. Das schließt einzelne
+Zugmitglieder, Offiziere, ganze Züge und gemischte Gruppen ein.
+[ContextOrders.cs](../Game/ContextOrders.cs) legt die Darstellung für
+die gesamte Auswahl fest. [FieldInstruments.cs](../Game/FieldInstruments.cs)
+zeichnet das Seitenporträt mit den Symbolen aus [Emblems.cs](../Game/Emblems.cs).
+Ist die Ausbildung sichtbar, hält [OrderLayout.cs](../Game/OrderLayout.cs)
+Platz für die zusätzliche Reihe frei. Die Zielwahl kann die Ausbildung
+zwischen zwei Simulationsschritten ausblenden. Prüfe deshalb auch nach
+dem Abbruch die Flächen für Klicks und Hinweise.
+
+```sh
+app="$PWD/build/Redoubt.app/Contents/MacOS/Redoubt"
+bilder="$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen/Kontextleiste"
+mkdir -p "$bilder/alliierte" "$bilder/deutsch"
+"$app" --fullscreen -- --benchmark --pozieres --graeben --kontextleiste --aufnahme="$bilder/alliierte"
+"$app" --fullscreen -- --benchmark --pozieres --graeben --kontextleiste --deutsch --aufnahme="$bilder/deutsch"
+```
+
+Wiederhole beide Läufe mit `--klein` und eigenen Ausgabeordnern für
+1024 × 640 Pixel. Ohne `--aufnahme` laufen die Prüfungen ohne Bilddateien.
+[ControlsCheck.cs](../Game/ControlsCheck.cs) prüft 511 nichtleere
+Kombinationen der neun Typen, die vier direkten Feuerbefehle,
+Zugverwaltung, Ausbildung und Feuerpause. Kommen MG-Nester oder
+Flugzeuge zur Auswahl hinzu, bleibt die allgemeine Leiste zuständig.
+
 ## Leistung im Leerlauf messen
 
 Im Vordergrund gilt bei Eingaben, Kamerafahrten und sichtbarer Aktion
