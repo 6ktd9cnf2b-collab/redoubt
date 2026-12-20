@@ -87,7 +87,10 @@ public partial class Main
         if (units.Length>0) general.Add(ButtonFor(OrderKind.Stop));
         if (strip && troops>0) general.Add(release);
         if (units.Any(p=>p.Stats.Power>0))
-            (guns && troops>0 ? more : general).Add(attack);
+        {
+            bool onlyGuns=guns && !units.Any(p=>p.Stats.Power>0 && !p.Kind.Artillery());
+            (guns && troops>0 ? more : general).Add(onlyGuns ? gunAttack : attack);
+        }
 
         // A mission and its explicit zone picker belong to the same section.
         // Artillery keeps all four fire controls even alongside a whole platoon.
@@ -120,7 +123,8 @@ public partial class Main
                     _=>Has(Kind.Nest) && Has(Kind.Biplane) ? "MG und Flugzeuge" : Has(Kind.Nest) ? "MG" : "Flugzeuge"
                 };
                 if (group.Any(p=>p.Stats.Power>0) && units.Any(p=>Category(p)!=group.Key && p.Stats.Power>0))
-                    more.Add(attack with { Caption=$"Angriff · {name}", Key=Key.None, Scope=group.Key });
+                    more.Add((group.Key==UnitScope.Artillery ? gunAttack : attack) with
+                        { Caption=$"Angriff · {name}", Key=Key.None, Scope=group.Key });
                 if (group.Key!=UnitScope.Artillery)
                     more.Add(ButtonFor(OrderKind.Stop) with { Caption=$"Halt · {name}", Key=Key.None, Scope=group.Key });
             }

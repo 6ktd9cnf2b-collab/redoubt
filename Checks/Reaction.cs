@@ -53,6 +53,7 @@ internal static class Reaction
                 game.Advance();
                 var actor = game.Observe(Blue).Own.Single(p=>p.Id==post.Id);
                 Check(actor.LastAim==null,$"Feuer ohne Auftrag {kind} {d}");
+                Check(game.HasArtilleryTarget(game.Observe(Blue),[actor])==valid,$"Zielwahl {kind} {d}");
                 game.Order(Blue,[post.Id],OrderKind.Attack);
                 game.Advance();
                 actor = game.Observe(Blue).Own.Single(p=>p.Id==post.Id);

@@ -468,6 +468,14 @@ und den Nachschub erneut. Jede Seite sieht nur ihre eigene Warteschlange.
 
 ## Feueraufträge
 
+Bei **Angreifen** für Geschütze prüft `HasArtilleryTarget` mit denselben
+Kontakten und Regeln wie `AttackNearest`, ob ein Ziel erreichbar ist.
+Fehlt es, öffnet die Leiste die Feldwahl für Dauerfeuer. Erst der gültige
+Klick erteilt den Auftrag. Das gilt auch für **Angriff · Artillerie**
+in einer gemischten Auswahl. Der gemeinsame Angriff bleibt unverändert.
+`--freie-uebung` und `--sommetest --karpaten` prüfen am Pass den Abschuss
+über die Leiste, die Minikarte mit F, den Abbruch und den Transport.
+
 `Battle.AssignFire` übernimmt nur die Stellungen, für die nach der Prüfung
 mit `CanBombard` mindestens ein Zielfeld bleibt. Bei der Zielwahl
 entfallen Häuser mit eigener Besatzung. Die Zielvorschau und der

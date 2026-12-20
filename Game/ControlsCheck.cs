@@ -26,6 +26,7 @@ public partial class Main
     internal Rect2 Special(string caption) => BarOrders().Single(b=>b.Order.Caption==caption).Rect;
     internal bool ActiveOrder(Key key) => Highlighted(BarOrders().Single(b=>b.Order.Key==key).Order);
     internal int AttackOptions => Commands.All.Count(o=>o.Kind==OrderKind.Attack);
+    internal Rect2 GunAttackEntry => Entry(Array.FindIndex(OpenList,o=>o.Kind==OrderKind.Attack && o.Scope==UnitScope.Artillery));
     internal void CheckMissionButtons(int expected)
     {
         var commands=Commands;
