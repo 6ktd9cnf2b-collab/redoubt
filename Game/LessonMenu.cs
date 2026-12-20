@@ -8,14 +8,18 @@ public partial class Lobby
     private Button learn=null!, independent=null!;
     private bool introActive, repeatIntro;
 
-    private void SetupIntro()
+    private void BeginIntro(LessonMode mode)
     {
         var entry=LessonBook.Entries.Single(e=>e.Id==LessonBook.Sections);
-        void Begin(LessonMode mode) => Launch(LessonBook.Open(new(entry.Id,entry.Version,side,
+        Launch(LessonBook.Open(new(entry.Id,entry.Version,side,
             LessonBook.ReferenceSeed,mode,Level:Autonomy.Support,Source:LessonRecords.Source)),true);
-        learn=Choice("Steuerung lernen",307,86,267,()=>Begin(LessonMode.Guided));
+    }
+
+    private void SetupIntro()
+    {
+        learn=Choice("Steuerung lernen",307,86,267,()=>BeginIntro(LessonMode.Guided));
         places[0].FocusNeighborTop=places[0].GetPathTo(learn);
-        independent=Choice("Selbstständig",442,86,132,()=>Begin(LessonMode.Independent));
+        independent=Choice("Selbstständig",442,86,132,()=>BeginIntro(LessonMode.Independent));
         foreach (var b in new[]{learn,independent})
         {
             b.AddThemeFontSizeOverride("font_size",16);

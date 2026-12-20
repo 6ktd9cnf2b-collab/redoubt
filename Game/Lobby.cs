@@ -20,6 +20,7 @@ public partial class Lobby : Control
     private Texture2D Preview => campaign ? ChapterPreview :
         Map==Somme.TrenchMaps[0] ? trenchPreviews[0] : Map==Somme.TrenchMaps[1] ? trenchPreviews[1] : previews[location];
     private readonly Control panel = new() { Size = new Vector2(1280, 800) };
+    private TitleScreen? title;
     private readonly Color ink = new("202b2b");
     private readonly Color paper = new("e1d3b1");
     private readonly Color accent = new("e8bb73");
@@ -134,7 +135,8 @@ public partial class Lobby : Control
         GetWindow().FocusEntered += WakeDisplay;
         GetWindow().SizeChanged += WakeDisplay;
         DisplayOptions();
-        if (args.Contains("--wintertest")) _ = CheckWinter();
+        if (args.Contains("--startbildtest")) _ = CheckTitles();
+        else if (args.Contains("--wintertest")) _ = CheckWinter();
         else if (args.Contains("--freie-uebung")) _ = CheckFreePractice();
         else if (args.Contains("--sommetest")) _ = CheckSomme();
         else if (args.Contains("--pakettest")) _ = CheckPackage();
@@ -174,6 +176,13 @@ public partial class Lobby : Control
             _ = CheckQuit();
         else if (args.Contains("--anzeigetest"))
             _ = CheckDisplay();
+        else
+            foreach (var motif in Enum.GetValues<TitleScreen.Motif>())
+                if (args.Contains($"--startbild={(int)motif}"))
+                {
+                    OpenTitle(motif);
+                    break;
+                }
     }
 
     public override void _Process(double delta)
@@ -368,7 +377,7 @@ public partial class Lobby : Control
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (HandleSound(input) || HandleKeys(input))
+        if (HandleSound(input) || HandleKeys(input) || HandleTitle(input))
             return;
         if (input is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F11 })
         {
@@ -377,6 +386,70 @@ public partial class Lobby : Control
                 ? Window.ModeEnum.Windowed : Window.ModeEnum.Fullscreen;
             GetViewport().SetInputAsHandled();
         }
+    }
+
+    private bool HandleTitle(InputEvent input)
+    {
+        if (game!=null || input is not InputEventKey { Pressed:true,Echo:false } key ||
+            key.MetaPressed || key.CtrlPressed || key.AltPressed || key.ShiftPressed)
+            return false;
+        if (key.Keycode is >=Key.Key1 and <=Key.Key3)
+            OpenTitle((TitleScreen.Motif)(1+(int)key.Keycode-(int)Key.Key1));
+        else if (key.Keycode==Key.Escape && title!=null)
+            CloseTitle();
+        else return false;
+        GetViewport().SetInputAsHandled();
+        return true;
+    }
+
+    private void OpenTitle(TitleScreen.Motif motif)
+    {
+        if (title?.Picture==motif) return;
+        // Keep the map and rules if a regular battle was already configured.
+        void BattleSetup()
+        {
+            CloseTitle();
+            if (practice || campaign) SetMode(0);
+        }
+        void CampaignSetup()
+        {
+            CloseTitle();
+            if (!campaign) SetMode(4);
+            campaigns[winterCampaign ? 1 : 0].GrabFocus();
+        }
+        void PracticeSetup()
+        {
+            CloseTitle();
+            if (!practice) SetMode(2);
+            practiceModes[book ? 1 : 0].GrabFocus();
+        }
+
+        title?.Hide();
+        title?.QueueFree();
+        panel.Hide();
+        title=new TitleScreen();
+        AddChild(title);
+        title.Setup(motif,[
+            ("Gefecht",BattleSetup),
+            ("Kampagnen",CampaignSetup),
+            ("1 gegen 1",()=>{ BattleSetup(); OpenNetwork(); }),
+            ("Üben",PracticeSetup),
+            ("Steuerung lernen",()=>{ CloseTitle(); SetMode(0); BeginIntro(LessonMode.Guided); }),
+            ("Beenden",RequestQuit),
+            ("Tasten  F1",ToggleKeys),("Ton  F4",ToggleSound),("Lizenzen",ShowLicenses)
+        ]);
+        title.Fit(Size);
+        QueueRedraw();
+    }
+
+    private void CloseTitle()
+    {
+        title!.Hide();
+        title.QueueFree();
+        title=null;
+        panel.Show();
+        start.GrabFocus();
+        QueueRedraw();
     }
 
     // Keep these revisions in sync with THIRD_PARTY_NOTICES.md when upgrading the binaries.
@@ -461,12 +534,13 @@ public partial class Lobby : Control
     private void LayoutPanel()
     {
         panel.Position = (Size - panel.Size) * .5f;
+        title?.Fit(Size);
         QueueRedraw();
     }
 
     public override void _UnhandledInput(InputEvent input)
     {
-        if (pairing.Visible || soundShade.Visible || !Visible || book || input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
+        if (!panel.IsVisibleInTree() || soundShade.Visible || book || input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
             return;
         for (int i = 0; i < places.Length; i++)
         {
@@ -483,7 +557,7 @@ public partial class Lobby : Control
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(Vector2.Zero, Size), ink);
+        DrawRect(new Rect2(Vector2.Zero, Size), title==null ? ink : Colors.Black);
     }
 
     internal static StyleBoxFlat Box(Color fill, int border = 0) => new()

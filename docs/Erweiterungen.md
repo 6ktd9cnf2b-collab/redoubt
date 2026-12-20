@@ -31,6 +31,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Karten, Wertung und Wege | [Scenario.cs](../Core/Scenario.cs), [Control.cs](../Core/Control.cs), [Board.cs](../Core/Board.cs) | [Control.cs](../Checks/Control.cs) |
 | Direktes 1 gegen 1 | [Netzwerkprotokoll](Netzwerk.md), [Duel.cs](../Core/Network/Duel.cs), [NetworkMenu.cs](../Game/NetworkMenu.cs) | [Protokoll](../Checks/DuelChecks.cs), [Verbindung](../Checks/DuelNetwork.cs), [Bedienung](../Game/NetworkCheck.cs) |
 | Menü, Tastatur und Maus | [Lobby.cs](../Game/Lobby.cs), [Main.cs](../Game/Main.cs), [OrderBar.cs](../Game/OrderBar.cs) | [ExportCheck.cs](../Game/ExportCheck.cs) |
+| [Startbilder](Startbilder.md) | [TitleScreen.cs](../Game/TitleScreen.cs), [Druckstruktur](../Game/Letterpress.gdshader) | [TitleCheck.cs](../Game/TitleCheck.cs) |
 | F2, Zielanzeigen, Punktestand | [AutonomyPanel.cs](../Game/AutonomyPanel.cs), [Objectives.cs](../Game/Objectives.cs), [Hud.cs](../Game/Hud.cs) | [AutonomyCheck.cs](../Game/AutonomyCheck.cs) |
 | Gelände, Licht und Vegetation | [Landscape.cs](../Game/Landscape.cs), [TerrainModels.cs](../Game/TerrainModels.cs), [Trenchwork.cs](../Game/Trenchwork.cs), [Main.cs](../Game/Main.cs) | [Benchmark.cs](../Game/Benchmark.cs), [Herkunft der Texturen](Gelaende.md) |
 | Blender-Modelle und Oberflächen | [workshop.py](../art/workshop.py), [scenery.py](../art/scenery.py), [works.py](../art/works.py), [landscape.py](../art/landscape.py), [bake.py](../art/bake.py), [Workshop.cs](../Game/Workshop.cs) | [DetailCheck.cs](../Game/DetailCheck.cs), [WorksCheck.cs](../Game/WorksCheck.cs), [Bildvergleich](Abnahme.md) |
@@ -1111,6 +1112,9 @@ app="$PWD/build/Redoubt.app/Contents/MacOS/Redoubt"
 "$app" --windowed -- --beendentest --fensterstart --uebung
 ausgabe="$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen"
 mkdir -p "$ausgabe/abnahme" "$ausgabe/bilder" "$ausgabe/ausfahrten" "$ausgabe/effekte"
+"$app" --windowed -- --startbildtest --fensterstart --klein --aufnahme="$ausgabe/abnahme"
+"$app" --windowed -- --startbildtest --fensterstart --randlos=1600x900
+"$app" --fullscreen -- --startbildtest --aufnahme="$ausgabe/bilder"
 "$app" --windowed -- --sommetest --fensterstart --klein --aufnahme="$ausgabe/abnahme"
 "$app" --fullscreen -- --freie-uebung --klein --aufnahme="$ausgabe/abnahme"
 "$app" --fullscreen -- --bedienung --klein --aufnahme="$ausgabe/abnahme"

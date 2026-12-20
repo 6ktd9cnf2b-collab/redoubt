@@ -19,7 +19,7 @@ internal sealed class SoundBank
     private int sampleSurface;
     internal bool IsTest { get; }=OS.GetCmdlineUserArgs().Any(a=>a is "--abnahme" or "--bedienung" or
         "--wintertest" or "--freie-uebung" or "--sommetest" or "--spiele" or "--pakettest" or "--benchmark" or "--uebungskarten" or "--la-boisselle"
-        or "--ki-test" or "--beendentest");
+        or "--ki-test" or "--beendentest" or "--startbildtest");
     private string FileName => IsTest ? "user://ton-test.cfg" : "user://ton.cfg";
 
     internal void Load()

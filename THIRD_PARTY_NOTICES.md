@@ -86,6 +86,11 @@ Fremdaufnahmen in [reports.py](art/reports.py). Sie stehen unter der MIT-Lizenz.
 - **Historische Karten und Fotos** · Die im [Schlachtdossier](docs/Somme-1916.md)
   verlinkten Archivbestände dienten der Recherche. Die Archivdateien sind
   kein Bestandteil des Spiels.
+- **[Drei Startbilder](docs/Startbilder.md)** · Die WebP-Hintergründe in
+  [Workshop/Start](Game/Workshop/Start) entstanden mit ImageGen aus
+  [eigenen Textvorgaben](art/Startbilder.txt). Die beiden SVG-Zeichnungen
+  und die [Menüaufnahmen](docs/screenshots/startbilder) stammen ebenfalls
+  aus dem Projekt. Für die Dateien gilt die [MIT-Lizenz](LICENSE).
 
 ## Blender-Skripte
 

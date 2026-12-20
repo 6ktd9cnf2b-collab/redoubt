@@ -6,6 +6,9 @@ Wähle im Hauptmenü **Steuerung lernen**, um in Beaumont-Hamel zwei
 Trupps zu führen. Wenn du direkt gegen den Computer spielen möchtest,
 beginne mit dem [Schnellstart im Gefecht](#schnellstart-im-gefecht).
 
+Mit **1**, **2** oder **3** öffnest du im Hauptmenü die
+[drei Startbilder](Startbilder.md). **Esc** führt zurück zur Spielauswahl.
+
 | Was möchtest du tun? | Kapitel |
 | --- | --- |
 | Eine Partie einrichten | [Spielweisen](#fünf-spielweisen) · [1 gegen 1](#1-gegen-1-im-netzwerk) · [Die Somme](#kampagne-die-somme) · [Karpatenwinter 1915](#kampagne-karpatenwinter-1915) · [Ton](#ton-und-lautstärke) · [Grabenherrschaft](#grabenherrschaft) · [Computergegner](#computergegner) |
