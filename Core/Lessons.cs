@@ -35,6 +35,7 @@ public sealed record Lesson(LessonStart Start, string Title, Scenario Map, Battl
     SampleSet Partition = SampleSet.Regression)
 {
     public ExercisePlan? Plan { get; init; }
+    public MatchOptions Options { get; init; }
     public string RuleName => Map.TrenchVictory ? "Grabenherrschaft" : "HQ-Gefecht";
     public string Profile => Start.Id is LessonBook.Passage or LessonBook.Bounds ? "Feste Gegner" :
         Start.Opponent?.ToString() ?? "Ohne Gegner";
@@ -44,7 +45,8 @@ public sealed record Lesson(LessonStart Start, string Title, Scenario Map, Battl
     };
     public string Assignment => string.Join("   →   ",Goals.Skip(Start.Part).Select(g=>g.Title));
     public string RecordKey => FormattableString.Invariant(
-        $"{Start.Id}/{Start.Version}/{Start.Seed}/{Start.Side}/{Start.Mode}/{Start.Opponent}/{Start.Level}/{Start.Part}")+(Start.Unbound ? "/frei" : "");
+        $"{Start.Id}/{Start.Version}/{Start.Seed}/{Start.Side}/{Start.Mode}/{Start.Opponent}/{Start.Level}/{Start.Part}")+(Start.Unbound ? "/frei" : "")+
+        (Options==default ? "" : $"/regeln-{(byte)Options.Artillery}-{(byte)Options.Weather}-{Options.Flags}");
 
     public SampleSet Set => Start.Source==RunSource.Player ? SampleSet.Human : Partition;
 
@@ -104,7 +106,7 @@ public sealed record Lesson(LessonStart Start, string Title, Scenario Map, Battl
                 !Reachable(Units[e.Unit],e.Zone) || Events.Count(a=>a.Tick==e.Tick && a.Unit==e.Unit)!=1)
                 throw new ArgumentException($"Ungültiger Übungsauftrag in Schritt {e.Tick}.");
 
-        var battle = new Battle(Map,s.Seed,Rules,Units) { IsLesson=true };
+        var battle = new Battle(Map,s.Seed,Rules,Units) { IsLesson=true }.Configure(Options);
         battle.PrepareSections(Sections);
         battle.SetAutonomy(s.Side,s.Level);
         if (Plan!=null) battle.PrepareExercise(this);

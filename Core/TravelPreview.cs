@@ -14,7 +14,7 @@ public sealed partial class Battle
             Cell from=i==0 ? unit.Cell : path[i-1];
             if (view.Map.IsWinter)
             {
-                var step=WinterStep(view.Map,unit,from,path[i],fatigue,view.Tick+ticks);
+                var step=WinterStep(unit,view.TravelTicks(from,path[i]),fatigue,view.Tick+ticks);
                 ticks+=step.Delay;
                 fatigue=step.Fatigue;
             }

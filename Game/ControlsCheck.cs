@@ -147,7 +147,7 @@ public partial class Main
         cursor=LocationPlate.GetCenter();
         if (PanelHint()?.Contains(ModeName)!=true) throw new Exception("Spielweise im Ortshinweis fehlt");
         cursor=SupplyPlate.Position+new Vector2(30,25);
-        string stock=Location.IsWinter ? view.Whiteout ? "Schneetreiben" : "Klare Sicht" : "Nachschub";
+        string stock=Location.IsWinter ? WinterConditions : "Nachschub";
         if (PanelHint()?.StartsWith(stock)!=true) throw new Exception("Hinweis zur Versorgung oder Sicht fehlt");
         cursor=AmmunitionArea.GetCenter();
         string ammo=Location.IsWinter && !view.Own.Any(p=>p.Kind.Artillery()) ? Location.Unit(Player)+"   ·   1915" : AmmunitionHint;

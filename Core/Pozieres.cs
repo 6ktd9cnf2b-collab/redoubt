@@ -3,12 +3,15 @@ namespace Redoubt;
 public enum Intensity : byte { Off, Low, Medium, High }
 public enum Conditions { Clear, Fog, Rain }
 
-public readonly record struct PozieresRules(Intensity Artillery=0, Intensity Weather=0,
+public readonly record struct MatchOptions(Intensity Artillery=0, Intensity Weather=0,
     bool Facilities=false, bool Sectors=false, bool Passages=false, bool Trial=false)
 {
     internal byte Flags => (byte)((Facilities ? 1 : 0) | (Sectors ? 2 : 0) | (Passages ? 4 : 0));
-    internal bool Valid(Scenario map,bool practice) => this==default ||
-        map.IsPozieres && Enum.IsDefined(Artillery) && Enum.IsDefined(Weather) &&
+    internal bool Needs(Kind kind) => kind switch
+    {
+        Kind.Medic=>Facilities, Kind.Nest=>Sectors, Kind.Pioneer=>Passages, _=>false
+    };
+    internal bool Valid(bool practice) => Enum.IsDefined(Artillery) && Enum.IsDefined(Weather) &&
         (!Trial || practice && Artillery==Intensity.Off);
 }
 
@@ -19,9 +22,18 @@ internal readonly record struct ExternalShot(int Tick,Cell At,Side Origin);
 internal sealed class OffMapBattery(Scenario map,int seed,Intensity level)
 {
     private readonly Random roll=new(seed ^ 0x206b);
-    private readonly Cell[] targets=map.Board.Cells().Where(c=>map.Lines.All(l=>l.BeyondFront(c)) &&
-        !map.Starts.Any(p=>p.Cell==c) && !map.Headquarters(Side.Blue).Contains(c) &&
-        !map.Headquarters(Side.Gold).Contains(c)).ToArray();
+    private readonly Cell[] targets=Targets(map);
+    private static Cell[] Targets(Scenario map)
+    {
+        // Uschok has no opposing trench lines. Its exercise trenches are
+        // objectives, so use the same middle third of the pass in every mode.
+        bool pass=map.IsWinter || map.Lines.Any(line=>line.Front.Count==0);
+        bool Between(Cell c) => pass ? c.X>=map.Board.Width/3 && c.X<2*map.Board.Width/3 :
+            map.Lines.All(l=>l.BeyondFront(c));
+        return map.Board.Cells().Where(c=>Between(c) &&
+            !map.Starts.Any(p=>p.Cell==c) && !map.Headquarters(Side.Blue).Contains(c) &&
+            !map.Headquarters(Side.Gold).Contains(c)).ToArray();
+    }
     internal int End { get; private set; }
 
     internal IEnumerable<ExternalShot> Window()
@@ -46,7 +58,7 @@ internal sealed class OffMapBattery(Scenario map,int seed,Intensity level)
 
 public partial record BattleView
 {
-    public PozieresRules Options { get; init; }
+    public MatchOptions Options { get; init; }
     public Conditions Weather { get; init; }
     public Conditions? Forecast { get; init; }
     public int ChangeIn { get; init; }
@@ -62,7 +74,7 @@ public sealed partial record Piece
 
 public sealed partial class Battle
 {
-    public PozieresRules Options { get; private set; }
+    public MatchOptions Options { get; private set; }
     private OffMapBattery? batteryOutside;
     private readonly Queue<ExternalShot> scheduled=[];
     private readonly List<Shell> external=[];
@@ -71,17 +83,17 @@ public sealed partial class Battle
     private Conditions conditions, nextConditions=Conditions.Fog;
     private bool ClearLineRequired => Map.TerrainSight || Options.Weather!=0 || Options.Sectors || Options.Facilities;
 
-    public Battle Configure(PozieresRules options)
+    public Battle Configure(MatchOptions options)
     {
-        if (Tick!=0 || Options!=default || Campaign!=null || !options.Valid(Map,Rules.SwitchSides))
-            throw new ArgumentException("Ungültige Variante für Pozières.");
+        if (Tick!=0 || Options!=default || !options.Valid(Rules==BattleRules.FreePractice && Campaign==null && !IsLesson && !Map.IsHollow))
+            throw new ArgumentException("Ungültige Spielregeln.");
         Options=options;
         if (options.Artillery!=0) batteryOutside=new(Map,Seed,options.Artillery);
         if (options.Trial)
         {
-            scheduled.Enqueue(new(20*TicksPerSecond,new(36,27),Side.Blue));
-            Add(Side.Blue,Kind.Infantry,new(36,27),0);
-            Add(Side.Blue,Kind.Infantry,new(37,27),0);
+            scheduled.Enqueue(new(20*TicksPerSecond,Map.Sites.Trial,Side.Blue));
+            Add(Side.Blue,Kind.Infantry,Map.Sites.Trial,0);
+            Add(Side.Blue,Kind.Infantry,Map.Sites.Companion,0);
         }
         if (options.Weather!=0)
         {
@@ -90,13 +102,34 @@ public sealed partial class Battle
         }
         if (options.Sectors)
         {
-            pressure=[];
+            pressure ??= [];
             foreach (var post in pieces.Values.Where(p=>p.Kind==Kind.Nest))
                 pieces[post.Id]=post with { Mount=GunMount.Initial(post.Side) };
         }
+        if (options.Facilities) CreateFacilities();
         if (options.Passages) CreateObstacles();
-        if (options.Passages || options.Weather!=0) RefreshBoard();
+        if (options.Passages || options.Facilities || options.Weather!=0) RefreshBoard();
+        if ((Map.IsWinter || Map.IsJournal) && options.Flags!=0) SupplySpecialists();
         return this;
+    }
+
+    // A fixed roster has neither construction nor training. Append missing
+    // specialists only after registering the original objective participants.
+    private void SupplySpecialists()
+    {
+        foreach (var side in Enum.GetValues<Side>())
+        {
+            var home=Map.Base(side);
+            int direction=Math.Sign(Map.Base(side.Other()).X-home.X);
+            foreach (var kind in new[]{Kind.Medic,Kind.Pioneer,Kind.Nest})
+            {
+                if (!Options.Needs(kind) || pieces.Values.Any(p=>p.Side==side && p.Kind==kind)) continue;
+                var centre=home with { X=home.X+direction*(kind==Kind.Nest ? 7 : 5) };
+                var at=ExerciseSite(centre,c=>Map.Terrain(c)=='.' && !Map.RoughGround.Contains(c) &&
+                    !Map.Zones.Any(z=>z.Contains(c)) && board.Route(home,c)!=null);
+                Add(side,kind,at,0);
+            }
+        }
     }
 
     private int ClearInterval()
@@ -131,18 +164,24 @@ public sealed partial class Battle
                 pieces[unit.Id]=unit with { InFog=conditions==Conditions.Fog };
     }
 
+    private Cell? OpenLink => Options.Passages ? Map.Sites.OpenLink(obstacles) : null;
+
     // Reprice a new board only on weather/terrain transitions. Older views
     // retain the previous costs and do not look into the next weather phase.
     private void RefreshBoard()
     {
         var craters=shellCraters;
         bool rain=conditions==Conditions.Rain;
-        bool trench=Options.Passages && !obstacles.ContainsKey(PassageWork.Link);
+        var link=OpenLink;
         var source=Map.Board;
-        var walls=source.Cells().Where(c=>!source.Open(c) && (Map.Terrain(c)!='#' || houses.GetValueOrDefault(c)>0));
+        var walls=source.Cells().Where(c=>houses.GetValueOrDefault(c)>0 ||
+            !source.Open(c) && Map.Terrain(c)!='#');
         board=new(source.Width,source.Height,walls.Concat(obstacles.Keys),
-            trench ? source.Trenches.Append(PassageWork.Link) : source.Trenches,
-            trench ? source.Ladders.Append(PassageWork.Link) : source.Ladders,
-            Options.Weather==0 ? null : (from,to)=>Map.TravelTicks(from,to,craters,rain,trench));
+            link.HasValue ? source.Trenches.Append(link.Value) : source.Trenches,
+            link.HasValue ? source.Ladders.Append(link.Value) : source.Ladders,
+            !Map.TerrainSight && Options.Weather==0 ? null : (from,to)=>Map.TravelTicks(from,to,craters,rain,link));
+        if (Map.IsHollow)
+            foreach (var unit in pieces.Values)
+                pieces[unit.Id]=unit with { SightGround=new(Map,board) };
     }
 }

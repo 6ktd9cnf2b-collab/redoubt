@@ -154,11 +154,12 @@ public sealed partial class Battle
             foreach (var shot in external) { CellValue(shot.From); CellValue(shot.Impact.At); w.Write(shot.Impact.Born); }
             foreach (var post in posts)
             {
+                CellValue(post.Cell);
                 var state=PostState(post);
                 w.Write((int?)state.Side ?? -1); w.Write(state.Progress);
             }
             w.Write(obstacles.Count);
-            foreach (var site in obstacles.Keys.OrderBy(c=>c.X)) CellValue(site);
+            foreach (var site in obstacles.Keys.OrderBy(c=>c.X).ThenBy(c=>c.Y)) CellValue(site);
         }
         if (Campaign is { Mission.IsWinter:true } run)
         {

@@ -13,7 +13,7 @@ Unter **Details** findest du die ausführliche Spielauswahl.
 
 | Was möchtest du tun? | Kapitel |
 | --- | --- |
-| Eine Partie einrichten | [Spielweisen](#fünf-spielweisen) · [1 gegen 1](#1-gegen-1-im-netzwerk) · [Die Somme](#kampagne-die-somme) · [Karpatenwinter 1915](#kampagne-karpatenwinter-1915) · [Ton](#ton-und-lautstärke) · [Grabenherrschaft](#grabenherrschaft) · [Computergegner](#computergegner) |
+| Eine Partie einrichten | [Spielweisen](#fünf-spielweisen) · [Freie Regeln](#freie-regeln) · [1 gegen 1](#1-gegen-1-im-netzwerk) · [Die Somme](#kampagne-die-somme) · [Karpatenwinter 1915](#kampagne-karpatenwinter-1915) · [Ton](#ton-und-lautstärke) · [Grabenherrschaft](#grabenherrschaft) · [Computergegner](#computergegner) |
 | Die Steuerung lernen | [Übungsheft](#übungsheft) · [Freie Übung](#freie-übung) · [Tastenbelegung](#tastenbelegung) · [Kamera und Pause](#kamera-und-pause) |
 | Trupps führen | [Taktikübersicht](Taktik.md) · [Gruppen und Befehle](#gruppen-und-befehle) · [Zugführung](#einen-zug-führen-lassen) · [Autonomie](#autonomie-der-eigenen-bodentrupps) · [Sanitätsdienst](#sanitätsdienst) |
 | Die Basis ausbauen | [Einheiten und Bauten](#einheiten-und-bauten) · [Ausbildung](#kaserne-und-warteschlange) · [Baubereiche](#baubereiche) · [Reparaturen](#befestigungen-und-reparaturen) |
@@ -105,13 +105,22 @@ deshalb auf ihrem eigenen Rechner den Nebel des Krieges ausblenden,
 Befehle automatisieren oder die Partie abbrechen. Der Code bestätigt die Einladung und garantiert
 keine unveränderte Software. Mehr über [Schutz und Datenmenge](Netzwerk.md).
 
-### Freie Regeln für Pozières
+### Freie Regeln
 
-Wähle im freien Gefecht, im Duell oder in der freien Übung **Pozières → Regeln**.
-Die fünf Optionen sind anfangs ausgeschaltet. Du kannst sie einzeln kombinieren.
-Im Duell bestätigen beide dieselbe Auswahl. Feldzug und Übungsheft behalten ihre
-festen Regeln. Die [Teststrecken und Messwerte](Pozieres.md) verwenden das
-Kartenraster ab (0,0).
+Wähle **Regeln** vor dem Start. Auf der Winterkarte findest du den Schalter
+unten, im Übungsheft im Kartenbild. Die fünf Optionen sind anfangs aus.
+Du kannst sie auf allen sechs Karten kombinieren. Die Auswahl gilt bis zur
+nächsten Änderung oder bis zum Beenden des Spiels. Sie gilt auch für beide
+Feldzüge, das Zugbuch, die Einführung, die Kartenübungen und die Aufgaben
+im Heft. Im Duell bestätigen beide die Auswahl des Gastgebers.
+
+Die Missionsziele bleiben gleich. Das Übungsheft führt Bestzeiten für jede
+Regelkombination getrennt. Am Uschok-Pass und im Zugbuch gibt es keinen
+Nachkauf. Dort ergänzt jede eingeschaltete Regel bei Bedarf eine Einheit
+je Seite nahe dem HQ. **Häuser** ergänzt einen Sanitäter, **MG-Sektoren**
+ein MG-Nest und **Durchgänge** einen Pionier. Bereits vorhandene Einheiten
+reichen aus. Die Zusatztrupps zählen weder zur Winterkolonne noch zur
+Stärke und Verlustliste des Zugbuchs.
 
 | Einstellung | Gering | Mäßig bzw. Normal | Heftig bzw. Intensiv |
 | --- | --- | --- | --- |
@@ -119,33 +128,40 @@ Kartenraster ab (0,0).
 | Klare Zeit vor Nebel oder Regen | 70–100 s | 40–70 s | 20–40 s |
 
 **Beschuss.** Die Zahlen gelten für das ganze Niemandsland zusammen.
+Am Uschok-Pass liegt die Trefferzone im mittleren Drittel der Karte.
 Zwischen zwei Einschlägen liegt mindestens eine Sekunde. Jede Granate kommt
 zufällig von Westen oder Osten. Sie trifft beide Seiten wie ein Feldgeschütz
 auf 3 × 3 Feldern. Du hörst und siehst keine Vorwarnung. Freie Trupps können
 ab F2-Stufe 2 in den letzten 1,5 s Schutz suchen. Ein persönlicher Marsch
 geht vor. Deine Munition und **Feuer aus** betreffen nur eigene Geschütze.
-In der freien Übung stellt **Probe bei C** zwei Trupps auf. Nach 20 s
-trifft eine einzelne Granate (36,27). Der Trichter bei (34,27) bietet Deckung.
+In den regulären Aufstellungen der freien Übung kannst du **Probeschuss**
+wählen. Zwei Trupps stehen nebeneinander. Nach 20 s trifft eine einzelne
+Granate das erste Feld. In Pozières bietet der Trichter bei (34,27) Deckung.
+
+Für **Dauerfeuer** mit eigenen Geschützen wählst du mit **Umschalt + F**
+ein Feld in Reichweite. Auch verdeckte Felder sind möglich. Bei reiner
+Geschützauswahl genügt **Alt + Rechtsklick** auf Karte oder Minikarte.
 
 **Wetter.** Die Partie beginnt bei klarer Sicht. Fünf Sekunden vor einem
 Wechsel erscheint oben rechts ein Symbol mit Restzeit. Nebel und Regen
 dauern jeweils 20 s. Dazwischen klart es auf. Im Nebel sehen Bodentrupps
 und Stellungen höchstens drei Felder weit, Ballone und Flugzeuge halb so
-weit wie sonst. Rauch kann die Sicht weiter einschränken.
+weit wie sonst. Am Pass begrenzt Schneetreiben die Sicht zusätzlich auf
+zwei Felder. Rauch kann die Sicht weiter einschränken.
 Im Regen kostet das Betreten offenen Bodens zu Fuß 0,25 s zusätzlich.
 Straßen, Trichter und Grabenwechsel behalten ihre Zeiten. Ein begonnener
 Schritt läuft zu Ende. Die Wegvorschau berechnet die restliche Zeit neu.
 
-**Häuser.** Schicke einen einnahmefähigen Trupp per Rechtsklick ins Haus.
+**Häuser.** Schicke einen bewaffneten Fußtrupp per Rechtsklick ins Haus.
 Nach fünf Sekunden durchgehender Besetzung weht die Flagge seiner Seite.
 Der Vorteil endet beim Auszug, bei Ausfall, Hinterhalt oder Einsturz.
 Eine neue Besatzung beginnt bei null. Diese Häuser bringen keine Siegpunkte.
 
-| Zeichen und Ort | Vorteil |
+| Zeichen | Vorteil |
 | --- | --- |
-| SP · Beobachtungsposten (33,6) | Die Besatzung sieht zwei Felder weiter. Die Nebelgrenze gilt weiterhin. |
-| M · Munitionsdepot (39,16) | Alle 30 s kommen bei der regulären Lieferung zwei Einheiten hinzu. Höchstens 32 passen ins Lager. Mit dieser Option gilt die Munitionsgrenze auch in der freien Übung. |
-| + · Feldlazarett (41,22) | Ein benachbarter Sanitäter behandelt mit 8 statt 6 LP/s, wenn er und der Verwundete höchstens drei Felder vom Haus entfernt sind. |
+| SP · Beobachtungsposten | Die Besatzung sieht zwei Felder weiter. Die Nebelgrenze gilt weiterhin. |
+| M · Munitionsdepot | Alle 30 s kommen bei der regulären Lieferung zwei Einheiten hinzu. Höchstens 32 passen ins Lager. Mit dieser Option gilt die Munitionsgrenze auch in der freien Übung. |
+| + · Feldlazarett | Ein benachbarter Sanitäter behandelt mit 8 statt 6 LP/s, wenn er und der Verwundete höchstens drei Felder vom Haus entfernt sind. |
 
 **MG-Sektoren.** Ein Nest deckt 90° bis vier Felder ab, einschließlich
 der Randlinien. **Automatisch** beginnt zur gegnerischen Front. Solange
@@ -161,6 +177,8 @@ Nur der tatsächlich beschossene Bodentrupp erhält Druck, auch bei einem
 Fehlschuss. Der Balken reicht bis 20. Ab 8 verdoppelt sich sein Schussabstand.
 Deckung und ein naher Offizier mildern den Druck. Nach einer Sekunde Ruhe
 sinkt er um vier Punkte je Sekunde. Bewegung und Rückzug bleiben möglich.
+In der Übung **Feuerwalze** zählen weiterhin auch Gewehrfeuer, Einschläge,
+Treffer und nahe Verluste. Jeder gleichzeitige Feuerstoß zählt einmal.
 
 **Durchgänge.** Wähle einen oder mehrere Pioniere und **Durchgang öffnen**.
 Zeige auf eine Markierung, um Arbeitsfeld, Anmarsch, Arbeitszeit und
@@ -168,16 +186,31 @@ Zeitgewinn bei einer Querung zu sehen. Der Pionier mit der kürzesten
 Anmarschzeit übernimmt. Der Auftrag kostet keinen Nachschub.
 **Halt** oder ein anderer Einzelbefehl bricht ab. Ein Zugmarsch hat Nachrang.
 
-- Bei (39,22) öffnest du den Draht in 4 s. Auch einen sichtbaren gegnerischen
-  Drahtabschnitt kannst du so entfernen. Eigener Draht lässt sich weiter abbauen.
-- Bei (40,22) verbreitert ein Durchbruch in 8 s den Gartenweg vor C.
-  Beide Seiten können ihn nutzen, auch für einen Gegenstoß.
-- Bei (29,9) räumst du in 6 s den verschütteten Verbindungsgang frei.
-  Er bietet dann Grabendeckung. Gewöhnliche Einbrüche bleiben Ausstiege.
+- Draht öffnest du in 4 s. Auch einen sichtbaren gegnerischen Drahtabschnitt
+  kannst du so entfernen. Eigener Draht lässt sich weiter abbauen.
+- Der Durchbruch durch die Mauer dauert 8 s. Beide Seiten können ihn nutzen.
+- Den verschütteten Verbindungsgang räumst du in 6 s frei. Er bietet dann
+  Grabendeckung. Gewöhnliche Einbrüche bleiben Ausstiege.
+
+Die Koordinaten beginnen bei (0,0) und bleiben beim Drehen der Kamera gleich.
+Die Standorte sind für das Spiel gewählt. Wo Häuser fehlen, erscheinen mit
+der Option **Häuser** zusätzliche Gebäude. Die drei Wärmestuben am Pass
+behalten ihre bisherige Funktion. Die [Prüfstrecken in Pozières](Pozieres.md)
+zeigen, wie du die Wirkungen vergleichen kannst.
+
+| Karte | SP | M | + | Draht | Mauer | Gang | Probeschuss |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Beaumont-Hamel | (34,5) | (41,13) | (44,24) | (42,24) | (43,24) | (39,7) | (33,24) |
+| Pozières | (33,6) | (39,16) | (41,22) | (39,22) | (40,22) | (29,9) | (36,27) |
+| La Boisselle | (44,4) | (35,18) | (41,27) | (39,27) | (40,27) | (35,7) | (33,26) |
+| Longueval | (33,5) | (34,15) | (34,25) | (35,25) | (36,25) | (35,8) | (35,27) |
+| Serre | (41,6) | (46,11) | (40,29) | (38,29) | (39,29) | (39,10) | (43,26) |
+| Uschok-Pass | (41,12) | (55,18) | (20,22) | (34,23) | (35,23) | (39,6) | (35,26) |
 
 ### Wechselnde Front
 
-Wähle Beaumont-Hamel oder Pozières, im Duell auch Serre. Der weiße Ring markiert das Ziel.
+Im Gefecht steht diese Spielweise auf allen Karten bereit, im Duell in
+Beaumont-Hamel, Pozières und Serre. Der weiße Ring markiert das Ziel.
 Die erste Runde zählt für B, danach folgen A und C. Nach C beginnt die
 Folge von vorn. Oben siehst du die verbleibende Zeit und wie lange beide
 Seiten das Ziel schon gehalten haben. **15 Sekunden vor dem Wechsel**
@@ -741,7 +774,9 @@ Auswahlgruppen und ihre eigenen F2-Einstellungen.
 
 Bei freier Seitenwahl gibt es kein Zeitlimit und keine Siegbedingung. Die
 Trupps reagieren weiter entsprechend ihren Aufträgen und ihrer Autonomie.
-Außer in **Feuerwalze** und **Verbindung** sind Nachschub und Artilleriemunition beidseits unbegrenzt. An der Somme
+Außer in **Feuerwalze** und **Verbindung** ist der Nachschub für beide
+Seiten unbegrenzt. Für Artilleriemunition gilt zusätzlich die Vorratsgrenze
+bei eingeschalteter Regel **Häuser**. An der Somme
 bleiben die Baugebiete, Bauzeiten und die Dauer der Ausbildung erhalten.
 Am Uschok-Pass gibt es keinen Bau und keine Nachbestellungen.
 **R** stellt die gewählte Aufstellung wieder her und wechselt zurück zur
@@ -992,7 +1027,7 @@ Flugzeugen und Gebäuden siehst du die bisherigen Bedienelemente.
 
 Wählst du Geschütze, stehen rechts die Zeit bis zum nächsten Schuss und
 der Munitionsvorrat. Wählst du auch Fußtrupps, findest du den Vorrat
-neben den Haltungen. In der freien Übung steht dort
+neben den Haltungen. In der freien Übung ohne Munitionsgrenze steht dort
 [**Munition unbegrenzt**](screenshots/spiel/kontext-unbegrenzt.png).
 Im Gefecht siehst du bei einer Feuerpause, wann der Nachschub kommt.
 Nach der Lieferung feuern die Geschütze selbstständig weiter.
@@ -2048,7 +2083,8 @@ Stand kann das Geschütz feuern. Mit **S** hältst du es an.
 
 Alle Geschütze deiner Seite teilen sich einen Vorrat. Du startest mit
 **24 von 32**. Alle **30 Spielsekunden** erhältst du automatisch **8 plus
-1 je gehaltener Zone**. Oben neben dem Nachschub siehst du den Vorrat,
+1 je gehaltener Zone**. Ein aktives Munitionsdepot bringt weitere **2**.
+Oben neben dem Nachschub siehst du den Vorrat,
 die Lieferung bei aktuellem Besitz und die Zeit bis dahin. Der Besitz
 im Moment der Lieferung entscheidet. Mehr als 32 kannst du nicht lagern.
 Weitere Waffenfabriken und Geschütze erhöhen die Lieferung nicht.
@@ -2080,8 +2116,9 @@ Deine drei Feldgeschütze stehen zum **Sperrfeuer** bereit, der Vorrat ist
 leer und du hältst keine Zone. Die nächste Lieferung reicht für vier
 Schüsse. Vom ersten bis zum vierten Schuss vergehen nur 2,5 Sekunden.
 Danach bleiben dem Gegner 27,5 Sekunden bis zum nächsten Beschuss.
-Für den Computer gelten dieselben Regeln. Nur in der freien Übung ist
-die Munition unbegrenzt.
+Für den Computer gelten dieselben Regeln. In der freien Übung ist die
+Munition unbegrenzt, außer in **Feuerwalze**, in **Verbindung** und bei
+eingeschalteter Regel **Häuser**.
 
 ### Reichweite und automatische Deckung
 

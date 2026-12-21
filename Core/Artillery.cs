@@ -15,7 +15,7 @@ public partial record BattleView
     public ImmutableHashSet<Cell> ShellCraters { get; init; } = [];
     public bool Crater(Cell cell) => Map.Crater(cell) || ShellCraters.Contains(cell);
     public int TravelTicks(Cell from,Cell to) => Map.TravelTicks(from,to,ShellCraters,
-        Weather==Conditions.Rain,Options.Passages && Board.Trenches.Contains(PassageWork.Link));
+        Weather==Conditions.Rain,OpenLink);
 
     internal Shell[] Incoming { get; init; } = [];
 
@@ -65,9 +65,9 @@ public sealed partial class Battle
     private ImmutableHashSet<Cell> shellCraters = [];
     private bool Crater(Cell cell) => Map.Crater(cell) || shellCraters.Contains(cell);
     private int TravelTicks(Cell from,Cell to) => Map.TravelTicks(from,to,shellCraters,
-        conditions==Conditions.Rain,Options.Passages && board.Trenches.Contains(PassageWork.Link));
+        conditions==Conditions.Rain,OpenLink);
 
-    private bool OpenGround(Cell cell) => board.Open(cell) && !Map.RoughGround.Contains(cell) &&
+    private bool OpenGround(Cell cell) => board.Open(cell) && !board.Trenches.Contains(cell) && !Map.RoughGround.Contains(cell) &&
         !houses.ContainsKey(cell) && WreckAnchor(cell)==null &&
         !pieces.Values.Any(p=>!p.Kind.Mobile() && p.Occupies(cell));
 

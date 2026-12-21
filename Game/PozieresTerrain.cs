@@ -14,10 +14,10 @@ internal sealed partial class Troops
     {
         if (view.Options.Passages)
         {
-            var wire=PassageWork.Wire;
-            Show(wire,view.Obstacles.ContainsKey(wire) ? meshes.Get(Kind.Wire,view.Side,quality,0) : null);
-            Show(PassageWork.Wall,MeshFor(view.Obstacles.ContainsKey(PassageWork.Wall) ? "GardenWall" : "GardenGap"));
-            Show(PassageWork.Link,MeshFor(view.Obstacles.ContainsKey(PassageWork.Link) ? "BuriedLink" : "OpenLink"));
+            var sites=view.Map.Sites;
+            Show(sites.Wire,view.Obstacles.ContainsKey(sites.Wire) ? meshes.Get(Kind.Wire,view.Side,quality,0) : null);
+            Show(sites.Wall,MeshFor(view.Obstacles.ContainsKey(sites.Wall) ? "GardenWall" : "GardenGap"));
+            Show(sites.Link,MeshFor(view.Obstacles.ContainsKey(sites.Link) ? "BuriedLink" : "OpenLink"));
         }
         foreach (var post in view.Facilities)
         {
@@ -47,7 +47,7 @@ internal sealed partial class Troops
                 holder.AddChild(node);
             }
             node.Position=Point(view,at);
-            if (at==PassageWork.Wire) node.Rotation=Vector3.Up*Mathf.Pi/2;
+            if (view.Options.Passages && at==view.Map.Sites.Wire) node.Rotation=Vector3.Up*Mathf.Pi/2;
             if (node.Mesh!=mesh) node.Mesh=mesh;
         }
     }

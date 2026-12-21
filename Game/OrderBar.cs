@@ -541,7 +541,7 @@ public partial class Main
             if (AmmunitionArea.HasPoint(cursor))
                 return view.Own.Any(p=>p.Kind.Artillery()) ? AmmunitionHint : Location.Unit(Player)+"   ·   1915";
             return view.Whiteout ? "Schneetreiben   ·   Sicht bis zwei Felder   ·   Langsamere Erholung im Freien" :
-                "Klare Sicht   ·   In Wärmestuben erholen sich erschöpfte Trupps schneller.";
+                WinterConditions+"   ·   In Wärmestuben erholen sich erschöpfte Trupps schneller.";
         }
         if (AmmunitionArea.HasPoint(cursor))
             return AmmunitionHint;

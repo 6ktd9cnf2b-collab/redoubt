@@ -1,6 +1,6 @@
 # Freie Regeln in Pozières
 
-[Bedienung](Spielhandbuch.md#freie-regeln-für-pozières) · [Taktiken](Taktik.md#vor-dem-garten-in-pozières) · [Historische Einordnung](Somme-1916.md#pozières--23-juli-1916-tagesverlauf)
+[Bedienung](Spielhandbuch.md#freie-regeln) · [Taktiken](Taktik.md#vor-dem-garten-in-pozières) · [Historische Einordnung](Somme-1916.md#pozières--23-juli-1916-tagesverlauf)
 
 ## Prüfstand vom 21. Dezember 2026
 
@@ -25,7 +25,7 @@ vier F2-Stufen und je 40 Aufstellungen pro Taktik.
 
 ## Beschuss und Wetter
 
-1. In der freien Übung **Probe bei C** und F2-Stufe 2 wählen. Einen der
+1. In der freien Übung **Probeschuss** und F2-Stufe 2 wählen. Einen der
    beiden Trupps vor C mit **V** festhalten oder kurz vor dem Einschlag
    einen Marschbefehl geben. Den anderen frei lassen. Bei 18,5 s darf
    der freie Trupp reagieren. Auf der Karte, Minikarte und in der Auswahl
@@ -202,4 +202,4 @@ Forward+ und 3456 × 2168 Pixeln ergaben sich folgende Bildzeiten.
 
 Beide Duellinstanzen mit allen fünf Regeln hatten in 520 Schritten
 denselben Spielstand. Der Pionier öffnete den Draht auf beiden Seiten
-bei Takt 16. Die Einladung verwendet [Protokollversion 5](Netzwerk.md).
+bei Takt 16. Die Einladung verwendet jetzt [Protokollversion 6](Netzwerk.md).

@@ -12,7 +12,7 @@ public partial class Lobby
     {
         var entry=LessonBook.Entries.Single(e=>e.Id==LessonBook.Sections);
         Launch(LessonBook.Open(new(entry.Id,entry.Version,side,
-            LessonBook.ReferenceSeed,mode,Level:Autonomy.Support,Source:LessonRecords.Source)),true);
+            LessonBook.ReferenceSeed,mode,Level:Autonomy.Support,Source:LessonRecords.Source)) with { Options=StandardRules },true);
     }
 
     private void SetupIntro()
@@ -56,7 +56,7 @@ public partial class Lobby
             var entry = LessonBook.Entries[chapter];
             return LessonBook.Open(new(entry.Id,entry.Version,side,Challenge ? variant : LessonBook.ReferenceSeed,
                 lessonMode,CanOppose ? opponent : null,defaultAutonomy,Source:LessonRecords.Source,
-                Unbound:entry.Id==LessonBook.Mass && unbound));
+                Unbound:entry.Id==LessonBook.Mass && unbound)) with { Options=StandardRules };
         }
     }
 

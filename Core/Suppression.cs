@@ -26,16 +26,17 @@ public sealed partial class Battle
 
     private void UpdatePressure(Piece[] units,Dictionary<int,int> damage)
     {
+        bool drill=DrillAttacker!=null;
         var fallen=units.Where(p=>p.Kind.GroundTroop() && damage.GetValueOrDefault(p.Id)>=p.Health).ToArray();
         foreach (var unit in units)
         {
             if (!unit.Kind.GroundTroop()) continue;
             if (damage.GetValueOrDefault(unit.Id)>=unit.Health) { pressure!.Remove(unit.Id); continue; }
-            bool exposed=!unit.Underground(Tick) && (Options.Sectors ? machineGunFire.Contains(unit.Id) :
-                smallArms.ContainsKey(unit.Id) ||
-                explosions.Any(e=>e.Born==Tick && (e.Contains(unit.Cell) || e.At.Within(unit.Cell,2))));
-            bool hit=(!Options.Sectors || exposed) && damage.ContainsKey(unit.Id);
-            bool loss=(!Options.Sectors || exposed) && fallen.Any(p=>p.Side==unit.Side && p.Cell.Within(unit.Cell,3));
+            bool exposed=!unit.Underground(Tick) && (machineGunFire.Contains(unit.Id) ||
+                drill && (smallArms.ContainsKey(unit.Id) ||
+                    explosions.Any(e=>e.Born==Tick && (e.Contains(unit.Cell) || e.At.Within(unit.Cell,2)))));
+            bool hit=(drill || exposed) && damage.ContainsKey(unit.Id);
+            bool loss=(drill || exposed) && fallen.Any(p=>p.Side==unit.Side && p.Cell.Within(unit.Cell,3));
             var previous=Pressure(unit);
             if (!exposed && !hit && !loss && previous.Level==0) continue;
             bool covered=Shelter(unit.Cell) || NearSandbags(unit,units);

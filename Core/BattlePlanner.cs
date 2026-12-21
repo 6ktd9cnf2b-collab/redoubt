@@ -19,17 +19,19 @@ public static partial class BattlePlanner
             return;
         var view = game.Observe(side);
         var field=game.IsLesson || game.Campaign?.Mission.Id==Chapter.Serre ? null : game.AssessField(view,difficulty);
-        if (game.Campaign?.Mission.IsWinter==true)
-        {
-            game.WinterPlan(view,difficulty,false,field);
-            return;
-        }
-        if (field?.Intercept==true)
-        {
-            game.PlanTargets(view,difficulty,false,field:field);
-            return;
-        }
         HashSet<int> engaged;
+        if (game.Campaign?.Mission.IsWinter==true || field?.Intercept==true)
+        {
+            engaged=[];
+            if (view.Options.Facilities || view.Options.Passages)
+            {
+                if (game.Campaign is { Mission.IsWinter:true } winter) engaged.UnionWith(winter.ConvoyIds);
+                view=PlanVillage(game,view,engaged);
+            }
+            if (field?.Intercept==true) game.PlanTargets(view,difficulty,false,engaged,field);
+            else game.WinterPlan(view,difficulty,false,field,engaged);
+            return;
+        }
         if (game.Campaign is { Mission.Id:Chapter.Serre } serre)
         {
             if (serre.Duel || side==serre.Player) return;

@@ -15,7 +15,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Marsch, Warteplätze und Grabenangriff | [Traffic.cs](../Core/Traffic.cs), [WaitingPlaces.cs](../Core/WaitingPlaces.cs), [Assault.cs](../Core/Assault.cs), [TrenchSweep.cs](../Core/TrenchSweep.cs) | [Traffic.cs](../Checks/Traffic.cs), [MarchCombat.cs](../Checks/MarchCombat.cs), [Assaults.cs](../Checks/Assaults.cs), [TrenchSweep.cs](../Checks/TrenchSweep.cs) |
 | Übungsaufstellung und Seitenwechsel | [Practice.cs](../Core/Practice.cs), [Session.cs](../Core/Session.cs), [Main.cs](../Game/Main.cs) | [Practice.cs](../Checks/Practice.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
 | Feuerwalze in der freien Übung | [RollingFire.cs](../Core/RollingFire.cs), [Suppression.cs](../Core/Suppression.cs), [RollingPanel.cs](../Game/RollingPanel.cs) | [Spielkern](../Checks/RollingFire.cs), [Bedienung](../Game/RollingCheck.cs) |
-| [Freie Regeln in Pozières](Pozieres.md) | [Zeitablauf](../Core/Pozieres.cs), [Häuser](../Core/Facilities.cs), [MG](../Core/MachineGuns.cs), [Pioniere](../Core/Passages.cs), [KI](../Core/PozieresPlanner.cs) | [Regeln](../Checks/Pozieres.cs), [Vergleich](../Checks/PozieresComparison.cs), [Metal](../Game/PozieresCheck.cs) |
+| [Freie Regeln](Spielhandbuch.md#freie-regeln) | [Standorte](../Core/RuleSites.cs), [Zeitablauf](../Core/Pozieres.cs), [Häuser](../Core/Facilities.cs), [MG](../Core/MachineGuns.cs), [Pioniere](../Core/Passages.cs), [KI](../Core/PozieresPlanner.cs) | [Karten und Spielweisen](../Checks/VariantChecks.cs), [Pozières](../Checks/Pozieres.cs), [Vergleich](../Checks/PozieresComparison.cs), [Metal](../Game/PozieresCheck.cs) |
 | Wege und Versorgung in Serre | [Hollow.cs](../Core/Hollow.cs), [Connection.cs](../Core/Connection.cs), [DrillPanel.cs](../Game/DrillPanel.cs) | [Mulde](../Checks/HollowChecks.cs), [Verbindung](../Checks/ConnectionChecks.cs), [Bedienung](../Game/DrillCheck.cs) |
 | Übungsheft und Auswertung | [Lessons.cs](../Core/Lessons.cs), [Attempt.cs](../Core/Attempt.cs), [LessonMenu.cs](../Game/LessonMenu.cs), [LessonPanel.cs](../Game/LessonPanel.cs) | [Kernprüfung](../Checks/Lessons.cs), [Exportprüfung](../Game/LessonCheck.cs) |
 | Bajonett und Nahkampf | [Bayonets.cs](../Core/Bayonets.cs), [Battle.cs](../Core/Battle.cs), [FigureMesh.cs](../Game/FigureMesh.cs) | [Initiative.cs](../Checks/Initiative.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
@@ -541,6 +541,31 @@ Deckung. Der Wert beeinflusst ausschließlich den Schussabstand. Kein
 Weg, Befehl, Zufallsstrom oder Kontakt wird dort geändert. Das Wörterbuch
 existiert nur im Versuch. Prüfe Zeitfolge, Faktoren, Erholung, Sicht und
 Eingriffe mit [den Serre-Versuchen](Abnahme.md#serre-versuche-ohne-fenster-wiederholen).
+
+### Freie Regeln auf allen Karten
+
+`MatchOptions` gilt für eine Partie. Der Menüwert bleibt beim Kartenwechsel
+erhalten. `Battle.Configure` übernimmt die Auswahl vor dem ersten Takt.
+Beim Duell liefert sie das bestätigte [Angebot](Netzwerk.md). Eine
+`Lesson` trägt die Auswahl für Neustarts, Vergleichsläufe und Bestzeiten.
+Die Einstellungen der Standardpartie behalten ihren bisherigen Schlüssel.
+
+Lege für jedes neue Gelände die Standorte in [RuleSites](../Core/RuleSites.cs)
+fest und ordne sie in `Scenario.Sites` dem Höhenprofil zu. Alle Ableitungen
+derselben Karte verwenden identische Koordinaten. Die Besetzung eines
+Feldes darf keine Rückschlüsse auf verdeckte Gegner erlauben. Die Häuser
+und Sperren gehören zum Spielstand. Die gemeinsame Kartenvorlage bleibt
+unangetastet. Am Pass und im Zugbuch ergänzt die Partie fehlende Spezialisten
+erst nach dem Erfassen der ursprünglichen Einsatzgruppe.
+
+- `dotnet run -c Release --project Checks -- --varianten` prüft die
+  Erreichbarkeit, beide Seiten, Übungsziele, Zugbuch, Winterkolonne,
+  MG-Ausrichtung, Durchgänge, alle vier Marschtaktiken und
+  Dauerfeuer bei verdecktem Ziel. Der Lauf ist Teil von `./pruefen.sh`.
+- `--variantentest --fensterstart --aufnahme=<Ordner>` prüft in Godot
+  die Menüs und rendert jede Grundkarte mit den Regeln bei Zoom 2, 10
+  und in der Übersicht. Die [Detailprüfung für Pozières](Pozieres.md)
+  enthält zusätzliche Zeitmessungen, Seitenwechsel und Schadenszustände.
 
 ### Übungen an allen sechs Schauplätzen
 

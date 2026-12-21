@@ -76,7 +76,8 @@ public partial class Main
         };
         string terrain=!Location.IsWinter ? "Gold   ·   langsamer" : unit.Kind.Artillery()
             ? "Zerlegen · Transport · Aufbau" : $"{conditions}   ·   Erschöpfung {unit.Fatigue} %";
-        if (view.Weather==Conditions.Rain) terrain="Regen · +0,25 s pro offenem Feld";
+        if (view.Weather==Conditions.Rain && unit.Kind.GroundTroop())
+            terrain=(Location.IsWinter ? terrain+" · " : "")+"Regen · +0,25 s pro offenem Feld";
         rough|=(Location.IsWinter || view.Weather==Conditions.Rain) && Walk!=null;
         float w=26+Math.Max(interfaceFont.GetStringSize(text,fontSize:15).X,
             rough ? interfaceFont.GetStringSize(terrain,fontSize:13).X : 0);

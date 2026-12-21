@@ -6,6 +6,11 @@ public partial class Main
     private readonly ColorRect weatherLayer=new() { MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false };
     private readonly ShaderMaterial sky=new();
 
+    private string WinterConditions => view.Whiteout ? "Schneetreiben" : view.Weather switch
+    {
+        Conditions.Fog=>"Nebel", Conditions.Rain=>"Regen", _=>"Klare Sicht"
+    };
+
     private void UpdateWeather()
     {
         weatherLayer.Visible=view.Weather!=Conditions.Clear && !Tactical && !Inspecting;
@@ -28,7 +33,7 @@ public partial class Main
             _=>"Aufklaren"
         };
         if (view.Forecast!=null) text+=$" in {(view.ChangeIn+3)/4} s";
-        if (weather==Conditions.Fog) text+=" · Bodensicht bis 3 Felder";
+        if (weather==Conditions.Fog) text+=view.Whiteout && view.Forecast==null ? " · Schneetreiben bis 2 Felder" : " · Bodensicht bis 3 Felder";
         if (weather==Conditions.Rain) text+=" · Offener Boden +0,25 s";
         float width=52+interfaceFont.GetStringSize(text,fontSize:15).X;
         var box=new Rect2(FieldArea.End.X-width-12,Header+8,width,30);

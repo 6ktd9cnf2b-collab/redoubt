@@ -4,14 +4,14 @@ internal static class PozieresChecks
 {
     private const Side Blue=Side.Blue, Gold=Side.Gold;
     private static readonly Scenario Map=Somme.TrenchMaps[1];
-    private static readonly PozieresRules All=new(Intensity.High,Intensity.High,true,true,true);
+    private static readonly MatchOptions All=new(Intensity.High,Intensity.High,true,true,true);
 
     private static void Check(bool ok,string message)
     {
         if (!ok) throw new Exception("Pozières · "+message);
     }
 
-    private static Battle Field(PozieresRules rules,int seed=1916,Scenario? map=null)
+    private static Battle Field(MatchOptions rules,int seed=1916,Scenario? map=null)
     {
         map??=Map;
         var game=new Battle(map,seed,BattleRules.FreePractice,map.Starts.Where(p=>p.Kind==Kind.HQ)).Configure(rules);
@@ -446,8 +446,8 @@ internal static class PozieresChecks
         var p=Add(game,side,Kind.Pioneer,start);
         var q=Add(game,side,Kind.Pioneer,new(42,20));
         var first=game.Observe(side);
-        var wire=PassageWork.Wire;
-        var wall=PassageWork.Wall;
+        var wire=Map.Sites.Wire;
+        var wall=Map.Sites.Wall;
         var plan=Battle.PreviewPassage(first,new HashSet<int>{q.Id,p.Id},wire)!;
         Check(plan.Crew==p.Id && plan.Workplace==start && plan.Saving>0 &&
             first.Board.Route(start,end)!.Length>2 && !first.Board.Adjacent(start,new(40,22)),"Garten geschlossen");
@@ -468,7 +468,7 @@ internal static class PozieresChecks
         var opened=game.Observe(side.Other());
         Check(opened.Board.Open(wall) && opened.Board.Route(end,start)!.Length==2 &&
             opened.Houses[new(41,22)]==first.Houses[new(41,22)],"Gegenangriff und Lazarett");
-        var link=PassageWork.Link;
+        var link=Map.Sites.Link;
         var work=Add(game,side,Kind.Pioneer,new(29,8));
         Check(game.OpenPassage(side,[work.Id],link)==null,"Verbindung");
         Step(game,24);
@@ -510,7 +510,7 @@ internal static class PozieresChecks
         var site=start.Board.Cells().First(c=>Battle.PlacementError(start,Kind.Nest,c)==null);
         var aim=site with { Y=site.Y==0 ? 1 : site.Y-1 };
         Check(a.Queue(new(PlayerAction.Build,(int)Kind.Nest,Point:site,End:aim))==null,"MG-Baurichtung im Duell");
-        Check(a.Queue(new(PlayerAction.OpenPassage,Units:[blue.Id],Point:PassageWork.Wire))==null &&
+        Check(a.Queue(new(PlayerAction.OpenPassage,Units:[blue.Id],Point:Map.Sites.Wire))==null &&
             b.Queue(new(PlayerAction.AimNest,Units:[gold.Id],Point:new(39,23)))==null,"Duellbefehle");
         for (int tick=1;tick<=520;tick++)
         {
@@ -519,7 +519,7 @@ internal static class PozieresChecks
             b.Complete(frame[2..]);
             Check(a.Session.Match.Checksum()==b.Session.Match.Checksum(),"Synchronität");
             if (tick==1) Check(a.Session.View.Own.Any(p=>p.Cell==site && p.Mount is { Fixed:true,Facing.X:0 }),"Duell-Bau");
-            if (tick<=16) Check(a.Session.View.Board.Open(PassageWork.Wire)==(tick==16),"Öffnungszeit");
+            if (tick<=16) Check(a.Session.View.Board.Open(Map.Sites.Wire)==(tick==16),"Öffnungszeit");
         }
     }
 }

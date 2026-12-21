@@ -7,7 +7,6 @@ public enum Obstacle { Wire, Wall, Rubble }
 public sealed record PassageWork(Cell Site,Obstacle Obstacle,Cell Workplace,int Crew,int? WireId,
     int Approach,int Saving,int? Started=null) : Assignment(OrderKind.Advance)
 {
-    public static readonly Cell Wire=new(39,22), Wall=new(40,22), Link=new(29,9);
     public int Duration => Battle.TicksPerSecond*(Obstacle switch
     {
         Obstacle.Wire=>4, Obstacle.Wall=>8, _=>6
@@ -23,6 +22,7 @@ public sealed record PassageWork(Cell Site,Obstacle Obstacle,Cell Workplace,int 
 
 public partial record BattleView
 {
+    internal Cell? OpenLink => Options.Passages ? Map.Sites.OpenLink(Obstacles) : null;
     public ImmutableDictionary<Cell,Obstacle> Obstacles { get; init; }=ImmutableDictionary<Cell,Obstacle>.Empty;
 }
 
@@ -31,8 +31,9 @@ public sealed partial class Battle
     private ImmutableDictionary<Cell,Obstacle> obstacles=ImmutableDictionary<Cell,Obstacle>.Empty;
     private void CreateObstacles()
     {
-        obstacles=obstacles.Add(PassageWork.Wire,Obstacle.Wire).Add(PassageWork.Wall,Obstacle.Wall)
-            .Add(PassageWork.Link,Obstacle.Rubble);
+        var sites=Map.Sites;
+        obstacles=obstacles.Add(sites.Wire,Obstacle.Wire).Add(sites.Wall,Obstacle.Wall)
+            .Add(sites.Link,Obstacle.Rubble);
     }
 
     private void DestroyObstacle(Cell at)
@@ -90,7 +91,7 @@ public sealed partial class Battle
                     step=next;
                 }
             int Step(Cell from,Cell to) => view.Map.TravelTicks(from,to,view.ShellCraters,
-                view.Weather==Conditions.Rain,obstacle==Obstacle.Rubble || view.Board.Trenches.Contains(PassageWork.Link));
+                view.Weather==Conditions.Rain,obstacle==Obstacle.Rubble ? site : view.OpenLink);
             int straight=Step(workplace,site)+Step(site,across);
             saving=old==null ? int.MaxValue : Math.Max(0,duration-straight);
         }

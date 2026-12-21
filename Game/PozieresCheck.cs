@@ -8,6 +8,99 @@ using Side=Redoubt.Side;
 
 public partial class Lobby
 {
+    private async Task CheckVariants()
+    {
+        try
+        {
+            await Frame();
+            Require(sounds.IsTest && RenderingServer.GetRenderingDevice()!=null,"Regeln mit Metal");
+            void Pick(string name)
+            {
+                var button=title.FindChildren("*","TextureButton",owned:false).Cast<TextureButton>()
+                    .Single(b=>b.Visible && b.AccessibilityName==name);
+                Click(button.GetGlobalTransform()*(button.Size*.5f));
+            }
+            SetMode(2);
+            for (int i=0;i<Practice.Maps.Count;i++)
+            {
+                Choose(i);
+                var site=Map;
+                variants=default;
+                ShowPage(Page.Setup);
+                Pick("Regeln");
+                foreach (var name in new[]{"Beschuss","Wetter","Häuser","MG-Sektoren","Durchgänge"}) Pick(name);
+                Require(variants==new MatchOptions(Intensity.Low,Intensity.Low,true,true,true),site.Name+" Auswahl");
+                await Drawn();
+                await Capture($"Regeln-{site.Name}");
+                Pick("Übernehmen");
+                Require(page==Page.Setup,site.Name+" Zurück");
+                Pick("Übung starten");
+                var active=game!;
+                active.SetProcess(false);
+                await Frame();
+                Require(active.Current.View.Options==variants && active.Location==site,site.Name+" Start");
+                await active.ShowRuleSites(name=>Capture($"{site.Name}-{name}"));
+                Return();
+                await Frame();
+                ChooseDuel(i);
+                Require(Offer.Options==variants && MatchDetails(Offer,side).Contains(Summary(variants)),
+                    site.Name+" Angebot");
+                foreach (var mode in DuelSettings.Modes(i))
+                {
+                    duelMode=mode;
+                    ShowPage(Page.Setup);
+                    Pick("Regeln");
+                    Pick("Übernehmen");
+                    Require(Offer.Options==variants,site.Name+" Duell "+mode);
+                }
+                foreach (int mode in site.IsWinter ? new[]{1,3} : new[]{0,1,3})
+                {
+                    SetMode(mode);
+                    ShowPage(Page.Setup);
+                    Pick("Regeln");
+                    Pick("Übernehmen");
+                    Require(page==Page.Setup && MatchRules==variants,site.Name+" Gefecht "+mode);
+                }
+                SetMode(2);
+                for (int j=0;j<PracticeCount;j++)
+                {
+                    practiceSetup=j;
+                    Refresh();
+                    ShowPage(Page.Setup);
+                    Pick("Regeln");
+                    Pick("Übernehmen");
+                    Require(page==Page.Setup && MatchRules==variants,site.Name+" Übung "+j);
+                }
+                GD.Print($"REGELN METAL {site.Name} OK");
+            }
+            foreach (var start in new[]{Page.Journal,Page.Intro})
+            {
+                ShowPage(start);
+                Pick("Regeln");
+                Pick("Übernehmen");
+                Require(page==start,start+" Zurück");
+            }
+            OpenBook();
+            await Drawn();
+            await Capture("Regeln-Übungsheft");
+            Click(variantButton.GetGlobalRect().GetCenter());
+            Require(page==Page.Variants,"Regeln im Übungsheft");
+            Pick("Übernehmen");
+            Require(page==Page.Overview && SelectedLesson.Options==variants,"Übungsheft");
+            SetMode(4);
+            ShowPage(Page.Setup);
+            Pick("Regeln");
+            Pick("Übernehmen");
+            Pick("Mission starten");
+            Require(game!.Current.View.Options==variants && game.Current.Match.Campaign!=null,"Feldzug");
+            Return();
+            await Frame();
+            GD.Print("VARIANTEN METAL OK");
+            GetTree().Quit();
+        }
+        catch (Exception ex) { GD.PrintErr(ex); GetTree().Quit(1); }
+    }
+
     private async Task CheckVillage()
     {
         try
@@ -40,6 +133,22 @@ public partial class Lobby
 
 public partial class Main
 {
+    internal async Task ShowRuleSites(Func<string,Task> capture)
+    {
+        Resume();
+        if (view.Facilities.Count!=3 || view.Obstacles.Count!=3) throw new Exception(Location.Name);
+        foreach (var (point,zoom) in new[]{(Location.Sites.Wire,2),(Location.Sites.Hospital,10),(Location.Sites.Link,0)})
+        {
+            focus=new(point.X,0,point.Y);
+            camera.Size=zoom==0 ? overview : zoom;
+            Aim();
+            _Process(0);
+            hud.QueueRedraw();
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            await capture($"Regeln-{zoom}");
+        }
+    }
+
     internal async Task VillageTrial(Func<string,Task> capture)
     {
         SetProcessInput(false);
@@ -85,14 +194,14 @@ public partial class Main
         await Look(new(39,16),10,"Neutral");
         Select(crew);
         Issue(openWay);
-        Require(JobPreview().ContainsKey(PassageWork.Wire),"Vorschau Draht");
-        foreach (var zoom in new[]{2,10,0}) await Look(PassageWork.Wire,zoom,"Garten");
-        PlotPoint(PassageWork.Wire);
+        Require(JobPreview().ContainsKey(view.Map.Sites.Wire),"Vorschau Draht");
+        foreach (var zoom in new[]{2,10,0}) await Look(view.Map.Sites.Wire,zoom,"Garten");
+        PlotPoint(view.Map.Sites.Wire);
         Until(()=>view.Tick==8);
-        foreach (var zoom in new[]{2,10,0}) await Look(PassageWork.Wire,zoom,"Pionier");
+        foreach (var zoom in new[]{2,10,0}) await Look(view.Map.Sites.Wire,zoom,"Pionier");
         Until(()=>view.Tick==22);
-        Require(view.Board.Open(PassageWork.Wire) && view.Facilities[0].Active,"Durchgang und Beobachter");
-        foreach (var zoom in new[]{2,10,0}) await Look(PassageWork.Wire,zoom,"Lücke");
+        Require(view.Board.Open(view.Map.Sites.Wire) && view.Facilities[0].Active,"Durchgang und Beobachter");
+        foreach (var zoom in new[]{2,10,0}) await Look(view.Map.Sites.Wire,zoom,"Lücke");
         Select(blue);
         Issue(aimNest);
         Require(special==PlayerAction.AimNest,"MG auswählen");

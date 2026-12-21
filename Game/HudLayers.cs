@@ -48,7 +48,7 @@ public partial class Main
             DrawEffects();
             ExerciseMarkers(false);
             if (FireDrill) DrawRollingMarkers();
-            if (view.Options.Sectors) DrawPressure();
+            else if (view.Options.Sectors) DrawPressure();
             if (HollowDrill || LinkDrill) DrawDrillMarkers();
         });
         Layer(header,() =>

@@ -123,7 +123,7 @@ public partial class Main
         void Repeat(LessonStart request)
         {
             session.Abort();
-            session = new Session(LessonBook.Open(request));
+            session = new Session(LessonBook.Open(request) with { Options=run.Lesson.Options });
             ResetAttempt();
             briefing = true;
             session.Match.Paused = true;

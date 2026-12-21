@@ -28,7 +28,7 @@ public partial class Lobby
     private DuelMode duelMode;
     private DuelMode SelectedMode => duel ? duelMode :
         moving ? DuelMode.Front : trenches ? DuelMode.Trenches : DuelMode.Headquarters;
-    private DuelSettings Offer => new(location,SelectedMode,side) { Options=MatchRules with { Trial=false } };
+    private DuelSettings Offer => new(location,SelectedMode,side) { Options=StandardRules };
 
     private void ChooseDuel(int index)
     {
@@ -145,9 +145,10 @@ public partial class Lobby
     {
         var map=settings.Map;
         string title=$"{map.Name}   /   {GameType(settings.Mode)}";
-        return settings.Mission is { } m ?
+        var details=settings.Mission is { } m ?
             $"{title}   ·   {map.Unit(player)}\n{m.Task(player)}   ·   Zeitlimit {m.Limit} s" :
-            $"{title}\nDu spielst für {map.Unit(player)}."+(map.IsPozieres ? "\n"+Summary(settings.Options) : "");
+            $"{title}\nDu spielst für {map.Unit(player)}.";
+        return details+"\n"+Summary(settings.Options);
     }
 
     private void CloseNetwork()

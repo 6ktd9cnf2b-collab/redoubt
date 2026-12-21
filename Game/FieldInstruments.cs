@@ -32,7 +32,7 @@ public partial class Main
     private Rect2 ObjectivePlate => new(Size.X*.5f-262,4,524,54);
     private Rect2 SupplyPlate => new(Size.X-405,6,260,51);
     private Rect2 MissionPlate => new(9,62,Size.X-18,Header-65);
-    private string LocationHint => Location.IsJournal ? "Zugbuch   ·   11th East Lancashire   ·   1. Juli 1916" :
+    private string LocationHint => Location.IsJournal ? $"Zugbuch   ·   {Location.AlliedUnit}   ·   {Location.Date}" :
         Connection!=null && Stage!=null ? $"{Stage.Name}   ·   {ModeName}" :
         Stage?.Training==true ? $"Übung um B   ·   {(FixedPlan ? "Fester Plan" : "Adaptiv")}   ·   {ModeName}" :
         Stage!=null ? $"{Stage.CampaignName}   ·   Mission {Stage.Index+1} von {Stage.Chapters.Count}   ·   {ModeName}" :
@@ -151,14 +151,14 @@ public partial class Main
         {
             Title("Einsatzstärke",stock,30,16,Ivory);
             Text("Kein Zukauf",stock,47,12,Brass);
-            Title($"{view.Own.Count(p=>p.Kind.GroundTroop())} / {run.Team.Length}",ammo,39,20,Mine);
+            Title($"{view.Own.Count(p=>run.Member(p.Id)!=null)} / {run.Team.Length}",ammo,39,20,Mine);
             return;
         }
         bool weather=Location.IsWinter && !LinkDrill;
         if (weather)
         {
             int troops=view.Own.Count(p=>p.Kind.GroundTroop());
-            Title(view.Whiteout ? "Schneetreiben" : "Klare Sicht",stock,30,16,Ivory);
+            Title(WinterConditions,stock,30,16,Ivory);
             Text(view.Whiteout ? "Sicht bis 2 Felder" : $"{troops} Fußtrupps",stock,47,12,Brass);
             if (!view.Own.Any(p=>p.Kind.Artillery()))
             {

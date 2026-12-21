@@ -141,8 +141,9 @@ mögliche Reaktionen auf die Lage. Du brauchst dafür keinen weiteren Befehl.
 
 ### Vor dem Garten in Pozières
 
-Mit [MG-Sektoren und Durchgängen](Spielhandbuch.md#freie-regeln-für-pozières)
-kann ein Trupp das MG von Westen binden, während der Zug von Norden vorgeht.
+[MG-Sektoren und Durchgänge](Spielhandbuch.md#freie-regeln) gelten auf allen
+Karten. In Pozières kann ein Trupp das MG von Westen binden, während der
+Zug von Norden vorgeht.
 Der Rand des Feuerbereichs zählt noch zum Sektor. Dreht sich das MG, prüfen
 **Flexibel** und **Auftragsorientiert** den Umweg erneut. Der Offizier kennt
 nur die zuletzt beobachtete Richtung. Während ein Pionier den Weg öffnet,
