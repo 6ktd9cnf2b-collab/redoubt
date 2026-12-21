@@ -131,17 +131,6 @@ internal sealed class SerrePlanner(bool useHistory=true)
         internal readonly List<SerreOrder> Changes=[];
         internal readonly List<Column> Columns=Gather(view,routes);
 
-        // Follow the officer's legal route to the centre, counting the
-        // first scoring tile. A waiting place outside B cannot stop a claim.
-        private static int? Travel(BattleView view,PlanningRoutes routes,Piece officer,int index)
-        {
-            var zone=view.Map.Zones[index];
-            if (routes.Sites.Contains(zone.Cell) || routes.Route(officer,zone.Cell) is not { } path) return null;
-            if (zone.Contains(officer.Cell)) return 0;
-            int entry=Array.FindIndex(path,zone.Contains);
-            return Battle.ArrivalTicks(view,officer,entry<0 || entry==path.Length-1 ? path : path[..(entry+1)]);
-        }
-
         private static List<Column> Gather(BattleView view,PlanningRoutes routes)
         {
             int tick=view.Tick;
@@ -155,7 +144,7 @@ internal sealed class SerrePlanner(bool useHistory=true)
                 if (!Available(officer,tick)) continue;
                 var troops=view.Members(group.Number).Where(p=>p.Kind.Captures() && p.CanFollowPlatoon &&
                     p.Ready(tick) && !p.Underground(tick) && group.Screen?.Includes(p)!=true).ToArray();
-                int? travel=Travel(view,routes,officer,1);
+                int? travel=routes.EntryTicks(view,officer,1);
                 if (travel!=null && troops.Any(p=>centre.Contains(p.Cell))) travel=0;
                 // A squad catching up with its officer remains part of the column.
                 columns.Add(new(group,officer,troops.Sum(p=>p.Joining ? Power(p)/2 : Power(p)),travel));
@@ -216,7 +205,7 @@ internal sealed class SerrePlanner(bool useHistory=true)
                     if (depth==depthLimit && difficulty!=Difficulty.Leicht)
                         post=post with { Y=post.Y+lane };
                     if (routes.Sites.Contains(post) || routes.Route(spare.Leader,post) is not { } approach ||
-                        Travel(view,routes,spare.Leader with { Cell=post, MoveAt=tick },1) is not int back ||
+                        routes.EntryTicks(view,spare.Leader with { Cell=post, MoveAt=tick },1) is not int back ||
                         back>Battle.CaptureTicks) continue;
                     Send(spare,-1,post,Battle.ArrivalTicks(view,spare.Leader,approach),
                         expected?.Zone==1 && depth==nearest ? "Reserve vorziehen" : "Reserve für B");
@@ -236,12 +225,12 @@ internal sealed class SerrePlanner(bool useHistory=true)
             {
                 var choice=(from c in Columns
                             from flank in flanks
-                            let time=Travel(view,routes,c.Leader,flank.Zone)
+                            let time=routes.EntryTicks(view,c.Leader,flank.Zone)
                             let current=c.Group.Order?.Zone
                             where time<remaining && (current is not (0 or 2) || current==flank.Zone ||
                                 (Threatened(flank) || expected?.Zone==flank.Zone) && report.Sections[current.Value].Pressure==0)
                             let post=view.Map.Zones[flank.Zone].Cell
-                            let back=Travel(view,routes,c.Leader with { Cell=post, MoveAt=tick },1)
+                            let back=routes.EntryTicks(view,c.Leader with { Cell=post, MoveAt=tick },1)
                             where back!=null && deadline.InTime(back.Value)
                             orderby Threatened(flank) descending,expected?.Zone==flank.Zone descending,
                                 current==flank.Zone descending,

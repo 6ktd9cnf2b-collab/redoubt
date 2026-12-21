@@ -9,7 +9,9 @@ public partial class Lobby
     private bool campaign, moving, winterCampaign;
     private int missionIndex;
     private IReadOnlyList<CampaignMission> Missions => winterCampaign ? CampaignMission.Winter : CampaignMission.All;
-    private CampaignMission Stage => Missions[missionIndex];
+    private bool unopposed;
+    private CampaignMission Stage => unopposed && Missions[missionIndex].OptionalOpponent
+        ? Missions[missionIndex] with { Unopposed=true } : Missions[missionIndex];
     private readonly Button[] campaigns=new Button[2];
     private readonly Button[] chapters=new Button[Math.Max(CampaignMission.All.Count,CampaignMission.Winter.Count)];
     private readonly int[] sommeStars=new int[CampaignMission.All.Count], winterStars=new int[CampaignMission.Winter.Count];

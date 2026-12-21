@@ -1,3 +1,36 @@
+# Adaptive KI in Gefechten und Kampagnen
+
+[Die Feldprüfung](../Checks/FieldPlannerChecks.cs) mit `--feldki` startet
+17 Gefechtsvarianten und acht Missionen mit beiden Spielerseiten auf
+Leicht, Normal und Schwer. Bei allen 150 Starts erhielt der Gegner
+Aufträge, während die manuell geführten Spielertrupps frei blieben.
+Weitere Prüfungen vergleichen Sichtkontakt und Sichtverlust, wiederholte
+Vorstöße, den Wechsel des Rundenziels, eine laufende Rückeroberung,
+die HQ-Wache und die Winterreserve. In beiden Wegmissionen konnten die
+drei Starttrupps auf Leicht von beiden Seiten aus gewinnen.
+
+`--feldki-partien` spielt mit Startwert 1916 jede Gefechtsvariante zweimal.
+Leicht erteilt als Erstes Befehle und wechselt für den zweiten Lauf die
+Seite. Normal führt jeweils die Gegenseite. Alle 34 Partien endeten
+innerhalb von 600 Spielsekunden.
+
+| Spielart | Partien | Siege Leicht | Siege Normal |
+| --- | ---: | ---: | ---: |
+| HQ-Gefecht | 10 | 3 | 7 |
+| Grabenherrschaft | 12 | 3 | 9 |
+| Wechselnde Front | 12 | 1 | 11 |
+
+Die Läufe prüfen, ob der Gegner die Partie zu Ende spielen kann. Die
+Ergebnisse mit nur einem Startwert lassen keine allgemeine Aussage über
+die Balance oder die Schwierigkeit für menschliche Spieler zu.
+
+Der [Menütest](../Game/BattleCheck.cs) im macOS-Export läuft mit
+`--headless -- --gefechtstest`. Er startet die 17 Gefechtsvarianten,
+alle acht Kampagnenmissionen und beide optionalen Fassungen ohne Gegner.
+Dabei prüft er die zugeordnete Karte, die Spielregeln und den Start nach
+der Einweisung. Bestwerte und Freischaltungen bleiben im Spielerprofil
+unverändert.
+
 # Übungen und Zugbuch auf sechs Karten
 
 Der [Kartenvergleich](Erweiterungen.md#übungen-an-allen-sechs-schauplätzen)

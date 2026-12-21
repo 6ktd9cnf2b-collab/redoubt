@@ -36,6 +36,7 @@ internal sealed class SerreObserver
         var zones=view.Map.Zones;
         static int Distance(Cell at,Zone zone)
         {
+            if (zone.Section.IsEmpty) return Math.Max(0,at.Distance(zone.Cell)-1);
             int best=int.MaxValue;
             foreach (var cell in zone.Section) best=Math.Min(best,at.Distance(cell));
             return best;

@@ -76,8 +76,10 @@ internal static class SommeChecks
         }
 
         foreach (var side in Enum.GetValues<Side>())
-        foreach (var m in CampaignMission.All)
+        foreach (var stage in CampaignMission.All)
         {
+            // Retain the original unopposed scoring and bonus checks.
+            var m=stage.OptionalOpponent ? stage with { Unopposed=true } : stage;
             var session=new Session(()=>m.Create(side,1916),side,Difficulty.Leicht);
             var match=session.Match;
             var run=match.Campaign!;

@@ -81,16 +81,19 @@ und **Üben** sind alle drei Aufstellungen sofort verfügbar.
 ## Fünf Orte an der Somme
 
 Alle fünf Orte sind [zu zweit über das Netzwerk](docs/Spielhandbuch.md#1-gegen-1-im-netzwerk)
-oder als freie Übung spielbar. In **Beaumont-Hamel** und **Pozières**
-kannst du außerdem gegen den Computer auf Leicht, Normal oder Schwer spielen.
+oder als freie Übung spielbar. Unter **Gefecht** trittst du auf allen fünf
+Karten und am **Uschok-Pass** gegen die adaptive KI an. Sie reagiert
+auch in beiden Kampagnen auf sichtbare Angriffe. Auf **Schwer** kann
+sie wiederholte Vorstöße aus derselben Richtung erkennen.
 Wähle für eine direkte Partie **1 gegen 1**. Ihr braucht dieselbe Spielversion,
 eine erreichbare IP-Adresse und einen neuen Einmalcode. Beide bestätigen den
 Start. Es gibt keinen zentralen Spielserver.
 
 Im [HQ-Gefecht](docs/Spielhandbuch.md#schnellstart-im-gefecht) baust du deine
 Basis aus und versuchst, das gegnerische Hauptquartier zu zerstören.
-Auf den drei Grabenkarten **Beaumont-Hamel**, **Pozières** und **Serre**
-gibt es im Duell zwei weitere Spielarten. In der
+Du kannst auf allen fünf Somme-Karten um die HQs kämpfen. Die beiden
+Grabenmodi gibt es gegen den Computer an allen sechs Orten und im Duell
+in **Beaumont-Hamel**, **Pozières** und **Serre**. In der
 [Grabenherrschaft](docs/Spielhandbuch.md#grabenherrschaft) zählt jeder
 Abschnitt im Rennen auf 300 Punkte.
 

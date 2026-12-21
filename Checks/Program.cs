@@ -1,5 +1,17 @@
 using Redoubt;
 
+if (args is ["--feldki-partien"])
+{
+    FieldPlannerChecks.Games();
+    return;
+}
+
+if (args is ["--feldki"])
+{
+    FieldPlannerChecks.Run();
+    return;
+}
+
 if (args is ["--kartenvergleich"] or ["--kartenvergleich","alle"])
 {
     FieldChecks.Compare(args.Length==2);
@@ -226,6 +238,7 @@ BunkerChecks.Run();
 ControlChecks.Check();
 SommeChecks.Run();
 SerreChecks.Run();
+FieldPlannerChecks.Run();
 FieldChecks.Run();
 JournalChecks.Run();
 RollingChecks.Run();

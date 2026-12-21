@@ -55,16 +55,32 @@ internal static class SerreChecks
 
     private static void ReinforcementBudget()
     {
-        // League regression. Gold replaces an officer in an idle barracks
-        // just before checking the price of an airfield in the same pass.
+        // A leaderless platoon can afford either the replacement or a
+        // new nest. Reproduce the budget conflict independently of which
+        // officers survive two minutes of a particular league opening.
         var battle=new Battle(Somme.TrenchMaps[0],1917);
-        for (int i=0;i<=480;i++)
+        const Side army=Side.Blue;
+        BattleView View() => battle.Observe(army);
+        for (int n=0;n<2;n++)
         {
-            BattlePlanner.Play(battle,Side.Blue,Difficulty.Normal);
-            BattlePlanner.Play(battle,Side.Gold,Difficulty.Leicht);
-            if (i==480) Check(battle.Observe(Side.Gold).Supply==82,"Nachschub nach Offiziersbestellung");
-            battle.Advance();
+            var view=View();
+            var site=view.Board.Cells().First(c=>view.CanPlace(Kind.Barracks,c) &&
+                Battle.PlacementError(view,Kind.Barracks,c)==null);
+            Check(battle.Build(army,Kind.Barracks,site)==null,"Kaserne für Ersatz");
         }
+        battle.Add(army,Kind.Officer,new(25,16),0,1);
+        battle.Add(army,Kind.Infantry,new(26,16),0);
+        Check(battle.Enlist(army,View().Own.TakeLast(2).Select(p=>p.Id))==null,"Ersatz-Zug");
+        battle.Add(Side.Gold,Kind.Nest,new(24,16),0);
+        battle.Advance();
+        battle.Dismantle(Side.Gold,battle.Observe(Side.Gold).Own.Single(p=>p.Kind==Kind.Nest).Id);
+        while (battle.Tick<48) battle.Advance();
+        var before=View();
+        Check(before.Platoons.Single().Leader==null &&
+            BattlePlanner.Purchase(before,Difficulty.Leicht)?.Kind==Kind.Nest,"Budget vor Offiziersbestellung");
+        BattlePlanner.Play(battle,army,Difficulty.Leicht);
+        Check(View().Pending(1,Kind.Officer)==1 && View().Supply==before.Supply-Kind.Officer.Info().Cost &&
+            View().Supply<Kind.Nest.Info().Cost,"Nachschub nach Offiziersbestellung");
     }
 
     private static void Replacements(Side side)

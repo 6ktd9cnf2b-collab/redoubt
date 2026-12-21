@@ -94,7 +94,7 @@ public partial class Main : Node3D
     {
         var args=OS.GetCmdlineUserArgs();
         bool benchmark = args.Contains("--benchmark");
-        bool scripted = benchmark || args.Any(a=>a is "--bedienung" or "--abnahme" or "--pakettest" or "--serretest"
+        bool scripted = benchmark || args.Any(a=>a is "--bedienung" or "--abnahme" or "--pakettest" or "--serretest" or "--gefechtstest"
             or "--la-boisselle" or "--uebungskarten" or "--freie-uebung" or "--beendentest");
         if (Connection!=null)
             StartNetwork(Connection);

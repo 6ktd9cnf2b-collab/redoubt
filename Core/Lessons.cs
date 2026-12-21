@@ -104,7 +104,7 @@ public sealed record Lesson(LessonStart Start, string Title, Scenario Map, Battl
                 !Reachable(Units[e.Unit],e.Zone) || Events.Count(a=>a.Tick==e.Tick && a.Unit==e.Unit)!=1)
                 throw new ArgumentException($"Ungültiger Übungsauftrag in Schritt {e.Tick}.");
 
-        var battle = new Battle(Map,s.Seed,Rules,Units);
+        var battle = new Battle(Map,s.Seed,Rules,Units) { IsLesson=true };
         battle.PrepareSections(Sections);
         battle.SetAutonomy(s.Side,s.Level);
         if (Plan!=null) battle.PrepareExercise(this);

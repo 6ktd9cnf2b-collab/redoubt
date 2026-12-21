@@ -44,7 +44,7 @@ public partial class Lobby : Control
     private bool highResolution;
     private ulong quitDeadline;
     private Scenario Map => duel ? Offer.Map : campaign ? Stage.Map : practice ? PracticeMap :
-        (trenches ? Somme.TrenchMaps : Somme.Maps)[location];
+        trenches ? Exercises.Sections : Practice.Maps[location];
 
     public override void _Ready()
     {
@@ -139,7 +139,8 @@ public partial class Lobby : Control
         GetWindow().FocusEntered += WakeDisplay;
         GetWindow().SizeChanged += WakeDisplay;
         DisplayOptions();
-        if (args.Contains("--kartentest")) _ = CheckFields();
+        if (args.Contains("--gefechtstest")) _ = CheckBattles();
+        else if (args.Contains("--kartentest")) _ = CheckFields();
         else if (args.Contains("--zugbuchtest")) _ = CheckJournal();
         else if (args.Contains("--hangtest")) _ = CheckAscent();
         else if (args.Contains("--muldenprobe")) _ = CheckDrills();
@@ -570,6 +571,7 @@ public partial class Lobby : Control
     private void SetMode(int mode)
     {
         if (mode==2 && !practice) SelectPractice(Map);
+        if (mode==0 && Practice.Maps[location].IsWinter) location=0;
         duel=false;
         if (mode!=2) practiceSetup=0;
         practice = mode == 2;
@@ -583,7 +585,7 @@ public partial class Lobby : Control
 
     private void Refresh()
     {
-        if (!duel && !practice && location>=Somme.Maps.Count) location = 0;
+        if (!duel && !practice && !campaign && Practice.Maps[location].IsWinter) trenches=true;
         Highlight(places, location);
         Highlight(sides, (int)side);
         Highlight(levels, practice ? -1 : (int)difficulty);
@@ -597,7 +599,7 @@ public partial class Lobby : Control
         RefreshIntro();
         RefreshCampaign();
         start.Text = duel ? "Netzwerk   →" : campaign ? "Mission starten   →" : book ? "Aufgabe starten   →" : practice ? "Übung starten   →" : "Partie starten   →";
-        network.Visible=!duel && !practice && !campaign;
+        network.Visible=!duel && !practice && !campaign && DuelSettings.Modes(location).Contains(SelectedMode);
         start.Size=new(network.Visible ? 221 : 390,60);
         start.Disabled = !book && (Map.Zones.Count != (Map.TrenchVictory ? 3 : 2) || Preview == null);
         panel.QueueRedraw();
@@ -738,9 +740,9 @@ public partial class Lobby : Control
     {
         if (campaign) PaintCampaign();
         else if (book) PaintBook();
-        else if (practice || duel) PaintPractice();
+        else if (UseTiles) PaintPractice();
         else MapArt();
-        Label(duel ? "1 gegen 1" : campaign ? Stage.CampaignName : book ? "Übungsheft" : practice ? "Freie Übung" : "Somme 1916", 58, 126, 28, ink);
+        Label(duel ? "1 gegen 1" : campaign ? Stage.CampaignName : book ? "Übungsheft" : practice ? "Freie Übung" : Map.IsWinter ? "Karpatenwinter 1915" : "Somme 1916", 58, 126, 28, ink);
         panel.DrawRect(new Rect2(0,638,610,162),paper);
         panel.DrawLine(new(45,638),new(573,638),new Color("ac976f"),1.5f);
         if (moving)
@@ -798,6 +800,7 @@ public partial class Lobby : Control
             moving ? "Der Computer kennt das nächste Ziel ab derselben Ankündigung wie du." :
             ContestSetup ? "300 s Zeit   ·   R startet den Versuch neu." : practice ? "F3 wechselt die Seite   ·   R startet die Aufstellung neu." : difficulty switch
         {
+            Difficulty.Leicht when Map.IsWinter => "Plant in größeren Abständen mit der festen Einsatzgruppe.",
             Difficulty.Leicht => "Plant in größeren Abständen und baut langsamer.",
             Difficulty.Normal => trenches ? "Verstärkt umkämpfte Gräben." : "Sichert Zonen und verteidigt das Hauptquartier.",
             _ => trenches ? "Plant nach Punktestand und reagiert auf Rückeroberungen." :

@@ -429,6 +429,13 @@ Haltezeiten, gleich großen Aufstellungen in Serre und Sterne sind
 Spielregeln. Gleiches gilt für den Wechsel der Wertungsabschnitte in
 Beaumont-Hamel und Pozières. Die [Missionsziele](Spielhandbuch.md#kampagne-die-somme)
 dienen der Abwechslung und der Vergleichbarkeit beider Spielseiten.
+
+In den Gefechten gegen den Computer verwenden La Boisselle und Longueval
+die fiktiven Grabenabschnitte der Übungen. Sie ermöglichen die Punktewertung
+und den Wechsel des Rundenziels auf demselben Gelände. Der einzelne
+Wachtrupp in den beiden Wegmissionen ist eine spielerische Ergänzung.
+Er lässt sich in der Missionsauswahl abschalten.
+
 Die Klangkulisse ist frei gestaltet. Die vier
 Warnpfiffe stammen aus einer [Aufnahme einer Metallpfeife](../Game/Tonquellen.txt).
 Die deutschen Stimmen für beide Seiten, die Klavierstücke und die aus

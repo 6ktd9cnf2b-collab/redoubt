@@ -118,7 +118,7 @@ public partial class Lobby
     private MenuPage MapList(Page list)
     {
         bool free=list==Page.Practice;
-        var maps=list==Page.Battle ? Somme.Maps : Practice.Maps;
+        var maps=Practice.Maps;
         void Select(int index)
         {
             if (list==Page.Duel) ChooseDuel(index);
@@ -131,14 +131,14 @@ public partial class Lobby
             ShowPage(Page.Setup);
         }
         var rows=maps.Select((map,i)=>new MenuItem(map.Name,()=>Select(i),
-            list!=Page.Battle ? map.IsWinter ? "Winter 1915" : map.Date :
+            list!=Page.Battle || i>=Somme.Maps.Count ? map.IsWinter ? "Winter 1915" : map.Date :
                 map.Date+(i==0 ? " · Vor der Y-Schlucht" : " · Kampf im Dorf"),
             Photo:previews[i],Caption:map.Name+" · "+(map.IsWinter ? "Winter 1915" : map.Date),
             Tip:map.Introduction)).ToArray();
         return new(Motif.Meldeblock,rows,free ? [BackItem,new("Übungsheft",OpenBook)] :
             [BackItem,new("Kampagnen",()=>ShowPage(Page.Campaigns))],
             free ? "Freie Übung" : list==Page.Duel ? "1 gegen 1" : "Gefecht",
-            free ? "Beide Seiten führen oder B gegen die KI halten" : list==Page.Duel ? "Karte für die Einladung wählen" : "Somme · Karte wählen");
+            free ? "Beide Seiten führen oder B gegen die KI halten" : list==Page.Duel ? "Karte für die Einladung wählen" : "Somme und Karpaten · Karte wählen");
     }
 
     private MenuPage CampaignList()
@@ -233,12 +233,23 @@ public partial class Lobby
         }
         else if (!campaign)
         {
-            int[] modes=[0,1,3];
-            Add("Spielart",GameType(SelectedMode),d=>SetMode(modes[Step(moving ? 2 : trenches ? 1 : 0,d,modes.Length)]));
+            int[] modes=Map.IsWinter ? [1,3] : [0,1,3];
+            int selected=Array.IndexOf(modes,moving ? 3 : trenches ? 1 : 0);
+            Add("Spielart",GameType(SelectedMode),d=>SetMode(modes[Step(selected,d,modes.Length)]));
         }
         Add(practice ? "Startseite" : "Seite",sides[(int)side].Text,_=>side=side==Side.Blue ? Side.Gold : Side.Blue);
-        if (ContestSetup || !practice && !duel && (!campaign || Stage.Opponent))
-            Add("Gegner",difficulty.ToString(),d=>difficulty=(Difficulty)Step((int)difficulty,d,levels.Length));
+        if (ContestSetup || !practice && !duel)
+        {
+            bool optional=campaign && Stage.OptionalOpponent;
+            int selected=optional && unopposed ? levels.Length : (int)difficulty;
+            Add("Gegner",selected==levels.Length ? "Ohne Gegner" : difficulty.ToString(),d=>
+            {
+                int next=Step(selected,d,levels.Length+(optional ? 1 : 0));
+                if (optional) unopposed=next==levels.Length;
+                if (next<levels.Length) difficulty=(Difficulty)next;
+            },ContestSetup ? PracticeDescription : optional ? "Ein Trupp bewacht den Weg. Zum Üben kannst du ohne Gegner spielen." :
+                "Der Gegner reagiert auf sichtbare Vorstöße und umkämpfte Ziele.");
+        }
         Add("Autonomie",defaultAutonomy.Title(),d=>defaultAutonomy=(Autonomy)Step((int)defaultAutonomy,d,autonomy.Length),
             autonomy[(int)defaultAutonomy].TooltipText);
 
@@ -255,6 +266,9 @@ public partial class Lobby
             return practice || duel ? [back,info,new(duel ? "Üben" : "1 gegen 1",ToggleDuel),HomeItem] :
                 [back,info,HomeItem];
         }
+        if (Map.IsWinter && !duel && !campaign && !practice)
+            return new(Motif.Karpaten,settings.ToArray(),Footer("Gefechtsvariante   ·   Details"),
+                "1915",Start:startItem,Army:side);
         if (Map.IsWinter && Drill>=0)
             return new(Motif.Karpaten,settings.ToArray(),Footer("Fiktive Übung   ·   Details"),
                 "1915",Start:startItem,Army:side);
@@ -268,7 +282,7 @@ public partial class Lobby
         }
         string series=practice ? "FREIE ÜBUNG" : campaign ? $"DIE SOMME · {missionIndex+1}/{Missions.Count}" :
             duel ? "1 GEGEN 1" : "AN DER SOMME";
-        return new(Artwork(practice ? Practice.Maps[location] : Map),settings.ToArray(),Footer("Details"),
+        return new(Artwork(campaign ? Map : Practice.Maps[location]),settings.ToArray(),Footer("Details"),
             Map.Name,Map.Date,series,Map.Unit(side),order,startItem,Army:side);
     }
 

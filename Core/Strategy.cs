@@ -31,6 +31,17 @@ internal sealed class PlanningRoutes
             ? previous : new(view,sites);
     }
 
+    // Follow the officer's legal route to the centre, counting the
+    // first scoring tile. A waiting place outside the zone cannot stop a claim.
+    internal int? EntryTicks(BattleView view,Piece officer,int index)
+    {
+        var zone=view.Map.Zones[index];
+        if (Sites.Contains(zone.Cell) || Route(officer,zone.Cell) is not { } path) return null;
+        if (zone.Contains(officer.Cell)) return 0;
+        int entry=Array.FindIndex(path,zone.Contains);
+        return Battle.ArrivalTicks(view,officer,entry<0 || entry==path.Length-1 ? path : path[..(entry+1)]);
+    }
+
     internal Cell[]? Route(Piece unit, Cell target, int reach = 0)
     {
         var key = (unit.Cell,target,reach,unit.Garrisoned);
@@ -43,6 +54,7 @@ internal sealed class PlanningRoutes
 internal sealed partial class Strategy(BattleView view, Difficulty difficulty, bool delegated,
     TargetEvaluator? evaluate = null, Action<TargetChoice,int>? record = null, PlanningRoutes? previous = null)
 {
+    internal FieldPlan? Field { get; init; }
     private readonly Cell home = view.Map.Base(view.Side);
     private readonly Cell rival = view.Map.Base(view.Side.Other());
     internal PlanningRoutes Routes { get; } = PlanningRoutes.For(view,previous);
@@ -93,6 +105,11 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
         Collect(busy,freeOnly:delegated);
         if (available.Count == 0)
             return orders;
+        if (Field?.Intercept==true)
+        {
+            AllocateZones(available.Count);
+            return orders;
+        }
         if (!view.Map.TrenchVictory)
             DefendHome();
         if (!delegated && !view.Map.TrenchVictory)
@@ -119,7 +136,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
             hq.Area.Within(p.Cell, difficulty == Difficulty.Schwer ? 9 : 6)).ToArray();
         // Damage without a visible attacker justifies a guard, but tells us
         // nothing about the unseen attacker's location.
-        if (threats.Length == 0 && (hq.AlertUntil <= view.Tick ||
+        if (threats.Length == 0 && Field?.HomeThreat==null && (hq.AlertUntil <= view.Tick ||
             view.Contacts.Any(p => p.Kind == Kind.Biplane && hq.Area.Within(p.Cell,8))))
             return;
         int guards = difficulty == Difficulty.Leicht ? 1 :
@@ -129,7 +146,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
             guards++;
         int onSite = view.Own.Count(p => p.Kind.Captures() && !available.Contains(p) &&
             p.Ready(view.Tick) && !p.Underground(view.Tick) && hq.Area.Within(p.Cell,4));
-        var approach = threats.MinBy(p => (p.Cell.Distance(home),p.Id))?.Cell ?? rival;
+        var approach = threats.MinBy(p => (p.Cell.Distance(home),p.Id))?.Cell ?? Field?.HomeThreat ?? rival;
         var posts = hq.Area.Cells().SelectMany(Board.Cardinal).SelectMany(c => Board.Cardinal(c).Append(c)).Distinct()
             .Where(c => view.Board.Open(c) && !Routes.Sites.Contains(c)).ToArray();
         foreach (var guard in available.OrderBy(p => p.Cell.Distance(home) -
@@ -174,6 +191,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
         else if (!opening)
         {
             int budget = difficulty == Difficulty.Leicht ? 1 : 2;
+            if (Field?.NeedsRelief==true) budget++;
             reserve = Math.Min(reserve,budget);
         }
         AllocateZones(reserve);
@@ -206,7 +224,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
             if (i==front.Active) value+=front.Next==null ? 112 : 64;
             if (i==front.Next) value+=96;
         }
-        else if (difficulty == Difficulty.Schwer && view.Map.TrenchVictory)
+        else if (difficulty == Difficulty.Schwer && view.Map.TrenchVictory && Field?.Mission!=Chapter.Beaumont)
         {
             // If current possession would lose the race to 300, converting an
             // enemy trench both slows their clock and speeds up ours.
@@ -219,7 +237,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
             if (progress.Claimant == view.Side) value += 10;
         }
         // Diminishing returns spread the first squads across the front.
-        return value - assigned[i] * 26 - (assigned[i] > 0 ? 20 : 0);
+        return value + (Field?.Weight[i] ?? 0) - assigned[i] * 26 - (assigned[i] > 0 ? 20 : 0);
     }
 
     private void AllocateZones(int slots)
@@ -241,6 +259,16 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
                 int distance = unit.Cell.Distance(area.Cell);
                 bool staying = unit.Duty?.Zone == i;
                 int value = priorities[i] - distance + (staying ? 16 : 0);
+                if (Field?.Urgent(i)==true && !area.Contains(unit.Cell))
+                {
+                    if (ZoneDestination(unit,i,out int ticks)==null)
+                    {
+                        blocked.Add((unit.Id,i));
+                        continue;
+                    }
+                    // Prefer a timely relief even if a closer unit is exhausted.
+                    value+=distance-ticks/Battle.TicksPerSecond;
+                }
                 if (area.Contains(unit.Cell)) value += 23;
                 if (!view.Map.TrenchVictory && unit.Kind == Kind.Pioneer) value += 25;
                 if (value <= highest) continue;
@@ -319,7 +347,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
 
         // Keep the sole squad on the priority objective. Compare reachable
         // sites after earlier reservations, not just distances to centres.
-        if (delegated || view.Control[zone]!=view.Side.Other() ||
+        if (delegated || Field?.Urgent(zone)==true || view.Control[zone]!=view.Side.Other() ||
             available.Count==1 && assigned.All(n=>n==0)) return proposed;
         for (int i=0;i<assigned.Length;i++)
         {
@@ -337,6 +365,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
     private bool KeepZone(Piece unit,int old,int remaining,int zone,int travel)
     {
         if (ObserveJourney(unit,old).Stalled>=3) return false;
+        if (Field?.Redirect(old,zone)==true) return false;
         if (!view.Map.TrenchVictory)
         {
             // Occupation gives immediate income. Let the original allocation
@@ -347,6 +376,8 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
             return old==zone || old==front.Active && zone!=front.Next && assigned[old]==0;
         if (view.Control[zone]==view.Side && view.Captures[zone].Claimant==view.Side.Other())
             return false;
+        if (Field?.Mission==Chapter.Beaumont && Field.Urgent(zone))
+            return Field.Urgent(old) && remaining<=travel && assigned[old]==0;
         int left=Seconds(view.RivalScore,view.Control.Count(c=>c==view.Side.Other()));
         if (!BeforeDeadline(old,remaining,left) && BeforeDeadline(zone,travel,left))
             return false;
@@ -367,6 +398,11 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
         // Close the gap to a visible contact within a long section.
         var contact=view.Contacts.Where(p=>p.Kind.Captures() && area.Contains(p.Cell))
             .MinBy(p=>p.Cell.Distance(unit.Cell));
+        // The small roadblock can cover an observed approach without
+        // abandoning the checkpoint to chase a diversion.
+        if (Field?.Intercept==true && difficulty!=Difficulty.Leicht)
+            contact??=view.Contacts.Where(p=>p.Kind.Captures() && p.Cell.Within(area.Cell,unit.Stats.Range+1))
+                .MinBy(p=>p.Cell.Distance(area.Cell));
         var sites=area.Sites().OrderBy(c=>contact!=null && !unit.Stats.Reaches(c,contact.Cell))
             .ThenBy(c=>c!=unit.Cell).ThenBy(c=>c!=unit.Target).ThenBy(c=>c.Distance(unit.Cell));
         return Destination(unit,sites,out travel);
