@@ -71,7 +71,7 @@ public sealed partial class Battle
         if (kind == OrderKind.Stop)
         {
             if (Command(side,selected,null) is string failure) return failure;
-            return SelectedGroundPlatoon(view,group) is { Order:not null } stopped ?
+            return SelectedGroundPlatoon(view,group) is Platoon stopped ?
                 $"{stopped.Number}. Zug · Halt · J setzt fort" : "Halt   ·   Laufende Aufträge beendet";
         }
 

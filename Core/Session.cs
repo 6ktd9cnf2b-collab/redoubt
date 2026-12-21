@@ -115,7 +115,7 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
             return Order(Selection,OrderKind.Advance,point:target);
         var before=View;
         var feedback=ExecuteCommand(target,attackBuilding);
-        Attempt.Issued(before,View,Selection,target==null ? OrderKind.Stop : null,target,null,false);
+        Attempt.Issued(before,View,Selection,target==null ? OrderKind.Stop : null,target,null,false,attackBuilding);
         return feedback;
     }
 
@@ -159,8 +159,8 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
         var plan=View.PlanCommand(Selection,target.Value,attackBuilding);
         string? moved=plan.Guns.Length>0 ? Match.Relocate(Player,plan.Guns,target.Value) : null;
         if (plan.Action==TargetAction.Relocate) return moved!;
-        if (plan.Group is Platoon group)
-            return Match.DirectPlatoon(Player,group.Number,Mission.Position,target) ?? $"{group.Number}. Zug · Position";
+        if (plan.Action==TargetAction.Position)
+            return Match.Order(Player,plan.Participants,OrderKind.Advance,point:target);
         if (plan.Action==TargetAction.Wait)
             return Match.Command(Player,plan.Participants,target,occupy:View.StandingHouse(target.Value)) ??
                 "Warteplatz neben dem Ziel";

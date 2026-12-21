@@ -1056,8 +1056,10 @@ Grabenabschnitte.
 
 **Wer marschiert?** Bei einzelnen Trupps steht **M** für **Vorrücken**.
 Wählst du den führenden Offizier allein oder seinen ganzen Zug, steht
-**M** für den Zugauftrag **Position**. Klicke dann auf das Ziel.
-**Esc** oder Rechtsklick bricht die Vorschau ab.
+**M** für den Zugauftrag **Position**. Klicke dann mit links auf das Ziel.
+**Esc** oder Rechtsklick bricht die Vorschau ab. Ohne aktive Zielwahl
+erteilt ein **Rechtsklick** auf freien Boden denselben Zugauftrag.
+Das geht auch, wenn neben dem Ziel noch ein Befehlsmenü offen ist.
 Auch **Patrouille**, **Einnehmen** und **Rückzug** wechseln mit dem Empfänger
 den Bereich. Bei einem Untergebenen erreichst du die Verteidigung des
 ganzen Zugs über **Zug verwalten → Gebiet verteidigen**.
@@ -1213,7 +1215,9 @@ mitgewählte Geschütze und Flugzeuge an. Die übrigen Zugaufträge lassen
 Feueraufträge bestehen. **T** ruft auch gewählte Flugzeuge zurück.
 
 **Unterbrechen oder Stellung halten.** Soll der Zug später weitermarschieren,
-gib dem Offizier **S** und anschließend **J**. Seine Leute mit persönlichen
+gib dem Offizier **S** und anschließend **J**. Das funktioniert schon
+beim Sammeln vor dem ersten Marsch. Gibst du stattdessen ein neues
+Zugziel vor, löst das den Zughalt. Seine Leute mit persönlichen
 Aufträgen führst du weiterhin einzeln. Soll der Zug genau dort bleiben,
 drücke **V**. Jeder freie Trupp verteidigt seinen Platz, bis du dem Zug
 einen neuen Auftrag gibst. **J** bringt den alten Marsch dann nicht zurück.
@@ -1838,9 +1842,10 @@ gehen dürfen. Häuser, Geschütze und Gegner sperren den Durchgang.
 haben Vorrang. Schon auf dem Weg zur Deckung reserviert der Trupp seinen
 Platz. Andere Trupps suchen sich eine andere freie Deckung. Gibst du
 ausdrücklich dasselbe Marschziel vor, führt der Weg zum nächsten freien,
-erreichbaren Nachbarfeld. Vor einem Haus hält er den letzten Zugang frei.
-Er rückt nach, sobald das Ziel frei wird. Mit einem neuen Befehl kannst du
-das Warten beenden.
+erreichbaren Nachbarfeld. Sind alle Nachbarfelder im Gelände belegt,
+warten weitere Trupps etwas weiter außen. Vor einem Haus bleibt der
+letzte Zugang frei. Sobald das Ziel frei wird, rückt der wartende Trupp nach.
+Mit einem neuen Befehl kannst du das Warten beenden.
 
 **Vorrücken** und **Patrouillieren** gelten für die ausgewählten
 Bodentrupps. Wähle die Ziele mit Linksklick auf dem Spielfeld oder auf

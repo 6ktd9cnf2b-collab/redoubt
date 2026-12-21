@@ -36,7 +36,7 @@ public partial class Main
     private (string Text,TargetAction? Action,OrderKind? Icon) CursorCommand()
     {
         if (Stopped || Inspecting || Tactical || AutonomyOpen || drag!=null || blueprint!=null ||
-            expanded!=null || Commands.Units.Length==0 || !OnMap(cursor)) return default;
+            Commands.Units.Length==0 || !OnMap(cursor)) return default;
         if (assisting is Kind role)
         {
             var at=SupportPoint(role);

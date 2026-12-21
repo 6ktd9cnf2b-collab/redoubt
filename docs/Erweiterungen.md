@@ -335,6 +335,15 @@ einen eigenen Ausgang hat. `ContinuePassages` geht pro fälligem Schritt
 ein Feld weiter, auch nach Halt oder Befehlswechsel. Der Verteidiger
 bleibt stehen. Prüfe mit `--marsch` auch Gegenverkehr und geschützte Ziele.
 
+Bei `FormationRoute` darf ein Verwundeter den Platz seines mitlaufenden
+Sanitäters passieren. Sonst können beide einander bei jedem Schritt
+ausweichen. Sobald der Offizier seine **Position** erreicht hat,
+gewichtet die Wegsuche für Nachzügler den Abstand zu Kameraden
+geringer. Die Prüfung auf bekannte Gefahren und die Abstände am Ziel
+bleiben erhalten. Die Posten müssen innerhalb des Zugradius erreichbar
+sein. Ein Umweg nach außen würde erneut das Sammeln auslösen.
+Die Fälle stehen in [Traffic.cs](../Checks/Traffic.cs).
+
 `FightOnMarch` prüft Sicht und Waffenreichweite vor dem Schritt zu
 `Target` oder `Station`. Vor der Wegsuche steht für alle Trupps in
 `FightingOnMarch` fest, wer zum Kampf anhält. Nachfolgende Trupps können
@@ -744,7 +753,9 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Für M, U, D, F, V, Z und T verwenden Befehlsleiste, Spielkern und Übungsauswertung
   `PlatoonOrder.MissionFor` und `SelectedGroundPlatoon`. Bei T erhalten auch
   ausgewählte Flugzeuge ihren Rückflug. Der Rechtsklick bleibt kontextabhängig
-  und wird in `PlanCommand` aufgelöst.
+  und wird in `PlanCommand` aufgelöst. Auf freiem Gelände bleiben
+  unbeteiligte feste Stellungen bei der Zugauswahl außen vor.
+  `TargetAction.Position` läuft wie **M** über `Battle.Order`.
 - Bei `Mission.Cover` reserviert `ArrangeCover` einzelne Plätze über
   `Piece.Station`. Der Zug hält diese Plätze ohne erneutes Sammeln beim
   Offizier. Nur ein einzelnes D endet über `UpdatePositionOrder`. Prüfe
@@ -753,8 +764,9 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
 - [PlatoonCommands.cs](../Core/PlatoonCommands.cs) trennt `PlatoonAttack`
   und `PlatoonPause` von persönlichen Befehlen. F nutzt die reguläre
   Zielwahl und geht nach dem letzten Kontakt in `Mission.Hold` über.
-  V hält jeden freien Trupp am Ort. S pausiert den Zugauftrag, J prüft
-  beim Fortsetzen des Angriffs die Sicht erneut. Ein abgelehnter
+  V hält jeden freien Trupp am Ort. S pausiert den Zugauftrag oder
+  das Sammeln vor dem ersten Auftrag. J prüft beim Fortsetzen des
+  Angriffs die Sicht erneut. Ein abgelehnter
   Folgebefehl muss auch die Pause oder die Verfolgung erhalten.
   Die [Zugtests](../Checks/PlatoonCommands.cs) laufen mit `--zuege`.
 - [Einzelauftrag vor Zugauftrag vor örtlicher Unterstützung vor freier
