@@ -896,15 +896,51 @@ Planungstermine von `BattlePlanner.Play` bleiben erhalten.
 - Ein weiterer Zug sammelt sich drei bis sechs Felder hinter B, sofern
   der Rückweg höchstens zehn Sekunden dauert. Ein freier Zug kann
   A oder C decken, wenn er von dort noch rechtzeitig nach B käme.
-  Eine laufende gegnerische Einnahme oder drei sichtbare Kontakte können
-  die Flankensicherung auf die andere Seite ziehen.
-- Auf Normal und Schwer lösen drei Sichtkontakte an B oder zwei mit
-  mindestens einem vorrückenden Trupp eine Verstärkung aus. Dasselbe
-  gilt bei gegnerischer Einnahme, Gegenwehr oder Verlust von B. Auf
-  Leicht fordert erst der Verlust automatisch einen zweiten Zug an.
-  Bereits anrückende Kräfte zählen mit. Bei hoher Übermacht können
-  alle Züge eingreifen. Nach acht ruhigen Sekunden kann sich die
-  Reserve neu sammeln. Unveränderte Befehle werden nicht erneut erteilt.
+  Bereits anrückende Kräfte zählen mit. Bei hoher Übermacht können alle
+  Züge eingreifen. Nach acht ruhigen Sekunden kann sich die Reserve
+  neu sammeln. Eine verfügbare Reserve behält bei schwankender Stärke
+  ihren Auftrag. Unveränderte Befehle werden nicht erneut erteilt.
+
+| Stufe | Planung alle | Wann kommt ein zweiter Zug nach B? |
+| --- | ---: | --- |
+| Leicht | 4 s | Bei Verlust von B. Die gewöhnliche Ablösung schwacher Züge bleibt möglich. |
+| Normal | 2 s | Auch bei gegnerischer Einnahme, Gegenwehr oder mindestens vier Sichtkontakten mit zusammen mindestens 100 Punkten Druck. |
+| Schwer | 1 s | Schon bei drei Kontakten oder zwei mit Annäherung. Bei einem erwarteten Folgeangriff aus derselben Richtung oder im letzten Zeitfenster reichen zwei Kontakte. |
+
+Auf Normal und Schwer kann der Reserveposten zwei Felder seitlich
+liegen, wenn der Zug von außen kommt. Auf Schwer liegt er gewöhnlich
+vier Felder hinter B, sonst sechs. Ein blockierter Posten oder ein zu
+langer Rückweg führt zur Suche nach einer Alternative. Normal kann die
+Flankensicherung bei einer gegnerischen Einnahme verlegen. Schwer
+berücksichtigt auch drei sichtbare Kontakte oder einen erwarteten
+Angriff. Der bisherige Abschnitt muss dafür ohne Druck sein.
+
+### Wiederholte Vorstöße auf Schwer
+
+Die [Vorgeschichte](../Core/SerreHistory.cs) gilt für eine Seite in
+einer Partie. Ein Vorstoß beginnt mit mindestens zwei sichtbaren Trupps,
+von denen sich mindestens einer nähert. Die Richtung ergibt sich aus
+der zuletzt beobachteten Ausgangsposition relativ zur Grabenmitte.
+Vorrückende Kontakte haben Vorrang, danach entscheiden Gewicht und bei
+Gleichstand die feste Reihenfolge Nord, Süd, Ost, West. Pro Abschnitt
+bleiben Beginn, letzte Sichtung, Richtung und höchste gleichzeitige
+Kontaktzahl erhalten. Erst acht Sekunden ohne Sichtung schließen den
+Vorstoß ab. Eine kurze Sichtlücke beginnt keine neue Angriffswelle.
+
+Die beiden letzten abgeschlossenen Vorstöße müssen aus derselben
+Richtung gekommen sein, jeweils mindestens drei Trupps umfasst haben
+und mit ihren letzten Sichtungen höchstens 90 Sekunden auseinanderliegen.
+Dann erwartet die KI bis 32 Sekunden nach der letzten Sichtung eine
+Wiederholung. Für B rückt der Sammelpunkt auf drei Felder vor.
+Zwei Kontakte aus anderer Richtung, zwei Kontakte an einem anderen
+Abschnitt oder dessen laufende gegnerische Einnahme verwerfen die
+Erwartung. Ein einzelner Späher bindet die Reserve nicht.
+
+Hat der Spieler für Einnahme und Haltezeit weniger als zehn Sekunden
+Spielraum, verzichtet Schwer auf neue Flankenaufträge und zieht die
+Reserve vor. Eine laufende gegnerische Einnahme oder der Verlust von B
+hat ebenfalls Vorrang vor früheren Angriffen. Die Beobachtungen
+verändern weder die F2-Autonomie noch die Gewichte der optionalen KI.
 
 Vor der Übernahme kann eine Ankunft im 40. Einnahmetakt den Wechsel
 noch verhindern. Nach der Übernahme reichen Gegenwehr und Leerstand
@@ -920,6 +956,9 @@ nicht mehr, bleiben die Zugaufträge bestehen.
 protokolliert [fünf Vergleichslagen](Abnahme.md#zugaufträge-im-vergleich)
 je Seite. Die [Referenzserie](Abnahme.md#messreihe-wiederholen) vergleicht
 zwei Eröffnungen mit den Kampagnenregeln ohne Godot-Fenster.
+`--serre-stufen probe` spielt vier Entwicklungsstartwerte durch.
+Die [unabhängige Serie](Abnahme.md#stufenvergleich-wiederholen)
+verwendet feste Git-Stände mit demselben Prüfprogramm.
 
 ## Ein Ziel oder eine Karte ergänzen
 

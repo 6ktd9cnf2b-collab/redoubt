@@ -18,6 +18,7 @@ internal static class SerreChecks
             PublicControl(empty);
             HiddenOrders(side);
             SerrePlanChecks.Run(side);
+            SerreHistoryChecks.Run(side);
         }
         Console.WriteLine("SERRE OK · Befehle, Wiederholung, Schwerpunkt, Sichtverlust und Neustart");
     }

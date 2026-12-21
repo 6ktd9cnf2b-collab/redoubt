@@ -53,6 +53,8 @@ internal static class SerrePlanChecks
         var calm=Apply(start,initial);
         Check(Plan(calm,planner).Count==0,"erneuter Marschbefehl trotz ruhiger Lage");
         var post=initial.Single(o=>o.Zone<0);
+        var joining=calm with { Own=calm.Own.Select(p=>p.PlatoonNumber==post.Number ? p with { Health=1 } : p).ToArray() };
+        Check(Plan(joining).Count==0,"Reserve und Flanke in Ruhe vertauscht");
         var blocked=start with { Own=[..start.Own,new(999,start.Side,Kind.Wire,post.Goal,95)] };
         Check(Plan(blocked).Single(o=>o.Zone<0).Goal!=post.Goal,"Ausweichstellung für die Reserve");
         foreach (int flank in new[]{0,2})

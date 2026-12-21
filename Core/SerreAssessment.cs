@@ -5,7 +5,10 @@ namespace Redoubt;
 // Pressure describes the observed attack. Need also accounts for our local
 // support and who holds the trench. Neither value issues an order.
 internal readonly record struct SerreSection(int Zone, Side? Owner, CaptureState Capture,
-    int Available, int Support, int Visible, int Approaching, int Remembered, int Pressure, int Need);
+    int Available, int Support, int Visible, int Approaching, int Remembered, int Pressure, int Need)
+{
+    internal SerreDirection? From { get; init; }
+}
 
 internal sealed record SerreAssessment(int Tick, ImmutableArray<SerreSection> Sections)
 {
@@ -21,7 +24,8 @@ internal sealed class SerreObserver
     internal const int Lifetime = 8*Battle.TicksPerSecond;
     private const int Radius = 2*Platoon.Radius;
     private const int OnSite = 2*(Radius+1);
-    private readonly record struct Sighting(Cell Cell, int Tick, int Zone, int Approach, int Weight);
+    private readonly record struct Sighting(Cell Cell, int Tick, int Zone, int Approach, int Weight,
+        SerreDirection From);
     private readonly Dictionary<int,Sighting> sightings = [];
     internal SerreAssessment? Last { get; private set; }
 
@@ -58,7 +62,8 @@ internal sealed class SerreObserver
             int approach=sightings.TryGetValue(p.Id,out var prior) && prior.Tick==Last?.Tick
                 ? Math.Sign(Distance(prior.Cell,zones[zone])-distance) : 0;
             int weight=Math.Max(0,Radius+1-distance)*(2+approach);
-            sightings[p.Id]=new(p.Cell,tick,zone,approach,weight);
+            var origin=approach>0 ? prior.Cell : p.Cell;
+            sightings[p.Id]=new(p.Cell,tick,zone,approach,weight,Direction(origin,zones[zone].Cell));
         }
 
         var sections=new SerreSection[zones.Count];
@@ -70,11 +75,20 @@ internal sealed class SerreObserver
             var s=sections[zone];
             sections[zone]=s with { Available=s.Available+1, Support=s.Support+OnSite-2*distance };
         }
+        // Prefer a closing contact, then the strongest observation. Ties
+        // are independent of dictionary insertion and hidden contacts.
+        var bearings=new (bool Closing,int Weight,int Direction)[zones.Count];
         foreach (var report in sightings.Values)
         {
             if (report.Weight==0) continue;
             int age=tick-report.Tick;
             var s=sections[report.Zone];
+            var rank=(report.Approach>0,report.Weight,-(int)report.From);
+            if (age==0 && rank.CompareTo(bearings[report.Zone])>0)
+            {
+                bearings[report.Zone]=rank;
+                s=s with { From=report.From };
+            }
             sections[report.Zone]=s with
             {
                 Visible=s.Visible+(age==0 ? 1 : 0),
@@ -96,6 +110,13 @@ internal sealed class SerreObserver
             sections[i]=s with { Zone=i, Owner=owner, Capture=capture, Pressure=pressure, Need=need };
         }
         Last=new(tick,[..sections]);
+    }
+
+    private static SerreDirection Direction(Cell origin,Cell centre)
+    {
+        int x=origin.X-centre.X, y=origin.Y-centre.Y;
+        if (Math.Abs(y)>Math.Abs(x)) return y<0 ? SerreDirection.North : SerreDirection.South;
+        return x<0 ? SerreDirection.West : SerreDirection.East;
     }
 }
 

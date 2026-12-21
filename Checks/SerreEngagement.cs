@@ -33,7 +33,7 @@ internal static class SerreEngagement
     {
         var mission=CampaignMission.All.Single(m=>m.Id==Chapter.Serre);
         var computer=player.Other();
-        int seed=test==Case.Führung ? 1917 : 1916;
+        const int seed=1916;
         var session=new Session(()=>mission.Create(player,seed),player,Difficulty.Schwer);
         var game=session.Match;
         var view=game.Observe(computer);
