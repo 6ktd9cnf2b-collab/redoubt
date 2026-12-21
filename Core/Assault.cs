@@ -138,7 +138,7 @@ public sealed partial class Battle
             // infantry squads at three points each). Keep MG avoidance intact.
             int cost = nests.Length==0 && unit.Assignment is TrenchOrder {Previous:Cell from} && c==from ? 24 : 0;
             foreach (var post in nests)
-                if (post.Stats.Reaches(post.Cell,c))
+                if (post.Threatens(c))
                     cost += 12;
             int crowd=0;
             foreach (var ally in friends)

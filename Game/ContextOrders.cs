@@ -62,6 +62,8 @@ public partial class Main
             retreat=retreat with { Hint="Freie Mitglieder ziehen sich gedeckt zurück. Umschalt + T löst auch Einzelaufträge aller Fußtrupps ab." };
 
         if (guns) skills.AddRange(Location.IsWinter ? [bombard,fireLine,cease] : [bombard,drum,fireLine,cease]);
+        if (units.Count(p=>p.Mount!=null)==1) skills.AddRange([aimNest,autoNest]);
+        if (Has(Kind.Pioneer) && view.Options.Passages) skills.Add(openWay);
         if (Has(Kind.Medic)) skills.Add(aid);
         if (Has(Kind.Pioneer)) skills.Add(repair);
         if (units.Any(p=>p.Kind==Kind.Infantry && !p.Carrier)) skills.Add(ButtonFor(OrderKind.Ambush) with { Scope=UnitScope.Ground });
@@ -196,6 +198,7 @@ public partial class Main
 
     private int Recipients(OrderButton order)
     {
+        if (order==openWay || order==aimNest || order==autoNest) return 1;
         if (order==release) return Commands.Releases;
         if (order.Kind==OrderKind.Ambush) return 1;
         if (order==assault) return Commands.Assault.Count;
@@ -237,6 +240,9 @@ public partial class Main
 
     private bool Highlighted(OrderButton order)
     {
+        if (order==aimNest) return special==PlayerAction.AimNest || SelectedNest?.Mount?.Fixed==true;
+        if (order==autoNest) return SelectedNest?.Mount?.Fixed==false;
+        if (order==openWay) return special==PlayerAction.OpenPassage || Commands.Units.Any(p=>p.Assignment is PassageWork);
         if (order==release) return Recipients(order)>0;
         if (order==cease) return false;
         if (order.Helper!=null && assisting==order.Helper) return true;
@@ -258,7 +264,7 @@ public partial class Main
             { Helper:Kind.Pioneer } => p.RepairOrder!=null,
             { Kind:OrderKind.Stop } => p.Halted,
             { Kind:OrderKind.Hold } => p.Assignment?.Kind==OrderKind.Hold && p.Directed,
-            { Kind:OrderKind kind } => (p.Assignment is FireOrder fire ? fire.Mode : p.Assignment?.Kind)==kind,
+            { Kind:OrderKind kind } => p.Assignment is not PassageWork && (p.Assignment is FireOrder fire ? fire.Mode : p.Assignment?.Kind)==kind,
             _ => false
         }));
     }

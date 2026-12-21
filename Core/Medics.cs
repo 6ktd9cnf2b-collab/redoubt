@@ -134,7 +134,7 @@ public sealed partial class Battle
                 !medic.Cell.Within(patient.Cell,1))
                 continue;
             // Alternating 1 and 2 at four fixed steps per second gives 6 HP/s.
-            int health = Math.Min(patient.Stats.Health,patient.Health+1+(Tick&1));
+            int health = Math.Min(patient.Stats.Health,patient.Health+(AtHospital(medic,patient) ? 2 : 1+(Tick&1)));
             pieces[id] = patient with { Health=health };
             if (health==patient.Stats.Health)
                 pieces[medic.Id] = medic with { Treating=null, PatientOrder=null, Station=null };

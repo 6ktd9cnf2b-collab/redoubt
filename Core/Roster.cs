@@ -163,10 +163,12 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
         _ => Kind.Artillery() ? Battle.OutpostRadius : 0
     };
     public bool PioneerActive(int tick) => Kind == Kind.Pioneer && !Underground(tick) && Ready(tick) && MoveAt <= tick;
-    public bool Underground(int tick) => Shelter is { } visit && tick>=visit.InsideAt;
+    internal bool Ducking { get; init; }
+    internal bool Below { get; init; }
+    public bool Underground(int tick) => Below || Shelter is { } visit && tick>=visit.InsideAt;
     internal bool Observing(int tick) => Ready(tick) && !Underground(tick) && Flight?.OnGround != true;
     public bool Sees(Cell cell, int tick) => Observing(tick) &&
-        (Weather?.Sees(Nearest(cell),cell,Stats.Sight,tick) ?? Nearest(cell).Within(cell,Stats.Sight)) &&
+        (Weather?.Sees(Nearest(cell),cell,Stats.Sight,tick) ?? Nearest(cell).Within(cell,Sight)) &&
         (SightGround is not {} ground || Kind.Airborne() || ground.Clear(Nearest(cell),cell));
 }
 
@@ -233,7 +235,7 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
     public Piece? Occupant(Cell cell) => Own.FirstOrDefault(p => p.Garrisoned && p.Cell == cell)
         ?? Contacts.FirstOrDefault(p => p.Garrisoned && p.Cell == cell);
     public bool Shelter(Cell cell) => StandingHouse(cell) || Crater(cell) ||
-        Map.Board.Trenches.Contains(cell) && !Breaches.Contains(cell);
+        Board.Trenches.Contains(cell) && !Breaches.Contains(cell);
     public bool Cover(Cell cell) => Shelter(cell) || Ruin(cell);
 
     // Posture is a presentation of activity. Protection comes from the ground itself.
@@ -247,12 +249,12 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
             return piece.Preference;
         if (piece.Automatic?.Prone==true)
             return Posture.Prone;
-        if (piece.Response is {Shell:true} && !Cover(piece.Cell))
+        if ((piece.Ducking || piece.Response is {Shell:true}) && !Cover(piece.Cell))
             return Posture.Prone;
         if (piece.Repairing != null || piece.Treating != null && piece.Station==null)
             return Posture.Kneel;
         if (Cover(piece.Cell))
-            return Map.Board.Trenches.Contains(piece.Cell) && piece.Firing(Tick) ?
+            return Board.Trenches.Contains(piece.Cell) && piece.Firing(Tick) ?
                 Posture.Stand : Posture.Kneel;
         if (piece.Station==piece.Cell && piece.PlatoonNumber is int n &&
             Platoons.Any(g=>g.Number==n && g.Order?.Task is Mission.Defend or Mission.Hold or Mission.Attack))
@@ -317,7 +319,7 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
         {
             if (!unit.Observing(Tick)) continue;
             var area = unit.Area;
-            int r = unit.Stats.Sight+(Map.IsWinter ? 2 : 0);
+            int r = unit.Sight+(Map.IsWinter ? 2 : 0);
             int right = Math.Min(width-1,area.Right+r), bottom = Math.Min(height-1,area.Bottom+r);
             for (int y=Math.Max(0,area.Top-r); y<=bottom; y++)
             for (int x=Math.Max(0,area.Left-r); x<=right; x++)
@@ -339,7 +341,7 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
         {
             var now = Own[i];
             var old = previous.Own[i];
-            if (now.Area != old.Area || now.Stats.Sight != old.Stats.Sight ||
+            if (now.Area != old.Area || now.Sight != old.Sight ||
                 now.Observing(Tick) != old.Observing(previous.Tick))
                 return false;
         }

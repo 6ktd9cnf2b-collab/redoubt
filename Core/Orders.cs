@@ -144,14 +144,16 @@ public sealed partial class Battle
         if (unit.Kind.Mobile() && !unit.Kind.Artillery()) return true;
         var aim=enemy.AimFrom(unit);
         return unit.Kind.Artillery() ? CanBombard(unit,view.Map,aim) && !view.FriendlyHouse(aim) :
-            unit.Stats.Reaches(unit.Cell,aim);
+            unit.Stats.Reaches(unit.Cell,aim) &&
+            (enemy.Kind.Airborne() || unit.Mount?.TurningTo==null && unit.InSector(aim));
     }
 
     private bool CanAttack(Piece unit, Piece enemy, BattleView view) =>
         unit.Stats.Power > 0 && !Ignored(enemy) &&
         // Enemy HQs stay marked on the map even when out of sight.
         (enemy.Kind != Kind.HQ || !Map.TrenchVictory && unit.Kind!=Kind.Heavy && view.SeesAnyTile(enemy)) && enemy.Flight?.OnGround != true &&
-        ClearSight(unit,enemy) &&
+        ClearSight(unit,enemy,spotting:!Map.TerrainSight && unit.Kind.Mobile() && !unit.Kind.Artillery() &&
+            !unit.Stats.Reaches(unit.Cell,enemy.AimFrom(unit))) &&
         (!enemy.Kind.Airborne() || unit.Kind.CanEngageAir() &&
             (enemy.Kind == Kind.Balloon || enemy.Ready(view.Tick))) &&
         InAttackRange(unit,enemy,view);
@@ -241,7 +243,7 @@ public sealed partial class Battle
         // March orders turn or finish when moving onto the waypoint.
         static bool NeedsUpdate(Piece p) => !p.Halted && p.Response == null && p.Passage == null &&
             p.Assignment is { Kind: not OrderKind.Hold }
-            and not GunMove and not MarchOrder and not TrenchOrder and not FireOrder and not AmbushOrder;
+            and not PassageWork and not GunMove and not MarchOrder and not TrenchOrder and not FireOrder and not AmbushOrder;
         if (!pieces.Values.Any(NeedsUpdate))
             return;
         foreach (var side in Enum.GetValues<Side>())

@@ -63,6 +63,7 @@ public partial class Lobby : Control
         trenchPreviews[1] = GD.Load<Texture2D>("res://Pozieres-Graeben.png");
         previews[5] = GD.Load<Texture2D>("res://Uschok.png");
         SetupPractice();
+        variantButton=Choice("Regeln",1060,248,118,()=>ShowPage(Page.Variants));
         modes[0] = Choice("HQ-Gefecht", 46, 646, 154, () => SetMode(0));
         modes[1] = Choice("Grabenherrschaft", 209, 646, 201, () => SetMode(1));
         modes[2] = Choice("Üben", 419, 646, 154, () => SetMode(2));
@@ -132,7 +133,7 @@ public partial class Lobby : Control
 #endif
         // Keep the player's frame pacing for idle and practice measurements.
         limitFrames = RenderingServer.RenderLoopEnabled && DisplayServer.GetName() != "headless" &&
-            !args.Any(a=>a is "--wintertest" or "--freie-uebung" or "--bedienung" or "--spiele" or "--la-boisselle" or "--uebungskarten" or "--kontextleiste") &&
+            !args.Any(a=>a is "--pozierestest" or "--wintertest" or "--freie-uebung" or "--bedienung" or "--spiele" or "--la-boisselle" or "--uebungskarten" or "--kontextleiste") &&
             (!args.Contains("--benchmark") || args.Contains("--uebung") || args.Contains("--leerlauf"));
         SetupFrameRate(!sounds.IsTest && !args.Contains("--anzeigetest"));
         WakeDisplay();
@@ -142,6 +143,7 @@ public partial class Lobby : Control
         if (args.Contains("--gefechtstest")) _ = CheckBattles();
         else if (args.Contains("--kartentest")) _ = CheckFields();
         else if (args.Contains("--zugbuchtest")) _ = CheckJournal();
+        else if (args.Contains("--pozierestest")) _ = CheckVillage();
         else if (args.Contains("--hangtest")) _ = CheckAscent();
         else if (args.Contains("--muldenprobe")) _ = CheckDrills();
         else if (args.Contains("--walzentest")) _ = CheckRolling();
@@ -595,6 +597,8 @@ public partial class Lobby : Control
         foreach (var level in Enum.GetValues<Autonomy>())
             autonomy[(int)level].TooltipText = level.Description(trenchRules,practice && !book && !ContestSetup,!book && Map.IsWinter);
         RefreshPractice();
+        variantButton.Visible=OffersVariants;
+        variantButton.TooltipText=Summary(MatchRules);
         RefreshBook();
         RefreshIntro();
         RefreshCampaign();
@@ -659,6 +663,7 @@ public partial class Lobby : Control
         introActive=intro;
         bool training=!journalMode && lesson==null && connection==null && comparison==null && ContestSetup;
         game = new Main { Connection=connection, Comparison=comparison,
+            Variants=connection==null && lesson==null && !journalMode && comparison==null ? MatchRules : default,
             Location = journalMode ? checkpoint==null ? JournalExercises.Attack : JournalExercises.Defence :
                 comparison!=null ? Somme.SerreSections : connection?.Settings.Map ?? lesson?.Map ?? Map,
             Checkpoint=checkpoint, InitialSide = journalMode ? Side.Blue : connection?.Player ?? side, Level = lesson?.Start.Opponent ?? difficulty,

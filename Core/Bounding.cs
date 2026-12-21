@@ -25,7 +25,7 @@ public sealed partial class Battle
     private Platoon ReviewBound(Platoon group,MarchBound bound,Piece officer,Piece[] members,
         BattleView view,PlatoonOrder order,Piece[] threats)
     {
-        if (threats.Any(t=>t.Stats.Reaches(t.Cell,officer.Cell) || t.Stats.Reaches(t.Cell,bound.Rear)) ||
+        if (threats.Any(t=>t.Threatens(officer.Cell) || t.Threatens(bound.Rear)) ||
             view.Incoming.Any(s=>members.Any(p=>(p.Id==officer.Id || bound.Includes(p.Id)) &&
                 (s.Impact.Contains(p.Cell) || p.Station is Cell post && s.Impact.Contains(post)))))
             return group with { Bound=null, Decision=null, ResumeAt=Tick+3*TicksPerSecond };
@@ -80,7 +80,7 @@ public sealed partial class Battle
 
         var rear=bound?.Front ?? officer.Cell;
         var threats=Threats(view);
-        bool Exposed(Cell c) => threats.Any(t=>t.Stats.Reaches(t.Cell,c));
+        bool Exposed(Cell c) => threats.Any(t=>t.Threatens(c));
         if (rear.Within(order.Goal,3) || Exposed(rear) || rear!=officer.Cell && occupied.Contains(rear))
             return Together();
         var route=board.Route(rear,order.Goal,FixedSites(view),view.Breaches);
@@ -97,7 +97,7 @@ public sealed partial class Battle
             {
                 if (t.Id==group.ReleasedEnemy || !ThreatensRoute(t,route)) continue;
                 blockers++;
-                if (t.Cell.Within(order.Goal,t.Stats.Range+1)) guarded=true;
+                if (t.InSector(order.Goal) && t.Cell.Within(order.Goal,t.GroundRange+1)) guarded=true;
                 if (members.Any(p=>Available(p) && !p.Kind.SupportRole() && !p.Joining && p.Ready(Tick) &&
                     p.Cell.Within(officer.Cell,Platoon.Radius) && CanEngage(p,t))) engaged++;
             }

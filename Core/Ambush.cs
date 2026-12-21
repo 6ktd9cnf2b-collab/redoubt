@@ -79,6 +79,7 @@ public sealed partial class Battle
             Target = here ? null : site, Assignment = new AmbushOrder()
         };
         pieces[id] = here ? PrepareAmbush(squad) : squad;
+        if (Options.Facilities) CheckFacilities();
         return "Hinterhalt   ·   Ein Infanterietrupp bestätigt";
     }
 

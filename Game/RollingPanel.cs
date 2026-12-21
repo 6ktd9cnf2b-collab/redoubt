@@ -107,6 +107,12 @@ public partial class Main
                 Text((i+1).ToString(),at.X,at.Y+5,14,tint,true);
             }
         }
+        DrawPressure();
+    }
+
+    private void DrawPressure()
+    {
+        var match=session.Match;
         foreach (var troop in view.Own)
         {
             var state=match.Pressure(troop);
@@ -114,7 +120,7 @@ public partial class Main
             var at=Marker(troop)+new Vector2(0,14);
             if (!OnMap(at)) continue;
             Fill(new(at.X-13,at.Y-2,26,7),Ink);
-            Fill(new(at.X-12,at.Y,24*state.Level/20f,3),state.Slowed ? Enemy : Brass);
+            Fill(new(at.X-12,at.Y,24*state.Level/20f,3),view.Tick-state.LastFire>Battle.TicksPerSecond ? Mine : state.Slowed ? Enemy : Brass);
             if (state.Hit && view.Tick-state.LastFire<=Battle.TicksPerSecond)
                 Text("−",at.X+19,at.Y+5,16,Enemy,true);
         }

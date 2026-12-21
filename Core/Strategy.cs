@@ -65,7 +65,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
 
     private bool CanDirect(Piece p, bool freeOnly) => p.PlatoonNumber==null && p.Kind.GroundTroop() &&
         !p.Kind.SupportRole() && !p.Carrier && p.Ready(view.Tick) && p.Response==null &&
-        p.Repairing==null && p.RepairOrder==null && p.Assignment is not AmbushOrder &&
+        p.Repairing==null && p.RepairOrder==null && p.Assignment is not AmbushOrder and not PassageWork &&
         (!delegated || view.Level(p)==Autonomy.Independent) &&
         (!freeOnly || !p.Directed && !p.Garrisoned && !p.CanRelease);
 
@@ -142,7 +142,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
         int guards = difficulty == Difficulty.Leicht ? 1 :
             Math.Min(4, Math.Max(1,threats.Length) + (hq.Health * 2 < hq.Stats.Health ? 1 : 0));
         if (difficulty == Difficulty.Schwer && threats.Length > 0 &&
-            threats.Any(p => p.Stats.Reaches(p.Cell,hq.Nearest(p.Cell))))
+            threats.Any(p => p.Threatens(hq.Nearest(p.Cell))))
             guards++;
         int onSite = view.Own.Count(p => p.Kind.Captures() && !available.Contains(p) &&
             p.Ready(view.Tick) && !p.Underground(view.Tick) && hq.Area.Within(p.Cell,4));

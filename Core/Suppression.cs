@@ -1,6 +1,6 @@
 namespace Redoubt;
 
-// Drill only. No changes to orders, travel, health or the random streams.
+// Shared by the rolling barrage drill and the optional MG sectors.
 // One simultaneous volley counts once, independently of attacker iteration.
 public readonly record struct Suppression(int Level,int LastFire,bool Hit,bool Loss)
 {
@@ -31,15 +31,16 @@ public sealed partial class Battle
         {
             if (!unit.Kind.GroundTroop()) continue;
             if (damage.GetValueOrDefault(unit.Id)>=unit.Health) { pressure!.Remove(unit.Id); continue; }
-            bool exposed=!unit.Underground(Tick) && (smallArms.ContainsKey(unit.Id) ||
+            bool exposed=!unit.Underground(Tick) && (Options.Sectors ? machineGunFire.Contains(unit.Id) :
+                smallArms.ContainsKey(unit.Id) ||
                 explosions.Any(e=>e.Born==Tick && (e.Contains(unit.Cell) || e.At.Within(unit.Cell,2))));
-            bool hit=damage.ContainsKey(unit.Id);
-            bool loss=fallen.Any(p=>p.Side==unit.Side && p.Cell.Within(unit.Cell,3));
+            bool hit=(!Options.Sectors || exposed) && damage.ContainsKey(unit.Id);
+            bool loss=(!Options.Sectors || exposed) && fallen.Any(p=>p.Side==unit.Side && p.Cell.Within(unit.Cell,3));
             var previous=Pressure(unit);
             if (!exposed && !hit && !loss && previous.Level==0) continue;
             bool covered=Shelter(unit.Cell) || NearSandbags(unit,units);
-            bool led=unit.PlatoonNumber!=null && units.Any(p=>p.Kind==Kind.Officer && p.Id!=unit.Id &&
-                p.Side==unit.Side && p.PlatoonNumber==unit.PlatoonNumber && p.Ready(Tick) &&
+            bool led=(Options.Sectors || unit.PlatoonNumber!=null) && units.Any(p=>p.Kind==Kind.Officer && p.Id!=unit.Id &&
+                p.Side==unit.Side && (Options.Sectors || p.PlatoonNumber==unit.PlatoonNumber) && p.Ready(Tick) &&
                 !p.Underground(Tick) && p.Cell.Within(unit.Cell,3) && damage.GetValueOrDefault(p.Id)<p.Health);
             pressure![unit.Id]=previous.Step(Tick,exposed,hit,loss,covered,led);
         }

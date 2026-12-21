@@ -49,8 +49,8 @@ public sealed partial class Battle
         foreach (var target in defenders)
             if (!remaining.Contains(target.Cell)) remaining=remaining.Add(target.Cell);
         var nest=troops.Length==0 ? null : view.Contacts.Where(t=>t.Kind==Kind.Nest && t.Ready(Tick) &&
-                (t.Id==group.Contact?.Enemy || line.Any(c=>t.Stats.Reaches(t.Cell,c)) ||
-                    troops.Any(p=>p.Cell.Within(t.Cell,Platoon.Radius))))
+                (line.Any(t.Threatens) || troops.Any(p=>t.Threatens(p.Cell)) ||
+                    t.Mount==null && (t.Id==group.Contact?.Enemy || troops.Any(p=>p.Cell.Within(t.Cell,Platoon.Radius)))))
             .MinBy(t=>(t.Id!=group.Contact?.Enemy,troops.Min(p=>DistanceSquared(p.Cell,t.Cell)),t.Id));
         var contact=nest==null || Tick<group.ResumeAt ? null :
             AssaultDetail(group,available,troops.Length,nest,view,occupied,reserved);
@@ -147,7 +147,7 @@ public sealed partial class Battle
             if (CanAssault(p.Kind)) storming--;
             if (detail.Count==count) break;
         }
-        return detail.Count==0 ? null : new(nest.Id,nest.Cell,nest.Stats.Range,
-            old?.Enemy==nest.Id ? old.Started : Tick,Tick,detail.ToImmutable());
+        return detail.Count==0 ? null : new(nest.Id,nest.Cell,nest.GroundRange,
+            old?.Enemy==nest.Id ? old.Started : Tick,Tick,detail.ToImmutable()) { Facing=nest.Mount?.Facing };
     }
 }

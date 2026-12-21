@@ -55,6 +55,7 @@ public partial class Main : Node3D
     public event Action? Help;
     internal event Action<int>? NewLayout;
     public bool Practice { get; init; }
+    internal PozieresRules Variants { get; init; }
     internal int PracticeSetup { get; init; }
     internal bool RollingExercise { get; init; }
     internal bool FixedPlan { get; init; }
@@ -105,6 +106,7 @@ public partial class Main : Node3D
             Battle CreateMatch()
             {
                 if (Location.IsJournal) return Battle.JournalBattle(Checkpoint,Location);
+                if (args.Contains("--pozierestest")) return Redoubt.Practice.PozieresTrial(Variants);
                 if (args.Contains("--hangtest")) return Redoubt.Practice.SerreAscent();
                 if (Comparison!=null || Stage?.Training==true) return Stage!.Create(InitialSide,1916,Comparison=='A' || FixedPlan);
                 if (FireDrill) return Battle.RailwayHollow(InitialSide,terrain:Location);
@@ -113,8 +115,8 @@ public partial class Main : Node3D
                 int seed=args.Contains("--wintertest") || args.Contains("--sommetest") && Location.IsWinter
                     ? 1915 : scripted || args.Contains("--sommetest") ? 1916 : System.Random.Shared.Next();
                 if (Stage!=null) return Stage.Create(InitialSide,seed);
-                if (Practice) return Redoubt.Practice.Create(Location,seed,PracticeSetup);
-                return FrontMode ? Battle.FrontMatch(Location,seed) : new Battle(Location,seed);
+                if (Practice) return Redoubt.Practice.Create(Location,seed,PracticeSetup).Configure(Variants);
+                return (FrontMode ? Battle.FrontMatch(Location,seed) : new Battle(Location,seed)).Configure(Variants);
             }
             session = new Session(CreateMatch,InitialSide,Level);
             session.Match.SetAutonomy(Player, InitialAutonomy);
@@ -549,7 +551,9 @@ public partial class Main : Node3D
                     ShowActions();
                     break;
                 }
-                if (plotting is OrderKind kind && !CanPlot(kind,plotList) ||
+                if (special==PlayerAction.AimNest && newNest==null && SelectedNest==null ||
+                    special==PlayerAction.OpenPassage && !Commands.Units.Any(p=>p.Kind==Kind.Pioneer) ||
+                    plotting is OrderKind kind && !CanPlot(kind,plotList) ||
                     assisting is Kind role && !Commands.Units.Any(p=>p.Kind==role))
                     CancelPlot();
                 if (blueprint == Kind.Airfield && (airfieldSite is not Cell suggested ||
@@ -561,6 +565,7 @@ public partial class Main : Node3D
         }
         if (Location.IsWinter && landscape.Snowfall(view,focus,camera.Size,(float)elapsed) && !Stopped)
             Motion?.Invoke();
+        if (view.Options.Weather!=0) UpdateWeather();
         Mix((float)delta);
         // Always inspect fresh simulation states. Between them only animate
         // when drawing, carrying elapsed time into the next visible frame.
@@ -621,6 +626,14 @@ public partial class Main : Node3D
 
     private void PlaceBuilding(Kind type, Cell site, bool repeat)
     {
+        if (type==Kind.Nest && view.Options.Sectors && altDown)
+        {
+            if (Battle.PlacementError(view,type,site) is string failure) { Notify(failure); return; }
+            Choose(null);
+            newNest=site;
+            special=PlayerAction.AimNest;
+            return;
+        }
         if (type.Barrier())
         {
             if (plotStart is not Cell first)
@@ -684,7 +697,17 @@ public partial class Main : Node3D
     private void GiveOrder(Cell target, bool attackBuilding = false)
     {
         CancelPlot();
-        string result = session.Command(target,attackBuilding);
+        if (AimRequired(target))
+        {
+            Issue(aimNest);
+            Notify("Außerhalb des Sektors · Richtung mit Klick bestätigen");
+            return;
+        }
+        var guns=SelectedGuns();
+        bool barrage=attackBuilding && guns.Length>0 && guns.Length==session.Selection.Count;
+        if (barrage && BarrageError(target) is string reason) { Notify(reason); return; }
+        string result=barrage ? IssueOrder(session.Selection.ToArray(),OrderKind.Barrage,point:target) :
+            session.Command(target,attackBuilding);
         var after=session.View;
         ConfirmOrder(after);
         view = after;
@@ -1005,7 +1028,8 @@ public partial class Main : Node3D
             return;
         }
         if (WinterClick(right,button.ShiftPressed)) return;
-        if (ZoneAt(cursor) is int zone)
+        if (ZoneAt(cursor) is int zone && !Targeting &&
+            !(right && button.AltPressed && SelectedGuns().Length>0))
         {
             if (right)
                 Issue(ButtonFor(OrderKind.Capture) with { Scope=UnitScope.Ground },zone);
@@ -1050,7 +1074,7 @@ public partial class Main : Node3D
                 }
         if (!OnMap(cursor))
             return;
-        if (!right && HoveredPlatoon is int number)
+        if (!right && !Targeting && HoveredPlatoon is int number)
             PickPlatoon(number,button.ShiftPressed,button.DoubleClick);
         else if (Targeting)
             PlotPoint(PlotHover);

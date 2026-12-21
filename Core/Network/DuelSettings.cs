@@ -8,8 +8,9 @@ public enum DuelMode { Headquarters, Trenches, Front, PassAttack, Supply, Withdr
 // The offer contains only choices the host is entitled to make.
 public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
 {
-    internal const int Length=4;
-    internal const byte Version=4;
+    public PozieresRules Options { get; init; }
+    internal const int Length=7;
+    internal const byte Version=5;
     private static readonly ImmutableArray<DuelMode> headquarters=[DuelMode.Headquarters];
     private static readonly ImmutableArray<DuelMode> sections=[DuelMode.Headquarters,DuelMode.Trenches,DuelMode.Front];
     private static readonly ImmutableArray<DuelMode> winter=[DuelMode.PassAttack,DuelMode.Supply,DuelMode.Withdrawal];
@@ -43,19 +44,25 @@ public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
 
     internal void Validate()
     {
-        if (!Modes(Location).Contains(Mode) || !Enum.IsDefined(Host)) throw new InvalidDataException();
+        if (!Modes(Location).Contains(Mode) || !Enum.IsDefined(Host) ||
+            !Options.Valid(Practice.Maps[Location],false)) throw new InvalidDataException();
     }
 
     internal byte[] Encode()
     {
         Validate();
-        return [Version,(byte)Location,(byte)Mode,(byte)Host];
+        return [Version,(byte)Location,(byte)Mode,(byte)Host,(byte)Options.Artillery,(byte)Options.Weather,Options.Flags];
     }
 
     internal static DuelSettings Decode(ReadOnlySpan<byte> data)
     {
         if (data.Length!=Length || data[0]!=Version) throw new InvalidDataException();
-        var settings=new DuelSettings(data[1],(DuelMode)data[2],(Side)data[3]);
+        byte flags=data[6];
+        if (flags>7) throw new InvalidDataException();
+        var settings=new DuelSettings(data[1],(DuelMode)data[2],(Side)data[3])
+        {
+            Options=new((Intensity)data[4],(Intensity)data[5],(flags&1)!=0,(flags&2)!=0,(flags&4)!=0)
+        };
         settings.Validate();
         return settings;
     }
@@ -69,6 +76,7 @@ public sealed partial class Battle
         var mission=settings.Mission;
         var rules=BattleRules.Regular with { Computer=false, Score=mission==null };
         var battle=new Battle(map,seed,rules,mission?.WinterStarts() ?? map.Starts);
+        battle.Configure(settings.Options);
         if (settings.Mode==DuelMode.Front) battle.front=new();
         // Both machines simulate the same column. Only the HUD changes sides.
         if (mission!=null) battle.BeginCampaign(mission,Side.Blue,duel:true);

@@ -6,6 +6,7 @@ public readonly record struct Explosion(Cell At, Kind Kind, int Born, int Id, Ce
 {
     public const float Lifetime = 11;
     public const int Variants = 4;
+    public Side? Origin { get; init; }
     public int Variant { get; init; }
     public float Duration => Kind==Kind.Infantry ? 4 : Lifetime;
     public int Width => Kind switch { Kind.Heavy => 4, Kind.Field => 3, _ => 2 };
@@ -76,9 +77,9 @@ public sealed partial class Battle
         // A gun can fire at a reported coordinate. To discover the target
         // itself it needs the same line of sight as any ground observer.
         if (Map.IsHollow && observer.Kind.Artillery() && !spotting) return true;
-        if (Map.TerrainSight && !spotting && !observer.Kind.Artillery() &&
+        if (ClearLineRequired && !spotting && !observer.Kind.Artillery() &&
             !observer.Sees(target.Nearest(observer.Cell),Tick)) return false;
-        if (Map.IsHollow) return ClearSight(observer.Nearest(target.Cell),target.Nearest(observer.Cell));
+        if (Map.IsHollow || Options.Weather!=0 || Options.Sectors || Options.Facilities) return ClearSight(observer.Nearest(target.Cell),target.Nearest(observer.Cell));
         if (haze.Count==0 || !target.Kind.GroundTroop() && !observer.Kind.GroundTroop())
             return true;
         var from = observer.Nearest(target.Cell);

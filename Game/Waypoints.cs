@@ -7,7 +7,7 @@ public partial class Main
 {
     private OrderKind? plotting;
     private Kind? assisting;
-    private bool Targeting => plotting!=null || assisting!=null;
+    private bool Targeting => plotting!=null || assisting!=null || special!=null;
     private UnitScope? plotList;
     private Cell? plotStart;
     private Vector2? lineDrag;
@@ -49,6 +49,8 @@ public partial class Main
 
     private void CancelPlot()
     {
+        special=null;
+        newNest=null;
         plotting = null;
         assisting = null;
         plotList = null;
@@ -59,6 +61,7 @@ public partial class Main
 
     private string PlotHint()
     {
+        if (special!=null) return SpecialHint();
         if (assisting!=null)
             return (assisting==Kind.Medic ? "Versorgen   ·   Verwundeten Trupp wählen" :
                 "Reparieren   ·   Beschädigte Stellung oder Ballon wählen") + "   ·   Esc oder Rechtsklick bricht ab";
@@ -68,7 +71,8 @@ public partial class Main
         if (plotting==OrderKind.Barrage)
         {
             string range=GunRange(SelectedGuns()) is string reach ? $" ({reach})" : "";
-            return $"Dauerfeuer   ·   Zielfeld anklicken{range}   ·   Esc oder Rechtsklick zum Abbrechen";
+            string sight=view.Board.Contains(PlotHover) && !view.Visible(PlotHover) ? "verdeckt · " : "";
+            return $"Dauerfeuer · {sight}Zielfeld anklicken{range} · Esc bricht ab";
         }
         string action =
             plotting==OrderKind.Ambush ? "Hinterhalt   ·   Haus oder Trichter wählen" :
@@ -112,6 +116,20 @@ public partial class Main
         return drawnPath;
     }
 
+    private string? BarrageError(Cell point)
+    {
+        if (Location.TrenchVictory && Location.Headquarters(Player.Other()).Contains(point))
+            return Battle.ProtectedHeadquarters;
+        if (view.FriendlyHouse(point)) return "Eigener Trupp im Gebäude";
+        var guns = SelectedGuns();
+        if (Location.Headquarters(Player.Other()).Contains(point) && guns.All(p=>p.Kind==Kind.Heavy))
+            return "Schwere Artillerie kann das gegnerische HQ nicht direkt anvisieren";
+        if (!view.Board.Contains(point)) return "Ein Kartenfeld wählen";
+        if (guns.Any(p=>Battle.CanBombard(p,Location,point))) return null;
+        return GunRange(guns) is string range ? $"Außer Reichweite   ·   Zulässiger Abstand   {range}" :
+            "Keine ausgewählte Artillerie in Reichweite";
+    }
+
     private string? PlotError(Cell point)
     {
         if (plotting==OrderKind.Ambush)
@@ -129,19 +147,7 @@ public partial class Main
         }
         if (plotting==OrderKind.Assault)
             return Battle.EnemyTrench(Location,Player,point) ? null : "Gegnerischen Graben wählen";
-        if (plotting==OrderKind.Barrage)
-        {
-            if (Location.TrenchVictory && Location.Headquarters(Player.Other()).Contains(point))
-                return Battle.ProtectedHeadquarters;
-            if (view.FriendlyHouse(point)) return "Eigener Trupp im Gebäude";
-            var guns = SelectedGuns();
-            if (Location.Headquarters(Player.Other()).Contains(point) && guns.All(p=>p.Kind==Kind.Heavy))
-                return "Schwere Artillerie kann das gegnerische HQ nicht direkt anvisieren";
-            if (!view.Board.Contains(point)) return "Ein Kartenfeld wählen";
-            if (guns.Any(p=>Battle.CanBombard(p,Location,point))) return null;
-            return GunRange(guns) is string range ? $"Außer Reichweite   ·   Zulässiger Abstand   {range}" :
-                "Keine ausgewählte Artillerie in Reichweite";
-        }
+        if (plotting==OrderKind.Barrage) return BarrageError(point);
         if (Battle.PointError(view,point) is string error)
             return error;
         if (point == plotStart)
@@ -153,6 +159,7 @@ public partial class Main
 
     private void PlotPoint(Cell point)
     {
+        if (special!=null) { SpecialOrder(point); return; }
         if (assisting is Kind role)
         {
             var supportError=session.Assist(role,point);

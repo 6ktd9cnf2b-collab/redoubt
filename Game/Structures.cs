@@ -64,6 +64,7 @@ internal sealed partial class Troops
             return;
         lastBuildings = view;
         previousQuality = quality;
+        if (view.Options.Passages || view.Options.Facilities) UpdateVillage(view,quality);
         foreach (var cell in structures.Keys.Where(c =>
             !view.Houses.ContainsKey(c) && !view.Wrecks.ContainsKey(c)).ToArray())
         {

@@ -130,6 +130,13 @@ internal static partial class TrafficChecks
         Check(Group(goal) is { Contact:null, Decision.Reason:"Gegner am Ziel", Decision.Alternative:null },
             "Gegner am Auftragsziel umgangen");
 
+        var change=Start(8,flank);
+        Step(change,side);
+        var recalledScreen=Group(change).Contact;
+        Check(recalledScreen!=null && change.SetTactic(side,1,MarchTactic.Objective)==null &&
+            Group(change) is { Contact:null, Decision:null, ReleasedEnemy:null, Tactic:MarchTactic.Objective } &&
+            Group(change).Returning==recalledScreen,"Wechsel der Taktik behält alte Sicherung oder Entscheidung");
+
         var switchToBounds=Start(8,flank);
         Step(switchToBounds,side);
         var oldScreen=Group(switchToBounds).Contact;

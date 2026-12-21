@@ -130,7 +130,7 @@ public sealed partial class Battle
     {
         // Independent orders compete for one reserve. Give overdue guns
         // priority so the same older units cannot claim every delivery.
-        if (readyGuns.Count>1 && !Rules.UnlimitedSupply)
+        if (readyGuns.Count>1 && (!Rules.UnlimitedSupply || Options.Facilities))
             readyGuns.Sort(static (a,b)=>(a.Gun.NextShot,a.Gun.LastAttack,a.Gun.Id)
                 .CompareTo((b.Gun.NextShot,b.Gun.LastAttack,b.Gun.Id)));
         foreach (var (gun,order) in readyGuns)

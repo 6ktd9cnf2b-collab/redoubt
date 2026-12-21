@@ -185,7 +185,7 @@ public sealed partial class Battle
                         var threats=Threats(view);
                         destination=board.PassingPlaces(centre,occupied,breaches)
                             .Where(c=>!exits.Contains(c) && !reserved.Contains(c) &&
-                                !threats.Any(t=>t.Stats.Reaches(t.Cell,c)) && !view.Incoming.Any(s=>s.Impact.Contains(c)))
+                                !threats.Any(t=>t.Threatens(c)) && !view.Incoming.Any(s=>s.Impact.Contains(c)))
                             .Select(c=>(Cell?)c).FirstOrDefault();
                     }
                 }
@@ -207,7 +207,7 @@ public sealed partial class Battle
                 // has ordinary health and protection from the terrain, like his men.
                 bool GuardsGoal(Piece p) => current.Tactic is MarchTactic.Flexible or MarchTactic.Objective &&
                     order is { Task:Mission.Position or Mission.Capture or Mission.Patrol } &&
-                    p.Cell.Within(order.Goal,p.Stats.Range+1);
+                    p.InSector(order.Goal) && p.Cell.Within(order.Goal,p.GroundRange+1);
                 var contacts=view.Contacts.Where(p=>p.Id!=passing?.Enemy && p.Id!=current.ReleasedEnemy &&
                     (p.Kind.Captures() || p.Kind==Kind.Nest) && p.Cell.Within(centre,Platoon.Radius));
                 // At a defended goal a nearer threat can be between the
@@ -216,7 +216,7 @@ public sealed partial class Battle
                     current.Decision is { Choice.Action:MarchAction.Fight or MarchAction.Cover,Situation.Urgent:false } &&
                     contacts.Any(p=>p.Ready(Tick) && GuardsGoal(p));
                 bool InFront(Piece p) => approach && p.Ready(Tick) && destination is Cell aim &&
-                    centre.Within(p.Cell,p.Stats.Range+1) &&
+                    p.InSector(centre) && centre.Within(p.Cell,p.GroundRange+1) &&
                     (p.Cell.X-centre.X)*(aim.X-centre.X)+(p.Cell.Y-centre.Y)*(aim.Y-centre.Y)>0;
                 var contact=contacts.MinBy(p=>(!InFront(p),!GuardsGoal(p),p.Cell.Distance(centre),p.Id));
                 var escort = contact==null ? null : members.Where(p=>p.Id!=guard?.Id && !p.Kind.SupportRole() &&
@@ -233,7 +233,7 @@ public sealed partial class Battle
                     destination = centre;
                 if (destination is Cell forward && contact!=null && (escort!=null || guard!=null) &&
                     (threatened || forward.Distance(contact.Cell)<centre.Distance(contact.Cell)) &&
-                    centre.Within(contact.Cell,contact.Stats.Range+1))
+                    contact.InSector(centre) && centre.Within(contact.Cell,contact.GroundRange+1))
                     destination = centre;
                 if (officer.DefenceHouse && destination==centre) destination = order?.Goal;
                 if (destination is Cell march && march!=centre && !march.Within(centre,1))
@@ -321,7 +321,7 @@ public sealed partial class Battle
         var blocked = Blocked(unit,view);
         var allies = view.Own.Where(p=>p.Kind.GroundTroop() && p.Id!=unit.Id).ToArray();
         var threats = Threats(view);
-        bool Clear(Cell c) => !threats.Any(t=>t.Stats.Reaches(t.Cell,c));
+        bool Clear(Cell c) => !threats.Any(t=>t.Threatens(c));
         var goals = Nearby(centre,3).Where(c=>board.Open(c) && !reserved.Contains(c) &&
             !blocked.Contains(c) && Clear(c)).ToHashSet();
         var spaced = goals.Where(c=>!allies.Any(p=>Crowding(unit.Kind,c,p.Kind,p.Cell)>=3) &&
@@ -367,7 +367,7 @@ public sealed partial class Battle
         // every step. Include the whole defensive circle and its neighbours.
         var friends = view.Own.Where(p=>p.Id!=unit.Id && p.Kind.GroundTroop() &&
             (defence==null ? p.Cell.Within(unit.Cell,7) : p.Cell.Within(defence.Goal,Platoon.Radius+3))).ToArray();
-        bool Allowed(Cell c) => !threats.Any(p=>p.Stats.Reaches(p.Cell,c));
+        bool Allowed(Cell c) => !threats.Any(p=>p.Threatens(c));
         int Cost(Cell c)
         {
             int cost = 0;

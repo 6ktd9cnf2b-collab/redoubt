@@ -184,7 +184,7 @@ public sealed partial class Battle
     internal static Func<Cell,bool> SafeSupportRoute(BattleView view,bool avoidShells=true)
     {
         var threats=Threats(view);
-        return c=>!threats.Any(t=>t.Stats.Reaches(t.Cell,c)) &&
+        return c=>!threats.Any(t=>t.Threatens(c)) &&
             (!avoidShells || !view.Incoming.Any(s=>s.Impact.Contains(c)));
     }
 
@@ -259,7 +259,7 @@ public sealed partial class Battle
                 Regrouping=[..column.Where(p=>safe(p.Cell) && Distance(p)+2<rear).Select(p=>p.Id)] };
         }
         if (Tick<group.ResumeAt) return Gather();
-        var threats=Threats(view).Where(t=>column.Any(p=>t.Stats.Reaches(t.Cell,p.Cell) && ClearSight(t,p))).ToArray();
+        var threats=Threats(view).Where(t=>column.Any(p=>t.Threatens(p.Cell) && ClearSight(t,p))).ToArray();
         if (threats.Length==0) return Gather();
 
         bool CanCover(Piece p) => threats.Any(t=>CanEngage(p,t));
@@ -290,7 +290,7 @@ public sealed partial class Battle
                 return ChangeWatch(guard.Number+1,moving,watch);
             // If relief cannot fire back, keep the old watch and let the
             // exposed group move out of range instead of freezing both.
-            if (!moving.Any(CanCover) && moving.Any(p=>threats.Any(t=>t.Stats.Reaches(t.Cell,p.Cell))))
+            if (!moving.Any(CanCover) && moving.Any(p=>threats.Any(t=>t.Threatens(p.Cell))))
                 return group with { Guard=guard with { Number=0,Threats=targets } };
             return Gather();
         }

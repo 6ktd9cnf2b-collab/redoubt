@@ -1,0 +1,46 @@
+using Godot;
+using Redoubt;
+
+public partial class Main
+{
+    private readonly ColorRect weatherLayer=new() { MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false };
+    private readonly ShaderMaterial sky=new();
+
+    private void UpdateWeather()
+    {
+        weatherLayer.Visible=view.Weather!=Conditions.Clear && !Tactical && !Inspecting;
+        if (!weatherLayer.Visible) return;
+        if (!Stopped) Motion?.Invoke();
+        weatherLayer.Position=FieldArea.Position;
+        weatherLayer.Size=FieldArea.Size;
+        sky.SetShaderParameter("rain",view.Weather==Conditions.Rain);
+        sky.SetShaderParameter("phase",(float)(view.Tick*Session.StepSeconds+elapsed));
+    }
+
+    private void DrawWeather()
+    {
+        if (view.Weather==Conditions.Clear && view.Forecast==null) return;
+        var weather=view.Forecast ?? view.Weather;
+        string text=weather switch
+        {
+            Conditions.Rain=>"Regen",
+            Conditions.Fog=>"Nebel",
+            _=>"Aufklaren"
+        };
+        if (view.Forecast!=null) text+=$" in {(view.ChangeIn+3)/4} s";
+        if (weather==Conditions.Fog) text+=" · Bodensicht bis 3 Felder";
+        if (weather==Conditions.Rain) text+=" · Offener Boden +0,25 s";
+        float width=52+interfaceFont.GetStringSize(text,fontSize:15).X;
+        var box=new Rect2(FieldArea.End.X-width-12,Header+8,width,30);
+        Fill(box,Ink);
+        Frame(box,view.Forecast!=null ? Brass : Muted);
+        var at=box.Position+new Vector2(17,15);
+        for (int i=-1;i<=1;i++)
+        {
+            if (weather==Conditions.Fog) Line(at+new Vector2(-8,i*5),at+new Vector2(8,i*5),Ivory,2);
+            if (weather==Conditions.Rain) Line(at+new Vector2(3+i*5,-6),at+new Vector2(-2+i*5,6),Mine,2);
+        }
+        if (weather==Conditions.Clear) canvas.DrawCircle(at,7,Brass);
+        Text(text,at.X+17,at.Y+5,15,Ivory);
+    }
+}

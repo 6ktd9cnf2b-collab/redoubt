@@ -1,5 +1,8 @@
 using Redoubt;
 
+if (args is ["--pozieres-vergleich"]) { PozieresComparison.Run(); return; }
+if (args is ["--pozieres"]) { PozieresChecks.Run(); return; }
+
 if (args is ["--feldki-partien"])
 {
     FieldPlannerChecks.Games();
@@ -271,6 +274,7 @@ static void CheckRulesAndLessons()
 {
     ProductionChecks.Run();
     CheckRules();
+    PozieresChecks.Run();
     DuelChecks.Run();
     Planning.Check();
     Play.Check();

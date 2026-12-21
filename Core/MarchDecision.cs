@@ -68,7 +68,7 @@ public sealed record MarchDecision(MarchSituation Situation, MarchOption Choice,
     {
         var together=Together(s,"");
         int cost=s.DelayTicks;
-        string reason=s.Urgent ? "Einnahme eilt" : s.ExtraSteps>3 ? "Auftrag hat Vorrang" : "Weg außerhalb der Reichweite";
+        string reason=s.Urgent ? "Einnahme eilt" : s.ExtraSteps>3 ? "Auftrag hat Vorrang" : "Weg außerhalb des Feuerbereichs";
         const string delay="Umweg zu langsam";
         string stay=delay;
         if (s.Exposed)

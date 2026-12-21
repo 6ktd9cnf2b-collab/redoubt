@@ -105,6 +105,76 @@ deshalb auf ihrem eigenen Rechner den Nebel des Krieges ausblenden,
 Befehle automatisieren oder die Partie abbrechen. Der Code bestätigt die Einladung und garantiert
 keine unveränderte Software. Mehr über [Schutz und Datenmenge](Netzwerk.md).
 
+### Freie Regeln für Pozières
+
+Wähle im freien Gefecht, im Duell oder in der freien Übung **Pozières → Regeln**.
+Die fünf Optionen sind anfangs ausgeschaltet. Du kannst sie einzeln kombinieren.
+Im Duell bestätigen beide dieselbe Auswahl. Feldzug und Übungsheft behalten ihre
+festen Regeln. Die [Teststrecken und Messwerte](Pozieres.md) verwenden das
+Kartenraster ab (0,0).
+
+| Einstellung | Gering | Mäßig bzw. Normal | Heftig bzw. Intensiv |
+| --- | --- | --- | --- |
+| Zufälliger Beschuss | 2 in 40–50 s | 3 in 30–40 s | 4 in 20–30 s |
+| Klare Zeit vor Nebel oder Regen | 70–100 s | 40–70 s | 20–40 s |
+
+**Beschuss.** Die Zahlen gelten für das ganze Niemandsland zusammen.
+Zwischen zwei Einschlägen liegt mindestens eine Sekunde. Jede Granate kommt
+zufällig von Westen oder Osten. Sie trifft beide Seiten wie ein Feldgeschütz
+auf 3 × 3 Feldern. Du hörst und siehst keine Vorwarnung. Freie Trupps können
+ab F2-Stufe 2 in den letzten 1,5 s Schutz suchen. Ein persönlicher Marsch
+geht vor. Deine Munition und **Feuer aus** betreffen nur eigene Geschütze.
+In der freien Übung stellt **Probe bei C** zwei Trupps auf. Nach 20 s
+trifft eine einzelne Granate (36,27). Der Trichter bei (34,27) bietet Deckung.
+
+**Wetter.** Die Partie beginnt bei klarer Sicht. Fünf Sekunden vor einem
+Wechsel erscheint oben rechts ein Symbol mit Restzeit. Nebel und Regen
+dauern jeweils 20 s. Dazwischen klart es auf. Im Nebel sehen Bodentrupps
+und Stellungen höchstens drei Felder weit, Ballone und Flugzeuge halb so
+weit wie sonst. Rauch kann die Sicht weiter einschränken.
+Im Regen kostet das Betreten offenen Bodens zu Fuß 0,25 s zusätzlich.
+Straßen, Trichter und Grabenwechsel behalten ihre Zeiten. Ein begonnener
+Schritt läuft zu Ende. Die Wegvorschau berechnet die restliche Zeit neu.
+
+**Häuser.** Schicke einen einnahmefähigen Trupp per Rechtsklick ins Haus.
+Nach fünf Sekunden durchgehender Besetzung weht die Flagge seiner Seite.
+Der Vorteil endet beim Auszug, bei Ausfall, Hinterhalt oder Einsturz.
+Eine neue Besatzung beginnt bei null. Diese Häuser bringen keine Siegpunkte.
+
+| Zeichen und Ort | Vorteil |
+| --- | --- |
+| SP · Beobachtungsposten (33,6) | Die Besatzung sieht zwei Felder weiter. Die Nebelgrenze gilt weiterhin. |
+| M · Munitionsdepot (39,16) | Alle 30 s kommen bei der regulären Lieferung zwei Einheiten hinzu. Höchstens 32 passen ins Lager. Mit dieser Option gilt die Munitionsgrenze auch in der freien Übung. |
+| + · Feldlazarett (41,22) | Ein benachbarter Sanitäter behandelt mit 8 statt 6 LP/s, wenn er und der Verwundete höchstens drei Felder vom Haus entfernt sind. |
+
+**MG-Sektoren.** Ein Nest deckt 90° bis vier Felder ab, einschließlich
+der Randlinien. **Automatisch** beginnt zur gegnerischen Front. Solange
+ein sichtbares Bodenziel im Sektor bekämpfbar ist, bleibt die Richtung
+erhalten. Sonst schwenkt das MG bei Bedarf zu einem sichtbaren Ziel.
+Mit **Alt + Klick** beim Bau oder **Ausrichten** am fertigen Nest wählst
+du die Richtung am Boden. Ein zweiter Klick bestätigt, **Esc** verwirft
+die Vorschau. **Richtung halten** gilt bis zur Freigabe mit **Automatisch**.
+Während des Schwenks von zwei Sekunden ruht das Bodenfeuer. Die Flugabwehr
+bleibt unabhängig.
+
+Nur der tatsächlich beschossene Bodentrupp erhält Druck, auch bei einem
+Fehlschuss. Der Balken reicht bis 20. Ab 8 verdoppelt sich sein Schussabstand.
+Deckung und ein naher Offizier mildern den Druck. Nach einer Sekunde Ruhe
+sinkt er um vier Punkte je Sekunde. Bewegung und Rückzug bleiben möglich.
+
+**Durchgänge.** Wähle einen oder mehrere Pioniere und **Durchgang öffnen**.
+Zeige auf eine Markierung, um Arbeitsfeld, Anmarsch, Arbeitszeit und
+Zeitgewinn bei einer Querung zu sehen. Der Pionier mit der kürzesten
+Anmarschzeit übernimmt. Der Auftrag kostet keinen Nachschub.
+**Halt** oder ein anderer Einzelbefehl bricht ab. Ein Zugmarsch hat Nachrang.
+
+- Bei (39,22) öffnest du den Draht in 4 s. Auch einen sichtbaren gegnerischen
+  Drahtabschnitt kannst du so entfernen. Eigener Draht lässt sich weiter abbauen.
+- Bei (40,22) verbreitert ein Durchbruch in 8 s den Gartenweg vor C.
+  Beide Seiten können ihn nutzen, auch für einen Gegenstoß.
+- Bei (29,9) räumst du in 6 s den verschütteten Verbindungsgang frei.
+  Er bietet dann Grabendeckung. Gewöhnliche Einbrüche bleiben Ausstiege.
+
 ### Wechselnde Front
 
 Wähle Beaumont-Hamel oder Pozières, im Duell auch Serre. Der weiße Ring markiert das Ziel.
@@ -1267,7 +1337,10 @@ Warteschlange werden als freie Einheiten fertig ausgebildet.
 Wähle den Offizier oder seinen Zug und öffne **Zug**. Jeder Klick auf
 **Taktik** schaltet eine Stufe weiter. Die Wahl gilt für diesen Zug auf
 dem Weg zu einer Position, zur Einnahme und auf Patrouille. Sie bleibt
-beim nächsten Auftrag erhalten. Sie bestimmt auch die Sicherung beim
+beim nächsten Auftrag erhalten. Beim Wechsel der Taktik kehrt eine
+ausgesandte Sicherung zurück. Der Offizier beendet den alten Sprung
+oder Umweg und beurteilt den weiteren Marsch neu. Die Wahl bestimmt
+auch die Sicherung beim
 [Rückzug](#geordneter-rückzug). Die Gebietsverteidigung hat eigene Regeln.
 
 | Taktik | Entscheidung des Offiziers |
@@ -1304,9 +1377,12 @@ bei unverändertem Besitz in höchstens 30 Sekunden siegen könnte. An der
 wechselnden Front gilt es in den letzten 15 Sekunden für das aktuelle
 Ziel. Bereits eigene Abschnitte lösen diese Eile nicht aus.
 
-Ein **Umweg** führt außerhalb der Waffenreichweite des erkannten Gegners
-zum ursprünglichen Ziel. Bei einem schwachen Gegner an der Flanke kann
-der Offizier bereits beteiligte Trupps zum **Binden** zurücklassen. Sie
+Ein **Umweg** führt außerhalb des beobachteten Feuerbereichs zum
+ursprünglichen Ziel. Bei eingeschalteten MG-Sektoren kann dabei ein
+Weg innerhalb der Reichweite frei sein. Schwenkt das MG sichtbar,
+prüft der Offizier den Weg neu. Bei einem schwachen Gegner an der Flanke
+oder einem MG mit begrenztem Sektor kann der Offizier bereits beteiligte
+Trupps zum **Binden** zurücklassen. Sie
 feuern von ihrem Standort oder aus naher Deckung. Die übrigen Trupps
 ziehen an diesem Kontakt vorbei. Andere Gegner können den Vormarsch
 weiterhin aufhalten. Am Ziel, im Kreuzfeuer oder bei versperrtem Weg
@@ -1956,7 +2032,13 @@ Klicke auf der Karte oder Minikarte ein Feld in Reichweite an. Mit
 **Esc** oder Rechtsklick bleibt der bisherige Auftrag erhalten.
 Bei einer gemischten Auswahl wählst du unter **Mehr** den Befehl
 **Angriff · Artillerie**, um nur die Geschütze zu beauftragen.
-**Umschalt + F** lässt dich immer ein Feld wählen, **I** eine Linie. **Dauerfeuer**,
+**Umschalt + F** lässt dich auch ein **verdecktes Feld** wählen. Hast du
+nur Geschütze markiert, startet **Alt + Rechtsklick** auf Karte oder
+Minikarte das Dauerfeuer sofort. Das Ziel bleibt dieselbe Koordinate.
+Feindbewegungen im Sichtnebel werden dabei nicht angezeigt. Reichweite,
+Mindestabstand, Munitionsvorrat und Schutz des gegnerischen HQ gelten weiter.
+
+**I** wählt eine Linie. **Dauerfeuer**,
 **Trommelfeuer**, **Sperrfeuer** und **Feuer einstellen** stehen direkt
 in der Leiste.
 Ein Feuerauftrag beendet die Fahrt nach dem aktuellen Schritt. Erst im
