@@ -2184,6 +2184,12 @@ bleibt er bei diesem Beschuss am Platz.
 
 ### Flächenschaden und Rauch
 
+Bei einer MG-Salve siehst du mehrere kurze Leuchtspuren in Schussrichtung.
+Sie gehören zu einem einzigen Angriff. Ist die Schussposition verdeckt,
+siehst du am Ziel den Einschlag. Bei Artillerietreffern fliegen Erdklumpen
+hoch, an Gräben und Gebäuden auch Holzsplitter. Diese Trümmer verursachen
+keinen zusätzlichen Schaden.
+
 Artillerieeinschläge treffen eigene und gegnerische Bodentruppen, Stellungen, Bauten
 und Dorfhäuser im Quadrat. Das direkte Ziel erhält seinen Treffer einmal,
 weitere Ziele die Hälfte des Grundschadens. Deckung gilt weiterhin.
@@ -2240,6 +2246,10 @@ erläutern die Auswahl für Juli 1916.
 
 Schäden erkennst du schon am Dach. Mit weiteren Treffern brechen Wände
 ein, Sparren liegen frei und am Ende bleiben Mauerreste und Balken liegen.
+Bei höchstens einem Drittel der Lebenspunkte schlagen Flammen aus dem Dach.
+Der Wind trägt den Rauch davon. Dachrauch und Einsturzstaub schränken die
+Sicht der Trupps nicht ein. Wenn das Gebäude einstürzt, fällt die Flagge
+sofort weg. Die Ruine bietet bereits Deckung, während sich der Staub legt.
 In Pozières sind einige Häuser und Scheunen bereits zu Beginn beschädigt.
 Wenn du die Maus über ein Haus bewegst, siehst du die verbleibenden Lebenspunkte.
 
@@ -2325,6 +2335,11 @@ besetzten Ziel bleibt sie, bis der Gegner das Feld verlässt oder
 ausgeschaltet ist. **S**, **T** oder Rechtsklick auf einen eigenen
 Flugplatz ruft sie zum Heimatflugplatz zurück.
 
+Beim Anflug aufs Ziel geht der Doppeldecker tiefer. Sein Schatten wandert
+mit ihm über den Boden. Den räumlichen Motorenton regelst du mit **F4**
+unter **Gefechtsgeräusche**. Verlierst du den Sichtkontakt zu einem
+gegnerischen Flugzeug, verstummt sein Motor.
+
 Nach jedem Auftrag landet die Maschine auf ihrem eigenen Platz. Ein neuer
 Auftrag im Landeanflug wartet bis zum Ende des Ausrollens. Auch während
 des Flugs bleibt der Platz belegt. Erst nach einem Abschuss kannst du
@@ -2391,6 +2406,9 @@ Wähle einen oder mehrere Bodentrupps. Unten rechts findest du
 **A** für Automatik, **K** für Knien und **L** für Liegen. Du kannst die
 Schaltflächen anklicken oder die Tasten drücken. Beim Marsch stehen die
 Soldaten auf und nehmen am Ziel die gewählte Haltung wieder ein.
+Aus der Nähe erkennst du, wie sie am Grabenrand die Knie anziehen, auf
+freiem Feld sprinten und sich bei Gefahr hinwerfen. Diese Bewegungen
+ändern die angezeigte Marschzeit nicht.
 
 Im Automatikmodus reagieren die Trupps auf Gelände, eigene Angriffe und
 eingehende Treffer. Im Graben ducken sie sich und richten sich beim
@@ -2451,6 +2469,11 @@ Einnahmezeit. Andere Trupps und neue Hindernisse können die Ankunft
 verzögern. Erst der Rechtsklick oder Ctrl-Klick gibt den Auftrag.
 
 ### Kamera und Pause
+
+Bei nahen, sichtbaren Einschlägen von Feldhaubitzen und schwerer Artillerie
+zittert das Bild kurz. Unter **Optionen → Kamerabeben** kannst du den
+Effekt abschalten. Das Spiel merkt sich die Einstellung. In der taktischen
+Karte und beim Ziehen eines Auswahlrahmens bleibt das Bild ruhig.
 
 Links, oben und unten schwenkt die Kamera erst am äußeren Bildschirmrand,
 im Fenstermodus am Fensterrand. Im Vollbild kannst du den Zeiger ganz

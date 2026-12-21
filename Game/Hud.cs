@@ -366,7 +366,7 @@ public partial class Main
                         ? camera.UnprojectPosition(Troops.WindowPoint(view,impact.From,impact.At))
                         : Screen(impact.From) - Vector2.Down * Pixels * .21f;
                 var fire = impact.Kind == Kind.Flame ? new Color("ff9640") : new Color("ffdf92");
-                if (!impact.Destroyed && impact.From != impact.At)
+                if (!impact.Destroyed && impact.From != impact.At && !Troops.Traced(impact))
                     Line(from.Lerp(at, 1 - strength), at, new Color(fire, strength * .91f),
                         impact.Kind == Kind.Flame ? 5 : 1.7f);
                 float r = Pixels * (impact.Destroyed ? .59f : .26f) * (1.1f - strength);

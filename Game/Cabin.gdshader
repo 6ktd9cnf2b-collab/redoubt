@@ -6,6 +6,7 @@ uniform sampler2D timber : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D cloth_map : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool allied;
 #include "res://Ensign.gdshaderinc"
+#include "res://Subsidence.gdshaderinc"
 instance uniform float damage = 0.;
 varying vec3 local;
 varying vec3 dye;
@@ -21,6 +22,7 @@ void vertex() {
         finish = 23.;
         fly_flag(VERTEX,NORMAL,dye.rg,.61);
     }
+    cave_in(VERTEX,UV.y > 6.);
 }
 
 void fragment() {

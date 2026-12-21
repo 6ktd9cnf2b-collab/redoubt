@@ -12,6 +12,77 @@ public partial class Main
 
     private sealed record Source(Sound Id,AudioStreamPlayer3D Player);
 
+    private readonly Dictionary<int,AudioStreamPlayer3D> motors=[];
+    private readonly HashSet<int> runningMotors=[];
+    private AudioStreamWav? propeller;
+
+    // One seamless, original mono loop. The propeller beat and uneven
+    // exhaust pulses share a slowly modulated crank phase.
+    private static AudioStreamWav MotorLoop()
+    {
+        const int rate=22050, samples=2*rate;
+        byte[] pcm=new byte[2*samples];
+        for (int i=0;i<samples;i++)
+        {
+            float t=Mathf.Tau*i/samples;
+            float crank=40*t+.23f*Mathf.Sin(3*t)+.06f*Mathf.Sin(11*t);
+            float pulse=4.5f*crank+.15f*Mathf.Sin(crank);
+            float beat=.16f*Mathf.Sin(2*crank)+.09f*Mathf.Sin(4*crank+.5f);
+            float exhaust=.28f*Mathf.Sin(pulse)+.14f*Mathf.Sin(2*pulse+.6f)
+                +.084f*Mathf.Sin(3*pulse)+.07f*Mathf.Sin(5*pulse+.4f)+.034f*Mathf.Sin(8*pulse);
+            short value=(short)(30000*(beat+exhaust*(1+.14f*Mathf.Sin(9*t)+.12f*Mathf.Cos(crank*.5f))));
+            pcm[2*i]=(byte)value;
+            pcm[2*i+1]=(byte)(value>>8);
+        }
+        return new AudioStreamWav { MixRate=rate, Format=AudioStreamWav.FormatEnum.Format16Bits,
+            Data=pcm, LoopMode=AudioStreamWav.LoopModeEnum.Forward, LoopEnd=samples };
+    }
+
+    private void UpdateMotors()
+    {
+        runningMotors.Clear();
+        if (Sounds.Gain(Sound.Distance)>0)
+        {
+            Track(view.Own);
+            Track(view.Contacts);
+        }
+        if (motors.Count==0) return;
+        foreach (var (id,player) in motors)
+        {
+            if (runningMotors.Contains(id)) continue;
+            player.Stop();
+            player.QueueFree();
+            motors.Remove(id);
+        }
+
+        void Track(Piece[] units)
+        {
+            foreach (var p in units)
+            {
+                if (p.Flight is not { Phase:not FlightPhase.Parked } flight || !p.Ready(view.Tick)) continue;
+                runningMotors.Add(p.Id);
+                if (!motors.TryGetValue(p.Id,out var player))
+                {
+                    if (Stopped) continue;
+                    player=new AudioStreamPlayer3D
+                    {
+                        Stream=propeller??=MotorLoop(), Bus=SoundBank.Bus(Sound.Distance),
+                        UnitSize=5, MaxDistance=32, MaxDb=-5, PanningStrength=1.35f,
+                        AttenuationFilterCutoffHz=3200, AttenuationFilterDb=-15
+                    };
+                    motors.Add(p.Id,player);
+                    AddChild(player);
+                }
+                float throttle=flight.Throttle;
+                player.Position=troops.Position(p,view);
+                player.PitchScale=.61f+.58f*throttle;
+                player.VolumeDb=-14+9*throttle-5*speechDip;
+                if (player.StreamPaused!=Stopped) player.StreamPaused=Stopped;
+                if (!Stopped && !player.Playing) player.Play();
+            }
+        }
+    }
+
     private void SetupSpatial()
     {
         listener=new AudioListener3D();
@@ -84,6 +155,7 @@ public partial class Main
                 s.Player.Playing && Sounds.Gain(s.Id)>0);
             speechDip=Mathf.MoveToward(speechDip,call ? 1 : 0,delta*(call ? 16 : 4));
         }
+        UpdateMotors();
         foreach (var (id,player) in sources)
         {
             // Godot reports Playing=false for a suspended 3D stream.

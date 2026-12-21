@@ -8,6 +8,7 @@ uniform sampler2D cloth_map : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool gold_team;
 uniform bool open_windows;
 #include "res://Ensign.gdshaderinc"
+#include "res://Subsidence.gdshaderinc"
 #include "res://Ordnance.gdshaderinc"
 instance uniform float damage = 0.;
 instance uniform float swivel = 0.;
@@ -60,6 +61,7 @@ void vertex() {
     }
     if (group == 3)
         VERTEX += (drift + vec3(0., collapse * .77, 0.)) * clamp((VERTEX.y - .15) / 1.27, 0., 1.);
+    cave_in(VERTEX,group == 7);
 }
 
 float hash(vec3 p) {

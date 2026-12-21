@@ -8,20 +8,31 @@ internal sealed partial class Troops
 {
     private static readonly StringName Damage = "damage";
     private readonly Dictionary<Cell, (MeshInstance3D Node, Condition Stage)> structures = [];
-    private BattleView? lastBuildings;
     private FigureMesh.Quality? previousQuality;
 
     private readonly List<(MeshInstance3D Node, Vector3 Velocity, float Floor, float Spin)> debris = [];
     private readonly Mesh plank = Workshop.Fragment("Splinter");
     private readonly Mesh brick = Workshop.Fragment("BrickChip");
 
+    private static readonly StringName Subsidence = "subsidence";
+    private readonly List<(MeshInstance3D Shell,float Time,bool Timber)> collapses=[];
+
+    private void CollapseBuilding(MeshInstance3D standing,bool timber)
+    {
+        if (collapses.Count>=16 || standing.Mesh==null) return;
+        var shell=new MeshInstance3D { Mesh=standing.Mesh, Transform=standing.GlobalTransform };
+        holder.AddChild(shell);
+        shell.SetInstanceShaderParameter(Subsidence,.001f);
+        shell.SetInstanceShaderParameter(Damage,.73f);
+        collapses.Add((shell,0,timber));
+    }
+
     private void BreakApart(Vector3 origin, Condition state, bool timber, FigureMesh.Quality quality)
     {
-        if (quality == FigureMesh.Quality.Distant)
-            return;
+        if (quality==FigureMesh.Quality.Distant && state!=Condition.Ruin) return;
         // The break travels from the nearest eave to the far corner.
         var start = new Vector3(.35f-.143f*(int)state, .632f-.081f*(int)state, .215f);
-        int count = 4+2*(int)state;
+        int count = quality==FigureMesh.Quality.Distant ? 5 : 4+2*(int)state;
         for (int i = 0; i < count && debris.Count < 72; i++)
         {
             var direction = new Vector3(Mathf.Cos(i*2.4f),0,Mathf.Sin(i*2.4f));
@@ -39,6 +50,26 @@ internal sealed partial class Troops
 
     private void Settle(float dt)
     {
+        for (int i=collapses.Count-1;i>=0;i--)
+        {
+            var (shell,time,timber)=collapses[i];
+            float next=time+dt/.74f;
+            if (time<.54f && next>=.54f)
+            {
+                Emit(shell.Position+Vector3.Up*.14f,1.08f);
+                BreakApart(shell.Position,Condition.Ruin,timber,FigureMesh.Detail(camera.Size));
+            }
+            if (next>=1)
+            {
+                shell.QueueFree();
+                collapses.RemoveAt(i);
+            }
+            else
+            {
+                shell.SetInstanceShaderParameter(Subsidence,next);
+                collapses[i]=(shell,next,timber);
+            }
+        }
         var gravity = 5.32f*Vector3.Down;
         for (int i = debris.Count-1; i >= 0; i--)
         {
@@ -60,9 +91,8 @@ internal sealed partial class Troops
     private void UpdateBuildings(BattleView view, FigureMesh.Quality quality)
     {
         UpdateRoofSmoke(view,quality);
-        if (ReferenceEquals(view,lastBuildings) && quality == previousQuality)
+        if (ReferenceEquals(view,lastView) && quality == previousQuality)
             return;
-        lastBuildings = view;
         previousQuality = quality;
         if (view.Options.Passages || view.Options.Facilities) UpdateVillage(view,quality);
         foreach (var cell in structures.Keys.Where(c =>
@@ -91,8 +121,9 @@ internal sealed partial class Troops
             }
             if (item.Node.Mesh == mesh)
                 return;
-            if (state > item.Stage)
+            if (state > item.Stage && view.Visible(cell))
             {
+                if (state==Condition.Ruin) CollapseBuilding(item.Node,view.Map.IsWinter);
                 Emit(item.Node.Position+Vector3.Up*.203f, state == Condition.Ruin ? .71f : .415f);
                 BreakApart(item.Node.Position,state,view.Map.IsWinter,quality);
             }

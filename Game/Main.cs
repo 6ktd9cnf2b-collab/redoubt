@@ -374,6 +374,11 @@ public partial class Main : Node3D
         skippedTime = 0;
         landscape.Update(view);
         fogView = null;
+        if (shakePixels!=Vector2.Zero)
+        {
+            shakePixels=Vector2.Zero;
+            Aim();
+        }
         troops.Reset();
         troops.Update(view, false, 0, camera.Size);
         UpdateCursor();
@@ -423,7 +428,9 @@ public partial class Main : Node3D
         float sin = Inclination, cos = Mathf.Sqrt(1 - sin * sin);
         var back = BackAxis * cos + Vector3.Up * sin;
         // LookAt with a world-up vector is singular when looking straight down.
-        var transform = new Transform3D(new Basis(RightAxis, Vector3.Up * cos - BackAxis * sin, back), center + back * 50);
+        var axes = new Basis(RightAxis, Vector3.Up * cos - BackAxis * sin, back);
+        center += (axes.X*shakePixels.X + axes.Y*shakePixels.Y)/Pixels;
+        var transform = new Transform3D(axes, center + back * 50);
         if (camera.Transform != transform)
         {
             Motion?.Invoke();
@@ -566,6 +573,7 @@ public partial class Main : Node3D
         if (Location.IsWinter && landscape.Snowfall(view,focus,camera.Size,(float)elapsed) && !Stopped)
             Motion?.Invoke();
         if (view.Options.Weather!=0) UpdateWeather();
+        UpdateShock();
         Mix((float)delta);
         // Always inspect fresh simulation states. Between them only animate
         // when drawing, carrying elapsed time into the next visible frame.

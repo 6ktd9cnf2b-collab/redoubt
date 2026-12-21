@@ -2,6 +2,7 @@ using Godot;
 using Redoubt;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 internal sealed partial class Troops
 {
@@ -18,6 +19,17 @@ internal sealed partial class Troops
         new StandardMaterial3D { VertexColorUseAsAlbedo=true, ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded });
     private readonly List<MeshInstance3D> traces = [];
     internal int ShownShots { get; private set; }
+    private readonly MultiMesh rounds = new()
+    {
+        TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
+        InstanceCount=256, VisibleInstanceCount=0
+    };
+    private readonly MultiMesh splinters = new()
+    {
+        TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
+        InstanceCount=256, VisibleInstanceCount=0
+    };
+    private readonly List<Impact> burstsInProgress = [];
     private readonly MultiMesh clods = new()
     {
         TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors=true,
@@ -45,6 +57,11 @@ internal sealed partial class Troops
                 shapes[i,level] = Workshop.Get($"Burst{kind}{i}L{level}");
         }
         plumes.Mesh = new QuadMesh { Size=Vector2.One, Material=landscape.GrainMaterial("res://Blast.gdshader") };
+        rounds.Mesh=tracer;
+        splinters.Mesh=plank;
+        holder.AddChild(new MultiMeshInstance3D { Multimesh=rounds,
+            CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
+        holder.AddChild(new MultiMeshInstance3D { Multimesh=splinters });
         holder.AddChild(new MultiMeshInstance3D { Multimesh=clods });
         holder.AddChild(new MultiMeshInstance3D { Multimesh=plumes, ExtraCullMargin=4,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
@@ -108,13 +125,62 @@ internal sealed partial class Troops
         return glints;
     }
 
+    internal static bool Traced(Impact hit) => !hit.Destroyed && !hit.Melee && hit.From!=hit.At &&
+        hit.Kind is Kind.Nest or Kind.Biplane or Kind.Infantry or Kind.Sniper or Kind.Pioneer or Kind.Officer;
+
+    // Four flashes at 9 Hz in Ordnance.gdshaderinc span two simulation ticks.
+    // Keep only the second half of a burst, never an unseen firing position.
+    private void UpdateRounds(BattleView view,BattleView? previous,float zoom)
+    {
+        int count=0;
+        if (previous!=null && previous.Tick!=view.Tick)
+        {
+            burstsInProgress.Clear();
+            if (previous.Side==view.Side && previous.Tick+1==view.Tick)
+                foreach (var hit in previous.Impacts)
+                    if (hit.Kind==Kind.Nest && Traced(hit) && view.Visible(hit.From) && view.Visible(hit.At))
+                        burstsInProgress.Add(hit);
+        }
+        foreach (var hit in burstsInProgress)
+            Draw(hit,betweenTicks+(float)Session.StepSeconds);
+        foreach (var hit in view.Impacts)
+            if (Traced(hit)) Draw(hit,betweenTicks);
+        rounds.VisibleInstanceCount=count;
+        if (count>0) VisibleMotion=true;
+
+        void Draw(Impact hit,float age)
+        {
+            bool mg=hit.Kind==Kind.Nest;
+            int shot=mg ? (int)(age*9) : 0;
+            float t=mg ? age*9-shot : age*6;
+            if (shot>=4 || t>=1 || count==rounds.InstanceCount) return;
+            Vector3 from=hit.Kind switch
+            {
+                Kind.Biplane => AirPosition(view,hit.From,hit.Kind),
+                Kind.Nest => Point(view,hit.From)+Vector3.Up*.344f,
+                _ when view.StandingHouse(hit.From) => WindowPoint(view,hit.From,hit.At),
+                _ => Point(view,hit.From)+Vector3.Up*.29f
+            };
+            var target=hit.Victim is Kind victim && victim.Airborne() ? AirPosition(view,hit.At,victim)
+                : Point(view,hit.At)+Vector3.Up*(.18f+.036f*Mathf.Sin(shot*4));
+            var direction=from.DirectionTo(target);
+            if (direction==Vector3.Zero) return;
+            if (mg) from+=direction*.384f;
+            float width=Mathf.Clamp(zoom*.00145f,.008f,.041f)*(mg ? 1.35f : 1);
+            float length=Mathf.Min(.115f,from.DistanceTo(target)*.043f)*Mathf.SmoothStep(0,.35f,t);
+            var up=Mathf.Abs(direction.Y)>.99f ? Vector3.Right : Vector3.Up;
+            var basis=Basis.LookingAt(direction,up).ScaledLocal(new Vector3(width,width,.003f+length));
+            rounds.SetInstanceTransform(count++,new Transform3D(basis,from.Lerp(target,t)));
+        }
+    }
+
     private void UpdateBlasts(BattleView view, bool running, bool changed, float delta, float zoom)
     {
         if (changed)
             betweenTicks=0;
         else if (running)
             betweenTicks=Math.Min(.25f,betweenTicks+delta);
-        int clouds=UpdateShots(view,zoom), stones=0, countBursts=0;
+        int clouds=UpdateShots(view,zoom), stones=0, chips=0, countBursts=0;
         float brightness=0;
         foreach (var toss in view.Throws)
         {
@@ -158,11 +224,17 @@ internal sealed partial class Troops
                 // Ballistic paths share a launch point. The floor is sampled
                 // at the landing cell, so fragments can fall into trenches.
                 float small = 1-Mathf.SmoothStep(14,22,zoom);
+                bool timber=blast.Kind.Artillery() && (view.Board.Trenches.Contains(blast.At) ||
+                    view.Houses.ContainsKey(blast.At) || view.WreckAt(blast.At)!=null ||
+                    view.Own.Any(HitTimber) || view.Contacts.Any(HitTimber));
+                bool HitTimber(Piece p) => p.Kind is Kind.HQ or Kind.Barracks or Kind.Factory or Kind.Airfield or Kind.Nest
+                    && p.Occupies(blast.At);
                 int count=age<.035f ? 0 : small==0 ? 18 : (int)(38*size);
                 for (int i=0;i<count && stones<clods.InstanceCount;i++)
                 {
                     float seed=phase+31.115f*i;
-                    float lift=2.2f+1.6f*(1+MathF.Sin(seed));
+                    bool wood=timber && i%4==0 && chips<splinters.InstanceCount;
+                    float lift=2.2f+1.6f*(1+MathF.Sin(seed))+(wood ? .72f : 0);
                     float speed=.92f+.81f*MathF.Cos(seed*2.42f);
                     var dir=Vector3.Right.Rotated(Vector3.Up,phase+i*2.4f+.32f*MathF.Cos(seed));
                     var p=at+dir*(age*speed*size);
@@ -170,7 +242,14 @@ internal sealed partial class Troops
                     var cell=new Cell(Mathf.RoundToInt(p.X),Mathf.RoundToInt(p.Z));
                     if (!view.Board.Contains(cell) || p.Y<view.Ground(cell))
                         continue;
-                    float s=(.031f+.019f*MathF.Sin(seed*1.7f))*size;
+                    if (wood)
+                    {
+                        float scale=(.65f+.23f*MathF.Sin(seed))*size*(i>=18 ? small : 1);
+                        var spin=Basis.FromEuler(new Vector3(seed+age*13,age*4,age*9));
+                        splinters.SetInstanceTransform(chips++,new Transform3D(spin.Scaled(Vector3.One*scale),p));
+                        continue;
+                    }
+                    float s=(.043f+.025f*MathF.Sin(seed*1.7f))*size;
                     if (i>=18) s*=small;
                     var basis=Basis.FromEuler(new Vector3(t*7,seed,t*11)).ScaledLocal(new Vector3(s,s*1.64f,s*.78f));
                     clods.SetInstanceTransform(stones,new Transform3D(basis,p));
@@ -214,5 +293,6 @@ internal sealed partial class Troops
         burstLight.LightEnergy=brightness*5;
         plumes.VisibleInstanceCount=clouds;
         clods.VisibleInstanceCount=stones;
+        splinters.VisibleInstanceCount=chips;
     }
 }

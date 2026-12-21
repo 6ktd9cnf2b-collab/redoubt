@@ -28,6 +28,12 @@ public partial class Main
     {
         if (!hasOutput) return;
         foreach (var slot in sources) slot.Player.Stop();
+        foreach (var player in motors.Values)
+        {
+            player.Stop();
+            player.QueueFree();
+        }
+        motors.Clear();
         music.Stop();
         heardUntil=-1;
         nextStep=nextGear=nextOrder=0;

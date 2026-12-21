@@ -97,12 +97,13 @@ internal sealed partial class Troops
         public SoldierPose[] Soldiers = [];
         private Vector3 troopScale;
         public FigureMesh.Quality? Level;
+        public Kind Kind;
         public Cell Cell;
         public Vector3 From, Sway;
         public int Links, SampleTick = -1;
         public Condition Condition;
         public Flight? OldPose, Pose;
-        public float Blend, Propeller;
+        public float Blend, Propeller, Pass;
         public float Turn, Fall;
         public bool Balloon, Inside, Bayonet, Packed, Carrier;
         public Cell? WindowTarget;
@@ -112,7 +113,7 @@ internal sealed partial class Troops
         public Vector3 Envelope => Root.Transform * (Vector3.Up * Models.Altitude + Sway);
         public float Travel, Duration;
         public bool Jump, Climb, Scramble, Descend;
-        public float Step, Walk, Kneel, Prone, Raise, Yaw, Pulse, Frontage;
+        public float Step, Walk, Sprint, Kneel, Prone, Raise, Yaw, Pulse, Frontage;
         public int Attack = -100, BurstCount;
 
         public void ScaleTroop(Vector3 scale)
@@ -135,11 +136,11 @@ internal sealed partial class Troops
     private readonly StandardMaterial3D invalid = PreviewColor(new("ff684eaa"));
     private readonly List<(MeshInstance3D Puff, float Age, float Size, float Drift)> smoke = [];
     private readonly QuadMesh dust = new() { Size = new(1.69f, 1.69f) };
-    private int lastTick = -1;
+    private BattleView? lastView;
     private double phase;
     internal bool MarkersMoving { get; private set; }
     internal bool VisibleMotion { get; private set; }
-    internal bool EffectsMoving => falling.Count > 0 || gunWrecks.Count > 0 || debris.Count > 0 || smoke.Count > 0;
+    internal bool EffectsMoving => falling.Count > 0 || gunWrecks.Count > 0 || debris.Count > 0 || collapses.Count > 0 || smoke.Count > 0;
 
     public Troops(Node3D parent, Landscape landscape, Camera3D camera)
     {
@@ -235,21 +236,26 @@ internal sealed partial class Troops
         foreach (var part in debris)
             part.Node.QueueFree();
         debris.Clear();
+        foreach (var (shell,_,_) in collapses) shell.QueueFree();
+        collapses.Clear();
         foreach (var wreck in gunWrecks) wreck.Node.QueueFree();
         gunWrecks.Clear();
-        lastBuildings = null;
+        fires.VisibleInstanceCount=0;
+        hearths.Clear();
+        burstsInProgress.Clear();
+        rounds.VisibleInstanceCount=splinters.VisibleInstanceCount=0;
+        lastView = null;
         falling.Clear();
         smoke.Clear();
         figures.Clear();
         MarkersMoving = VisibleMotion = false;
         phase = 0;
-        lastTick = -1;
         foreach (var ghost in previews) ghost.Hide();
     }
 
     private Model Create(Piece p, Vector3 position)
     {
-        var model = new Model { Cell = p.Cell, Balloon = p.Kind == Kind.Balloon };
+        var model = new Model { Kind=p.Kind, Cell = p.Cell, Balloon = p.Kind == Kind.Balloon };
         holder.AddChild(model.Root);
         model.Root.Position = position;
         model.Root.Rotation = new(0, p.Kind.Barrier() || p.Kind is Kind.HQ or Kind.Airfield or Kind.Barracks or Kind.Factory ? 0 :
@@ -286,11 +292,10 @@ internal sealed partial class Troops
         MarkersMoving = VisibleMotion = false;
         var detail = FigureMesh.Detail(zoom);
         bool winter = view.Map.IsWinter;
-        bool changed = view.Tick != lastTick;
+        bool changed = view.Tick != lastView?.Tick;
         UpdateBlasts(view, running, changed, delta, zoom);
         if (changed)
         {
-            lastTick = view.Tick;
             var visible=view.Own.Concat(view.Contacts);
             var shown = visible.Select(p => p.Id).ToHashSet();
             // Keep the guard at the centre. Split the passing squads across
@@ -310,6 +315,9 @@ internal sealed partial class Troops
             {
                 var lost = figures[id];
                 lost.Ring?.Hide();
+                if (lost.Kind is Kind.HQ or Kind.Barracks or Kind.Factory or Kind.Airfield &&
+                    view.Impacts.Any(hit=>hit.Destroyed && hit.At==lost.Cell && hit.Kind==lost.Kind))
+                    CollapseBuilding(lost.Bodies[0],true);
                 if (lost.Balloon && view.Impacts.Any(hit => hit.Destroyed && hit.Kind == Kind.Balloon && hit.At == lost.Cell))
                 {
                     Emit(lost.Envelope, .74f);
@@ -348,11 +356,14 @@ internal sealed partial class Troops
             AnimateSmoke(delta);
             Settle(delta);
         }
+        UpdateFires(view,zoom);
         UpdateBuildings(view, detail);
         foreach (var piece in view.Own)
             Place(piece);
         foreach (var piece in view.Contacts)
             Place(piece);
+        UpdateRounds(view,lastView,zoom);
+        lastView=view;
 
         void Place(Piece p)
         {
@@ -590,8 +601,15 @@ internal sealed partial class Troops
             }
             var stance = moving ? Posture.Stand : view.Stance(p);
             model.Walk = Mathf.MoveToward(model.Walk, moving ? 1 : 0, dt * 7);
-            model.Prone = Mathf.MoveToward(model.Prone, stance == Posture.Prone ? 1 : 0, dt * 2.45f);
-            model.Kneel = Mathf.MoveToward(model.Kneel, stance == Posture.Kneel ? 1 : 0, dt * 3.15f);
+            bool rush=moving && !trench && !model.Climb && !model.Jump && !p.Exhausted && !p.Carrier &&
+                (p.AlertUntil>view.Tick || p.Assignment is TrenchOrder || p.Withdrawing ||
+                 model.Duration<=.75f && !model.Scramble && !model.Descend);
+            model.Sprint=Mathf.MoveToward(model.Sprint,rush ? 1 : 0,dt*6);
+            bool diving=stance==Posture.Prone;
+            model.Prone = Mathf.MoveToward(model.Prone, diving ? 1 : 0, dt * (diving ? 3.2f : 1.86f));
+            float crossingTime=moving && (model.Jump || model.Climb) ? model.Travel/model.Duration : 0;
+            float land=model.Jump ? Mathf.SmoothStep(.53f,.95f,crossingTime) : 0;
+            model.Kneel = Mathf.MoveToward(model.Kneel, stance == Posture.Kneel ? 1 : land*.72f, dt * 3.15f);
             model.Raise = Mathf.MoveToward(model.Raise, shooting ? 1 : 0, dt * (shooting ? 6 : 3));
             model.Pulse = Mathf.MoveToward(model.Pulse, 0, dt * 4.5f);
             if (!VisibleMotion && (model.Walk > 0 || model.Prone is > 0 and < 1 || model.Kneel is > 0 and < 1 ||
@@ -605,6 +623,7 @@ internal sealed partial class Troops
                 slope = Mathf.Clamp(2.2f * (position.Y-model.From.Y),-.38f,1);
             if (!winter && moving && !crossing)
                 slope=Mathf.Clamp(slope+2.6f*(position.Y-model.From.Y),-.36f,1);
+            float climb=model.Climb ? Mathf.Sin(Mathf.Pi*crossingTime) : 0;
             var formation = fieldSquad ? root.GlobalTransform : default;
             if (fieldSquad)
             {
@@ -632,6 +651,10 @@ internal sealed partial class Troops
                 float bend = Mathf.Max(Mathf.SmoothStep(stagger, 1, model.Kneel),
                     Mathf.SmoothStep(stagger, .51f + stagger, model.Prone));
                 float kneel = bend * (1 - prone);
+                // Brace on the leading knee going down, push up on the
+                // way back. Both endpoints retain the original stance.
+                float brace=4*model.Prone*(1-model.Prone);
+                float sprint=model.Sprint*(1-bend);
                 float raise = Mathf.Max(Mathf.SmoothStep(.18f, .74f, model.Prone),
                     Mathf.SmoothStep(stagger, 1, model.Raise));
                 float kick = model.Pulse * raise;
@@ -642,6 +665,7 @@ internal sealed partial class Troops
                     kick = -Mathf.Clamp((age-.24f-stagger)*1.58f,0,1);
                 }
                 float bob = model.Walk * (4.8f * Mathf.Cos(2 * swing) - 5.4f);
+                bob += sprint*(3.7f*Mathf.Cos(2*swing)-1.4f)-climb*8;
                 float leadFoot = 0;
                 if (fieldSquad)
                 {
@@ -684,7 +708,9 @@ internal sealed partial class Troops
                 }
                 if (winter)
                     lean += (1-raise) * ((p.Carrier ? .094f : 0) + .086f * model.Walk + .001f*p.Fatigue);
-                lean = Mathf.Lerp(lean, 1.29f, prone);
+                lean += (.18f*sprint+.39f*climb+.23f*land*(1-model.Kneel))*(1-.68f*raise);
+                carry = Mathf.Lerp(carry,.52f,climb*(1-raise));
+                lean = Mathf.Lerp(lean, 1.29f, prone) + brace*(diving ? .33f : .21f);
                 if (p.Repairing != null || p.Treating!=null && p.Station==null)
                     lean += .24f + .11f * Mathf.Sin(time*5);
                 float drop = 42 * kneel + 80 * prone - bob;
@@ -715,12 +741,24 @@ internal sealed partial class Troops
                         weight*Mathf.Clamp((landscape.FloorAt(formation*(local-step))-ankle)/cm,-8,12),
                         weight*Mathf.Clamp((landscape.FloorAt(formation*(local+step))-ankle)/cm,-8,12));
                 }
+                // Alternate knees on the ladder. On open ground increase
+                // heel lift during recovery, leaving the planted foot fixed.
+                if (climb>0)
+                {
+                    float step=Mathf.Cos(Mathf.Tau*crossingTime+i*Mathf.Pi);
+                    ground=climb*new Vector2(17+15*step,17-15*step);
+                }
+                else if (sprint>0)
+                {
+                    float lift=15*sprint*Mathf.Cos(swing);
+                    ground+=new Vector2(Mathf.Max(0,-lift),Mathf.Max(0,lift));
+                }
                 soldier.PoseLegs(model.Walk,swing,bend,prone,bob,leadFoot,deepSnow,ground);
                 local.Y = floor / FigureScale - drop * FigureMesh.Scale * soldier.Scale;
                 float spread = i == 0 ? -.05f : i == 1 ? .23f : -.25f;
                 float twist = fieldSquad ? .053f - .035f*raise : .053f;
                 var rotation = new Vector3(0, spread * (1 - .84f * raise) + twist * Mathf.Sin(swing) * model.Walk,
-                    .038f * Mathf.Cos(swing) * model.Walk);
+                    (.038f+.032f*sprint)*Mathf.Cos(swing)*model.Walk + brace*.095f);
                 soldier.Apply(local, rotation, soldier.Scale, gaze, lean, new(kneel, prone, carry, kick));
             }
         }
@@ -743,7 +781,14 @@ internal sealed partial class Troops
         float z = Mathf.Lerp(last.Position.Y,pose.Position.Y,t);
         float height = Mathf.Lerp(last.Height,pose.Height,t);
         float scale = .332f + .668f * Mathf.SmoothStep(0,2.25f,height);
+        // Preserve the flight path and the aircraft's full-size silhouette.
+        // Ease down over the front and pull up for the return. The same
+        // transform projects the moving shadow through the directional light.
         float pitch = Mathf.Lerp(last.Pitch,pose.Pitch,t);
+        if (running) model.Pass=Mathf.MoveToward(model.Pass,pose.OnMission ? 1 : 0,.58f*delta);
+        float dive=Mathf.SmoothStep(0,1,model.Pass);
+        height-=Mathf.Min(.98f,Mathf.Max(0,height-1.27f))*dive;
+        pitch+=(pose.OnMission ? -.21f : .21f)*Mathf.Sin(Mathf.Pi*model.Pass);
         float course = Mathf.LerpAngle(last.Course,pose.Course,t);
         float bank = Mathf.Lerp(last.Bank,pose.Bank,t);
         float throttle = Mathf.Lerp(last.Throttle,pose.Throttle,t);
@@ -841,7 +886,7 @@ internal sealed partial class Troops
                 smoke.RemoveAt(i);
                 continue;
             }
-            puff.Position += new Vector3(.19f, drift, -.08f) * dt;
+            puff.Position += (Wind+Vector3.Up*drift) * dt;
             puff.Scale = Vector3.One * size * (.38f + age);
             puff.Transparency = .31f + .69f * age / 1.5f;
             smoke[i] = (puff, age, size, drift);

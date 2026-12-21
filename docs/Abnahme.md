@@ -1,3 +1,32 @@
+# Gefechtsbild auf dem Mac
+
+Die exportierte App hat mit `--benchmark --effekte` für beide Spielseiten
+in Beaumont-Hamel und Pozières die [Prüfszenen](../Game/BlastCheck.cs)
+durchlaufen. Die Aufnahmen zeigen die Leuchtspur vor dem brennenden Haus,
+die einstürzende Dachpartie, den Einschlag, den Aufstieg am Graben und
+den Doppeldecker mit Bodenschatten. Die Szenen stellen diese Ereignisse
+gezielt nach. Die Prüfung umfasst auch Pause, Sichtverlust und die
+Zerstörung der vier Gebäudetypen beider Seiten bei Zoom 3, 7 und 12.
+
+`--startbildtest` prüft das Abschalten des Kamerabebens und die Übernahme
+in die Partie. Bei `--sommetest` war der Motor einer rechts fliegenden
+Maschine im rechten Kanal lauter als im linken. Er pausierte mit der
+Partie und verstummte nach Kontaktverlust.
+
+Der Frontvergleich lief auf einem M2 Pro mit Metal und Forward+ bei
+3456 × 2168 Pixeln, Zoom 10 und einer Begrenzung auf 60 Bilder/s.
+Jede Zeile umfasst einen Lauf über 480 Bilder und 32 Simulationsschritte.
+
+| Szene | Trupps zu Beginn | Im Bild, maximal | Bilder/s | Median | P95 | P99 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pozières, Graben C, vorher | 46 | 10 | 59,69 | 16,59 ms | 17,27 ms | 19,55 ms |
+| Pozières, Graben C, nachher | 46 | 10 | 59,80 | 16,52 ms | 17,32 ms | 23,13 ms |
+| Serre, Graben B, mit Zügen, nachher | 39 | 33 | 60,01 | 16,65 ms | 17,85 ms | 18,27 ms |
+
+In Pozières lag der Median dicht am Ausgangswert. Die langsamsten
+Bilder dauerten im zweiten Lauf länger. Die Einzelmessungen erlauben
+keine Aussage über die Ursache oder die Kosten einzelner Effekte.
+
 # Adaptive KI in Gefechten und Kampagnen
 
 [Die Feldprüfung](../Checks/FieldPlannerChecks.cs) mit `--feldki` startet

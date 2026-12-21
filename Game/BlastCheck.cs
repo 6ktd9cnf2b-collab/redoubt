@@ -2,10 +2,131 @@ using Godot;
 using Redoubt;
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 internal sealed partial class Troops
 {
+    internal async Task CheckAction(BattleView start,Piece soldier,Func<string,Task> capture)
+    {
+        void Require(bool good,string message)
+        {
+            if (!good) throw new Exception($"Gefechtsbild {start.Side} · {message}");
+        }
+        var site=new Cell(22,12);
+        var gun=new Piece(9201,start.Side,Kind.Nest,new(20,12),240,LastAttack:10);
+        var impact=new Impact(gun.Cell,new(24,12),Kind.Nest,false);
+        var centre=Point(start,site)+Vector3.Up*.55f;
+        var scene=start with { Tick=10, Own=[gun,soldier with { Cell=new(23,13) }], Contacts=[],
+            Impacts=[impact], Houses=new Dictionary<Cell,int> { [new(22,11)]=40 } };
+        camera.Position=centre+new Vector3(1,6,9);
+        camera.LookAt(centre);
+        foreach (float span in new[]{3.5f,10f,18f})
+        {
+            Reset();
+            camera.Size=span;
+            Update(scene,true,0,span);
+            Update(scene,true,.075f,span);
+            Require(rounds.VisibleInstanceCount==1 && fires.VisibleInstanceCount==1,"MG und Dachbrand");
+            var flow=flames!.GetShaderParameter(RoofFlow).AsVector2();
+            Update(scene,false,.2f,span);
+            Require(flow==flames.GetShaderParameter(RoofFlow).AsVector2(),"Brand in Pause");
+            if (span<=10) await capture($"Feuer-{span}");
+            var follow=scene with { Tick=11,Impacts=[] };
+            Update(follow,true,.03f,span);
+            Require(rounds.VisibleInstanceCount==1,"zweiter Teil der Salve");
+            Update(follow,true,.23f,span);
+            Require(rounds.VisibleInstanceCount==0,"Salvenende");
+            var ruin=follow with { Tick=12,Houses=new Dictionary<Cell,int> { [new(22,11)]=0 } };
+            Update(ruin,true,.01f,span);
+            Require(collapses.Count==1 && fires.VisibleInstanceCount==0,"Einsturz");
+            for (int i=0;i<14;i++) Update(ruin,true,1f/30,span);
+            Require(collapses.Count==1 && smoke.Count>0 && debris.Count>0,"fallende Fassade");
+            if (span<4) await capture("Einsturz");
+            for (int i=0;i<64;i++) Update(ruin,true,1f/30,span);
+            Require(!EffectsMoving,"Ruine in Ruhe");
+        }
+        foreach (var kind in new[]{Kind.HQ,Kind.Barracks,Kind.Factory,Kind.Airfield})
+        foreach (float span in new[]{3f,7f,12f})
+        {
+            Reset();
+            camera.Size=span;
+            var post=new Piece(9203,start.Side,kind,site,kind.Info().Health/4);
+            var active=scene with { Own=[post],Impacts=[],Houses=new Dictionary<Cell,int>() };
+            Update(active,true,.01f,span);
+            Require(fires.VisibleInstanceCount==1,$"{kind} brennt");
+            var gone=active with { Tick=11,Own=[] };
+            Update(gone,true,.01f,span);
+            Require(fires.VisibleInstanceCount==0 && collapses.Count==0,"Kontaktverlust ohne Einsturz");
+            Update(active,true,.01f,span);
+            Update(gone with { Impacts=[new(site,site,kind,true,kind,start.Side)],
+                Wrecks=new Dictionary<Cell,Wreck> { [site]=new(start.Side,kind) } },true,.01f,span);
+            Require(collapses.Count==1 && structures[site].Stage==Condition.Ruin &&
+                fires.VisibleInstanceCount==0,$"{kind} zerstört bei Zoom {span}");
+        }
+        Reset();
+        camera.Size=7;
+        var hidden=scene with { Own=[], Impacts=[impact with { From=impact.At }, impact with { Melee=true }] };
+        Update(hidden,true,.01f,7);
+        Require(fires.VisibleInstanceCount==0 && rounds.VisibleInstanceCount==0,"Sichtschutz und Nahkampf");
+        var blast=Explosion.Create(new(22,11),default,Kind.Heavy,10,3);
+        var seen=scene with { Explosions=[blast],Impacts=[] };
+        Update(seen,true,.13f,7);
+        Require(splinters.VisibleInstanceCount>0 && clods.VisibleInstanceCount>0,"Holz und Erde");
+        Require(Main.Shock(seen,centre,7,.01f).Length() is >0 and <3.2f &&
+            Main.Shock(seen,centre,7,.4f)==Vector2.Zero && Main.Shock(seen,centre,30,0)==Vector2.Zero &&
+            Main.Shock(seen,centre+Vector3.Left*10,7,0)==Vector2.Zero &&
+            Main.Shock(seen with { Own=[] },centre,7,0)==Vector2.Zero,"Kamerabeben");
+        await capture("Splitter");
+        Reset();
+        var plane=new Piece(9202,start.Side,Kind.Biplane,new(20,9),100)
+            { Flight=new Flight(FlightPhase.Outbound,new(20,9),0,2.25f,Throttle:.83f) };
+        camera.Position=centre+new Vector3(1,6,6);
+        camera.LookAt(centre+Vector3.Forward*3);
+        var fly=scene with { Own=[plane],Impacts=[],Houses=start.Houses };
+        Update(fly,true,0,7);
+        var high=Position(plane,fly);
+        for (int i=0;i<60;i++) Update(fly,true,1f/30,7);
+        Require(Position(plane,fly).Y<high.Y-.9f &&
+            InspectionModel(plane.Id).CastShadow==GeometryInstance3D.ShadowCastingSetting.On,"Tiefflug und Schatten");
+        await capture("Tiefflug");
+        Reset();
+        camera.Size=2;
+        var edge=(from at in start.Board.Ladders
+                  from next in new[]{at with { X=at.X+1 },at with { X=at.X-1 }}
+                  where start.Board.Open(next) && !start.Board.Trenches.Contains(next)
+                  select (at,next)).First();
+        var foot=soldier with { Cell=edge.at };
+        var march=start with { Tick=1,Own=[foot],Contacts=[] };
+        Update(march,true,.01f,2);
+        var model=figures[foot.Id];
+        var bank=Point(start,edge.next)+Vector3.Up*.14f;
+        camera.Position=bank+new Vector3(1,4,5);
+        camera.LookAt(bank);
+        var moving=foot with { Cell=edge.next,MoveAt=12 };
+        march=march with { Tick=2,Own=[moving] };
+        Update(march,true,.05f,2);
+        Update(march,true,model.Duration*.4f,2);
+        Require(model.Climb && model.Travel<model.Duration,"Aufstieg");
+        await capture("Aufstieg");
+        for (int i=0;i<60;i++) Update(march,true,.05f,2);
+        var flat=moving with { Cell=site,MoveAt=0,Preference=Posture.Prone };
+        Reset();
+        var prone=march with { Tick=13,Own=[flat] };
+        Update(prone,true,.2f,2);
+        Require(figures[foot.Id].Prone is >0 and <1,"Hinwerfen");
+        Update(prone,true,.2f,2);
+        Require(figures[foot.Id].Prone==1,"Liegen");
+        var stand=prone with { Tick=14,Own=[flat with { Preference=Posture.Stand }] };
+        for (int i=0;i<12;i++) Update(stand,true,.05f,2);
+        Require(figures[foot.Id].Prone==0,"Aufstehen");
+        var run=stand with { Tick=15,Own=[flat with { Cell=new(23,12),AlertUntil=20,MoveAt=20 }] };
+        Update(run,true,.14f,2);
+        Require(figures[foot.Id].Sprint>0,"Sprint");
+        Reset();
+        GD.Print($"GEFECHTSBILD OK · {start.Side}");
+    }
+
     internal void CheckRoofPlume(BattleView start, Piece soldier)
     {
         if (start.Map!=Somme.TrenchMaps[1]) return;
@@ -133,6 +254,8 @@ public partial class Main
             var soldier = start.Own.First(p=>p.Kind==Kind.Infantry) with { Cell=new(22,12) };
             troops.CheckRoofPlume(start,soldier);
             CheckPoses(start,soldier);
+            await troops.CheckAction(start,soldier,name=>output==null ? Task.CompletedTask :
+                SaveFilmFrame($"{output}/{side}-{name}.jpg"));
             foreach (float zoom in new[]{12f,6f,.92f})
             {
                 camera.Size = zoom;

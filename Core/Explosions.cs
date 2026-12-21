@@ -25,8 +25,9 @@ public readonly record struct Explosion(Cell At, Kind Kind, int Born, int Id, Ce
     public bool Intersects(Piece piece) => Contains(piece.Nearest(At));
 
     public float Age(int tick) => (tick-Born)/(float)Battle.TicksPerSecond;
-    public float X(float age) => At.X + .225f*age;
-    public float Y(float age) => At.Y - .085f*age;
+    public const float WindX=.225f, WindY=-.085f;
+    public float X(float age) => At.X + WindX*age;
+    public float Y(float age) => At.Y + WindY*age;
     public float Radius(float age) => .41f*Width + .24f*age;
     public float Opacity(float age) => MathF.Max(0,1-age/Duration) * (Kind==Kind.Infantry ? .48f : .79f+.1f*Width);
 

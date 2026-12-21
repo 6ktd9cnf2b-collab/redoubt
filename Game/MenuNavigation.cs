@@ -317,8 +317,10 @@ public partial class Lobby
         return new(Motif.Meldeblock,[
             Option(0,"Anzeige",resolution.GetItemText(pendingSize),d=>pendingSize=Step(pendingSize,d,resolution.ItemCount)),
             Option(1,"Bildrate",frameRate.Text,Rate,frameRate.TooltipText),
-            Option(2,"Gelernte KI",policy.Enabled ? "Ein" : "Aus",_=>policyMenu.Set(!policy.Enabled,policy.Preference),PolicyControls.Hint),
-            Option(3,"Gerät",device.Text,d=>policyMenu.Set(policy.Enabled,(Device)Step(device.Selected,d,device.ItemCount)),device.TooltipText)
+            Option(2,"Kamerabeben",cameraShake ? "Ein" : "Aus",_=>{ cameraShake=!cameraShake; SaveDisplay(); },
+                "Ein kurzer Stoß bei nahen Einschlägen von Feld- und schwerer Artillerie."),
+            Option(3,"Gelernte KI",policy.Enabled ? "Ein" : "Aus",_=>policyMenu.Set(!policy.Enabled,policy.Preference),PolicyControls.Hint),
+            Option(4,"Gerät",device.Text,d=>policyMenu.Set(policy.Enabled,(Device)Step(device.Selected,d,device.ItemCount)),device.TooltipText)
         ],[BackItem,new("Lizenzen",ShowLicenses)],"Optionen",policyMenu.Status.Text,
             Start:new("Fenstergröße übernehmen",ApplySize));
     }
