@@ -842,8 +842,8 @@ In der Kampagnenmission aktualisiert `BattlePlanner.Play` die
 bei jedem Planungstermin. `CampaignRun` hält die Beobachtungen je
 Seite getrennt. Beim Neustart entsteht eine neue Partie ohne alte
 Meldungen. `SerreReport(side)` liefert den letzten unveränderlichen
-Stand für die Gegnerplanung und die Prüfungen. Die Einschätzung
-ändert keine Befehle und ist außerhalb des Spielkerns unsichtbar.
+Stand für die Gegnerplanung und die Prüfungen. Er bleibt außerhalb
+des Spielkerns unsichtbar.
 
 1. Jeder einsatzbereite, zur Einnahme befähigte Trupp zählt für den
    nächstgelegenen Abschnitt innerhalb von zwölf Feldern. Maßgeblich
@@ -869,9 +869,57 @@ Stand für die Gegnerplanung und die Prüfungen. Die Einschätzung
    dem höchsten positiven Druck. Bei Gleichstand entscheiden der höhere
    Bedarf, danach die Abschnittsfolge. Ohne Druck gibt es keinen Schwerpunkt.
 
-`--serre` prüft beide Seiten und gibt die sichtbaren Hinweise aus.
-Die [Referenzserie](Abnahme.md#messreihe-wiederholen) vergleicht zwei
-Eröffnungen mit den tatsächlichen Kampagnenregeln ohne Godot-Fenster.
+### Zugaufträge und Reserve
+
+Nur der Computergegner der Kampagnenmission verwendet die
+[Zugplanung](../Core/SerrePlanner.cs). Sie erhält die eigene Sicht,
+die öffentliche Haltezeit und die verbleibenden Missionstakte. Die
+Planungstermine von `BattlePlanner.Play` bleiben erhalten.
+
+- B hat Vorrang. Die KI prüft den Weg des Offiziers bis zur Grabenmitte.
+  Für die Ankunft zählt das erste wertende Feld auf dieser Route.
+  `Battle.ArrivalTicks` berücksichtigt die nächste mögliche Bewegung und
+  das Gelände. Sichtbare feste Hindernisse sperren Wege. Gefechte und
+  Gedränge können die tatsächliche Ankunft verzögern.
+- Ein Zug braucht einen einsatzfähigen Offizier. Ein Ersatzoffizier
+  übernimmt die Führung erst bei der Übergabe vor Ort. Die normale
+  Bestellung bei der Kaserne gilt weiterhin. Die Kampfkraft berücksichtigt
+  Gesundheit und Waffentyp. Nachrückende Zugmitglieder zählen zur Hälfte.
+  Rekruten zählen erst nach Abschluss ihrer Ausbildung.
+- Vorrang haben Züge, die eine laufende Einnahme noch stören können.
+  In ruhiger Lage löst ein stärkerer Zug eine Sicherung unter der
+  Kampfkraft von vier gesunden Infanterietrupps ab. Sonst bleiben
+  laufende Aufträge für B bevorzugt. Bei Gleichstand entscheiden Wegzeit,
+  Kampfkraft, Abstand und Zugnummer. Ein schnellerer freier Trupp darf
+  eine Lücke schließen. Seine Aufgabe bleibt für die weitere Zielwahl
+  in diesem Planungsschritt gesperrt.
+- Ein weiterer Zug sammelt sich drei bis sechs Felder hinter B, sofern
+  der Rückweg höchstens zehn Sekunden dauert. Ein freier Zug kann
+  A oder C decken, wenn er von dort noch rechtzeitig nach B käme.
+  Eine laufende gegnerische Einnahme oder drei sichtbare Kontakte können
+  die Flankensicherung auf die andere Seite ziehen.
+- Auf Normal und Schwer lösen drei Sichtkontakte an B oder zwei mit
+  mindestens einem vorrückenden Trupp eine Verstärkung aus. Dasselbe
+  gilt bei gegnerischer Einnahme, Gegenwehr oder Verlust von B. Auf
+  Leicht fordert erst der Verlust automatisch einen zweiten Zug an.
+  Bereits anrückende Kräfte zählen mit. Bei hoher Übermacht können
+  alle Züge eingreifen. Nach acht ruhigen Sekunden kann sich die
+  Reserve neu sammeln. Unveränderte Befehle werden nicht erneut erteilt.
+
+Vor der Übernahme kann eine Ankunft im 40. Einnahmetakt den Wechsel
+noch verhindern. Nach der Übernahme reichen Gegenwehr und Leerstand
+allein nicht mehr. Die Rückeroberung benötigt 40 ununterbrochene Takte
+alleiniger Besetzung. Bei einem neuen Versuch zählt der Ankunftstakt
+mit. Bei einem laufenden Versuch berücksichtigt die KI den bisherigen
+Fortschritt. `UpdateControl` läuft vor der Missionswertung. Darum kann
+die vollständige Rückeroberung noch im letzten der 120 Haltetakte den
+Sieg verhindern. Reicht die Missionszeit für einen Spielersieg ohnehin
+nicht mehr, bleiben die Zugaufträge bestehen.
+
+`--serre` prüft beide Seiten und die Grenzfälle. `--serre-einsatz`
+protokolliert [fünf Vergleichslagen](Abnahme.md#zugaufträge-im-vergleich)
+je Seite. Die [Referenzserie](Abnahme.md#messreihe-wiederholen) vergleicht
+zwei Eröffnungen mit den Kampagnenregeln ohne Godot-Fenster.
 
 ## Ein Ziel oder eine Karte ergänzen
 
@@ -1135,6 +1183,7 @@ dotnet "$checks" --zugtaktik --sprungwechsel --entscheidungen > build/sprungwech
 dotnet "$checks" --grabenangriff
 dotnet "$checks" --sommetest
 dotnet "$checks" --serre
+dotnet "$checks" --serre-einsatz > build/serre-einsatz.csv
 dotnet "$checks" --serre-serie > build/serre.csv
 dotnet "$checks" --zielwahl
 dotnet "$checks" --spielserie 10008
