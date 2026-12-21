@@ -150,7 +150,7 @@ public sealed partial class Battle
                 Target = null, Assignment = null, Automatic = null, Response = null, LastAim = null, Entering = false,
                 WindowOrder = false, MoveAt = 0, FireAt = 0, GrenadeAt = 0, Preference = Posture.Auto,
                 ManualBayonet = false, ContactBayonet = BayonetActive(p),
-                PlatoonNumber = null, Station = null, Joining = false, Waiting = false, WaitFor = null,
+                PlatoonNumber = null, PlatoonRetreat = false, Station = null, Joining = false, Waiting = false, WaitFor = null,
                 HoldingCover = false, DefenceHouse = false, FightingOnMarch = false,
                 PatientOrder = null, Treating = null, AidBase = null, Passage = null,
                 Flight = p.Flight?.Contact(), RepairOrder = null, Repairing = null,
@@ -463,7 +463,7 @@ public sealed partial class Battle
                 Treating = null, PatientOrder = null, AidBase = null,
                 Response = null, Duty = null, Halted = halt && unit.Kind.GroundTroop(),
                 MoveAt = unit.Packed && target==null ? Math.Max(unit.MoveAt,Tick+RollTicks) : unit.MoveAt,
-                Target = recall ? null : target, Automatic = null, Entering = false,
+                Target = recall ? null : target, Automatic = null, Entering = false, PlatoonRetreat = false,
                 Assignment = null,
                 WindowOrder = unit.Garrisoned && target is Cell aim && unit.Cell.Within(aim, unit.Stats.Range) &&
                     houses.GetValueOrDefault(aim) == 0 && pieces.Values.Any(p => p.Occupies(aim) && p.Side != side && !p.Concealed),

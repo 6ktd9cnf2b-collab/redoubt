@@ -204,4 +204,4 @@ Forward+ und 3456 × 2168 Pixeln ergaben sich folgende Bildzeiten.
 
 Beide Duellinstanzen mit allen fünf Regeln hatten in 520 Schritten
 denselben Spielstand. Der Pionier öffnete den Draht auf beiden Seiten
-bei Takt 16. Die Einladung verwendet [Protokollversion 7](Netzwerk.md).
+bei Takt 16. Die Einladung verwendet [Protokollversion 8](Netzwerk.md).

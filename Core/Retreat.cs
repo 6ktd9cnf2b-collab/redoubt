@@ -42,7 +42,7 @@ public sealed partial class Battle
                 if (group.Key is int number && platoons[(int)side][number] is { Order.Sweep:not null } orphan)
                     platoons[(int)side][number]=orphan with { Order=null };
                 if (!trenches)
-                    foreach (var p in group) WithdrawFoot(p,view,null);
+                    foreach (var p in group) WithdrawFoot(p with { PlatoonRetreat=false },view,null);
             }
         }
         int waiting=troops.Count(p=>pieces[p.Id].Waiting);
@@ -59,13 +59,14 @@ public sealed partial class Battle
         }
         else
         {
+            officer=officer with { PlatoonRetreat=true };
             if (!WithdrawToLandmark(officer,view,null,out var anchor))
             {
                 if (!all) return false;
                 AwaitRetreat(officer);
             }
             foreach (var p in members.Where(p=>p.Id!=officer.Id && (all || p.CanFollowPlatoon)))
-                WithdrawFoot(p,view,anchor);
+                WithdrawFoot(p with { PlatoonRetreat=true },view,anchor);
             goal=anchor?.Cell ?? Map.Base(view.Side);
         }
         platoons[(int)view.Side][group.Number]=group with
@@ -93,7 +94,11 @@ public sealed partial class Battle
     private bool WithdrawToExit(Piece unit,BattleView view)
     {
         if (unit.Target is Cell current && Uschok.Ungtal.Contains(current) &&
-            unit.Assignment?.Kind==OrderKind.Retreat && !unit.Waiting) return true;
+            unit.Assignment?.Kind==OrderKind.Retreat && !unit.Waiting)
+        {
+            pieces[unit.Id]=pieces[unit.Id] with { PlatoonRetreat=unit.PlatoonRetreat };
+            return true;
+        }
         var blocked=Blocked(unit,view);
         var reserved=Reserved(unit);
         AllowPassage(unit,view,blocked,reserved);
@@ -101,7 +106,8 @@ public sealed partial class Battle
         if (board.Closest(unit.Cell,available,blocked,breaches,unit.Garrisoned) is not Cell goal ||
             Command(unit.Side,[unit.Id],goal)!=null)
             AwaitRetreat(unit);
-        else pieces[unit.Id]=pieces[unit.Id] with { Assignment=new(OrderKind.Retreat) };
+        else pieces[unit.Id]=pieces[unit.Id] with { Assignment=new(OrderKind.Retreat),
+            PlatoonRetreat=unit.PlatoonRetreat };
         return true;
     }
 
@@ -113,8 +119,9 @@ public sealed partial class Battle
         var departing=troops.Where(p=>!AtLine(p) || board.Ladders.Contains(p.Cell)).Select(p=>p.Id).ToHashSet();
         void Send(Piece p)
         {
-            if (!WithdrawToPost(pieces[p.Id],view,departing) && !WithdrawToLandmark(p,view,null,out _))
-                AwaitRetreat(p);
+            var unit=pieces[p.Id] with { PlatoonRetreat=FormationOf(p)?.Leader!=null };
+            if (!WithdrawToPost(unit,view,departing) && !WithdrawToLandmark(unit,view,null,out _))
+                AwaitRetreat(unit);
         }
         foreach (var p in troops.Where(p=>!p.Kind.SupportRole() && p.Kind!=Kind.Pioneer)) Send(p);
 
@@ -147,7 +154,7 @@ public sealed partial class Battle
         var mover=unit with { Target=null, Automatic=null, Assignment=new RetreatToPost(order) };
         if (ChoosePost(mover,view,order,departing) is not { } plan) return false;
         if (departing==null) ApplyCommand(unit.Side,[unit.Id],null);
-        SetRetreatPost(pieces[unit.Id],plan.At,plan.Post);
+        SetRetreatPost(pieces[unit.Id] with { PlatoonRetreat=unit.PlatoonRetreat },plan.At,plan.Post);
         return true;
     }
 
@@ -169,7 +176,8 @@ public sealed partial class Battle
     private void AwaitRetreat(Piece unit)
     {
         ApplyCommand(unit.Side,[unit.Id],null);
-        pieces[unit.Id]=pieces[unit.Id] with { Assignment=new(OrderKind.Retreat), Waiting=true };
+        pieces[unit.Id]=pieces[unit.Id] with { Assignment=new(OrderKind.Retreat), Waiting=true,
+            PlatoonRetreat=unit.PlatoonRetreat };
     }
 
     // Approach the assigned post from open ground where possible. Entering

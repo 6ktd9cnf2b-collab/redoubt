@@ -98,7 +98,7 @@ public sealed partial class Battle
         if (offer.Destination is not int destination)
             return ReplaceOfficer(view.Side,group.Number,offer.OfficerId);
         var target=platoons[(int)view.Side][destination];
-        var members=view.Members(group.Number).ToArray();
+        var members=PlatoonMembers(view.Side,group.Number).ToArray();
         var slots=WithRecruits(view,target,members);
         RemovePlatoon(view.Side,group.Number);
         platoons[(int)view.Side][destination]=target with { Strength=slots };

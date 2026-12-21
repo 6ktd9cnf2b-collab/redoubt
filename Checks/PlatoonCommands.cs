@@ -48,6 +48,45 @@ internal static partial class PlatoonChecks
         Step(game,160);
         Require(game.Observe(side).Members(1).All(p=>p.Automatic?.AfterRetreat==true),
             "Rückzug nach S und J verloren");
+        game.Order(side,[leader],OrderKind.Advance,point:goal);
+        Require(game.Observe(side).Members(1).All(p=>!p.Withdrawing),
+            "Fortgesetzter Zugrückzug blockiert den nächsten Auftrag");
+    }
+
+    private static void ReplaceRetreat(Side side)
+    {
+        int X(int x)=>side==Blue ? x : 31-x;
+        var game=Field(terrain:rows=>
+        {
+            for (int y=0;y<rows.Length;y++) rows[y][X(8)]=y%4==0 ? 'L' : '~';
+        });
+        int leader=Add(game,Kind.Officer,new(X(17),8),side);
+        int follower=Add(game,Kind.Infantry,new(X(18),7),side);
+        int separate=Add(game,Kind.Infantry,new(X(18),9),side);
+        int held=Add(game,Kind.Infantry,new(X(17),10),side);
+        int halted=Add(game,Kind.Infantry,new(X(17),6),side);
+        Piece Unit(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
+        Require(game.Enlist(side,[leader,follower,separate,held,halted])==null,"Zug zum Absetzen aufstellen");
+        game.Order(side,[leader],OrderKind.Retreat);
+        Step(game,4);
+        Require(game.Observe(side).Members(1).All(p=>p.Withdrawing && p.CanTakeMission),
+            "Laufender Zugrückzug bindet die Trupps persönlich");
+        game.Order(side,[separate],OrderKind.Retreat);
+        game.Order(side,[held],OrderKind.Hold);
+        game.Order(side,[halted],OrderKind.Stop);
+        var before=game.Observe(side);
+        Require(before.Members(1).Count(p=>p.CanTakeMission)==2 &&
+            game.DirectPlatoon(side,1,Mission.Attack)!=null &&
+            game.Observe(side).Own.SequenceEqual(before.Own),"Abgelehnter Angriff ändert die Rückzugsaufträge");
+        var goal=new Cell(X(23),8);
+        game.Order(side,[leader],OrderKind.Advance,point:goal);
+        Require(Unit(follower) is { Withdrawing:false, Target:null } && Unit(separate).Withdrawing,
+            "Zugmarsch unterscheidet gemeinsamen und persönlichen Rückzug nicht");
+        Step(game,120);
+        Require(Unit(leader).Cell==goal && Unit(follower).Cell.Within(goal,Platoon.Radius) &&
+            Unit(separate).Automatic is { AfterRetreat:true, Trench:true } &&
+            Unit(held).Assignment?.Kind==OrderKind.Hold && Unit(halted).Halted,
+            "Abmarsch während des Rückzugs oder Vorrang der Einzelbefehle");
     }
 
     private static void MixedAttack(Side side)

@@ -30,10 +30,10 @@ public sealed partial class Battle
             return "Einsatzbereiten Offizier wählen";
         if (!pieces[id].CanLead(task)) return "Zuerst das Gebäude verlassen";
         if (!Enum.IsDefined(task)) return "Unbekannter Zugauftrag";
-        // A platoon's attack and pause are part of the old mission. Discard
-        // them only if the replacement succeeds. Personal orders stay intact.
-        var prior=pieces.Values.Where(p=>p.Side==side && p.PlatoonNumber==number &&
-            p.Assignment is PlatoonAttack or PlatoonPause).ToArray();
+        // Validate the new mission with the old platoon orders lifted. Restore
+        // even bunker reservations on failure. Personal orders stay intact.
+        var prior=PlatoonMembers(side,number).Where(p=>
+            p.Assignment is PlatoonAttack or PlatoonPause || p.PlatoonRetreat).ToArray();
         foreach (var unit in prior) pieces[unit.Id]=EndManoeuvre(unit);
         var error=IssueMission(Observe(side),group,pieces[id],task,point,end,zone);
         if (error!=null)
@@ -46,7 +46,7 @@ public sealed partial class Battle
         var side=view.Side;
         int id=officer.Id,number=group.Number;
         var groups=platoons[(int)side];
-        var members=view.Members(number).ToArray();
+        var members=PlatoonMembers(side,number).ToArray();
         if (task is Mission.Hold or Mission.Attack)
             return SecureGround(view,group,officer,members,task);
         if (task==Mission.Cover)
@@ -95,7 +95,7 @@ public sealed partial class Battle
             foreach (var p in view.Own) ReservePlaces(p,reserved,station:false);
             foreach (var group in view.Platoons)
             {
-                var members = view.Members(group.Number).OrderBy(p=>p.Id).ToArray();
+                var members = PlatoonMembers(side,group.Number).OrderBy(p=>p.Id).ToArray();
                 var current = group;
                 if (group.Leader==null)
                 {
@@ -112,7 +112,7 @@ public sealed partial class Battle
                         continue;
                     }
                     current = group with { Leader=next, Replacement=null };
-                    if (current.Order?.Task==Mission.Retreat) Withdraw(replacement,view);
+                    if (current.Order?.Task==Mission.Retreat) Withdraw(replacement with { PlatoonRetreat=true },view);
                 }
                 var officer = pieces[current.Leader!.Value];
                 var order = current.Order;

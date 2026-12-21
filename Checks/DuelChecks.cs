@@ -17,7 +17,7 @@ internal static class DuelChecks
     internal static void Run()
     {
         var settings=new DuelSettings(1,DuelMode.Front,Side.Gold);
-        Require(settings.Encode().SequenceEqual(new byte[]{7,1,2,1,0,0,0}),"Format der Einladung");
+        Require(settings.Encode().SequenceEqual(new byte[]{8,1,2,1,0,0,0}),"Format der Einladung");
         Reject(()=>DuelSettings.Decode([3,1,2,1]));
         Reject(()=>DuelSettings.Decode([4,1,2,1,4,3,2,1]));
         Require(DuelSettings.Decode(settings.Encode())==settings,"Spielauswahl");
@@ -45,13 +45,13 @@ internal static class DuelChecks
         Require(Practice.Maps.SequenceEqual(sites),"Ortsnummern der Einladung");
         Reject(()=>new DuelSettings(-1,DuelMode.Front,Side.Blue).Encode());
         Reject(()=>new DuelSettings(256,DuelMode.Headquarters,Side.Blue).Encode());
-        Reject(()=>DuelSettings.Decode([7,6,0,0,0,0,0]));
-        Reject(()=>DuelSettings.Decode([6,0,0,0,1,1,7]));
-        Require(DuelSettings.Decode([7,0,0,0,4,3,7]).Options==new MatchOptions(Intensity.Extreme,Intensity.High,true,true,true),
+        Reject(()=>DuelSettings.Decode([8,6,0,0,0,0,0]));
+        Reject(()=>DuelSettings.Decode([7,0,0,0,1,1,7]));
+        Require(DuelSettings.Decode([8,0,0,0,4,3,7]).Options==new MatchOptions(Intensity.Extreme,Intensity.High,true,true,true),
             "Extremer Beschuss und intensives Wetter");
-        Reject(()=>DuelSettings.Decode([7,0,0,0,5,1,7]));
-        Reject(()=>DuelSettings.Decode([7,0,0,0,1,4,7]));
-        Reject(()=>DuelSettings.Decode([7,0,0,0,1,1,8]));
+        Reject(()=>DuelSettings.Decode([8,0,0,0,5,1,7]));
+        Reject(()=>DuelSettings.Decode([8,0,0,0,1,4,7]));
+        Reject(()=>DuelSettings.Decode([8,0,0,0,1,1,8]));
         Reject(()=>DuelSettings.Decode([4,1,2,1]));
         for (int i=0;i<sites.Length;i++)
         foreach (var mode in Enum.GetValues<DuelMode>())
@@ -65,7 +65,7 @@ internal static class DuelChecks
             foreach (var host in Enum.GetValues<Side>())
             {
                 var offer=new DuelSettings(i,mode,host);
-                byte[] bytes=[7,(byte)i,(byte)mode,(byte)host,0,0,0];
+                byte[] bytes=[8,(byte)i,(byte)mode,(byte)host,0,0,0];
                 if (!valid)
                 {
                     Reject(()=>offer.Encode());
@@ -134,8 +134,8 @@ internal static class DuelChecks
         var first=DuelCommitment.Seed(offer,Side.Blue,blue);
         var second=DuelCommitment.Seed(offer,Side.Gold,gold);
         var game=DuelCommitment.Start(offer,Side.Blue,blue,gold,second);
-        Require(Convert.ToHexString(first)=="A64C27CEF426B842D42B56683D01F37CFCDEAEB3DD54EFC605A65588AE729519" &&
-            Convert.ToHexString(game)=="94367EAE6843E453F100899A4C7AE1FE292B336735B3AB2861A437257588F9D3" &&
+        Require(Convert.ToHexString(first)=="4F6691F5795A93E6301C0F70280AE46A3BB7ECE1385E53671E33CD4D663204E3" &&
+            Convert.ToHexString(game)=="503EAB69693642481AE3195EF01E5DDCCCFCA17B08ED915619B2F09D9B0040D9" &&
             game.SequenceEqual(DuelCommitment.Start(offer,Side.Gold,gold,blue,first)),"Gemeinsamer Start");
         Reject(()=>DuelCommitment.Start(offer,Side.Blue,blue,blue,first));
         Reject(()=>DuelCommitment.Start(offer,Side.Gold,gold,gold,first));
@@ -146,7 +146,7 @@ internal static class DuelChecks
         var salt=blue[..16];
         var idle=DuelFrame.Encode(1,0,[])[2..];
         var digest=DuelCommitment.Step(game,Side.Gold,salt,idle);
-        Require(Convert.ToHexString(digest)=="78C7FD83DFABD0B2019DDA4194CD7359D148A939CB92013F9B9A360B59E79325",
+        Require(Convert.ToHexString(digest)=="E76D2DDDD8A83413D1DDEA64F6154F278A2D78897326D8BE7A52B4BEF9D50015",
             "Verbindlicher Leerlauf");
         DuelCommitment.Verify(game,Side.Gold,salt,idle,digest);
         Reject(()=>DuelCommitment.Verify(game,Side.Blue,salt,idle,digest));
@@ -361,5 +361,18 @@ internal static class DuelChecks
         ];
         Console.WriteLine($"1 gegen 1 · {map.Name} {settings.Mode} · {left.Match.Checksum():X16}");
         Require(left.Match.Checksum()==reference[settings.Location][(int)settings.Mode],"Referenzspiel weicht ab");
+        if (map==Somme.Pozieres)
+        {
+            var members=right.View.Members(1).ToArray();
+            Require(members.Length>1 && members.All(p=>p.Withdrawing),"Zug nach dem Gesamtrückzug");
+            right.Select(members.Select(p=>p.Id),false);
+            right.Command(new(46,16));
+            byte[] a=blue.Seal(), b=gold.Seal();
+            blue.Complete(b[2..]);
+            gold.Complete(a[2..]);
+            Require(right.View.Members(1).All(p=>!p.Withdrawing) &&
+                left.Match.Observe(Side.Gold).Members(1).SequenceEqual(right.View.Members(1)) &&
+                left.Match.Checksum()==right.Match.Checksum(),"Abmarsch nach Rückzug im Duell");
+        }
     }
 }
