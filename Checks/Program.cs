@@ -1,5 +1,11 @@
 using Redoubt;
 
+if (args is ["--serre-stufen",var series])
+{
+    SerreBalance.Run(series);
+    return;
+}
+
 if (args is ["--serre-einsatz"])
 {
     SerreEngagement.Run();

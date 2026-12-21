@@ -28,9 +28,10 @@ internal readonly record struct SerreDeadline(int Interrupt,int Win,int Progress
     }
 }
 
-internal sealed class SerrePlanner
+internal sealed class SerrePlanner(bool useHistory=true)
 {
     internal SerreObserver Observer { get; }=new();
+    private readonly SerreHistory history=new();
     private PlanningRoutes? previous;
     private int reinforceUntil;
     private static readonly int InfantryPower=MarchDecision.Power(Kind.Infantry,100);
@@ -53,12 +54,23 @@ internal sealed class SerrePlanner
         var report=Observer.Last!;
         var b=report.Sections[1];
         var deadline=SerreDeadline.For(view.Side,b,held);
+        bool advanced=difficulty==Difficulty.Schwer;
+        var expected=advanced && useHistory ? history.Observe(report,view.Side) : null;
         if (deadline.Win>remaining) return [];
+        bool lastChance=advanced && remaining-deadline.Win<Battle.CaptureTicks;
+        if (lastChance || b.Owner==view.Side.Other() || b.Capture.Claimant==view.Side.Other())
+            expected=null;
         bool lost=b.Owner==view.Side.Other();
         bool taking=b.Capture.Claimant==view.Side.Other();
-        bool assault=b.Visible>=3 || b.Visible>=2 && b.Approaching>0;
+        bool repeated=expected?.Zone==1 && b.Visible>=2 && b.From==expected.From;
+        bool assault=advanced && (b.Visible>=3 || b.Visible>=2 && b.Approaching>0);
         bool urgent=lost || taking || b.Capture.Contested;
-        bool reinforce=difficulty==Difficulty.Leicht ? lost : urgent || assault;
+        bool reinforce=difficulty switch
+        {
+            Difficulty.Leicht => lost,
+            Difficulty.Normal => urgent || b.Visible>=4 && b.Pressure>=100,
+            _ => urgent || assault || repeated || lastChance && b.Visible>=2
+        };
         // A single scout cannot mobilise the reserve. After a confirmed
         // assault, wait for eight quiet seconds before splitting the force.
         if (reinforce || view.Tick<reinforceUntil && b.Visible>0)
@@ -91,7 +103,9 @@ internal sealed class SerrePlanner
                 _ when taking && travel<=deadline.Interrupt => "Einnahme stören",
                 _ when taking => "Rückeroberung vorbereiten",
                 _ when b.Capture.Contested => "B umkämpft",
-                _ when assault => "Angriff auf B",
+                _ when repeated => "Wiederholter Vorstoß auf B",
+                _ when lastChance && reinforce => "Letzter Angriff auf B",
+                _ when reinforce => "Angriff auf B",
                 _ when fallen => "Führungsausfall an B",
                 _ when relief => "Ablösung an B",
                 _ => "B sichern"
@@ -102,8 +116,8 @@ internal sealed class SerrePlanner
         }
         if (assigned>0 && !urgent && !hold)
         {
-            plan.Reserve();
-            plan.Flanks(report,remaining);
+            plan.Reserve(expected,lastChance,difficulty);
+            if (!lastChance) plan.Flanks(report,remaining,difficulty,expected);
         }
         return plan.Changes;
     }
@@ -175,30 +189,48 @@ internal sealed class SerrePlanner
         }
 
         // Check the return route too, including one-way trench exits.
-        internal void Reserve()
+        internal void Reserve(SerrePush? expected,bool lastChance,Difficulty difficulty)
         {
             var line=view.Map.Lines[(int)view.Side];
+            // Once assigned, keep a viable reserve. Varying strength as
+            // stragglers join alone should not swap it with a flank guard.
             foreach (var spare in Columns.Where(c=>c.Travel!=null)
-                .OrderBy(c=>c.Power<MinimumPower).ThenByDescending(c=>c.Reserve)
+                .OrderByDescending(c=>c.Reserve).ThenBy(c=>c.Power<MinimumPower)
                 .ThenBy(c=>c.Travel).ThenBy(c=>c.Number))
             {
-                for (int depth=Platoon.Radius;depth>=Platoon.Radius/2;depth--)
+                // A column approaching from a flank can stage on that
+                // shoulder instead of crossing the guard's central route.
+                var existing=spare.Reserve ? spare.Group.Order!.Goal : (Cell?)null;
+                int gap=spare.Leader.Cell.Y-centre.Cell.Y;
+                int lane=existing is Cell at ? at.Y-centre.Cell.Y :
+                    Math.Abs(gap)>Platoon.Radius ? 2*Math.Sign(gap) : 0;
+                int depthLimit=difficulty==Difficulty.Schwer ? 4 : Platoon.Radius;
+                bool forward=expected?.Zone==1 || lastChance;
+                // If the forward post is blocked, fall back to the usual
+                // staging sites before releasing this column to a flank.
+                int nearest=Platoon.Radius/2;
+                for (int offset=0;offset<=depthLimit-nearest;offset++)
                 {
+                    int depth=forward ? nearest+offset : depthLimit-offset;
                     var post=line.Behind(centre.Cell,depth);
+                    if (depth==depthLimit && difficulty!=Difficulty.Leicht)
+                        post=post with { Y=post.Y+lane };
                     if (routes.Sites.Contains(post) || routes.Route(spare.Leader,post) is not { } approach ||
                         Travel(view,routes,spare.Leader with { Cell=post, MoveAt=tick },1) is not int back ||
                         back>Battle.CaptureTicks) continue;
-                    Send(spare,-1,post,Battle.ArrivalTicks(view,spare.Leader,approach),"Reserve für B");
+                    Send(spare,-1,post,Battle.ArrivalTicks(view,spare.Leader,approach),
+                        expected?.Zone==1 && depth==nearest ? "Reserve vorziehen" : "Reserve für B");
                     return;
                 }
             }
         }
 
-        internal void Flanks(SerreAssessment report,int remaining)
+        internal void Flanks(SerreAssessment report,int remaining,Difficulty difficulty,SerrePush? expected)
         {
             // A flank covers an approach to B. Prefer an existing mission
             // unless several contacts have appeared on the opposite approach.
-            bool Threatened(SerreSection s) => s.Visible>=3 || s.Capture.Claimant==view.Side.Other();
+            bool Threatened(SerreSection s) => difficulty!=Difficulty.Leicht &&
+                (s.Capture.Claimant==view.Side.Other() || difficulty==Difficulty.Schwer && s.Visible>=3);
             var flanks=report.Sections.Where(s=>s.Zone!=1).ToList();
             while (Columns.Count>0 && flanks.Count>0)
             {
@@ -207,18 +239,20 @@ internal sealed class SerrePlanner
                             let time=Travel(view,routes,c.Leader,flank.Zone)
                             let current=c.Group.Order?.Zone
                             where time<remaining && (current is not (0 or 2) || current==flank.Zone ||
-                                Threatened(flank) && report.Sections[current.Value].Pressure==0)
+                                (Threatened(flank) || expected?.Zone==flank.Zone) && report.Sections[current.Value].Pressure==0)
                             let post=view.Map.Zones[flank.Zone].Cell
                             let back=Travel(view,routes,c.Leader with { Cell=post, MoveAt=tick },1)
                             where back!=null && deadline.InTime(back.Value)
-                            orderby Threatened(flank) descending,current==flank.Zone descending,
+                            orderby Threatened(flank) descending,expected?.Zone==flank.Zone descending,
+                                current==flank.Zone descending,
                                 flank.Pressure descending,time,flank.Zone,c.Number
                             select (Column:c,Flank:flank,Time:time)).FirstOrDefault();
                 if (choice.Time is not int timeToFlank) break;
                 var section=choice.Flank;
                 flanks.Remove(section);
                 Send(choice.Column,section.Zone,view.Map.Zones[section.Zone].Cell,timeToFlank,
-                    Threatened(section) ? "Flankenangriff" : "Zugang zu B decken");
+                    Threatened(section) ? "Flankenangriff" :
+                    expected?.Zone==section.Zone ? "Wiederholter Flankenangriff" : "Zugang zu B decken");
             }
         }
     }
