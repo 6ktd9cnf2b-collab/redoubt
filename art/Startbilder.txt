@@ -191,3 +191,101 @@ atmosphere, tangible impasto at focal point, soft distant edges, sophisticated
 composition. No spectacle or glorification. Not a photograph, not CGI, no glossy
 fantasy concept art, no orange flames, no modern weaponry, no blood, no text, no
 watermark. Wide horizontal canvas.
+
+
+Für die fünf folgenden Somme-Bilder jeweils den gemeinsamen Absatz und
+den zugehörigen Ortsabsatz als eine Textvorgabe verwenden.
+
+Use case: historical-scene. A single original oil painting for a Great War game's
+menu, full bleed 16:10 wide landscape. NO text, graphics or borders. Somme,
+northern France, July 1916. Essential composition: entire LEFT 42% from top to
+bottom in very deep nearly black blue-umber foreground shadow, quiet continuous
+negative space for type added later. Confine ALL figures, light, horizon and sky
+to the RIGHT 58%. Natural irregular transition between dark and light. Show weary
+Imperial German infantry in 1916 field-grey wool with dark leather gear and plain
+matte grey-green German M1916 steel helmets with distinctive deep skirt covering
+ears and neck, small ventilation lug on side. Quietly human, melancholy.
+Authentic period European field painting, broad tactile bristle strokes, scraped
+paint, thick highlights, lost and found edges, canvas grain, atmospheric
+distance. No glorification, explosions, graphic violence, flags, insignia, modern
+equipment, WWII camouflage, fantasy, CGI, letters or watermark.
+
+Game/Workshop/Start/Somme-Feldgrau.webp
+
+Beaumont-Hamel, dawn. Looking out from the deep shadow of a timbered trench
+traverse. The LEFT is near-black earth and timbers. At x=75%, a young German
+sentry in three-quarter profile from chest up leans into the chalky lip of the
+parapet, looking to the left at the light through a gap in the sandbags. His
+weathered face is the focal point, a tired expression and soft sunrise edge
+light. Beyond him the pale, misty grass slopes of the Y ravine with scattered
+shell holes, wire, snapped stumps. A few vivid scarlet poppies on the earth near
+him. Ash blue, olive and warm cream.
+
+
+Game/Workshop/Start/Pozieres-Feldgrau.webp
+
+Pozières, July 23. The LEFT is the deep dark interior of a wrecked red brick
+cottage. Two German soldiers seen from behind in the right foreground, one
+sitting on a fallen beam with head bowed, one standing guard behind him. They
+look down an empty shattered Picardy village street towards skeletal roof beams
+and broken fruit trees below the low ridge. Vanishing point x=66%. Late afternoon
+light catches orange-red bricks, chalk plaster and blue slate against an opal
+sky. Long violet shadows.
+
+
+Game/Workshop/Start/LaBoisselle-Feldgrau.webp
+
+La Boisselle, early morning 1 July after the mine explosion. The LEFT is a dark
+near bank of fractured earth. View down over the tremendous steep empty bowl of
+the Lochnagar mine crater on chalk farmland. A stooping Imperial German
+infantryman backlit at x=80%, seen from behind with leather pack and a slung long
+wooden rifle, looks into the abyss, his silhouette about a third of picture
+height. A high broken rim of raw white chalk arcs into silver smoke. Fragments of
+distant red brick houses, open undulating fields, cool blue-white chalk dust
+glowing against umber and muted olive. No mountains.
+
+
+Game/Workshop/Start/Longueval-Feldgrau.webp
+
+Longueval, Delville Wood, 15 July. The LEFT is a massive near-black tree trunk
+and deep woodland shade. On the right three Bavarian German infantrymen with
+packs, one in profile in near foreground, two farther away, making their way
+single file through the lush undergrowth beside an arrow-straight woodland ride.
+Broken branches, ferns, torn bark, a glimpse of a crumbling little brick garden
+wall and cottages beyond. Striking dappled sun, golden flecks of morning light on
+leaf green, deep teal and silver forest haze, trees still leafy overhead.
+
+
+Game/Workshop/Start/Serre-Feldgrau.webp
+
+Serre, 1 July, pale yellow early sunlight. The LEFT is the near-black earthen
+wall of a field dugout. Looking out from the German line across the shallow dip
+of Railway Hollow with four little separated clumps of trees, grass and shell
+holes, a white chalk track snaking away into soft mist. On the RIGHT at x=80%,
+dramatic close-up silhouette of a German observer seen in left-facing profile
+from the waist up, holding field binoculars to his eyes with both hands, elbows
+on the sandbags. Wire posts along the ridge in the distance, blue-grey smoke
+trailing off in the breeze. Straw gold, sage, dusty blue. No buildings.
+
+
+Game/Workshop/Start/Karpaten-Russland.webp
+
+Use case: illustration-story. A single original horizontal 16:10 full bleed
+Secessionist colour woodcut poster, 1915. No text. Russian Imperial infantry on
+watch at the Uzhok Pass, forested Carpathians, winter 1915. Two Russian sentries
+standing near LEFT in profile looking RIGHT down into a snow-covered valley with
+a winding road. Tired faces, tall shaggy cylindrical fur papakha hats, long
+greatcoats, belts with pouches, boots, slung wooden-stock long rifles, no
+helmets. Behind them a round vermilion sun, centre x=32% y=46%. Wind-bent fir
+trees and bare beeches framing the RIGHT, layered rolling blue snowy wooded
+ridges, tiny file of marching infantry on winding road. Sophisticated, bold
+simplified silhouettes and expressive carved details. Exactly four flat printing
+colours: creamy bone paper, pale muted ice blue, midnight Prussian-blue ink and
+vermilion. Uneven letterpress ink, tactile paper grain. CRITICAL: all of the
+illustration happens in a broad band across the middle from 27% to 77% height.
+Leave the entire TOP QUARTER totally EMPTY unbroken light cream paper sky from
+left edge to right edge. All heads, trees and sun below top 27%. Lower quarter
+from 77% to bottom edge is the solid very dark midnight blue shadow mass of the
+ridge across the entire width, only a little print grain, empty and quiet. No
+border, gradient, frame, propaganda, insignia, red stars, writing, typography or
+watermark. Wide landscape.

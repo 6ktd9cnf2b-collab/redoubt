@@ -47,6 +47,8 @@ public sealed partial class CampaignRun(CampaignMission mission,Side player)
     public bool Bonus { get; private set; }
     public bool Fast { get; private set; }
     public int Stars { get; private set; }
+    internal bool Duel { get; init; }
+    internal Side? Winner { get; private set; }
     public int? DecisionTick { get; private set; }
     private readonly HashSet<int> convoy = [], passed = [], arrived = [];
     public string Status => Mission.Id switch
@@ -55,7 +57,7 @@ public sealed partial class CampaignRun(CampaignMission mission,Side player)
         Chapter.Longueval => $"Über A   {passed.Count}/3     ·     In B   {arrived.Count}/2",
         Chapter.Beaumont => $"Zwei Gräben   {Held/Battle.TicksPerSecond}/15 s",
         Chapter.Serre => $"Graben B   {Held/Battle.TicksPerSecond}/30 s",
-        _ when Mission.IsWinter => WinterStatus,
+        _ when Mission.IsWinter => WinterStatus(Player),
         _ => "300 Punkte"
     };
 
@@ -108,6 +110,7 @@ public sealed partial class CampaignRun(CampaignMission mission,Side player)
         Fast=tick<=Mission.Fast*Battle.TicksPerSecond;
         Stars=success ? 1+(Fast ? 1 : 0)+(Bonus ? 1 : 0) : 0;
         if (!success && (Mission.Limit==0 || tick<Mission.Limit*Battle.TicksPerSecond)) return false;
+        Winner=success ? Player : Player.Other();
         DecisionTick=tick;
         return true;
     }
@@ -117,11 +120,11 @@ public sealed partial class Battle
 {
     public CampaignRun? Campaign { get; private set; }
 
-    internal void BeginCampaign(CampaignMission mission,Side player)
+    internal void BeginCampaign(CampaignMission mission,Side player,bool duel=false)
     {
         if (mission.Id==Chapter.Serre) DeployPlatoons();
         if (mission.IsWinter) PrepareWinter(mission.Id);
-        Campaign=new(mission,player);
+        Campaign=new(mission,player) { Duel=duel };
         Campaign.Register(pieces.Values);
     }
 
@@ -137,6 +140,6 @@ public sealed partial class Battle
             }
         if (!decided) return;
         Finished=true;
-        winner=run.Stars>0 ? run.Player : run.Player.Other();
+        winner=run.Winner;
     }
 }

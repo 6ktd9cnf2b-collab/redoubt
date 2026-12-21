@@ -31,12 +31,17 @@ public partial class Lobby
                     !FileAccess.FileExists("user://nicht-uebernehmen.txt"),"Übernahme in den App-Container");
                 GD.Print("MIGRATION OK");
             }
-            foreach (int mode in new[]{0,1,3})
-            foreach (bool hosting in new[]{true,false})
+            for (int site=0;site<Practice.Maps.Count;site++)
+            foreach (var matchMode in DuelSettings.Modes(site))
+            foreach (bool hosting in Practice.Maps[site].IsWinter ? new[]{true,false} : new[]{site%2==0})
             {
-                SetMode(mode);
-                var matchMode=SelectedMode;
-                Click(network.GetGlobalRect().GetCenter());
+                var expected=new DuelSettings(site,matchMode,site==4 ? Side.Gold : Side.Blue);
+                // A guest can open the form from an entirely different map.
+                ChooseDuel(hosting ? site : 0);
+                Click(sides[(int)expected.Host].GetGlobalRect().GetCenter());
+                if (hosting && practiceSetups[0].Visible)
+                    Click(practiceSetups[DuelSettings.Modes(site).IndexOf(matchMode)].GetGlobalRect().GetCenter());
+                Click(start.GetGlobalRect().GetCenter());
                 await Frame();
                 Require(pairing.Visible && link==null,"Unbeabsichtigte Verbindung");
                 using var other=new DuelLink();
@@ -51,13 +56,15 @@ public partial class Lobby
                 }
                 else
                 {
-                    var waiting=other.InviteAsync(IPAddress.Loopback,new(1,matchMode,Side.Blue));
+                    var waiting=other.InviteAsync(IPAddress.Loopback,expected);
                     address.Text="127.0.0.1";
                     ticket.Text=other.Code;
                     Click(join.GetGlobalRect().GetCenter());
                     await waiting;
                 }
                 await Until(()=>accept.Visible,"Freigabe");
+                Require(other.Settings==expected && connectionDetails.Text.Contains(GameType(matchMode)) &&
+                    connectionDetails.Text.Contains(expected.Map.Name),"Einladung "+expected);
                 Require(game==null && ticket.Text=="" && invitation.Text=="127.0.0.1","Gegenstelle bestätigen");
                 var agreed=other.ConfirmAsync();
                 await Frame();
@@ -69,9 +76,11 @@ public partial class Lobby
                 var opponent=other.CreateDuel();
                 Require(active.Current.Match.Seed==opponent.Session.Match.Seed,"Gemeinsamer Startwert");
                 Require(active.Player==other.Player.Other() && active.Location==other.Settings.Map &&
+                    active.Stage==expected.Mission && active.Current.Match.Campaign?.Mission==expected.Mission &&
                     active.FrontMode==(matchMode==DuelMode.Front) && !active.Current.Match.Paused,"Netzwerkspiel gestartet");
                 active.CheckInstruments();
-                Press(Key.Q);
+                if (active.Stage?.Exit!=null && hosting) Click(active.ColumnButton(false).GetCenter());
+                else Press(Key.Q);
                 active.CheckStripSelection();
                 if (matchMode==DuelMode.Trenches)
                     Click(InfantryOrder(active,OrderKind.Capture,2));
@@ -101,7 +110,7 @@ public partial class Lobby
                 await Until(()=>game==null,"Rückkehr");
                 await Frame();
                 Require(!pairing.Visible && link==null,"Automatischer Neuaufbau");
-                GD.Print($"NETZWERK · {GameType(matchMode)} · {other.Settings.Map.Name}");
+                GD.Print($"NETZWERK · {GameType(matchMode)} · {other.Settings.Map.Name} · {active.Player}");
             }
             GD.Print("NETZWERK OK");
             GetTree().Quit();

@@ -31,13 +31,14 @@ public partial class Main
         {
             var m=run.Mission;
             int limit=m.Limit;
-            Title($"{m.Index+1}/{m.Chapters.Count}   ·   {(m.IsWinter ? m.Name : m.CampaignName)}",24,88,18,Brass);
+            Title(duel!=null ? $"1 gegen 1   ·   {m.Name}" :
+                $"{m.Index+1}/{m.Chapters.Count}   ·   {(m.IsWinter ? m.Name : m.CampaignName)}",24,88,18,Brass);
             if (m.IsWinter)
             {
                 Text(m.Task(Player),229,78,15,Ivory);
-                Text(run.Status,655,78,15,Brass);
-                Text($"+   {m.FirstGoal(Player)}       +   {m.SecondGoal(Player)}",229,96,14,Muted);
-                Text(run.NextHint,827,96,14,Ivory);
+                Text(run.WinterStatus(Player),655,78,15,Brass);
+                Text(duel!=null ? m.Rule : $"+   {m.FirstGoal(Player)}       +   {m.SecondGoal(Player)}",229,96,14,Muted);
+                Text(Player==run.Player ? run.NextHint : m.Tip(Player),827,96,14,Ivory);
             }
             else
             {
@@ -54,7 +55,7 @@ public partial class Main
         void Row(string s,int y,Color color,int size=17) => Text(s,c.X,c.Y+y,size,color,true);
         string title=view.Finished ? view.Outcome : briefing ? Stage!=null ?
             $"{Stage.CampaignName}   ·   {Stage.Name}" : "Wechselnde Front" : "Pause";
-        if (Stage is { Last:true } && view.Outcome=="Sieg") title=Stage.CampaignName+" abgeschlossen";
+        if (duel==null && Stage is { Last:true } && view.Outcome=="Sieg") title=Stage.CampaignName+" abgeschlossen";
         Row(title,-75,Ivory,26);
         Line(c+new Vector2(-305,-54),c+new Vector2(305,-54),Hairline);
         if (view.Front is { } front)
@@ -74,6 +75,13 @@ public partial class Main
         else if (session.Match.Campaign is { } run)
         {
             var m=run.Mission;
+            if (duel!=null)
+            {
+                Row($"1 gegen 1   ·   {m.Name}",-16,Brass,20);
+                Row(m.Task(Player),17,Ivory);
+                Row(run.Result,53,Muted);
+                return;
+            }
             Row(m.Task(Player),-29,Ivory,18);
             string Extra(bool met) => !view.Finished ? "+  " : run.Stars>0 && met ? "✓  " : "–  ";
             Row(Extra(run.Fast)+m.FirstGoal(Player),-6,Brass);

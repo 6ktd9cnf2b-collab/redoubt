@@ -1,3 +1,18 @@
+# 1 gegen 1 und freie Übung · 21. Dezember 2026
+
+Auf dem M2 Pro mit Godot 4.8 .NET, Metal und Forward+ bestand der
+[Menütest](../Game/TitleCheck.cs) bei 1600 × 900 und 1600 × 1004 sowie
+im signierten macOS-Export bei 1024 × 640. Die [Aufnahmen](Startbilder.md)
+zeigen die Kartenwahl, die Seitenbilder und den Wechsel zur Übung.
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| Spielkern | `./pruefen.sh` und die Netzwerkprüfung bestanden. Alle elf Somme-Duelle erreichten nach 240 Schritten ihren Referenzwert. Bei allen drei Winteraufträgen stimmten beide Simulationen bis zur Entscheidung für jede der beiden Seiten überein. Die Duelle vergaben keine Sterne. |
+| Netzwerkmenü | 17 Starts mit einer lokalen Gegenstelle deckten alle 14 Kombinationen aus Ort und Spielart ab, am Uschok-Pass jeweils beide Seiten. Eine Partie zwischen zwei physischen Macs wurde nicht geprüft. |
+| macOS-Export | Pakettest, alle 22 Übungsstarts, Übungsheft, HQ-Gefecht und die Tests beider Kampagnen bestanden. Die Signaturprüfung war erfolgreich. |
+
+[Netzwerkprüfung wiederholen](Netzwerk.md#prüfungen-wiederholen) · [Spielarten je Ort](Spielhandbuch.md#1-gegen-1-im-netzwerk)
+
 # Freie Übung auf allen Karten · 20. Dezember 2026
 
 Im signierten macOS-Export auf dem M2 Pro mit Godot 4.8 .NET, Metal 4.0

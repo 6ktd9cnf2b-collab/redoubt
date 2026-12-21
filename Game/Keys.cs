@@ -90,8 +90,15 @@ public partial class Lobby
 
     private void DrawKeys()
     {
-        bool winter=game is { Practice:true, Location.IsWinter:true };
+        bool winter=game is { Location.IsWinter:true };
+        bool online=game?.Connection!=null;
         var keys=allKeys && winter ? PassKeys(game!.Current.View.Own.Any(p=>p.Kind.Artillery())) : bindings;
+        if (online && allKeys)
+        {
+            string[] sessionKeys=[..keys[5].Where(row=>row.Split('|')[0] is not ("F3" or "R" or "Leertaste" or "Esc")),
+                "Leertaste|Verlassen oder weiterspielen","Esc|Abbrechen, abwählen oder Menü"];
+            keys=[..keys[..5],sessionKeys];
+        }
         var o = SheetOrigin;
         var muted = new Color("b8c5c0");
         var rule = new Color("41534f");
@@ -124,7 +131,7 @@ public partial class Lobby
             Row(192,"Klick oder Rahmen ziehen",winter ? "Wähle Trupps auf der Karte und speichere links eigene Gruppen." :
                 "Wähle Trupps auf der Karte. Links findest du Gruppen, Züge und Gebäude.");
             Row(236,"Rechtsklick oder Ctrl-Klick","Auf den Boden klicken schickt die Auswahl dorthin.");
-            Row(280,"Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");
+            Row(280,game is { Location.Zones.Count:2 } ? "Rauten A und B" : "Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");
             if (game is { Practice:true, Location.TrenchVictory:true })
                 Row(324,"F3   ·   Seite wechseln","Übernimm die andere Seite. Bereits erteilte Aufträge bleiben bestehen.");
             else Row(324,"Zielbuchstaben","Klicke die Raute an. Die Buchstaben sind keine Befehlstasten.");
@@ -132,8 +139,10 @@ public partial class Lobby
             Row(448,"Trackpad","Mit zwei Fingern wischen verschiebt die Karte. Spreizen zoomt.");
             Row(492,"C   /   H   /   Tab","C zeigt die Auswahl, H das HQ. Halte Tab für die ganze Karte.");
             Row(536,"Esc   /   S   /   J","Esc bricht ab oder hebt die Auswahl auf. S hält an, J gibt frei.");
-            Row(580,"Leertaste   /   F4","Spiel pausieren oder fortsetzen. F4 öffnet die Tonregler.");
-            Row(624,"R   ·   Neu starten","Im Gefecht erst bestätigen. In Übungen und nach Spielende sofort.");
+            Row(580,"Leertaste   /   F4",online ? "Menü öffnen. Die Zeit läuft weiter. F4 öffnet die Tonregler." :
+                "Spiel pausieren oder fortsetzen. F4 öffnet die Tonregler.");
+            if (online) Row(624,"Zur Auswahl","Trennt die Verbindung für beide. Zum Neustart erneut einladen.");
+            else Row(624,"R   ·   Neu starten","Im Gefecht erst bestätigen. In Übungen und nach Spielende sofort.");
         }
         else for (int col=0;col<3;col++)
         {
@@ -155,8 +164,10 @@ public partial class Lobby
                 y+=50;
             }
         }
-        if (allKeys) Text("R im Gefecht bestätigen, sonst sofort neu starten.",831,686,12,muted);
-        Text(winter ? "Freie Übung   ·   Beide Seiten haben feste Trupps. Übe ohne Zeitlimit und Wertung. F2 regelt die Autonomie der Fußtrupps." :
+        if (allKeys && !online) Text("R im Gefecht bestätigen, sonst sofort neu starten.",831,686,12,muted);
+        Text(online ? "1 gegen 1   ·   Die Zeit läuft auch im Menü weiter. F2 regelt die Autonomie. Seitenwechsel und Neustart sind gesperrt." :
+            winter && game!.Stage is { } stage ? stage.Name+"   ·   "+stage.Task(game.Player) :
+            winter ? "Freie Übung   ·   Beide Seiten haben feste Trupps. Übe ohne Zeitlimit und Wertung. F2 regelt die Autonomie der Fußtrupps." :
             "Gelernte KI   ·   Aus lässt F2 unverändert. Ein nutzt das Modell für Gegner und freie Trupps auf Stufe 4. Automatisch / CPU / GPU in der Pause.",38,707,14,accent);
         Text("Mac    ·    Cmd = Befehlstaste     /     Alt = Wahltaste     /     Shift = Umschalt     /     Ctrl + Klick = Rechtsklick",38,730,14,muted);
     }

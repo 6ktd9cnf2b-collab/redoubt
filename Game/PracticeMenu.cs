@@ -5,6 +5,7 @@ using System;
 public partial class Lobby
 {
     private int practiceSetup;
+    private Button duelBack=null!;
     private readonly Button[] practiceSetups = new Button[CampaignMission.Winter.Count];
     private readonly TextureButton[] thumbnails = new TextureButton[Practice.Maps.Count];
     private Scenario PracticeMap
@@ -32,11 +33,12 @@ public partial class Lobby
     private void SelectPractice(Scenario map)
     {
         (location,practiceSetup)=PracticeSelection(map);
-        if (map.IsWinter) practiceSetup=Stage.Index;
+        if (map.IsWinter) practiceSetup=duel ? Offer.Mission!.Index : Stage.Index;
     }
 
     private void SetupPractice()
     {
+        duelBack=Choice("‹ Kartenwahl",46,646,356,()=>ShowPage(Page.Duel,location));
         for (int i=0;i<places.Length;i++)
         {
             int index=i;
@@ -54,23 +56,29 @@ public partial class Lobby
         for (int i=0;i<practiceSetups.Length;i++)
         {
             int index=i;
-            practiceSetups[i]=Choice("",682+172*i,502,164,()=>{practiceSetup=index; Refresh();});
+            practiceSetups[i]=Choice("",682+172*i,502,164,()=>
+            {
+                if (duel) duelMode=DuelSettings.Modes(location)[index];
+                else practiceSetup=index;
+                Refresh();
+            });
         }
     }
 
     private void RefreshPractice()
     {
-        bool free=practice && !book;
-        policyMenu.Root.Visible=book || !Map.IsWinter;
+        bool tiles=duel || practice && !book;
+        duelBack.Visible=duel;
+        foreach (var b in modes) b.Visible=!duel || b==exercise;
+        policyMenu.Root.Visible=!duel && (book || !Map.IsWinter);
         for (int i=0;i<places.Length;i++)
         {
             var place=places[i];
-            thumbnails[i].Visible=free;
-            place.Visible=free || !book && !campaign && i<Somme.Maps.Count;
+            thumbnails[i].Visible=tiles;
+            place.Visible=tiles || !book && !campaign && i<Somme.Maps.Count;
             if (!place.Visible) continue;
-            // Keep the battlefield pins for competitive play. Free practice
-            // spans two fronts, so each location gets a landscape thumbnail.
-            if (free)
+            // Practice and duels span both fronts. Solo games use the Somme pins.
+            if (tiles)
             {
                 place.Position=thumbnails[i].Position+new Vector2(0,77);
                 place.Size=new(255,45);
@@ -81,24 +89,27 @@ public partial class Lobby
                 place.Size=new(i==0 ? 213 : 146,45);
             }
         }
-        int count=!free ? 0 : Map.IsWinter ? CampaignMission.Winter.Count : Practice.Variants(Map).Count;
+        var choices=DuelSettings.Modes(location);
+        int count=duel ? choices.Length : !tiles ? 0 : Map.IsWinter ? CampaignMission.Winter.Count : Practice.Variants(Map).Count;
         for (int i=0;i<practiceSetups.Length;i++)
         {
             var button=practiceSetups[i];
             button.Visible=count>1 && i<count;
             if (!button.Visible) continue;
-            button.Text=Map.IsWinter ? CampaignMission.Winter[i].Name : i==0 ? "Grundkarte" : "Grabenabschnitte";
+            button.Text=duel ? GameType(choices[i]) : Map.IsWinter ? CampaignMission.Winter[i].Name : i==0 ? "Grundkarte" : "Grabenabschnitte";
+            button.AddThemeFontSizeOverride("font_size",duel ? 15 : 17);
             button.Position=new(682+(count==2 ? 259 : 172)*i,502);
             button.Size=new(count==2 ? 249 : 164,45);
         }
-        Highlight(practiceSetups,practiceSetup);
+        Highlight(practiceSetups,duel ? choices.IndexOf(duelMode) : practiceSetup);
     }
 
     private void PaintPractice()
     {
         panel.DrawRect(new Rect2(0,0,610,638),paper);
         panel.DrawRect(thumbnails[location].GetRect().Grow(1),accent,false,3);
-        Label("Beide Seiten führen   ·   Ohne Gegner, Zeitlimit und Wertung",46,625,16,ink);
+        Label(duel ? "Direkte Verbindung   ·   Einladen oder beitreten" :
+            "Beide Seiten führen   ·   Ohne Gegner, Zeitlimit und Wertung",46,625,16,ink);
     }
 
     private string PracticeDescription => Map.IsWinter ? CampaignMission.Winter[practiceSetup].Id switch
@@ -111,8 +122,8 @@ public partial class Lobby
 
     private void PaintSetup()
     {
-        Label(Map.IsWinter ? "Startaufstellung" : "Kartenvariante",682,491,18,light,true);
+        Label(duel ? "Spielart" : Map.IsWinter ? "Startaufstellung" : "Kartenvariante",682,491,18,light,true);
         if (!practiceSetups[0].Visible)
-            Label("Grundkarte   ·   Drei Züge je Seite",682,532,18,accent);
+            Label(duel ? GameType(duelMode) : "Grundkarte   ·   Drei Züge je Seite",682,532,18,accent);
     }
 }

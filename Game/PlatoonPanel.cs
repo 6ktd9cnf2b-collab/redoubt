@@ -42,7 +42,7 @@ public partial class Main
     private ZKey zKey;
     private bool PlatoonShortcut(InputEvent input)
     {
-        if (WinterPractice) return false;
+        if (Location.IsWinter) return false;
         if (Stopped || input is InputEventMouseButton { Pressed:true })
         {
             zKey=ZKey.Up;

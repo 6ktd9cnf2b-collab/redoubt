@@ -71,7 +71,8 @@ gegenüber. Im **Passangriff** entscheidet die Höhe B. Beim **Nachschub**
 zählt jede Last, die über A und B nach Sianki gelangt. Im **Rückzug**
 führst du zwei erschöpfte Trupps ins Ungtal oder versuchst, die Kehre A
 vor ihrer Ankunft einzunehmen. Alle drei Missionen sind von beiden Seiten
-spielbar. Deine Einsatzgruppe steht zu Beginn fest.
+spielbar. Deine Einsatzgruppe steht zu Beginn fest. Unter **1 gegen 1**
+und **Üben** sind alle drei Aufstellungen sofort verfügbar.
 
 [Spielanleitung](docs/Spielhandbuch.md#kampagne-karpatenwinter-1915) ·
 [Historische Quellen und Spielentscheidungen](docs/Karpatenwinter-1915.md) ·
@@ -79,16 +80,19 @@ spielbar. Deine Einsatzgruppe steht zu Beginn fest.
 
 ## Fünf Orte an der Somme
 
-In **Beaumont-Hamel** und **Pozières** spielst du gegen den Computer
-oder [zu zweit über das Netzwerk](docs/Spielhandbuch.md#1-gegen-1-im-netzwerk).
-Für den Computergegner gibt es die Stufen Leicht, Normal und Schwer.
+Alle fünf Orte sind [zu zweit über das Netzwerk](docs/Spielhandbuch.md#1-gegen-1-im-netzwerk)
+oder als freie Übung spielbar. In **Beaumont-Hamel** und **Pozières**
+kannst du außerdem gegen den Computer auf Leicht, Normal oder Schwer spielen.
 Wähle für eine direkte Partie **1 gegen 1**. Ihr braucht dieselbe Spielversion,
 eine erreichbare IP-Adresse und einen neuen Einmalcode. Beide bestätigen den
 Start. Es gibt keinen zentralen Spielserver.
 
-In der [Grabenherrschaft](docs/Spielhandbuch.md#grabenherrschaft)
-zählt jeder Abschnitt im Rennen auf 300 Punkte. Im [HQ-Gefecht](docs/Spielhandbuch.md#schnellstart-im-gefecht)
-baust du deine Basis aus und versuchst, das gegnerische Hauptquartier zu zerstören.
+Im [HQ-Gefecht](docs/Spielhandbuch.md#schnellstart-im-gefecht) baust du deine
+Basis aus und versuchst, das gegnerische Hauptquartier zu zerstören.
+Auf den drei Grabenkarten **Beaumont-Hamel**, **Pozières** und **Serre**
+gibt es im Duell zwei weitere Spielarten. In der
+[Grabenherrschaft](docs/Spielhandbuch.md#grabenherrschaft) zählt jeder
+Abschnitt im Rennen auf 300 Punkte.
 
 Bei [Wechselnde Front](docs/Spielhandbuch.md#wechselnde-front) hast du
 75 Sekunden pro Runde. Wer den markierten Abschnitt länger hält, gewinnt

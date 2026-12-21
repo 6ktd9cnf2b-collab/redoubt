@@ -22,9 +22,29 @@ public partial class Lobby
 
     private static string GameType(DuelMode mode) => mode switch
     {
-        DuelMode.Front=>"Wechselnde Front", DuelMode.Trenches=>"Grabenherrschaft", _=>"HQ-Gefecht"
+        DuelMode.Front=>"Wechselnde Front", DuelMode.Trenches=>"Grabenherrschaft",
+        DuelMode.Headquarters=>"HQ-Gefecht", _=>DuelSettings.MissionFor(mode)!.Name
     };
-    private DuelMode SelectedMode => moving ? DuelMode.Front : trenches ? DuelMode.Trenches : DuelMode.Headquarters;
+    private DuelMode duelMode;
+    private DuelMode SelectedMode => duel ? duelMode :
+        moving ? DuelMode.Front : trenches ? DuelMode.Trenches : DuelMode.Headquarters;
+    private DuelSettings Offer => new(location,SelectedMode,side);
+
+    private void ChooseDuel(int index)
+    {
+        var choices=DuelSettings.Modes(index);
+        var mode=SelectedMode;
+        if (practice && index==location)
+            mode=Map.IsWinter ? choices.Single(m=>DuelSettings.MissionFor(m)?.Index==practiceSetup) :
+                !Map.TrenchVictory ? DuelMode.Headquarters :
+                duelMode==DuelMode.Front ? DuelMode.Front : DuelMode.Trenches;
+        duelMode=choices.Contains(mode) ? mode : choices[0];
+        location=index;
+        duel=true;
+        practice=book=campaign=moving=trenches=false;
+        practiceSetup=0;
+        Refresh();
+    }
 
     private void SetupNetwork()
     {
@@ -117,8 +137,17 @@ public partial class Lobby
         accept.Hide();
         connectionForm.Show();
         cancel.Text="Zurück   Esc";
-        connectionDetails.Text=$"Deine Einladung   ·   {Map.Name}   /   {GameType(SelectedMode)}\nDu spielst für {Map.Unit(side)}.";
+        connectionDetails.Text=MatchDetails(Offer,side);
         connectionStatus.Text=status;
+    }
+
+    private static string MatchDetails(DuelSettings settings,Redoubt.Side player)
+    {
+        var map=settings.Map;
+        string title=$"{map.Name}   /   {GameType(settings.Mode)}";
+        return settings.Mission is { } m ?
+            $"{title}   ·   {map.Unit(player)}\n{m.Task(player)}   ·   Zeitlimit {m.Limit} s" :
+            $"{title}\nDu spielst für {map.Unit(player)}.";
     }
 
     private void CloseNetwork()
@@ -131,7 +160,7 @@ public partial class Lobby
             return;
         }
         panel.Show();
-        network.GrabFocus();
+        (duel ? start : network).GrabFocus();
     }
 
     private async void Connect(bool host)
@@ -151,7 +180,7 @@ public partial class Lobby
         {
             if (host)
             {
-                var opening=attempt.InviteAsync(IPAddress.Parse(ip),new(location,SelectedMode,side));
+                var opening=attempt.InviteAsync(IPAddress.Parse(ip),Offer);
                 invitation.Text=attempt.Code;
                 invitation.Show();
                 connectionDetails.Text=$"Deine IP-Adresse   ·   {ip}\nEinmalcode   ·   Zum Kopieren markieren";
@@ -170,7 +199,7 @@ public partial class Lobby
             invitation.Text="";
             invitation.Hide();
             var setup=attempt.Settings;
-            connectionDetails.Text=$"{setup.Map.Name}   /   {GameType(setup.Mode)}\nDu spielst für {setup.Map.Unit(attempt.Player)}.";
+            connectionDetails.Text=MatchDetails(setup,attempt.Player);
             connectionStatus.Text="Prüfe die Gegenstelle. Beide müssen innerhalb von zwei Minuten bestätigen.\nDie Spielzeit läuft auch bei offenen Menüs weiter.";
             invitation.Text=attempt.RemoteAddress.ToString();
             invitation.Show();

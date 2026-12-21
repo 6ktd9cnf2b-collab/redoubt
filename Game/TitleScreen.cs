@@ -9,7 +9,7 @@ internal sealed record MenuItem(string Text, Action? Select=null, string Note=""
 
 internal sealed record MenuPage(TitleScreen.Motif Picture, MenuItem[] Rows, MenuItem[] Footer,
     string Heading="", string Subtitle="", string Series="", string Unit="", string Order="",
-    MenuItem? Start=null, MenuItem[]? Navigation=null);
+    MenuItem? Start=null, MenuItem[]? Navigation=null, Redoubt.Side Army=Redoubt.Side.Blue);
 
 internal partial class TitleScreen : TextureRect
 {
@@ -73,7 +73,8 @@ internal partial class TitleScreen : TextureRect
         Hide();
         page=model;
         entries=[..page.Rows,..(page.Start==null ? [] : new[]{page.Start}),..page.Navigation ?? [],..page.Footer];
-        Texture=GD.Load<Texture2D>($"{Folder}{Picture}.webp");
+        string suffix=model.Army==Redoubt.Side.Blue ? "" : Picture==Motif.Karpaten ? "-Russland" : "-Feldgrau";
+        Texture=GD.Load<Texture2D>($"{Folder}{Picture}{suffix}.webp");
         bool paper=Picture==Motif.Meldeblock;
         print.Size=paper ? new(528,720) : Size;
         print.Position=paper ? new(652,30) : Vector2.Zero;
@@ -165,7 +166,10 @@ internal partial class TitleScreen : TextureRect
             };
             int i=index-FooterStart;
             if (Picture==Motif.Karpaten)
-                return i==1 ? new(x+184,y,w-368,46) : new(i==0 ? x : x+w-184,y,184,46);
+            {
+                float middle=w-184*(page.Footer.Length-1);
+                return i==1 ? new(x+184,y,middle,46) : new(i==0 ? x : x+middle+(i-1)*184,y,184,46);
+            }
             float width=w/page.Footer.Length;
             return new(x+i*width,y,width,46);
         }

@@ -97,7 +97,7 @@ public partial class Lobby
     private void RefreshBook()
     {
         foreach (var b in practiceModes) b.Visible = practice;
-        foreach (var b in levels) b.Visible = !practice;
+        foreach (var b in levels) b.Visible = !practice && !duel;
         foreach (var b in lessonModes) b.Visible = book;
         foreach (var b in opponents) b.Visible = book && CanOppose;
         comparison.Visible=book && SelectedLesson.Start.Id==LessonBook.Mass;

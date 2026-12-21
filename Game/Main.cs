@@ -217,7 +217,7 @@ public partial class Main : Node3D
         }
         else if (!session.Ended)
             ActionButton(briefing ? "Losspielen" : "Fortsetzen", Resume);
-        if (session.Ended && view.Outcome=="Sieg" && Stage is { Last:false })
+        if (Connection==null && session.Ended && view.Outcome=="Sieg" && Stage is { Last:false })
             ActionButton("Weiter   →",()=>NextMission?.Invoke());
         if (!briefing && Connection==null)
             ActionButton("Neu starten", RequestRestart);
@@ -493,7 +493,7 @@ public partial class Main : Node3D
                         recordMessage = LessonRecords.Finish(attempt,view.Tick);
                         if (attempt.March!=null) CompareMarch(attempt.Lesson);
                     }
-                    if (session.Match.Campaign is { Stars:>0 } completed)
+                    if (duel==null && session.Match.Campaign is { Stars:>0 } completed)
                         recordMessage=FinishMission?.Invoke(completed) ?? "";
                     if (duel!=null)
                     {

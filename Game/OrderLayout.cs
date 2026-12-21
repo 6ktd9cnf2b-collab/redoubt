@@ -165,8 +165,8 @@ public partial class Main
         }
         if (current.Units.Length==0)
         {
-            string hint=WinterPractice && session.Selection.Count==0 ? "Trupps auf der Karte oder links eine Gruppe wählen" :
-                WinterPractice && SelectedBuilding is {Kind:Kind.HQ} ? "HQ   ·   Feste Einsatzgruppe am Uschok-Pass" :
+            string hint=Location.IsWinter && session.Selection.Count==0 ? "Trupps auf der Karte oder links eine Gruppe wählen" :
+                Location.IsWinter && SelectedBuilding is {Kind:Kind.HQ} ? "HQ   ·   Feste Einsatzgruppe am Uschok-Pass" :
                 session.Selection.Count==0 ? "Trupps auf der Karte oder links eine Gruppe oder einen Zug wählen" :
                 SelectedBuilding is {Kind:Kind.HQ} ? BuildingMenu==null ? "HQ   ·   Zum Bauen das HQ erneut auswählen" :
                     "HQ   ·   Baukarte wählen und auf der Karte platzieren" :

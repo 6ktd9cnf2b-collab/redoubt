@@ -36,9 +36,87 @@ internal static class DuelChecks
         CheckOwnership(settings);
         CheckLimits(settings);
         CheckTrainingEdits(settings);
+        CheckMaps();
+    }
+
+    private static void CheckMaps()
+    {
+        Scenario[] sites=[Somme.Beaumont,Somme.Pozieres,Somme.LaBoisselle,Somme.Longueval,Somme.Serre,Uschok.Map];
+        Require(Practice.Maps.SequenceEqual(sites),"Ortsnummern der Einladung");
+        Reject(()=>new DuelSettings(-1,DuelMode.Front,Side.Blue).Encode());
+        Reject(()=>new DuelSettings(256,DuelMode.Headquarters,Side.Blue).Encode());
+        Reject(()=>DuelSettings.Decode([4,6,0,0]));
+        for (int i=0;i<sites.Length;i++)
         foreach (var mode in Enum.GetValues<DuelMode>())
-        for (int location=0;location<2;location++)
-            Replay(new(location,mode,location==0 ? Side.Blue : Side.Gold));
+        {
+            bool valid=mode switch
+            {
+                DuelMode.Headquarters=>i<5,
+                DuelMode.Trenches or DuelMode.Front=>i is 0 or 1 or 4,
+                _=>i==5
+            };
+            foreach (var host in Enum.GetValues<Side>())
+            {
+                var offer=new DuelSettings(i,mode,host);
+                byte[] bytes=[4,(byte)i,(byte)mode,(byte)host];
+                if (!valid)
+                {
+                    Reject(()=>offer.Encode());
+                    Reject(()=>DuelSettings.Decode(bytes));
+                    continue;
+                }
+                Require(offer.Encode().SequenceEqual(bytes) && DuelSettings.Decode(bytes)==offer,"Angebot "+offer);
+                var expected=mode is DuelMode.Trenches or DuelMode.Front ?
+                    i==4 ? Somme.SerreSections : Somme.TrenchMaps[i] : sites[i];
+                Require(offer.Map==expected,"Gelände "+offer);
+                if (expected.IsWinter) ReplayWinter(offer);
+                else if (host==Side.Blue) Replay(offer);
+            }
+        }
+    }
+
+    private static void ReplayWinter(DuelSettings settings)
+    {
+        var a=new Duel(settings,Side.Blue,1915);
+        var b=new Duel(settings,Side.Gold,1915);
+        var left=a.Session;
+        var right=b.Session;
+        var run=left.Match.Campaign!;
+        var mission=run.Mission;
+        Require(mission==settings.Mission && mission==CampaignMission.Winter[(int)settings.Mode-3] &&
+            !left.Match.Rules.Computer && !left.Match.Rules.Score && !left.SwitchSide(),"Winterregeln");
+        // Exercise both outcomes. With the defenders drawn away, route the
+        // Austrian column using only commands available to a network player.
+        bool advance=settings.Host==Side.Blue;
+        if (advance)
+        {
+            int x=40;
+            foreach (var unit in right.View.Own.Where(p=>p.Kind.GroundTroop()))
+                right.Submit(new(PlayerAction.Target,Units:[unit.Id],Point:new(x++,6)));
+            if (mission.Id==Chapter.PassAttack)
+                left.Order([left.View.Own.First(p=>p.Kind==Kind.Infantry).Id],OrderKind.Capture,1);
+            else if (mission.Id==Chapter.Withdrawal)
+                left.Order(run.ConvoyIds,OrderKind.Retreat);
+        }
+        int next=0;
+        while (!left.Ended && left.Match.Tick<mission.Limit*Battle.TicksPerSecond)
+        {
+            if (advance && mission.Id==Chapter.Supply && next<=2 &&
+                (next==0 || run.ConvoyIds.All(id=>run.Waypoint(id)!=mission.Map.Zones[next-1])))
+            {
+                if (next<2) left.Order(run.ConvoyIds,OrderKind.Capture,next);
+                else left.Submit(new(PlayerAction.Target,Units:[..run.ConvoyIds],Point:Uschok.Sianki.Cell));
+                next++;
+            }
+            byte[] blue=a.Seal(), gold=b.Seal();
+            a.Complete(gold[2..]);
+            b.Complete(blue[2..]);
+            Require(left.Match.Checksum()==right.Match.Checksum(),"Winter nicht synchron");
+        }
+        Require(left.Ended && right.Ended && left.View.Outcome==(advance ? "Sieg" : "Niederlage") &&
+            right.View.Outcome==(advance ? "Niederlage" : "Sieg") && run.Stars==0 && right.Match.Campaign!.Stars==0,
+            $"Winterduell {settings} · {run.Result}");
+        Console.WriteLine($"1 gegen 1 · Uschok-Pass {mission.Name} · {settings.Host} · {run.Result}");
     }
 
     private static void Commitments(DuelSettings settings)
@@ -267,9 +345,13 @@ internal static class DuelChecks
         }
         Require(left.Match.Tick==240 && right.View.Own.Any(p=>p.Kind==Kind.Officer),"Ausbildung im Gleichschritt");
         // The same reference states must hold across OS, language and CPU.
-        ulong[] reference=[0x669943C4B790B898,0xF0BB9A28136715AE,0x124FF3F648706025,
-            0x35FDD85FD4FEF6CA,0x61312173819AD13E,0x4D47CAF71B03FE30];
+        ulong[][] reference=[
+            [0x669943C4B790B898,0x124FF3F648706025,0x61312173819AD13E],
+            [0xF0BB9A28136715AE,0x35FDD85FD4FEF6CA,0x4D47CAF71B03FE30],
+            [0x6A21898A9BC3185C], [0x4C4FA31DC812EDFA],
+            [0x4B5839589AF3F126,0x3A1F9C87B328052F,0xE46B903D43E9E00A]
+        ];
         Console.WriteLine($"1 gegen 1 · {map.Name} {settings.Mode} · {left.Match.Checksum():X16}");
-        Require(left.Match.Checksum()==reference[2*(int)settings.Mode+settings.Location],"Referenzspiel weicht ab");
+        Require(left.Match.Checksum()==reference[settings.Location][(int)settings.Mode],"Referenzspiel weicht ab");
     }
 }

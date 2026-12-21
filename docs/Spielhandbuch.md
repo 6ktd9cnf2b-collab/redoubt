@@ -33,9 +33,21 @@ selben Schritt, endet die Partie unentschieden.
 
 ### 1 gegen 1 im Netzwerk
 
-Spielt in **Beaumont-Hamel** oder **Pozières** ein HQ-Gefecht, eine Partie
-Grabenherrschaft oder Wechselnde Front. Ihr braucht dieselbe Spielversion.
-Für das neue Netzwerkprotokoll 2 müssen beide ihre App aktualisieren.
+Alle sechs Orte stehen euch sofort offen. Der Einladende bestimmt
+die Karte, die Spielart und seine Seite.
+
+| Ort | Spielarten im Duell |
+| --- | --- |
+| Beaumont-Hamel, Pozières und Serre | HQ-Gefecht, Grabenherrschaft und Wechselnde Front |
+| La Boisselle und Longueval | HQ-Gefecht mit zwei Kontrollzonen |
+| Uschok-Pass | Passangriff, Nachschub und Rückzug |
+
+Am Pass gelten die [Aufträge und Zeitlimits der Winterkampagne](#kampagne-karpatenwinter-1915).
+Ein Sieg im Duell bringt keine Sterne und verändert den Kampagnenstand nicht.
+Über **Üben** unten im Kartenmenü kannst du die Karte vor der Einladung
+erkunden. **1 gegen 1** führt dich mit derselben Seite und Kartenvariante zurück.
+
+Ihr braucht dieselbe Spielversion mit dem erweiterten Kartenangebot.
 Beide Rechner müssen sich direkt über **TCP-Port 41916** erreichen können.
 Am einfachsten geht das im selben privaten Netzwerk oder in einem bereits
 eingerichteten privaten VPN. Redoubt richtet keine Portfreigaben ein.
@@ -90,11 +102,11 @@ keine unveränderte Software. Mehr über [Schutz und Datenmenge](Netzwerk.md).
 
 ### Wechselnde Front
 
-Wähle Beaumont-Hamel oder Pozières. Der weiße Ring markiert das Ziel.
+Wähle Beaumont-Hamel oder Pozières, im Duell auch Serre. Der weiße Ring markiert das Ziel.
 Die erste Runde zählt für B, danach folgen A und C. Nach C beginnt die
 Folge von vorn. Oben siehst du die verbleibende Zeit und wie lange beide
 Seiten das Ziel schon gehalten haben. **15 Sekunden vor dem Wechsel**
-erscheint das nächste Ziel für dich und den Computer.
+erscheint das nächste Ziel für beide Seiten.
 
 Nach **75 Sekunden** entscheidet die längere Besitzzeit. Bei Gleichstand
 wechselt das Ziel ohne Rundensieg. Die erste Seite mit **zwei Rundensiegen**
@@ -274,8 +286,9 @@ Du kannst bei jedem Zoom Trupps auswählen und Befehle erteilen.
 Die freie Fläche unter der Gebäudeliste gehört zum Spielfeld.
 Unten links bleibt die Minikarte sichtbar. Halte **Tab** für die taktische Karte.
 
-Auf beiden Karten ersetzen drei zusätzliche Gräben im Mittelfeld die
-bisherigen Zonen. Jeder hat sieben zusammenhängende Felder und drei
+Grabenherrschaft gibt es in Beaumont-Hamel und Pozières, im Duell auch
+in Serre. Drei Gräben im Mittelfeld ersetzen die bisherigen Zonen.
+Jeder hat sieben zusammenhängende Felder und drei
 Ausstiege mit Leitern an beiden Wänden. Nur Bodentrupps **im markierten
 Abschnitt** zählen. Sanitäter nehmen keine Gebiete ein und verhindern
 auch keine gegnerische Einnahme. Ein anderer Trupp genügt. Weitere Trupps verkürzen die Zeit
@@ -480,8 +493,8 @@ Bestzeit aus. Menschliche Versuche fließen nicht ins KI-Training ein.
 
 Unter **Üben** kannst du sofort an allen sechs Orten üben.
 Wähle die Karte, gegebenenfalls die Variante, deine Startseite und
-**Übung starten**. Wenn du aus der Kampagnenauswahl oder einem
-Grabenmodus zu **Üben** wechselst, ist die passende Karte vorausgewählt.
+**Übung starten**. Wenn du aus der Kampagnenauswahl, einem Duell oder
+einem Grabenmodus zu **Üben** wechselst, ist die passende Karte vorausgewählt.
 Mit den Pfeilen neben **Variante** oder **Aufstellung** änderst du die Auswahl.
 
 Über **Details** kannst du die sechs Orte und ihre Varianten auch in der
@@ -1758,8 +1771,8 @@ der vorderen Grabenlinien auf der jeweiligen Karte. Der angezeigte
 Radius zählt vom aktuellen Standort des Geschützes.
 
 Die schwere Artillerie kostet **630 Nachschub** und kann alle **30 Sekunden**
-feuern. Von geeigneten Standorten rund um das eigene HQ erreicht sie auf
-beiden Karten auch die hinteren gegnerischen Gräben. Das gegnerische HQ
+feuern. Von geeigneten Standorten rund um das eigene HQ erreicht sie in
+Beaumont-Hamel und Pozières auch die hinteren gegnerischen Gräben. Das gegnerische HQ
 ist für sie als direktes Ziel gesperrt, auch von vorgezogenen Stellungen.
 Im HQ-Gefecht können zufällige Treffer und Flächenschaden das HQ beschädigen.
 

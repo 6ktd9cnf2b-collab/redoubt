@@ -6,12 +6,12 @@ Geländefoto des markierten Ortes. **Esc** führt eine Ebene zurück.
 
 | Hauptmenü | Kartenwahl |
 | :---: | :---: |
-| [![Meldeblock mit rot markiertem Gefecht](screenshots/startbilder/meldeblock.webp)](screenshots/startbilder/meldeblock.webp) | [![Zwei Karten zur Auswahl und eine Aufnahme der Gräben](screenshots/startbilder/kartenwahl.webp)](screenshots/startbilder/kartenwahl.webp) |
+| [![Meldeblock mit rot markiertem Gefecht](screenshots/startbilder/meldeblock.webp)](screenshots/startbilder/meldeblock.webp) | [![Sechs Karten im Duell und eine Aufnahme von Pozières](screenshots/startbilder/kartenwahl.webp)](screenshots/startbilder/kartenwahl.webp) |
 
-- **Gefecht** und **1 gegen 1** öffnen die Wahl zwischen Beaumont-Hamel und
-  Pozières. Auf der Karte stellst du die Spielart und deine Seite ein.
-  Im [Netzwerk](Spielhandbuch.md#1-gegen-1-im-netzwerk) folgt die Einladung
-  oder der Beitritt erst nach **Netzwerk**.
+- **Gefecht** bietet Beaumont-Hamel und Pozières gegen den Computer an.
+- **1 gegen 1** öffnet alle sechs Karten. Wähle die Spielart und deine
+  Seite. Über **Netzwerk** kannst du [jemanden einladen oder einer Partie
+  beitreten](Spielhandbuch.md#1-gegen-1-im-netzwerk).
 - **Kampagnen** zeigt die Sterne für die Somme und den Karpatenwinter.
   Die fünf Somme-Missionen führen zu unterschiedlichen Karten. Am Uschok-Pass
   blätterst du direkt auf dem Winterplakat durch die freigeschalteten Missionen.
@@ -30,6 +30,10 @@ Aufträgen und Zusatzsternen. Von dort kommst du mit **Hauptmenü** oder
 **Esc** zum Meldeblock. Nach der Rückkehr aus einer direkt vom Kartenmenü
 gestarteten Partie kannst du dort deine Einstellungen ändern.
 
+Unten im Kartenmenü wechselst du direkt zwischen **1 gegen 1** und
+**Üben**. Karte, Seite und Aufstellung bleiben dabei erhalten. So kannst
+du zum Beispiel den Nachschubweg am Pass vor einer Einladung erkunden.
+
 | Beaumont-Hamel | Pozières |
 | :---: | :---: |
 | [![Blick aus dem Graben in Richtung Y-Schlucht](screenshots/startbilder/somme.webp)](screenshots/startbilder/somme.webp) | [![Beschädigte Häuser an der Dorfstraße](screenshots/startbilder/pozieres.webp)](screenshots/startbilder/pozieres.webp) |
@@ -38,20 +42,33 @@ gestarteten Partie kannst du dort deine Einstellungen ändern.
 | **Serre** | **Uschok-Pass** |
 | [![Beobachter am Rand von Railway Hollow](screenshots/startbilder/serre.webp)](screenshots/startbilder/serre.webp) | [![Die Winterkolonne und die erste Mission am Pass](screenshots/startbilder/karpaten.webp)](screenshots/startbilder/karpaten.webp) |
 
+## Seitenwahl
+
+Mit **Seite** oder **Startseite** wechselst du auch das Motiv. An der
+Somme siehst du die Alliierten oder deutsche Soldaten, am Uschok-Pass
+die Truppen Österreich-Ungarns oder Russlands.
+
+| Deutsches Reich bei Beaumont-Hamel | Österreich-Ungarn am Uschok-Pass |
+| :---: | :---: |
+| [![Deutscher Soldat im Graben bei Beaumont-Hamel](screenshots/startbilder/duell-somme.webp)](screenshots/startbilder/duell-somme.webp) | [![Österreichisch-ungarische Kolonne im Schnee](screenshots/startbilder/duell-uschok.webp)](screenshots/startbilder/duell-uschok.webp) |
+
 ## Motive und Herkunft
 
-Die fünf Gemälde orientieren sich an den Ortsbeschreibungen und Quellen
-im [Somme-Dossier](Somme-1916.md). Die Bilder verdichten die Blickachsen
-für die Menüschrift. Trupps, Abzeichen, Schäden und Lichtstimmung sind
-künstlerische Annahmen. Für die Winterkolonne dienen die
-[Feldkappen, Mäntel und Lasten am Uschok-Pass](Uschok-Truppen.md) als
-Anhaltspunkte. Die rote Sonne gehört zur Plakatgestaltung.
+Die zehn Somme-Gemälde orientieren sich an den Ortsbeschreibungen und
+Uniformvergleichen im [Somme-Dossier](Somme-1916.md). Feldgrau und
+Stahlhelm machen die deutsche Seite erkennbar. Wie viele Helme die
+einzelnen Trupps bereits erhalten hatten, bleibt offen. Die Bilder
+verdichten die Blickachsen für die Menüschrift. Trupps, Abzeichen,
+Schäden und Lichtstimmung sind künstlerische Annahmen. Für die beiden
+Winterplakate dienen die [Kopfbedeckungen, Mäntel und Lasten am
+Uschok-Pass](Uschok-Truppen.md) als Anhaltspunkte. Die rote Sonne
+gehört zur Plakatgestaltung.
 
 Für den Kartentisch diente die [Lagekarte von Pozières vom 23. Juli 1916,
 Blatt 38](https://www.awm.gov.au/collection/C3416751) als historischer
 Anhaltspunkt. Die Karte und das Gruppenfoto sind frei gestaltet.
 
-Die sieben [Hintergründe](../Game/Workshop/Start) wurden für Redoubt mit
+Die 13 [Hintergründe](../Game/Workshop/Start) wurden für Redoubt mit
 dem integrierten ImageGen-Werkzeug aus [Textvorgaben](../art/Startbilder.txt)
 ohne fremde Bildvorlagen erstellt. Die kleine Aufnahme auf dem Tisch
 zeigt jeweils die Spielvorschau der Karte. Die Mohnblüte ist eine eigene

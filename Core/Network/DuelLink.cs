@@ -67,6 +67,7 @@ public sealed class DuelLink : IDisposable
 
     internal async Task InviteAsync(IPAddress local,DuelSettings settings,int port,TimeSpan limit)
     {
+        settings.Validate();
         Begin();
         if (!IsUnicast(local)) throw new ArgumentException(nameof(local));
         using var key=ECDsa.Create(ECCurve.NamedCurves.nistP256);
