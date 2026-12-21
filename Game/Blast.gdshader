@@ -39,8 +39,9 @@ void fragment() {
     vec2 uv = UV - .5;
     float r = length(uv);
     if (r > .5) discard;
-    // Negative heat selects the soft halo around a moving tracer.
-    vec4 colour = puff.z < 0. ? vec4(3.2,1.37,.19,.68*exp(-20.*r*r)) : smoke(uv,r);
+    // Negative heat selects roof glow (-2) or a tracer halo (-1).
+    vec4 colour = puff.z < -1. ? vec4(2.2,.36,.025,puff.y*exp(-16.*r*r)) :
+        puff.z < 0. ? vec4(3.2,1.37,.19,.68*exp(-20.*r*r)) : smoke(uv,r);
     ALBEDO = colour.rgb;
     ALPHA = colour.a;
 }

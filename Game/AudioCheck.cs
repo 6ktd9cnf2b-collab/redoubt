@@ -105,6 +105,33 @@ public partial class Main
             Aim();
             await Wait(.15);
             Check(listener!.IsCurrent() && Screen(toRight).X>FieldArea.GetCenter().X,"Hörpunkt rechts");
+            var beforeFlight=view;
+            try
+            {
+                var plane=new Piece(9202,Player.Other(),Kind.Biplane,toRight,100)
+                    { Flight=new Flight(FlightPhase.Outbound,new(toRight.X,toRight.Y),0,2.25f,Throttle:.83f) };
+                view=view with { Contacts=[plane] };
+                UpdateSpatial();
+                var engine=motors[plane.Id];
+                var drone=await Measure();
+                Check(drone.Y>drone.X*1.35f && engine.Bus==SoundBank.Bus(Sound.Distance),"Doppeldecker von rechts");
+                session.Match.Paused=true;
+                UpdateSpatial();
+                Check(engine.StreamPaused,"Motor pausiert");
+                session.Match.Paused=false;
+                UpdateSpatial();
+                Check(!engine.StreamPaused,"Motor läuft wieder");
+                view=beforeFlight;
+                UpdateSpatial();
+                Check(!engine.Playing && motors.Count==0,"Motor nach Sichtverlust");
+                GD.Print($"MOTOR OK · {drone}");
+            }
+            finally
+            {
+                view=beforeFlight;
+                session.Match.Paused=false;
+            }
+            await Wait(.15);
             if (Location.IsSerre)
             {
                 var gun=view.Own.First(p=>p.Kind==Kind.Field);

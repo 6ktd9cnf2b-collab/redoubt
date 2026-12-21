@@ -1384,6 +1384,11 @@ Danach Godot importieren und die neuen Dateien einschließlich der
 Importeinstellungen prüfen. Die [Quellen und Rechte](../Game/Tonquellen.txt)
 werden im Lizenzfenster mitgeliefert.
 
+[SpatialAudio.cs](../Game/SpatialAudio.cs) erzeugt für die Doppeldecker
+eine eigene zweisekündige Monoschleife aus Sinusschwingungen. Die Tonhöhe
+folgt dem Gashebel. Der Regler für Gefechtsgeräusche gilt auch für Motoren.
+Ein gegnerisches Flugzeug hat nur während des Sichtkontakts eine Tonquelle.
+
 Mit `--sommetest` misst [AudioCheck.cs](../Game/AudioCheck.cs) beide Kanäle
 im Spiel, prüft Kameradrehung, Draufsicht, Zoom, Pegel, Pause und die
 Überblendung. Bei zusätzlichem `--hoerprobe` und `--aufnahme=<Ordner>`
@@ -1784,6 +1789,25 @@ Ein neuer Einschlag verdrängt die Gruppe am betroffenen Ort.
 Die Importdateien halten Godots automatische Detailstufen für diese
 Modelle ausgeschaltet. Die Materialbilder brauchen Mipmaps und lineare
 Farbwerte. Danach wie oben neu importieren und exportieren.
+
+### Gefechtsbild prüfen
+
+`--benchmark --effekte` prüft in Beaumont-Hamel und mit
+`--pozieres --graeben` in Pozières beide Seiten. Die künstlichen Testlagen
+in [BlastCheck.cs](../Game/BlastCheck.cs) stellen MG-Salve, Einsturz,
+Splitter, Tiefflug und Aufstieg am Graben für die Kamera nach.
+`--aufnahme=<Ordner>` schreibt Vergleichsbilder. Das Flugzeug wirft seinen
+Schatten im Licht der jeweiligen Karte. `--startbildtest` prüft das
+Abschalten des Kamerabebens vor dem Einstieg.
+
+Die Leuchtspuren und das Feuer verwenden die Blender-Modelle aus
+[effects.py](../art/effects.py), Erde und Splitter die aus
+[works.py](../art/works.py). Beim Einsturz sinkt das zuvor sichtbare
+Gebäude 0,74 Sekunden lang in die Ruine. Der gemeinsame Shader
+[Subsidence.gdshaderinc](../Game/Subsidence.gdshaderinc) blendet dabei die
+Flagge sofort aus. Nur ein beobachteter Verlust löst den Einsturz aus.
+Dachrauch übernimmt die Windrichtung der Explosionen. Er fließt nicht
+in die Sichtberechnung ein.
 
 Der Benchmark prüft den Import aller Varianten und die Ausdehnung
 der Kasernen. `--benchmark --ausstattung` prüft zusätzlich die Positionen

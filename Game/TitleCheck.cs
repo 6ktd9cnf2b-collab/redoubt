@@ -233,6 +233,8 @@ public partial class Lobby
             Pick("Anzeige");
             Press(Key.Left);
             Require(currentSize==pendingSize && currentSize==resolution.Selected,"Fenstergröße erst nach Bestätigung");
+            Pick("Kamerabeben");
+            Require(!cameraShake,"Kamerabeben ausschalten");
             Pick("Bildrate");
             Require(activeFps==40,"Bildrate über Optionen");
             Pick("Gelernte KI");
@@ -245,6 +247,7 @@ public partial class Lobby
             Press(Key.Escape);
             Pick("Steuerung lernen");
             Pick("Geführt");
+            Require(game is { CameraShake:false },"Anzeigeoption in die Partie übernehmen");
             Require(game!=null && introActive && !title.Visible,"Geführten Einstieg starten");
             Press(Key.Key2);
             Require(!title.Visible,"Kein Startbild während der Partie");

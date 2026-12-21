@@ -38,6 +38,8 @@ public partial class Lobby : Control
     private const int DefaultFps = 30;
     private OptionButton frameRate = null!;
     private OptionButton resolution = null!;
+    private bool cameraShake=true, saveDisplay;
+    private const string DisplayFile="user://anzeige.cfg";
     private int activeFps = DefaultFps;
     private double activity;
     private double nextRefresh;
@@ -281,7 +283,7 @@ public partial class Lobby : Control
 
     private void SetupFrameRate(bool persist)
     {
-        const string file = "user://anzeige.cfg";
+        saveDisplay=persist;
         // The network test exits setup before creating the display controls.
         frameRate = new OptionButton();
         frameRate.Position = new(1096,86);
@@ -298,8 +300,9 @@ public partial class Lobby : Control
         if (persist)
         {
             using var config = new ConfigFile();
-            if (config.Load(file)==Error.Ok)
+            if (config.Load(DisplayFile)==Error.Ok)
             {
+                cameraShake=config.GetValue("Anzeige","Kamerabeben",true).AsBool();
                 int saved = config.GetValue("Anzeige","FPS",DefaultFps).AsInt32();
                 if (frameRate.GetItemIndex(saved)>=0) activeFps = saved;
             }
@@ -309,11 +312,17 @@ public partial class Lobby : Control
         {
             activeFps = frameRate.GetItemId((int)index);
             WakeDisplay();
-            if (!persist) return;
-            using var config = new ConfigFile();
-            config.SetValue("Anzeige","FPS",activeFps);
-            if (config.Save(file)!=Error.Ok) GD.PushWarning("Bildrate konnte nicht gespeichert werden");
+            SaveDisplay();
         };
+    }
+
+    private void SaveDisplay()
+    {
+        if (!saveDisplay) return;
+        using var config=new ConfigFile();
+        config.SetValue("Anzeige","FPS",activeFps);
+        config.SetValue("Anzeige","Kamerabeben",cameraShake);
+        if (config.Save(DisplayFile)!=Error.Ok) GD.PushWarning("Anzeige konnte nicht gespeichert werden");
     }
 
     private void DisplayOptions()
@@ -663,7 +672,7 @@ public partial class Lobby : Control
         Hide();
         introActive=intro;
         bool training=!journalMode && lesson==null && connection==null && comparison==null && ContestSetup;
-        game = new Main { Connection=connection, Comparison=comparison,
+        game = new Main { CameraShake=cameraShake, Connection=connection, Comparison=comparison,
             Variants=connection?.Settings.Options ?? lesson?.Options ??
                 (journalMode || comparison!=null ? StandardRules : MatchRules),
             Location = journalMode ? checkpoint==null ? JournalExercises.Attack : JournalExercises.Defence :

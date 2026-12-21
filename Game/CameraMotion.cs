@@ -15,6 +15,40 @@ public partial class Main
     private bool edgeActive, followScreenTop;
     private Vector2 edgeSpeed;
 
+    internal bool CameraShake { get; init; } = true;
+    private Vector2 shakePixels;
+
+    // Displace a fresh projection, never the map pivot. Simultaneous hits
+    // share one bounded impulse. Only use effects known to this player.
+    internal static Vector2 Shock(BattleView seen,Vector3 centre,float span,float fraction)
+    {
+        float gain=0;
+        Vector2 impulse=default;
+        foreach (var hit in seen.Explosions)
+        {
+            if (hit.Kind is not (Kind.Heavy or Kind.Field)) continue;
+            float age=hit.Age(seen.Tick)+fraction;
+            if (age<0 || age>=.38f) continue;
+            float dx=hit.At.X-centre.X, dz=hit.At.Y-centre.Z;
+            float weight=(hit.Kind==Kind.Heavy ? 2.8f : 1.65f) *
+                (1-Mathf.SmoothStep(1,Mathf.Min(8,span*.68f+1),Mathf.Sqrt(dx*dx+dz*dz))) *
+                (1-Mathf.SmoothStep(10,24,span)) * Mathf.Pow(1-age/.38f,2);
+            if (weight<=gain || !seen.Visible(hit.At)) continue;
+            gain=weight;
+            impulse=new Vector2(.51f*Mathf.Sin(53*age+hit.Id),Mathf.Cos(68*age))*gain;
+        }
+        return impulse;
+    }
+
+    private void UpdateShock()
+    {
+        var offset=CameraShake && !Stopped && !Tactical && drag==null && lineDrag==null
+            ? Shock(view,focus,camera.Size,(float)elapsed) : Vector2.Zero;
+        if (offset==shakePixels) return;
+        shakePixels=offset;
+        Aim();
+    }
+
     private void StopEdge()
     {
         edgeActive = followScreenTop = false;
