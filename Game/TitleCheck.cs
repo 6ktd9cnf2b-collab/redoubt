@@ -197,6 +197,14 @@ public partial class Lobby
                 {
                     Pick("Variante");
                     Require(Map==Practice.Variants(map)[1] && title.Picture==pictures[i],"Übungsvariante");
+                    if (map==Somme.Serre)
+                    {
+                        Pick("Variante");
+                        Require(RollingSetup && Map==Somme.SerreSections,"Feuerwalze in der Kartenwahl");
+                        Pick("Übung starten");
+                        Require(game?.Current.Match.DrillAttacker==side,"Start der Feuerwalze");
+                        await BackFromMatch();
+                    }
                 }
                 Press(Key.Escape);
                 Require(page==Page.Practice,"Zurück zur freien Übung");

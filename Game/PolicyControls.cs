@@ -135,6 +135,6 @@ public partial class Main
         root.OffsetRight=363;
         root.OffsetTop=Exercise!=null ? 229 : 189;
         root.OffsetBottom=root.OffsetTop+67;
-        actions.VisibilityChanged+=()=>root.Visible=Connection==null && !Location.IsWinter && actions.Visible && !session.Ended;
+        actions.VisibilityChanged+=()=>root.Visible=Connection==null && Comparison==null && !Location.IsWinter && actions.Visible && !session.Ended;
     }
 }

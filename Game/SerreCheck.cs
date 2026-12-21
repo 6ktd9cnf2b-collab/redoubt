@@ -8,6 +8,47 @@ using Side = Redoubt.Side;
 
 public partial class Lobby
 {
+    private void StartComparison(char variant,Side army)
+    {
+        side=army;
+        difficulty=Difficulty.Schwer;
+        defaultAutonomy=Autonomy.Support;
+        Launch(null,comparison:variant);
+    }
+
+    private async Task CheckComparison()
+    {
+        try
+        {
+            await Frame();
+            var before=sommeStars.ToArray();
+            foreach (var army in Enum.GetValues<Side>())
+            foreach (char variant in "AB")
+            {
+                StartComparison(variant,army);
+                var active=game ?? throw new Exception("Spieltest nicht gestartet");
+                active.SetProcess(false);
+                await Frame();
+                Press(Key.Enter);
+                var session=active.Current;
+                Require(!policy.Enabled && !active.PausePolicy.Root.Visible && session.Player==army &&
+                    session.View.DefaultAutonomy==Autonomy.Support,"gleiche Ausgangslage");
+                string Play() => SerreTrial.Play(session,true,()=>active._Process(Session.StepSeconds),
+                    zone=>Click(active.ZoneBadge(zone),MouseButton.Right));
+                string first=Play();
+                GD.Print($"SERRE-PAAR {variant} {first}");
+                await Frame();
+                Click(active.DialogButton("Neu starten"));
+                Require(first==Play() && before.SequenceEqual(sommeStars),"Wiederholung und Kampagnenstand");
+                Return();
+                await Frame();
+            }
+            GD.Print("SERRE-PAAR OK");
+            GetTree().Quit();
+        }
+        catch (Exception e) { GD.PrintErr(e); GetTree().Quit(1); }
+    }
+
     private async Task CheckSerre(bool pictures)
     {
         try

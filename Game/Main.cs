@@ -56,9 +56,11 @@ public partial class Main : Node3D
     internal event Action<int>? NewLayout;
     public bool Practice { get; init; }
     internal int PracticeSetup { get; init; }
+    private bool FireDrill => Practice && Location==Somme.SerreSections && PracticeSetup==2;
     public Lesson? Exercise { get; init; }
     public bool FrontMode { get; init; }
     public CampaignMission? Stage { get; init; }
+    internal char? Comparison { get; init; }
     // The local path and trench markings on the chalk are independent of the HUD layout.
     private bool PozieresTrenchMatch => Location==Somme.TrenchMaps[1] && Stage==null && Exercise==null && !FrontMode;
     internal Func<CampaignRun,string>? FinishMission;
@@ -76,7 +78,7 @@ public partial class Main : Node3D
         // otherwise coincides with the first order during play.
         session.Select([view.Platoons[0].Leader!.Value],false);
         if (serrePrepared) return;
-        var preview=new Session(()=>run.Mission.Create(InitialSide,1916),InitialSide,Level);
+        var preview=new Session(()=>run.Mission.Create(InitialSide,1916,Comparison=='A'),InitialSide,Level);
         preview.Step();
         preview.Select([preview.View.Platoons[0].Leader!.Value],false);
         preview.Order(preview.Selection,OrderKind.Capture,1);
@@ -98,6 +100,8 @@ public partial class Main : Node3D
         {
             Battle CreateMatch()
             {
+                if (Comparison!=null) return Stage!.Create(InitialSide,1916,Comparison=='A');
+                if (FireDrill) return Battle.RailwayHollow(InitialSide);
                 int seed=args.Contains("--wintertest") || args.Contains("--sommetest") && Location.IsWinter
                     ? 1915 : scripted || args.Contains("--sommetest") ? 1916 : System.Random.Shared.Next();
                 if (Stage!=null) return Stage.Create(InitialSide,seed);
@@ -208,7 +212,7 @@ public partial class Main : Node3D
             child.QueueFree();
         }
         actions.Visible = Stopped;
-        PausePolicy.Root.Visible=Connection==null && !Location.IsWinter && Stopped && !session.Ended;
+        PausePolicy.Root.Visible=Connection==null && Comparison==null && !Location.IsWinter && Stopped && !session.Ended;
         if (Stopped) PausePolicy.Refresh();
         hud.QueueRedraw();
         if (!Stopped)
@@ -236,13 +240,13 @@ public partial class Main : Node3D
         }
         else if (!session.Ended)
             ActionButton(briefing ? "Losspielen" : "Fortsetzen", Resume);
-        if (Connection==null && session.Ended && view.Outcome=="Sieg" && Stage is { Last:false })
+        if (Connection==null && Comparison==null && session.Ended && view.Outcome=="Sieg" && Stage is { Last:false })
             ActionButton("Weiter   →",()=>NextMission?.Invoke());
         if (!briefing && Connection==null)
             ActionButton("Neu starten", RequestRestart);
         if (session.Attempt is { AwaitingPrediction:false } run && !briefing)
             LessonActions(run);
-        ActionButton("Zur Auswahl", () => Back?.Invoke());
+        ActionButton(Comparison!=null ? "Test beenden" : "Zur Auswahl", () => Back?.Invoke());
         if (view.Finished && Exercise==null)
             ActionButton("Schlachtfeld", InspectRuins);
         if (!session.Ended && !briefing) ActionButton("Ton   F4",()=>OpenSound?.Invoke());
@@ -294,6 +298,11 @@ public partial class Main : Node3D
         Inspecting = false;
         EndPlaytest("Neustart");
         session.Restart();
+        if (Comparison!=null)
+        {
+            session.Match.SetAutonomy(Player,InitialAutonomy);
+            session.Match.SetSuccession(Player,platoonBook.Mode=Succession.Suggest);
+        }
         lastPreset=null;
         ResetAttempt();
     }
@@ -947,6 +956,7 @@ public partial class Main : Node3D
         bool right = button.ButtonIndex == MouseButton.Right || button.ButtonIndex == MouseButton.Left && button.CtrlPressed;
         if (!right && button.ButtonIndex != MouseButton.Left)
             return;
+        if (!right && FireDrill && RollingClick()) return;
         if (right && (blueprint != null || Targeting))
         {
             DiscardPlot();

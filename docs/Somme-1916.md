@@ -132,7 +132,45 @@ Wertungsabschnitte mit sieben Feldern hinzu. Ihre Mittelpunkte A
 (37,8), B (41,19) und C (45,32) sind Spielziele. Ausgangsbesitz,
 Punkte, Offiziersersatz und die Aufstellung der drei Züge im Heft
 liegen in den [Aufgabendefinitionen](../Core/Exercises.cs). In der
-Kampagne startet jede Seite mit der Aufstellung der freien Übung.
+Kampagne startet jede Seite mit der regulären Aufstellung der freien Übung.
+
+### Feuerunterstützung westlich von Serre
+
+Für den Abschnitt der 94. Brigade stehen zwei Zeiten nebeneinander.
+[Rickmans Bericht, Eintrag 7.20 Uhr](https://www.pals.org.uk/rickman.htm)
+schildert den Aufbruch der ersten Welle unter fast sofortigem MG- und
+Gewehrfeuer. Im [Bataillonstagebuch, 1. Juli, Absätze zur Aufstellung
+und zum Angriff](https://pals.org.uk/pals_diary.htm) steht 7.30 Uhr für
+den angesetzten Angriff. Die [Rekonstruktion für 7.30 Uhr, Absätze 1–4
+und Anm. 6](https://pals.org.uk/map0730.htm) unterscheidet den Weg der
+vorderen Wellen ins Niemandsland, das Warten am Boden und den weiteren
+Vorstoß beim Verlegen des Feuers. Rauch bei Nairne Trench schützte die
+linke Flanke nur unzureichend vor seitlichem Feuer.
+
+Die Darstellung, die gesamte Artillerie habe schon um 7.20 Uhr aufgehört,
+passt schlecht zu den bei [A. C. Jackson, *VIII Corps Artillery on 1st
+July 1916*, Absätze zu 6.25–7.30 Uhr und Anm. 1–8](https://www.pals.org.uk/artillery.htm)
+verglichenen Berichten. Schwere Haubitzen verlegten ihr Feuer ab 7.20 Uhr.
+Die Divisionsartillerie setzte an der vorderen Linie 18-Pfünder und
+4,5-Zoll-Haubitzen ein. Die 165. und 169. Brigade der Royal Field
+Artillery berichten noch für die letzten zehn Minuten von intensivem
+Feuer, letztere auch von dichter Rauch- und Staubentwicklung. Die
+Kriegstagebücher WO 95/824, 825, 2349 und 2366 sind hier mittelbar
+über Jackson ausgewertet. Das genaue Feuerprogramm für einzelne Felder
+unseres Ausschnitts lässt sich daraus nicht ableiten.
+
+**Freie Übung.** Das Spiel verdichtet diese Situation auf den Weg zur
+erfundenen Zone B. Die britischen Feldhaubitzen und das deutsche MG
+verwenden die vorhandenen [Modelle und Ausrüstungsbelege](#mg-und-artillerie-im-juli-1916).
+Die exakte Ausführung und Stellung jeder Waffe bei Railway Hollow sind
+offen. Zwei weit vorgezogene Geschütze, vier gleichmäßige Verlegungen,
+die Umkehr der Feuerrichtung und die unmittelbare Steuerung durch den
+Spieler machen Reichweite, Zeitwahl und Eigengefährdung vergleichbar.
+Die deutsche Angriffsrolle mit 10,5-cm-Haubitzen gegen ein britisches
+Vickers-MG ist eine frei gespiegelte Aufgabe. Die Truppzahlen, Druckwerte
+und Erholungszeiten sind Spielparameter. Die Übung übernimmt weder eine
+historische Verlustquote noch eine Aussage über die Moral eines Verbandes.
+Es wurden keine fremden Bilder oder neuen Modelle eingebunden.
 
 ### Bekleidung, Ausstattung und Quellenrechte beider Karten
 

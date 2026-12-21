@@ -11,10 +11,11 @@ public partial class Main
 {
     // Opt in per launch. Only game actions and the public changes shown by
     // DrawCaptureNotice are recorded, never raw input or enemy orders.
-    private sealed class Playtest(string directory, Autonomy initial, bool scripted)
+    private sealed class Playtest(string directory, Autonomy initial, bool scripted, Session session, char? variant)
     {
         private record Capture(int Tick, string Trench, Side? Previous, Side Owner);
-        private record Input(int Tick, string Action, int[] Units, string Feedback, Cell? Target, Cell? End);
+        private record Input(int Tick, string Action, int[] Units, string Feedback, Cell? Target, Cell? End,
+            int[]? Leaders);
         private readonly List<Capture> captures = [];
         private readonly List<Input> inputs = [];
 
@@ -22,27 +23,41 @@ public partial class Main
             captures.Add(new(tick,Letter(index),previous,owner));
 
         internal void Record(int tick, string action, IEnumerable<int> ids, string feedback,
-            Cell? target = null, Cell? end = null) =>
-            inputs.Add(new(tick,action,ids.ToArray(),feedback,target,end));
+            Cell? target = null, Cell? end = null)
+        {
+            var units=ids.ToArray();
+            int[]? leaders=variant==null ? null : session.View.Platoons
+                .Where(g=>g.Leader is int id && units.Contains(id)).Select(g=>g.Number).ToArray();
+            inputs.Add(new(tick,action,units,feedback,target,end,leaders));
+        }
 
-        internal void Save(Session session, BattleView view, string reason)
+        internal void Save(BattleView view, string reason)
         {
             if (view.Tick==0 && inputs.Count==0) return;
+            object? serre=null;
+            if (session.Match.Campaign is { Serre: { } ledger } run)
+            {
+                var losses=ledger.Losses(view);
+                serre=new { Variant=variant, run.Held, ledger.Longest, ledger.Owner, run.Stars,
+                    ledger.InitialCount, losses.Lost, ledger.Recruited, losses.LostRecruits };
+            }
             var report = new
             {
                 Scripted = scripted, Map = view.Map.Name, Player = view.Side, session.Difficulty,
+                Serre=serre,
                 session.Match.Seed, InitialLevel = (int)initial+1, FinalLevel = (int)view.DefaultAutonomy+1,
                 Battle.TicksPerSecond, view.Tick, Result = view.Finished ? view.Outcome : reason,
                 FirstCapture = captures.FirstOrDefault()?.Tick,
                 FirstOwnCapture = captures.FirstOrDefault(c=>c.Owner==view.Side)?.Tick,
                 Takeovers = captures.Count(c=>c.Previous!=null), Captures = captures,
-                Points = view.Points.Select((points,i)=>new { Trench = Letter(i), Own = points, Rival = view.RivalPoints[i] }),
+                Points = serre!=null ? null : view.Points.Select((points,i)=>new { Trench = Letter(i), Own = points, Rival = view.RivalPoints[i] }),
                 Inputs = inputs
             };
             try
             {
                 Directory.CreateDirectory(directory);
-                var name = $"Graben-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}-{Guid.NewGuid():N}.json";
+                string prefix=serre==null ? "Graben" : "Serre";
+                var name = $"{prefix}-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}-{Guid.NewGuid():N}.json";
                 var path = Path.Combine(directory,name);
                 var options = new JsonSerializerOptions { WriteIndented = true,
                     Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
@@ -60,16 +75,19 @@ public partial class Main
 
     private void BeginPlaytest()
     {
-        if (Connection!=null || !Location.TrenchVictory || Practice || Exercise!=null || FrontMode || Stage!=null) return;
+        if (Connection!=null || !Location.TrenchVictory || Practice || Exercise!=null || FrontMode ||
+            Stage!=null && Comparison==null) return;
         var args = OS.GetCmdlineUserArgs();
         var path = args.FirstOrDefault(a=>a.StartsWith("--spieltest=",StringComparison.Ordinal))?.Split('=',2)[1];
         if (!string.IsNullOrWhiteSpace(path) && !args.Contains("--benchmark"))
-            playtest = new(path,view.DefaultAutonomy,args.Contains("--abnahme") || args.Contains("--bedienung"));
+            playtest = new(path,view.DefaultAutonomy,DisplayServer.GetName()=="headless" ||
+                args.Contains("--serre-probe") || args.Contains("--abnahme") || args.Contains("--bedienung") ||
+                Comparison==null && Sounds.IsTest,session,Comparison);
     }
 
     private void EndPlaytest(string reason)
     {
-        playtest?.Save(session,view,reason);
+        playtest?.Save(view,reason);
         playtest = null;
     }
 

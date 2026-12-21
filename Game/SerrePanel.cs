@@ -67,7 +67,7 @@ public partial class Main
         string hint=number>0 ? $"Zug {group} verlor {number} von 13. Prüfe seinen Anmarsch und die Ablösung." :
             run.Stars==0 ? "Schicke einen Zug früher nach B und halte einen zweiten zur Ablösung bereit." :
             "Alle Starttrupps haben überlebt.";
-        Row(hint,39,Muted,15);
+        if (Comparison==null) Row(hint,39,Muted,15);
         string Mark(bool achieved) => run.Stars>0 && achieved ? "✓" : "–";
         Row($"{Mark(run.Fast)}   Sieg bis {stage.Fast} s      ·      {Mark(run.Bonus)}   A oder C am Ende",64,Brass);
     }

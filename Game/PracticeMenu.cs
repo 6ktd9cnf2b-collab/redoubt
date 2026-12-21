@@ -5,6 +5,9 @@ using System;
 public partial class Lobby
 {
     private int practiceSetup;
+    private bool RollingSetup => practice && !book && Practice.Maps[location]==Somme.Serre && practiceSetup==2;
+    private int PracticeCount => Map.IsWinter ? CampaignMission.Winter.Count :
+        Practice.Maps[location]==Somme.Serre ? 3 : Practice.Variants(Map).Count;
     private Button duelBack=null!;
     private readonly Button[] practiceSetups = new Button[CampaignMission.Winter.Count];
     private readonly TextureButton[] thumbnails = new TextureButton[Practice.Maps.Count];
@@ -13,6 +16,7 @@ public partial class Lobby
         get
         {
             var site=Practice.Maps[location];
+            if (site==Somme.Serre && practiceSetup==2) return Somme.SerreSections;
             return site.IsWinter || practiceSetup==0 ? site : Practice.Variants(site)[practiceSetup];
         }
     }
@@ -90,14 +94,15 @@ public partial class Lobby
             }
         }
         var choices=DuelSettings.Modes(location);
-        int count=duel ? choices.Length : !tiles ? 0 : Map.IsWinter ? CampaignMission.Winter.Count : Practice.Variants(Map).Count;
+        int count=duel ? choices.Length : !tiles ? 0 : PracticeCount;
         for (int i=0;i<practiceSetups.Length;i++)
         {
             var button=practiceSetups[i];
             button.Visible=count>1 && i<count;
             if (!button.Visible) continue;
-            button.Text=duel ? GameType(choices[i]) : Map.IsWinter ? CampaignMission.Winter[i].Name : i==0 ? "Grundkarte" : "Grabenabschnitte";
-            button.AddThemeFontSizeOverride("font_size",duel ? 15 : 17);
+            button.Text=duel ? GameType(choices[i]) : Map.IsWinter ? CampaignMission.Winter[i].Name :
+                i==0 ? "Grundkarte" : i==1 ? "Grabenabschnitte" : "Feuerwalze";
+            button.AddThemeFontSizeOverride("font_size",duel || count==3 && !Map.IsWinter ? 15 : 17);
             button.Position=new(682+(count==2 ? 259 : 172)*i,502);
             button.Size=new(count==2 ? 249 : 164,45);
         }
@@ -112,7 +117,9 @@ public partial class Lobby
             "Beide Seiten führen   ·   Ohne Gegner, Zeitlimit und Wertung",46,625,16,ink);
     }
 
-    private string PracticeDescription => Map.IsWinter ? CampaignMission.Winter[practiceSetup].Id switch
+    private string PracticeDescription => RollingSetup ?
+        "Freier Versuch bei Railway Hollow. Die Startseite greift B an. Plane die Feuerlinie und entscheide, wann der Zug die Deckung verlässt." :
+        Map.IsWinter ? CampaignMission.Winter[practiceSetup].Id switch
     {
         Chapter.PassAttack => "Übe den Aufstieg über die Kehre oder den Waldkamm. Die Gebirgskanone folgt Straßen und Pfaden.",
         Chapter.Supply => "Führe drei Lasttrupps durch den Schnee. Wechsle die Seite, um die Sicht der russischen Sicherung zu prüfen.",

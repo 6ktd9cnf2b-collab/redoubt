@@ -1,3 +1,123 @@
+# Serre im Spieltest und Feuerwalze
+
+**Technische Abnahme vom 21. Dezember 2026.** Alle folgenden Läufe wurden
+ohne sichtbares Fenster gesteuert. Die [freiwilligen Partien und Interviews](Spieltest.md#planwechsel-in-serre)
+zu [#192](https://github.com/dr-dimitri/redoubt/issues/192) und der Verständlichkeitstest
+zu [#193](https://github.com/dr-dimitri/redoubt/issues/193) stehen aus.
+
+## Gleiche Eröffnung im KI-Vergleich
+
+Im selben Mac-Export gehen alle drei Züge zum Start auf B. Schwer,
+Startwert 1916, F2 „Unterstützt“, gelernte Zielwahl aus. A verwendet
+die feste Zugverteilung aus `9e9e389`, B die adaptive Planung.
+Jede Kombination lief zweimal einschließlich Neustart. Jede Wiederholung
+stimmte mit ihrem ersten Lauf in Befehlen, Besitzwechseln, Zeiten und
+Verlusten überein. Alle acht JSON-Protokolle aus dem Mac-Export waren
+inhaltlich gleich mit denen aus dem Godot-Projekt.
+
+| Startseite | KI | B erstmals selbst gehalten | Längste Haltezeit | Ausfälle von 39 | Ergebnis | Sterne |
+| --- | --- | ---: | ---: | ---: | --- | ---: |
+| Britisch | A | 49,25 s | 30 s | 14 | Sieg nach 79 s | 2 |
+| Britisch | B | nie | 0 s | 33 | Niederlage nach 300 s | 0 |
+| Deutsch | A | 28,25 s | 30 s | 8 | Sieg nach 58 s | 2 |
+| Deutsch | B | 45,75 s | 30 s | 17 | Sieg nach 75,5 s | 2 |
+
+Es traf kein Ersatz ein. Die CSV-Prüfung konnte alle acht Ergebnisse
+aus den öffentlichen Wechseln nachvollziehen. 20 vorhandene Aufzeichnungen
+der Grabenherrschaft ergeben dieselbe CSV wie zuvor. Der reguläre
+`--serretest` ergab dieselben zwölf Zeilen wie [#191](#besitz-und-abrechnung).
+Die Unterschiede oben betreffen eine einzige programmierte Eröffnung.
+Sie sagen nichts darüber aus, ob jemand eine Änderung erkannt oder
+bewusst auf einen neuen Befehl verzichtet hat.
+
+## Railway Hollow mit einem Zug
+
+Der [freie Versuch](Spielhandbuch.md#feuerwalze-in-serre) verwendet je
+Startseite dieselbe Aufstellung für drei Wege. Acht Fußtrupps einschließlich
+Offizier gegen drei im Graben und ein MG. Die Startseite erteilt dem
+ganzen Zug einmal „B einnehmen“. Direkt geschieht das bei 0 s ohne
+Artillerie. In den anderen Läufen feuern zwei Feldhaubitzen ab 5 s
+alle 2,5 s auf die nächste Linie in Richtung B. Der Zug folgt bei
+7,5 s oder wartet hinter den Sandsäcken bis 15,5 s, einen Takt nach
+dem letzten Einschlag. Bei 45 s folgt für alle verbliebenen Angreifer
+der Rückzugsbefehl. Beobachtungsende ist bei 60 s. Jeder Lauf wurde
+mit Startwert 1916 wiederholt.
+
+| Angriff | Vorgehen | Erste Ankunft in B | Ausfälle | Artilleriemunition | Erholung |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Britisch | Direkt | 12 s | 7 / 1 | 0 / 0 | 2 / 6 s |
+| Britisch | Abwarten | keine | 3 / 1 | 16 / 0 | 6 / 6 s |
+| Britisch | Folgen | 17,5 s | 4 / 3 | 16 / 0 | 6 s / entfällt |
+| Deutsch | Direkt | keine | 5 / 2 | 0 / 0 | 6 / 3,25 s |
+| Deutsch | Abwarten | 24,5 s | 4 / 1 | 16 / 0 | 6 / 6 s |
+| Deutsch | Folgen | 14,5 s | 2 / 3 | 16 / 0 | 6 s / entfällt |
+
+Paare nennen zuerst die Angreifer, dann die Verteidiger. Letztere sind
+ab 0 s in B. Ankunft bedeutet das erste Betreten durch einen lebenden
+Trupp. Der Besitz erfordert danach noch die reguläre Einnahme.
+Ausfälle betreffen nur Fußtrupps. Die Munitionsspalte summiert die Schüsse
+vor der Nachlieferung. Erholung misst unter den betroffenen Überlebenden
+die längste Zeit vom jeweils letzten Druckereignis bis null. Bei beiden
+Folgeläufen überlebte kein verteidigender Fußtrupp. Allein schneller
+anzukommen half im britischen Direktlauf wenig. Sieben von acht Trupps
+fielen aus. Eine allgemeine Empfehlung lässt sich daraus nicht ableiten.
+
+**Getrennte Einflüsse.** Im isolierten Test erzeugt eine Salve ohne
+Treffer 6 Druckpunkte auf freiem Feld, 4 in Deckung, 5 beim eigenen
+Offizier und 3 mit beidem. Im Freien ergeben sich bei einem Treffer 8,
+bei einem nahen Ausfall ohne eigenen Treffer 10. Zwei nahe Salven ohne Treffer ergeben 12. Nach
+2,25 s Ruhe ist der Wert unter 8, nach 4 s bei null. Unter anhaltendem
+Feuer schießt ein Infanterietrupp nach Takt 1 wieder in Takt 9,
+in der gewöhnlichen Übung in Takt 5. Weitere Prüfungen decken Treffer
+durch eigene Artillerie, Druck ohne Verwundung, Rauch, Widerruf vor
+Feuerbeginn, laufende Geschosse, Richtungswechsel, Munitionsmangel,
+Feuerstopp, Einzelbefehl und Rückzug ab.
+
+**Getrennter Blick auf die Gegnerplanung aus [#183](https://github.com/dr-dimitri/redoubt/issues/183).**
+Der Prüfer übergibt jede Spielsekunde nur die sichtbaren Kontakte der
+Verteidigung an den Planer auf Schwer. Die drei eigenen Kampagnenzüge
+bleiben an ihren Startpositionen, alle Gräben neutral. Kein empfohlener
+Befehl wird ausgeführt. Damit entfällt das öffentliche Einnahmesignal.
+Gemessen wird der erste sichtbare Angriffskontakt bei B und der erste
+Vorschlag für mindestens zwei Züge nach B, jeweils ab Partiebeginn.
+
+| Angriff | Direkt | Abwarten | Folgen |
+| --- | ---: | ---: | ---: |
+| Britisch | 4 / 5 s | 21 / 22 s | 18 / 22 s |
+| Deutsch | 4 / 4 s | 21 / 24 s | 12 / 13 s |
+
+Beim britischen Folgen vergingen ab Marschbeginn 10,5 s bis zur
+ersten Sichtmeldung, beim deutschen 4,5 s. Rauch, Laufwege und
+Ausfälle wirken zusammen. Für eine Kampagnenentscheidung fehlen noch
+die Rückwirkungen tatsächlich entsandter Züge und das Spielerurteil.
+Die Kampagne selbst verwendet weder Feuerwalze noch Niederhalten.
+
+## Serre-Versuche ohne Fenster wiederholen
+
+Nach `./pruefen.sh` und dem macOS-Export einen leeren Ordner im
+App-Container verwenden.
+
+```sh
+dotnet Checks/bin/Release/net10.0/Checks.dll --feuerwalze
+python3 -B -m unittest Checks.test_spieltest
+app=build/Redoubt.app/Contents/MacOS/Redoubt
+ziel="$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen/Automatik"
+"$app" --headless -- --serre-probe --spieltest="$ziel"
+python3 docs/spieltest.py --abnahme --serre "$ziel"
+"$app" --headless -- --walzentest
+"$app" --headless -- --pakettest
+"$app" --headless -- --serretest
+```
+
+Zusätzlich lief `--walzentest --bildtest` auf der
+[fensterlosen Metal-Testkopie](#messung-wiederholen) mit Forward+
+bei 1024 × 640 (`--klein`) und 3456 × 2168. Beide Seiten durchliefen
+Vorschau, Countdown, Abbruch, Marsch auf B, F3 und Neustart.
+Bei 1280 × 800 erreichte `--startbildtest` die Feuerwalze über das
+Hauptmenü. `--freie-uebung` bestand mit 24 Starts einschließlich
+beider Angriffsrichtungen. `--sommetest` erreichte 11 von 15 Sternen.
+Ein echter macOS-Fensterwechsel war kein Teil des Versuchs.
+
 # Serre · Haltezeit und macOS-Export · 21. Dezember 2026
 
 **In allen zwölf Partien stimmten Spielkern und Export überein.**

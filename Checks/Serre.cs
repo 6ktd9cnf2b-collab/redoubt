@@ -14,6 +14,7 @@ internal static class SerreChecks
         foreach (var side in Enum.GetValues<Side>())
         {
             var map=Somme.SerreSections;
+            Comparison(side);
             var empty=new Battle(map,1916,BattleRules.Regular,[]).Observe(side);
             Reports(empty);
             PublicControl(empty);
@@ -31,6 +32,25 @@ internal static class SerreChecks
             SerreHistoryChecks.Run(side);
         }
         Console.WriteLine("SERRE OK · Befehle, Wiederholung, Schwerpunkt, Sichtverlust, Besitz, Verluste und Spielarten");
+    }
+
+    private static void Comparison(Side player)
+    {
+        var stage=SerreTrial.Stage;
+        var fixedPlan=stage.Create(player,1916,true);
+        var adaptive=stage.Create(player,1916);
+        var computer=player.Other();
+        Check(fixedPlan.Rules==adaptive.Rules && fixedPlan.Map==adaptive.Map &&
+            fixedPlan.Observe(player).Own.SequenceEqual(adaptive.Observe(player).Own) &&
+            fixedPlan.Observe(computer).Own.SequenceEqual(adaptive.Observe(computer).Own),"Vergleichsaufstellung");
+        foreach (var game in new[]{fixedPlan,adaptive})
+        {
+            Check(game.DrillAttacker==null && game.StartRolling(new(player,20,false,false))!=null,"Übung getrennt");
+            BattlePlanner.Play(game,computer,Difficulty.Schwer);
+        }
+        Check(fixedPlan.Observe(computer).Platoons.All(g=>g.Order?.Zone==g.Number-1) &&
+            fixedPlan.Campaign!.SerreReport(computer)==null && adaptive.Campaign!.SerreReport(computer)!=null &&
+            adaptive.Observe(computer).Platoons.Any(g=>g.Order?.Zone!=g.Number-1),"feste und adaptive Eröffnung");
     }
 
     private static void ReinforcementBudget()

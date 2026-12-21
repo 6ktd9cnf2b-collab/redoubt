@@ -28,7 +28,7 @@ public static class BattlePlanner
         {
             if (serre.Duel || side==serre.Player) return;
             engaged=[];
-            view = CoordinateSerre(game,view,serre,difficulty,engaged);
+            view = serre.FixedSerre ? FixedSerre(game,view) : CoordinateSerre(game,view,serre,difficulty,engaged);
         }
         else
         {
@@ -88,6 +88,20 @@ public static class BattlePlanner
             if (Battle.SectionError(view,kind,end)==null)
                 return game.OrderLine(view.Side,kind,cell,end);
         return null;
+    }
+
+    // Serre branch of CoordinatePlatoons at 9e9e389. Only for the matched
+    // playtest. Both opponents use today's rules, economy and command checks.
+    private static BattleView FixedSerre(Battle game,BattleView view)
+    {
+        var side=view.Side;
+        foreach (var group in view.Platoons.Where(p=>p.Leader==null && p.Replacement==null))
+            if (view.Pending(group.Number,Kind.Officer)==0 && view.Supply>=Kind.Officer.Info().Cost &&
+                !view.Own.Any(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null))
+                game.Reinforce(side,group.Number);
+        foreach (var group in view.Platoons.Where(p=>p.Leader!=null && p.Order==null))
+            game.DirectPlatoon(side,group.Number,Mission.Capture,zone:group.Number<=3 ? group.Number-1 : 1);
+        return game.Observe(side);
     }
 
     private static BattleView CoordinateSerre(Battle game,BattleView view,CampaignRun run,

@@ -8,7 +8,7 @@ public partial class Main
 {
     private bool PracticeObjectives => Practice && Location.TrenchVictory;
     private bool WinterPractice => Practice && Location.IsWinter;
-    private float Header => Exercise!=null ? 118 : Stage!=null || FrontMode ? 104 : 62;
+    private float Header => FireDrill ? 134 : Exercise!=null ? 118 : Stage!=null || FrontMode ? 104 : 62;
     private const float Deck = 94;
     private float DeckTop => Size.Y-Deck;
     private readonly FontVariation interfaceFont = new() { VariationEmbolden = -.14f };
@@ -67,7 +67,7 @@ public partial class Main
     // Keep the draw list on a quiet field. Timers, progress bars and scenario
     // objectives still need updates even when pieces haven't changed.
     private bool HudChanged(BattleView previous) =>
-        Exercise != null || Stage != null || FrontMode || view.Finished ||
+        FireDrill || Exercise != null || Stage != null || FrontMode || view.Finished ||
         view.Training.Count + previous.Training.Count > 0 || view.Lines.Count + previous.Lines.Count > 0 ||
         view.Impacts.Length + previous.Impacts.Length > 0 ||
         view.Supply != previous.Supply || view.Income != previous.Income ||
@@ -1080,7 +1080,7 @@ public partial class Main
             DrawModeDialog(c);
             return;
         }
-        string title = briefing ? Practice ? "Du steuerst beide Seiten" :
+        string title = briefing ? FireDrill ? "Feuerwalze   ·   Railway Hollow" : Practice ? "Du steuerst beide Seiten" :
             Location.TrenchVictory ? $"Grabenherrschaft   ·   {Battle.VictoryScore} Punkte" :
             "Zerstöre das gegnerische Hauptquartier" : view.Finished ? view.Outcome : "Pause";
         Text(title, c.X, c.Y - 75, 26, Ivory, true);
@@ -1100,6 +1100,14 @@ public partial class Main
                 DrawResultByTrench(c);
             Text($"{Location.Unit(Player)}   ·   Dauer {TimeSpan.FromSeconds(view.Tick * Session.StepSeconds):hh\\:mm\\:ss}",
                 c.X, c.Y + (Location.TrenchVictory ? 68 : 34), 16, Muted, true);
+        }
+        else if (FireDrill)
+        {
+            Text("Freier Versuch in Serre. Die Startseite greift mit einem Zug B an.",c.X,c.Y-27,17,Brass,true);
+            Text("Wähle Start, Richtung und Takt. Prüfe die vier Linien und gib das Feuer frei.",c.X,c.Y-3,16,Ivory,true);
+            Text("Rauch nimmt beiden Seiten die Sicht. Eigene Granaten können dich treffen.",c.X,c.Y+21,16,Ivory,true);
+            Text("Unter Druck feuern Trupps langsamer. In Sicherheit klingt der Druck ab.",c.X,c.Y+44,16,Ivory,true);
+            Text("Zug wählen, dann Rechtsklick auf B     ·     F3   Seite wechseln     ·     R   Neustart",c.X,c.Y+69,14,Muted,true);
         }
         else if (PracticeObjectives)
         {

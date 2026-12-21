@@ -14,6 +14,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Simulationsschritt, Bewegung und Gefechte | [Battle.cs](../Core/Battle.cs), [Session.cs](../Core/Session.cs) | [Scenarios.cs](../Checks/Scenarios.cs) |
 | Marsch, Warteplätze und Grabenangriff | [Traffic.cs](../Core/Traffic.cs), [WaitingPlaces.cs](../Core/WaitingPlaces.cs), [Assault.cs](../Core/Assault.cs), [TrenchSweep.cs](../Core/TrenchSweep.cs) | [Traffic.cs](../Checks/Traffic.cs), [MarchCombat.cs](../Checks/MarchCombat.cs), [Assaults.cs](../Checks/Assaults.cs), [TrenchSweep.cs](../Checks/TrenchSweep.cs) |
 | Übungsaufstellung und Seitenwechsel | [Practice.cs](../Core/Practice.cs), [Session.cs](../Core/Session.cs), [Main.cs](../Game/Main.cs) | [Practice.cs](../Checks/Practice.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
+| Feuerwalze in der freien Übung | [RollingFire.cs](../Core/RollingFire.cs), [Suppression.cs](../Core/Suppression.cs), [RollingPanel.cs](../Game/RollingPanel.cs) | [Spielkern](../Checks/RollingFire.cs), [Bedienung](../Game/RollingCheck.cs) |
 | Übungsheft und Auswertung | [Lessons.cs](../Core/Lessons.cs), [Attempt.cs](../Core/Attempt.cs), [LessonMenu.cs](../Game/LessonMenu.cs), [LessonPanel.cs](../Game/LessonPanel.cs) | [Kernprüfung](../Checks/Lessons.cs), [Exportprüfung](../Game/LessonCheck.cs) |
 | Bajonett und Nahkampf | [Bayonets.cs](../Core/Bayonets.cs), [Battle.cs](../Core/Battle.cs), [FigureMesh.cs](../Game/FigureMesh.cs) | [Initiative.cs](../Checks/Initiative.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
 | Hinterhalt und Tarnung | [Ambush.cs](../Core/Ambush.cs), [Battle.cs](../Core/Battle.cs), [Waypoints.cs](../Game/Waypoints.cs) | [Ambush.cs](../Checks/Ambush.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
@@ -515,6 +516,30 @@ Flug mit `--benchmark --explosion --aufnahme="$ausgabe/bilder"`.
 Setze `ausgabe` für den macOS-Export auf einen Ordner im App-Container,
 etwa `$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen`.
 
+### Feuerwalze bei Railway Hollow
+
+Die dritte Serre-Variante der freien Übung startet mit
+`Battle.RailwayHollow` auf `Somme.SerreSections`. Sie nutzt die normale
+Wirtschaft mit Seitenwechsel, ohne Wertung oder Computergegner.
+`Practice.Variants` zählt weiterhin die Geländevarianten für das Duell.
+Bei einem zusätzlichen Aufbau auch Hauptmenü, Detailansicht und
+`FreePracticeLayouts` im Exporttest prüfen.
+
+`StartRolling` prüft beide Geschütze, alle vier Linien, Starttakt und
+Vorrat. `AssignFire` vergibt die Gruppe. `ScheduleLine` legt die beiden
+Schüsse auf den Beginn und die halbe Ladezeit. Erst nach dem zweiten
+Schuss bereitet `AfterSalvo` die nächste Linie vor. Fällt ein Geschütz
+aus oder wechselt es den Auftrag, endet der Plan vor der nächsten
+Kampfauflösung. Ein verpasster Schuss wird bei Munitionsmangel nicht
+nachgeholt. Der Widerruf entfernt nur Aufträge der ursprünglichen Gruppe.
+
+`UpdatePressure` wertet die gemeinsame Salve vor dem Entfernen gefallener
+Trupps aus. Es liest Beschuss, Einschläge, Schäden, nahe Verluste und
+Deckung. Der Wert beeinflusst ausschließlich den Schussabstand. Kein
+Weg, Befehl, Zufallsstrom oder Kontakt wird dort geändert. Das Wörterbuch
+existiert nur im Versuch. Prüfe Zeitfolge, Faktoren, Erholung, Sicht und
+Eingriffe mit [den Serre-Versuchen](Abnahme.md#serre-versuche-ohne-fenster-wiederholen).
+
 ## Baugebiet und Granattrichter
 
 `BattleView.InTerritory` prüft gehaltene Zonen, intakte eigene Grabenfelder
@@ -959,6 +984,15 @@ zwei Eröffnungen mit den Kampagnenregeln ohne Godot-Fenster.
 `--serre-stufen probe` spielt vier Entwicklungsstartwerte durch.
 Die [unabhängige Serie](Abnahme.md#stufenvergleich-wiederholen)
 verwendet feste Git-Stände mit demselben Prüfprogramm.
+
+### Vergleich mit der festen Zugverteilung
+
+Nur der gesonderte [Spieltest](Spieltest.md#planwechsel-in-serre) verwendet
+die frühere Serre-Eröffnung. Der Schalter `--serre-paar=A` wählt dafür
+`BattlePlanner.FixedSerre`. `B` behält die normale Planung. Beide Wege
+gehen durch dieselbe Mission und dasselbe Eingabesystem. Bei Änderungen
+an den Siegbedingungen auch `docs/spieltest.py` und die Grenzfälle in
+[`test_spieltest.py`](../Checks/test_spieltest.py) aktualisieren.
 
 ## Ein Ziel oder eine Karte ergänzen
 

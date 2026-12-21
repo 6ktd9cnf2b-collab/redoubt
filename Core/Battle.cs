@@ -458,6 +458,7 @@ public sealed partial class Battle
         Heal();
         LeaveShelters();
         Repair();
+        if (Rolling is { } plan && !battery.All(OnLine)) CancelRolling(plan.Side);
         ResolveCombat();
         if (impacts.Any(i=>i.Destroyed && i.Kind.Artillery()))
             LeaveShelters();
@@ -760,6 +761,8 @@ public sealed partial class Battle
         ObserveMedics(visible);
         foreach (var actor in units)
         {
+            if (pressure!=null && Pressure(actor).Slowed && Tick-actor.LastAttack<2*actor.Stats.Cooldown)
+                continue;
             if (actor.Carrier || actor.Stats.Power == 0 || !actor.Ready(Tick) || actor.NextShot > Tick || actor.InTransit(Tick) ||
                 actor.Response is {Shell:true} || actor.Automatic?.Bunker!=null ||
                 actor.Repairing != null || actor.Flight is { OnMission: false })
@@ -838,6 +841,7 @@ public sealed partial class Battle
         }
 
         FireReadyGuns();
+        if (Rolling is { } plan) AfterSalvo(plan);
 
         // Resolve at the landing cell, never at the target's new position.
         // Already launched shots survive the loss of their source.
@@ -901,6 +905,7 @@ public sealed partial class Battle
                 break;
         }
         // All simultaneous hits use the protection from before the salvo.
+        if (pressure!=null) UpdatePressure(units,damage);
         shellCraters=terrainAfterImpact;
         if (collapsed != null)
             board = board.WithoutWalls(collapsed);

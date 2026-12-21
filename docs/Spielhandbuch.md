@@ -540,6 +540,7 @@ Mit den Pfeilen neben **Variante** oder **Aufstellung** änderst du die Auswahl.
 | Ort | Auswahl |
 | --- | --- |
 | Beaumont-Hamel, Pozières und Serre | **Grundkarte** mit A und B oder [**Grabenabschnitte** mit A, B und C](screenshots/spiel/serre-uebung.png). Einen Abschnitt übernimmst du nach zehn Sekunden allein im Graben. |
+| Serre | In der [**Feuerwalze**](#feuerwalze-in-serre) greift die Startseite mit einem Zug und zwei Feldhaubitzen B an. |
 | La Boisselle und Longueval | Grundkarte mit Krater oder Dorf und Wald. |
 | Uschok-Pass | **Passangriff** mit Gebirgskanone, **Nachschub** mit drei unbewaffneten Lasttrupps oder **Rückzug** mit zwei erschöpften Trupps. |
 
@@ -550,7 +551,7 @@ Probiere etwa aus, was ein russischer Posten vom Kamm aus vor und während
 eines Schneeschauers sieht. Trupps am Talausgang oder bei Sianki bleiben
 steuerbar. Es gibt keine Lieferwertung und keinen Eintrag im Kampagnenstand.
 
-An der **Somme** hat jede Seite ein HQ und **drei vollständige Züge**.
+In den regulären Varianten an der **Somme** hat jede Seite ein HQ und **drei vollständige Züge**.
 Zu jedem Zug gehören ein Offizier, sechs
 Infanterietrupps, zwei Flammenwerfer, zwei Scharfschützen, ein Pionier
 und ein Sanitäter.
@@ -569,11 +570,48 @@ Auswahlgruppen und ihre eigenen F2-Einstellungen.
 
 Es gibt keine Gegner-KI, kein Zeitlimit und keine Siegbedingung. Die
 Trupps reagieren weiter entsprechend ihren Aufträgen und ihrer Autonomie.
-Nachschub und Artilleriemunition sind beidseits unbegrenzt. An der Somme
+Außer in der Feuerwalze sind Nachschub und Artilleriemunition beidseits unbegrenzt. An der Somme
 bleiben die Baugebiete, Bauzeiten und die Dauer der Ausbildung erhalten.
 Am Uschok-Pass gibt es keinen Bau und keine Nachbestellungen.
 **R** stellt die gewählte Aufstellung wieder her und wechselt zurück zur
 Startseite. Über die **Leertaste** und **Zur Auswahl** kommst du ins Hauptmenü.
+
+#### Feuerwalze in Serre
+
+Wähle **Üben → Serre → Variante → Feuerwalze**. In dieser
+[frei gestalteten Übung bei Railway Hollow](Somme-1916.md#feuerunterstützung-westlich-von-serre)
+beginnt die Startseite hinter Sandsäcken. Die Gegenseite hält drei
+Trupps und ein MG bei B bereit. **F3** wechselt die Sicht und die
+Befehlsgewalt. Die Feldhaubitzen bedienst du auf der Angriffsseite.
+
+![Die vierte Linie erreicht B. Oben warnt das Spiel vor einem eigenen Trupp im Feuerbereich.](screenshots/spiel/serre-feuerwalze.png)
+
+1. Stelle oben den Start in 5, 10, 15 oder 20 Spielsekunden ein. Wähle
+   **Auf B zu** oder **Von B zurück** und einen Abstand von 2,5 oder 5
+   Sekunden zwischen den Linien. Jeder Klick schaltet eine Stufe weiter.
+2. Prüfe die Reihenfolge **1 bis 4** auf dem Feld. Beide Geschütze
+   feuern je einmal pro Linie. Das kostet zusammen **16 Munition**.
+   Die Anzeige warnt vor eigenen Trupps im möglichen Einschlagbereich.
+   Auch später hineinlaufende Trupps sind gefährdet.
+3. Mit **Freigeben** beginnt der Countdown. Die aktive Linie wird rot.
+   Jeder Schuss braucht noch 1,5 Sekunden bis zum Einschlag. Der Rauch
+   behindert beide Seiten. **Abbrechen** stoppt die weiteren Schüsse.
+   Geschosse in der Luft treffen noch ein. Ein neuer direkter Befehl
+   an eines der beiden Geschütze beendet ebenfalls den gemeinsamen Plan.
+4. Wähle den Zug und klicke rechts auf B. Probiere mit **R** dieselbe
+   Lage noch einmal. Vergleiche einen direkten Vorstoß ohne Feuer,
+   das Abwarten des letzten Einschlags in Deckung und das Vorrücken
+   hinter der Linie. **T** befiehlt dem ausgewählten Zug den Rückzug.
+
+**Druck und Treffer.** Der kleine Balken unter einem eigenen Trupp
+zeigt den Druck. Die Leiste oben nennt den am stärksten betroffenen
+Trupp. Naher Beschuss kann den Balken füllen, obwohl die Stärke gleich
+bleibt. Ein Treffer kostet Stärke. Ein Verlust in der Nähe erhöht den
+Druck zusätzlich. Deckung und der eigene Offizier im Umkreis von drei
+Feldern dämpfen ihn. Ab 8 von 20 Punkten verdoppelt sich unter anhaltendem
+Beschuss der Schussabstand. Nach einer Sekunde Ruhe sinkt der Druck um
+vier Punkte pro Sekunde. Unter 8 gilt wieder der normale Abstand.
+Der Trupp behält seinen Auftrag. Diese Regeln gelten nur in der Übung.
 
 #### La Boisselle am 1. Juli 1916
 
