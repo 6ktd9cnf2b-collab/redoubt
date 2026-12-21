@@ -39,7 +39,14 @@ public partial class Main
             Arrow(at-Vector2.Right*28,1,Brass);
             Arrow(at+Vector2.Right*28,-1,Brass);
         }
-        Text(Countdown(i),at.X,52,13,view.Captures[i].Claimant==Player ? Mine : Enemy,true);
+        if (i==1 && session.Match.Campaign is { Serre:not null } run)
+        {
+            if (run.Held>0) Text(Seconds(run.Held),at.X,52,13,Mine,true);
+            else if (view.Captures[i].Claimant is Redoubt.Side side)
+                Text(Seconds(Battle.CaptureTicks-view.Captures[i].Ticks),at.X,52,13,side==Player ? Mine : Enemy,true);
+        }
+        else
+            Text(Countdown(i),at.X,52,13,view.Captures[i].Claimant==Player ? Mine : Enemy,true);
     }
 
     private (Vector2 Edge,Vector2 Badge) MarkerPosition(Zone zone)
@@ -104,9 +111,10 @@ public partial class Main
         var capture = view.Captures[i];
         if (capture.Contested) return owner + "   ·   Umkämpft";
         if (capture.Claimant == null) return owner;
-        int remaining = Remaining(capture);
+        string remaining = i==1 && session.Match.Campaign?.Serre!=null ?
+            Seconds(Battle.CaptureTicks-capture.Ticks) : $"{Remaining(capture)} s";
         string who = capture.Claimant == Player ? "Eigene Einnahme" : "Gegner übernimmt";
-        return $"{owner}   ·   {who} in {remaining} s";
+        return $"{owner}   ·   {who} in {remaining}";
     }
 
     private void ZoneMarker(int i, Vector2 center, float size, bool inHeader=false)

@@ -139,7 +139,8 @@ public partial class Lobby : Control
         GetWindow().FocusEntered += WakeDisplay;
         GetWindow().SizeChanged += WakeDisplay;
         DisplayOptions();
-        if (args.Contains("--wintertest")) _ = CheckWinter();
+        if (args.Contains("--serretest")) _ = CheckSerre(args.Contains("--bildtest"));
+        else if (args.Contains("--wintertest")) _ = CheckWinter();
         else if (args.Contains("--freie-uebung")) _ = CheckFreePractice();
         else if (args.Contains("--sommetest")) _ = CheckSomme();
         else if (args.Contains("--pakettest")) _ = CheckPackage();

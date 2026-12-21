@@ -1,5 +1,11 @@
 using Redoubt;
 
+if (args is ["--serre-abnahme"])
+{
+    SerreTrial.Reference(Console.WriteLine);
+    return;
+}
+
 if (args is ["--serre-stufen",var series])
 {
     SerreBalance.Run(series);

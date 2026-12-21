@@ -135,8 +135,11 @@ public static class BattlePlanner
         var side = view.Side;
         foreach (var group in view.Platoons.Where(p=>p.Leader==null && p.Replacement==null))
             if (view.Pending(group.Number,Kind.Officer)==0 && view.Supply>=Kind.Officer.Info().Cost &&
-                !view.Own.Any(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null))
-                game.Reinforce(side,group.Number);
+                !view.Own.Any(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null) &&
+                game.Reinforce(side,group.Number)==null)
+                // An idle school charges the first recruit immediately.
+                // Later orders in this same pass need the new balance.
+                view=game.Observe(side);
         var officer = view.Own.Where(p=>p.Kind==Kind.Officer && p.Ready(view.Tick) &&
             (p.PlatoonNumber==null || view.Platoons.Any(g=>g.Leader==p.Id)))
             .MinBy(p=>(p.PlatoonNumber!=null,p.Id));

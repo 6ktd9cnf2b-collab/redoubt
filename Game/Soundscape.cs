@@ -8,7 +8,9 @@ public partial class Main
     internal SoundBank Sounds { get; init; }=null!;
     internal bool SoundOpen { get; set; }
     internal event Action? OpenSound;
-    private readonly bool hasOutput=DisplayServer.GetName()!="headless";
+    // The offscreen Somme test measures the spatial mix on the dummy audio bus.
+    private readonly bool hasOutput=DisplayServer.GetName()!="headless" ||
+        OS.GetCmdlineUserArgs().Contains("--sommetest") && RenderingServer.GetRenderingDevice()!=null;
     private int heardUntil=-1, nextStep, nextGear, nextOrder;
     private float tension;
     private MusicTrack music=null!;

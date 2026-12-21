@@ -15,7 +15,9 @@ public partial class Lobby
     private readonly int[] sommeStars=new int[CampaignMission.All.Count], winterStars=new int[CampaignMission.Winter.Count];
     private int[] stars => winterCampaign ? winterStars : sommeStars;
     private int Unlocked => Math.Min(stars.TakeWhile(n=>n>0).Count(),stars.Length-1);
+    private readonly string serreTestFile=$"user://serre-test-{Guid.NewGuid():N}.cfg";
     private string CampaignFile(bool winter) =>
+        !winter && OS.GetCmdlineUserArgs().Contains("--serretest") ? serreTestFile :
         $"user://{(winter ? "karpatenwinter-1915" : "somme")}{(sounds.IsTest ? "-test" : "")}.cfg";
 
     private Texture2D ChapterPreview => MissionPreview(Stage);

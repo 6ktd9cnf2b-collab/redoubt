@@ -1,0 +1,13 @@
+Startwert,Spielerseite,Stufe,F2,Eingaben,KI-Auftraege,Besitzwechsel,Endtakt,Ergebnis,Sterne,LaengsteHaltezeitInTakten,Startverluste,Ausgebildet,Ersatzverluste
+1916,Blue,Leicht,Support,0:1B 0:2B 0:3B,0:1R47/19 0:2B 0:3C 160:1B 160:3B,103:C=Gold 159:B=Blue,278,Sieg,2,120,12,0,0
+1916,Blue,Leicht,Support,,0:1R47/19 0:2B 0:3C,103:C=Gold 117:B=Gold,1200,Niederlage,0,0,0,0,0
+1916,Blue,Normal,Support,0:1B 0:2B 0:3B,0:1R47/17 0:2B 0:3C 96:1B 120:3B,103:C=Gold 155:B=Blue,274,Sieg,2,120,19,0,0
+1916,Blue,Normal,Support,,0:1R47/17 0:2B 0:3C,103:C=Gold 117:B=Gold,1200,Niederlage,0,0,0,0,0
+1916,Blue,Schwer,Support,0:1B 0:2B 0:3B,0:1R45/17 0:2B 0:3C 84:1B 116:3B,103:C=Gold 115:B=Gold,1200,Niederlage,0,0,33,0,0
+1916,Blue,Schwer,Support,,0:1R45/17 0:2B 0:3C,103:C=Gold 115:B=Gold,1200,Niederlage,0,0,0,0,0
+1916,Gold,Leicht,Support,0:1B 0:2B 0:3B,0:1A 0:2R35/19 0:3B 128:2B 208:1B,129:A=Blue 198:B=Gold,317,Sieg,2,120,19,0,0
+1916,Gold,Leicht,Support,,0:1A 0:2R35/19 0:3B,124:B=Blue 129:A=Blue,1200,Niederlage,0,0,0,0,0
+1916,Gold,Normal,Support,0:1B 0:2B 0:3B,0:1A 0:2R35/19 0:3B 80:2B 104:1B,113:B=Gold 125:A=Blue,232,Sieg,2,120,17,0,0
+1916,Gold,Normal,Support,,0:1A 0:2R35/19 0:3B,125:A=Blue 126:B=Blue,1200,Niederlage,0,0,0,0,0
+1916,Gold,Schwer,Support,0:1B 0:2B 0:3B,0:1A 0:2R37/19 0:3B 76:2B 112:1B,129:A=Blue 183:B=Gold,302,Sieg,2,120,17,0,0
+1916,Gold,Schwer,Support,,0:1A 0:2R37/19 0:3B 1004:2R38/19,129:A=Blue 140:B=Blue,1200,Niederlage,0,0,0,0,0
