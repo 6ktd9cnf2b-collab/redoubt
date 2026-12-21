@@ -54,7 +54,7 @@ public sealed partial class Battle
             bool standing = medic.CanRelease;
             var group = medic.PlatoonNumber is int n ? platoons[(int)medic.Side][n] : null;
             // From a cover post, automatic treatment is limited to neighbours.
-            bool covering=group?.Order?.Task==Mission.Cover && medic.CanFollowPlatoon;
+            bool covering=group?.Order?.Task is Mission.Cover or Mission.Hold or Mission.Attack && medic.CanFollowPlatoon;
             var updated = medic with { Treating=null };
             if (medic.PlatoonNumber==null || medic.Treating!=null && !covering)
                 updated = updated with { Station=null };

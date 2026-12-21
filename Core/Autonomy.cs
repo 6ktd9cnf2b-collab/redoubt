@@ -88,12 +88,12 @@ public sealed partial class Battle
         if (Paused || Finished)
             return 0;
         int released = 0;
-        foreach (int id in ids.Distinct())
+        foreach (var unit in Observe(side).ReleaseTargets(ids.ToHashSet()).OrderBy(p=>p.Id))
         {
-            if (!pieces.TryGetValue(id, out var unit) || unit.Side != side ||
-                !unit.Kind.GroundTroop() || !unit.Ready(Tick) || !unit.CanRelease)
+            if (!unit.Kind.GroundTroop() || !unit.Ready(Tick))
                 continue;
-            pieces[id] = unit with { Halted = false, Assignment = null, Automatic = null, Target = null, HoldingCover=false };
+            pieces[unit.Id] = unit with { Halted = false, Assignment = null, Automatic = null, Target = null, HoldingCover=false };
+            if (unit.Assignment is PlatoonPause pause) ResumeMission(pieces[unit.Id],pause);
             released++;
         }
         return released;

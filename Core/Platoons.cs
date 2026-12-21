@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace Redoubt;
 
-public enum Mission { Position, Defend, Capture, Patrol, Retreat, Assault, Cover }
+public enum Mission { Position, Defend, Capture, Patrol, Retreat, Assault, Cover, Hold, Attack }
 
 public sealed record PlatoonOrder(Mission Task, Cell Goal, Cell? Return = null, int Zone = -1)
 {
@@ -15,6 +15,8 @@ public sealed record PlatoonOrder(Mission Task, Cell Goal, Cell? Return = null, 
         OrderKind.Capture => Mission.Capture,
         OrderKind.Retreat => Mission.Retreat,
         OrderKind.Cover => Mission.Cover,
+        OrderKind.Hold => Mission.Hold,
+        OrderKind.Attack => Mission.Attack,
         _ => null
     };
 
@@ -26,6 +28,8 @@ public sealed record PlatoonOrder(Mission Task, Cell Goal, Cell? Return = null, 
         Mission.Retreat => "Rückzug",
         Mission.Assault => "Grabenangriff",
         Mission.Cover => "Deckung",
+        Mission.Hold => "Stellung halten",
+        Mission.Attack => "Angriff",
         _ => "Position"
     };
 }
@@ -37,6 +41,8 @@ public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray
     public const int Limit = 12;
     public const int PerSide = 10;
     public const int Radius = 6;
+    public bool PausesWithOfficer(Piece member) => member.PlatoonNumber==Number && Order!=null &&
+        (member.Id==Leader || member.CanTakeMission || Order.Task==Mission.Retreat && member.Withdrawing);
     public MarchTactic Tactic { get; init; } = MarchTactic.Flexible;
     public MarchDecision? Decision { get; init; }
     public MarchContact? Contact { get; init; }
@@ -79,7 +85,8 @@ public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray
         if (officer.CanRelease)
             return officer.Automatic?.AfterRetreat==true ? "Rückzug · J" : "Hält · J";
         if (officer.BoundToHouse) return "Im Haus";
-        if (officer.Directed && officer.Assignment?.Kind!=OrderKind.Retreat) return "Einzelauftrag";
+        if (officer.Directed && officer.Assignment is not PlatoonAttack && officer.Assignment?.Kind!=OrderKind.Retreat)
+            return "Einzelauftrag";
         if (Order?.Task==Mission.Cover)
         {
             var following=view.Members(Number).Where(p=>p.CanFollowPlatoon).ToArray();
@@ -153,6 +160,7 @@ public sealed partial class Battle
 
     private static Piece Attach(Piece unit, int? number)
     {
+        if (unit.Assignment is PlatoonAttack or PlatoonPause) unit=EndManoeuvre(unit);
         bool clear = unit.Duty!=null || unit.Automatic is {AfterRetreat:false};
         return unit with
         {

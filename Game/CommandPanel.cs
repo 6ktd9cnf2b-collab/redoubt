@@ -99,7 +99,7 @@ public partial class Main
         if (unit.WaitFor!=null) return unit.Target==null ? "Wartet am Ziel" : "Zum Warteplatz";
         if (unit.Automatic?.Bunker!=null)
             return unit.Underground(tick) ? "Reserve im Bunker" : "Zum Bunker";
-        if (unit.Automatic?.Prone==true) return "Hält Stellung · Liegen";
+        if (unit.Automatic?.Prone==true) return $"Hält Stellung · {view.Stance(unit).Label()}";
         if (unit.Response?.Visit!=null)
             return unit.Underground(tick) ? $"Bunker · {(unit.Response.Until-tick+3)/4} s" : "Zum Bunker";
         if (unit.Response is {Shell:true}) return "Artillerie!";
@@ -107,6 +107,9 @@ public partial class Main
         {
             if (platoon.Guard is { } guard && guard.Includes(unit.Id))
                 return guard.Covering.Contains(unit.Id) ? "Sichert Rückzug" : "Setzt sich ab";
+            if (platoon.Order?.Task is Mission.Hold or Mission.Attack && unit.CanFollowPlatoon &&
+                unit.Assignment==null && unit.Treating==null)
+                return unit.Garrisoned ? "Hält Haus" : "Hält Stellung";
             if (platoon.Order?.Task==Mission.Cover && unit.CanFollowPlatoon && unit.Treating==null)
                 return view.Shelter(unit.Cell) ? "Hält Deckung" : unit.Station==unit.Cell ?
                     "Wartet auf Deckung" : unit.Waiting ? "Weg blockiert" : "Sucht Deckung";

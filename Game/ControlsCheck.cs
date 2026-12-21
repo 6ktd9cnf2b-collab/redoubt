@@ -25,13 +25,15 @@ public partial class Main
     }
     internal Rect2 Special(string caption) => BarOrders().Single(b=>b.Order.Caption==caption).Rect;
     internal bool ActiveOrder(Key key) => Highlighted(BarOrders().Single(b=>b.Order.Key==key).Order);
+    internal int OrderRecipients(Key key) => Recipients(BarOrders().Single(b=>b.Order.Key==key).Order);
     internal int AttackOptions => Commands.All.Count(o=>o.Kind==OrderKind.Attack);
     internal Rect2 GunAttackEntry => Entry(Array.FindIndex(OpenList,o=>o.Kind==OrderKind.Attack && o.Scope==UnitScope.Artillery));
     internal void CheckMissionButtons(int expected)
     {
         var commands=Commands;
         var missions=BarOrders().Select(b=>b.Order).Where(o=>CommandedPlatoon(o)!=null).ToArray();
-        if (missions.Length!=6 || missions.All(o=>o.Kind!=OrderKind.Cover) || missions.Any(o=>Recipients(o)!=expected) ||
+        if (missions.Length!=8 || missions.Select(CommandMission).Distinct().Count()!=8 ||
+            missions.Any(o=>Recipients(o)!=expected) ||
             commands.Section(OrderMenu.Platoon).Entries.Any(o=>o.Action==Management.Defend) ||
             commands.Section(OrderMenu.Platoon).Entries.Count(o=>o.Kind==OrderKind.Capture)!=1)
             throw new Exception($"Zugbefehle oder Empfänger für {expected} Mitglieder");
@@ -65,7 +67,8 @@ public partial class Main
             {
                 bool skill=order.Helper!=null || order==blade || order==cease ||
                     order.Kind is OrderKind.Ambush or OrderKind.Assault or OrderKind.Barrage or OrderKind.FireLine;
-                var expected=order.Action!=null || CommandedPlatoon(order)!=null ? OrderMenu.Platoon :
+                var expected=order.Action!=null || CommandedPlatoon(order)!=null &&
+                    order.Kind is OrderKind.Advance or OrderKind.Patrol or OrderKind.Capture or OrderKind.Retreat ? OrderMenu.Platoon :
                     skill ? OrderMenu.Skills : OrderMenu.General;
                 if (group.Id!=expected)
                     throw new Exception($"{order.Caption} in {group.Id} statt {expected}");

@@ -280,18 +280,18 @@ die Startseite gebunden.
    (`Duty`). Ein Warnsignal darf bestehen bleiben. Der öffentliche Aufruf
    `Battle.Command(..., null)` setzt Halt. Interne Übergänge verwenden
    `ApplyCommand`, wenn sie ein Ziel löschen, ohne Halt zu befehlen.
-4. **S und V gelten bis J oder bis zu einem gültigen Folgebefehl.**
+4. **Persönliche Befehle S und V gelten bis J oder bis zu einem gültigen Folgebefehl.**
    `Release` darf bei gemischten Gruppen keine Märsche oder Patrouillen
    abbrechen. Ein erreichtes Deckungs- oder Einnahmeziel ist von einem
    expliziten V zu unterscheiden. Dafür gibt es `SecuredPosition`.
-   `Posting.AfterRetreat` erhält die Sonderregel für T, auch wenn später
-   eine Kaserne als Warteort gewählt wird.
+   `Posting.AfterRetreat` erhält die Sonderregel für T auch bei einem
+   Haltungswechsel und wenn später eine Kaserne als Warteort gewählt wird.
 5. Verbinde Tastenkürzel, Schaltfläche, Vorschau, Zeigertext und Status
    der Auswahl. Die Liste `Orders` in [OrderBar.cs](../Game/OrderBar.cs)
    verknüpft Beschriftung, Kürzel und Hinweis. [ContextOrders.cs](../Game/ContextOrders.cs)
    ordnet die direkten Befehle und Menüeinträge je Auswahl den Bereichen
    **Allgemein**, **Spezialfähigkeiten** und **Offizier** zu. Ordne M, U,
-   D, Z und T nach `Battle.SelectedGroundPlatoon` ein. Die Zielbuchstaben
+   D, F, V, Z und T nach `Battle.SelectedGroundPlatoon` ein. Die Zielbuchstaben
    gehören in das Menü des jeweiligen Einnahmebefehls.
    [OrderLayout.cs](../Game/OrderLayout.cs) berechnet die Flächen für
    Zeichnung, Mausklick und Hinweis aus demselben Auswahlstand und der
@@ -675,7 +675,7 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Zufallsstrom. Nahkampfverluste gehen vor der Granatenprüfung in dieselbe
   Schadensliste wie alle anderen Verluste des Schritts.
 - `SelectedPlatoon` erkennt den Offizier allein oder genau den ganzen Zug.
-  Für M, U, D, Z und T verwenden Befehlsleiste, Spielkern und Übungsauswertung
+  Für M, U, D, F, V, Z und T verwenden Befehlsleiste, Spielkern und Übungsauswertung
   `PlatoonOrder.MissionFor` und `SelectedGroundPlatoon`. Bei T erhalten auch
   ausgewählte Flugzeuge ihren Rückflug. Der Rechtsklick bleibt kontextabhängig
   und wird in `PlanCommand` aufgelöst.
@@ -684,6 +684,13 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Offizier. Nur ein einzelnes D endet über `UpdatePositionOrder`. Prüfe
   in `--zuege` die 13 Einheiten vor dem deutschen HQ auf Serre und mit
   `--headless -- --walzentest` die Schaltfläche und das Tastenkürzel.
+- [PlatoonCommands.cs](../Core/PlatoonCommands.cs) trennt `PlatoonAttack`
+  und `PlatoonPause` von persönlichen Befehlen. F nutzt die reguläre
+  Zielwahl und geht nach dem letzten Kontakt in `Mission.Hold` über.
+  V hält jeden freien Trupp am Ort. S pausiert den Zugauftrag, J prüft
+  beim Fortsetzen des Angriffs die Sicht erneut. Ein abgelehnter
+  Folgebefehl muss auch die Pause oder die Verfolgung erhalten.
+  Die [Zugtests](../Checks/PlatoonCommands.cs) laufen mit `--zuege`.
 - [Einzelauftrag vor Zugauftrag vor örtlicher Unterstützung vor freier
   Zielwahl](Taktik.md#wenn-zwei-aufträge-zusammentreffen). `CanFollowPlatoon`
   prüft persönliche Bindungen. Beim Verteilen der Posten wartet `Available`

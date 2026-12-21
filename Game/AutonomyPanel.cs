@@ -106,9 +106,10 @@ public partial class Main
             Text(level.Description(Location.TrenchVictory,Practice,Location.IsWinter),p.X+54,p.Y+44,14,Muted);
         }
         int custom = troops.Count(p=>p.Override!=null);
-        int held = troops.Count(p=>p.CanRelease);
+        int held = Recipients(release);
         Button(InheritButton,$"0   Vorgabe übernehmen   ·   {custom}",enabled:custom>0);
-        Button(ReleaseButton,$"J   Freigeben   ·   {held} von {troops.Length}",enabled:held>0);
+        Button(ReleaseButton,held>troops.Length ? $"J   Zugauftrag fortsetzen   ·   {held}" :
+            $"J   Freigeben   ·   {held} von {troops.Length}",enabled:held>0);
         if (Location.IsWinter)
         {
             Text("Am Pass führst du eine feste Einsatzgruppe. Einzelbefehle gehen vor.",o.X+30,o.Y+480,15,Brass);

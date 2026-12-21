@@ -131,6 +131,20 @@ internal static partial class PlatoonChecks
             Require(session.Command(origin)=="1. Zug · Position","Deckung durch neue Position ersetzen");
             Step(game,100);
             Require(Team()[0].Cell==origin,"Nach Deckung zum HQ marschieren");
+            if (level!=Autonomy.Support) continue;
+            session.Order(ids,OrderKind.Retreat);
+            Step(game,550);
+            var line=Team().Select(p=>p.Cell).ToArray();
+            Require(Team().All(p=>p.Automatic?.AfterRetreat==true),"Serre · Rückzug abgeschlossen");
+            foreach (var posture in new[]{Posture.Kneel,Posture.Prone,Posture.Auto})
+            {
+                game.SetPosture(Blue,ids,posture);
+                Step(game,60);
+                Require(Team().Select(p=>p.Cell).SequenceEqual(line) && Team().All(p=>
+                    p.Preference==posture && p.Automatic?.AfterRetreat==true && session.View.Shelter(p.Cell)),
+                    $"Serre · {posture} löst Rückzug auf");
+            }
+            Require(session.Release()==13,"Rückzug nicht mehr freigebbar");
         }
     }
 

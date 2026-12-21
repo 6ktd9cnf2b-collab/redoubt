@@ -49,6 +49,16 @@ internal static partial class PlatoonChecks
         }
         Step(game,120);
         CheckCover();
+        var reserve=Group().First(p=>p.Automatic?.Prone==true);
+        foreach (var posture in new[]{Posture.Kneel,Posture.Prone,Posture.Auto})
+        {
+            game.SetPosture(side,[reserve.Id],posture);
+            Step(game,8);
+            var guardOnPost=Soldier(reserve.Id);
+            Require(guardOnPost.Cell==reserve.Cell && guardOnPost.Automatic==reserve.Automatic &&
+                game.Observe(side).Stance(guardOnPost)==(posture==Posture.Auto ? Posture.Prone : posture),
+                $"Reserve ohne freie Deckung · Haltung {posture} bei gleichem Rückzugsposten");
+        }
         game.RetreatAll(side);
         Step(game,120);
         CheckCover();

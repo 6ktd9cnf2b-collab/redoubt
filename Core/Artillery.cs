@@ -111,7 +111,8 @@ public sealed partial class Battle
                     until = Math.Max(until,shot.Impact.Born);
             // Warnings remain audible and visible even when the squad must
             // finish a command. Never use a response to suspend that command.
-            if (unit.Directed || unit.Passage!=null || unit.Automatic?.Prone==true || Level(unit) == Autonomy.Manual)
+            if (unit.Directed || unit.Passage!=null || unit.Automatic?.Prone==true || Level(unit) == Autonomy.Manual ||
+                unit.CanFollowPlatoon && FormationOf(unit)?.Order?.Task is Mission.Hold or Mission.Attack)
             {
                 if (unit.Response != null || unit.WarningUntil != until)
                     pieces[unit.Id] = unit with { Response = null, WarningUntil = until };

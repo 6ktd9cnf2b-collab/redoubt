@@ -415,9 +415,11 @@ bisherige Steuerung.
 
 Ein gültiger direkter Befehl ersetzt die laufende Aufgabe und gilt bis
 zum Abschluss. Warnungen bleiben aktiv. Eine Patrouille läuft bis zum
-Gegenbefehl. **S** und **V** binden Trupps bis zu einem neuen Befehl
-oder der Freigabe mit **J**. **T** behält die Verteilung nach dem Rückzug
-auf allen Stufen bei. Mit J kannst du auch diese Verteilung freigeben.
+Gegenbefehl. Ein einzelner Trupp hält bei **S** oder **V** bis zum nächsten
+Befehl oder zur Freigabe mit **J**. Beim Zug unterbricht **S** den Auftrag,
+**V** ersetzt ihn. Nach **T** bleibt die Verteilung auf allen Stufen
+auch bei einem Wechsel der Haltung mit **A**, **K** oder **L** bestehen.
+Mit **J** kannst du die Rückzugsposten wieder freigeben.
 Für eine Hausbesatzung bleibt **E** der Auszug. Beim Neustart bleibt
 die Vorgabe erhalten, Ausnahmen für einzelne Trupps entfallen.
 
@@ -853,7 +855,7 @@ ganzen Zugs über **Zug verwalten → Gebiet verteidigen**.
 **Wie viele folgen?** Die Zahl auf einer Schaltfläche zeigt, wie viele
 Einheiten der Befehl anspricht. Bei wenig Platz findest du die Zahl im
 Hinweis, wenn du auf den Befehl zeigst. **Freigeben** zählt die Trupps, deren Halt,
-Stellung oder Verteilung nach einem Rückzug du aufheben kannst. Laufende
+persönliche Stellung oder Verteilung nach einem Rückzug du aufheben kannst. Laufende
 Märsche bleiben erhalten. Im Offiziersbereich oder im Hinweis zum Zugauftrag
 bedeutet **12 von 13** zum Beispiel, dass ein Mitglied noch einen
 persönlichen Auftrag hat.
@@ -887,7 +889,7 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 
 | Taste | Schaltfläche | Wirkung |
 | --- | --- | --- |
-| F | Angreifen | Einheiten bevorzugen sichtbare Flammenwerfer in Reichweite. Sonst wählen sie den nächsten angreifbaren Gegner. Bei Sichtverlust oder Ausschaltung endet die Verfolgung. Artillerie behält das gewählte Feld als Ziel. Greifen nur Geschütze an und findet keines ein Ziel, wählst du das Feld selbst. |
+| F | Angreifen | Einheiten bevorzugen sichtbare Flammenwerfer in Reichweite. Sonst wählen sie den nächsten angreifbaren Gegner. Bei Sichtverlust oder Ausschaltung endet die Verfolgung. Ein geführter Zug hält die erreichten Plätze. Artillerie behält das gewählte Feld als Ziel. Greifen nur Geschütze an und findet keines ein Ziel, wählst du das Feld selbst. |
 | G | [Graben stürmen](#grabenangriff-und-trommelfeuer) | Die Auswahl greift den nächsten erreichbaren gegnerischen Graben an. |
 | Umschalt + G | Grabenangriff aller Züge | Jeder geführte Zug mit freien Sturmtrupps greift die nächste erreichbare Linie an. Die Auswahl bleibt erhalten. |
 | M | Vorrücken / Position | Ziel anklicken. Trupps halten zum Kampf an und setzen den Marsch anschließend fort. Für einen geführten Zug gilt die [Zugtaktik](#taktik-bei-feindkontakt). |
@@ -900,8 +902,8 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 | Z + Ziffer | Zug auswählen | Z halten und die Nummer drücken. Die 0 steht für Zug 10. |
 | T | Rückzug | Fußtrupps gehen direkt zu ihren Plätzen im eigenen Graben. Bewaffnete Trupps feuern unterwegs weiter. Doppeldecker fliegen zurück. Feste Stellungen bleiben stehen. |
 | Umschalt + T | Gesamtrückzug | Alle eigenen einsatzbereiten Fußtrupps ziehen sich zurück, auch ohne Auswahl. Ersetzt auch persönliche Aufträge. Geschütze und Flugzeuge behalten ihre Aufträge. |
-| S | Halt | Beendet laufende Aufträge. Bodentrupps verteidigen sich weiter, Doppeldecker kehren zurück. |
-| J | Freigeben | Löst Halt, Stellung oder Verteilung nach dem Rückzug. Die Trupps folgen wieder dem Offizier oder ihrer Autonomie. Laufende Märsche und Patrouillen bleiben erhalten. |
+| S | Halt | Unterbricht einen Zugauftrag und beendet markierte Einzelaufträge. Bodentrupps verteidigen sich weiter, Doppeldecker kehren zurück. |
+| J | Freigeben | Setzt den angehaltenen Zugauftrag fort. Löst auch persönlichen Halt, persönliche Stellung oder die Verteilung nach dem Rückzug. |
 | F2 | Autonomie | Stufen 1 bis 4 für Vorgabe oder Auswahl. 0 entfernt Ausnahmen. |
 | F3 | Seite wechseln | Beim Üben ohne Computergegner die andere Seite übernehmen. |
 | F4 | Ton | Gesamten Ton und einzelne Effekte ein- oder ausschalten, anhören und regeln. |
@@ -993,11 +995,24 @@ du einzelne Trupps nachbestellen oder im Zugmenü [Verluste ersetzen](#verluste-
    Wähle einzelne Mitglieder auf der Karte für
    eigene Befehle oder **Zug verwalten → Herauslösen**.
 
-Bei **M**, **U**, **D**, **Z** und **T** entscheidet die Auswahl der Fußtrupps.
+Bei **M**, **U**, **D**, **F**, **V**, **Z** und **T** entscheidet die Auswahl der Fußtrupps.
 Der Offizier allein oder der vollständige Zug erhält einen Zugauftrag.
 Markierst du den Offizier und nur einen Teil seiner Leute oder mehrere
-Züge, erhalten die gewählten Trupps Einzelaufträge. Mitgewählte Geschütze
-behalten ihren Feuerauftrag. **T** ruft auch gewählte Flugzeuge zurück.
+Züge, erhalten die gewählten Trupps Einzelaufträge. **F** spricht auch
+mitgewählte Geschütze und Flugzeuge an. Die übrigen Zugaufträge lassen
+Feueraufträge bestehen. **T** ruft auch gewählte Flugzeuge zurück.
+
+**Unterbrechen oder Stellung halten.** Soll der Zug später weitermarschieren,
+gib dem Offizier **S** und anschließend **J**. Seine Leute mit persönlichen
+Aufträgen führst du weiterhin einzeln. Soll der Zug genau dort bleiben,
+drücke **V**. Jeder freie Trupp verteidigt seinen Platz, bis du dem Zug
+einen neuen Auftrag gibst. **J** bringt den alten Marsch dann nicht zurück.
+
+**Angriff und Sicherung.** Bei **F** wählt jeder freie bewaffnete Trupp
+sein Ziel. Verliert er den Kontakt oder fällt das Ziel aus, hält er seinen
+erreichten Platz. Sobald die letzte Verfolgung endet, zeigt der Zug
+**Stellung halten**. Findet anfangs kein Trupp ein angreifbares Ziel,
+bleibt der bisherige Zugauftrag bestehen.
 
 Ein Zugauftrag gilt auf allen vier Autonomiestufen. Ein persönlicher Auftrag
 an einen Untergebenen hat Vorrang. Nach Abschluss kehrt er zum Zug zurück.
@@ -1630,7 +1645,8 @@ Plätze an beiden Enden und lässt nach Möglichkeit eine Lücke dazwischen.
 **Stellung halten** bleibt als Auftrag sichtbar. In automatischer Haltung
 knien die Trupps in Ruhe. Ein besetztes Haus bleibt besetzt. Pioniere
 unterbrechen automatische Reparaturen, solange sie ihren Platz gegen
-Bodenziele verteidigen. **Halt** beendet auch „Stellung halten“.
+Bodenziele verteidigen. **Halt** beendet eine persönliche Stellung.
+Eine Zugstellung bleibt auch nach **S** und **J** erhalten.
 
 Bei **In Deckung gehen** verteilen sich die Trupps auf freie Plätze. Wer
 schon geschützt steht, bleibt dort. Intakte und beschädigte Dorfhäuser

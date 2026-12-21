@@ -292,7 +292,13 @@ internal static class PostingChecks
         game.Order(side,[id],OrderKind.Retreat);
         Step(game,100);
         Check(Squad().Automatic is {Trench:true} && !Squad().Garrisoned,"Rückzug aus dem Haus");
-        game.SetPosture(side,[id],Posture.Prone);
-        Check(Squad().Automatic==null,"Manuelle Haltung");
+        var station=Squad().Cell;
+        foreach (var posture in new[]{Posture.Prone,Posture.Kneel,Posture.Auto})
+        {
+            game.SetPosture(side,[id],posture);
+            Step(game,12);
+            Check(Squad().Automatic is { AfterRetreat:true } && Squad().Cell==station &&
+                Squad().Preference==posture,"Haltungswechsel löst Rückzugsposten");
+        }
     }
 }

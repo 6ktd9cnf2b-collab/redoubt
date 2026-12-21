@@ -11,7 +11,7 @@ public sealed partial class Battle
             (ids.Count==1 || ids.SetEquals(view.Members(g.Number).Select(p=>p.Id))));
     }
 
-    // M, U, D, Z and T address the foot troops. An accompanying gun or
+    // M, U, D, V, F, Z and T address the foot troops. An accompanying gun or
     // aircraft cannot turn a mission into individual orders for the men.
     public static Platoon? SelectedGroundPlatoon(BattleView view, IEnumerable<Piece> units) =>
         view.Platoons.Length==0 ? null :
@@ -28,11 +28,27 @@ public sealed partial class Battle
         var groups = platoons[(int)side];
         if (!groups.TryGetValue(number,out var group) || group.Leader is not int id)
             return "Einsatzbereiten Offizier wählen";
-        var officer = pieces[id];
-        var view = Observe(side);
-        var members = view.Members(number).ToArray();
-        if (!officer.CanLead(task)) return "Zuerst das Gebäude verlassen";
+        if (!pieces[id].CanLead(task)) return "Zuerst das Gebäude verlassen";
         if (!Enum.IsDefined(task)) return "Unbekannter Zugauftrag";
+        // A platoon's attack and pause are part of the old mission. Discard
+        // them only if the replacement succeeds. Personal orders stay intact.
+        var prior=pieces.Values.Where(p=>p.Side==side && p.PlatoonNumber==number &&
+            p.Assignment is PlatoonAttack or PlatoonPause).ToArray();
+        foreach (var unit in prior) pieces[unit.Id]=EndManoeuvre(unit);
+        var error=IssueMission(Observe(side),group,pieces[id],task,point,end,zone);
+        if (error!=null)
+            foreach (var unit in prior) pieces[unit.Id]=unit;
+        return error;
+    }
+
+    private string? IssueMission(BattleView view,Platoon group,Piece officer,Mission task,Cell? point,Cell? end,int? zone)
+    {
+        var side=view.Side;
+        int id=officer.Id,number=group.Number;
+        var groups=platoons[(int)side];
+        var members=view.Members(number).ToArray();
+        if (task is Mission.Hold or Mission.Attack)
+            return SecureGround(view,group,officer,members,task);
         if (task==Mission.Cover)
             return CoverPlatoon(view,group,officer,members);
         if (task==Mission.Assault)
@@ -105,6 +121,15 @@ public sealed partial class Battle
                 if (order is { Task:Mission.Patrol, Return:Cell back } && officer.Cell==order.Goal)
                     order = order with { Goal=back, Return=order.Goal };
                 current = current with { Rally=officer.Cell, Order=order };
+                if (order?.Task is Mission.Hold or Mission.Attack)
+                {
+                    if (order.Task==Mission.Attack && !members.Any(p=>p.Assignment is PlatoonAttack or
+                        PlatoonPause { ReferenceId:>=0 }))
+                        current=current with { Order=new(Mission.Hold,officer.Cell) };
+                    groups[current.Number]=current;
+                    HoldGround(members);
+                    continue;
+                }
                 if (order?.Task==Mission.Cover)
                 {
                     groups[current.Number]=current;

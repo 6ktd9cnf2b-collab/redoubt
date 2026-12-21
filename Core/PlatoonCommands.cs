@@ -1,0 +1,89 @@
+namespace Redoubt;
+
+// A platoon can replace its own attack or pause without overriding a
+// subordinate's identical-looking personal F or S.
+internal sealed record PlatoonAttack(int Enemy) : Assignment(OrderKind.Attack,Enemy);
+internal sealed record PlatoonPause(int Enemy=-1) : Assignment(OrderKind.Stop,Enemy);
+
+public sealed partial class Battle
+{
+    private static Piece EndManoeuvre(Piece unit) => unit with
+    {
+        Assignment=null, Target=null, WindowOrder=false, Halted=false, FightingOnMarch=false
+    };
+
+    private string? SecureGround(BattleView view,Platoon group,Piece officer,Piece[] members,Mission task)
+    {
+        if (task==Mission.Attack)
+        {
+            // Use the ordinary F rules for each weapon, including visibility,
+            // reachable targets and preference for nearby flamethrowers.
+            bool accepted=false;
+            foreach (var unit in members.Where(p=>p.Id==officer.Id || p.CanFollowPlatoon))
+                if (AttackNearest(unit,view,platoon:true)) accepted=true;
+            if (!accepted) return "Kein sichtbarer Gegner erreichbar";
+        }
+        if (pieces[officer.Id].Assignment is not PlatoonAttack)
+            ApplyCommand(view.Side,[officer.Id],null);
+        platoons[(int)view.Side][group.Number]=group with
+        {
+            Order=new(task,officer.Cell), Contact=null, Returning=null, Bound=null,
+            Guard=null, Decision=null, ReleasedEnemy=null, ResumeAt=0, Regrouping=[]
+        };
+        HoldGround(members);
+        return null;
+    }
+
+    // Unlike area defence, V never redistributes the men. Each fighter
+    // whose contact ends secures the ground he actually reached.
+    private void HoldGround(Piece[] members)
+    {
+        foreach (var member in members)
+        {
+            var unit=pieces[member.Id];
+            if (!unit.CanFollowPlatoon || unit.Assignment is PlatoonAttack) continue;
+            SetStation(unit with { Response=null },unit.Cell,false);
+        }
+    }
+
+    private string? StopSelection(Side side,IEnumerable<int> ids)
+    {
+        var selected=ids.ToHashSet();
+        var view=Observe(side);
+        var group=SelectedGroundPlatoon(view,view.Own.Where(p=>selected.Contains(p.Id)));
+        if (group?.Order==null) return ApplyCommand(side,selected,null,halt:true);
+        var following=view.Own.Where(group.PausesWithOfficer).ToArray();
+        selected.UnionWith(following.Select(p=>p.Id));
+        if (ApplyCommand(side,selected,null,halt:true) is string error) return error;
+        foreach (var unit in following)
+        {
+            var pause=unit.Assignment as PlatoonPause ??
+                new PlatoonPause(unit.Assignment is PlatoonAttack attack ? attack.Enemy : -1);
+            pieces[unit.Id]=pieces[unit.Id] with { Assignment=pause };
+        }
+        return null;
+    }
+
+    private void ResumeMission(Piece unit,PlatoonPause pause)
+    {
+        var order=FormationOf(unit)?.Order;
+        if (order?.Task==Mission.Retreat)
+            WithdrawFoot(unit,Observe(unit.Side),null);
+        else if (order?.Task==Mission.Attack && pause.Enemy>=0)
+        {
+            var view=Observe(unit.Side);
+            var enemy=view.Contacts.FirstOrDefault(p=>p.Id==pause.Enemy);
+            if (enemy!=null && CanAttack(unit,enemy,view)) AttackEnemy(unit,enemy,platoon:true);
+        }
+    }
+}
+
+public partial record BattleView
+{
+    public IEnumerable<Piece> ReleaseTargets(IReadOnlySet<int> selected)
+    {
+        var group=Battle.SelectedGroundPlatoon(this,Own.Where(p=>selected.Contains(p.Id)));
+        return Own.Where(p=>p.CanRelease && (selected.Contains(p.Id) ||
+            p.Assignment is PlatoonPause && group!=null && p.PlatoonNumber==group.Number));
+    }
+}

@@ -10,7 +10,7 @@ public partial class Main
     private sealed record PlatoonContext(Platoon Group, Piece Officer, int Following, int Total, bool Direct);
     private sealed record OrderSection(OrderMenu Id, OrderButton[] Buttons, OrderButton[] Entries);
     private sealed record OrderContext(Piece[] Units, bool HasGround, bool Strip, OrderSection[] Sections,
-        HashSet<int> Assault,PlatoonContext? Platoon=null)
+        HashSet<int> Assault,int Releases,int AdditionalStops,PlatoonContext? Platoon=null)
     {
         public OrderSection Section(OrderMenu menu) => Sections[(int)menu];
         public IEnumerable<OrderButton> All => Sections.SelectMany(s=>s.Buttons.Concat(s.Entries));
@@ -47,6 +47,13 @@ public partial class Main
         var officerOrders=new List<OrderButton>();
         var management=new List<OrderButton>();
         var attack=ButtonFor(OrderKind.Attack);
+        var stop=ButtonFor(OrderKind.Stop);
+        if (formation!=null)
+        {
+            attack=attack with { Hint="Sichtbare Gegner angreifen. Danach hält der Zug die erreichten Plätze." };
+            if (formation.Order!=null)
+                stop=stop with { Hint="Zugauftrag unterbrechen. Mit J setzt der Zug ihn fort." };
+        }
         var patrol=ButtonFor(OrderKind.Patrol) with { Scope=UnitScope.Ground };
         var capture=ButtonFor(OrderKind.Capture) with { Scope=UnitScope.Ground };
         var retreat=ButtonFor(OrderKind.Retreat);
@@ -62,7 +69,7 @@ public partial class Main
         var attackers=individual.Select(p=>p.Id).ToHashSet();
         foreach (var group in led)
             if (!units.Any(p=>p.Id==group.Leader && p.HasHouseOrder))
-                attackers.UnionWith(view.Members(group.Number).Where(p=>p.CanFollowPlatoon &&
+                attackers.UnionWith(view.Members(group.Number).Where(p=>p.CanTakeMission &&
                     Battle.CanAssault(p.Kind)).Select(p=>p.Id));
         if (!Location.IsWinter && (led.Length>0 || attackers.Count>0)) skills.Add(assault);
         if (!Location.IsWinter && Has(Kind.Infantry))
@@ -83,10 +90,12 @@ public partial class Main
             var cover=ButtonFor(OrderKind.Cover) with { Scope=UnitScope.Ground };
             general.Add(formation==null ? cover : cover with
                 { Hint="Ersetzt den Zugauftrag. Freie Trupps suchen und halten Deckung." });
-            general.Add(ButtonFor(OrderKind.Hold) with { Scope=UnitScope.Ground });
+            var hold=ButtonFor(OrderKind.Hold) with { Scope=UnitScope.Ground };
+            general.Add(formation==null ? hold : hold with
+                { Hint="Ersetzt den Zugauftrag. Alle freien Trupps halten ihren Platz bis zum nächsten Zugauftrag." });
             if (!strip) general.Add(release);
         }
-        if (units.Length>0) general.Add(ButtonFor(OrderKind.Stop));
+        if (units.Length>0) general.Add(stop);
         if (strip && troops>0) general.Add(release);
         if (units.Any(p=>p.Stats.Power>0))
         {
@@ -125,10 +134,12 @@ public partial class Main
                     _=>Has(Kind.Nest) && Has(Kind.Biplane) ? "MG und Flugzeuge" : Has(Kind.Nest) ? "MG" : "Flugzeuge"
                 };
                 if (group.Any(p=>p.Stats.Power>0) && units.Any(p=>Category(p)!=group.Key && p.Stats.Power>0))
-                    more.Add((group.Key==UnitScope.Artillery ? gunAttack : attack) with
+                    more.Add((group.Key==UnitScope.Artillery ? gunAttack :
+                        group.Key==UnitScope.Ground ? attack : ButtonFor(OrderKind.Attack)) with
                         { Caption=$"Angriff · {name}", Key=Key.None, Scope=group.Key });
                 if (group.Key!=UnitScope.Artillery)
-                    more.Add(ButtonFor(OrderKind.Stop) with { Caption=$"Halt · {name}", Key=Key.None, Scope=group.Key });
+                    more.Add((group.Key==UnitScope.Ground ? stop : ButtonFor(OrderKind.Stop)) with
+                        { Caption=$"Halt · {name}", Key=Key.None, Scope=group.Key });
             }
             if (troops>0 && Has(Kind.Biplane))
             {
@@ -143,7 +154,7 @@ public partial class Main
         {
             var members=view.Members(focus.Number).ToArray();
             var officer=members.Single(p=>p.Id==leader);
-            int following=members.Count(p=>p.Id==leader || p.CanFollowPlatoon);
+            int following=members.Count(p=>p.Id==leader || p.CanTakeMission);
             target=new(focus,officer,following,members.Length,formation!=null);
         }
         management.AddRange(administration.Where(o=>o.Action switch
@@ -165,28 +176,35 @@ public partial class Main
             new(OrderMenu.General,general.ToArray(),more.ToArray()),
             new(OrderMenu.Skills,skills.Take(slots).ToArray(),skills.Skip(slots).ToArray()),
             new(OrderMenu.Platoon,officerOrders.ToArray(),management.ToArray())
-        ],attackers,target);
+        ],attackers,view.ReleaseTargets(contextIds).Count(),
+            formation?.Order==null ? 0 : view.Own.Count(p=>!contextIds.Contains(p.Id) && formation.PausesWithOfficer(p)),target);
     }
 
     private PlatoonContext? CommandedPlatoon(OrderButton order) => order.Action==Management.Defend ? Commands.Platoon :
-        order.Scope!=UnitScope.Other && PlatoonOrder.MissionFor(order.Kind)!=null &&
+        order.Scope is null or UnitScope.Ground && PlatoonOrder.MissionFor(order.Kind)!=null &&
         Commands.Platoon is { Direct:true } target ? target : null;
 
-    private int ReturningPlanes(OrderButton order) => order.Kind==OrderKind.Retreat && order.Scope==null ?
-        Commands.Units.Count(p=>p.Flight!=null) : 0;
+    private int AdditionalUnits(OrderButton order) => order.Scope!=null ? 0 : order.Kind switch
+    {
+        OrderKind.Retreat => Commands.Units.Count(p=>p.Flight!=null),
+        OrderKind.Attack => Commands.Units.Count(p=>!p.Kind.GroundTroop() && p.Stats.Power>0),
+        _ => 0
+    };
 
     private static Mission CommandMission(OrderButton order) =>
         PlatoonOrder.MissionFor(order.Kind) ?? Mission.Defend;
 
     private int Recipients(OrderButton order)
     {
+        if (order==release) return Commands.Releases;
         if (order.Kind==OrderKind.Ambush) return 1;
         if (order==assault) return Commands.Assault.Count;
         if (CommandedPlatoon(order) is { } target)
-            return target.Officer.CanLead(CommandMission(order)) ? target.Following+ReturningPlanes(order) : 0;
+            return target.Officer.CanLead(CommandMission(order)) ? target.Following+AdditionalUnits(order) : 0;
+        if (order.Kind==OrderKind.Stop && order.Scope is null or UnitScope.Ground)
+            return Commands.AdditionalStops+Commands.Units.Count(p=>order.Scope==null || p.Kind.GroundTroop());
         return Commands.Units.Count(p=>(order.Scope==null || Category(p)==order.Scope) && (order switch
         {
-            { Key:Key.J } => p.CanRelease,
             { Key:Key.X } => p.Kind==Kind.Infantry,
             { Helper:Kind role } => p.Kind==role,
             { Kind:OrderKind.Assault } => Battle.CanAssault(p.Kind),

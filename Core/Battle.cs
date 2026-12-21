@@ -326,14 +326,16 @@ public sealed partial class Battle
             if (member!.Kind.GroundTroop())
                 pieces[member.Id] = member with
                 {
-                    Preference = preference, Automatic = null,
-                    Target = member.Automatic == null ? member.Target : null
+                    Preference = preference,
+                    Automatic = member.Automatic is { AfterRetreat:true } ? member.Automatic : null,
+                    Target = member.Automatic is { AfterRetreat:false } ? null : member.Target
                 };
         return null;
     }
 
     public string? Command(Side side, IEnumerable<int> ids, Cell? target, bool occupy = false) =>
-        ApplyCommand(side, ids, target, occupy, halt: target == null, direct:true);
+        target==null && platoons[(int)side].Count>0 ? StopSelection(side,ids) :
+            ApplyCommand(side, ids, target, occupy, halt: target == null, direct:true);
 
     // Clearing an old order during a transition is distinct from a player's Halt.
     private string? ApplyCommand(Side side, IEnumerable<int> ids, Cell? target, bool occupy = false,
