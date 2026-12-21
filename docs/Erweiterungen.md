@@ -835,6 +835,44 @@ Modellübergabe der freien Trupps bleibt unverändert.
   keine Zufallszahlen aus der Simulation. Prüfe beide Varianten, bevor du
   aus einem Einzelergebnis Rückschlüsse auf die Schwierigkeit ziehst.
 
+## Lagebewertung in Serre
+
+In der Kampagnenmission aktualisiert `BattlePlanner.Play` die
+[Einschätzung](../Core/SerreAssessment.cs) vor der Auftragsvergabe
+bei jedem Planungstermin. `CampaignRun` hält die Beobachtungen je
+Seite getrennt. Beim Neustart entsteht eine neue Partie ohne alte
+Meldungen. `SerreReport(side)` liefert den letzten unveränderlichen
+Stand für die Gegnerplanung und die Prüfungen. Die Einschätzung
+ändert keine Befehle und ist außerhalb des Spielkerns unsichtbar.
+
+1. Jeder einsatzbereite, zur Einnahme befähigte Trupp zählt für den
+   nächstgelegenen Abschnitt innerhalb von zwölf Feldern. Maßgeblich
+   ist die kleinste Summe aus horizontalem und vertikalem Abstand zu
+   einem der sieben Grabenfelder. Bei Gleichstand gilt A vor B vor C.
+2. Der Grundwert beträgt zweimal `13 − Abstand`. Eigene Trupps zählen
+   im Abschnitt oder wenn sie einem Zug folgen können und gerade nicht
+   ausweichen. Für Feindkontakte zählen ausschließlich die Sichtungen
+   aus der eigenen `BattleView`. Bei zwei aufeinanderfolgenden Sichtungen
+   erhöht eine Annäherung den Grundwert um die Hälfte, ein Abmarsch
+   halbiert ihn.
+3. Pro Kontakt-ID bleibt eine Meldung. Ihr Gewicht sinkt linear auf
+   null nach acht Sekunden, auf ganze Punkte aufgerundet. Die Frist
+   umfasst zwei Planungsintervalle auf Leicht. Eine neue Sichtung nach
+   einer Lücke ersetzt die Meldung ohne Annahme einer Bewegungsrichtung.
+4. Zum gegnerischen Druck zählen die gewichteten Meldungen und bei
+   Gegenwehr oder gegnerischer Einnahme weitere 13 Punkte. Eine laufende
+   gegnerische Einnahme erhöht den Wert um den abgerundeten Anteil
+   von 26 Punkten entsprechend ihrem Fortschritt.
+5. Für den Unterstützungsbedarf den eigenen Grundwert und den Fortschritt
+   der eigenen Einnahme abziehen. Ein gegnerisch gehaltener Graben
+   erhöht den Bedarf um 26 Punkte. Schwerpunkt ist der Abschnitt mit
+   dem höchsten positiven Druck. Bei Gleichstand entscheiden der höhere
+   Bedarf, danach die Abschnittsfolge. Ohne Druck gibt es keinen Schwerpunkt.
+
+`--serre` prüft beide Seiten und gibt die sichtbaren Hinweise aus.
+Die [Referenzserie](Abnahme.md#messreihe-wiederholen) vergleicht zwei
+Eröffnungen mit den tatsächlichen Kampagnenregeln ohne Godot-Fenster.
+
 ## Ein Ziel oder eine Karte ergänzen
 
 Die freie Übung und das 1 gegen 1 verwenden den gemeinsamen Katalog
@@ -1096,6 +1134,8 @@ dotnet "$checks" --zugtaktik --sprungwechsel > build/sprungwechsel.csv
 dotnet "$checks" --zugtaktik --sprungwechsel --entscheidungen > build/sprungwechsel.jsonl
 dotnet "$checks" --grabenangriff
 dotnet "$checks" --sommetest
+dotnet "$checks" --serre
+dotnet "$checks" --serre-serie > build/serre.csv
 dotnet "$checks" --zielwahl
 dotnet "$checks" --spielserie 10008
 dotnet "$checks" --uebungslauf 10008 Normal

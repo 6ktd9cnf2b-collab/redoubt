@@ -23,6 +23,8 @@ public static class BattlePlanner
             game.WinterPlan(view,difficulty,false);
             return;
         }
+        if (game.Campaign is { Mission.Id:Chapter.Serre } serre)
+            serre.ObserveSerre(view);
         if (view.Own.Any(p=>p.Kind==Kind.Officer) || view.Platoons.Length!=0)
             view = CoordinatePlatoons(game,view);
         var engaged = view.Map.TrenchVictory ? [] : TrenchOrders(game,view);

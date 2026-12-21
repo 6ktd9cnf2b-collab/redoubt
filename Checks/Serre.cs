@@ -1,0 +1,150 @@
+using Redoubt;
+
+internal static class SerreChecks
+{
+    private static void Check(bool ok,string message)
+    {
+        if (!ok) throw new InvalidOperationException("Serre · "+message);
+    }
+
+    internal static void Run()
+    {
+        SerreSeries.CheckReplay();
+        foreach (var side in Enum.GetValues<Side>())
+        {
+            var map=Somme.SerreSections;
+            var empty=new Battle(map,1916,BattleRules.Regular,[]).Observe(side);
+            Reports(empty);
+            PublicControl(empty);
+            HiddenOrders(side);
+        }
+        Console.WriteLine("SERRE OK · Befehle, Wiederholung, Schwerpunkt, Sichtverlust und Neustart");
+    }
+
+    private static void Reports(BattleView start)
+    {
+        var observer=new SerreObserver();
+        var other=start.Side.Other();
+        var zones=start.Map.Zones;
+        var a=zones[0].Cell;
+        var b=zones[1].Cell;
+        var c=zones[2].Cell;
+        Piece Contact(int id,Cell at) => new(id,other,Kind.Infantry,at,140);
+        SerreAssessment See(int second,params Piece[] contacts)
+        {
+            var view=start with { Tick=second*Battle.TicksPerSecond, Contacts=contacts };
+            observer.Observe(view);
+            var result=observer.Last!;
+            var focus=result.Focus is int index ? ((char)('A'+index)).ToString() : "–";
+            Console.WriteLine($"SERRE {start.Side} {second} s · Schwerpunkt {focus} · "+
+                string.Join(" · ",result.Sections.Select(s=>$"{(char)('A'+s.Zone)} sichtbar {s.Visible}, "+
+                    $"näher {s.Approaching}, gemerkt {s.Remembered}, Druck {s.Pressure}")));
+            return result;
+        }
+
+        var guard=Contact(1,a);
+        var first=See(0,guard);
+        Check(first.Focus==0 && first.Sections[0].Visible==1,"einzelner Posten bei A");
+        var group=Enumerable.Range(0,3).Select(i=>Contact(i+2,new(b.X+4,b.Y+i))).ToArray();
+        var mass=See(1,[guard,..group]);
+        Check(mass.Focus==1 && mass.Sections[1] is { Visible:3, Approaching:0 },"Schwerpunkt B");
+        var advancing=group.Select(p=>p with { Cell=p.Cell with { X=p.Cell.X-1 } }).ToArray();
+        var closer=See(2,[guard,..advancing]);
+        Check(closer.Sections[1].Approaching==3 && closer.Sections[1].Pressure>mass.Sections[1].Pressure,
+            "Vorrücken aus zwei Sichtungen");
+        var away=See(3,[guard,..group]);
+        Check(away.Sections[1].Pressure<mass.Sections[1].Pressure,"Abmarsch bei gleicher Entfernung");
+        var flank=Enumerable.Range(0,4).Select(i=>Contact(i+5,new(c.X+1,c.Y+i))).ToArray();
+        var shift=See(4,flank);
+        Check(shift.Focus==2 && shift.Sections[1].Remembered==3,"Wechsel nach C");
+        var gap=See(5);
+        var older=See(8);
+        Check(gap.Focus==2 && gap.Sections[2] is { Visible:0, Remembered:4 } &&
+            shift.Sections[2].Pressure>gap.Sections[2].Pressure &&
+            gap.Sections[2].Pressure>older.Sections[2].Pressure,"alternde Meldung");
+        var back=See(9,flank[0] with { Cell=c });
+        Check(back.Sections[2] is { Visible:1, Remembered:3, Approaching:0 },
+            "Wiederentdeckung ohne Doppelzählung oder erfundene Bewegung");
+        Check(See(16).Sections[2].Remembered==1 && See(17).Focus==null,"Verfall nach acht Sekunden");
+        Check(first.Sections[0].Visible==1 && first.Focus==0,"frühere Meldung verändert");
+    }
+
+    private static void PublicControl(BattleView empty)
+    {
+        var side=empty.Side;
+        var b=empty.Map.Zones[1].Section[0];
+        var unit=new Piece(1,side,Kind.Infantry,b,140);
+        SerreSection Read(Side? owner,CaptureState capture,params Piece[] own)
+        {
+            var observer=new SerreObserver();
+            observer.Observe(empty with { Own=own, Control=[null,owner,null], Captures=[default,capture,default] });
+            return observer.Last!.Sections[1];
+        }
+        var free=Read(null,default);
+        var early=Read(side,new(side.Other(),1,false));
+        var late=Read(side,new(side.Other(),Battle.CaptureTicks-1,false));
+        Check(early.Pressure>free.Pressure && late.Pressure>early.Pressure &&
+            Read(side,new(null,0,true)).Pressure>0,"öffentliche Einnahme und Gegenwehr");
+        var lost=Read(side.Other(),default);
+        Check(lost.Need>free.Need && Read(side.Other(),new(side,20,false)).Need<lost.Need,
+            "Besitzwechsel und eigene Rückeroberung");
+        var near=Read(null,default,unit);
+        var far=unit with { Cell=b with { X=b.X+4 } };
+        var support=Read(null,default,far);
+        Check(near.Available==1 && near.Support>support.Support && support.Support>0 &&
+            near.Need<support.Need && Read(null,default,far with { Halted=true }).Available==0 &&
+            Read(null,default,unit with { Kind=Kind.Medic }).Available==0,"verfügbare eigene Kräfte");
+        Console.WriteLine($"SERRE {side} B · Einnahme 1/40 bis 39/40 · Druck {early.Pressure} bis {late.Pressure}"+
+            $" · Unterstützung am Graben {near.Support}, auf Abstand {support.Support}");
+    }
+
+    private static void HiddenOrders(Side computer)
+    {
+        var mission=CampaignMission.All.Single(m=>m.Id==Chapter.Serre);
+        var player=computer.Other();
+        Session Start(int zone)
+        {
+            var game=new Session(()=>mission.Create(player,1916),player,Difficulty.Schwer);
+            // Both games show the same contact at B while the first player
+            // platoon advances, still out of sight, towards a different flank.
+            game.Match.Add(computer,Kind.Balloon,new(41,15),0);
+            game.Match.Add(player,Kind.Infantry,mission.Map.Zones[1].Cell,0);
+            game.Order([game.View.Platoons[0].Leader!.Value],OrderKind.Capture,zone);
+            Check(game.View.Platoons[0].Order?.Zone==zone,"verdeckter Testauftrag fehlt");
+            return game;
+        }
+        var first=Start(0);
+        var second=Start(2);
+        bool different=false;
+        for (int tick=0;tick<=4*Battle.TicksPerSecond;tick++)
+        {
+            var x=first.Match.Observe(computer);
+            var y=second.Match.Observe(computer);
+            Check(x.Contacts.SequenceEqual(y.Contacts) && x.Control.SequenceEqual(y.Control) &&
+                x.Captures.SequenceEqual(y.Captures) && x.Own.Select(p=>p.Cell).SequenceEqual(y.Own.Select(p=>p.Cell)),
+                "ungleiche sichtbare Vergleichslage");
+            different|=!first.View.Own.Select(p=>p.Cell).SequenceEqual(second.View.Own.Select(p=>p.Cell));
+            first.Step();
+            second.Step();
+            var left=first.Match.Campaign!.SerreReport(computer)!;
+            var right=second.Match.Campaign!.SerreReport(computer)!;
+            Check(left.Tick==tick-tick%Battle.TicksPerSecond && left.Focus==1 && left.Sections[1].Visible==1 &&
+                left.Focus==right.Focus &&
+                left.Sections.SequenceEqual(right.Sections),"verdeckter Befehl verändert Lagebild");
+        }
+        Check(different && first.Match.Campaign!.SerreReport(player)==null,"verdeckte Wege und getrennte Seiten");
+        first.Match.Add(player,Kind.Infantry,mission.Map.Zones[1].Section[1],0);
+        for (int i=0;i<Battle.TicksPerSecond;i++)
+        {
+            first.Step();
+            second.Step();
+        }
+        var extra=first.Match.Campaign!.SerreReport(computer)!.Sections[1];
+        var original=second.Match.Campaign!.SerreReport(computer)!.Sections[1];
+        Check(extra.Visible==2 && original.Visible==1 && extra.Pressure>original.Pressure,
+            "sichtbare Verstärkung verändert die Einschätzung");
+        first.Restart();
+        Check(first.Match.Campaign!.SerreReport(computer)==null && second.Match.Campaign!.SerreReport(computer)!=null,
+            "getrennte Partien beim Neustart");
+    }
+}
