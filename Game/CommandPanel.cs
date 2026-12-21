@@ -289,7 +289,7 @@ public partial class Main
             Frame(AllButton,Trim);
             Text("Mobil  Q",AllButton.GetCenter().X,ListTop-40,12,Ivory,true);
             Line(new(8,ListTop-31),new(Rail-8,ListTop-31),Trim);
-            if (Location.IsWinter)
+            if (Location.IsWinter && FirstBuilding==0 && !Location.IsJournal)
             {
                 Text("MARSCHZUSTAND",9,ListTop-12,12,Brass);
                 int tired=view.Own.Count(p=>p.Exhausted);

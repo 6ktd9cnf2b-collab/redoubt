@@ -12,6 +12,8 @@ internal readonly record struct Ordnance(string Title, string Model,
     internal static Ordnance For(Kind kind, Side side, bool winter = false) => (kind,side) switch
     {
         (Kind.Light,Side.Blue) when winter => new("7 cm Gebirgskanone M.99","M.99",.111f,.193f,.227f,.234f),
+        (Kind.Nest,_) when winter => For(kind,side) with { Title="Übungs-MG" },
+        (Kind.Field,_) when winter => For(kind,side) with { Title="Übungshaubitze" },
         (Kind.Nest,Side.Blue) => new("MG-Nest · Vickers Mk I","Vickers Mk I"),
         (Kind.Nest,Side.Gold) => new("MG-Nest · Maxim MG 08","Maxim MG 08"),
         (Kind.Light,Side.Blue) => new("QF 18-Pounder","QF 18-Pounder",.144f,.254f,.431f,.131f),

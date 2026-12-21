@@ -40,19 +40,20 @@ public sealed record HollowRoute(bool Sheltered,TravelPreview Walk,int Exposed)
     // The marker is a public reference point, even when nobody stands
     // there. No unit, range or order from the opponent is consulted.
     public static bool InSight(BattleView view,Cell c) =>
-        view.Map.IsHollow && Lookout.Within(c,Kind.Medic.Info().Sight) &&
-        new HollowSight(view.Map,view.Board).Clear(Lookout,c) &&
-        (view.SightSmoke==null || Battle.SmokeClear(view.SightSmoke,Lookout,c));
+        view.Map.IsHollow && (view.Map.IsWinter ?
+            WinterWeather.Sees(view.Map.Post,c,Kind.Medic.Info().Sight,view.Whiteout) : view.Map.Post.Within(c,Kind.Medic.Info().Sight)) &&
+        new HollowSight(view.Map,view.Board).Clear(view.Map.Post,c) &&
+        (view.SightSmoke==null || Battle.SmokeClear(view.SightSmoke,view.Map.Post,c));
 
     public static HollowRoute? Preview(BattleView view,bool sheltered)
     {
-        if (!view.Map.IsHollow || view.Own.FirstOrDefault(p=>p.Cell==Start && p.Kind==Kind.Medic) is not {} runner)
+        if (!view.Map.IsHollow || view.Own.FirstOrDefault(p=>p.Cell==view.Map.RunnerStart && p.Kind==Kind.Medic) is not {} runner)
             return null;
-        var walk=Battle.PreviewWalk(view,runner,sheltered ? Turn : Goal);
+        var walk=Battle.PreviewWalk(view,runner,sheltered ? view.Map.RunnerTurn : view.Map.RunnerGoal);
         if (walk==null || walk.Waiting) return null;
         if (sheltered)
         {
-            var last=Battle.PreviewWalk(view,runner with { Cell=Turn },Goal);
+            var last=Battle.PreviewWalk(view,runner with { Cell=view.Map.RunnerTurn },view.Map.RunnerGoal);
             if (last==null || last.Waiting) return null;
             Cell[] path=[..walk.Path,..last.Path];
             walk=new(path,Battle.ArrivalTicks(view,runner,path),false);
@@ -68,12 +69,12 @@ public sealed record HollowRoute(bool Sheltered,TravelPreview Walk,int Exposed)
 
 public sealed partial class Battle
 {
-    public static Battle HollowDrill(Side runner,int seed=1916)
+    public static Battle HollowDrill(Side runner,int seed=1916,Scenario? terrain=null)
     {
-        var map=Somme.SerreHollow;
+        var map=terrain ?? Somme.SerreHollow;
         var match=new Battle(map,seed,BattleRules.FreePractice,map.Starts.Where(s=>s.Kind is Kind.HQ or Kind.Infantry));
-        match.Add(runner,Kind.Medic,HollowRoute.Start,0);
-        match.Add(runner.Other(),Kind.Medic,HollowRoute.Lookout,0);
+        match.Add(runner,Kind.Medic,map.RunnerStart,0);
+        match.Add(runner.Other(),Kind.Medic,map.Post,0);
         return match;
     }
 
@@ -82,12 +83,12 @@ public sealed partial class Battle
         var view=Observe(side);
         var plan=sheltered is bool via ? HollowRoute.Preview(view,via) : HollowRoute.Choose(view);
         if (plan==null) return "Sanitäter am Start und freie Strecke erforderlich";
-        var unit=view.Own.First(p=>p.Cell==HollowRoute.Start && p.Kind==Kind.Medic);
-        var error=Command(side,[unit.Id],plan.Sheltered ? HollowRoute.Turn : HollowRoute.Goal);
+        var unit=view.Own.First(p=>p.Cell==Map.RunnerStart && p.Kind==Kind.Medic);
+        var error=Command(side,[unit.Id],plan.Sheltered ? Map.RunnerTurn : Map.RunnerGoal);
         if (error!=null) return error;
         pieces[unit.Id]=pieces[unit.Id] with
         {
-            Assignment=new MarchOrder(HollowRoute.Goal,null) { Via=plan.Sheltered ? HollowRoute.Turn : null }
+            Assignment=new MarchOrder(Map.RunnerGoal,null) { Via=plan.Sheltered ? Map.RunnerTurn : null }
         };
         return null;
     }

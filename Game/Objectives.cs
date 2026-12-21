@@ -168,7 +168,7 @@ public partial class Main
             var box = new Rect2(left+3,Header+10,202,32);
             Fill(box,Ink);
             Frame(box,held ? Mine : Enemy);
-            string type=Location.IsWinter ? "Ziel" : "Graben";
+            string type=Location.IsWinter && !Location.WinterExercise ? "Ziel" : "Graben";
             Text(held ? $"{type} {Letter(i)} erobert" : $"Gegner hält {type} {Letter(i)}",
                 box.GetCenter().X,box.GetCenter().Y+5,15,held ? Mine : Enemy,true);
             left += 208;
@@ -201,7 +201,7 @@ public partial class Main
             var zone = Location.Zones[i];
             var at = Screen(zone.Cell);
             var tint = ZoneColor(i);
-            if (!Location.TrenchVictory || Location.IsWinter)
+            if (!Location.TrenchVictory || Location.IsWinter && !Location.WinterExercise)
             {
                 Ellipse(at,Pixels*1.28f,new Color(tint,.85f),2);
                 var badge=MapBadge(i);

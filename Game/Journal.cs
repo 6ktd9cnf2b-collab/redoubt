@@ -8,10 +8,13 @@ using Side = Redoubt.Side;
 
 public partial class Lobby
 {
+    private int journalSite=Practice.Maps.ToList().IndexOf(Somme.Serre);
+    private FieldExercises JournalExercises => FieldExercises.For(Practice.Maps[journalSite]);
     private SerreJournal journal=new();
     private readonly string journalTestFile=$"user://zugbuch-test-{Guid.NewGuid():N}.json";
-    private string JournalPath => ProjectSettings.GlobalizePath(sounds.IsTest ? journalTestFile : "user://serre-zugbuch.json");
-    private bool journalReadError;
+    private string JournalPath => ProjectSettings.GlobalizePath(sounds.IsTest ?
+        journalTestFile+"."+JournalExercises.Key : $"user://{JournalExercises.Key}-zugbuch.json");
+    private bool journalLoaded, journalReadError;
 
     private void ReadJournal()
     {
@@ -44,20 +47,40 @@ public partial class Lobby
         }
     }
 
+    private MenuPage JournalSites()
+    {
+        void Open(int index)
+        {
+            // The journal path uses the exercise catalogue. Leave it unloaded
+            // for ordinary starts, especially duels and network checks.
+            if (!journalLoaded || index!=journalSite)
+            {
+                journalSite=index;
+                ReadJournal();
+                journalLoaded=true;
+            }
+            ShowPage(Page.Journal);
+        }
+        var sites=Practice.Maps.Select((site,i)=>new MenuItem(site.Name,()=>Open(i),site.Date,
+            Photo:previews[i],Caption:site.AlliedUnit)).ToArray();
+        return new(TitleScreen.Motif.Meldeblock,sites,[BackItem,HomeItem],"Zugbuch","Eigener Spielstand je Schauplatz");
+    }
+
     private MenuPage JournalList()
     {
+        var map=JournalExercises.Attack;
         var attack=journal.Attack;
         string Record(JournalReport r) => $"{r.Result} · {r.Saved} gerettet · {r.Lost} ausgefallen";
         return new(TitleScreen.Motif.Meldeblock,[
             new("1. Am Hang",()=>Launch(null,journalMode:true),
-                attack==null ? "Angriff · 11th East Lancashire" : Record(attack),
-                Photo:previews[4],Caption:"1. Juli 1916 · 7.30 Uhr",
+                attack==null ? $"Angriff · {map.AlliedUnit}" : Record(attack),
+                Photo:previews[journalSite],Caption:map.IsSerre ? "1. Juli 1916 · 7.30 Uhr" : map.Date,
                 Tip:"Ein neuer Abschluss ersetzt beide Berichte. Abbrechen erhält den alten Stand."),
             new("2. Die eigene Linie",attack==null ? null : ()=>Launch(null,journalMode:true,checkpoint:attack),
                 journal.Defence is { } second ? Record(second) : attack==null ? "Nach dem ersten Einsatz" :
                     attack.NeedsRelief ? "Ablösung · Zug folgt nach 12 s" : "Reserve sofort verfügbar",
-                Photo:previews[4],Caption:"1. Juli 1916 · Später am Tag")
-        ],[BackItem,HomeItem],"Zugbuch · Serre",journalReadError ? "Lesefehler · Nur für diese Sitzung" : "Eine fiktive Zuggeschichte");
+                Photo:previews[journalSite],Caption:map.IsSerre ? "1. Juli 1916 · Später am Tag" : map.Date)
+        ],[BackItem,HomeItem],$"Zugbuch · {map.Name}",journalReadError ? "Lesefehler · Nur für diese Sitzung" : "Eine fiktive Zuggeschichte");
     }
 }
 
@@ -104,7 +127,7 @@ public partial class Main
         }
         if (run.Previous is not { } last)
         {
-            Row("11th East Lancashire   ·   1. Juli 1916, 7.30 Uhr",-39,Brass,18);
+            Row($"{Location.AlliedUnit}   ·   {Location.Date}"+(Location.IsSerre ? ", 7.30 Uhr" : ""),-39,Brass,18);
             Row("Nimm B in 90 s ein. Markiere den Zug und klicke mit rechts auf B.",-12,Ivory);
             Row("Mit T kannst du den Zug retten. Der Einsatz endet nach dem Rückzug.",12,Ivory);
             Row("Ausfälle und Verwundungen bestimmen deine Reserve in Einsatz II.",36,Ivory);
@@ -118,6 +141,7 @@ public partial class Main
         Row($"Führung {leader.Mark}   ·   Erfahren    {Marks(run.Team.Where(p=>p.Tours>0))}",10,Ivory);
         Row($"Verwundet zurück    {Marks(last.Units.Where(p=>p.Wounded && p.Available))}    ·    Ersatz    "+
             Marks(run.Team.Where(p=>p.Replacement && !p.Relief)),35,Ivory);
-        Row("1. Juli 1916, später am Tag   ·   Fiktive Verteidigung bei Railway Hollow",63,Muted,15);
+        Row(Location.IsSerre ? "1. Juli 1916, später am Tag   ·   Fiktive Verteidigung bei Railway Hollow" :
+            $"{Location.Date}   ·   Fiktive Verteidigung · {Location.Name}",63,Muted,15);
     }
 }

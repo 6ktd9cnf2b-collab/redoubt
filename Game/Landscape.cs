@@ -154,7 +154,7 @@ internal sealed partial class Landscape(Scenario map)
         var colors = new Color[count];
         var uv = new Vector2[count];
         // The extra grass around C leaves root shadows in the ground material.
-        var vergeWeights = map==Somme.TrenchMaps[1] ? new Vector2[count] : null;
+        var vergeWeights = map.IsPozieres && map.TrenchVictory ? new Vector2[count] : null;
         var faces = new int[width*height*6];
         int index = 0;
         for (int j=0; j<=height; j++)
@@ -232,7 +232,6 @@ internal sealed partial class Landscape(Scenario map)
             soil.SetShaderParameter("meadow_scan", GD.Load<Texture2D>("res://Meadow.png"));
             soil.SetShaderParameter("sward",Workshop.Bake("Sward"));
             soil.SetShaderParameter("chalk", village || map.Landmark!=null ? .94f : .45f);
-            soil.SetShaderParameter("serre",map.IsSerre);
         }
         soil.SetShaderParameter("extent", new Vector2(map.Board.Width, map.Board.Height));
         root.AddChild(Ground);
@@ -274,7 +273,7 @@ internal sealed partial class Landscape(Scenario map)
         Batch(meadow, grasses, Plants("Turf",FarGrassEnd), false, region:6);
         Batch(herbs, grasses, Plants("Blades",NearGrassEnd), false, region:6);
         Batch(herbs, seedHeads, Plants("Ears",NearGrassEnd), false, region:6);
-        if (map==Somme.TrenchMaps[1]) GrowVerge();
+        if (map.IsPozieres && map.TrenchVictory) GrowVerge();
         BuildScenery(root);
         rocks.Clear();
         grasses.Clear();
@@ -291,7 +290,7 @@ internal sealed partial class Landscape(Scenario map)
         float avenue = map.HasTracks ? TrackDistance(x,z,cell) : village ? z + Scenario.RoadAxis(x)*.515f - 24.25f : 2;
         // The cart road winds around the garden craters. Keep the centre
         // of each travel cell on its metalled surface and the junction fixed.
-        float lane = map==Somme.TrenchMaps[1] && Math.Abs(x-45)<1.6f ? Mathf.SmoothStep(15,19,z) : 0;
+        float lane = map.IsPozieres && map.TrenchVictory && Math.Abs(x-45)<1.6f ? Mathf.SmoothStep(15,19,z) : 0;
         float street = lane>0 ? Math.Abs(x-CartRoad(z)) : village && !map.HasTracks ? SideRoad(x,z) : 2;
         float distance = Mathf.Min(Mathf.Abs(avenue),street);
         float road = Mathf.Max(1 - Mathf.SmoothStep(.29f,.72f,distance),tile == '=' && !map.IsWinter ? .29f*(1-lane) : 0);

@@ -7,8 +7,9 @@ public enum Chapter { LaBoisselle, Beaumont, Longueval, Serre, Pozieres, PassAtt
 public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Objective, int Limit,
     int Fast, string Bonus)
 {
+    public bool Training { get; init; }
     public bool IsWinter => Id is Chapter.PassAttack or Chapter.Supply or Chapter.Withdrawal;
-    public string CampaignName => IsWinter ? "Karpatenwinter 1915" : "Die Somme";
+    public string CampaignName => Training ? "Übung um B" : IsWinter ? "Karpatenwinter 1915" : "Die Somme";
     public string Name => Id switch
     {
         Chapter.PassAttack => "Passangriff", Chapter.Supply => "Nachschub",
@@ -16,7 +17,7 @@ public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Ob
     };
     public IReadOnlyList<CampaignMission> Chapters => IsWinter ? Winter : All;
     public int Index => Chapters.TakeWhile(m=>m.Id!=Id).Count();
-    public bool Last => Index==Chapters.Count-1;
+    public bool Last => Training || Index==Chapters.Count-1;
     public bool Opponent => Id is not (Chapter.LaBoisselle or Chapter.Longueval);
     public string SpeedGoal => $"In höchstens {Fast} s gewinnen";
     public static IReadOnlyList<CampaignMission> All { get; } =

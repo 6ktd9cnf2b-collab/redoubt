@@ -15,10 +15,11 @@ public sealed record TrenchWork(int Crew,ImmutableArray<Cell> Sites,bool Repair)
 public sealed record SupplyLine(Side Side)
 {
     public static readonly Cell Front=new(41,19);
-    public static Cell Rear(Side side) => new(side==Side.Blue ? 35 : 47,19);
-    public static IEnumerable<Cell> Route(Side side)
+    public static Cell Rear(Side side,Cell? front=null) => Route(side,front).First();
+    public static IEnumerable<Cell> Route(Side side,Cell? front=null)
     {
-        for (int i=6;i>=0;i--) yield return new(Front.X+(side==Side.Blue ? -i : i),Front.Y);
+        var b=front ?? Front;
+        for (int i=6;i>=0;i--) yield return new(b.X+(side==Side.Blue ? -i : i),b.Y);
     }
 
     public const int ExtraSeconds=10;
@@ -40,7 +41,7 @@ public sealed record SupplyLine(Side Side)
     public static TrenchWork? Preview(BattleView view)
     {
         if (view.Connection is not { Open:false, Work:null } line) return null;
-        var gaps=Route(view.Side).Where(view.Breaches.Contains).ToArray();
+        var gaps=Route(view.Side,view.Map.Zones[1].Cell).Where(view.Breaches.Contains).ToArray();
         return view.Own.Where(p=>p.PioneerActive(view.Tick) && p.Response==null && p.PlatoonNumber==null &&
                 p.Target==null && p.RepairOrder==null && p.Assignment is null or { Kind:OrderKind.Hold })
             .Select(p=>new TrenchWork(p.Id,[..gaps.Where(c=>c.Within(p.Cell,Battle.PioneerRadius))],line.Built))
@@ -50,9 +51,10 @@ public sealed record SupplyLine(Side Side)
     public static Cell[]? Bypass(BattleView view)
     {
         if (view.Connection==null) return null;
-        var rear=Rear(view.Side);
+        var b=view.Map.Zones[1].Cell;
+        var rear=Rear(view.Side,b);
         var occupied=view.Own.Where(p=>!p.Kind.Mobile()).OccupiedCells();
-        return view.Board.Route(rear,Front,occupied,view.Breaches,allowed:c=>c.Y<Front.Y || c==Front);
+        return view.Board.Route(rear,b,occupied,view.Breaches,allowed:c=>c.Y<b.Y || c==b);
     }
 }
 
@@ -61,19 +63,21 @@ public sealed partial class Battle
     private SupplyLine[]? connections;
     private PositionReport?[] couriers=[];
 
-    public static Battle ConnectionDrill(int seed=1916)
+    public static Battle ConnectionDrill(int seed=1916,Scenario? terrain=null)
     {
-        var map=Somme.SerreConnection;
+        var map=terrain ?? Somme.SerreConnection;
+        var front=map.Zones[1].Cell;
         var game=new Battle(map,seed,BattleRules.FreePractice with { UnlimitedSupply=false },
             map.Starts.Where(s=>s.Kind==Kind.HQ))
             { connections=[new(Side.Blue),new(Side.Gold)], couriers=new PositionReport?[2] };
         foreach (var side in Enum.GetValues<Side>())
         {
-            var route=SupplyLine.Route(side).ToArray();
+            var route=SupplyLine.Route(side,front).ToArray();
             game.breaches.UnionWith(route[2..5]);
             game.Add(side,Kind.Infantry,route[0],0);
-            game.Add(side,Kind.Pioneer,route[3] with { Y=18 },0);
-            game.Add(side,Kind.Field,new(side==Side.Blue ? 31 : 51,18),0);
+            game.Add(side,Kind.Pioneer,game.ExerciseSite(route[3] with { Y=front.Y-1 }),0);
+            game.Add(side,Kind.Field,game.ExerciseSite(new(front.X+(side==Side.Blue ? -10 : 10),front.Y-1),
+                c=>!map.RoughGround.Contains(c)),0);
         }
         return game;
     }
@@ -104,7 +108,7 @@ public sealed partial class Battle
     public string? InterruptLine(Side side)
     {
         if (Paused || Finished || connections?[(int)side] is not { Open:true } line ||
-            !BreakTrench(SupplyLine.Route(side).ElementAt(3))) return "Zuerst die Verbindung öffnen";
+            !BreakTrench(SupplyLine.Route(side,Map.Zones[1].Cell).ElementAt(3))) return "Zuerst die Verbindung öffnen";
         connections[(int)side]=line with { Open=false };
         return null;
     }
@@ -126,7 +130,7 @@ public sealed partial class Battle
                     line=line with { Work=null };
                 }
             }
-            bool open=!SupplyLine.Route(line.Side).Any(breaches.Contains);
+            bool open=!SupplyLine.Route(line.Side,Map.Zones[1].Cell).Any(breaches.Contains);
             if (open!=line.Open) line=line with { Open=open, Built=line.Built || open, ReroutedAt=null };
             if (Tick%(15*TicksPerSecond)==0)
             {

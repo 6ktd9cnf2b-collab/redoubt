@@ -15,10 +15,12 @@ internal sealed record WinterWeather(int Seed, Chapter Chapter)
         };
     }
 
-    internal bool Sees(Cell from,Cell to,int range,int tick)
+    internal bool Sees(Cell from,Cell to,int range,int tick) => Sees(from,to,range,Storm(tick));
+
+    internal static bool Sees(Cell from,Cell to,int range,bool whiteout)
     {
         if (!Uschok.Map.Board.Contains(to) || !Uschok.Map.Board.Contains(from)) return false;
-        int limit=Storm(tick) ? 2 : range+(Uschok.Rise(from,to)<=-32 ? 2 : 0);
+        int limit=whiteout ? 2 : range+(Uschok.Rise(from,to)<=-32 ? 2 : 0);
         return from.Within(to,limit) && OpenSlope(from,to);
     }
 

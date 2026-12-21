@@ -15,7 +15,7 @@ public partial class Main
         void Row(string s,int y,Color color,int size=16) => Text(s,c.X,c.Y+y,size,color,true);
         if (HollowDrill)
         {
-            Row("Zwei Sanitäter erproben den Weg und die Sicht bei Railway Hollow.",-27,Brass,17);
+            Row("Zwei Sanitäter erproben Weg und Sicht im Übungsgelände.",-27,Brass,17);
             Row("Wähle den kurzen Hang oder den längeren Weg durch die Mulde.",-3,Ivory);
             Row("Die rote Grenze zeigt, was vom festen Übungsposten aus zu sehen ist.",21,Ivory);
             Row("Die KI wägt die Marschzeit gegen die Zahl der einsehbaren Felder ab.",44,Ivory);
@@ -79,7 +79,7 @@ public partial class Main
                             break;
                         }
                         session.Select([pioneer.Id],false);
-                        Notify(session.Command(SupplyLine.Front));
+                        Notify(session.Command(Location.Zones[1].Cell));
                         break;
                 }
             }
@@ -102,7 +102,7 @@ public partial class Main
         }
         if (HollowDrill)
         {
-            Title("Railway Hollow",25,91,18,Brass);
+            Title(Location.IsSerre ? "Railway Hollow" : "Sicht am Hang",25,91,18,Brass);
             if (Player!=InitialSide)
             {
                 Text("Beobachtung   ·   Prüfe, wann du den Sanitäter siehst. F3 führt zurück.",180,91,16,Ivory);
@@ -120,7 +120,7 @@ public partial class Main
                 $"{Seconds(plan.Walk.Ticks)}   ·   {plan.Exposed} Felder einsehbar";
             if (marchPlan is {} order && direct==null && dip==null)
             {
-                string state=view.Own.Any(p=>p.Kind==Kind.Medic && p.Cell==HollowRoute.Goal) ? "Ziel erreicht" :
+                string state=view.Own.Any(p=>p.Kind==Kind.Medic && p.Cell==Location.RunnerGoal) ? "Ziel erreicht" :
                     view.Own.Any(p=>p.Kind==Kind.Medic && p.Assignment is MarchOrder) ?
                     $"Unterwegs seit {Seconds(view.Tick-departed)}" : "Marsch beendet";
                 Text($"{(order.Sheltered ? "Mulde" : "Hang")}   ·   Plan {Summary(order)}   ·   {state}",25,121,15,Ivory);
@@ -142,7 +142,7 @@ public partial class Main
         Button(2,"Unterbrechen",Enemy,line.Open);
         Button(3,"Pionier zu B",Ivory);
         string shipment=line.Arrival==null ? "Lieferung wartet" : $"Lieferung in {view.DeliverySeconds} s";
-        if (line.Work is {} pending && SupplyLine.Route(Player).Where(view.Breaches.Contains).All(pending.Sites.Contains))
+        if (line.Work is {} pending && SupplyLine.Route(Player,Location.Zones[1].Cell).Where(view.Breaches.Contains).All(pending.Sites.Contains))
         {
             int afterWork=Math.Max(line.Finish,line.Due);
             if (line.Arrival==null || afterWork<line.Arrival)
@@ -151,8 +151,8 @@ public partial class Main
         Text($"Weg   ·   {line.State}   ·   {shipment}",770,90,15,line.Open ? Mine : Brass);
         string job=line.Work is {} work ? $"{work.Action}   ·   noch {Seconds(line.Finish-view.Tick)}" :
             plan!=null ? $"{plan.Action}   ·   {plan.Seconds} s   ·   {plan.Cost} Nachschub   ·   "+
-                (SupplyLine.Route(Player).Where(view.Breaches.Contains).All(plan.Sites.Contains) ?
-                    $"von {SupplyLine.Rear(Player)} bis B" : "nur Teilstück in Reichweite") :
+                (SupplyLine.Route(Player,Location.Zones[1].Cell).Where(view.Breaches.Contains).All(plan.Sites.Contains) ?
+                    $"von {SupplyLine.Rear(Player,Location.Zones[1].Cell)} bis B" : "nur Teilstück in Reichweite") :
             line.Open ? "Graben und Leitung offen   ·   Nachschub alle 30 s" : "Pionier bis auf 3 Felder an die Lücke führen";
         Text(job,25,121,15,proposedWork!=null ? Mine : Ivory);
         string news=line.Report is {} report ?
@@ -189,9 +189,9 @@ public partial class Main
             canvas.DrawCircle(at,8,Ink);
             canvas.DrawCircle(at,5,color);
             float w=interfaceFont.GetStringSize(text,fontSize:14).X+14;
-            var delta=cell==HollowRoute.Turn ? new Vector2(-w/2-13,0) :
-                cell==HollowRoute.Goal ? new Vector2(0,25) :
-                cell==HollowRoute.Lookout ? new Vector2(Pixels<25 ? w/2+74 : -w/2-15,0) :
+            var delta=cell==Location.RunnerTurn ? new Vector2(-w/2-13,0) :
+                cell==Location.RunnerGoal ? new Vector2(0,25) :
+                cell==Location.Post ? new Vector2(Pixels<25 ? w/2+74 : -w/2-15,0) :
                 new Vector2(0,-25);
             if (at.Y+delta.Y<Header+13 || at.Y+delta.Y>BottomEdge-13) delta=new(w/2+15,0);
             var label=at+delta;
@@ -203,7 +203,7 @@ public partial class Main
         }
         if (HollowDrill)
         {
-            var post=HollowRoute.Lookout;
+            var post=Location.Post;
             int r=Kind.Medic.Info().Sight;
             for (int x=post.X-r;x<=post.X+r;x++)
             for (int y=post.Y-r;y<=post.Y+r;y++)
@@ -222,21 +222,21 @@ public partial class Main
             {
                 var direct=HollowRoute.Preview(view,false);
                 var dip=HollowRoute.Preview(view,true);
-                if (direct!=null) Path(HollowRoute.Start,direct.Walk.Path,Direct);
-                if (dip!=null) Path(HollowRoute.Start,dip.Walk.Path,Sheltered);
+                if (direct!=null) Path(Location.RunnerStart,direct.Walk.Path,Direct);
+                if (dip!=null) Path(Location.RunnerStart,dip.Walk.Path,Sheltered);
                 if (direct==null && dip==null && marchPlan is {} plan)
-                    Path(HollowRoute.Start,plan.Walk.Path,plan.Sheltered ? Sheltered : Direct);
-                Pin(HollowRoute.Start,"Start",Ivory);
-                Pin(HollowRoute.Goal,"Ziel",Ivory);
-                Pin(HollowRoute.Turn,"Mulde",Sheltered);
+                    Path(Location.RunnerStart,plan.Walk.Path,plan.Sheltered ? Sheltered : Direct);
+                Pin(Location.RunnerStart,"Start",Ivory);
+                Pin(Location.RunnerGoal,"Ziel",Ivory);
+                Pin(Location.RunnerTurn,"Mulde",Sheltered);
             }
             Pin(post,"Posten",Enemy);
         }
         else
         {
-            var rear=SupplyLine.Rear(Player);
+            var rear=SupplyLine.Rear(Player,Location.Zones[1].Cell);
             if (view.Connection!.Detour && SupplyLine.Bypass(view) is {} bypass) Path(rear,bypass,Brass);
-            foreach (var c in SupplyLine.Route(Player).SkipLast(1))
+            foreach (var c in SupplyLine.Route(Player,Location.Zones[1].Cell).SkipLast(1))
                 if (OnMap(Screen(c))) Tile(c,view.Breaches.Contains(c) ? Enemy : Mine,proposedWork?.Sites.Contains(c)==true);
             Pin(rear,"Rückraum",Mine);
         }

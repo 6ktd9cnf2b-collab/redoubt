@@ -56,7 +56,7 @@ internal sealed partial class Landscape
         {
             var c = new Vector2(cell.X,cell.Y);
             var ends = map.Board.TrenchLinks(cell).Select(n=>(new Vector2(n.X,n.Y)+c)/2).ToArray();
-            var path = courses[cell] = Course(c,ends,map==Somme.TrenchMaps[1] && map.Zones[2].Contains(cell));
+            var path = courses[cell] = Course(c,ends,map.IsPozieres && map.TrenchVictory && map.Zones[2].Contains(cell));
             for (int y=-1;y<=1;y++)
             for (int x=-1;x<=1;x++)
             {

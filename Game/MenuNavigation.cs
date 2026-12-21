@@ -11,7 +11,7 @@ public partial class Lobby
 {
     // The full overview also hosts the exercise book. Both views use the
     // same scenario, progress, options and Launch path.
-    private enum Page { Overview, Home, Battle, Duel, Campaigns, Missions, Practice, Setup, Options, Intro, Quit, Journal }
+    private enum Page { Overview, Home, Battle, Duel, Campaigns, Missions, Practice, Setup, Options, Intro, Quit, JournalSites, Journal }
     private Page page, optionsFrom;
     private bool duel;
     private int pendingSize;
@@ -47,7 +47,8 @@ public partial class Lobby
                 ShowPage(practice ? Page.Practice : duel ? Page.Duel : Page.Battle,location);
                 break;
             case Page.Missions: ShowPage(Page.Campaigns); break;
-            case Page.Journal: ShowPage(Page.Campaigns,2); break;
+            case Page.Journal: ShowPage(Page.JournalSites,journalSite); break;
+            case Page.JournalSites: ShowPage(Page.Campaigns,2); break;
             case Page.Campaigns: ShowPage(Page.Home,1); break;
             case Page.Duel: ShowPage(Page.Home,2); break;
             case Page.Practice: ShowPage(Page.Home,3); break;
@@ -75,6 +76,7 @@ public partial class Lobby
             ],Tools),
             Page.Battle or Page.Duel or Page.Practice=>MapList(next),
             Page.Campaigns=>CampaignList(),
+            Page.JournalSites=>JournalSites(),
             Page.Journal=>JournalList(),
             Page.Missions=>MissionList(),
             Page.Setup=>MapMenu(),
@@ -88,7 +90,7 @@ public partial class Lobby
             ],[BackItem],"Spiel beenden?","Zum Schreibtisch zurückkehren"),
             _=>throw new InvalidOperationException()
         };
-        if (next is Page.Battle or Page.Duel or Page.Campaigns or Page.Journal or Page.Missions or Page.Practice or Page.Intro)
+        if (next is Page.Battle or Page.Duel or Page.Campaigns or Page.JournalSites or Page.Journal or Page.Missions or Page.Practice or Page.Intro)
             model=model with { Navigation=model.Footer, Footer=Tools };
         panel.Hide();
         QueueRedraw();
@@ -97,7 +99,7 @@ public partial class Lobby
             Page.Setup=>model.Rows.Length,
             Page.Missions=>missionIndex,
             Page.Journal when journal.Attack!=null=>1,
-            Page.Practice or Page.Duel=>PracticeSelection(Map).Site,
+            Page.Practice or Page.Duel=>practice ? location : PracticeSelection(Map).Site,
             Page.Battle when !practice && !campaign && !duel=>location,
             _=>0
         };
@@ -136,7 +138,7 @@ public partial class Lobby
         return new(Motif.Meldeblock,rows,free ? [BackItem,new("Übungsheft",OpenBook)] :
             [BackItem,new("Kampagnen",()=>ShowPage(Page.Campaigns))],
             free ? "Freie Übung" : list==Page.Duel ? "1 gegen 1" : "Gefecht",
-            free ? "Beide Seiten führen" : list==Page.Duel ? "Karte für die Einladung wählen" : "Somme · Karte wählen");
+            free ? "Beide Seiten führen oder B gegen die KI halten" : list==Page.Duel ? "Karte für die Einladung wählen" : "Somme · Karte wählen");
     }
 
     private MenuPage CampaignList()
@@ -152,7 +154,7 @@ public partial class Lobby
                 Photo:previews[2],Caption:"La Boisselle · 1. Juli 1916"),
             new("Karpatenwinter",()=>Open(true),$"Uschok-Pass · 1915 · {winterStars.Sum()}/{winterStars.Length*3} Sterne",
                 Photo:previews[5],Caption:"Uschok-Pass · Winter 1915"),
-            new("Zugbuch · Serre",()=>ShowPage(Page.Journal),"Zwei verbundene Einsätze · 1916",
+            new("Zugbuch",()=>ShowPage(Page.JournalSites,journalSite),"Zwei verbundene Einsätze pro Karte",
                 Photo:previews[4],Caption:"Railway Hollow · 1. Juli 1916")
         ],[BackItem,new("Zum Gefecht",()=>ShowPage(Page.Battle))],"Kampagnen","Schauplatz wählen");
     }
@@ -235,13 +237,13 @@ public partial class Lobby
             Add("Spielart",GameType(SelectedMode),d=>SetMode(modes[Step(moving ? 2 : trenches ? 1 : 0,d,modes.Length)]));
         }
         Add(practice ? "Startseite" : "Seite",sides[(int)side].Text,_=>side=side==Side.Blue ? Side.Gold : Side.Blue);
-        if (!practice && !duel && (!campaign || Stage.Opponent))
+        if (ContestSetup || !practice && !duel && (!campaign || Stage.Opponent))
             Add("Gegner",difficulty.ToString(),d=>difficulty=(Difficulty)Step((int)difficulty,d,levels.Length));
         Add("Autonomie",defaultAutonomy.Title(),d=>defaultAutonomy=(Autonomy)Step((int)defaultAutonomy,d,autonomy.Length),
             autonomy[(int)defaultAutonomy].TooltipText);
 
         string launch=duel ? "Netzwerk" : campaign ? "Mission starten" : practice ? "Übung starten" : "Partie starten";
-        string order=RollingSetup || Map==Somme.SerreHollow || Map==Somme.SerreConnection ? PracticeDescription :
+        string order=Drill>=0 ? PracticeDescription :
             practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
             campaign ? Stage.Task(side)+(Stage.Limit>0 && Stage.Id!=Chapter.LaBoisselle ? $" Zeitlimit {Stage.Limit} s." : "") :
             MatchOrder;
@@ -253,6 +255,9 @@ public partial class Lobby
             return practice || duel ? [back,info,new(duel ? "Üben" : "1 gegen 1",ToggleDuel),HomeItem] :
                 [back,info,HomeItem];
         }
+        if (Map.IsWinter && Drill>=0)
+            return new(Motif.Karpaten,settings.ToArray(),Footer("Fiktive Übung   ·   Details"),
+                "1915",Start:startItem,Army:side);
         if (Map.IsWinter)
         {
             var mission=duel ? Offer.Mission! : practice ? CampaignMission.Winter[practiceSetup] : Stage;

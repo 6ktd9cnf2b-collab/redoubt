@@ -284,8 +284,6 @@ internal sealed partial class Troops
         MarkersMoving = VisibleMotion = false;
         var detail = FigureMesh.Detail(zoom);
         bool winter = view.Map.IsWinter;
-        bool serre = view.Map.IsSerre;
-        bool ridge = view.Map == Somme.Pozieres || view.Map == Somme.TrenchMaps[1];
         bool changed = view.Tick != lastTick;
         UpdateBlasts(view, running, changed, delta, zoom);
         if (changed)
@@ -513,7 +511,7 @@ internal sealed partial class Troops
                     if (model.Climb)
                         current.Y = Mathf.Lerp(model.From.Y, position.Y + .09f, Mathf.SmoothStep(.06f, .52f, t))
                             - .09f * Mathf.SmoothStep(.52f, .85f, t);
-                    if (serre && (model.Jump || model.Climb))
+                    if (model.Jump || model.Climb)
                         current.Y=Mathf.Max(current.Y,landscape.FloorAt(current));
                     root.Position = current;
                 }
@@ -565,7 +563,7 @@ internal sealed partial class Troops
             if (!p.Kind.GroundTroop())
                 return;
 
-            bool fieldSquad = (ridge || winter || serre) && p.Kind == Kind.Infantry;
+            bool fieldSquad = p.Kind == Kind.Infantry;
             bool moving = walking && (model.Travel < model.Duration ||
                 fieldSquad && p.MoveAt>view.Tick && p.Target!=null);
             float dt = running ? delta : 0;
@@ -603,14 +601,14 @@ internal sealed partial class Troops
             bool deepSnow = winter && view.Map.Terrain(p.Cell)=='.';
             if (winter && moving)
                 slope = Mathf.Clamp(2.2f * (position.Y-model.From.Y),-.38f,1);
-            if (serre && moving && !crossing)
+            if (!winter && moving && !crossing)
                 slope=Mathf.Clamp(slope+2.6f*(position.Y-model.From.Y),-.36f,1);
             var formation = fieldSquad ? root.GlobalTransform : default;
             if (fieldSquad)
             {
                 // Close ranks on entering cover, independently of camera
                 // zoom and selection. Always sample under the new feet.
-                float space = trench || view.Crater(p.Cell) || p.Shelter != null || serre && crossing ? 0 : 1;
+                float space = trench || view.Crater(p.Cell) || p.Shelter != null || crossing ? 0 : 1;
                 model.Frontage = moving ? Mathf.MoveToward(model.Frontage,space,dt*6) : space;
             }
             for (int i = 0; i < model.Bodies.Count; i++)
@@ -674,7 +672,7 @@ internal sealed partial class Troops
                     carry += relaxed*(.18f+.086f*bias+.011f*Mathf.Sin(2*time)
                         + model.Walk*(.27f+.048f*Mathf.Cos(2*swing+.65f)));
                 }
-                if ((ridge || serre) && trench)
+                if (trench)
                 {
                     float watch = (1-raise)*(1-prone);
                     lean += watch*(.086f+.062f*bias+.036f*Mathf.Sin(time*1.14f));
@@ -689,7 +687,7 @@ internal sealed partial class Troops
                     lean += .24f + .11f * Mathf.Sin(time*5);
                 float drop = 42 * kneel + 80 * prone - bob;
                 var local = fieldSquad ? soldier.Slot + FieldOffsets[i]*model.Frontage : soldier.Position;
-                if (serre && fieldSquad && prone>0 && !trench && !crossing)
+                if (fieldSquad && prone>0 && !trench && !crossing)
                 {
                     // Draw back the front file before lowering the rifle
                     // against the sandbags of an adjacent intact trench.
@@ -701,7 +699,7 @@ internal sealed partial class Troops
                 float floor = ready && !trench && !crossing ?
                     Mathf.Clamp(landscape.FloorAt(fieldSquad ? formation*local : body.GlobalPosition) - root.Position.Y, -.13f, .13f) : 0;
                 var ground=Vector2.Zero;
-                if (serre && fieldSquad && ready && !trench && !crossing && bend<1 && zoom<20)
+                if (fieldSquad && ready && !trench && !crossing && bend<1 && zoom<20)
                 {
                     // Offsets under each sole in centimetres. Leave the torso,
                     // pack and rifle on the same bias as the pelvis. Limit knee

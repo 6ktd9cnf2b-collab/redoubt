@@ -58,7 +58,8 @@ public sealed partial class Battle
             for (int i=0;i<3;i++)
             {
                 int row = (2*i+1)*board.Height/6;
-                var front = line.Front.MinBy(c=>(Math.Abs(c.Y-row),c.Y));
+                var front = line.Front.Count==0 ? new Cell(home.Anchor.X-10*back,row) :
+                    line.Front.MinBy(c=>(Math.Abs(c.Y-row),c.Y));
                 var centre = new Cell(front.X+3*back,row);
                 // An open clearing can still be cut off by trees, as at Serre.
                 bool Free(Cell c) => board.Open(c) && !occupied.Contains(c) && !line.BeyondFront(c) &&
@@ -78,7 +79,7 @@ public sealed partial class Battle
                     var cell = kind==Kind.Officer ? leader : sites.MinBy(c=>(Cost(c),Map.Crater(c)));
                     sites.Remove(cell);
                     occupied.Add(cell);
-                    Add(side,kind,cell,0);
+                    Add(side,Map.Allows(side,kind) ? kind : Kind.Infantry,cell,0);
                 }
                 if (Enlist(side,Enumerable.Range(first,practicePlatoon.Length)) is string error)
                     throw new InvalidOperationException(error);

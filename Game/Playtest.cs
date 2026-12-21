@@ -56,7 +56,7 @@ public partial class Main
             try
             {
                 Directory.CreateDirectory(directory);
-                string prefix=serre==null ? "Graben" : "Serre";
+                string prefix=serre==null ? "Graben" : view.Map.Name;
                 var name = $"{prefix}-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}-{Guid.NewGuid():N}.json";
                 var path = Path.Combine(directory,name);
                 var options = new JsonSerializerOptions { WriteIndented = true,
@@ -76,13 +76,13 @@ public partial class Main
     private void BeginPlaytest()
     {
         if (Connection!=null || !Location.TrenchVictory || Practice || Exercise!=null || FrontMode ||
-            Stage!=null && Comparison==null) return;
+            Stage is { Training:false } && Comparison==null) return;
         var args = OS.GetCmdlineUserArgs();
         var path = args.FirstOrDefault(a=>a.StartsWith("--spieltest=",StringComparison.Ordinal))?.Split('=',2)[1];
         if (!string.IsNullOrWhiteSpace(path) && !args.Contains("--benchmark"))
             playtest = new(path,view.DefaultAutonomy,DisplayServer.GetName()=="headless" ||
                 args.Contains("--serre-probe") || args.Contains("--abnahme") || args.Contains("--bedienung") ||
-                Comparison==null && Sounds.IsTest,session,Comparison);
+                Comparison==null && Sounds.IsTest,session,Stage?.Training==true ? FixedPlan ? 'A' : 'B' : Comparison);
     }
 
     private void EndPlaytest(string reason)

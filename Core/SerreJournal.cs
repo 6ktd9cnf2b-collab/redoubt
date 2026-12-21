@@ -101,16 +101,17 @@ public sealed partial class Battle
 {
     public JournalRun? Journal { get; private init; }
 
-    public static Battle JournalBattle(JournalReport? previous=null)
+    public static Battle JournalBattle(JournalReport? previous=null,Scenario? terrain=null)
     {
-        var map=previous==null ? SerreJournal.Approach : SerreJournal.Front;
+        var map=terrain ?? (previous==null ? SerreJournal.Approach : SerreJournal.Front);
+        var b=map.Zones[1].Cell;
         var run=new JournalRun(previous);
         var game=new Battle(map,1916,new BattleRules(false,false,false,false),map.Starts.Where(p=>p.Kind==Kind.HQ))
             { Journal=run };
         game.SetAutonomy(Side.Gold,Autonomy.Manual);
         if (!run.Defending)
         {
-            game.SendJournalTeam(run,new(25,19));
+            game.SendJournalTeam(run,new(b.X-16,b.Y));
             foreach (int i in new[]{1,3,5}) game.Add(Side.Gold,Kind.Infantry,map.Zones[1].Section[i],0);
         }
         else
@@ -120,8 +121,8 @@ public sealed partial class Battle
                 foreach (var guard in run.Team.Where(p=>p.Relief))
                     game.SendJournalUnit(run,guard,map.Zones[1].Section[1+2*(guard.Number-20)]);
             }
-            else game.SendJournalTeam(run,new(16,19));
-            game.JournalWave(30,3);
+            else game.SendJournalTeam(run,map.IsSerre ? new(16,19) : b);
+            game.JournalWave(0,3);
         }
         game.UpdateControl();
         return game;
@@ -138,7 +139,8 @@ public sealed partial class Battle
         int first=nextId;
         var occupied=pieces.Values.OccupiedCells();
         using var sites=Nearby(start,6).Where(p=>board.Open(p) && !occupied.Contains(p))
-            .OrderBy(p=>p.Distance(start)).ThenBy(p=>p.Y).ThenBy(p=>p.X).GetEnumerator();
+            .OrderBy(p=>run.Defending && !Map.IsSerre && !run.Delayed && !Map.Zones[1].Contains(p))
+            .ThenBy(p=>p.Distance(start)).ThenBy(p=>p.Y).ThenBy(p=>p.X).GetEnumerator();
         foreach (var item in run.Team.Where(p=>!p.Relief))
         {
             if (!sites.MoveNext()) throw new InvalidOperationException("Aufstellung am Graben");
@@ -148,20 +150,26 @@ public sealed partial class Battle
             throw new InvalidOperationException(error);
     }
 
-    private void JournalWave(int x,int count)
+    private void JournalWave(int offset,int count)
     {
+        var b=Map.Zones[1].Cell;
+        var origin=new Cell((Map.IsSerre ? 30 : b.X+17)+offset,b.Y);
         int first=nextId;
         var occupied=pieces.Values.OccupiedCells();
-        foreach (var cell in Nearby(new(x,19),5).Where(c=>board.Open(c) && !occupied.Contains(c))
-            .OrderBy(c=>c.Distance(new(x,19))).Take(count))
+        foreach (var cell in Nearby(origin,5).Where(c=>board.Open(c) && !occupied.Contains(c))
+            .OrderBy(c=>c.Distance(origin)).Take(count))
             Add(Side.Gold,Kind.Infantry,cell,Tick);
         Order(Side.Gold,Enumerable.Range(first,nextId-first),OrderKind.Capture,1);
     }
 
     private void UpdateJournal(JournalRun run)
     {
-        if (run.Delayed && Tick==JournalRun.JoinAt) SendJournalTeam(run,new(12,19));
-        if (run.Defending && Tick==20*TicksPerSecond) JournalWave(29,3);
+        if (run.Delayed && Tick==JournalRun.JoinAt)
+        {
+            var b=Map.Zones[1].Cell;
+            SendJournalTeam(run,Map.IsSerre ? new(12,19) : new(b.X-5,b.Y));
+        }
+        if (run.Defending && Tick==20*TicksPerSecond) JournalWave(-1,3);
         var live=pieces.Values.Where(p=>p.Side==Side.Blue && p.Kind.GroundTroop()).ToArray();
         bool retired=!run.Defending && live.Length>0 && live.All(p=>p.Automatic?.AfterRetreat==true);
         bool onPost=control[1]==Side.Blue && live.Any(p=>p.Kind.Captures() && !p.Underground(Tick) && Map.Zones[1].Contains(p.Cell));

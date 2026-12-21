@@ -1,9 +1,35 @@
+# Übungen und Zugbuch auf sechs Karten
+
+Der [Kartenvergleich](Erweiterungen.md#übungen-an-allen-sechs-schauplätzen)
+startet mit dem Wert 1916 und der Autonomie **Unterstützt**. Zum Start erhält
+jeder der drei Züge einmal den Befehl, B einzunehmen. Danach gibt es keine
+weiteren Eingaben. Die Tabelle nennt die Spielerseiten, die mit dieser
+Eröffnung gegen den adaptiven Gegner gewonnen haben.
+
+| Karte | Leicht | Normal | Schwer |
+| --- | --- | --- | --- |
+| Beaumont-Hamel | Blau | Beide | Keine |
+| Pozières | Beide | Gold | Gold |
+| La Boisselle | Beide | Blau | Blau |
+| Longueval | Gold | Gold | Gold |
+| Serre | Beide | Beide | Gold |
+| Uschok-Pass | Beide | Gold | Gold |
+| Siege je zwölf Versuche | 10 | 8 | 5 |
+
+Die zwölf Protokolle auf Normal stimmten im Spielkern, im signierten
+macOS-Export und im fensterlosen Metal-Lauf überein. Verglichen wurden
+Zugaufträge, Besitzwechsel, Endzeit, Ergebnis, Sterne, längste Haltezeit
+und Verluste. Die Zahlen gelten nur für diese Eröffnung. Insbesondere
+in Longueval unterscheidet sich das Ergebnis durchgehend nach Startseite.
+Ob die Spielenden ihre Strategie ändern und die Rückmeldungen verstehen,
+bleibt Gegenstand der Tests mit Personen.
+
 # Serre · Zugbuch und Gefecht am Hang
 
 Die Prüfungen zu [#196](https://github.com/dr-dimitri/redoubt/issues/196)
 und [#197](https://github.com/dr-dimitri/redoubt/issues/197) liefen
 fensterlos. Der [historische Abschnitt](Somme-1916.md#zugbuch-und-gefechtsbild-am-hang)
-und das [Spielhandbuch](Spielhandbuch.md#zugbuch--serre) trennen den
+und das [Spielhandbuch](Spielhandbuch.md#zugbuch-auf-allen-karten) trennen den
 belegten Einsatz des Bataillons von der fiktiven Zuggeschichte.
 
 ## Folgen des ersten Einsatzes

@@ -34,8 +34,8 @@ public partial class Main
                 sources.Add(new(id,player));
             }
         }
-        Pool(Sound.Blast,8,Location.IsSerre ? 9 : 11,115);
-        Pool(Sound.Distance,5,Location.IsSerre ? 7 : 10,90);
+        Pool(Sound.Blast,8,9,115);
+        Pool(Sound.Distance,5,7,90);
         Pool(Sound.Steps,4,3.8f,19);
         Pool(Sound.Gear,2,4.2f,20);
         Pool(Sound.Capture,3,26,0);
@@ -60,7 +60,7 @@ public partial class Main
         var source=sources.FirstOrDefault(s=>s.Id==id && !s.Player.Playing && !s.Player.StreamPaused);
         if (source==null) return;
         var player=source.Player;
-        if (Location.IsSerre && id is Sound.Distance or Sound.Blast) SetCombatGain(id,player);
+        if (id is Sound.Distance or Sound.Blast) SetCombatGain(id,player);
         player.Position=new(cell.X,view.Ground(cell)+.2f,cell.Y);
         player.Stream=report ?? Sounds.Next(id,view.Crater(cell) ? 'O' : Location.Terrain(cell));
         player.StreamPaused=false;
@@ -78,7 +78,7 @@ public partial class Main
     {
         // Make room for a call without panning it towards the centre or
         // touching the user's bus levels. Restore the ambience more slowly.
-        if (Location.IsSerre && !Stopped && delta>0)
+        if (!Stopped && delta>0)
         {
             bool call=sources.Any(s=>s.Id is Sound.Move or Sound.Order or Sound.Warning &&
                 s.Player.Playing && Sounds.Gain(s.Id)>0);
@@ -89,7 +89,7 @@ public partial class Main
             // Godot reports Playing=false for a suspended 3D stream.
             if (!player.Playing && !player.StreamPaused) continue;
             if (Sounds.Gain(id)<=0) { player.Stop(); continue; }
-            if (Location.IsSerre && id is Sound.Distance or Sound.Blast) SetCombatGain(id,player);
+            if (id is Sound.Distance or Sound.Blast) SetCombatGain(id,player);
             if (player.StreamPaused!=Stopped) player.StreamPaused=Stopped;
         }
     }

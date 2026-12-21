@@ -113,8 +113,13 @@ Unter [Üben](docs/Spielhandbuch.md#freie-übung) kannst du
 alle sechs Orte sofort spielen. Probiere in **Beaumont-Hamel**, **Pozières**
 und **Serre** auch die Grabenabschnitte aus. Am **Uschok-Pass** stehen
 die Aufstellungen für Passangriff, Nachschub und Rückzug bereit.
-Mit <kbd>F3</kbd> wechselst du die Seite bei unveränderter Kameraposition.
-So kannst du sehen, welche Trupps die andere Seite erkennt.
+
+Auf jeder Karte kannst du **B · adaptiv** und **B · fester Plan** vergleichen.
+Halte B mit drei Zügen 30 Sekunden lang gegen den Computer. In den Übungen
+**Feuerwalze**, **Mulde** und **Verbindung** wechselst du mit <kbd>F3</kbd>
+die Seite und siehst, welche Trupps die Gegenseite erkennt.
+Unter **Kampagnen → Zugbuch** hat jeder Ort zwei verbundene Einsätze
+und einen eigenen Spielstand.
 
 | [La Boisselle · 1. Juli](docs/Somme-1916.md#la-boisselle--1-juli-1916-vormittag) | [Longueval · 15. Juli](docs/Somme-1916.md#longueval-und-delville-wood--15-juli-1916-morgens) |
 | :--- | :--- |

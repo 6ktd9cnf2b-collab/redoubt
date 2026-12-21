@@ -7,7 +7,7 @@ using System.Linq;
 public partial class Main
 {
     private bool PracticeObjectives => Practice && Location.TrenchVictory;
-    private bool WinterPractice => Practice && Location.IsWinter;
+    private bool WinterPractice => Practice && Location.IsWinter && !Location.WinterExercise;
     private float Header => FireDrill || HollowDrill || LinkDrill ? 134 : Exercise!=null ? 118 : Stage!=null || FrontMode || Location.IsJournal ? 104 : 62;
     private const float Deck = 94;
     private float DeckTop => Size.Y-Deck;
@@ -988,7 +988,7 @@ public partial class Main
             foreach(var place in view.Houses.Where(h=>h.Value>0 && Uschok.Shelter(h.Key)))
                 canvas.DrawCircle(At(place.Key),large ? 5 : 2,Brass);
         }
-        else if (Location.TrenchVictory)
+        if (Location.TrenchVictory && (!Location.IsWinter || Location.WinterExercise))
             for (int i=0; i<Location.Zones.Count; i++)
                 canvas.DrawPolyline(Location.Zones[i].Section.Select(At).ToArray(),ZoneColor(i),3,true);
         foreach (var p in view.Own.Concat(view.Contacts))
@@ -1091,8 +1091,8 @@ public partial class Main
             DrawModeDialog(c);
             return;
         }
-        string title = briefing ? HollowDrill ? "Serre   ·   Durch die Mulde" : LinkDrill ? "Serre   ·   Verbindung zu B" :
-            FireDrill ? "Feuerwalze   ·   Railway Hollow" : Practice ? "Du steuerst beide Seiten" :
+        string title = briefing ? HollowDrill ? $"{Location.Name}   ·   Durch die Mulde" : LinkDrill ? $"{Location.Name}   ·   Verbindung zu B" :
+            FireDrill ? $"Feuerwalze   ·   {Location.Name}" : Practice ? "Du steuerst beide Seiten" :
             Location.TrenchVictory ? $"Grabenherrschaft   ·   {Battle.VictoryScore} Punkte" :
             "Zerstöre das gegnerische Hauptquartier" : view.Finished ? view.Outcome : "Pause";
         Text(title, c.X, c.Y - 75, 26, Ivory, true);
@@ -1116,7 +1116,7 @@ public partial class Main
         else if (HollowDrill || LinkDrill) DrawDrillBriefing(c);
         else if (FireDrill)
         {
-            Text("Freier Versuch in Serre. Die Startseite greift mit einem Zug B an.",c.X,c.Y-27,17,Brass,true);
+            Text("Fiktive Übung. Die Startseite greift mit einem Zug B an.",c.X,c.Y-27,17,Brass,true);
             Text("Wähle Start, Richtung und Takt. Prüfe die vier Linien und gib das Feuer frei.",c.X,c.Y-3,16,Ivory,true);
             Text("Rauch nimmt beiden Seiten die Sicht. Eigene Granaten können dich treffen.",c.X,c.Y+21,16,Ivory,true);
             Text("Unter Druck feuern Trupps langsamer. In Sicherheit klingt der Druck ab.",c.X,c.Y+44,16,Ivory,true);

@@ -18,9 +18,17 @@ public sealed class Scenario
     public bool IsWinter { get; }
     public bool IsJournal { get; private init; }
     public bool IsSerre => Profile!=null && ReferenceEquals(Profile,Somme.Serre.Profile);
-    internal bool IsHollow { get; }
+    public bool IsPozieres => ReferenceEquals(Profile,Relief.Pozieres);
+    public bool IsHollow { get; }
+    public bool IsConnection { get; private init; }
+    public bool WinterExercise => IsWinter && Zones[1].Section.Length>0;
+    public Cell Post { get; }
+    public Cell RunnerStart => new(Post.X+1,Post.Y-6);
+    public Cell RunnerTurn => new(Post.X-6,Post.Y);
+    public Cell RunnerGoal => new(Post.X+1,Post.Y+5);
     internal bool TerrainSight => IsWinter || IsHollow;
-    public bool Allows(Side side,Kind kind) => !IsWinter || kind is Kind.Infantry or Kind.HQ || side==Side.Blue && kind==Kind.Light;
+    public bool Allows(Side side,Kind kind) => !IsWinter || kind is Kind.Infantry or Kind.HQ || side==Side.Blue && kind==Kind.Light ||
+        WinterExercise && kind is Kind.Officer or Kind.Pioneer or Kind.Medic or Kind.Field or Kind.Nest or Kind.Sandbags;
     public Flag OpposingFlag { get; init; } = Flag.BlackWhiteRed;
     public Flag Ensign(Side side) => side==Side.Blue ? AlliedFlag : OpposingFlag;
     public Board Board { get; }
@@ -55,10 +63,11 @@ public sealed class Scenario
         : this(name, date, introduction, allied, german, terrain, null) { }
 
     internal Scenario(string name, string date, string introduction, string allied, string german,
-        string[] terrain, Zone[]? sections, Relief? winter=null, Relief? hollow=null)
+        string[] terrain, Zone[]? sections, Relief? winter=null, Relief? hollow=null,Cell? post=null)
     {
         IsWinter=winter!=null;
         IsHollow=hollow!=null;
+        Post=post ?? HollowRoute.Lookout;
         Profile=winter ?? hollow;
         if (terrain.Length == 0 || terrain.Any(row => row.Length != terrain[0].Length) ||
             string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(date) ||
@@ -195,39 +204,59 @@ public sealed class Scenario
             sections.Add(new Zone(path[path.Length/2]) { Section = [.. path] });
         }
         return new(Name, Date, Introduction, AlliedUnit, GermanUnit,
-            terrain.Select(row => new string(row)).ToArray(), sections.ToArray()) { Profile = Profile, AlliedFlag = AlliedFlag };
+            terrain.Select(row => new string(row)).ToArray(), sections.ToArray(),IsWinter ? Profile : null)
+            { Profile=Profile, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag };
     }
 
-    // Both sorties share the same ground. The second marks the existing
-    // British front trench, leaving the forward ditch intact.
+    // At Serre the second mission falls back to the existing British line.
+    // The other sites defend the same objective as in the first mission.
     internal Scenario JournalMap(bool defend)
     {
         var objectives=Zones.ToArray();
-        if (defend)
+        if (defend && IsSerre)
         {
             var line=Enumerable.Range(16,7).Select(y=>Board.Trenches.Single(c=>c.Y==y && c.X<28)).ToArray();
             objectives[1]=new(line[3]) { Section=[..line] };
         }
-        return new(Name,Date,Introduction,"11th East Lancashire",GermanUnit,rows,objectives)
-            { Profile=Profile, IsJournal=true };
+        return new(Name,Date,Introduction,IsSerre ? "11th East Lancashire" : AlliedUnit,GermanUnit,
+            rows,objectives,IsWinter ? Profile : null)
+            { Profile=Profile, IsJournal=true, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag };
     }
 
-    internal Scenario WithHollow() => new(Name,Date,Introduction,AlliedUnit,GermanUnit,
-        rows,Zones.ToArray(),hollow:Profile);
+    internal Scenario WithHollow(Cell? post=null) => new(Name,Date,Introduction,AlliedUnit,GermanUnit,
+        rows,Zones.ToArray(),IsWinter ? Profile : null,Profile,post)
+        { AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag };
 
-    internal Scenario WithConnection()
+    internal Scenario WithConnection(Cell? centre=null)
     {
         var copy=rows.ToArray();
-        var row=copy[Zones[1].Cell.Y].ToCharArray();
+        var objectives=Zones.ToArray();
+        var front=centre ?? Zones[1].Cell;
+        // The original B may run through a village or crater field. Mark a
+        // clear training position instead, keeping the old trench as cover.
+        if (front!=Zones[1].Cell)
+        {
+            var line=Enumerable.Range(front.Y-3,7).Select(y=>new Cell(front.X,y)).ToArray();
+            foreach (var c in line)
+            {
+                var cells=copy[c.Y].ToCharArray();
+                if (cells[c.X]!='.') throw new InvalidOperationException($"Belegtes Übungsfeld {Name} {c}");
+                cells[c.X]=Math.Abs(c.Y-front.Y)%3==0 ? 'L' : '~';
+                copy[c.Y]=new(cells);
+            }
+            objectives[1]=new(front) { Section=[..line] };
+        }
+        var row=copy[front.Y].ToCharArray();
         foreach (var side in Enum.GetValues<Side>())
-        foreach (var c in SupplyLine.Route(side).SkipLast(1))
+        foreach (var c in SupplyLine.Route(side,front).SkipLast(1))
         {
             if (row[c.X]!='.') throw new InvalidOperationException($"Verbindung überlagert Gelände bei {c}");
-            row[c.X]=c==SupplyLine.Rear(side) ? 'L' : '~';
+            row[c.X]=c==SupplyLine.Rear(side,front) ? 'L' : '~';
         }
-        copy[Zones[1].Cell.Y]=new(row);
+        copy[front.Y]=new(row);
         // The short supply trench adds no new shelters.
-        return new(Name,Date,Introduction,AlliedUnit,GermanUnit,copy,Zones.ToArray()) { Profile=Profile, Bunkers=Bunkers };
+        return new(Name,Date,Introduction,AlliedUnit,GermanUnit,copy,objectives,IsWinter ? Profile : null)
+            { Profile=Profile, Bunkers=Bunkers, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag, IsConnection=true };
     }
 
     public char Terrain(Cell cell) => rows[cell.Y][cell.X];
@@ -241,7 +270,7 @@ public sealed class Scenario
     public const float ValleyDepth = .48f;
     public float Grade(float x, float y) =>
         (Profile?.Height(x/(rows[0].Length-1), y/(rows.Length-1)) ?? 0) + (Landmark?.Height(x,y) ?? 0)
-        + (IsHollow ? HollowRoute.Rim(x,y) : 0);
+        + (IsHollow ? HollowRoute.Rim(x-Post.X+25,y-Post.Y+16) : 0);
 
     public float ValleyWeight(float x, float y)
     {

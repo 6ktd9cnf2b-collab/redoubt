@@ -2,24 +2,25 @@ using System.Collections.Immutable;
 
 namespace Redoubt;
 
-// A drill on the existing Serre map. Distances, timings and mirrored roles
+// A drill centred on trench B. Distances, timings and mirrored roles
 // are game parameters, not a reconstruction of a fire table.
 public sealed record RollingFire(Side Side,int Start,bool Reverse,bool Slow)
 {
+    public Cell Target { get; init; }=new(41,19);
     public const int Steps=4;
     public static int Cost => Steps*2*Kind.Field.Info().AmmunitionCost;
     public int Interval => Kind.Field.Info().Cooldown*(Slow ? 2 : 1);
     public int LastShot => Start+(Steps-1)*Interval+Kind.Field.Info().Cooldown/2;
     public int Phase(int tick) => tick<Start ? -1 : Math.Min(Steps-1,(tick-Start)/Interval);
-    public int Column(int step) => 41+(Side==Side.Blue ? -1 : 1)*(Reverse ? step : Steps-1-step);
-    internal ImmutableArray<Cell> Line(int step) => Battle.FireLine(new(Column(step),18),new(Column(step),21));
+    public int Column(int step) => Target.X+(Side==Side.Blue ? -1 : 1)*(Reverse ? step : Steps-1-step);
+    internal ImmutableArray<Cell> Line(int step) => Battle.FireLine(new(Column(step),Target.Y-1),new(Column(step),Target.Y+2));
 
     // Union of all possible 3 x 3 blasts. Keep the previous line in the
     // warning while rounds are in flight. Never consult enemy positions.
     public bool AtRisk(Piece troop,int tick)
     {
         if (troop.Side!=Side || !troop.Kind.GroundTroop() || troop.Underground(tick) ||
-            troop.Cell.Y is <17 or >22) return false;
+            troop.Cell.Y<Target.Y-2 || troop.Cell.Y>Target.Y+3) return false;
         for (int i=Math.Max(0,Phase(tick-Battle.WarningTicks));i<Steps;i++)
             if (Math.Abs(troop.Cell.X-Column(i))<=1) return true;
         return false;
@@ -33,32 +34,45 @@ public sealed partial class Battle
     private int[] battery=[];
     private int rollingGroup;
 
-    public static Battle RailwayHollow(Side attacker,int seed=1916)
+    private Cell ExerciseSite(Cell at,Func<Cell,bool>? allowed=null)
     {
-        var map=Somme.SerreSections;
+        var occupied=pieces.Values.OccupiedCells();
+        return Nearby(at,5).Where(c=>board.Open(c) && !occupied.Contains(c) && !Map.ObjectiveTrench(c))
+            .Where(c=>allowed==null || allowed(c)).OrderBy(c=>c.Distance(at)).ThenBy(c=>c.Y).ThenBy(c=>c.X).First();
+    }
+
+    public static Battle RailwayHollow(Side attacker,int seed=1916,Scenario? terrain=null)
+    {
+        var map=terrain ?? Somme.SerreSections;
+        var b=map.Zones[1].Cell;
         var match=new Battle(map,seed,BattleRules.FreePractice with { UnlimitedSupply=false },
             map.Starts.Where(s=>s.Kind==Kind.HQ)) { DrillAttacker=attacker, pressure=[] };
         int sign=attacker==Side.Blue ? -1 : 1;
-        Cell Place(int offset,int row) => new(41+sign*offset,row);
+        Cell Place(int offset,int row) => match.ExerciseSite(new(b.X+sign*offset,b.Y+row));
         void Add(Side side,Kind kind,Cell at) => match.Add(side,kind,at,0);
         int first=match.nextId;
-        for (int y=17;y<=22;y++) Add(attacker,y==19 ? Kind.Officer : Kind.Infantry,Place(11,y));
-        foreach (int y in new[]{18,20}) Add(attacker,Kind.Infantry,Place(10,y));
+        for (int y=-2;y<=3;y++) Add(attacker,y==0 ? Kind.Officer : Kind.Infantry,Place(11,y));
+        foreach (int y in new[]{-1,1}) Add(attacker,Kind.Infantry,Place(10,y));
         if (match.Enlist(attacker,Enumerable.Range(first,8)) is string error)
             throw new InvalidOperationException(error);
-        foreach (int y in new[]{17,19,21}) Add(attacker,Kind.Sandbags,Place(12,y));
+        foreach (int y in new[]{-2,0,2}) Add(attacker,Kind.Sandbags,Place(12,y));
         match.battery=[match.nextId,match.nextId+1];
-        foreach (int y in new[]{18,21}) Add(attacker,Kind.Field,Place(7,y));
+        var plan=new RollingFire(attacker,0,false,false) { Target=b };
+        var targets=Enumerable.Range(0,RollingFire.Steps).SelectMany(step=>plan.Line(step)).ToArray();
+        var gun=map.Info(Kind.Field);
+        foreach (int row in new[]{-1,2})
+            Add(attacker,Kind.Field,match.ExerciseSite(new(b.X+sign*7,b.Y+row),
+                c=>!map.RoughGround.Contains(c) && targets.All(t=>gun.Reaches(c,t))));
         foreach (var cell in map.Zones[1].Section.Skip(2).Take(3))
             Add(attacker.Other(),Kind.Infantry,cell);
-        Add(attacker.Other(),Kind.Nest,Place(-1,19));
+        Add(attacker.Other(),Kind.Nest,Place(-1,0));
         match.UpdateControl();
         return match;
     }
 
     public string? CheckRolling(RollingFire plan)
     {
-        if (DrillAttacker!=plan.Side || Rolling!=null) return "Keine freie Batterie";
+        if (plan.Target!=Map.Zones[1].Cell || DrillAttacker!=plan.Side || Rolling!=null) return "Keine freie Batterie";
         if (plan.Start<=Tick || plan.Start-Tick>60*TicksPerSecond) return "Start in der nächsten Minute wählen";
         if (ammunition[(int)plan.Side]<RollingFire.Cost) return "Zu wenig Munition";
         foreach (int id in battery)

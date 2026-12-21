@@ -18,7 +18,7 @@ public static class BattlePlanner
         if (!game.Rules.Computer || game.Paused || game.Finished || decision%interval != 0)
             return;
         var view = game.Observe(side);
-        if (view.Map.IsWinter)
+        if (view.Map.IsWinter && !view.Map.WinterExercise)
         {
             game.WinterPlan(view,difficulty,false);
             return;

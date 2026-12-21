@@ -20,7 +20,7 @@ internal sealed partial class Troops
 
     private void UpdateRoofSmoke(BattleView view, FigureMesh.Quality quality)
     {
-        if (view.Map!=Somme.Pozieres && view.Map!=Somme.TrenchMaps[1]) return;
+        if (!view.Map.IsPozieres) return;
         if (roofSmoke==null)
         {
             roofAsh = landscape.GrainMaterial("res://RoofSmoke.gdshader");
@@ -36,7 +36,7 @@ internal sealed partial class Troops
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
             };
             holder.AddChild(roofSmoke);
-            if (view.Map==Somme.TrenchMaps[1])
+            if (view.Map.TrenchVictory)
             {
                 billows = [Workshop.Get("RoofPlume0"),Workshop.Get("RoofPlume1"),Workshop.Get("RoofPlume2")];
                 plumeAsh = landscape.GrainMaterial("res://RoofPlume.gdshader");

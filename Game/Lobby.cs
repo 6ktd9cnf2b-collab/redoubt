@@ -69,7 +69,6 @@ public partial class Lobby : Control
         modes[3] = Choice("Wechselnde Front",46,698,255,()=>SetMode(3));
         modes[4] = Choice("Kampagnen",312,698,261,()=>SetMode(4));
         SetupCampaign();
-        ReadJournal();
         SetupBook();
         SetupIntro();
         sides[0] = Choice("Alliierte", 682, 416, 249, () => SetSide(Side.Blue));
@@ -140,7 +139,8 @@ public partial class Lobby : Control
         GetWindow().FocusEntered += WakeDisplay;
         GetWindow().SizeChanged += WakeDisplay;
         DisplayOptions();
-        if (args.Contains("--zugbuchtest")) _ = CheckJournal();
+        if (args.Contains("--kartentest")) _ = CheckFields();
+        else if (args.Contains("--zugbuchtest")) _ = CheckJournal();
         else if (args.Contains("--hangtest")) _ = CheckAscent();
         else if (args.Contains("--muldenprobe")) _ = CheckDrills();
         else if (args.Contains("--walzentest")) _ = CheckRolling();
@@ -591,7 +591,7 @@ public partial class Lobby : Control
         Highlight(autonomy,(int)(book ? SelectedLesson.Start.Level : defaultAutonomy));
         bool trenchRules = book ? SelectedLesson.Map.TrenchVictory : Map.TrenchVictory;
         foreach (var level in Enum.GetValues<Autonomy>())
-            autonomy[(int)level].TooltipText = level.Description(trenchRules,practice && !book,!book && Map.IsWinter);
+            autonomy[(int)level].TooltipText = level.Description(trenchRules,practice && !book && !ContestSetup,!book && Map.IsWinter);
         RefreshPractice();
         RefreshBook();
         RefreshIntro();
@@ -655,13 +655,15 @@ public partial class Lobby : Control
         panel.Hide();
         Hide();
         introActive=intro;
+        bool training=!journalMode && lesson==null && connection==null && comparison==null && ContestSetup;
         game = new Main { Connection=connection, Comparison=comparison,
-            Location = journalMode ? checkpoint==null ? SerreJournal.Approach : SerreJournal.Front :
+            Location = journalMode ? checkpoint==null ? JournalExercises.Attack : JournalExercises.Defence :
                 comparison!=null ? Somme.SerreSections : connection?.Settings.Map ?? lesson?.Map ?? Map,
             Checkpoint=checkpoint, InitialSide = journalMode ? Side.Blue : connection?.Player ?? side, Level = lesson?.Start.Opponent ?? difficulty,
-            Practice = !journalMode && practice && lesson==null, PracticeSetup=practiceSetup, Exercise = lesson,
+            Practice = !journalMode && !training && practice && lesson==null, PracticeSetup=practiceSetup, Exercise = lesson,
+            RollingExercise=RollingSetup, FixedPlan=training && Drill==4,
             FrontMode = connection!=null ? connection.Settings.Mode==DuelMode.Front : !journalMode && moving && lesson==null,
-            Stage = journalMode ? null : comparison!=null ? SerreTrial.Stage :
+            Stage = journalMode ? null : training ? Exercises.Contest : comparison!=null ? SerreTrial.Stage :
                 connection!=null ? connection.Settings.Mission : campaign && lesson==null ? Stage : null,
             InitialAutonomy = defaultAutonomy, Policy=policy, Preferences=preferences, Sounds=sounds };
         UpdateScale();
@@ -669,7 +671,7 @@ public partial class Lobby : Control
         game.Help += ToggleKeys;
         if (limitFrames) game.Motion += WakeDisplay;
         game.OpenSound += ToggleSound;
-        game.FinishMission = comparison!=null ? _=>"Spieltest ohne Speicherung im Feldzug" : SaveCampaign;
+        game.FinishMission = training ? _=>"Übung ohne Kampagnenfortschritt" : comparison!=null ? _=>"Spieltest ohne Speicherung im Feldzug" : SaveCampaign;
         if (journalMode)
         {
             game.FinishJournal=SaveJournal;
@@ -793,7 +795,8 @@ public partial class Lobby : Control
         if (practice || duel) PaintSetup();
         else Label(campaign && !Stage.Opponent ? "Etappe ohne Computergegner" : "Gegner", 682, 491, 18, light, true);
         string hint = duel ? MatchOrder : campaign ? Stage.Limit==0 ? "Finale   ·   Kein Zeitlimit" : $"Zeitlimit   {Stage.Limit} s   ·   Zwei optionale Sternziele" :
-            moving ? "Der Computer kennt das nächste Ziel ab derselben Ankündigung wie du." : practice ? "F3 wechselt die Seite   ·   R startet die Aufstellung neu." : difficulty switch
+            moving ? "Der Computer kennt das nächste Ziel ab derselben Ankündigung wie du." :
+            ContestSetup ? "300 s Zeit   ·   R startet den Versuch neu." : practice ? "F3 wechselt die Seite   ·   R startet die Aufstellung neu." : difficulty switch
         {
             Difficulty.Leicht => "Plant in größeren Abständen und baut langsamer.",
             Difficulty.Normal => trenches ? "Verstärkt umkämpfte Gräben." : "Sichert Zonen und verteidigt das Hauptquartier.",

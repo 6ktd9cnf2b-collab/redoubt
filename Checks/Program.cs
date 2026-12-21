@@ -1,5 +1,17 @@
 using Redoubt;
 
+if (args is ["--kartenvergleich"] or ["--kartenvergleich","alle"])
+{
+    FieldChecks.Compare(args.Length==2);
+    return;
+}
+
+if (args is ["--kartenuebungen"])
+{
+    FieldChecks.Run();
+    return;
+}
+
 if (args is ["--zugbuch"])
 {
     JournalChecks.Run();
@@ -214,6 +226,7 @@ BunkerChecks.Run();
 ControlChecks.Check();
 SommeChecks.Run();
 SerreChecks.Run();
+FieldChecks.Run();
 JournalChecks.Run();
 RollingChecks.Run();
 HollowChecks.Run();

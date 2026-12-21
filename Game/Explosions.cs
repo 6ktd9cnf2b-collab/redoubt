@@ -137,7 +137,7 @@ internal sealed partial class Troops
             float strength=blast.Opacity(t);
             // Let the lighter fringe disperse first. Centre, drift, radius
             // and lifetime continue to follow the smoke used for sight.
-            float fringe=view.Map.IsSerre ? Mathf.SmoothStep(.35f,1,t/blast.Duration) : 0;
+            float fringe=Mathf.SmoothStep(.35f,1,t/blast.Duration);
             float radius=blast.Radius(t);
             var drift=new Vector3(blast.X(t)-blast.At.X,0,blast.Y(t)-blast.At.Y);
             float phase=blast.Id*1.728f;

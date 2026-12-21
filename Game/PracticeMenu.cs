@@ -5,25 +5,32 @@ using System;
 public partial class Lobby
 {
     private int practiceSetup;
-    private bool RollingSetup => practice && !book && Practice.Maps[location]==Somme.Serre && practiceSetup==2;
-    private static readonly string[] SerreChoices=["Grundkarte","Gräben","Feuerwalze","Mulde","Verbindung"];
-    private int PracticeCount => Map.IsWinter ? CampaignMission.Winter.Count :
-        Practice.Maps[location]==Somme.Serre ? SerreChoices.Length : Practice.Variants(Map).Count;
+    private static readonly string[] Drills=["Feuerwalze","Mulde","Verbindung","B · adaptiv","B · fester Plan"];
+    private FieldExercises Exercises => FieldExercises.For(Practice.Maps[location]);
+    private int Layouts => Practice.Maps[location].IsWinter ? CampaignMission.Winter.Count :
+        Practice.Variants(Practice.Maps[location]).Count;
+    private int Drill => practice && !book ? practiceSetup-Layouts : -1;
+    private bool RollingSetup => Drill==0;
+    private bool ContestSetup => Drill is 3 or 4;
+    private int PracticeCount => Layouts+Drills.Length;
     private Button duelBack=null!;
-    private readonly Button[] practiceSetups = new Button[Math.Max(SerreChoices.Length,CampaignMission.Winter.Count)];
+    private readonly Button[] practiceSetups = new Button[Math.Max(2,CampaignMission.Winter.Count)+Drills.Length];
     private readonly TextureButton[] thumbnails = new TextureButton[Practice.Maps.Count];
     private Scenario PracticeMap
     {
         get
         {
             var site=Practice.Maps[location];
-            if (site==Somme.Serre && practiceSetup>=2) return practiceSetup switch
+            return Drill switch
             {
-                2=>Somme.SerreSections, 3=>Somme.SerreHollow, _=>Somme.SerreConnection
+                1=>Exercises.Hollow, 2=>Exercises.Connection, >=0=>Exercises.Sections,
+                _=>book || site.IsWinter || practiceSetup==0 ? site : Practice.Variants(site)[practiceSetup]
             };
-            return site.IsWinter || practiceSetup==0 ? site : Practice.Variants(site)[practiceSetup];
         }
     }
+
+    private string SetupName(int i) => i>=Layouts ? Drills[i-Layouts] :
+        Map.IsWinter ? CampaignMission.Winter[i].Name : i==0 ? "Grundkarte" : "Gräben";
 
     // Entering from a campaign or a trench battle keeps the selected terrain.
     private static (int Site,int Layout) PracticeSelection(Scenario map)
@@ -104,12 +111,12 @@ public partial class Lobby
             var button=practiceSetups[i];
             button.Visible=count>1 && i<count;
             if (!button.Visible) continue;
-            button.Text=duel ? GameType(choices[i]) : Map.IsWinter ? CampaignMission.Winter[i].Name :
-                count==SerreChoices.Length ? SerreChoices[i] : i==0 ? "Grundkarte" : "Grabenabschnitte";
-            button.AddThemeFontSizeOverride("font_size",count>3 ? 14 : duel ? 15 : 17);
-            int pitch=count==2 ? 259 : count==3 ? 172 : 103;
-            button.Position=new(682+pitch*i,502);
-            button.Size=new(pitch-(count==2 ? 10 : count==3 ? 8 : 5),45);
+            button.Text=duel ? GameType(choices[i]) : SetupName(i);
+            button.AddThemeFontSizeOverride("font_size",count>4 ? 14 : duel ? 15 : 17);
+            int columns=count>4 ? 4 : count;
+            int pitch=518/columns;
+            button.Position=new(682+pitch*(i%columns),count>4 ? 480+34*(i/columns) : 502);
+            button.Size=new(pitch-7,count>4 ? 31 : 45);
         }
         Highlight(practiceSetups,duel ? choices.IndexOf(duelMode) : practiceSetup);
     }
@@ -119,15 +126,18 @@ public partial class Lobby
         panel.DrawRect(new Rect2(0,0,610,638),paper);
         panel.DrawRect(thumbnails[location].GetRect().Grow(1),accent,false,3);
         Label(duel ? "Direkte Verbindung   ·   Einladen oder beitreten" :
+            ContestSetup ? "Gegen den Computer   ·   Ohne Kampagnenfortschritt" :
             "Beide Seiten führen   ·   Ohne Gegner, Zeitlimit und Wertung",46,625,16,ink);
     }
 
-    private string PracticeDescription => Map==Somme.SerreHollow ?
+    private string PracticeDescription => ContestSetup ?
+        $"Halte B 30 Sekunden gegen den Computer ({difficulty}). Drei Züge je Seite. Diese Übung verändert keine Kampagnensterne." :
+        Map.IsHollow ?
         "Schicke einen Sanitäter über den offenen Hang oder durch die Mulde. Vergleiche Marschzeit und Sicht vom markierten Posten." :
-        Map==Somme.SerreConnection ?
+        Map.IsConnection ?
         "Verstärke B sofort oder lass den Pionier einen Graben ausheben. Unterbrich die Verbindung und prüfe Lieferung und Meldungen." :
         RollingSetup ?
-        "Freier Versuch bei Railway Hollow. Die Startseite greift B an. Plane die Feuerlinie und entscheide, wann der Zug die Deckung verlässt." :
+        "Fiktive Übung. Die Startseite greift B an. Plane die Feuerlinie und entscheide, wann der Zug die Deckung verlässt." :
         Map.IsWinter ? CampaignMission.Winter[practiceSetup].Id switch
     {
         Chapter.PassAttack => "Übe den Aufstieg über die Kehre oder den Waldkamm. Die Gebirgskanone folgt Straßen und Pfaden.",
@@ -138,6 +148,7 @@ public partial class Lobby
 
     private void PaintSetup()
     {
+        if (practice) return;
         Label(duel ? "Spielart" : Map.IsWinter ? "Startaufstellung" : "Kartenvariante",682,491,18,light,true);
         if (!practiceSetups[0].Visible)
             Label(duel ? GameType(duelMode) : "Grundkarte   ·   Drei Züge je Seite",682,532,18,accent);
