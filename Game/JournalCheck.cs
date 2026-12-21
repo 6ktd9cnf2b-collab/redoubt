@@ -55,7 +55,9 @@ public partial class Lobby
             ShowPage(Page.Campaigns);
             await Picture("Kampagnen");
             Pick("Zugbuch");
+            Require(!journalLoaded,"Zugbuch erst am gewählten Ort laden");
             Pick("Serre");
+            Require(journalLoaded && JournalExercises.Site==Somme.Serre,"Serre als erster Ort");
             await Frame();
             foreach (bool withdraw in new[]{true,false})
             {

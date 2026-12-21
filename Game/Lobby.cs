@@ -69,7 +69,6 @@ public partial class Lobby : Control
         modes[3] = Choice("Wechselnde Front",46,698,255,()=>SetMode(3));
         modes[4] = Choice("Kampagnen",312,698,261,()=>SetMode(4));
         SetupCampaign();
-        ReadJournal();
         SetupBook();
         SetupIntro();
         sides[0] = Choice("Alliierte", 682, 416, 249, () => SetSide(Side.Blue));

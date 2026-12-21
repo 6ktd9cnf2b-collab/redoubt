@@ -14,7 +14,7 @@ public partial class Lobby
     private readonly string journalTestFile=$"user://zugbuch-test-{Guid.NewGuid():N}.json";
     private string JournalPath => ProjectSettings.GlobalizePath(sounds.IsTest ?
         journalTestFile+"."+JournalExercises.Key : $"user://{JournalExercises.Key}-zugbuch.json");
-    private bool journalReadError;
+    private bool journalLoaded, journalReadError;
 
     private void ReadJournal()
     {
@@ -51,10 +51,13 @@ public partial class Lobby
     {
         void Open(int index)
         {
-            if (index!=journalSite)
+            // The journal path uses the exercise catalogue. Leave it unloaded
+            // for ordinary starts, especially duels and network checks.
+            if (!journalLoaded || index!=journalSite)
             {
                 journalSite=index;
                 ReadJournal();
+                journalLoaded=true;
             }
             ShowPage(Page.Journal);
         }
