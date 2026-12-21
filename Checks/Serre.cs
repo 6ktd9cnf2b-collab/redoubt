@@ -17,6 +17,7 @@ internal static class SerreChecks
             Reports(empty);
             PublicControl(empty);
             HiddenOrders(side);
+            SerrePlanChecks.Run(side);
         }
         Console.WriteLine("SERRE OK · Befehle, Wiederholung, Schwerpunkt, Sichtverlust und Neustart");
     }
@@ -130,7 +131,10 @@ internal static class SerreChecks
             var right=second.Match.Campaign!.SerreReport(computer)!;
             Check(left.Tick==tick-tick%Battle.TicksPerSecond && left.Focus==1 && left.Sections[1].Visible==1 &&
                 left.Focus==right.Focus &&
-                left.Sections.SequenceEqual(right.Sections),"verdeckter Befehl verändert Lagebild");
+                left.Sections.SequenceEqual(right.Sections) &&
+                first.Match.Observe(computer).Platoons.Select(g=>g.Order)
+                    .SequenceEqual(second.Match.Observe(computer).Platoons.Select(g=>g.Order)),
+                "verdeckter Befehl verändert Lagebild oder Auftrag");
         }
         Check(different && first.Match.Campaign!.SerreReport(player)==null,"verdeckte Wege und getrennte Seiten");
         first.Match.Add(player,Kind.Infantry,mission.Map.Zones[1].Section[1],0);

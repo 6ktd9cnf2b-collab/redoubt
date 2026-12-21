@@ -101,7 +101,13 @@ internal sealed class SerreObserver
 
 public sealed partial class CampaignRun
 {
-    private readonly SerreObserver?[] observers=new SerreObserver?[2];
-    internal void ObserveSerre(BattleView view) => (observers[(int)view.Side]??=new()).Observe(view);
-    internal SerreAssessment? SerreReport(Side side) => observers[(int)side]?.Last;
+    private readonly SerrePlanner?[] planners=new SerrePlanner?[2];
+    internal SerreAssessment? SerreReport(Side side) => planners[(int)side]?.Observer.Last;
+    internal Action<SerreOrder>? RecordSerreOrder { get; set; }
+
+    internal IReadOnlyList<SerreOrder> PlanSerre(BattleView view,Difficulty difficulty)
+    {
+        var planner=planners[(int)view.Side]??=new();
+        return planner.Orders(view,difficulty,Held,Mission.Limit*Battle.TicksPerSecond-view.Tick);
+    }
 }

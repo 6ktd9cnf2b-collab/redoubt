@@ -5,14 +5,25 @@ using Redoubt;
 internal static class SerreEngagement
 {
     private enum Case { Früh, Verzögert, Finte, Sperre, Führung }
-    private sealed record Move(int Tick,int Group,PlatoonOrder Order,string Reason,int Estimate)
+    private sealed class Move(SerreOrder order)
     {
-        internal int? Arrival;
+        internal SerreOrder Order => order;
+        internal int? Arrival { get; private set; }
+
+        internal void Observe(BattleView view)
+        {
+            if (Arrival!=null) return;
+            bool Arrived(Piece p) => p.Kind.Captures() && p.Ready(view.Tick) && !p.Underground(view.Tick) &&
+                (order.Task==Mission.Capture ? view.Map.Zones[order.Zone].Contains(p.Cell) :
+                    p.Kind==Kind.Officer && p.Cell==order.Goal);
+            if (view.Own.Any(p=>(order.Squad!=null ? p.Id==order.Squad : p.PlatoonNumber==order.Number) &&
+                Arrived(p))) Arrival=view.Tick;
+        }
     }
 
     internal static void Run()
     {
-        Console.WriteLine("Spielerseite,Lage,Startwert,Takt,Zug,Ziel,Grund,Erwartet,Ankunft,Ausfall2,BesitzB,Endtakt,Ergebnis,Sterne");
+        Console.WriteLine("Spielerseite,Lage,Startwert,Takt,Zug,Ziel,Grund,Erwartet,Ankunft,AusfallSpitze,BesitzB,Endtakt,Ergebnis,Sterne");
         foreach (var side in Enum.GetValues<Side>())
         foreach (var test in Enum.GetValues<Case>())
             Play(side,test);
@@ -26,11 +37,11 @@ internal static class SerreEngagement
         var session=new Session(()=>mission.Create(player,seed),player,Difficulty.Schwer);
         var game=session.Match;
         var view=game.Observe(computer);
-        int leader=view.Platoons[1].Leader!.Value;
+        var officers=view.Platoons.ToDictionary(g=>g.Number,g=>g.Leader!.Value);
         if (test==Case.Sperre)
         {
             // Isolate the middle column with visible, fixed obstacles in this fixture only.
-            var at=view.Own.Single(p=>p.Id==leader).Cell;
+            var at=view.Own.Single(p=>p.Id==officers[2]).Cell;
             foreach (var c in view.Board.Cells().Where(c=>view.Board.Open(c) &&
                 Math.Max(Math.Abs(c.X-at.X),Math.Abs(c.Y-at.Y))==5))
             {
@@ -47,8 +58,17 @@ internal static class SerreEngagement
             _ => [(4,1,1),(8,2,1),(12,3,1)]
         };
         List<Move> log=[];
+        Dictionary<(int Group,int? Squad),Move> active=[];
+        int? leader=null, lost=null;
+        game.Campaign!.RecordSerreOrder=order=>
+        {
+            if (leader==null && order.Zone==1 && order.Squad==null) leader=officers[order.Number];
+            var move=new Move(order);
+            move.Observe(view);
+            active[(order.Number,order.Squad)]=move;
+            log.Add(move);
+        };
         List<string> changes=[];
-        int? lost=null;
         while (!session.Ended && view.Tick<mission.Limit*Battle.TicksPerSecond)
         {
             foreach (var (tick,number,zone) in script)
@@ -63,34 +83,20 @@ internal static class SerreEngagement
             session.Step();
             view=game.Observe(computer);
             if (before.Control[1]!=view.Control[1]) changes.Add($"{view.Tick}:{view.Control[1]}");
-            if (lost==null && !view.Own.Any(p=>p.Id==leader)) lost=view.Tick;
-            foreach (var group in view.Platoons)
-            {
-                var old=before.Platoons.FirstOrDefault(g=>g.Number==group.Number);
-                if (group.Order is not { } order) continue;
-                if (order!=old?.Order && old?.Leader is int id)
-                {
-                    var officer=before.Own.Single(p=>p.Id==id);
-                    var path=PlanningRoutes.For(before).Route(officer,order.Goal)!;
-                    int entry=Array.FindIndex(path,before.Map.Zones[order.Zone].Contains);
-                    int eta=before.Tick+Battle.ArrivalTicks(before,officer,entry<0 ? path : path[..(entry+1)]);
-                    log.Add(new(before.Tick,group.Number,order,"Zugnummer",eta));
-                }
-                var move=log.LastOrDefault(m=>m.Group==group.Number);
-                if (move is { Arrival:null } && view.Members(group.Number).Any(p=>p.Kind.Captures() &&
-                    p.Ready(view.Tick) && !p.Underground(view.Tick) && (order.Task==Mission.Capture
-                        ? view.Map.Zones[order.Zone].Contains(p.Cell) : p.Id==group.Leader && p.Cell==order.Goal)))
-                    move.Arrival=view.Tick;
-            }
+            if (leader!=null && lost==null && !view.Own.Any(p=>p.Id==leader)) lost=view.Tick;
+            foreach (var activeMove in active.Values) activeMove.Observe(view);
         }
-        if (!session.Ended) throw new InvalidOperationException($"Offen · {test} · {player}");
+        if (!session.Ended || leader==null || test==Case.Führung && lost==null ||
+            test==Case.Sperre && log.Any(m=>m.Order.Number==2 && m.Order.Zone==1))
+            throw new InvalidOperationException($"Vergleichslage prüfen · {test} · {player}");
         foreach (var move in log)
         {
             var order=move.Order;
             string goal=order.Task==Mission.Capture ? ((char)('A'+order.Zone)).ToString() :
                 $"Reserve {order.Goal.X}/{order.Goal.Y}";
-            Console.WriteLine($"{player},{test},{seed},{move.Tick},{move.Group},{goal},{move.Reason},"+
-                $"{move.Estimate},{move.Arrival},{lost},{string.Join(' ',changes)},{view.Tick},{session.View.Outcome},{game.Campaign!.Stars}");
+            string unit=order.Squad is int id ? $"Trupp {id}" : order.Number.ToString();
+            Console.WriteLine($"{player},{test},{seed},{order.Tick},{unit},{goal},{order.Reason},"+
+                $"{order.Tick+order.Travel},{move.Arrival},{lost},{string.Join(' ',changes)},{view.Tick},{session.View.Outcome},{game.Campaign!.Stars}");
         }
     }
 }
