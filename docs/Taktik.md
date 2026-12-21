@@ -28,7 +28,7 @@ kannst du für einen Rechtsklick auch **Ctrl + Klick** verwenden.
 | **S** Halt | Auftrag, Versorgung und Reparatur beenden und am Platz bleiben. Bewaffnete Trupps verteidigen sich weiter. Bei gemischter Auswahl gilt Halt auch für Geschütze und Flugzeuge. |
 | **T** Rückzug | Direkt zum zugewiesenen Grabenplatz zurücklaufen und unterwegs weiterfeuern. Zuerst wird der vordere Graben aufgefüllt, dann der hintere. |
 | **J** Freigeben | Halt, Stellung, die Sicherung nach einem Einzelauftrag oder die Verteilung nach dem Rückzug lösen. Laufende Märsche und Patrouillen bleiben erhalten. |
-| **A**, **K**, **L** Haltung | Automatik, Knien oder Liegen wählen. Der Schutz hängt vom Gelände ab. Eine Haltungswahl beendet die automatische Verteilung. |
+| **A**, **K**, **L** Haltung | Automatik, Knien oder Liegen wählen. Der Schutz hängt vom Gelände ab. Die automatische Verteilung nach der Ausbildung endet, Rückzugsposten bleiben erhalten. |
 
 ### Was von der Rolle abhängt
 
@@ -79,12 +79,17 @@ halten, belasse **F2** auf **Anschluss vorschlagen** oder wähle
 | **G** Graben stürmen | Die nächste erreichbare gegnerische Linie angreifen. Ein Linksklick auf den Graben legt die Linie gezielt fest. |
 | **U** Patrouille | Den Zug zwischen zwei Punkten führen. Die gewählte Marschtaktik gilt in beiden Richtungen. |
 | **D** Deckung | Den bisherigen Zugauftrag ersetzen. Die freien Mitglieder suchen für sich Deckung und halten sie bis zum nächsten Zugauftrag. Bei Verlust suchen sie Ersatz. |
+| **F** Angreifen | Sichtbare Ziele angreifen. Jeder Trupp sichert den erreichten Platz, sobald sein Ziel ausfällt oder der Sichtkontakt abreißt. |
+| **V** Stellung halten | Den bisherigen Auftrag ersetzen und genau die aktuellen Plätze verteidigen. Erst ein neuer Zugauftrag löst die Stellung ab. |
 | **Z** Einnehmen | Eine Zone ansteuern und anschließend sichern. **Z** kurz antippen für die automatische Zielwahl oder unter **Zug** den Buchstaben anklicken. Bei Einzelaufträgen stehen die Buchstaben unter **Mehr**. |
 | **Verteidigen** | Im festen Umkreis von sechs Feldern um den bisherigen Standort des Offiziers getrennte Posten und Deckung suchen. Bei Auswahl eines Untergebenen erreichst du denselben Zugauftrag über **Zug verwalten → Gebiet verteidigen**. |
 | **T** Rückzug | Den Offizier und die freien Mitglieder zurückrufen. Auch gerade ausweichende oder automatisch reparierende Trupps erhalten den Rückzug. Persönliche Aufträge der Untergebenen bleiben bestehen. |
+| **S** Halt | Den Zugauftrag unterbrechen. Mit **J** setzt der Zug ihn fort. Ein pausierter Angriff geht bei Sichtverlust in **Stellung halten** über. |
 
-Bei **M**, **U**, **D**, **Z** und **T** zählt die Auswahl der Bodentrupps.
-Mitmarkierte Geschütze behalten ihren Feuerauftrag. **T** ruft zusätzlich
+Bei **M**, **U**, **D**, **F**, **V**, **Z** und **T** zählt die Auswahl der Bodentrupps.
+Bei **F** greifen mitmarkierte Geschütze und Flugzeuge ebenfalls an.
+Bei **S** halten auch mitmarkierte Geschütze an. Die anderen Zugbefehle lassen
+ihren Feuerauftrag bestehen. **T** ruft zusätzlich
 ausgewählte Flugzeuge zurück. Wählst du den Offizier und nur einen Teil
 seiner Leute, erhalten die ausgewählten Trupps Einzelbefehle.
 
@@ -144,7 +149,8 @@ Zugauftrag fortsetzen.
 | Ein Trupp soll beim Zugrückzug seinen Posten halten. | Gib ihm vorher **V**. Mit **J** gibst du ihn wieder frei. |
 | Ein Pionier bleibt bei einer Reparatur. | Eine automatische Reparatur gibt er beim Abmarsch auf. Einen gezielten Reparaturauftrag kannst du mit **S** beenden. Mit **J** gibst du ihn anschließend für den Zug frei. |
 | Ein Trupp soll ein Haus dauerhaft halten. | Besetze es per Rechtsklick. Bei **D**, einer Schutzreaktion oder der Gebietsverteidigung kann der Zug das Haus wieder räumen. |
-| Der Offizier soll einen Zugmarsch unterbrechen. | Gib ihm **S** oder **V**. Mit **J** nimmt er den Marsch wieder auf. Die persönlichen Befehle seiner Leute bleiben bestehen. |
+| Der Offizier soll einen Zugmarsch unterbrechen. | Gib ihm **S**. Mit **J** nimmt er den Marsch wieder auf. Die persönlichen Befehle seiner Leute bleiben bestehen. |
+| Der Zug soll den Marsch beenden und am Ort bleiben. | Gib dem Offizier **V**. Auch nach **J** bleibt diese Zugstellung bestehen. |
 | Eine Patrouille soll enden. | Bei einem einzelnen Trupp beendet **S** die Patrouille. Bei einer Zugpatrouille ersetzt du den Auftrag etwa durch **Verteidigen**. |
 
 **F2** bestimmt das Verhalten freier Trupps. **1 · Manuell** lässt sie am

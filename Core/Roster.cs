@@ -137,7 +137,9 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public bool BoundToHouse => Garrisoned && !DefenceHouse;
     public bool HasHouseOrder => BoundToHouse || Entering && Assignment is not RetreatToPost and not {Kind:OrderKind.Cover};
     public bool CanLead(Mission task) => task==Mission.Cover ? !BoundToHouse : !HasHouseOrder;
-    public bool CanFollowPlatoon => Kind.GroundTroop() && !Directed && !CanRelease && !BoundToHouse;
+    public bool CanFollowPlatoon => Kind.GroundTroop() && (!Directed || Assignment is PlatoonAttack) &&
+        !CanRelease && !BoundToHouse;
+    public bool CanTakeMission => CanFollowPlatoon || Assignment is PlatoonPause;
     public int? RepairOrder { get; init; }
     public int? Repairing { get; init; }
     public bool Damaged(int tick) => Kind.Repairable() && Ready(tick) && Health < Stats.Health;
@@ -241,10 +243,10 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
             return Posture.Stand;
         if (piece.Garrisoned)
             return piece.Firing(Tick) ? Posture.Stand : Posture.Kneel;
-        if (piece.Automatic?.Prone==true)
-            return Posture.Prone;
         if (piece.Preference != Posture.Auto)
             return piece.Preference;
+        if (piece.Automatic?.Prone==true)
+            return Posture.Prone;
         if (piece.Response is {Shell:true} && !Cover(piece.Cell))
             return Posture.Prone;
         if (piece.Repairing != null || piece.Treating != null && piece.Station==null)
@@ -253,7 +255,7 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
             return Map.Board.Trenches.Contains(piece.Cell) && piece.Firing(Tick) ?
                 Posture.Stand : Posture.Kneel;
         if (piece.Station==piece.Cell && piece.PlatoonNumber is int n &&
-            Platoons.Any(g=>g.Number==n && g.Order?.Task==Mission.Defend))
+            Platoons.Any(g=>g.Number==n && g.Order?.Task is Mission.Defend or Mission.Hold or Mission.Attack))
             return Posture.Kneel;
         if (piece.Assignment?.Kind == OrderKind.Hold && !piece.Firing(Tick))
             return Posture.Kneel;

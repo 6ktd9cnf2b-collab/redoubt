@@ -160,7 +160,7 @@ public partial class Main
     private static readonly OrderButton blade = new(null,"Bajonett",Key.X,
         "Automatisch im Graben, beim Sturm und im Hinterhalt. Mit Bajonett verfehlen 10 % der Gewehrschüsse.");
     private static readonly OrderButton release = new(null,"Freigeben",Key.J,
-        "Halt, Stellung oder Verteilung nach Rückzug lösen. Märsche und Patrouillen laufen weiter.",Scope:UnitScope.Ground);
+        "Pausierten Zugauftrag fortsetzen oder persönliche Stellung, Halt und Rückzugsposten freigeben.",Scope:UnitScope.Ground);
     private static OrderButton ButtonFor(OrderKind? kind) => Orders.Single(o=>o.Kind==kind);
     private OrderButton[] OpenList => expanded is OrderMenu menu ? Commands.Section(menu).Entries : [];
     private bool ShowList(OrderMenu list) => Commands.Section(list).Entries.Length>0;
@@ -525,7 +525,7 @@ public partial class Main
         if (CanSwitch && SideButton.HasPoint(cursor))
             return "F3   Seite wechseln   ·   H zum eigenen HQ";
         if (AutonomyButton.HasPoint(cursor))
-            return "F2   Autonomie für die Auswahl oder als Vorgabe ändern   ·   J   Halt oder Stellung freigeben";
+            return "F2   Autonomie für die Auswahl oder als Vorgabe ändern   ·   J   Fortsetzen oder freigeben";
         if (Location.IsWinter && SupplyPlate.HasPoint(cursor))
         {
             if (AmmunitionArea.HasPoint(cursor))
@@ -578,9 +578,9 @@ public partial class Main
             }
             if (CommandedPlatoon(order) is { } target)
             {
-                int planes=ReturningPlanes(order);
-                string flight=planes==0 ? "" : $" + {planes} im Rückflug";
-                return $"{target.Group.Number}. Zug · {target.Following} von {target.Total}{flight}   ·   {order.Hint}";
+                int others=AdditionalUnits(order);
+                string extra=others==0 ? "" : order.Kind==OrderKind.Retreat ? $" + {others} im Rückflug" : $" + {others} weitere";
+                return $"{target.Group.Number}. Zug · {target.Following} von {target.Total}{extra}   ·   {order.Hint}";
             }
             string scope=order switch
             {

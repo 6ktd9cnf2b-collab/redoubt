@@ -61,6 +61,9 @@ internal static partial class PlatoonChecks
             TemporaryCover(side);
             CoverPriority(side);
             OccupiedCover(side);
+            HoldAndResume(side);
+            AttackAndSecure(side);
+            MixedAttack(side);
         }
         Casualties();
         Transfers();

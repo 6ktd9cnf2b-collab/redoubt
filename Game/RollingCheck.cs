@@ -85,6 +85,7 @@ public partial class Lobby
                 session.Select(troops.Select(p=>p.Id),false);
                 active._Process(0);
                 active.CheckMissionButtons(troops.Length);
+                active.CheckOrderLayout();
                 Click(active.DirectButton(Key.D).GetCenter());
                 Require(active.ActiveOrder(Key.D) && session.View.Platoons.Single().Order?.Task==Mission.Cover,
                     "Deckung über die Zugauswahl");
@@ -96,6 +97,36 @@ public partial class Lobby
                 active._Process(Session.StepSeconds);
                 Require(active.ActiveOrder(Key.D) && session.View.Platoons.Single().Order?.Task==Mission.Cover,
                     "Deckung über den Offizier");
+                Press(Key.V);
+                Press(Key.J);
+                Require(active.ActiveOrder(Key.V) && session.View.Platoons.Single().Order?.Task==Mission.Hold &&
+                    !active.ActiveOrder(Key.D),"J darf die Zugstellung nicht öffnen");
+                Click(active.ZoneBadge(1),MouseButton.Right);
+                var release=active.DirectButton(Key.J);
+                Require(active.OrderRecipients(Key.S)==troops.Length,"Empfänger beim Zughalt");
+                Press(Key.S);
+                active._Process(Session.StepSeconds);
+                Require(active.ActiveOrder(Key.S) && !active.ActiveOrder(Key.Z) &&
+                    session.View.Members(1).All(p=>p.Halted) && active.OrderRecipients(Key.J)==troops.Length &&
+                    release==active.DirectButton(Key.J),"Zughalt beim Offizier");
+                Press(Key.F1);
+                Require(reference.Visible,"Tastenhilfe während des Halts");
+                Press(Key.F1);
+                Press(Key.F2);
+                Require(active.AutonomyOpen && active.OrderRecipients(Key.J)==troops.Length,"Freigabe unter F2");
+                Press(Key.F2);
+                Press(Key.J);
+                Require(active.ActiveOrder(Key.Z) && session.View.Members(1).All(p=>!p.Halted),
+                    "Zugauftrag nach Freigabe");
+                for (int tick=0;tick<100 && !session.View.Contacts.Any(p=>p.Kind.GroundTroop());tick++)
+                    active._Process(Session.StepSeconds);
+                session.Select(session.View.Members(1).Select(p=>p.Id),false);
+                Press(Key.F);
+                Require(active.ActiveOrder(Key.F) && session.View.Platoons.Single().Order?.Task==Mission.Attack,
+                    "Angriff bei Sichtkontakt");
+                Click(active.DirectButton(Key.V).GetCenter());
+                Require(active.ActiveOrder(Key.V) && !active.ActiveOrder(Key.F) &&
+                    session.View.Members(1).All(p=>p.Target==null),"Stellung ersetzt laufenden Angriff");
                 Return();
                 await Frame();
                 Pick(practiceSetups[1]);

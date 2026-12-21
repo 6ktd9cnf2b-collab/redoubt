@@ -12,7 +12,7 @@ Z|Nächstes Gebiet einnehmen
 T|Rückzug oder Rückflug
 Umschalt + T|Rückzug aller Fußtrupps
 S|Halt bis zur Freigabe
-J|Halt oder Stellung freigeben
+J|Fortsetzen oder Trupp freigeben
 E|Gebäude verlassen
 
 Haltung und Auswahl

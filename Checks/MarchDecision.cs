@@ -32,7 +32,7 @@ internal static partial class TrafficChecks
             Check(g.Enlist(side,ids)==null,"Zug zum Vergleich");
             if (losses>0)
             {
-                g.Order(side,ids,OrderKind.Hold);
+                g.Order(side,ids,OrderKind.Stop);
                 Step(g,side);
                 Check(g.Release(side,ids[..9])==9 && g.Observe(side).Members(1).Count()==9,"Verlust vor dem Marsch");
             }

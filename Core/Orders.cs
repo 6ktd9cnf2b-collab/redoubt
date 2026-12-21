@@ -21,9 +21,19 @@ public sealed partial class Battle
             return Ambush(view,group,point);
         if (PlatoonOrder.MissionFor(kind) is Mission mission && SelectedGroundPlatoon(view,group) is Platoon platoon)
         {
-            if (DirectPlatoon(side,platoon.Number,mission,point,end,zone) is string error)
+            string? error=DirectPlatoon(side,platoon.Number,mission,point,end,zone);
+            // F can also address selected guns, emplacements and planes.
+            int supporting=0;
+            if (mission==Mission.Attack)
+                foreach (var unit in group.Where(p=>!p.Kind.GroundTroop()))
+                    if (AttackNearest(unit,view)) supporting++;
+            if (error!=null)
+            {
+                if (supporting>0) return $"Angriff   ·   {supporting} von {group.Length} bestätigt   ·   Zug unverändert";
                 return error;
+            }
             string missionLabel = $"{platoon.Number}. Zug · {platoons[(int)side][platoon.Number].Order!.Label}";
+            if (supporting>0) missionLabel+=$" + {supporting} weitere";
             if (mission==Mission.Retreat && group.Any(p=>p.Flight!=null))
             {
                 foreach (var plane in group.Where(p=>p.Flight!=null)) Withdraw(plane,view);
@@ -59,7 +69,11 @@ public sealed partial class Battle
         if (kind == OrderKind.Assault)
             return Assault(group,view,point);
         if (kind == OrderKind.Stop)
-            return Command(side, selected, null) ?? "Halt   ·   Laufende Aufträge beendet";
+        {
+            if (Command(side,selected,null) is string failure) return failure;
+            return SelectedGroundPlatoon(view,group) is { Order:not null } stopped ?
+                $"{stopped.Number}. Zug · Halt · J setzt fort" : "Halt   ·   Laufende Aufträge beendet";
+        }
 
         if (kind is OrderKind.Capture or OrderKind.Cover or OrderKind.Advance or OrderKind.Patrol &&
             !group.Any(p => p.Kind.GroundTroop()))
@@ -142,20 +156,27 @@ public sealed partial class Battle
             (enemy.Kind == Kind.Balloon || enemy.Ready(view.Tick))) &&
         InAttackRange(unit,enemy,view);
 
-    private bool AttackNearest(Piece unit, BattleView view)
+    private bool AttackNearest(Piece unit, BattleView view,bool platoon=false)
     {
         int DistanceSquared(Cell c) => (c.X-unit.Cell.X)*(c.X-unit.Cell.X) + (c.Y-unit.Cell.Y)*(c.Y-unit.Cell.Y);
         foreach (var enemy in view.Contacts.Where(p => CanAttack(unit,p,view))
                      .OrderByDescending(p => p.Kind==Kind.Flame && unit.Stats.Reaches(unit.Cell,p.Cell))
                      .ThenBy(p => DistanceSquared(p.Nearest(unit.Cell))).ThenBy(p => p.Id))
         {
-            if (Command(unit.Side,[unit.Id],enemy.AimFrom(unit)) != null)
-                continue;
-            if (!unit.Kind.Artillery())
-                pieces[unit.Id] = pieces[unit.Id] with { Assignment = new(OrderKind.Attack,enemy.Id) };
-            return true;
+            if (AttackEnemy(unit,enemy,platoon)) return true;
         }
         return false;
+    }
+
+    private bool AttackEnemy(Piece unit,Piece enemy,bool platoon)
+    {
+        if (Command(unit.Side,[unit.Id],enemy.AimFrom(unit))!=null) return false;
+        if (!unit.Kind.Artillery())
+            pieces[unit.Id]=pieces[unit.Id] with
+            {
+                Assignment=platoon ? new PlatoonAttack(enemy.Id) : new Assignment(OrderKind.Attack,enemy.Id)
+            };
+        return true;
     }
 
     private bool Withdraw(Piece unit, BattleView view, Piece? rendezvous=null) =>
@@ -218,7 +239,7 @@ public sealed partial class Battle
     private void UpdateAssignments()
     {
         // March orders turn or finish when moving onto the waypoint.
-        static bool NeedsUpdate(Piece p) => p.Response == null && p.Passage == null &&
+        static bool NeedsUpdate(Piece p) => !p.Halted && p.Response == null && p.Passage == null &&
             p.Assignment is { Kind: not OrderKind.Hold }
             and not GunMove and not MarchOrder and not TrenchOrder and not FireOrder and not AmbushOrder;
         if (!pieces.Values.Any(NeedsUpdate))
