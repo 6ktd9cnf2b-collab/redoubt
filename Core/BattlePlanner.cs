@@ -1,6 +1,6 @@
 namespace Redoubt;
 
-public static class BattlePlanner
+public static partial class BattlePlanner
 {
     private static readonly Kind[] reinforcements =
         [Kind.Infantry, Kind.Flame, Kind.Sniper, Kind.Infantry, Kind.Flame];
@@ -42,6 +42,7 @@ public static class BattlePlanner
                 view = CoordinatePlatoons(game,view,field);
             engaged = view.Map.TrenchVictory ? [] : TrenchOrders(game,view);
         }
+        if (view.Options.Facilities || view.Options.Passages) view=PlanVillage(game,view,engaged);
         if (!view.Map.TrenchVictory && difficulty != Difficulty.Leicht && view.Houses.Count > 0)
             foreach (var troop in view.Own.Where(p => p.Kind == Kind.Infantry && p.PlatoonNumber==null && p.Ready(view.Tick) &&
                 p.Response == null && p.Assignment is not AmbushOrder && !engaged.Contains(p.Id)))
@@ -88,6 +89,13 @@ public static class BattlePlanner
             if (view.Training.Values.Any(t=>t.Batches.Any(b=>b.CanPlan))) return null;
             int school=view.Own.Single(p=>p.Kind==Kind.Barracks && p.Cell==cell).Id;
             return game.PlanOfficer(view.Side,school,new([kind]));
+        }
+        if (kind==Kind.Nest && view.Options.Sectors)
+        {
+            // Face the nearest known approach until a visible threat calls for a turn.
+            var route=view.Map.Zones.Select(z=>z.Cell).Where(c=>c!=cell)
+                .OrderBy(c=>cell.Distance(c)).FirstOrDefault(view.Map.Base(view.Side.Other()));
+            return game.BuildComputerNest(view.Side,cell,route);
         }
         if (!kind.Barrier()) return game.Build(view.Side,kind,cell);
         foreach (var end in Board.Cardinal(cell))
@@ -193,7 +201,7 @@ public static class BattlePlanner
             if (!view.Map.TrenchVictory && (view.Control.Contains(side) || view.Tick>=90*Battle.TicksPerSecond))
             {
                 var hq=view.Map.Base(side.Other());
-                foreach (var troop in troops.Where(p=>p.Target!=hq && !p.Stats.Reaches(p.Cell,
+                foreach (var troop in troops.Where(p=>(!view.Options.Facilities || !p.Garrisoned && !p.Entering) && p.Target!=hq && !p.Stats.Reaches(p.Cell,
                     view.Map.Headquarters(side.Other()).Nearest(p.Cell))))
                     game.Command(side,[troop.Id],hq);
                 view=game.Observe(side);
@@ -251,7 +259,7 @@ public static class BattlePlanner
         var fresh = new List<int>();
         foreach (var unit in view.Own)
         {
-            if (unit.PlatoonNumber!=null || unit.Assignment is AmbushOrder || unit.InTransit(view.Tick) ||
+            if (unit.PlatoonNumber!=null || view.Options.Facilities && unit.Entering || unit.Assignment is AmbushOrder or PassageWork || unit.InTransit(view.Tick) ||
                 !Battle.CanAssault(unit.Kind) || !unit.Ready(view.Tick) || unit.Garrisoned ||
                 !unit.Kind.Artillery() && !unit.Cell.Within(contact.Cell,7))
                 continue;

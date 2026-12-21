@@ -104,7 +104,8 @@ public sealed partial class Battle
         if (!(Campaign?.Mission.Allows(side,kind) ?? Map.Allows(side,kind))) throw new ArgumentException(FixedRoster);
         pieces.Add(nextId, new Piece(nextId, side, kind, cell, health ?? kind.Info().Health, readyAt)
         {
-            Stats = Map.Info(kind), Weather=weather,
+            Stats = Map.Info(kind), Weather=weather, InFog=conditions==Conditions.Fog,
+            Mount=Options.Sectors && kind==Kind.Nest ? GunMount.Initial(side) : null,
             SightGround=Map.IsHollow ? new(Map,board) : null,
             Grade = kind == Kind.Officer && !Map.IsJournal ? new Random(unchecked(Seed + nextId * 7919)).Next(3) : 0,
             Opposite = kind==Kind.Factory ? Footprint.Site(kind,cell).Opposite :
@@ -134,7 +135,14 @@ public sealed partial class Battle
     {
         using var timing = SimulationProfile.Current?.Views.Measure();
         Piece[] own = pieces.Values.Where(p => p.Side == side).ToArray();
-        bool Visible(Cell c) => own.Any(p => p.Sees(c, Tick) && (!Map.TerrainSight || ClearSight(p.Nearest(c),c)));
+        // Show the actual movement and posture, never an external shell's
+        // destination, reaction deadline, warning flag or bunker itinerary.
+        if (Options.Artillery!=0 || Options.Trial)
+            for (int i=0;i<own.Length;i++)
+                if (own[i] is { Response:{Shell:true} response } p)
+                    own[i]=p.WarningUntil>Tick ? p with { Response=response with { Until=p.WarningUntil } } :
+                        p with { Ducking=true, Below=p.Underground(Tick), Response=null };
+        bool Visible(Cell c) => own.Any(p => p.Sees(c, Tick) && (!ClearLineRequired || ClearSight(p.Nearest(c),c)));
         var contacts = pieces.Values.Where(p => p.Side != side && (p.Kind == Kind.HQ || SeenByOpponent(p,own)))
             .Select(p => p with {
                 RollFrom = p.RollFrom is Cell gate && Footprint.Site(Kind.Factory,gate).Cells().Any(Visible) ? gate : null,
@@ -145,6 +153,7 @@ public sealed partial class Battle
                 HoldingCover = false, DefenceHouse = false, FightingOnMarch = false,
                 PatientOrder = null, Treating = null, AidBase = null, Passage = null,
                 Flight = p.Flight?.Contact(), RepairOrder = null, Repairing = null,
+                Mount=p.Mount?.Observed(), Lookout=false,
                 WarningUntil = 0, Override = null, Duty = null, Halted = false }).ToArray();
         bool OriginVisible(Cell from, Kind kind) => kind.GroundTroop()
             ? own.Any(p=>p.Cell==from && p.Kind==kind) || contacts.Any(p=>p.Cell==from && p.Kind==kind)
@@ -156,7 +165,11 @@ public sealed partial class Battle
             [.. control], effects, new HashSet<Cell>(breaches), Finished, result)
         {
             Whiteout=weather?.Storm(Tick)==true,
-            SightSmoke=Map.TerrainSight && haze.Count>0 ? new Dictionary<Cell,float>(haze) : null,
+            Options=Options, Weather=conditions,
+            Forecast=changeAt>Tick && changeAt-Tick<=5*TicksPerSecond ? nextConditions : null,
+            ChangeIn=changeAt>Tick && changeAt-Tick<=5*TicksPerSecond ? changeAt-Tick : 0,
+            Facilities=VisibleFacilities(side,contacts), Obstacles=obstacles,
+            SightSmoke=ClearLineRequired && haze.Count>0 ? new Dictionary<Cell,float>(haze) : null,
             Tracks=trail.Count==0 ? [] : trail.Values.Where(t=>Visible(t.Cell) && Visible(t.From)).ToArray(),
             Platoons = [..platoons[(int)side].Values.OrderBy(g=>g.Number)],
             Succession = succession[(int)side],
@@ -213,7 +226,7 @@ public sealed partial class Battle
                 return "Kein freier Baugrund";
             if (!view.CanPlace(kind, c))
                 return "Außerhalb des eigenen Baubereichs";
-            if (view.Map.RoughGround.Contains(c) || view.ShellCraters.Contains(c))
+            if (view.Board.Trenches.Contains(c) || view.Map.RoughGround.Contains(c) || view.ShellCraters.Contains(c))
                 return "Für Bauten ebenes Gelände wählen";
             if (view.Map.Zones.Any(z => z.Cell == c))
                 return "Zonenmitte freihalten";
@@ -254,10 +267,12 @@ public sealed partial class Battle
         return best;
     }
 
-    public string? Build(Side side, Kind kind, Cell cell)
+    public string? Build(Side side, Kind kind, Cell cell,Cell? aim=null)
     {
         if (Paused)
             return "Partie pausiert";
+        if (aim is Cell goal && (!Options.Sectors || kind!=Kind.Nest || !board.Contains(goal) || goal==cell))
+            return "Ungültige MG-Richtung";
         var error = PlacementError(Observe(side), kind, cell);
         if (error != null)
             return error;
@@ -269,7 +284,10 @@ public sealed partial class Battle
                 && p.Occupies(cell));
             return Train(side,post.Id,kind);
         }
-        return Place(side,kind,cell) ? null : OccupiedSite;
+        if (!Place(side,kind,cell)) return OccupiedSite;
+        if (aim is Cell direction)
+            pieces[nextId-1]=pieces[nextId-1] with { Mount=new(GunMount.Direction(cell,direction),true) };
+        return null;
     }
 
     private Cell? WreckAnchor(Cell cell)
@@ -388,6 +406,12 @@ public sealed partial class Battle
                 if (piece.Stats.Power == 0 || !piece.Stats.Reaches(piece.Cell,goal))
                     return piece.Kind.Artillery() ? $"Ziel muss {piece.Stats.MinimumRange} bis {piece.Stats.Range} Felder entfernt sein" :
                         "Ziel außerhalb der Reichweite";
+                if (piece.Mount is { } mount && !Observe(side).Contacts.Any(c=>c.Kind.Airborne() && c.Occupies(goal)))
+                {
+                    if (mount.TurningTo!=null || !piece.InSector(goal))
+                        return "Außerhalb des Feuerbereichs · MG mit Ausrichten schwenken";
+                    if (!piece.Sees(goal,Tick) || !ClearSight(piece.Cell,goal)) return "Keine freie Sicht";
+                }
                 if (houses.GetValueOrDefault(goal)>0 || piece.Kind.Artillery())
                     continue;
                 if (!Observe(side).Contacts.Any(c => c.Occupies(goal)))
@@ -459,12 +483,14 @@ public sealed partial class Battle
         if (Paused) return;
         Tick++;
         if (weather!=null) WinterTick();
+        if (Options!=default) AdvanceConditions();
         impacts.Clear();
         ArrangeFormations();
         PrepareAid();
         SpreadMarches();
         UpdateWaitingPlaces();
         Move();
+        if (Options.Facilities) UpdateFacilities();
         Heal();
         LeaveShelters();
         Repair();
@@ -472,6 +498,8 @@ public sealed partial class Battle
         ResolveCombat();
         if (impacts.Any(i=>i.Destroyed && i.Kind.Artillery()))
             LeaveShelters();
+        if (Options.Passages) UpdatePassages();
+        if (Options.Facilities) CheckFacilities();
         UpdateHaze();
         React();
         UpdateControl();
@@ -485,7 +513,7 @@ public sealed partial class Battle
             foreach (var side in Enum.GetValues<Side>())
                 supply[(int)side] = Math.Min(9999, supply[(int)side] + Income(side));
         }
-        if (!Finished && !Rules.UnlimitedSupply && (Tick%DeliveryTicks==0 || connections!=null))
+        if (!Finished && (!Rules.UnlimitedSupply || Options.Facilities) && (Tick%DeliveryTicks==0 || connections!=null))
             DeliverAmmunition();
         if (!Finished)
         {
@@ -604,7 +632,7 @@ public sealed partial class Battle
             var opponent = occupant?.Side==piece.Side ? null : occupant;
             bool enemyHQ = opponent?.Kind==Kind.HQ;
             bool enemyGoal = piece.Assignment?.Kind==OrderKind.Attack || opponent!=null &&
-                (!Map.TerrainSight || Spots(piece,opponent));
+                (!ClearLineRequired || Spots(piece,opponent));
             bool close = opponent!=null && ApproachForMelee(piece,opponent);
             if (goal == piece.Cell || piece.Assignment is not MarchOrder and not AmbushOrder && piece.Assignment?.Kind != OrderKind.Retreat &&
                 occupied.Contains(goal) && !enemyGoal && piece.Cell.Within(goal, 1) && piece.WaitFor==null &&
@@ -621,7 +649,7 @@ public sealed partial class Battle
             var limit = piece.Automatic?.RouteLimit(View(piece.Side),piece);
             // A route must not bend around an unseen ambush. The actual
             // step below still checks physical occupancy and blocked corners.
-            var known=Map.TerrainSight ? TravelObstacles(View(piece.Side),piece) :
+            var known=ClearLineRequired || Options.Passages ? TravelObstacles(View(piece.Side),piece) :
                 TravelObstacles(board,piece,Tick,pieces.Values);
             // Try another approach before giving up a reserved trench seat.
             if (piece.Assignment is RetreatToPost && queue.TryGetValue(id,out var delay) &&
@@ -693,7 +721,7 @@ public sealed partial class Battle
     {
         // Explicit orders get priority. Multiple crews cannot multiply the rate on one site.
         var claimed = new HashSet<int>();
-        foreach (var crew in pieces.Values.Where(p => p.PioneerActive(Tick) && p.Response==null)
+        foreach (var crew in pieces.Values.Where(p => p.PioneerActive(Tick) && p.Response==null && p.Assignment is not PassageWork)
                      .OrderBy(p => p.RepairOrder == null).ThenBy(p => p.Id).ToArray())
         {
             // A pioneer can work at a quiet post. Movement and defence of
@@ -727,7 +755,8 @@ public sealed partial class Battle
         }
     }
 
-    private bool CanEngage(Piece actor, Piece other) =>
+    private bool CanEngage(Piece actor, Piece other,bool ignoreSector=false) =>
+        (ignoreSector || other.Kind.Airborne() || actor.Mount?.TurningTo==null && actor.InSector(other.AimFrom(actor))) &&
         other.Side != actor.Side && !other.Concealed && !Ignored(other) && !(other.Kind==Kind.HQ && (Map.TrenchVictory || actor.Kind==Kind.Heavy)) &&
         !other.Underground(Tick) && actor.Stats.Reaches(actor.Cell,other.AimFrom(actor)) && ClearSight(actor,other) &&
         other.Flight?.OnGround != true && (!other.Kind.Airborne() || actor.Kind.CanEngageAir() &&
@@ -744,7 +773,7 @@ public sealed partial class Battle
             return unit.Treating!=null || group?.Order?.Task==Mission.Retreat &&
                 (group.Guard?.Holds(unit)==true || group.Regrouping.Contains(unit.Id));
         }
-        if (unit.Stats.Power==0) return false;
+        if (unit.Stats.Power==0 || unit.Assignment is PassageWork) return false;
         foreach (var other in pieces.Values)
         {
             if (other.Side==unit.Side) continue;
@@ -773,6 +802,11 @@ public sealed partial class Battle
         Piece[] visible;
         using (SimulationProfile.Current?.Visibility.Measure())
             visible = units.Where(p=>SeenByOpponent(p,units)).ToArray();
+        if (Options.Sectors)
+        {
+            RotateNests(visible);
+            units=pieces.Values.ToArray();
+        }
         ObserveMedics(visible);
         foreach (var actor in units)
         {
@@ -780,7 +814,7 @@ public sealed partial class Battle
                 continue;
             if (actor.Carrier || actor.Stats.Power == 0 || !actor.Ready(Tick) || actor.NextShot > Tick || actor.InTransit(Tick) ||
                 actor.Response is {Shell:true} || actor.Automatic?.Bunker!=null ||
-                actor.Repairing != null || actor.Flight is { OnMission: false })
+                actor.Assignment is PassageWork { Started:not null } || actor.Repairing != null || actor.Flight is { OnMission: false })
                 continue;
             if (actor.Target==null && actor.Assignment is AmbushOrder)
             {
@@ -794,9 +828,7 @@ public sealed partial class Battle
                     readyGuns.Add((actor,order));
                 continue;
             }
-            bool house = !actor.Entering && actor.Target is Cell site && houses.GetValueOrDefault(site)>0 &&
-                actor.Stats.Reaches(actor.Cell,site) &&
-                (!Map.TerrainSight || actor.Sees(site,Tick) && ClearSight(actor.Cell,site));
+            bool house=CanHitHouse(actor);
             if (house)
             {
                 var cell = actor.Target!.Value;
@@ -810,17 +842,7 @@ public sealed partial class Battle
             }
             else
             {
-                var formation=FormationOf(actor);
-                var screen=formation?.Contact;
-                int? priority=screen!=null && screen.Includes(actor) ? screen.Enemy : null;
-                var guard=formation?.Guard;
-                bool covering=guard?.Covering.Contains(actor.Id)==true;
-                var target = visible.Where(p => CanEngage(actor,p))
-                    .MinBy(p => (actor.Assignment is { Kind: OrderKind.Attack } attack
-                            ? p.Id != attack.ReferenceId : !actor.Directed || actor.Target is not Cell mark || !p.Occupies(mark),
-                        p.Kind!=Kind.Flame, covering && !guard!.Threats.Contains(p.Id),
-                        !Melee(actor,p), priority!=null && p.Id!=priority, p.Stats.Power == 0,
-                        actor.Cell.Distance(p.Nearest(actor.Cell)), p.Health, p.Id));
+                var target=ChooseTarget(actor,visible.Where(p=>CanEngage(actor,p)));
                 if (target == null)
                     continue;
                 if (Melee(actor,target))
@@ -850,6 +872,7 @@ public sealed partial class Battle
                 }
                 if ((actor.Kind.GroundTroop() || actor.Kind==Kind.Nest) && target.Kind.GroundTroop())
                     smallArms[target.Id] = actor;
+                if (actor.Mount!=null && target.Kind.GroundTroop()) machineGunFire.Add(target.Id);
                 impacts.Add(new Impact(actor.Cell, target.AimFrom(actor), actor.Kind, false, miss ? null : target.Kind));
             }
             pieces[actor.Id] = actor with { FireAt = Tick + actor.Stats.Cooldown+(actor.Exhausted ? 2 : 0), LastAttack = Tick };
@@ -861,12 +884,15 @@ public sealed partial class Battle
         // Resolve at the landing cell, never at the target's new position.
         // Already launched shots survive the loss of their source.
         var terrainAfterImpact=shellCraters;
-        foreach (var shot in incoming)
+        for (int i=0;i<incoming.Count+external.Count;i++)
         {
+            var shot=i<incoming.Count ? incoming[i] : external[i-incoming.Count];
             var blast = shot.Impact;
             if (blast.Born!=Tick)
                 continue;
             var at = blast.At;
+            if (blast.Origin!=null) blast=blast with { Id=++explosionId };
+            if (Options.Passages) DestroyObstacle(at);
             bool breach = BreakTrench(at);
             if (OpenGround(at)) terrainAfterImpact=terrainAfterImpact.Add(at);
             int power = blast.Kind.Info().Power;
@@ -884,9 +910,10 @@ public sealed partial class Battle
                     masonry[at] = masonry.GetValueOrDefault(at)+Math.Max(1,power/3);
             }
             Blast(blast,power,target?.Id,house);
-            impacts.Add(new Impact(shot.From,at,blast.Kind,breach,target?.Kind));
+            impacts.Add(new Impact(blast.Origin==null ? shot.From : at,at,blast.Kind,breach,target?.Kind));
         }
         incoming.RemoveAll(s=>s.Impact.Born<=Tick);
+        if (external.Count>0) external.RemoveAll(s=>s.Impact.Born<=Tick);
         foreach (var toss in throws)
             if (toss.Impact.Born==Tick)
                 Blast(toss.Impact,GrenadePower);
@@ -921,7 +948,10 @@ public sealed partial class Battle
         }
         // All simultaneous hits use the protection from before the salvo.
         if (pressure!=null) UpdatePressure(units,damage);
+        machineGunFire.Clear();
+        bool reprice=Options.Weather!=0 && shellCraters!=terrainAfterImpact;
         shellCraters=terrainAfterImpact;
+        if (reprice) RefreshBoard();
         if (collapsed != null)
         {
             board = board.WithoutWalls(collapsed);
@@ -985,7 +1015,7 @@ public sealed partial class Battle
                 }
                 else if (Crater(victim.Cell) || houses.GetValueOrDefault(victim.Cell, -1) == 0 || WreckAnchor(victim.Cell)!=null)
                     amount = (amount * 4 + 4) / 5;
-                else if (Map.Board.Trenches.Contains(victim.Cell) && !breaches.Contains(victim.Cell))
+                else if (board.Trenches.Contains(victim.Cell) && !breaches.Contains(victim.Cell))
                     amount = (amount * 3 + 3) / 4;
             }
             if (victim.Kind != Kind.Sandbags && !victim.Kind.Airborne() &&

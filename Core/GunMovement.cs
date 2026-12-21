@@ -13,7 +13,7 @@ public sealed partial class Battle
     }
 
     private static bool GunGround(Board board, Scenario map, IReadOnlySet<Cell> craters, Cell cell) =>
-        board.Open(cell) && (!map.IsWinter || map.Terrain(cell) is 'p' or '=') && !map.RoughGround.Contains(cell) && !craters.Contains(cell);
+        board.Open(cell) && !board.Trenches.Contains(cell) && (!map.IsWinter || map.Terrain(cell) is 'p' or '=') && !map.RoughGround.Contains(cell) && !craters.Contains(cell);
 
     public static string? GunDestinationError(BattleView view, IReadOnlySet<int> selected, Cell goal)
     {
@@ -149,7 +149,7 @@ public sealed partial class Battle
         occupied.Remove(gun.Cell);
         occupied.Add(next);
         if (Map.IsWinter) Footsteps(gun.Cell,next);
-        pieces[gun.Id]=gun with { Cell=next, MoveAt=Tick+2*TravelTicks(gun.Cell,next)+
+        pieces[gun.Id]=gun with { Cell=next, MoveAt=Tick+2*Map.TravelTicks(gun.Cell,next,shellCraters)+
                 (Map.IsWinter && next==gun.Target ? RollTicks : 0),
             Target=next==gun.Target ? null : gun.Target, Assignment=next==gun.Target ? null : gun.Assignment };
     }

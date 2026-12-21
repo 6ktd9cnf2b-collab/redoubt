@@ -7,7 +7,7 @@ public enum PlayerAction
     Target, Order, Assist, Retreat, CeaseFire, Release, Dismantle,
     Build, Line, Posture, Bayonet, Autonomy, Succession, Train, Recruit,
     Cancel, Plan=17, Form, Enlist, Detach, Defend, Tactic, Recall,
-    Replace, Reinforce, Disband, Accept
+    Replace, Reinforce, Disband, Accept, AimNest, OpenPassage
 }
 
 public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=0,
@@ -33,7 +33,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
         if ((Action is PlayerAction.Plan or PlayerAction.Form) != (Plan!=null) || Plan is { Valid:false })
             return false;
         if (Action is not (PlayerAction.Target or PlayerAction.Order or PlayerAction.Assist
-            or PlayerAction.Build or PlayerAction.Line) && cells!=0) return false;
+            or PlayerAction.Build or PlayerAction.Line or PlayerAction.AimNest or PlayerAction.OpenPassage) && cells!=0) return false;
         return Action switch
         {
             PlayerAction.Target => count>0 && Value<=1 && Option==0 && cells<=1 && (Value==0 || cells==1),
@@ -52,7 +52,10 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             PlayerAction.CeaseFire => Value==(count==0 ? 0 : 1) && Option==0,
             PlayerAction.Release or PlayerAction.Enlist => count>0 && plain,
             PlayerAction.Dismantle => count==1 && plain,
-            PlayerAction.Build => count==0 && cells==1 && Option==0 &&
+            PlayerAction.AimNest => map.IsPozieres && count==1 && plain && cells<=1,
+            PlayerAction.OpenPassage => map.IsPozieres && count>0 && plain && cells==1,
+            PlayerAction.Build => count==0 && (cells==1 || cells==2 && map.IsPozieres && (Kind)Value==Kind.Nest && Point!=End) &&
+                Option==0 &&
                 (Kind)Value is Kind.Nest or Kind.Balloon or Kind.Factory or Kind.Barracks or Kind.Airfield or Kind.Biplane,
             PlayerAction.Line => count==0 && cells==2 && Option==0 && ((Kind)Value).Barrier(),
             PlayerAction.Posture => count>0 && Option==0 && (Posture)Value is Posture.Auto or Posture.Kneel or Posture.Prone,
@@ -89,7 +92,9 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             case PlayerAction.CeaseFire: return actor.StopBarrage(Value==1);
             case PlayerAction.Release: return $"Freigegeben   ·   {actor.Release()}";
             case PlayerAction.Dismantle: return actor.DismantleSelected();
-            case PlayerAction.Build: return battle.Build(side,(Kind)Value,Point!.Value);
+            case PlayerAction.AimNest: return battle.AimNest(side,Id,Point);
+            case PlayerAction.OpenPassage: return battle.OpenPassage(side,Ids,Point!.Value);
+            case PlayerAction.Build: return battle.Build(side,(Kind)Value,Point!.Value,End);
             case PlayerAction.Line: return battle.OrderLine(side,(Kind)Value,Point!.Value,End!.Value);
             case PlayerAction.Posture: return battle.SetPosture(side,Ids,(Posture)Value);
             case PlayerAction.Bayonet: return battle.SetBayonet(side,Ids,Value==1);

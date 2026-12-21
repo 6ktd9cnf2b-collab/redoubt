@@ -28,7 +28,7 @@ public partial class Lobby
     private DuelMode duelMode;
     private DuelMode SelectedMode => duel ? duelMode :
         moving ? DuelMode.Front : trenches ? DuelMode.Trenches : DuelMode.Headquarters;
-    private DuelSettings Offer => new(location,SelectedMode,side);
+    private DuelSettings Offer => new(location,SelectedMode,side) { Options=MatchRules with { Trial=false } };
 
     private void ChooseDuel(int index)
     {
@@ -85,7 +85,7 @@ public partial class Lobby
         Caption(pairing,"REDOUBT     /     NETZWERK",40,21,14,accent);
         Caption(pairing,"1 gegen 1",39,54,30,light);
         Caption(pairing,$"Direkte Verbindung über TCP {DuelLink.Port}   ·   Nur mit einer vertrauten Person spielen",40,99,16,paper);
-        Place(pairing,connectionDetails,40,143,768,58,18);
+        Place(pairing,connectionDetails,40,130,768,82,17);
         connectionDetails.AddThemeColorOverride("font_color",light);
         Place(pairing,connectionForm,40,216,768,194);
         Caption(connectionForm,"Einladen",0,0,20,accent);
@@ -147,7 +147,7 @@ public partial class Lobby
         string title=$"{map.Name}   /   {GameType(settings.Mode)}";
         return settings.Mission is { } m ?
             $"{title}   ·   {map.Unit(player)}\n{m.Task(player)}   ·   Zeitlimit {m.Limit} s" :
-            $"{title}\nDu spielst für {map.Unit(player)}.";
+            $"{title}\nDu spielst für {map.Unit(player)}."+(map.IsPozieres ? "\n"+Summary(settings.Options) : "");
     }
 
     private void CloseNetwork()

@@ -230,6 +230,8 @@ internal sealed partial class Troops
         foreach (var structure in structures.Values)
             structure.Node.QueueFree();
         structures.Clear();
+        foreach (var node in additions.Values) node.QueueFree();
+        additions.Clear();
         foreach (var part in debris)
             part.Node.QueueFree();
         debris.Clear();
@@ -580,7 +582,7 @@ internal sealed partial class Troops
             bool shooting = p.Firing(view.Tick) && p.Repairing == null;
             if (p.Repairing is int id && view.Own.FirstOrDefault(b => b.Id == id) is Piece site)
                 model.Yaw = Mathf.Atan2(p.Cell.X - site.Cell.X, p.Cell.Y - site.Cell.Y);
-            bool trench = view.Map.Board.Trenches.Contains(p.Cell) && !view.Breaches.Contains(p.Cell);
+            bool trench = view.Board.Trenches.Contains(p.Cell) && !view.Breaches.Contains(p.Cell);
             if (shooting && model.Attack != p.LastAttack)
             {
                 model.Attack = p.LastAttack;

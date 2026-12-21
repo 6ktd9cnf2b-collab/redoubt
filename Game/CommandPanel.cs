@@ -97,6 +97,8 @@ public partial class Main
         if (unit.Assignment is TrenchWork work) return work.Action+" · Verbindung B";
         if (unit.Halted) return "Halt · J";
         if (unit.WaitFor!=null) return unit.Target==null ? "Wartet am Ziel" : "Zum Warteplatz";
+        if (unit.Assignment is PassageWork pathWork)
+            return pathWork.Started is int start ? $"Öffnet · {(start+pathWork.Duration-tick+3)/4} s" : "Zum Durchgang";
         if (unit.Automatic?.Bunker!=null)
             return unit.Underground(tick) ? "Reserve im Bunker" : "Zum Bunker";
         if (unit.Automatic?.Prone==true) return $"Hält Stellung · {view.Stance(unit).Label()}";

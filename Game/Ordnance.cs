@@ -54,10 +54,19 @@ internal sealed partial class Troops
         float duration = nest ? 4f/9 : Math.Min(3,p.Stats.Cooldown*(float)Session.StepSeconds);
         bool firing = !p.Packed && !moving && age<duration;
         bool shot = firing && model.Attack!=p.LastAttack;
-        if (!p.Packed && !moving && ((p.Assignment is FireOrder && !firing ? p.Target : null) ?? p.LastAim) is Cell aim)
+        if (p.Mount is { } mount)
+        {
+            model.Yaw=Mathf.Atan2(-mount.Facing.X,-mount.Facing.Y);
+            if (mount.TurningTo is Cell to)
+            {
+                float remaining=(mount.ReadyAt-tick-betweenTicks*Battle.TicksPerSecond)/GunMount.Duration;
+                model.Yaw=Mathf.LerpAngle(model.Yaw,Mathf.Atan2(-to.X,-to.Y),Mathf.Clamp(1-remaining,0,1));
+            }
+        }
+        else if (!p.Packed && !moving && ((p.Assignment is FireOrder && !firing ? p.Target : null) ?? p.LastAim) is Cell aim)
             model.Yaw = Mathf.Atan2(p.Cell.X-aim.X,p.Cell.Y-aim.Y);
         float angle = model.Yaw-root.Rotation.Y;
-        if (shot) model.Turn = angle;
+        if (shot || p.Mount!=null) model.Turn = angle;
         else if (running) model.Turn = Mathf.LerpAngle(model.Turn,angle,1-Mathf.Exp(-13*delta));
         body.SetInstanceShaderParameter(Swivel,model.Turn);
 

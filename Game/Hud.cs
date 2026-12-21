@@ -23,9 +23,10 @@ public partial class Main
     internal Rect2 SideButton => Exercise==null ? new(ObjectivePlate.End.X-195,10,183,42) : new(Size.X-209,66,193,44);
     internal Rect2 KeyButton => new(Size.X-119,12,44,38);
     internal Rect2 AmmunitionArea => new(SupplyPlate.End.X-133,SupplyPlate.Position.Y,133,SupplyPlate.Size.Y);
-    private string AmmunitionHint => view.UnlimitedSupply ? "In der freien Übung ist die Artilleriemunition unbegrenzt." :
+    private string AmmunitionHint => view.UnlimitedAmmunition ? "In der freien Übung ist die Artilleriemunition unbegrenzt." :
         LinkDrill ? "Alle 30 s 8 plus 1 je eigener Zone. Bei Sperre wartet eine Lieferung. Umleitung kostet 10 s. Vorrat bleibt nutzbar." :
         $"Alle {Battle.DeliveryTicks/Battle.TicksPerSecond} s kommen {Battle.BaseAmmunitionDelivery} plus 1 je eigener Zone. " +
+        (view.Options.Facilities ? "Besetztes Depot +2. " : "")+
         $"Pro Schuss   ·   Leicht {Kind.Light.Info().AmmunitionCost}   ·   Feld {Kind.Field.Info().AmmunitionCost}" +
         $"   ·   Schwer {Kind.Heavy.Info().AmmunitionCost}";
     private Rect2 PauseButton => new(Size.X - 65, 12, 47, 38);
@@ -68,11 +69,11 @@ public partial class Main
     // Keep the draw list on a quiet field. Timers, progress bars and scenario
     // objectives still need updates even when pieces haven't changed.
     private bool HudChanged(BattleView previous) =>
-        FireDrill || HollowDrill || LinkDrill || Exercise != null || Stage != null || FrontMode || Location.IsJournal || view.Finished ||
+        view.Options!=default || FireDrill || HollowDrill || LinkDrill || Exercise != null || Stage != null || FrontMode || Location.IsJournal || view.Finished ||
         view.Training.Count + previous.Training.Count > 0 || view.Lines.Count + previous.Lines.Count > 0 ||
         view.Impacts.Length + previous.Impacts.Length > 0 ||
         view.Supply != previous.Supply || view.Income != previous.Income ||
-        view.Ammunition != previous.Ammunition || !view.UnlimitedSupply && view.DeliverySeconds != previous.DeliverySeconds ||
+        view.Ammunition != previous.Ammunition || !view.UnlimitedAmmunition && view.DeliverySeconds != previous.DeliverySeconds ||
         Location.TrenchVictory && (view.Score != previous.Score || view.RivalScore != previous.RivalScore ||
             lastCapture.Any(t => t > 0 && view.Tick - t == CaptureNoticeTicks)) ||
         !view.Control.SequenceEqual(previous.Control) || view.Breaches.Count != previous.Breaches.Count ||
@@ -381,6 +382,7 @@ public partial class Main
                 canvas.DrawCircle(badge,11,Ink);
                 Text("!",badge.X,badge.Y+6,17,Enemy,true);
             }
+        DrawVariants();
         DrawWaypoints();
         DrawCommandCursor();
         if (drag is Vector2 start && start.DistanceTo(cursor) > 6)
@@ -402,12 +404,14 @@ public partial class Main
         canvas.DrawPolyline(points, color, width, true);
     }
 
+    private int BalloonSight => Kind.Balloon.Info().Sight/(view.Weather==Conditions.Fog ? 2 : 1);
+
     private void Range(Cell cell, Kind kind, Color color)
     {
         var stats = Location.Info(kind);
         int radius = kind switch
         {
-            Kind.Balloon => stats.Sight,
+            Kind.Balloon => BalloonSight,
             Kind.Officer => Platoon.Radius,
             Kind.Medic => Battle.AidRadius,
             Kind.Sandbags => 2,
@@ -775,7 +779,8 @@ public partial class Main
         {
             var error = Battle.PlacementError(view, type, hover);
             string hint = view.Ruin(hover) && !type.Mobile() ? "Linksklick räumt die Ruine und startet den Bau" :
-                type == Kind.Balloon ? $"Sichtweite {type.Info().Sight} Felder   ·   Linksklick zum Platzieren" :
+                type==Kind.Nest && view.Options.Sectors ? "Klick für Automatisch · Alt + Klick zum Ausrichten" :
+                type == Kind.Balloon ? $"Sichtweite {BalloonSight} Felder   ·   Linksklick zum Platzieren" :
                 "Linksklick zum Platzieren";
             info = $"{Ordnance.Name(type,Player)}     {error ?? hint}    ·    Esc zum Abbrechen";
             color = error == null ? Mine : Enemy;
@@ -787,6 +792,8 @@ public partial class Main
                 color = Ivory;
             }
         }
+        else if (messageTime<=0 && VariantInfo() is string variant)
+            info=variant;
         else if (CanEnlist && AtCursor(view.Own) is { Kind:Kind.Officer } leader)
             info = messageTime>0 ? message : $"{leader.Name}   ·   Umschalt + Rechtsklick zum Unterstellen";
         else if (SingleMedic is Piece medic && AtCursor(view.Own.Where(p=>view.CanTreat(medic,p))) is Piece patient)
@@ -810,7 +817,7 @@ public partial class Main
         {
             string title = battery.Length==1 ? Ordnance.Name(battery[0].Kind,battery[0].Side,Location.IsWinter)+"   ·   " : "";
             if (battery.Any(p=>p.Packed)) title+="Abbau / Transport / Aufbau   ·   ";
-            info = messageTime>0 ? message : title+"Rechtsklick   Verlegen     Umschalt + F   Dauerfeuer     I   Sperrfeuer     S   Halt";
+            info = messageTime>0 ? message : title+"Rechtsklick   Verlegen     Umschalt + F   Dauerfeuer auch ohne Sicht     I   Sperrfeuer     S   Halt";
         }
         else if (CanOrderAssault && AtCursor(view.Own)==null)
         {
@@ -974,7 +981,7 @@ public partial class Main
         {
             var circle = new Vector2[72];
             for (int i = 0; i < circle.Length; i++)
-                circle[i] = At(center) + Vector2.FromAngle(i * Mathf.Tau / circle.Length) * tile * Kind.Balloon.Info().Sight;
+                circle[i] = At(center) + Vector2.FromAngle(i * Mathf.Tau / circle.Length) * tile * BalloonSight;
             var bounds = new[] { rect.Position, rect.Position + Vector2.Right * rect.Size.X, rect.End,
                 rect.Position + Vector2.Down * rect.Size.Y };
             foreach (var polygon in Geometry2D.IntersectPolygons(circle, bounds))

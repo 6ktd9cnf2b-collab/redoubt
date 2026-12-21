@@ -10,7 +10,7 @@ public partial class Main
     internal event Action? OpenSound;
     // The offscreen Somme test measures the spatial mix on the dummy audio bus.
     private readonly bool hasOutput=DisplayServer.GetName()!="headless" ||
-        OS.GetCmdlineUserArgs().Any(a=>a is "--sommetest" or "--hangtest") && RenderingServer.GetRenderingDevice()!=null;
+        OS.GetCmdlineUserArgs().Any(a=>a is "--sommetest" or "--hangtest" or "--pozierestest") && RenderingServer.GetRenderingDevice()!=null;
     private int heardUntil=-1, nextStep, nextGear, nextOrder;
     private float tension;
     private MusicTrack music=null!;

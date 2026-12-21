@@ -34,7 +34,7 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
   Ausprobieren anhand eines mitgeschnittenen Nachweises angreifbar.
   Der Einmalcode gehört ausschließlich in einen vertraulichen Kanal.
 - Der Einladende sendet eine zufällige Herausforderung von 32 Byte.
-  Der Gast antwortet mit HMAC-SHA-256 über Versionsbyte 4, Phasenbyte 1 und die
+  Der Gast antwortet mit HMAC-SHA-256 über Versionsbyte 5, Phasenbyte 1 und die
   Herausforderung, mit dem geheimen Teil als Schlüssel. Erst nach
   konstantzeitlichem Vergleich beginnt auf der einladenden Seite TLS.
   Der Gast verlangt das Zertifikat mit dem vereinbarten Prüfwert. Erst
@@ -62,9 +62,19 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 4](../Core/Network/DuelSettings.cs) verwendet Little Endian. Das
-Angebot enthält nur vier Bytes für Version, Ort, Spielweise und Gastgeberseite.
-Beide Seiten müssen dieselbe Version verwenden. Version 4 berücksichtigt
+[Version 5](../Core/Network/DuelSettings.cs) verwendet Little Endian. Das
+Angebot enthält sieben Bytes. Auf Version, Ort, Spielweise und Gastgeberseite
+folgen die Stufen für Beschuss und Wetter (je 0 bis 3) sowie ein Byte mit
+den Schaltern für Häuser, MG-Sektoren und Durchgänge (Bits 0 bis 2).
+Außerhalb von Pozières müssen alle drei Zusatzbytes null sein. Die feste
+Probe bei C gibt es nur in der freien Übung. Beide Seiten bestätigen die
+angezeigten Regeln und müssen dieselbe Version verwenden. Ein Baubefehl für
+ein MG kann ein Richtungsfeld enthalten. `AimNest` ohne Feld gibt die Richtung
+frei. `OpenPassage` prüft die ausgewählten Pioniere und den Abschnitt erneut
+beim Ausführen. Die Spielstände vergleichen auch Wetter, Einschläge,
+Besetzungsfortschritt, MG-Richtungen und laufende Arbeiten.
+
+Die Version berücksichtigt
 die Prioritäten der Kasernen, den laufenden Zug und seine reservierten
 Plätze. `Form` gilt nur für freie Offiziere. `Reinforce` bestellt alle
 Verluste einschließlich des fehlenden Offiziers. Die frühere Option für

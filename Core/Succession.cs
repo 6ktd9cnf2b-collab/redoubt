@@ -36,7 +36,7 @@ public sealed partial class Battle
         bool onSite=from.Kind==Kind.Officer && from.Cell.Within(to.Cell,HandoverRadius);
         var threats=onSite ? [] : Threats(view);
         bool Clear(Cell c) => onSite ? c.Within(to.Cell,HandoverRadius) :
-            !threats.Any(t=>t.Stats.Reaches(t.Cell,c));
+            !threats.Any(t=>t.Threatens(c));
         return view.Board.Route(from.Cell,to.Cell,obstacles,view.Breaches,
             reach:to.Kind==Kind.Barracks ? 1 : 0,leaveHouse:from.Garrisoned,
             enterHouse:to.Garrisoned,allowed:Clear)!=null;

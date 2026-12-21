@@ -145,6 +145,21 @@ public sealed partial class Battle
         void CellValue(Cell? cell) { w.Write(cell?.X ?? -1); w.Write(cell?.Y ?? -1); }
         w.Write(Seed); w.Write(Tick); w.Write(nextId); w.Write(Finished); w.Write((int?)winner ?? -1);
         w.Write(Map.Board.Width); w.Write(Map.Board.Height);
+        if (Options!=default)
+        {
+            w.Write((byte)Options.Artillery); w.Write((byte)Options.Weather); w.Write(Options.Flags);
+            w.Write((int)conditions); w.Write(changeAt);
+            w.Write((int)nextConditions);
+            w.Write(external.Count);
+            foreach (var shot in external) { CellValue(shot.From); CellValue(shot.Impact.At); w.Write(shot.Impact.Born); }
+            foreach (var post in posts)
+            {
+                var state=PostState(post);
+                w.Write((int?)state.Side ?? -1); w.Write(state.Progress);
+            }
+            w.Write(obstacles.Count);
+            foreach (var site in obstacles.Keys.OrderBy(c=>c.X)) CellValue(site);
+        }
         if (Campaign is { Mission.IsWinter:true } run)
         {
             w.Write((int)run.Mission.Id); w.Write(run.Held); w.Write(run.Arrivals); w.Write(run.Lost);
@@ -182,6 +197,15 @@ public sealed partial class Battle
             w.Write(p.Assignment?.ReferenceId ?? -1); w.Write(p.Halted); w.Write((int)p.Preference);
             w.Write((int?)p.Override ?? -1); w.Write(p.ManualBayonet); w.Write(p.Garrisoned);
             w.Write((int?)p.Flight?.Phase ?? -1);
+            if (p.Mount is { } mount)
+            {
+                CellValue(mount.Facing); CellValue(mount.TurningTo); w.Write(mount.ReadyAt); w.Write(mount.Fixed);
+            }
+            if (Options.Sectors) { w.Write(Pressure(p).Level); w.Write(Pressure(p).LastFire); }
+            if (p.Assignment is PassageWork work)
+            {
+                CellValue(work.Site); CellValue(work.Workplace); w.Write(work.Started ?? -1); w.Write(work.WireId ?? -1);
+            }
             if (Map.IsWinter) { w.Write(p.Fatigue); w.Write(p.Carrier); w.Write(p.Packed); }
         }
         foreach (var (id,line) in training.OrderBy(pair=>pair.Key))

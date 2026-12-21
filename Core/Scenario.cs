@@ -303,19 +303,22 @@ public sealed class Scenario
         return baseTicks+Math.Max(0,Uschok.Rise(from,to)+7)/16;
     }
 
-    public int TravelTicks(Cell from, Cell to, IReadOnlySet<Cell>? shellCraters=null)
+    public int TravelTicks(Cell from, Cell to, IReadOnlySet<Cell>? shellCraters=null,bool rain=false,bool link=false)
     {
         if (IsWinter) return WinterTicks(from,to);
         // The board prices its links during construction. Read the source
         // cells here, before the finished board is available.
         int slope=IsHollow ? HollowRoute.Climb(this,from,to) : 0;
-        bool trench=Terrain(from) is '~' or 'L';
-        if (trench && Terrain(to) is not ('~' or 'L'))
+        bool trench=Terrain(from) is '~' or 'L' || link && from==PassageWork.Link;
+        bool entering=Terrain(to) is '~' or 'L' || link && to==PassageWork.Link;
+        if (trench && !entering)
             return 5+slope;
-        int ticks = shellCraters?.Contains(to)==true ? 3 : Terrain(to) switch { '=' or 'p' => 2, '~' or 'L' or 'v' => 4, _ => 3 };
+        int ticks = entering ? 4 : shellCraters?.Contains(to)==true ? 3 : Terrain(to) switch { '=' or 'p' => 2, '~' or 'L' or 'v' => 4, _ => 3 };
         if (from.X != to.X && from.Y != to.Y && !trench)
             ticks = (int)Math.Round(ticks * Math.Sqrt(2));
-        return ticks + slope + (Terrain(from)=='O' || shellCraters?.Contains(from)==true ? CraterExitTicks : 0);
+        bool wet=rain && !trench && !entering && Terrain(to) is '.' or 'A' or 'D' or '*' &&
+            shellCraters?.Contains(to)!=true;
+        return ticks + (wet ? 1 : 0) + slope + (Terrain(from)=='O' || shellCraters?.Contains(from)==true ? CraterExitTicks : 0);
     }
 
     // Both approaches span 19 columns, 14 more than on the original

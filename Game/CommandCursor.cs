@@ -42,7 +42,13 @@ public partial class Main
             return role==Kind.Medic ? ("Versorgen",TargetAction.Treat,null) : ("Reparieren",TargetAction.Repair,null);
         }
         // Target modes have their own validity overlays. Right-click cancels.
-        if (plotting!=null) return default;
+        if (plotting!=null || special!=null) return default;
+        if (altDown && Commands.Units.Length==session.Selection.Count && Commands.Units.All(p=>p.Kind.Artillery()))
+        {
+            var field=RightPoint();
+            return BarrageError(field) is string why ? (why,TargetAction.Invalid,null) :
+                (view.Visible(field) ? "Dauerfeuer" : "Dauerfeuer · verdeckt",TargetAction.Attack,null);
+        }
         if (shiftDown && AtCursor(view.Own) is {Kind:Kind.Officer})
             return CanEnlist ? ("Unterstellen",null,OrderKind.Hold) : ("Trupp wählen",TargetAction.Invalid,null);
         if (ZoneAt(cursor) is int z)
@@ -52,6 +58,7 @@ public partial class Main
         if (!view.Board.Contains(point)) return default;
         if (!altDown && session.Attempt?.Lesson.Start.Id==LessonBook.Route)
             return ("Vorrücken",null,OrderKind.Advance);
+        if (AimRequired(point)) return ("Ausrichten",TargetAction.Attack,null);
         var plan=view.PlanCommand(session.Selection,point,altDown);
         bool relocate=plan.Guns.Length>0 && Battle.GunDestinationError(view,session.Selection,point)==null;
         if (plan.Action==TargetAction.Relocate && !relocate)

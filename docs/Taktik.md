@@ -49,7 +49,8 @@ Unter der Erde können sie weder beobachten noch kämpfen.
 
 **Unterstützung außerhalb des Zugs.** MG-Nester feuern vom Standort aus.
 [Geschütze](Spielhandbuch.md#waffenfabrik-und-mobile-artillerie) lassen sich
-verlegen. Dauerfeuer (**Umschalt + F**) gilt einem Feld, Sperrfeuer (**I**)
+verlegen. Dauerfeuer (**Umschalt + F**) gilt auch einem verdeckten Feld.
+Bei reiner Geschützauswahl genügt **Alt + Rechtsklick**. Sperrfeuer (**I**) gilt
 einer frei gezogenen Linie und Trommelfeuer einem Graben. **Feuer einstellen**
 gilt für ausgewählte Geschütze, **Alle Geschütze · Feuer aus** für die ganze
 Seite. [Doppeldecker](Spielhandbuch.md#doppeldecker) erhalten Flugziele und
@@ -115,7 +116,9 @@ kann ein anderer schon unterwegs seinen Platz übernehmen.
 ### Vier Marschtaktiken für M, U, Z und T
 
 Mit **Zug → Taktik** änderst du die Vorgabe für den laufenden und die
-folgenden Märsche. Die Gebietsverteidigung folgt eigenen Regeln.
+folgenden Märsche. Bei einem Wechsel kommt eine laufende Sicherung zurück. Der
+Offizier übernimmt weder den Umweg noch die Sprunggruppen der bisherigen
+Taktik. Die Gebietsverteidigung folgt eigenen Regeln.
 
 | Vorgabe | Auf dem Marsch | Beim [Zugrückzug](Spielhandbuch.md#geordneter-rückzug) unter Beschuss |
 | --- | --- | --- |
@@ -135,6 +138,16 @@ mögliche Reaktionen auf die Lage. Du brauchst dafür keinen weiteren Befehl.
   wechseln zwei Gruppen die Rollen. Dafür braucht der Offizier mindestens
   vier freie Kampftrupps im Umkreis von sechs Feldern. Er und die beteiligten
   Trupps brauchen jeweils mehr als die Hälfte ihrer Lebenspunkte.
+
+### Vor dem Garten in Pozières
+
+Mit [MG-Sektoren und Durchgängen](Spielhandbuch.md#freie-regeln-für-pozières)
+kann ein Trupp das MG von Westen binden, während der Zug von Norden vorgeht.
+Der Rand des Feuerbereichs zählt noch zum Sektor. Dreht sich das MG, prüfen
+**Flexibel** und **Auftragsorientiert** den Umweg erneut. Der Offizier kennt
+nur die zuletzt beobachtete Richtung. Während ein Pionier den Weg öffnet,
+bleibt er an seinem Auftrag. **S** oder ein neuer Einzelbefehl beendet die
+Arbeit. Ein verdeckter Hinterhalt im Haus unterbricht dessen Vorteil.
 
 ## Wenn zwei Aufträge zusammentreffen
 

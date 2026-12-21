@@ -146,7 +146,7 @@ public partial class Main
         Hint="Auf das Feld eines sichtbaren Gegners feuern. Ist keiner in Reichweite, Zielfeld für Dauerfeuer anklicken."
     };
     private static readonly OrderButton bombard = new(OrderKind.Barrage,"Dauerfeuer",Key.F,
-        "Ein Kartenfeld wählen, auch im Nebel. Die Artillerie feuert bis zum Stopp.",Scope:UnitScope.Artillery);
+        "Auch verdeckte Felder wählen. Alt + Rechtsklick startet direkt das Dauerfeuer.",Scope:UnitScope.Artillery);
     private static readonly OrderButton drum = new(OrderKind.Assault,"Trommelfeuer",Key.None,
         "Eine gegnerische Grabenlinie wählen. Die Artillerie wechselt zwischen erreichbaren Abschnitten.",Scope:UnitScope.Artillery);
     private static readonly OrderButton fireLine = new(OrderKind.FireLine,"Sperrfeuer",Key.I,
@@ -246,6 +246,8 @@ public partial class Main
             Line(at+new Vector2(-5,-4),at-Vector2.Right*5,tint,2);
             Frame(new Rect2(at+new Vector2(-8,0),new Vector2(14,10)),tint,2);
         }
+        else if (order==openWay) SupportIcon(Kind.Pioneer,at,tint);
+        else if (order==aimNest || order==autoNest) OrderIcon(OrderKind.Attack,at,tint);
         else if (order.Action==Management.Defend) OrderIcon(OrderKind.Hold,at,tint);
         else if (order.Action!=null) Arrow(at,1,tint);
         else if (order.Helper is Kind role) SupportIcon(role,at,tint);
@@ -294,7 +296,7 @@ public partial class Main
 
     private string GunReserve(Piece[] guns)
     {
-        if (view.UnlimitedSupply) return "Munition unbegrenzt";
+        if (view.UnlimitedAmmunition) return "Munition unbegrenzt";
         int waiting = guns.Count(g=>!view.HasAmmunition(g));
         if (waiting==guns.Length)
             return guns[0].Assignment is FireOrder first &&
@@ -354,6 +356,12 @@ public partial class Main
         if (order==release) { ReleaseSelection(); return; }
         if (order==blade) { ToggleBayonet(); return; }
         Choose(null);
+        if (order==aimNest || order==autoNest || order==openWay)
+        {
+            special=order==openWay ? PlayerAction.OpenPassage : PlayerAction.AimNest;
+            if (order==autoNest) SpecialOrder(null);
+            return;
+        }
         var list=order.Scope;
         if (list==UnitScope.Artillery)
         {

@@ -184,10 +184,13 @@ public partial class Main
         {
             int font=StripFont("Unbegrenzt",75,15);
             if (!weather) Title("Unbegrenzt",stock+35,37,font,Ivory);
-            Title("Unbegrenzt",ammo+32,37,font,Ivory);
-            return;
+            if (view.UnlimitedAmmunition)
+            {
+                Title("Unbegrenzt",ammo+32,37,font,Ivory);
+                return;
+            }
         }
-        if (!weather)
+        else if (!weather)
         {
             Title(view.Supply.ToString(),stock+38,32,21,Ivory);
             Text($"+{view.Income} / s",stock+39,47,12,Brass);

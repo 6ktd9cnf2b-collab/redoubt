@@ -14,7 +14,8 @@ public partial record BattleView
     // Persistent terrain belongs to this battle, never to the shared scenario.
     public ImmutableHashSet<Cell> ShellCraters { get; init; } = [];
     public bool Crater(Cell cell) => Map.Crater(cell) || ShellCraters.Contains(cell);
-    public int TravelTicks(Cell from,Cell to) => Map.TravelTicks(from,to,ShellCraters);
+    public int TravelTicks(Cell from,Cell to) => Map.TravelTicks(from,to,ShellCraters,
+        Weather==Conditions.Rain,Options.Passages && Board.Trenches.Contains(PassageWork.Link));
 
     internal Shell[] Incoming { get; init; } = [];
 
@@ -63,7 +64,8 @@ public sealed partial class Battle
     public const int WarningTicks = 6;
     private ImmutableHashSet<Cell> shellCraters = [];
     private bool Crater(Cell cell) => Map.Crater(cell) || shellCraters.Contains(cell);
-    private int TravelTicks(Cell from,Cell to) => Map.TravelTicks(from,to,shellCraters);
+    private int TravelTicks(Cell from,Cell to) => Map.TravelTicks(from,to,shellCraters,
+        conditions==Conditions.Rain,Options.Passages && board.Trenches.Contains(PassageWork.Link));
 
     private bool OpenGround(Cell cell) => board.Open(cell) && !Map.RoughGround.Contains(cell) &&
         !houses.ContainsKey(cell) && WreckAnchor(cell)==null &&
@@ -118,20 +120,29 @@ public sealed partial class Battle
                     pieces[unit.Id] = unit with { Response = null, WarningUntil = until };
                 continue;
             }
+            int warning=until;
+            bool outside=false;
+            foreach (var shot in external)
+                if (shot.Impact.Contains(unit.Cell) ||
+                    response?.Destination is Cell goal && shot.Impact.Contains(goal))
+                {
+                    outside=true;
+                    until=Math.Max(until,shot.Impact.Born);
+                }
             bool lost = response?.Destination is Cell assigned && assigned!=unit.Cell &&
                 (!Shelter(assigned) || pieces.Values.Any(p=>p.Occupies(assigned) && p.Kind!=Kind.Biplane));
             if (until>0 && (response is not {Shell:true} || response.Until<until || lost))
             {
                 until = Math.Max(until,response?.Until ?? 0);
-                response = ShelterBelow(unit,until) ?? new CoverResponse(NearbyCover(unit,until,null),until,true);
+                response = ShelterBelow(unit,until) ?? new CoverResponse(NearbyCover(unit,until,null,outside),until,true);
             }
             else if (response==null)
                 response = Initiative(unit);
 
-            if (response != unit.Response || unit.WarningUntil != until)
+            if (response != unit.Response || unit.WarningUntil != warning)
                 pieces[unit.Id] = unit with
                 {
-                    Response = response, WarningUntil = until,
+                    Response = response, WarningUntil = warning,
                     Repairing = response == null ? unit.Repairing : null,
                     // Return after shelter only if the previous D/Z is
                     // complete. An explicit V never leaves in the first place.
@@ -142,7 +153,7 @@ public sealed partial class Battle
         smallArms.Clear();
     }
 
-    private Cell? NearbyCover(Piece unit, int deadline, Piece? opponent)
+    private Cell? NearbyCover(Piece unit, int deadline, Piece? opponent,bool outside=false)
     {
         if (unit.Garrisoned || Shelter(unit.Cell))
             return null;
@@ -162,7 +173,7 @@ public sealed partial class Battle
         {
             var c = new Cell(unit.Cell.X+x,unit.Cell.Y+y);
             if (unit.Cell.Distance(c)>reach || !board.Contains(c) || !Shelter(c) ||
-                blocked.Contains(c) || reserved.Contains(c) || incoming.Any(s=>s.Impact.At==c))
+                blocked.Contains(c) || reserved.Contains(c) || incoming.Any(s=>s.Impact.At==c) || outside && external.Any(s=>s.Impact.At==c))
                 continue;
             if (unit.Target is Cell previous && unit.Assignment?.Kind!=OrderKind.Hold &&
                 board.Trenches.Contains(c) && board.Route(c,previous,breaches:breaches,
@@ -171,7 +182,7 @@ public sealed partial class Battle
             if (opponent!=null && (!unit.Stats.Reaches(c,opponent.Cell) ||
                 !ClearSight(unit with { Cell=c },opponent)))
                 continue;
-            (incoming.Any(s=>s.Impact.Contains(c)) ? exposed : safe).Add(c);
+            (incoming.Any(s=>s.Impact.Contains(c)) || outside && external.Any(s=>s.Impact.Contains(c)) ? exposed : safe).Add(c);
         }
         foreach (var goals in new[]{safe,exposed})
         {

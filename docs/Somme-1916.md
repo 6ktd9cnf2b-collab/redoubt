@@ -43,6 +43,32 @@ Die Hauptstraße bildet die Achse von Südwest nach Nordost. Kurze Seitenwege, u
 
 Für diesen Tag stehen die australische 1. Division und das deutsche Infanterie-Regiment 157 der 117. Division im Mittelpunkt. Weitere Verbände im Umfeld fasst die Karte zusammen. Der AWM-Kurzüberblick nennt den 23. Juli als Tag der Einnahme. Beans ausführliche Darstellung beschreibt wechselnde Meldungen bis in die Nacht zum 24. Juli. Deshalb bleibt der Ausgang im Spiel offen. [AWM, E84338](https://www.awm.gov.au/collection/E84338) · [C. E. W. Bean, The A.I.F. in France 1916, S. 546–551](https://s3-ap-southeast-2.amazonaws.com/awm-media/collection/RCDIG1069468/document/5518971.PDF#page=21)
 
+**Beobachtung, Versorgung und Kampf um den Ort**
+
+Das australische Department of Veterans’ Affairs beschreibt im Abschnitt
+über [Gibraltar](https://anzacportal.dva.gov.au/resources/1st-australian-division-memorial-pozieres)
+einen deutschen Beobachtungsposten westlich des Dorfs, den Angriff von vorn
+und hinten am Morgen des 23. Juli und den anschließenden Artilleriebeschuss.
+Bean nennt im Kapitel über den Angriff [Vickers-MG, Munitionslage und
+Nachschub](https://s3-ap-southeast-2.amazonaws.com/awm-media/collection/RCDIG1069468/document/5518971.PDF#page=21).
+Die Modellwahl Vickers Mk I und Maxim MG 08 folgt den unten dokumentierten
+Waffenbelegen. Genaue Stellungen und Schusswinkel im Dorf sind offen.
+Bean erwähnt außerdem [Verbandsmaterial im später „Medical Dugout“
+genannten Unterstand](https://s3-ap-southeast-2.amazonaws.com/awm-media/collection/RCDIG1069468/document/5518971.PDF#page=15),
+[eine Mauer an der Funkstation](https://s3-ap-southeast-2.amazonaws.com/awm-media/collection/RCDIG1069468/document/5518971.PDF#page=14)
+und [Draht vor der Stellung](https://s3-ap-southeast-2.amazonaws.com/awm-media/collection/RCDIG1069468/document/5518971.PDF#page=25).
+
+Die [freien Regeln](Spielhandbuch.md#freie-regeln-für-pozières) übertragen
+diese Aufgaben auf kurze Entscheidungen. Beobachter (33,6), Depot (39,16)
+und Lazarett (41,22) sind frei platzierte Spielziele. Für ein Lazarett in
+diesem Haus fehlt ein Beleg. Draht (39,22), Gartenmauer (40,22) und
+Verbindungsgang (29,9) schaffen einen zweiten Anmarschweg und eine
+Reparaturaufgabe. Die [Blender-Modelle](../art/pozieres.py) verwenden
+eigene Geometrie und die gemeinsamen Flaggen. Gleich häufige Schüsse aus
+beiden Hinterländern, Zeitfenster, der 90°-Sektor, Schwenkzeit und
+Niederhaltung sind Spielwerte. Die Folge von Regen und Nebel ist eine
+zeitlich geraffte Variante ohne Aussage über das Wetter am 23. Juli.
+
 ## Longueval und Delville Wood · 15. Juli 1916, morgens
 
 Der [Ausschnitt](../Core/PracticeMaps.cs) reicht vom Straßenknoten im
@@ -636,7 +662,7 @@ Im HQ-Gefecht bleiben sie frei.
 (38,22) und (36,21) gehören nur zur Grabenkarte. Wie vom Auftraggeber
 gewünscht ist jedes Stammfeld gesperrt. Der Stamm schützt eine
 unmittelbar dahinter stehende Einheit bei direktem Beschuss aus der
-entsprechenden Richtung. Der Durchgang bei (39,22) bleibt frei.
+entsprechenden Richtung. Ohne die freie Regel „Durchgänge“ bleibt (39,22) frei.
 Die oben genannte Aufnahme [EZ0097, Bildbeschreibung](https://www.awm.gov.au/collection/EZ0097)
 zeigt die Gärten erst nach dem hier gespielten Tag. Die beiden Standorte,
 die verbliebenen Blätter und die Bruchstellen sind frei gestaltet.

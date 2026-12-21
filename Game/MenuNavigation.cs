@@ -11,7 +11,7 @@ public partial class Lobby
 {
     // The full overview also hosts the exercise book. Both views use the
     // same scenario, progress, options and Launch path.
-    private enum Page { Overview, Home, Battle, Duel, Campaigns, Missions, Practice, Setup, Options, Intro, Quit, JournalSites, Journal }
+    private enum Page { Overview, Home, Battle, Duel, Campaigns, Missions, Practice, Setup, Options, Intro, Quit, JournalSites, Journal, Variants }
     private Page page, optionsFrom;
     private bool duel;
     private int pendingSize;
@@ -39,6 +39,7 @@ public partial class Lobby
         switch (page)
         {
             case Page.Home: break;
+            case Page.Variants: ShowPage(Page.Setup); break;
             case Page.Setup when campaign:
                 if (winterCampaign) ShowPage(Page.Campaigns,1);
                 else ShowPage(Page.Missions,missionIndex);
@@ -80,6 +81,7 @@ public partial class Lobby
             Page.Journal=>JournalList(),
             Page.Missions=>MissionList(),
             Page.Setup=>MapMenu(),
+            Page.Variants=>VariantMenu(),
             Page.Options=>OptionsMenu(),
             Page.Intro=>new(Motif.Meldeblock,[
                 new(repeatIntro ? "Wiederholen" : "Geführt",()=>BeginIntro(LessonMode.Guided),"Zwei Trupps mit Hinweisen führen"),
@@ -253,6 +255,9 @@ public partial class Lobby
         Add("Autonomie",defaultAutonomy.Title(),d=>defaultAutonomy=(Autonomy)Step((int)defaultAutonomy,d,autonomy.Length),
             autonomy[(int)defaultAutonomy].TooltipText);
 
+        if (OffersVariants)
+            settings.Add(new("Regeln",()=>ShowPage(Page.Variants),MatchRules==default ? "Auswählen  →" : "Anpassen  →",
+                Tip:Summary(MatchRules)));
         string launch=duel ? "Netzwerk" : campaign ? "Mission starten" : practice ? "Übung starten" : "Partie starten";
         string order=Drill>=0 ? PracticeDescription :
             practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :

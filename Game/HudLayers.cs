@@ -37,6 +37,9 @@ public partial class Main
         fogMaterial.Shader = GD.Load<Shader>("res://Fog.gdshader");
         fogLayer.Material = fogMaterial;
         hud.AddChild(fogLayer);
+        sky.Shader=GD.Load<Shader>("res://Weather.gdshader");
+        weatherLayer.Material=sky;
+        hud.AddChild(weatherLayer);
         Layer(sites,DrawSites);
         Layer(markers,DrawMarkers);
         Layer(objectives,DrawObjectives);
@@ -45,11 +48,13 @@ public partial class Main
             DrawEffects();
             ExerciseMarkers(false);
             if (FireDrill) DrawRollingMarkers();
+            if (view.Options.Sectors) DrawPressure();
             if (HollowDrill || LinkDrill) DrawDrillMarkers();
         });
         Layer(header,() =>
         {
             DrawTop();
+            if (view.Options.Weather!=0) DrawWeather();
             if (Location.TrenchVictory && !Stopped) DrawCaptureNotice();
         });
         Layer(groups,DrawGroups);
