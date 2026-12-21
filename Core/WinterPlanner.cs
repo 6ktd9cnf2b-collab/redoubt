@@ -4,7 +4,7 @@ public sealed partial class Battle
 {
     // Use this side's snapshot. Only the escort consults the progress of its
     // own convoy. The intercept force knows the road and public objectives.
-    internal void WinterPlan(BattleView view,Difficulty level,bool delegated)
+    internal void WinterPlan(BattleView view,Difficulty level,bool delegated,FieldPlan? field=null)
     {
         if (Campaign is not { } run) return;
         bool blue=view.Side==Side.Blue;
@@ -90,6 +90,23 @@ public sealed partial class Battle
             if (close && !easy && mission!=Chapter.Withdrawal && !p.Stats.Reaches(p.Cell,contact!.Cell) &&
                 (hard || mission==Chapter.Supply) && remaining>20*TicksPerSecond)
                 target=new(contact.Cell);
+            // A confirmed push recalls the screen to the pass or the bend.
+            // On the supply road only divert a spare guard. The column keeps
+            // its own waypoints and is never part of the reaction force.
+            if (field!=null)
+            {
+                if (mission!=Chapter.Supply && field.Urgent(focus) && (reserve || !easy && !close))
+                    target=Map.Zones[focus];
+                else if (mission==Chapter.Withdrawal && reserve && !easy && field.Urgent(1) &&
+                    !field.Urgent(0) && (!blue || column.Any(t=>t.Cell.X>Map.Zones[1].Cell.X)))
+                    target=Map.Zones[1];
+                if (mission==Chapter.Supply && reserve && !close)
+                {
+                    int threatened=field.Weight[0]>field.Weight[1] ? 0 : 1;
+                    if (field.Urgent(threatened) && (!blue || column.Any(t=>t.Cell.X<=Map.Zones[threatened].Cell.X)))
+                        target=Map.Zones[threatened];
+                }
+            }
             if (p.Exhausted && !close && !easy && view.Control[focus]==view.Side && p.Target==null)
             {
                 var march=PreviewWalk(view,p,target.Cell);

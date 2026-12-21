@@ -170,7 +170,8 @@ public sealed partial class Battle
         evaluatorRevision++;
     }
 
-    internal void PlanTargets(BattleView view,Difficulty difficulty,bool delegated,IReadOnlySet<int>? busy=null)
+    internal void PlanTargets(BattleView view,Difficulty difficulty,bool delegated,IReadOnlySet<int>? busy=null,
+        FieldPlan? field=null)
     {
         var evaluator=evaluators[(int)view.Side];
         int revision=evaluatorRevision;
@@ -178,7 +179,7 @@ public sealed partial class Battle
         // busy. Use exactly the classical snapshot for both evaluations.
         var before=evaluator!=null && !delegated ? Observe(view.Side) : view;
         var strategy=new Strategy(view,difficulty,delegated,evaluator,RecordTarget,planningRoutes[(int)view.Side])
-            { Previous=journeys[(int)view.Side] };
+            { Previous=journeys[(int)view.Side], Field=field };
         planningRoutes[(int)view.Side]=strategy.Routes;
         var plan=strategy.Plan(busy);
         if (evaluator!=null)

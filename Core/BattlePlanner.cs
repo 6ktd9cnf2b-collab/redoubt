@@ -18,9 +18,15 @@ public static class BattlePlanner
         if (!game.Rules.Computer || game.Paused || game.Finished || decision%interval != 0)
             return;
         var view = game.Observe(side);
-        if (view.Map.IsWinter && !view.Map.WinterExercise)
+        var field=game.IsLesson || game.Campaign?.Mission.Id==Chapter.Serre ? null : game.AssessField(view,difficulty);
+        if (game.Campaign?.Mission.IsWinter==true)
         {
-            game.WinterPlan(view,difficulty,false);
+            game.WinterPlan(view,difficulty,false,field);
+            return;
+        }
+        if (field?.Intercept==true)
+        {
+            game.PlanTargets(view,difficulty,false,field:field);
             return;
         }
         HashSet<int> engaged;
@@ -33,7 +39,7 @@ public static class BattlePlanner
         else
         {
             if (view.Own.Any(p=>p.Kind==Kind.Officer) || view.Platoons.Length!=0)
-                view = CoordinatePlatoons(game,view);
+                view = CoordinatePlatoons(game,view,field);
             engaged = view.Map.TrenchVictory ? [] : TrenchOrders(game,view);
         }
         if (!view.Map.TrenchVictory && difficulty != Difficulty.Leicht && view.Houses.Count > 0)
@@ -43,7 +49,7 @@ public static class BattlePlanner
                     engaged.Add(troop.Id);
 
         view = game.PlanAmbush(view,difficulty,engaged);
-        game.PlanTargets(view,difficulty,false,engaged);
+        game.PlanTargets(view,difficulty,false,engaged,field);
         foreach (var gun in view.Own.Where(p=>p.Kind.Artillery() && p.Ready(view.Tick) && !p.InTransit(view.Tick) &&
             p.NextShot<=view.Tick && view.HasAmmunition(p) && !engaged.Contains(p.Id)))
         {
@@ -144,7 +150,7 @@ public static class BattlePlanner
 
     // The ordinary opponent uses the same public commands as the player.
     // Keep a mobile reserve for the existing HQ and objective planner.
-    private static BattleView CoordinatePlatoons(Battle game, BattleView view)
+    private static BattleView CoordinatePlatoons(Battle game, BattleView view,FieldPlan? field)
     {
         var side = view.Side;
         foreach (var group in view.Platoons.Where(p=>p.Leader==null && p.Replacement==null))
@@ -179,6 +185,7 @@ public static class BattlePlanner
                 game.Enlist(side,recruits.Prepend(officer.Id))==null)
                 view = game.Observe(side);
         }
+        PlanningRoutes? routes=null;
         foreach (var active in view.Platoons.Where(g=>g.Leader!=null))
         {
             var troops=view.Members(active.Number).Where(p=>p.Kind.PlatoonOnly()).ToArray();
@@ -192,15 +199,40 @@ public static class BattlePlanner
                 view=game.Observe(side);
                 continue;
             }
-            if (active.Order!=null) continue;
-            var zones = Enumerable.Range(0,view.Control.Length)
-                .OrderBy(i=>view.Control[i]==side)
-                .ThenBy(i=>view.Platoons.Count(g=>g.Order?.Zone==i))
-                .ThenBy(i=>view.Map.Zones[i].Cell.Distance(active.Rally));
+            if (active.Order?.Task is not (null or Mission.Capture) || field==null && active.Order!=null) continue;
+            var leader=view.Own.Single(p=>p.Id==active.Leader);
+            if (!SerrePlanner.Available(leader,view.Tick)) continue;
+            int current=active.Order?.Zone ?? -1;
+            // Balance support already sent against the march to the first
+            // scoring tile. A small advantage favours staying on task.
+            int Value(int i)
+            {
+                int others=view.Platoons.Count(g=>g.Number!=active.Number && g.Leader!=null && g.Order?.Zone==i);
+                int objective=view.Front is { } front ? i==front.Next ? 96 : i==front.Active ? 100 : 0 :
+                    view.Control[i]==side ? 0 : 30;
+                return objective+(field?.Weight[i] ?? 0)-others*50+(i==current ? 27 : 0);
+            }
+            bool relief=view.Front!=null || field?.NeedsRelief==true;
+            // Once secure, leave one column on guard. Only the extra
+            // columns go back to taking unoccupied objectives.
+            if (!relief && current>=0 && view.Platoons.Count(g=>g.Order?.Zone==current)==1) continue;
+            var indices=Enumerable.Range(0,view.Control.Length);
+            var zones=relief
+                ? from i in indices
+                  let travel=(routes??=PlanningRoutes.For(view)).EntryTicks(view,leader,i)
+                  where travel!=null
+                  orderby Value(i)-Math.Min(45,travel.Value/Battle.TicksPerSecond) descending, i
+                  select i
+                : indices.OrderBy(i=>view.Control[i]==side)
+                    .ThenBy(i=>view.Platoons.Count(g=>g.Number!=active.Number && g.Order?.Zone==i))
+                    .ThenBy(i=>view.Map.Zones[i].Cell.Distance(active.Rally));
             foreach (int i in zones)
-                if (game.DirectPlatoon(side,active.Number,Mission.Capture,zone:i)==null)
-                    break;
-            view = game.Observe(side);
+            {
+                if (i==current) break;
+                if (game.DirectPlatoon(side,active.Number,Mission.Capture,zone:i)!=null) continue;
+                view=game.Observe(side);
+                break;
+            }
         }
         return view;
     }
@@ -286,6 +318,7 @@ public static class BattlePlanner
 
     public static (Kind Kind, Cell Cell)? Purchase(BattleView view, Difficulty level)
     {
+        if (view.Map.IsWinter) return null;
         var pending = view.Training.Values.SelectMany(line => line.Batches).ToArray();
         int Count(Kind kind) => view.Own.Count(p => p.Kind == kind) +
             pending.Where(b => b.Kind==kind).Sum(b=>b.Count);

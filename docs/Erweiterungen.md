@@ -994,6 +994,31 @@ ausschließlich die eigene Beobachtung nutzen. Die Markierungen bei
 mittlerem Zoom liegen auf der Zeichenebene. Sie dürfen keine Klicks
 abfangen oder über die Ziele und Warnungen gezeichnet werden.
 
+## Adaptive KI in Gefechten und Kampagnen
+
+[FieldPlanner](../Core/FieldPlanner.cs) verwendet pro Partie und Seite
+einen eigenen `SerreObserver` und auf Schwer zusätzlich `SerreHistory`.
+Für Zonen ohne Grabenabschnitt zählt die Entfernung zum nächsten der
+fünf Zielfelder. Grundlage sind `BattleView` und der öffentliche Auftrag.
+Die Rückeroberung in Beaumont-Hamel, das angekündigte Rundenziel, die
+Wegsperren und die Winterreserve haben jeweils eigene Prioritäten.
+Die beiden Straßenmissionen lassen sich mit `Unopposed` in der ursprünglichen
+Fassung starten. Sie behalten ihre Schlüssel, Zeiten und Sternziele.
+
+[BattlePlanner](../Core/BattlePlanner.cs) verteilt einsatzbereite Züge bei
+Bedarf neu. `PlanningRoutes.EntryTicks` zählt den Weg bis zum ersten Feld
+des Ziels. [Strategy](../Core/Strategy.cs) prüft für einzelne Trupps die
+erreichbaren Plätze und die Marschzeit. Die KI greift nur auf die eigene
+Kolonne zu. Der Gegner kennt die öffentliche Straße. F2 und die Aufgaben
+im Übungsheft behalten ihre eigene Zielwahl.
+
+Die Gefechtswahl folgt der Reihenfolge von `Practice.Maps` und verwendet die
+Abschnitte aus `FieldExercises`. Am Uschok-Pass starten drei feste Züge pro
+Seite ohne Bau und Nachbestellung. Die Netzwerkauswahl bleibt in `DuelSettings`.
+`Checks --feldki` prüft alle Gefechtsarten und Missionen für beide Seiten und
+drei Stufen. `--headless -- --gefechtstest` prüft die Auswahl im Spiel, den
+Partiestart und beide Wegübungen ohne Gegner.
+
 ## Lagebewertung in Serre
 
 In der Kampagnenmission aktualisiert `BattlePlanner.Play` die
@@ -1030,8 +1055,8 @@ des Spielkerns unsichtbar.
 
 ### Zugaufträge und Reserve
 
-Nur der Computergegner der Kampagnenmission verwendet die
-[Zugplanung](../Core/SerrePlanner.cs). Sie erhält die eigene Sicht,
+Die Kampagnenmission Serre und die adaptiven Übungen um B verwenden
+die spezielle [Zugplanung](../Core/SerrePlanner.cs). Sie erhält die eigene Sicht,
 die öffentliche Haltezeit und die verbleibenden Missionstakte. Die
 Planungstermine von `BattlePlanner.Play` bleiben erhalten.
 

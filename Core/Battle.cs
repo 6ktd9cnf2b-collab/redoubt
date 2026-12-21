@@ -50,9 +50,14 @@ public sealed partial class Battle
         : this(map,seed,practice,setup:0) { }
 
     internal Battle(Scenario map,int seed,bool practice,int setup)
-        : this(map,seed,practice,practice ? Practice.Starts(map,setup) : map.Starts)
+        : this(map,seed,practice,practice ? Practice.Starts(map,setup) :
+            map.WinterExercise ? map.Starts.Where(p=>p.Kind==Kind.HQ) : map.Starts)
     {
-        if (!practice) return;
+        if (!practice)
+        {
+            if (map.WinterExercise) DeployPlatoons();
+            return;
+        }
         if (map.IsWinter) PrepareWinter(CampaignMission.Winter[setup].Id);
         else DeployPlatoons();
     }

@@ -70,5 +70,10 @@ A, B und C, die Gegenwehr unmittelbar auf B, Stärken, HQ als Orientierung,
 Aufstellungsorte, Zeitvorgaben, Wetterwechsel und Erholungsdauer sind
 Spielentscheidungen. Die drei Lagen verdichten mehrere Tage auf dieselbe
 Fläche, damit Spieler den Weg aus wechselnden Perspektiven wiedererkennen.
+Für **Grabenherrschaft** und **Wechselnde Front** verwendet das Spiel
+die fiktiven Abschnitte der Übung und drei gleich große Züge pro Seite.
+So können beide Seiten auf dem Wintergelände mit einer festen Besetzung
+um dieselben Ziele spielen. Diese Aufstellung gilt nur für die Gefechtsvarianten.
+
 Die verlinkten Texte und Aufnahmen dienen als Belege. Keine Archivabbildung
 ist Bestandteil des Exports.

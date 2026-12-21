@@ -18,7 +18,9 @@ public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Ob
     public IReadOnlyList<CampaignMission> Chapters => IsWinter ? Winter : All;
     public int Index => Chapters.TakeWhile(m=>m.Id!=Id).Count();
     public bool Last => Training || Index==Chapters.Count-1;
-    public bool Opponent => Id is not (Chapter.LaBoisselle or Chapter.Longueval);
+    public bool OptionalOpponent => Id is Chapter.LaBoisselle or Chapter.Longueval;
+    public bool Unopposed { get; init; }
+    public bool Opponent => !OptionalOpponent || !Unopposed;
     public string SpeedGoal => $"In höchstens {Fast} s gewinnen";
     public static IReadOnlyList<CampaignMission> All { get; } =
     [
@@ -36,7 +38,8 @@ public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Ob
         if (fixedSerre && Id!=Chapter.Serre) throw new ArgumentException(nameof(fixedSerre));
         var rules=BattleRules.Regular with { Computer=Opponent, Score=Id==Chapter.Pozieres };
         var starts=IsWinter ? WinterStarts() :
-            Map.Starts.Where(p=>p.Kind==Kind.HQ || Id!=Chapter.Serre && (Opponent || p.Side==side));
+            Map.Starts.Where(p=>p.Kind==Kind.HQ || Id!=Chapter.Serre &&
+                (p.Side==side || !OptionalOpponent || Opponent && p.Kind==Kind.Infantry));
         var match=new Battle(Map,seed,rules,starts);
         match.BeginCampaign(this,side,fixedSerre:fixedSerre);
         return match;

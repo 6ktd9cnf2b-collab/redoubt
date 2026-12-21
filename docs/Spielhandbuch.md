@@ -28,6 +28,11 @@ Unter **Details** findest du die ausführliche Spielauswahl.
 | Kampagnen | Spiele die fünf Missionen an der [Somme](#kampagne-die-somme) oder drei am [Uschok-Pass](#kampagne-karpatenwinter-1915). | Die Einweisung nennt Ziel und Zeitlimit. |
 | Üben | Auf allen sechs Karten beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | Die freie Übung hat keine Siegbedingung. Im Heft steht das Regelwerk bei der Aufgabe. |
 
+Unter **Gefecht** kannst du auf jeder Somme-Karte alle drei Gefechtsarten
+spielen. Am **Uschok-Pass** wählst du zwischen **Grabenherrschaft** und
+**Wechselnde Front**. Beide Seiten starten dort mit je drei Zügen. Die
+Einsatzgruppe bleibt fest und die Gefechtsstände sind geschützt.
+
 HQ-Gefecht, Grabenherrschaft und freie Übung haben kein Zeitlimit. Fallen im HQ-Gefecht beide Hauptquartiere im
 selben Schritt, endet die Partie unentschieden.
 
@@ -133,8 +138,13 @@ Jeder Versuch beginnt mit einer neuen Aufstellung.
 | Serre | Mit drei Zügen beginnen und innerhalb von 300 s B für 30 s halten | höchstens 105 s | Am Ende auch A oder C halten |
 | Pozières | Grabenherrschaft mit 300 Punkten gewinnen | höchstens 210 s | Am Ende alle drei Gräben halten |
 
-Die beiden Zusatzsterne zählen nur bei einem Sieg. La Boisselle und
-Longueval spielst du ohne Gegner. In Beaumont-Hamel und Pozières lohnt
+Die beiden Zusatzsterne zählen nur bei einem Sieg. In La Boisselle bewacht
+ein gegnerischer Trupp A. In Longueval kann er nach einem beobachteten
+Durchbruch zu B wechseln. Für die ursprünglichen Wegübungen schalte in
+diesen beiden Missionen unter **Gegner** auf **Ohne Gegner**. Die
+Sterne und Freischaltungen zählen in beiden Varianten.
+
+In Beaumont-Hamel und Pozières lohnt
 sich der Blick auf die Ausbildung in der Kaserne. Der Spielablauf der
 Kampagne und die [historischen Schauplätze](Somme-1916.md) sind getrennt
 dokumentiert.
@@ -375,8 +385,10 @@ Du kannst bei jedem Zoom Trupps auswählen und Befehle erteilen.
 Die freie Fläche unter der Gebäudeliste gehört zum Spielfeld.
 Unten links bleibt die Minikarte sichtbar. Halte **Tab** für die taktische Karte.
 
-Grabenherrschaft gibt es in Beaumont-Hamel und Pozières, im Duell auch
-in Serre. Drei Gräben im Mittelfeld ersetzen die bisherigen Zonen.
+Grabenherrschaft gibt es gegen den Computer auf allen sechs Karten, im
+Duell in Beaumont-Hamel, Pozières und Serre. Die zusätzlichen Abschnitte
+in La Boisselle, Longueval und am Uschok-Pass sind fiktive Spielvarianten.
+Drei Gräben im Mittelfeld ersetzen die bisherigen Zonen.
 Jeder hat sieben zusammenhängende Felder und drei
 Ausstiege mit Leitern an beiden Wänden. Nur Bodentrupps **im markierten
 Abschnitt** zählen. Sanitäter nehmen keine Gebiete ein und verhindern
@@ -397,7 +409,8 @@ zur Einnahme nicht.
 3. Ein eroberter Graben liefert auch nach dem Abzug und während einer
    gegnerischen Einnahme **1 Punkt und 3 Nachschub pro Sekunde**. Er öffnet
    ein Baugebiet und erhöht jede [Munitionslieferung](#artilleriemunition) um 1.
-   Erst eine abgeschlossene Rückeroberung wechselt den Besitz.
+   Am Uschok-Pass entfällt der Basisausbau. Erst eine abgeschlossene
+   Rückeroberung wechselt den Besitz.
    Ein eingestürztes Feld bleibt Teil des Ziels und verliert seine Deckung.
 4. Die Anzeige oben zeigt Punkte und Punkte pro Sekunde. Nach jeder
    Spielsekunde zählen alle gerade gehaltenen Abschnitte. Erreicht
@@ -412,8 +425,8 @@ zur Einnahme nicht.
 Der Schalter **Gelernte KI** unter **Optionen** und in der Pause gilt für beide
 Seiten. Redoubt merkt sich die Einstellung und das Gerät auf diesem Mac.
 **Aus** ist voreingestellt. Der klassische Gegner behält alle drei Stufen,
-**F2** regelt weiterhin die Autonomie jedes Trupps. Die freie Übung bleibt
-gegnerfrei. Im Heft kannst du nur in einer Herausforderung einen Gegner wählen.
+**F2** regelt weiterhin die Autonomie jedes Trupps. In der freien Übung haben nur die beiden Varianten **B · adaptiv** und
+**B · fester Plan** einen Gegner. Im Heft kannst du nur in einer Herausforderung einen Gegner wählen.
 
 **Ein** erlaubt einem mitgelieferten Modell, die erreichbaren Ziele zu
 bewerten. Stellst du etwa mit **F2** die Vorgabe auf **Eigenständig** und
@@ -486,6 +499,21 @@ Abschluss ein neues Ziel wählen. Zugmitglieder folgen nach einem solchen
 Einzelauftrag wieder dem Offizier. Mit **V** bindest du sie am Ort.
 
 ### Computergegner
+
+Der adaptive Gegner ist im **Gefecht** und in den beiden Kampagnen
+automatisch aktiv. Dafür kann **Gelernte KI** ausgeschaltet bleiben.
+Der Computer nutzt seine eigene Sicht und die öffentlichen Ziele.
+Auf **Normal** und **Schwer** kann er Verstärkung zu einem beobachteten
+Angriff schicken. Sichtmeldungen verlieren innerhalb von acht Sekunden
+ihr Gewicht. Auf **Schwer** kann er nach zwei ähnlichen Vorstößen früher
+reagieren. Ein Angriff aus einer anderen Richtung kann diese Erwartung
+widerlegen. Bei einem Neustart beginnt die Beobachtung von vorn.
+
+In Beaumont-Hamel versucht der Gegner, den gemeinsamen Besitz zweier
+Gräben zu unterbrechen. Bei **Wechselnde Front** kennt er das nächste
+Ziel erst ab der Ankündigung. Hat eine Seite die Runde bereits sicher,
+kann er Kräfte zum nächsten Graben schicken. Im Winter kann er Wachen
+zur Passhöhe oder zur Kehre zurückrufen und die Nachschubstraße sichern.
 
 **Leicht**, **Normal** und **Schwer** beziehen sich nur auf den Gegner.
 Er plant auf „Leicht“ alle vier Sekunden, auf „Normal“ alle zwei Sekunden

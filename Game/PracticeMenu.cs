@@ -41,6 +41,7 @@ public partial class Lobby
             for (int j=0;j<layouts.Count;j++)
                 if (layouts[j]==map)
                     return (i,j);
+            if (FieldExercises.For(Practice.Maps[i]).Sections==map) return (i,0);
         }
         throw new InvalidOperationException($"Übungskarte fehlt für {map.Name}");
     }
@@ -48,7 +49,7 @@ public partial class Lobby
     private void SelectPractice(Scenario map)
     {
         (location,practiceSetup)=PracticeSelection(map);
-        if (map.IsWinter) practiceSetup=duel ? Offer.Mission!.Index : Stage.Index;
+        if (map.IsWinter) practiceSetup=duel ? Offer.Mission!.Index : campaign ? Stage.Index : 0;
     }
 
     private void SetupPractice()
@@ -80,9 +81,11 @@ public partial class Lobby
         }
     }
 
+    private bool UseTiles => !book && !campaign && (duel || practice || location>=Somme.Maps.Count);
+
     private void RefreshPractice()
     {
-        bool tiles=duel || practice && !book;
+        bool tiles=UseTiles;
         duelBack.Visible=duel;
         foreach (var b in modes) b.Visible=!duel || b==exercise;
         policyMenu.Root.Visible=!duel && (book || !Map.IsWinter);
@@ -92,7 +95,7 @@ public partial class Lobby
             thumbnails[i].Visible=tiles;
             place.Visible=tiles || !book && !campaign && i<Somme.Maps.Count;
             if (!place.Visible) continue;
-            // Practice and duels span both fronts. Solo games use the Somme pins.
+            // The original Somme overview has pins for just the first two sites.
             if (tiles)
             {
                 place.Position=thumbnails[i].Position+new Vector2(0,77);
@@ -105,7 +108,7 @@ public partial class Lobby
             }
         }
         var choices=DuelSettings.Modes(location);
-        int count=duel ? choices.Length : !tiles ? 0 : PracticeCount;
+        int count=duel ? choices.Length : practice && !book ? PracticeCount : 0;
         for (int i=0;i<practiceSetups.Length;i++)
         {
             var button=practiceSetups[i];
@@ -126,6 +129,7 @@ public partial class Lobby
         panel.DrawRect(new Rect2(0,0,610,638),paper);
         panel.DrawRect(thumbnails[location].GetRect().Grow(1),accent,false,3);
         Label(duel ? "Direkte Verbindung   ·   Einladen oder beitreten" :
+            !practice ? GameType(SelectedMode)+"   ·   Gegen den Computer" :
             ContestSetup ? "Gegen den Computer   ·   Ohne Kampagnenfortschritt" :
             "Beide Seiten führen   ·   Ohne Gegner, Zeitlimit und Wertung",46,625,16,ink);
     }
