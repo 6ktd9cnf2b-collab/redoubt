@@ -31,6 +31,7 @@ public partial class Main
         music.Stop();
         heardUntil=-1;
         nextStep=nextGear=nextOrder=0;
+        speechDip=0;
         tension=0;
     }
 
@@ -129,7 +130,7 @@ public partial class Main
         if (!hasOutput) return;
         bool busy=view.Impacts.Length>0 || view.Captures.Any(c=>c.Contested || c.Claimant==Player.Other());
         if (!Stopped) tension=Mathf.MoveToward(tension,busy ? 1 : 0,delta*(busy ? .65f : .15f));
-        UpdateSpatial();
+        UpdateSpatial(delta);
         music.Mix(Sounds,Stopped,.48f+.52f*tension);
         if (Stopped || view.Tick<heardUntil) return;
         var alerted=view.Own.Where(p=>p.WarningUntil>view.Tick && !p.Underground(view.Tick))

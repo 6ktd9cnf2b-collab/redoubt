@@ -15,7 +15,8 @@ public partial class Lobby
             await Frame();
             var args=OS.GetCmdlineUserArgs();
             bool pictures=args.Contains("--bildtest"), small=args.Contains("--klein");
-            Require(DisplayServer.GetName()=="headless" && (!pictures || RenderingServer.GetRenderingDevice()!=null),
+            bool audio=args.Contains("--klangprobe");
+            Require(DisplayServer.GetName()=="headless" && (!pictures && !audio || RenderingServer.GetRenderingDevice()!=null),
                 "Hangtest benötigt für Aufnahmen die fensterlose Metal-Vorlage");
             GetWindow().Mode=small || !pictures ? Window.ModeEnum.Windowed : Window.ModeEnum.Fullscreen;
             if (small || !pictures) GetWindow().Size=new(1024,640);
@@ -31,7 +32,13 @@ public partial class Lobby
             active.SetProcess(false);
             Engine.MaxFps=0;
             await Frame();
-            await active.Ascent(pictures,name=>Capture($"Hang-{(small ? "klein" : "gross")}-{name}"));
+            if (audio) await active.CheckAscentAudio();
+            else await active.Ascent(pictures,name=>Capture($"Hang-{(small ? "klein" : "gross")}-{name}"));
+            // Let the dummy mixer release pending streams before the test exits.
+            Return();
+            await Frame();
+            if (pictures || audio)
+                await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);
             GD.Print($"HANGTEST OK · {GetWindow().Size} · {GetWindow().Mode}");
             GetTree().Quit();
         }
@@ -41,6 +48,20 @@ public partial class Lobby
 
 public partial class Main
 {
+    internal async Task CheckAscentAudio()
+    {
+        Resume();
+        var enemy=session.Match.Observe(Player.Other()).Own.Single(p=>p.Kind==Kind.Field);
+        var bank=Location.Zones[1].Cell;
+        if (session.Match.Command(Player.Other(),[enemy.Id],bank) is string error) throw new Exception(error);
+        _Process(Session.StepSeconds);
+        if (view.Visible(enemy.Cell) || !session.Match.Observe(Player.Other()).FiringGuns().Contains(enemy.Cell) ||
+            PlayingAt(Sound.Distance,enemy.Cell)) throw new Exception("Verdeckter Abschuss");
+        GD.Print("VERDECKTER ABSCHUSS OK");
+        Restart();
+        await CheckSpatialAudio();
+    }
+
     internal async Task Ascent(bool pictures,Func<string,Task> capture)
     {
         var sides=Enum.GetValues<Side>();
@@ -110,6 +131,7 @@ public partial class Main
             }
             async Task Photo(string name)
             {
+                if (selected) CheckOrderLayout();
                 if (!pictures) return;
                 await Draw();
                 await capture($"{label}-{name}");

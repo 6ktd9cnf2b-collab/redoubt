@@ -72,6 +72,9 @@ internal sealed partial class Landscape
         {
             var site = impact.At;
             float radius = impact.Kind==Kind.Infantry ? .31f : impact.Width*.32f;
+            // Carry thrown soil over the existing lip, including the edge of a
+            // collapsed trench. Only the simulation can create a crater or breach.
+            if (map.IsSerre && impact.Kind.Artillery()) radius*=1.46f;
             if (impressions.GetValueOrDefault(site)>=radius) continue;
             impressions[site] = radius;
             int x = site.X*Texels+Texels/2, z = site.Y*Texels+Texels/2;

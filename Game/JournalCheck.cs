@@ -40,6 +40,7 @@ public partial class Lobby
                     if (i==(run.Delayed ? JournalRun.JoinAt : 0))
                     {
                         session.Select(session.View.Members(session.View.Platoons.Single().Number).Select(p=>p.Id),false);
+                        active.CheckOrderLayout();
                         if (withdraw) Press(Key.T);
                         else Click(active.ZoneBadge(1),MouseButton.Right);
                     }
@@ -64,6 +65,9 @@ public partial class Lobby
                 Play(withdraw);
                 await Frame();
                 await Picture(withdraw ? "Rueckzug" : "Verluste");
+                string first=journal.Encode();
+                ReadJournal();
+                Require(journal.Encode()==first && journal.Defence==null,"Ersten Bericht einzeln laden");
                 Require(journal.Attack!=null && journal.Attack.NeedsRelief!=withdraw,"Folge im Bericht");
                 Click(game.DialogButton("Zur Verteidigung"));
                 game!.SetProcess(false);
@@ -93,6 +97,17 @@ public partial class Lobby
                 Require(journal.Encode()==saved && sommeStars.All(n=>n==2) && winterStars.All(n=>n==1),
                     "Abbruch verändert Spielstand");
             }
+            Require(sounds.IsTest,"Isolierter Spielstand");
+            File.WriteAllText(JournalPath,"{");
+            ReadJournal();
+            Require(journalReadError && journal.Attack==null,"Defekten Stand erkennen");
+            Pick("1. Am Hang");
+            game!.SetProcess(false);
+            await Frame();
+            Play(true);
+            Require(journal.Attack?.Withdrawn==true && File.ReadAllText(JournalPath)=="{",
+                "Unlesbaren Stand erhalten und nur in der Sitzung fortsetzen");
+            Return();
             GD.Print("ZUGBUCHTEST OK · Angriff, Rückzug, Ablösung, Reserve, Wiederholung, Speichern und Laden");
             GetTree().Quit();
         }

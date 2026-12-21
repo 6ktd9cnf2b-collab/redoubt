@@ -9,6 +9,7 @@ uniform sampler2D loam : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D sward : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D scorch : repeat_disable, filter_linear;
 uniform float chalk;
+uniform bool serre;
 uniform vec4 field_area = vec4(0.,0.,1.,1.);
 varying vec3 world;
 varying vec3 sky;
@@ -173,6 +174,14 @@ void fragment() {
         float mark = wear.r;
         float strike = smoothstep(.09,.64,mark * (.74+earth*.57));
         soil = mix(soil, (.21 + (1.-mark)*.92)*scan + vec3(.009,.009,.008), strike);
+        if (serre && mark > .012) {
+            // Exposed subsoil at the rim, dark damp loam inside. Use the same
+            // stamp in every detail level, including the cached relief pass.
+            float lip = smoothstep(.02,.23,mark) * (1.-smoothstep(.26,.65,mark));
+            float chips = smoothstep(.19,.81,earth+.57*(grain-.5));
+            soil = mix(soil,vec3(.39,.30,.195)+scan*.63,lip*(.29+.48*chips));
+            soil *= 1.-.33*smoothstep(.55,.95,mark);
+        }
         float flecks = smoothstep(.56,.93,grain)*.38;
         float exposed = (1.-grass*.81)*fine;
         float low = smoothstep(.54,.91,1.-grain)*exposed;

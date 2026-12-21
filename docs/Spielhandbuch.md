@@ -168,6 +168,28 @@ von **Am Hang** ersetzt beide Berichte. Wiederholst du die Verteidigung,
 beginnst du immer mit dem Ergebnis des ersten Einsatzes.
 [Historischer Hintergrund und Spielannahmen](Somme-1916.md#zugbuch-und-gefechtsbild-am-hang).
 
+![Der erste Gefechtsbericht nennt die Rückkehrer und kündigt die Ablösung an.](screenshots/spiel/serre-zugbuch.png)
+
+*Fünf Einheiten überleben. T05 ist zu schwer verwundet, T02 kehrt
+zurück. Die Ablösung steht deshalb schon im Graben, während sich der
+Zug mit Ersatz sammelt.*
+
+#### Serre · Bewegung am Hang
+
+Bei mittlerem Zoom steht neben der eigenen Führung, was der Zug
+gerade tut. Bei **Weg blockiert** lohnt sich ein Blick auf das Gelände
+vor ihm. **Deckung** bezeichnet den Auftrag. Wie viele den Schutz
+schon erreicht haben, steht links beim Zug. Die Beschriftung lässt
+Klicks zur Karte durch.
+
+![Der zweite Zug rückt am Hang aus dem Graben vor.](screenshots/spiel/serre-hang-nachher.png)
+
+Ein frischer Einschlag hinterlässt am Trichter einen hellen Erdsaum.
+Der aufgewühlte Boden allein bietet keinen Schutz. Der Rauch kann die
+Sicht vorübergehend einschränken. Beim Drehen der Karte wandern die
+Geräusche mit ihrer Quelle. Während eines Zurufs werden Schüsse und
+Explosionen kurz leiser.
+
 #### Serre · Wann zählt die Haltezeit?
 
 Nimm mit einem deiner drei Züge **B** ein. Du gewinnst, sobald dir B

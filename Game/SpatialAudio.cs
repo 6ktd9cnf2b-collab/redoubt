@@ -7,6 +7,7 @@ public partial class Main
 {
     private readonly List<Source> sources=[];
     private AudioListener3D? listener;
+    private float speechDip;
     internal bool WarningPlaying => sources.Any(s=>s.Id==Sound.Warning && s.Player.Playing);
 
     private sealed record Source(Sound Id,AudioStreamPlayer3D Player);
@@ -33,8 +34,8 @@ public partial class Main
                 sources.Add(new(id,player));
             }
         }
-        Pool(Sound.Blast,8,11,115);
-        Pool(Sound.Distance,5,10,90);
+        Pool(Sound.Blast,8,Location.IsSerre ? 9 : 11,115);
+        Pool(Sound.Distance,5,Location.IsSerre ? 7 : 10,90);
         Pool(Sound.Steps,4,3.8f,19);
         Pool(Sound.Gear,2,4.2f,20);
         Pool(Sound.Capture,3,26,0);
@@ -59,19 +60,36 @@ public partial class Main
         var source=sources.FirstOrDefault(s=>s.Id==id && !s.Player.Playing && !s.Player.StreamPaused);
         if (source==null) return;
         var player=source.Player;
+        if (Location.IsSerre && id is Sound.Distance or Sound.Blast) SetCombatGain(id,player);
         player.Position=new(cell.X,view.Ground(cell)+.2f,cell.Y);
         player.Stream=report ?? Sounds.Next(id,view.Crater(cell) ? 'O' : Location.Terrain(cell));
         player.StreamPaused=false;
         player.Play();
     }
 
-    private void UpdateSpatial()
+    private void SetCombatGain(Sound id,AudioStreamPlayer3D player)
     {
+        float db=speechDip*(id==Sound.Distance ? -6 : -4);
+        // A very near source can already be at the attenuation ceiling.
+        if (player.VolumeDb!=db) player.VolumeDb=player.MaxDb=db;
+    }
+
+    private void UpdateSpatial(float delta=0)
+    {
+        // Make room for a call without panning it towards the centre or
+        // touching the user's bus levels. Restore the ambience more slowly.
+        if (Location.IsSerre && !Stopped && delta>0)
+        {
+            bool call=sources.Any(s=>s.Id is Sound.Move or Sound.Order or Sound.Warning &&
+                s.Player.Playing && Sounds.Gain(s.Id)>0);
+            speechDip=Mathf.MoveToward(speechDip,call ? 1 : 0,delta*(call ? 16 : 4));
+        }
         foreach (var (id,player) in sources)
         {
             // Godot reports Playing=false for a suspended 3D stream.
             if (!player.Playing && !player.StreamPaused) continue;
             if (Sounds.Gain(id)<=0) { player.Stop(); continue; }
+            if (Location.IsSerre && id is Sound.Distance or Sound.Blast) SetCombatGain(id,player);
             if (player.StreamPaused!=Stopped) player.StreamPaused=Stopped;
         }
     }

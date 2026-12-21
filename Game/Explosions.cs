@@ -135,6 +135,9 @@ internal sealed partial class Troops
             float age=t/MathF.Sqrt(size);
             var at=Point(view,blast.At);
             float strength=blast.Opacity(t);
+            // Let the lighter fringe disperse first. Centre, drift, radius
+            // and lifetime continue to follow the smoke used for sight.
+            float fringe=view.Map.IsSerre ? Mathf.SmoothStep(.35f,1,t/blast.Duration) : 0;
             float radius=blast.Radius(t);
             var drift=new Vector3(blast.X(t)-blast.At.X,0,blast.Y(t)-blast.At.Y);
             float phase=blast.Id*1.728f;
@@ -191,7 +194,8 @@ internal sealed partial class Troops
                 var p=at+drift+new Vector3(MathF.Cos(a),0,MathF.Sin(a))*(radius*rise*scale*.86f);
                 p.Y+=.12f+rise*(.21f+.22f*MathF.Cos(a*.87f))+.016f*t;
                 float w=radius*(.37f+1.31f*rise);
-                Puff(p,w,w*.81f,rise*strength*detail*(.34f+.10f*medium+.08f*far),0,i+61);
+                float opacity=rise*strength*detail*(.34f+.10f*medium+.08f*far);
+                Puff(p,w,w*.81f,opacity*(1-fringe*scale),0,i+61);
             }
 
             void Puff(Vector3 center,float w,float h,float opacity,float heat,int salt)
