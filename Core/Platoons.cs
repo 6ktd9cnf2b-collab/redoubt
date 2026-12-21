@@ -43,7 +43,7 @@ public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray
     public const int Radius = 6;
     internal bool AtPosition => Leader!=null && Order?.Task==Mission.Position && Rally==Order.Goal;
     public bool PausesWithOfficer(Piece member) => member.PlatoonNumber==Number &&
-        (member.Id==Leader || member.CanTakeMission || Order?.Task==Mission.Retreat && member.Withdrawing);
+        (member.Id==Leader || member.CanTakeMission);
     public MarchTactic Tactic { get; init; } = MarchTactic.Flexible;
     public MarchDecision? Decision { get; init; }
     public MarchContact? Contact { get; init; }
@@ -148,6 +148,11 @@ public sealed partial class Battle
     private readonly Dictionary<int,Platoon>[] platoons = [[],[]];
     private const string AllPlatoonsTaken = "Höchstens zehn Züge pro Seite";
 
+    // BattleView hides bunker routes and shortens reaction deadlines. Never
+    // write those copies back when changing a squad's station or platoon.
+    private IEnumerable<Piece> PlatoonMembers(Side side,int number) =>
+        pieces.Values.Where(p=>p.Side==side && p.PlatoonNumber==number);
+
     private Platoon? GroupFor(Piece officer)
     {
         var groups = platoons[(int)officer.Side];
@@ -165,7 +170,7 @@ public sealed partial class Battle
         bool clear = unit.Duty!=null || unit.Automatic is {AfterRetreat:false};
         return unit with
         {
-            PlatoonNumber=number, Station=null, Joining=false, Waiting=false,
+            PlatoonNumber=number, PlatoonRetreat=false, Station=null, Joining=false, Waiting=false,
             // Temporary shelter stays temporary when changing platoons.
             DefenceHouse=number!=null && unit.DefenceHouse,
             Target=clear ? null : unit.Target, Duty=null, Automatic=clear ? null : unit.Automatic,

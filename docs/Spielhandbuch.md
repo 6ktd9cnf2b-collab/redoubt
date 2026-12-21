@@ -1231,10 +1231,10 @@ bleibt der bisherige Zugauftrag bestehen.
 Ein Zugauftrag gilt auf allen vier Autonomiestufen. Ein persönlicher Auftrag
 an einen Untergebenen hat Vorrang. Nach Abschluss kehrt er zum Zug zurück.
 **S** und **V** binden ihn bis **J** oder zu einem neuen Einzelbefehl.
-Nach dem Rückzug bleibt die Verteilung an der eigenen Linie bis zur
-Freigabe erhalten. Manuelle Hausbesatzungen und gezielte Reparaturaufträge
-bleiben gebunden. Auch automatisch reparierende oder kurz ausweichende
-Trupps folgen dem Zugrückzug.
+Ein persönlicher Rückzugsbefehl bindet den Trupp auch nach der Ankunft
+bis **J** oder zu einem neuen Einzelbefehl. Manuelle Hausbesatzungen und
+gezielte Reparaturaufträge bleiben gebunden. Auch automatisch reparierende
+oder kurz ausweichende Trupps folgen dem Zugrückzug.
 
 #### Geordneter Rückzug
 
@@ -1294,6 +1294,12 @@ mit vorderer Linie, rückwärtigen Abschnitten und Reserve. Die Anzeige
 wechselt zu **Graben verteidigen**, sobald die zugewiesenen Plätze
 besetzt sind. Offiziere und Sanitäter bevorzugen Plätze nahe möglichst
 vielen ihrer Trupps. Mit **J** löst du die Verteilung.
+
+**Wieder ausrücken.** Wähle nach **T** für den Zug oder **Umschalt + T**
+den Offizier oder den ganzen Zug und klicke mit rechts auf freien Boden.
+Alle am Zugrückzug beteiligten Trupps folgen, auch aus den Bunkern.
+Du brauchst vorher kein **J**. Der neue Zugauftrag gilt auch schon auf
+dem Rückweg. Die anderen Züge verteidigen die Linie weiter.
 
 #### Gebiet verteidigen
 

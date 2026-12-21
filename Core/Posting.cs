@@ -104,7 +104,7 @@ public sealed partial class Battle
     {
         if (ApplyCommand(unit.Side,[unit.Id],null)!=null)
             return false;
-        BeginPosting(pieces[unit.Id],null);
+        BeginPosting(pieces[unit.Id] with { PlatoonRetreat=unit.PlatoonRetreat },null);
         return true;
     }
 

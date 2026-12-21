@@ -62,8 +62,11 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 7](../Core/Network/DuelSettings.cs) verwendet Little Endian. Das
-Angebot enthält sieben Bytes. Auf Version, Ort, Spielweise und Gastgeberseite
+[Version 8](../Core/Network/DuelSettings.cs) verwendet Little Endian. Ein
+neuer Zugauftrag löst den gemeinsamen Rückzug auch für die Trupps im
+Graben und im Bunker ab. Version 7 ließ diese Trupps am Posten.
+
+Das Angebot enthält sieben Bytes. Auf Version, Ort, Spielweise und Gastgeberseite
 folgen die Stufen für Beschuss (0 bis 4) und Wetter (0 bis 3) sowie ein Byte mit
 den Schaltern für Häuser, MG-Sektoren und Durchgänge (Bits 0 bis 2).
 Die vier aktiven Beschussstufen lösen alle 10, 7, 4 bzw. 2 Spielsekunden

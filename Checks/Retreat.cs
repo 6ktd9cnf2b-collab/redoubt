@@ -326,6 +326,7 @@ internal static partial class PlatoonChecks
         {
             var practice=new Battle(map,practice:true);
             CheckLine(practice,side);
+            if (map==Somme.Pozieres) LeaveLine(practice,side);
             CheckLine(ForwardPlatoons(map,side),side);
             var line=map.Lines[(int)side];
             if (line.Rear.Count<6) continue;
@@ -340,6 +341,34 @@ internal static partial class PlatoonChecks
                 string.Join(" ",wave.Observe(side).Own.Where(p=>p.Kind.GroundTroop() &&
                     (p.Automatic?.Trench!=true || p.Target!=null)).Select(p=>$"{p.Id} {p.Cell}>{p.Target}")));
         }
+    }
+
+    // The three platoons share a full trench and seven bunker places.
+    // A right click must reach even the squads posted far from their officer.
+    private static void LeaveLine(Battle game,Side side)
+    {
+        var session=new Session(()=>game,side,Difficulty.Normal);
+        var goal=new Cell(side==Gold ? 46 : 29,16);
+        var troops=session.View.Members(1).ToArray();
+        session.Select(troops.Select(p=>p.Id),false);
+        Require(troops.Length==13 && troops.Any(p=>p.Underground(game.Tick)) &&
+            troops.Any(p=>p.Automatic?.Trench==true),"Graben und Bunker vor dem Abmarsch");
+        session.Command(new(-1,16));
+        Require(session.View.Members(1).SequenceEqual(troops),"Ungültiges Ziel räumt Rückzugsposten");
+        Require(session.Command(goal)=="1. Zug · Position","Abmarsch per Rechtsklick");
+        for (int i=0;i<240;i++)
+        {
+            game.Advance();
+            Require(TrafficChecks.SeparateStops(game.OwnState(side).Own,game.Tick),
+                $"Doppelbelegung beim Ausstieg · {side} · Schritt {game.Tick}");
+        }
+        var view=session.View;
+        var arrived=view.Members(1).Where(p=>!p.Withdrawing && !p.Underground(game.Tick) &&
+            p.Cell.Within(goal,Platoon.Radius)).ToArray();
+        Require(arrived.Length==13 && arrived.Single(p=>p.Kind==Kind.Officer).Cell==goal,
+            $"Abmarsch nach Gesamtrückzug · {side} · {arrived.Length}/13 am Ziel");
+        Require(view.Members(2).Concat(view.Members(3)).Count(p=>p.Withdrawing)==26,
+            "Abmarsch räumt die Posten der Nachbarzüge");
     }
 
     // Repeat the full practice deployment in front of the trenches. Keep

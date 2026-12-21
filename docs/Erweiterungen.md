@@ -779,6 +779,12 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   [Umschalt + T](../Core/Retreat.cs) erteilt allen einsatzbereiten
   Fußtrupps der Spielseite einen direkten Befehl. Die Auswahl bleibt
   unverändert. `WithdrawPlatoon` koordiniert jeden Zug einzeln.
+  `Piece.PlatoonRetreat` unterscheidet den Zugrückzug vom persönlichen T.
+  Die Zuordnung gilt auch beim Nachrücken, nach S und J sowie im Bunker.
+  `CanTakeMission` zählt diese Trupps für den nächsten Zugauftrag.
+  `DirectPlatoon` hebt ihre Bindung für die Prüfung auf und stellt sie bei
+  Ablehnung wieder her. Prüfe mit `--zuege` auch den Abmarsch aus der
+  voll besetzten Linie in Pozières und den Vorrang eines persönlichen T.
   `Platoon.Guard` hält die Sicherung und die Ausgangsfelder der
   absetzenden Trupps fest. `FightOnMarch` unterbricht nur die Bewegung,
   damit die Rückzugsziele reserviert bleiben. `ChoosePost` legt beim
@@ -792,7 +798,12 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Graben. Fehlt jede Deckung, hält der Trupp die Stellung im Liegen.
   `ReservedBunker` zählt Anmarsch, Rückzugsreserve und vorübergehenden
   Schutz bei Beschuss zusammen. Nur der Schutz bei Beschuss läuft nach
-  zehn Sekunden ab. Prüfe auch während des Marsches, ob eine Reservierung
+  zehn Sekunden ab. Bei aktivem Außenfeuer kann `Underground` in der
+  Spieleransicht auch ohne sichtbaren Weg zum Bunker gelten. Verwende
+  für Änderungen am Zug die Trupps aus `PlatoonMembers`, damit die
+  Schutzdauer erhalten bleibt. [Bunkers.cs](../Checks/Bunkers.cs) prüft
+  den Ausstieg und den anschließenden Marsch auf beiden Seiten.
+  Prüfe auch während des Marsches, ob eine Reservierung
   durch einen Verlust frei wird. [RetreatCover.cs](../Checks/RetreatCover.cs)
   prüft das Nachrücken, den Durchgang zur Haustür und den Einsturz von
   Gebäuden und Bunkern. `MedicPost` sichert den Platz während der

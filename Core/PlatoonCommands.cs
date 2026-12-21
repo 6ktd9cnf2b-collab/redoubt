@@ -7,9 +7,12 @@ internal sealed record PlatoonPause(int Enemy=-1) : Assignment(OrderKind.Stop,En
 
 public sealed partial class Battle
 {
+    // Keep an active passage and its reserved exit until the next free cell.
     private static Piece EndManoeuvre(Piece unit) => unit with
     {
-        Assignment=null, Target=null, WindowOrder=false, Halted=false, FightingOnMarch=false
+        PlatoonRetreat=false, Assignment=null, Target=null, Automatic=null, Entering=false,
+        Station=null, Waiting=false, Treating=null, AidBase=null, FightingOnMarch=false,
+        WindowOrder=false, Halted=false
     };
 
     private string? SecureGround(BattleView view,Platoon group,Piece officer,Piece[] members,Mission task)
@@ -70,7 +73,7 @@ public sealed partial class Battle
     {
         var order=FormationOf(unit)?.Order;
         if (order?.Task==Mission.Retreat)
-            WithdrawFoot(unit,Observe(unit.Side),null);
+            WithdrawFoot(unit with { PlatoonRetreat=true },Observe(unit.Side),null);
         else if (order?.Task==Mission.Attack && pause.Enemy>=0)
         {
             var view=Observe(unit.Side);

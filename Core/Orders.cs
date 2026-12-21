@@ -101,7 +101,7 @@ public sealed partial class Battle
             bool accepted = kind switch
             {
                 OrderKind.Attack => AttackNearest(unit, view),
-                OrderKind.Retreat => Withdraw(unit, view),
+                OrderKind.Retreat => Withdraw(unit with { PlatoonRetreat=false }, view),
                 OrderKind.Hold => Hold(unit),
                 OrderKind.Cover => SeekCover(unit, view),
                 OrderKind.Capture => TakeZone(unit, view, zone!.Value),
@@ -231,7 +231,8 @@ public sealed partial class Battle
                     return FinishRetreat(unit);
                 if (Command(unit.Side,[unit.Id],goal) != null)
                     continue;
-                pieces[unit.Id] = pieces[unit.Id] with { Assignment = new(OrderKind.Retreat,destinations[goal]) };
+                pieces[unit.Id] = pieces[unit.Id] with { Assignment = new(OrderKind.Retreat,destinations[goal]),
+                    PlatoonRetreat=unit.PlatoonRetreat };
                 return true;
             }
         }

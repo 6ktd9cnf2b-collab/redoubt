@@ -222,6 +222,9 @@ public partial class Lobby
     private async Task CheckBunker(Main active)
     {
         var match = active.Current;
+        // After the warning ends the view hides the bunker route, even for
+        // this scripted shot. The other troops still need to be drawn.
+        match.Match.Configure(new(Artillery:Intensity.Low));
         var side = match.Player;
         var post = new Cell(2,8);
         var door = match.View.Map.Bunkers.Where(c=>active.Location.Info(Kind.Field).Reaches(post,c))
@@ -240,8 +243,8 @@ public partial class Lobby
         active._Process(1);
         ScrollMap(active,door,MouseButton.WheelUp,10);
         active._Process(1);
-        if (!match.View.Own.Single(p=>p.Id==soldier.Id).Underground(match.View.Tick) ||
-            match.View.BunkerHits[door]!=1)
+        unit = match.View.Own.Single(p=>p.Id==soldier.Id);
+        if (!unit.Underground(match.View.Tick) || unit.Shelter!=null || match.View.BunkerHits[door]!=1)
             throw new Exception("Bunker ohne Schutz");
         await Frame();
         await Capture("Bunker");
@@ -400,6 +403,12 @@ public partial class Lobby
         active._Process(1);
         await Drawn();
         await Capture("Gesamtrückzug-"+active.Location.Name);
+        PickByNumber(Key.Key1);
+        active.CheckMissionButtons(members.Length);
+        Press(Key.G);
+        Require(match.View.Platoons[0].Order?.Task==Mission.Assault &&
+            match.View.Members(1).All(p=>!p.Withdrawing) &&
+            match.View.Own.Count(p=>p.Withdrawing)==26,"Nur Zug 1 rückt nach dem Gesamtrückzug aus");
         RestartGame();
         Click(active.SidebarRow(0).GetCenter(),twice:true);
         Click(active.Marker(members.First(p=>p.Kind==Kind.Flame)));

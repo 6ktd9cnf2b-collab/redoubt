@@ -423,7 +423,8 @@ internal sealed partial class Troops
                 if (p.Underground(view.Tick))
                 {
                     if (visible) root.Hide();
-                    root.Position = Point(view,p.Shelter!.Door);
+                    // Shelling can hide the route while the squad is still below.
+                    root.Position = p.Shelter is { } shelter ? Point(view,shelter.Door) : position;
                     return;
                 }
                 position+=sidesteps.GetValueOrDefault(p.Id);

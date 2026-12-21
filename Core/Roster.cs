@@ -121,6 +121,8 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public bool Halted { get; init; }
     public bool CanRelease => Halted || Assignment?.Kind == OrderKind.Hold || Automatic is { AfterRetreat:true };
     public bool Withdrawing => Assignment?.Kind==OrderKind.Retreat || Automatic is {AfterRetreat:true};
+    // Both the march and the subsequent posting can belong to the officer.
+    internal bool PlatoonRetreat { get; init; }
     public bool SupportingRetreat => Kind.SupportRole() && PlatoonNumber!=null && Automatic is {AfterRetreat:true};
     public bool Directed => Halted || WaitFor!=null || Entering || RepairOrder != null || PatientOrder != null ||
         Assignment is not SecuredPosition &&
@@ -139,7 +141,7 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public bool CanLead(Mission task) => task==Mission.Cover ? !BoundToHouse : !HasHouseOrder;
     public bool CanFollowPlatoon => Kind.GroundTroop() && (!Directed || Assignment is PlatoonAttack) &&
         !CanRelease && !BoundToHouse;
-    public bool CanTakeMission => CanFollowPlatoon || Assignment is PlatoonPause;
+    public bool CanTakeMission => CanFollowPlatoon || Assignment is PlatoonPause || PlatoonRetreat;
     public int? RepairOrder { get; init; }
     public int? Repairing { get; init; }
     public bool Damaged(int tick) => Kind.Repairable() && Ready(tick) && Health < Stats.Health;

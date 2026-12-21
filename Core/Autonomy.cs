@@ -92,7 +92,8 @@ public sealed partial class Battle
         {
             if (!unit.Kind.GroundTroop() || !unit.Ready(Tick))
                 continue;
-            pieces[unit.Id] = unit with { Halted = false, Assignment = null, Automatic = null, Target = null, HoldingCover=false };
+            pieces[unit.Id] = pieces[unit.Id] with { Halted = false, Assignment = null, Automatic = null, Target = null,
+                HoldingCover=false, PlatoonRetreat=false };
             if (unit.Assignment is PlatoonPause pause) ResumeMission(pieces[unit.Id],pause);
             released++;
         }

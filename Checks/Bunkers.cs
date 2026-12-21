@@ -56,6 +56,7 @@ internal static class BunkerChecks
             Protection(field,side);
             Visit(field,side,false);
             Visit(field,side,true);
+            MarchAfterShelling(field,side);
             Range(field,side);
         }
         Console.WriteLine("Bunker, Ausstieg, Reichweite, HQ-Sperre und Dauerfeuer bestanden.");
@@ -129,6 +130,31 @@ internal static class BunkerChecks
         Check(Group().All(p=>p.Response?.Visit==null && p.Assignment==null) &&
             Group().Select(p=>p.Cell).SequenceEqual(Enumerable.Range(10,4).Select(y=>new Cell(8,y))),
             "Ausstieg und Rückkehr");
+    }
+
+    private static void MarchAfterShelling(Scenario map,Side side)
+    {
+        var game=map.Create().Configure(new(Artillery:Intensity.Low));
+        var door=new Cell(8,11);
+        int squad=Place(game,side,Kind.Infantry,door);
+        int officer=Place(game,side,Kind.Officer,new(5,11));
+        int gun=Place(game,side.Other(),Kind.Field,new(15,11));
+        Piece Soldier()=>game.Observe(side).Own.Single(p=>p.Id==squad);
+        Check(game.Enlist(side,[officer,squad])==null && game.Command(side.Other(),[gun],door)==null,
+            "Zug am beschossenen Bunker");
+        Until(game,1);
+        game.StopBarrage(side.Other());
+        Until(game,1+Battle.WarningTicks);
+        Check(Soldier().Underground(game.Tick) && Soldier().Shelter==null,"Bunkerweg nach dem Einschlag sichtbar");
+        var goal=new Cell(24,11);
+        Check(game.DirectPlatoon(side,1,Mission.Position,goal)==null,"Abmarsch nach Beschuss");
+        int exit=2+Battle.BunkerSeconds*Battle.TicksPerSecond;
+        Until(game,exit-1);
+        Check(Soldier().Underground(game.Tick) && Soldier().Cell==door,"Schutz vorzeitig beendet");
+        Until(game,exit);
+        Check(!Soldier().Underground(game.Tick),"Trupp bleibt nach dem Ausstieg unsichtbar");
+        Until(game,150);
+        Check(Soldier().Cell.Within(goal,Platoon.Radius),"Trupp folgt dem Zug nach dem Ausstieg nicht");
     }
 
     private static void Range(Scenario map,Side side)

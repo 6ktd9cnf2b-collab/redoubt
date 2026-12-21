@@ -162,6 +162,7 @@ Zugauftrag fortsetzen.
 | Situation | Was du tun kannst |
 | --- | --- |
 | Ein Trupp soll beim Zugrückzug seinen Posten halten. | Gib ihm vorher **V**. Mit **J** gibst du ihn wieder frei. |
+| Ein Zug soll nach dem gemeinsamen Rückzug wieder ausrücken. | Wähle seinen Offizier oder den ganzen Zug und klicke rechts auf das Ziel. Der Zug verlässt Graben und Bunker ohne vorheriges **J**. Persönliche Befehle bleiben bestehen. |
 | Ein Pionier bleibt bei einer Reparatur. | Eine automatische Reparatur gibt er beim Abmarsch auf. Einen gezielten Reparaturauftrag kannst du mit **S** beenden. Mit **J** gibst du ihn anschließend für den Zug frei. |
 | Ein Trupp soll ein Haus dauerhaft halten. | Besetze es per Rechtsklick. Bei **D**, einer Schutzreaktion oder der Gebietsverteidigung kann der Zug das Haus wieder räumen. |
 | Der Offizier soll einen Zugmarsch unterbrechen. | Gib ihm **S**. Mit **J** nimmt er den Marsch wieder auf. Die persönlichen Befehle seiner Leute bleiben bestehen. |
