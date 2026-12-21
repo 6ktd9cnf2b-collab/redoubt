@@ -40,7 +40,13 @@ public partial class Main
         Layer(sites,DrawSites);
         Layer(markers,DrawMarkers);
         Layer(objectives,DrawObjectives);
-        Layer(effects,() => { DrawEffects(); ExerciseMarkers(false); if (FireDrill) DrawRollingMarkers(); });
+        Layer(effects,() =>
+        {
+            DrawEffects();
+            ExerciseMarkers(false);
+            if (FireDrill) DrawRollingMarkers();
+            if (HollowDrill || LinkDrill) DrawDrillMarkers();
+        });
         Layer(header,() =>
         {
             DrawTop();

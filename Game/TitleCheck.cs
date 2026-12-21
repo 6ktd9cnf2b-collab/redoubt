@@ -204,6 +204,14 @@ public partial class Lobby
                         Pick("Übung starten");
                         Require(game?.Current.Match.DrillAttacker==side,"Start der Feuerwalze");
                         await BackFromMatch();
+                        foreach (var drill in new[]{Somme.SerreHollow,Somme.SerreConnection})
+                        {
+                            Pick("Variante");
+                            Require(Map==drill,"Serre-Übung in der Kartenwahl");
+                            Pick("Übung starten");
+                            Require(game?.Current.Match.Map==drill,"Start der Serre-Übung");
+                            await BackFromMatch();
+                        }
                     }
                 }
                 Press(Key.Escape);

@@ -100,6 +100,7 @@ public sealed partial class Battle
         pieces.Add(nextId, new Piece(nextId, side, kind, cell, health ?? kind.Info().Health, readyAt)
         {
             Stats = Map.Info(kind), Weather=weather,
+            SightGround=Map.IsHollow ? new(Map,board) : null,
             Grade = kind == Kind.Officer ? new Random(unchecked(Seed + nextId * 7919)).Next(3) : 0,
             Opposite = kind==Kind.Factory ? Footprint.Site(kind,cell).Opposite :
                 kind==Kind.HQ && Map.Headquarters(side).Opposite!=cell
@@ -128,7 +129,7 @@ public sealed partial class Battle
     {
         using var timing = SimulationProfile.Current?.Views.Measure();
         Piece[] own = pieces.Values.Where(p => p.Side == side).ToArray();
-        bool Visible(Cell c) => own.Any(p => p.Sees(c, Tick) && (!Map.IsWinter || ClearSight(p.Nearest(c),c)));
+        bool Visible(Cell c) => own.Any(p => p.Sees(c, Tick) && (!Map.TerrainSight || ClearSight(p.Nearest(c),c)));
         var contacts = pieces.Values.Where(p => p.Side != side && (p.Kind == Kind.HQ || SeenByOpponent(p,own)))
             .Select(p => p with {
                 RollFrom = p.RollFrom is Cell gate && Footprint.Site(Kind.Factory,gate).Cells().Any(Visible) ? gate : null,
@@ -150,7 +151,7 @@ public sealed partial class Battle
             [.. control], effects, new HashSet<Cell>(breaches), Finished, result)
         {
             Whiteout=weather?.Storm(Tick)==true,
-            WinterSmoke=Map.IsWinter && haze.Count>0 ? new Dictionary<Cell,float>(haze) : null,
+            SightSmoke=Map.TerrainSight && haze.Count>0 ? new Dictionary<Cell,float>(haze) : null,
             Tracks=trail.Count==0 ? [] : trail.Values.Where(t=>Visible(t.Cell) && Visible(t.From)).ToArray(),
             Platoons = [..platoons[(int)side].Values.OrderBy(g=>g.Number)],
             Succession = succession[(int)side],
@@ -162,6 +163,7 @@ public sealed partial class Battle
             BunkerHits = new Dictionary<Cell,int>(bunkerHits),
             Board = board, ShellCraters = shellCraters, UnlimitedSupply = Rules.UnlimitedSupply,
             Ammunition = ammunition[(int)side],
+            Connection=connections?[(int)side],
             Incoming = [..incoming],
             Throws = throws.Where(t=>OriginVisible(t.From,Kind.Infantry)).ToArray(),
             Explosions = explosions.Where(e => Visible(e.At) ||
@@ -465,6 +467,7 @@ public sealed partial class Battle
         UpdateHaze();
         React();
         UpdateControl();
+        UpdateConnections();
         UpdateCampaign();
         if (!Finished)
             UpdateAssignments();
@@ -472,9 +475,9 @@ public sealed partial class Battle
         {
             foreach (var side in Enum.GetValues<Side>())
                 supply[(int)side] = Math.Min(9999, supply[(int)side] + Income(side));
-            if (Tick % DeliveryTicks == 0)
-                DeliverAmmunition();
         }
+        if (!Finished && !Rules.UnlimitedSupply && (Tick%DeliveryTicks==0 || connections!=null))
+            DeliverAmmunition();
         if (!Finished)
         {
             UpdateLines();
@@ -592,7 +595,7 @@ public sealed partial class Battle
             var opponent = occupant?.Side==piece.Side ? null : occupant;
             bool enemyHQ = opponent?.Kind==Kind.HQ;
             bool enemyGoal = piece.Assignment?.Kind==OrderKind.Attack || opponent!=null &&
-                (!Map.IsWinter || Spots(piece,opponent));
+                (!Map.TerrainSight || Spots(piece,opponent));
             bool close = opponent!=null && ApproachForMelee(piece,opponent);
             if (goal == piece.Cell || piece.Assignment is not MarchOrder and not AmbushOrder && piece.Assignment?.Kind != OrderKind.Retreat &&
                 occupied.Contains(goal) && !enemyGoal && piece.Cell.Within(goal, 1) && piece.WaitFor==null &&
@@ -609,13 +612,14 @@ public sealed partial class Battle
             var limit = piece.Automatic?.RouteLimit(View(piece.Side),piece);
             // A route must not bend around an unseen ambush. The actual
             // step below still checks physical occupancy and blocked corners.
-            var known=Map.IsWinter ? TravelObstacles(View(piece.Side),piece) :
+            var known=Map.TerrainSight ? TravelObstacles(View(piece.Side),piece) :
                 TravelObstacles(board,piece,Tick,pieces.Values);
             // Try another approach before giving up a reserved trench seat.
             if (piece.Assignment is RetreatToPost && queue.TryGetValue(id,out var delay) &&
                 Tick-delay.Since>=TicksPerSecond && delay.Next!=goal)
                 known.Add(delay.Next);
-            var corners=hidden.Length==0 ? occupied : new HashSet<Cell>(occupied);
+            var corners=Map.IsHollow ? Blocked(piece,View(piece.Side)) :
+                hidden.Length==0 ? occupied : new HashSet<Cell>(occupied);
             foreach (var guard in hidden)
                 if (guard.Side!=piece.Side) corners.Remove(guard.Cell);
             var path = piece.Assignment is RetreatToPost
@@ -658,6 +662,8 @@ public sealed partial class Battle
             moved = moved with { Target=null, Waiting=true };
         else if (piece.Assignment is TrenchOrder assault)
             moved = moved with { Assignment=assault with { Previous=piece.Cell } };
+        else if (arrived && piece.Assignment is MarchOrder { Via:Cell via } leg && next==via)
+            moved = moved with { Target=leg.First, Assignment=leg with { Via=null } };
         else if (arrived && piece.Assignment is MarchOrder march)
             moved = march.Second is Cell turn
                 ? moved with { Target = next == march.First ? turn : march.First }
@@ -781,7 +787,7 @@ public sealed partial class Battle
             }
             bool house = !actor.Entering && actor.Target is Cell site && houses.GetValueOrDefault(site)>0 &&
                 actor.Stats.Reaches(actor.Cell,site) &&
-                (!Map.IsWinter || actor.Sees(site,Tick) && ClearSight(actor.Cell,site));
+                (!Map.TerrainSight || actor.Sees(site,Tick) && ClearSight(actor.Cell,site));
             if (house)
             {
                 var cell = actor.Target!.Value;
@@ -908,7 +914,12 @@ public sealed partial class Battle
         if (pressure!=null) UpdatePressure(units,damage);
         shellCraters=terrainAfterImpact;
         if (collapsed != null)
+        {
             board = board.WithoutWalls(collapsed);
+            if (Map.IsHollow)
+                foreach (var unit in pieces.Values)
+                    pieces[unit.Id]=unit with { SightGround=new(Map,board) };
+        }
         foreach (var (id, amount) in damage)
         {
             var victim = pieces[id];

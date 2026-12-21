@@ -244,9 +244,9 @@ public partial class Main
 {
     internal void ResetSerreTest() => Restart();
 
-    internal void SerreCamera(bool wide)
+    internal void SerreCamera(bool wide,Cell? at=null)
     {
-        var centre=Location.Zones[1].Cell;
+        var centre=at ?? Location.Zones[1].Cell;
         camera.Size=wide ? overview : 10;
         focus=new(centre.X,0,centre.Y);
         Aim();

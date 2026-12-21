@@ -114,12 +114,12 @@ public sealed partial class Battle
         }
     }
 
-    private void RegroupFireOrders(bool afterDelivery=false)
+    private void RegroupFireOrders(bool afterDelivery=false,Side? supplied=null)
     {
         // Loss, partial stop or reassignment must not leave an empty slot.
         // After a shortage space overdue turns again rather than releasing
         // all missed shots at once. Schedule still respects each cooldown.
-        foreach (var group in pieces.Values.Where(p=>p.Assignment is FireOrder {Count:>1})
+        foreach (var group in pieces.Values.Where(p=>p.Assignment is FireOrder {Count:>1} && (supplied==null || p.Side==supplied))
             .GroupBy(p=>((FireOrder)p.Assignment!).Group))
             if (group.Count()!=((FireOrder)group.First().Assignment!).Count ||
                 afterDelivery && group.Any(p=>p.NextShot<=Tick))

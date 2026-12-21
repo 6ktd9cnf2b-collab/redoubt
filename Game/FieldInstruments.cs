@@ -51,6 +51,7 @@ public partial class Main
         else for (int i=0;i<2;i++) Fill(new(Size.X-49+10*i,23,5,16),tone);
 
         if (FireDrill) DrawRollingStrip();
+        else if (HollowDrill || LinkDrill) DrawDrillStrip();
         else if (session.Attempt is { } run) DrawLessonStrip(run);
         else DrawModeStrip();
         if (CanSwitch)
@@ -183,7 +184,7 @@ public partial class Main
         }
         Title($"{view.Ammunition}/{Battle.MaxAmmunition}",ammo+32,32,20,
             view.Ammunition<Kind.Heavy.Info().AmmunitionCost ? Enemy : Ivory);
-        Text($"+{view.AmmunitionDelivery} in {view.DeliverySeconds} s",ammo+33,47,12,Brass);
+        Text(view.DeliveryBlocked ? "Weg gesperrt" : $"+{view.AmmunitionDelivery} in {view.DeliverySeconds} s",ammo+33,47,12,Brass);
     }
 
     private void SquadIcon(OrderButton order,Vector2 at,Color tint)

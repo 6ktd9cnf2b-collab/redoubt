@@ -21,6 +21,13 @@ public partial class Main
 
     private void FocusExercise()
     {
+        if (HollowDrill || LinkDrill)
+        {
+            camera.Size=Math.Min(18,overview);
+            focus=HollowDrill ? new(24,0,16) : new(41,0,19);
+            Aim();
+            return;
+        }
         if (FireDrill)
         {
             camera.Size=Math.Min(22,overview);

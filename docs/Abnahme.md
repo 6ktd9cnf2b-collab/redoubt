@@ -1,3 +1,95 @@
+# Wege durch Railway Hollow
+
+**Technische Abnahme vom 21. Dezember 2026.** Die Versuche zu
+[#194](https://github.com/dr-dimitri/redoubt/issues/194) und
+[#195](https://github.com/dr-dimitri/redoubt/issues/195) liefen
+fensterlos. [Schauplatz und Quellen](Somme-1916.md#mulde-und-sicht-am-gegenhang),
+[Höhenraster](Hoehenprofile.md#sichtversuch-in-serre) und
+[Bedienung](Spielhandbuch.md#durch-die-mulde) beschreiben den Umfang.
+
+## Hang oder Mulde
+
+Startwert 1916, vier Schritte der Spieluhr je Sekunde. Für die Zeitmessung
+marschiert nur der Sanitäter. Für den Sichtvergleich steht ein zweiter
+unbewaffneter Sanitäter bei (25,16). Erster Kontakt ist der erste Eintrag
+des Marschierenden in der gegnerischen Sicht. Start (26,10) und Ziel
+(26,21) bleiben beim Seitenwechsel gleich.
+
+| Startseite | Weg | Felder, davon einsehbar | Prognose ohne Kontakt | Ankunft ohne Kontakt | Erster Kontakt mit Posten |
+|---|---|---:|---:|---:|---:|
+| Alliierte | Hang | 11 / 9 | 7,75 s | 7,75 s | 1 s |
+| Alliierte | Mulde über (19,16) | 19 / 4 | 20,5 s | 20,5 s | 15 s |
+| Deutsches Reich | Hang | 11 / 9 | 7,75 s | 7,75 s | 1 s |
+| Deutsches Reich | Mulde über (19,16) | 19 / 4 | 20,5 s | 20,5 s | 15 s |
+
+Bei **KI wählt** gingen beide Seiten mit und ohne Posten durch die Mulde.
+Fünf eingesparte Sichtfelder wiegen mit je drei Sekunden den Umweg von
+12,75 s auf. Der feste Vergleichspunkt ist öffentlich. Ein zusätzlicher
+verborgener Gegner am Zwischenziel änderte die Vorschau nicht. Das ist
+eine Wegentscheidung für diese Übung. Die zwölf Referenzläufe für die
+adaptive Zugplanung blieben unverändert.
+
+Der Gegenhang unterbricht die Sicht in beiden Richtungen. Auch bei
+Ballonaufklärung kann der Scharfschütze nicht durch die Kante feuern.
+Die entfernte schwere Artillerie konnte nach der Aufklärung einen
+Zielauftrag annehmen. Sichtmaske und Einzelabfragen stimmten überein.
+Ein gesonderter flacher Testausschnitt prüft Baum, Haus und Ruine.
+Schneespuren, Sturm und Ermüdung blieben aus. Vor einem Einsatz auf
+anderen Karten gelten die [Grenzen der Übertragung](Hoehenprofile.md#grenzen-der-übertragung).
+
+## Verbindung und Lieferung
+
+Je Seite ein Pionier, ein Infanterietrupp und ein Feldgeschütz. In allen
+vier Vergleichen bleibt B neutral. Nach 12 s ist der Graben offen. In
+drei Läufen folgt sofort der Einsturz. Ein Schuss kostet in jedem Fall
+zwei der 24 vorhandenen Einheiten. Die reguläre Lieferung bringt bei
+neutralen Zonen acht Einheiten bis höchstens 32.
+
+| Verlauf, auf beiden Seiten gleich | Eingang | Vorrat bei 30 s | Vorrat nach Eingang | Beobachtung / Eingang der ersten Meldung |
+|---|---:|---:|---:|---:|
+| Frei | 30 s | 30 | 30 | 15 / 15 s |
+| Unterbrochen, Reparatur ab 40 s | 46 s | 22 | 30 | 15 / 23 s |
+| Umleitung | 40 s | 22 | 30 | 15 / 23 s |
+| Reparatur ab 23 s | 30 s | 30 | 30 | 15 / 23 s |
+
+Die Sperre verhindert keine Schüsse aus dem Vorrat. Bei einer offenen
+Strecke gilt die [übliche Munitionsregel](Spielhandbuch.md#artilleriemunition).
+In einem zusätzlichen Lauf verschüttete eine Granate die mittlere Stelle.
+Eine nach Fälligkeit gewählte Umleitung brauchte ab dem Befehl zehn
+Sekunden. Eine inzwischen eroberte Zone zählte bei Eingang mit.
+
+Ein direkter Befehl an den arbeitenden Pionier wurde bestätigt und
+brachte ihn trotz Seitenwechsel nach B. Der abgebrochene Aushub endete
+ohne nachträgliche Freigabe. Ein veralteter Plan wurde abgewiesen.
+Eine fremde Einheit außerhalb der Sicht änderte weder Baustellen noch
+Umleitungsweg.
+
+## Wege und Verbindung ohne Fenster prüfen
+
+```sh
+./pruefen.sh
+dotnet Checks/bin/Release/net10.0/Checks.dll --mulde
+dotnet Checks/bin/Release/net10.0/Checks.dll --verbindung
+python3 build.py macos
+app=build/Redoubt.app/Contents/MacOS/Redoubt
+"$app" --headless -- --muldenprobe
+"$app" --headless -- --walzentest
+"$app" --headless -- --pakettest
+"$app" --headless -- --serretest
+```
+
+Der normale Export prüft Bedienung und Spielzustand mit dem
+Standardtreiber für den fensterlosen Betrieb. Für die Bildkontrolle
+auf dem M2 Pro lief eine [separate Metal-Testkopie](#messung-wiederholen)
+mit den gleichen Spieldaten und Forward+. In Schritt 4 `--serretest`
+durch `--muldenprobe` ersetzen. Die Bilder bei 1024 × 640 und 3456 × 2168
+zeigen in der Übersicht und bei Zoom 10 den gelben Hangweg, den
+türkisfarbenen Umweg, die rote Sichtgrenze und beide Endpunkte.
+Geprüft wurden auch die Anschlüsse vor Bestätigung und die Meldung
+während der Umleitung. Bei 1280 × 800 liefen `--startbildtest`,
+`--freie-uebung` (28 Starts) und `--sommetest` (11 von 15 Sternen).
+Ein sichtbarer Fensterwechsel und eine Befragung waren nicht Teil der Prüfung.
+
 # Serre im Spieltest und Feuerwalze
 
 **Technische Abnahme vom 21. Dezember 2026.** Alle folgenden Läufe wurden

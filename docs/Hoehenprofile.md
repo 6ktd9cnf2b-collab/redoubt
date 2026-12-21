@@ -1,10 +1,12 @@
-# Die Höhenprofile der beiden Somme-Karten
+# Höhenprofile an der Somme
 
 Das Spiel zeigt Beaumont-Hamel am Vormittag des 1. Juli 1916 und Pozières
 am 23. Juli 1916. Zeitgenössische Karten, Fotos und Geländeberichte bestimmen
 die Lage und Form der Ausschnitte. Das französische IGN liefert **heutige
 Bodenhöhen**. Für 1916 fehlen flächendeckende, taggenaue Höhenmessungen.
-Die Spielfelder sind daher Rekonstruktionen.
+Die Spielfelder sind daher Rekonstruktionen. Für den
+[Sichtversuch in Serre](#sichtversuch-in-serre) gibt es ein eigenes,
+frei gezeichnetes Höhenprofil.
 
 ## Messwerte und Rechte
 
@@ -126,4 +128,37 @@ Beide Spielmodi verwenden je Ort dasselbe Raster. Die Verkürzung des
 Niemandslands am 14. Dezember lässt die Randkoordinaten und die
 Messpunkte unverändert. Das Profil verteilt sich auf weniger Spalten.
 Die Zielgräben rücken mit dem Mittelteil der Karte nach links.
-Das Relief ändert weder Gehzeiten noch Sicht, Reichweiten oder Wertung.
+In Beaumont-Hamel und Pozières ändert das Relief weder Gehzeiten noch
+Sicht, Reichweiten oder Wertung.
+
+## Sichtversuch in Serre
+
+Die [Serre-Karte](../Core/PracticeMaps.cs) verwendet 10 × 5 relative
+Höhen von 0,08 bis 2,96 über 83 × 39 Feldabständen. Zwischen Stützpunkten
+liegen etwa 9,22 × 9,75 Felder. Weder die Meter pro Feld noch ein
+historischer Überhöhungsfaktor sind belegt. Die vier Gehölze fassen
+Baumgruppen zusammen. Ihre Dichte und die Lücken zwischen den Stämmen
+sind angenähert. Das Dorf liegt außerhalb. Grundlage sind [Luftbild,
+Geländebeschreibung und Kartenvergleich](Somme-1916.md#serre-und-railway-hollow--1-juli-1916-morgens).
+
+Nur **Mulde** ergänzt die glatte Fläche im Bereich um (22,16) um eine
+Kante. Der Zuschlag fällt von 0,36 Spieleinheiten bis zum Rand einer
+Ellipse mit Halbachsen 2,5 und 8 Feldern auf null. Das macht einen
+Gegenhang auf wenigen Feldern spielbar. Die Linie zwischen den beiden
+Augenpunkten liegt an ihren Enden 0,12 über dem Gelände, bei Gräben
+über der Brüstung. Baumfelder erhöhen die Hürde um 0,75, intakte
+Häuser um 1,00. Der Häusertest nutzt einen getrennten künstlichen
+Ausschnitt. Eine Ruine lässt den Blick wieder frei. Es gibt keine
+historische Messung dieser Sichtweiten.
+
+### Grenzen der Übertragung
+
+| Ort | Was vor einem weiteren Versuch zu prüfen ist |
+|---|---|
+| Beaumont-Hamel | Die 11 × 5 Messpunkte und die zusätzliche Absenkung der Y-Schlucht können dieselbe Mulde zweimal betonen. Bei 1,30- bzw. 1,22-facher Überhöhung zunächst beide Schultern und Übergänge mit und ohne Zusatzsenke vergleichen. Das Dorf fehlt. Einzelne Baumreste wie der Danger Tree belegen keine dichte Sichtbarriere. |
+| Pozières | Bei 11 × 5 Messpunkten und 2,54- bzw. 2,35-facher Überhöhung würde derselbe Anstiegszuschlag schon an sanften Hängen greifen. Häuser, Gärten und Baumreste sind für den 23. Juli rekonstruiert. Freie Straßenachsen, Lücken und Ruinen jeweils mit eigenen Sichtproben prüfen. |
+
+Die [Ortsdossiers](Somme-1916.md) trennen zeitgenössische Aufnahmen,
+spätere Zerstörung und Rekonstruktion. Für beide Karten fehlen vor allem
+zeitgleiche kleinräumige Höhen und Hindernisse. Die Schwellen des
+Serre-Versuchs bleiben auf dessen eigene Aufstellung beschränkt.

@@ -139,7 +139,8 @@ public partial class Lobby : Control
         GetWindow().FocusEntered += WakeDisplay;
         GetWindow().SizeChanged += WakeDisplay;
         DisplayOptions();
-        if (args.Contains("--walzentest")) _ = CheckRolling();
+        if (args.Contains("--muldenprobe")) _ = CheckDrills();
+        else if (args.Contains("--walzentest")) _ = CheckRolling();
         else if (args.Contains("--serre-probe")) _ = CheckComparison();
         else if (args.FirstOrDefault(a=>a.StartsWith("--serre-paar=",StringComparison.Ordinal)) is string pair)
         {

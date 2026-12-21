@@ -236,7 +236,7 @@ public partial class Lobby
             autonomy[(int)defaultAutonomy].TooltipText);
 
         string launch=duel ? "Netzwerk" : campaign ? "Mission starten" : practice ? "Übung starten" : "Partie starten";
-        string order=RollingSetup ? PracticeDescription :
+        string order=RollingSetup || Map==Somme.SerreHollow || Map==Somme.SerreConnection ? PracticeDescription :
             practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
             campaign ? Stage.Task(side)+(Stage.Limit>0 && Stage.Id!=Chapter.LaBoisselle ? $" Zeitlimit {Stage.Limit} s." : "") :
             MatchOrder;
@@ -258,7 +258,7 @@ public partial class Lobby
         }
         string series=practice ? "FREIE ÜBUNG" : campaign ? $"DIE SOMME · {missionIndex+1}/{Missions.Count}" :
             duel ? "1 GEGEN 1" : "AN DER SOMME";
-        return new(Artwork(Map),settings.ToArray(),Footer("Details"),
+        return new(Artwork(practice ? Practice.Maps[location] : Map),settings.ToArray(),Footer("Details"),
             Map.Name,Map.Date,series,Map.Unit(side),order,startItem,Army:side);
     }
 

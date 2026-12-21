@@ -299,7 +299,8 @@ public partial class Main
         if (waiting==guns.Length)
             return guns[0].Assignment is FireOrder first &&
                 guns.All(g=>g.Assignment is FireOrder order && order.Mode==first.Mode)
-                ? Activity(guns[0],view.Tick) : $"Keine Munition · Lieferung in {view.DeliverySeconds} s";
+                ? Activity(guns[0],view.Tick) : view.DeliveryBlocked ? "Keine Munition · Lieferweg gesperrt" :
+                    $"Keine Munition · Lieferung in {view.DeliverySeconds} s";
         string estimate = $"Munition für ca. {view.ReserveSeconds(session.Selection)} s";
         return waiting==0 ? estimate : $"{estimate}   ·   {waiting} ohne Munition";
     }

@@ -16,11 +16,13 @@ public sealed class Scenario
     public string GermanUnit { get; }
     public Flag AlliedFlag { get; init; } = Flag.UnionJack;
     public bool IsWinter { get; }
+    internal bool IsHollow { get; }
+    internal bool TerrainSight => IsWinter || IsHollow;
     public bool Allows(Side side,Kind kind) => !IsWinter || kind is Kind.Infantry or Kind.HQ || side==Side.Blue && kind==Kind.Light;
     public Flag OpposingFlag { get; init; } = Flag.BlackWhiteRed;
     public Flag Ensign(Side side) => side==Side.Blue ? AlliedFlag : OpposingFlag;
     public Board Board { get; }
-    public IReadOnlySet<Cell> Bunkers { get; }
+    public IReadOnlySet<Cell> Bunkers { get; private init; }
     internal IReadOnlySet<Cell> RoughGround { get; }
     internal TrenchLine[] Lines { get; }
     private readonly Stats light, field;
@@ -51,10 +53,11 @@ public sealed class Scenario
         : this(name, date, introduction, allied, german, terrain, null) { }
 
     internal Scenario(string name, string date, string introduction, string allied, string german,
-        string[] terrain, Zone[]? sections, Relief? winter=null)
+        string[] terrain, Zone[]? sections, Relief? winter=null, Relief? hollow=null)
     {
         IsWinter=winter!=null;
-        Profile=winter;
+        IsHollow=hollow!=null;
+        Profile=winter ?? hollow;
         if (terrain.Length == 0 || terrain.Any(row => row.Length != terrain[0].Length) ||
             string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(date) ||
             string.IsNullOrWhiteSpace(introduction) || string.IsNullOrWhiteSpace(allied) ||
@@ -126,7 +129,7 @@ public sealed class Scenario
                 rough.Add(c);
             }
         Board = new Board(rows[0].Length, rows.Length, walls, trenches, ladders,
-            IsWinter ? (from,to)=>WinterTicks(from,to) : null);
+            TerrainSight ? (from,to)=>TravelTicks(from,to) : null);
         if (zones.Count != (TrenchVictory ? 3 : 2) || Enum.GetValues<Side>().Any(side =>
             starts.Count(s => s.Side == side) != 4 ||
             starts.Count(s => s.Side == side && s.Kind == Kind.HQ) != 1) ||
@@ -193,6 +196,24 @@ public sealed class Scenario
             terrain.Select(row => new string(row)).ToArray(), sections.ToArray()) { Profile = Profile, AlliedFlag = AlliedFlag };
     }
 
+    internal Scenario WithHollow() => new(Name,Date,Introduction,AlliedUnit,GermanUnit,
+        rows,Zones.ToArray(),hollow:Profile);
+
+    internal Scenario WithConnection()
+    {
+        var copy=rows.ToArray();
+        var row=copy[Zones[1].Cell.Y].ToCharArray();
+        foreach (var side in Enum.GetValues<Side>())
+        foreach (var c in SupplyLine.Route(side).SkipLast(1))
+        {
+            if (row[c.X]!='.') throw new InvalidOperationException($"Verbindung überlagert Gelände bei {c}");
+            row[c.X]=c==SupplyLine.Rear(side) ? 'L' : '~';
+        }
+        copy[Zones[1].Cell.Y]=new(row);
+        // The short supply trench adds no new shelters.
+        return new(Name,Date,Introduction,AlliedUnit,GermanUnit,copy,Zones.ToArray()) { Profile=Profile, Bunkers=Bunkers };
+    }
+
     public char Terrain(Cell cell) => rows[cell.Y][cell.X];
     public string Unit(Side side) => side == Side.Blue ? AlliedUnit : GermanUnit;
     public Battle Create() => new(this);
@@ -203,7 +224,8 @@ public sealed class Scenario
     public const float TrenchDepth = .35f;
     public const float ValleyDepth = .48f;
     public float Grade(float x, float y) =>
-        (Profile?.Height(x/(Board.Width-1), y/(Board.Height-1)) ?? 0) + (Landmark?.Height(x,y) ?? 0);
+        (Profile?.Height(x/(rows[0].Length-1), y/(rows.Length-1)) ?? 0) + (Landmark?.Height(x,y) ?? 0)
+        + (IsHollow ? HollowRoute.Rim(x,y) : 0);
 
     public float ValleyWeight(float x, float y)
     {
@@ -239,12 +261,16 @@ public sealed class Scenario
     public int TravelTicks(Cell from, Cell to, IReadOnlySet<Cell>? shellCraters=null)
     {
         if (IsWinter) return WinterTicks(from,to);
-        if (Board.Trenches.Contains(from) && !Board.Trenches.Contains(to))
-            return 5;
+        // The board prices its links during construction. Read the source
+        // cells here, before the finished board is available.
+        int slope=IsHollow ? HollowRoute.Climb(this,from,to) : 0;
+        bool trench=Terrain(from) is '~' or 'L';
+        if (trench && Terrain(to) is not ('~' or 'L'))
+            return 5+slope;
         int ticks = shellCraters?.Contains(to)==true ? 3 : Terrain(to) switch { '=' or 'p' => 2, '~' or 'L' or 'v' => 4, _ => 3 };
-        if (from.X != to.X && from.Y != to.Y && !Board.Trenches.Contains(from))
+        if (from.X != to.X && from.Y != to.Y && !trench)
             ticks = (int)Math.Round(ticks * Math.Sqrt(2));
-        return ticks + (Crater(from) || shellCraters?.Contains(from)==true ? CraterExitTicks : 0);
+        return ticks + slope + (Terrain(from)=='O' || shellCraters?.Contains(from)==true ? CraterExitTicks : 0);
     }
 
     // Both approaches span 19 columns, 14 more than on the original
@@ -348,6 +374,8 @@ public static partial class Somme
     public static readonly Scenario Serre = BuildSerre();
     public static readonly Scenario SerreSections = Serre.WithObjectives(
         (5,[36,36,37,37,36,36,37]),(16,[41,42,42,41,41,40,40]),(29,[45,44,44,45,46,46,45]));
+    public static readonly Scenario SerreHollow = SerreSections.WithHollow();
+    public static readonly Scenario SerreConnection = SerreSections.WithConnection();
     public static IReadOnlyList<Scenario> Maps { get; } = [Beaumont, Pozieres];
     public static IReadOnlyList<Scenario> PracticeMaps { get; } = [.. Maps, LaBoisselle, Longueval, Serre];
     public static ImmutableArray<Cell> PozieresForefield { get; } = [new(34,27),new(40,28)];
