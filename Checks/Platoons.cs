@@ -48,6 +48,7 @@ internal static partial class PlatoonChecks
         Scenarios();
         Reunion();
         Maneuvers();
+        SerreCover();
         foreach (var side in new[]{Blue,Gold})
         {
             MixedOrders(side);
@@ -58,6 +59,8 @@ internal static partial class PlatoonChecks
             AidOnRetreat(side);
             ReturnToLine(side);
             TemporaryCover(side);
+            CoverPriority(side);
+            OccupiedCover(side);
         }
         Casualties();
         Transfers();

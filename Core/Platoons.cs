@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace Redoubt;
 
-public enum Mission { Position, Defend, Capture, Patrol, Retreat, Assault }
+public enum Mission { Position, Defend, Capture, Patrol, Retreat, Assault, Cover }
 
 public sealed record PlatoonOrder(Mission Task, Cell Goal, Cell? Return = null, int Zone = -1)
 {
@@ -14,6 +14,7 @@ public sealed record PlatoonOrder(Mission Task, Cell Goal, Cell? Return = null, 
         OrderKind.Patrol => Mission.Patrol,
         OrderKind.Capture => Mission.Capture,
         OrderKind.Retreat => Mission.Retreat,
+        OrderKind.Cover => Mission.Cover,
         _ => null
     };
 
@@ -24,6 +25,7 @@ public sealed record PlatoonOrder(Mission Task, Cell Goal, Cell? Return = null, 
         Mission.Patrol => "Patrouille",
         Mission.Retreat => "Rückzug",
         Mission.Assault => "Grabenangriff",
+        Mission.Cover => "Deckung",
         _ => "Position"
     };
 }
@@ -78,6 +80,11 @@ public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray
             return officer.Automatic?.AfterRetreat==true ? "Rückzug · J" : "Hält · J";
         if (officer.BoundToHouse) return "Im Haus";
         if (officer.Directed && officer.Assignment?.Kind!=OrderKind.Retreat) return "Einzelauftrag";
+        if (Order?.Task==Mission.Cover)
+        {
+            var following=view.Members(Number).Where(p=>p.CanFollowPlatoon).ToArray();
+            return $"Deckung · {following.Count(p=>view.Shelter(p.Cell))}/{following.Length}";
+        }
         if (Order?.Sweep is { } sweep)
         {
             if (Contact is { } mg) return $"MG angreifen · {mg.Detail.Length}";

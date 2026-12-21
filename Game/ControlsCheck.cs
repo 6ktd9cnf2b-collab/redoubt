@@ -31,7 +31,7 @@ public partial class Main
     {
         var commands=Commands;
         var missions=BarOrders().Select(b=>b.Order).Where(o=>CommandedPlatoon(o)!=null).ToArray();
-        if (missions.Length!=5 || missions.Any(o=>Recipients(o)!=expected) ||
+        if (missions.Length!=6 || missions.All(o=>o.Kind!=OrderKind.Cover) || missions.Any(o=>Recipients(o)!=expected) ||
             commands.Section(OrderMenu.Platoon).Entries.Any(o=>o.Action==Management.Defend) ||
             commands.Section(OrderMenu.Platoon).Entries.Count(o=>o.Kind==OrderKind.Capture)!=1)
             throw new Exception($"Zugbefehle oder Empfänger für {expected} Mitglieder");

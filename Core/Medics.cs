@@ -52,19 +52,22 @@ public sealed partial class Battle
         {
             bool direct = medic.PatientOrder!=null;
             bool standing = medic.CanRelease;
+            var group = medic.PlatoonNumber is int n ? platoons[(int)medic.Side][n] : null;
+            // From a cover post, automatic treatment is limited to neighbours.
+            bool covering=group?.Order?.Task==Mission.Cover && medic.CanFollowPlatoon;
             var updated = medic with { Treating=null };
-            if (medic.PlatoonNumber==null || medic.Treating!=null)
+            if (medic.PlatoonNumber==null || medic.Treating!=null && !covering)
                 updated = updated with { Station=null };
             pieces[medic.Id] = updated;
-            var group = medic.PlatoonNumber is int n ? platoons[(int)medic.Side][n] : null;
             bool marching=group?.Order?.Task==Mission.Retreat && medic.Assignment?.Kind==OrderKind.Retreat && medic.Target!=null;
             bool retreat=marching || medic.SupportingRetreat;
-            if (medic.Halted || medic.Response!=null || medic.Automatic is { Bunker:not null } or { Prone:true } ||
+            if (medic.Halted || medic.Response!=null || covering && medic.Station!=medic.Cell ||
+                medic.Automatic is { Bunker:not null } or { Prone:true } ||
                 medic.BoundToHouse || medic.Joining ||
                 !direct && !retreat && (medic.Target!=null || medic.Directed && !standing))
                 continue;
             var origin = group?.Leader!=null ? group.Rally : medic.AidBase ?? medic.Cell;
-            bool search = medic.SupportingRetreat || !marching && !standing && (direct || Level(medic)>=Autonomy.Support);
+            bool search = medic.SupportingRetreat || !covering && !marching && !standing && (direct || Level(medic)>=Autonomy.Support);
             var view = Observe(medic.Side);
             var blocked = Blocked(medic,view);
             HashSet<Cell>? passage=null;

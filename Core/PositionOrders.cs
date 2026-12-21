@@ -56,26 +56,89 @@ public sealed partial class Battle
     private bool Shelter(Cell cell) => houses.GetValueOrDefault(cell)>0 || Crater(cell) ||
         board.Trenches.Contains(cell) && !breaches.Contains(cell);
 
+    private Cell? NearestShelter(Piece unit,BattleView view,HashSet<Cell> reserved)
+    {
+        var blocked = Blocked(unit,view);
+        AllowPassage(unit,view,blocked,reserved);
+        var goals = board.Cells().Where(Shelter).ToHashSet();
+        goals.ExceptWith(blocked);
+        goals.ExceptWith(reserved);
+        var path = board.NearestRoute(unit.Cell,goals,blocked,breaches,unit.Garrisoned,includeHouses:true);
+        return path is { Length: >0 } ? path[^1] : null;
+    }
+
     private bool SeekCover(Piece unit, BattleView view)
     {
         if (!unit.Kind.GroundTroop())
             return false;
         if (Shelter(unit.Cell))
             return Hold(unit,completed:true);
-        var blocked = Blocked(unit,view);
-        var reserved = Reserved(unit);
-        AllowPassage(unit,view,blocked,reserved);
-        var goals = board.Cells().Where(Shelter).ToHashSet();
-        goals.ExceptWith(blocked);
-        goals.ExceptWith(reserved);
-        var path = board.NearestRoute(unit.Cell,goals,blocked,breaches,unit.Garrisoned,includeHouses:true);
-        if (path is not { Length: >0 })
+        if (NearestShelter(unit,view,Reserved(unit)) is not Cell goal)
             return false;
-        var goal = path[^1];
         if (Command(unit.Side,[unit.Id],goal,occupy:view.StandingHouse(goal)) != null)
             return false;
         pieces[unit.Id] = pieces[unit.Id] with { Assignment = new(OrderKind.Cover) };
         return true;
+    }
+
+    private string? CoverPlatoon(BattleView view,Platoon group,Piece officer,Piece[] members)
+    {
+        var reserved=new HashSet<Cell>();
+        foreach (var unit in view.Own.Where(p=>p.Id!=officer.Id))
+            ReservePlaces(unit,reserved,station:unit.PlatoonNumber!=group.Number);
+        // Check the whole selection before cancelling the officer's previous order.
+        var posts=CoverPosts(view,members,reserved,officer.Id);
+        if (posts.Count==0) return "Keine freie Deckung erreichbar";
+        if (ApplyCommand(view.Side,[officer.Id],null) is string error) return error;
+        platoons[(int)view.Side][group.Number]=group with
+        {
+            Order=new(Mission.Cover,officer.Cell), Contact=null, Returning=null, Bound=null,
+            Guard=null, Decision=null, ReleasedEnemy=null, ResumeAt=0, Regrouping=[]
+        };
+        ArrangeCover(members,posts);
+        return null;
+    }
+
+    // Cover has individual destinations but no rally point. Keep each valid
+    // reservation before finding places for new arrivals or displaced squads.
+    private Dictionary<int,Cell> CoverPosts(BattleView view,Piece[] members,HashSet<Cell> reserved,int? issuing=null)
+    {
+        var posts=new Dictionary<int,Cell>();
+        var pending=new List<Piece>();
+        foreach (var unit in members)
+        {
+            if (unit.Id!=issuing && !Available(unit)) continue;
+            if (Shelter(unit.Cell))
+            {
+                posts[unit.Id]=unit.Cell;
+                reserved.Add(unit.Cell);
+            }
+            else if (issuing==null && unit.Station is Cell post && Shelter(post) &&
+                !unit.Waiting && !view.Own.Concat(view.Contacts).Any(p=>p.Kind!=Kind.Biplane && p.Occupies(post)) &&
+                reserved.Add(post))
+                posts[unit.Id]=post;
+            else
+                pending.Add(unit);
+        }
+        foreach (var unit in pending.OrderByDescending(p=>p.Id==issuing).ThenBy(p=>p.Id))
+        {
+            // Retry an empty search once a second, staggered across the platoon.
+            if (issuing==null && unit.Station==unit.Cell && Tick%TicksPerSecond!=unit.Id%TicksPerSecond)
+                continue;
+            if (NearestShelter(unit,view,new(reserved)) is not Cell goal) continue;
+            posts[unit.Id]=goal;
+            reserved.Add(goal);
+        }
+        return posts;
+    }
+
+    private void ArrangeCover(Piece[] members,Dictionary<int,Cell> posts)
+    {
+        foreach (var member in members)
+        {
+            var unit=pieces[member.Id];
+            SetStation(unit,Available(unit) ? posts.GetValueOrDefault(unit.Id,unit.Cell) : null,false);
+        }
     }
 
     // Aim at an actual scoring cell. The next ring is a waiting area

@@ -93,6 +93,116 @@ internal static partial class PlatoonChecks
             "Rückzug verdrängt Einzelauftrag");
     }
 
+    private static void SerreCover()
+    {
+        // First platoon east of the craters at the German HQ, Serre.
+        var map=Somme.SerreSections;
+        Cell origin=new(77,20);
+        Cell[] cells=[origin,new(75,16),new(77,17),new(79,18),new(74,18),new(81,20),new(72,20),
+            new(74,20),new(79,21),new(74,22),new(76,22),new(75,24),new(77,24)];
+        Kind[] roster=[Kind.Officer,Kind.Infantry,Kind.Infantry,Kind.Infantry,Kind.Infantry,
+            Kind.Infantry,Kind.Infantry,Kind.Flame,Kind.Flame,Kind.Sniper,Kind.Sniper,Kind.Pioneer,Kind.Medic];
+        foreach (var level in Enum.GetValues<Autonomy>())
+        {
+            var game=new Battle(map,1916,BattleRules.FreePractice,map.Starts.Where(s=>s.Kind==Kind.HQ));
+            game.SetAutonomy(Blue,level);
+            var ids=roster.Select((kind,i)=>Add(game,kind,cells[i])).ToArray();
+            Require(game.Enlist(Blue,ids)==null,"Vollständiger Zug bei Serre");
+            var session=new Session(()=>game,Blue,Difficulty.Normal);
+            session.Select(ids,false);
+            Require(session.Command(origin)=="1. Zug · Position","Position beim gegnerischen HQ");
+            game.Advance();
+            if (level is Autonomy.Manual or Autonomy.Independent) session.Select([ids[0]],false);
+            Require(session.Order(session.Selection,OrderKind.Cover)=="1. Zug · Deckung","Deckung als Zugauftrag");
+            Piece[] Team()=>session.View.Members(1).OrderBy(p=>p.Id).ToArray();
+            Require(Team().Select(p=>p.Station).Distinct().Count()==13 && Team().All(p=>p.Station!=null),
+                "Deckungsziele nicht eindeutig reserviert");
+            Step(game,100);
+            var view=session.View;
+            var posts=Team().Select(p=>p.Cell).ToArray();
+            Require(posts.Distinct().Count()==13 && posts.All(view.Shelter) &&
+                view.Platoons.Single().Status(view)=="Deckung · 13/13",
+                $"Serre · {level} · {posts.Count(view.Shelter)}/13 in Deckung");
+            for (int tick=100;tick<280;tick++)
+            {
+                game.Advance();
+                Require(Team().Select(p=>p.Cell).SequenceEqual(posts),$"Serre · {level} · Deckung verlassen bei {game.Tick}");
+            }
+            Require(session.Command(origin)=="1. Zug · Position","Deckung durch neue Position ersetzen");
+            Step(game,100);
+            Require(Team()[0].Cell==origin,"Nach Deckung zum HQ marschieren");
+        }
+    }
+
+    private static void CoverPriority(Side side)
+    {
+        var empty=Field();
+        int officer=Add(empty,Kind.Officer,new(10,9),side);
+        int squad=Add(empty,Kind.Infantry,new(12,9),side);
+        Require(empty.Enlist(side,[officer,squad])==null &&
+            empty.DirectPlatoon(side,1,Mission.Position,new(22,9))==null &&
+            empty.Order(side,[officer],OrderKind.Cover)=="Keine freie Deckung erreichbar" &&
+            empty.Observe(side).Platoons.Single().Order?.Task==Mission.Position,
+            "Erfolglose Deckungssuche löscht den Zugauftrag");
+
+        var game=Field(terrain:rows=>{ rows[9][9]='O'; rows[9][15]='O'; rows[12][15]='O'; rows[5][10]='#'; });
+        int leader=Add(game,Kind.Officer,new(9,9),side);
+        int held=Add(game,Kind.Infantry,new(11,9),side);
+        int halted=Add(game,Kind.Sniper,new(12,9),side);
+        int guard=Add(game,Kind.Infantry,new(10,6),side);
+        int medic=Add(game,Kind.Medic,new(15,9),side);
+        int gun=Add(game,Kind.Field,new(5,9),side);
+        int patient=Add(game,Kind.Infantry,new(12,8),side,30);
+        Piece Unit(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
+        int[] ids=[leader,held,halted,guard,medic];
+        Require(game.Enlist(side,ids)==null && game.DirectPlatoon(side,1,Mission.Patrol,new(12,7),new(22,7))==null &&
+            game.Command(side,[guard],new(10,5),occupy:true)==null,"Patrouille und Hausbesatzung");
+        game.Order(side,[held,halted],OrderKind.Cover);
+        Require(game.Observe(side).Platoons.Single().Order?.Task==Mission.Patrol &&
+            Unit(held).Assignment?.Kind==OrderKind.Cover,"Teilauswahl ersetzt Patrouille");
+        game.Order(side,[held],OrderKind.Hold);
+        game.Order(side,[halted],OrderKind.Stop);
+        game.Order(side,[patient],OrderKind.Hold);
+        game.SetAutonomy(side,Autonomy.Support);
+        var before=Unit(gun);
+        Require(game.Order(side,[..ids,gun],OrderKind.Cover)=="1. Zug · Deckung","Zug und Geschütz");
+        Step(game,24);
+        Require(Unit(held).CanRelease && Unit(halted).Halted && Unit(guard).BoundToHouse &&
+            Unit(leader).Cell==new Cell(9,9) && Unit(medic).Cell==new Cell(15,9) && Unit(gun)==before,
+            "Deckung verdrängt Einzelauftrag oder Sanitäter verlässt seinen Platz");
+        int neighbour=Add(game,Kind.Infantry,new(16,9),side,30);
+        game.Order(side,[neighbour],OrderKind.Hold);
+        game.Advance();
+        Require(Unit(medic).Treating==neighbour && Unit(neighbour).Health>30 && Unit(patient).Health==30,
+            "Sanitäter in Deckung versorgt nur benachbarte Verwundete");
+        Require(game.Release(side,ids)==2,"Freigabe hebt Zugdeckung auf");
+        Step(game,45);
+        var view=game.Observe(side);
+        Require(view.Platoons.Single().Status(view)=="Deckung · 3/4" &&
+            view.Members(1).Count(p=>p.Cell==new Cell(15,12))==1,"Freier Deckungsplatz oder Wartender fehlt");
+        int posted=view.Members(1).Single(p=>p.Cell==new Cell(15,12)).Id;
+        int waiting=posted==held ? halted : held;
+        Require(game.Command(side,[posted],new(20,12))==null,"Deckungsplatz räumen");
+        Step(game,60);
+        Require(Unit(waiting).Cell==new Cell(15,12),"Frei gewordene Deckung nicht nachbesetzt");
+    }
+
+    private static void OccupiedCover(Side side)
+    {
+        var game=Field(terrain:rows=>{ rows[9][12]='O'; rows[9][5]='O'; rows[14][10]='O'; });
+        int leader=Add(game,Kind.Officer,new(10,9),side);
+        int soldier=Add(game,Kind.Infantry,new(10,14),side);
+        Piece Unit(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
+        Require(game.Enlist(side,[leader,soldier])==null &&
+            game.DirectPlatoon(side,1,Mission.Cover)==null && Unit(leader).Station==new Cell(12,9),
+            "Nächste Deckung nicht reserviert");
+        int guard=Add(game,Kind.Infantry,new(12,9),side);
+        game.Order(side,[guard],OrderKind.Hold);
+        Step(game,35);
+        Require(Unit(leader).Cell==new Cell(5,9) && Unit(soldier).Cell==new Cell(10,14) &&
+            Unit(guard).Cell==new Cell(12,9),"Verlorenen Platz ersetzen und belegte Deckung halten");
+    }
+
     private static void TemporaryCover(Side side)
     {
         var house=Field(terrain:rows=>rows[9][10]='#');

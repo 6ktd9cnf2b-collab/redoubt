@@ -80,6 +80,22 @@ public partial class Lobby
                 Press(Key.R);
                 Require(session.Match!=match && session.Match.Rolling==null && session.Match.Tick==0 &&
                     session.View.Ammunition==Battle.StartingAmmunition,"Neustart");
+                if (session.Match.Paused) Press(Key.Enter);
+                var troops=session.View.Members(1).ToArray();
+                session.Select(troops.Select(p=>p.Id),false);
+                active._Process(0);
+                active.CheckMissionButtons(troops.Length);
+                Click(active.DirectButton(Key.D).GetCenter());
+                Require(active.ActiveOrder(Key.D) && session.View.Platoons.Single().Order?.Task==Mission.Cover,
+                    "Deckung über die Zugauswahl");
+                session.Select([session.View.Platoons.Single().Leader!.Value],false);
+                Click(active.ZoneBadge(1),MouseButton.Right);
+                Require(!active.ActiveOrder(Key.D) && session.View.Platoons.Single().Order?.Zone==1,
+                    "Einnahme ersetzt Deckung");
+                Press(Key.D);
+                active._Process(Session.StepSeconds);
+                Require(active.ActiveOrder(Key.D) && session.View.Platoons.Single().Order?.Task==Mission.Cover,
+                    "Deckung über den Offizier");
                 Return();
                 await Frame();
                 Pick(practiceSetups[1]);
