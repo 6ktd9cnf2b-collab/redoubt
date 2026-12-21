@@ -41,7 +41,8 @@ public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Ob
 
 public sealed partial class CampaignRun(CampaignMission mission,Side player)
 {
-    internal const int SerreHoldTicks=30*Battle.TicksPerSecond;
+    public const int SerreHoldTicks=30*Battle.TicksPerSecond;
+    public SerreProgress? Serre { get; private set; }
     public CampaignMission Mission { get; } = mission;
     public Side Player { get; } = player;
     public int Held { get; private set; }
@@ -64,6 +65,7 @@ public sealed partial class CampaignRun(CampaignMission mission,Side player)
 
     internal void Register(IEnumerable<Piece> units)
     {
+        if (Mission.Id==Chapter.Serre && !Duel) Serre=new(Player,units);
         if (Mission.IsWinter)
         {
             RegisterColumn(units);
@@ -100,6 +102,7 @@ public sealed partial class CampaignRun(CampaignMission mission,Side player)
                 break;
             case Chapter.Serre:
                 Held=control[1]==Player ? Held+1 : 0;
+                Serre?.Update(tick,control[1],Held);
                 Bonus=count>=2;
                 success=Held>=SerreHoldTicks;
                 break;

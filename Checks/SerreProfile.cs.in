@@ -1,0 +1,98 @@
+// Installed only in the two disposable profiling builds by serre_profile.py.
+using Godot;
+using Redoubt;
+using System;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading.Tasks;
+using Side = Redoubt.Side;
+
+public partial class Lobby
+{
+    private async Task ProfileSerre()
+    {
+        try
+        {
+            string scene=OS.GetCmdlineUserArgs().Single(a=>a.StartsWith("--kamera=")).Split('=')[1];
+            await Frame();
+            campaign=true;
+            missionIndex=CampaignMission.All.Single(m=>m.Id==Chapter.Serre).Index;
+            side=Side.Blue;
+            difficulty=Difficulty.Schwer;
+            defaultAutonomy=Autonomy.Support;
+            Launch(null);
+            var active=game!;
+            active.SetProcess(false);
+            Engine.MaxFps=0;
+            await Frame();
+            await active.ProfileSerre(scene);
+            GetTree().Quit();
+        }
+        catch (Exception e) { GD.PrintErr(e); GetTree().Quit(1); }
+    }
+}
+
+public partial class Main
+{
+    internal async Task ProfileSerre(string scene)
+    {
+        if (DisplayServer.GetName()!="headless" || RenderingServer.GetRenderingDevice()==null ||
+            session.Match.Seed!=1916 || Enum.GetValues<Side>().Any(s=>
+            session.Match.Observe(s).Own.Count(p=>p.Kind.GroundTroop())!=39))
+            throw new Exception("Offscreen-Gerät oder Aufstellung fehlt");
+        Resume();
+        void Orders()
+        {
+            if (view.Tick is not (4 or 8 or 12)) return;
+            int number=view.Tick/4;
+            int id=view.Platoons.Single(p=>p.Number==number).Leader!.Value;
+            session.Select([id],false);
+            session.Order(session.Selection,OrderKind.Capture,1);
+            if (session.View.Platoons.Single(p=>p.Number==number).Order?.Zone!=1)
+                throw new Exception("Befehl für B fehlt");
+        }
+        var anchor=scene=="Start" ? view.Own.Single(p=>p.Id==view.Platoons[1].Leader).Cell : Location.Zones[1].Cell;
+        camera.Size=scene=="Karte" ? overview : 10;
+        if (scene!="Karte") focus=new(anchor.X,0,anchor.Y);
+        Aim();
+        var pose=camera.Transform;
+        int offset=scene=="B" ? 96 : 0;
+        while (view.Tick<offset)
+        {
+            Orders();
+            _Process(Session.StepSeconds);
+            if (session.Ended) throw new Exception("Vorzeitige Entscheidung");
+        }
+        var viewport=GetViewport().GetViewportRid();
+        var field=fieldViewport?.GetViewportRid() ?? default;
+        RenderingServer.ViewportSetMeasureRenderTime(viewport,true);
+        if (field.IsValid) RenderingServer.ViewportSetMeasureRenderTime(field,true);
+        for (int i=0;i<60;i++)
+        {
+            _Process(0);
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        }
+        GD.Print($"SZENE {scene} · {GetWindow().Size} · Zoom {camera.Size} · {camera.Transform} · {view.Tick}");
+        var output=new string[480];
+        long last=Stopwatch.GetTimestamp();
+        for (int i=0;i<output.Length;i++)
+        {
+            int before=view.Tick;
+            if (i%4==0) Orders();
+            _Process(Session.StepSeconds/4);
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            long now=Stopwatch.GetTimestamp();
+            if (camera.Transform!=pose || view.Tick!=offset+(i+1)/4 || session.Ended)
+                throw new Exception($"Kamera oder Takt abweichend · {view.Tick}");
+            double frame=Stopwatch.GetElapsedTime(last,now).TotalMilliseconds;
+            last=now;
+            double plan=view.Tick!=before && before%4==0 ? session.PlanMs : 0;
+            double step=view.Tick!=before ? session.StepMs : 0;
+            double gpu=RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport);
+            if (field.IsValid) gpu+=RenderingServer.ViewportGetMeasuredRenderTimeGpu(field);
+            output[i]=FormattableString.Invariant($"MESSUNG {scene},{i},{view.Tick},{plan:F6},{step:F6},{frame:F6},{gpu:F6}");
+        }
+        foreach (var row in output) GD.Print(row);
+        GD.Print($"PROFIL OK · {scene}");
+    }
+}

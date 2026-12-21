@@ -222,6 +222,7 @@ public sealed partial class Battle
         var door = doors.FirstOrDefault(c=>board.PassingPlaces(c,occupied,breaches).Any(),doors[0]);
         int id = nextId;
         Add(post.Side,kind,door,Tick);
+        if (kind.GroundTroop()) Campaign?.Serre?.Arrived(post.Side,id);
         var groups = platoons[(int)post.Side];
         if (job.PlatoonNumber is int number && groups.TryGetValue(number,out var group))
         {

@@ -29,6 +29,11 @@ public partial class Main
         }
         if (session.Match.Campaign is { } run)
         {
+            if (run.Serre!=null)
+            {
+                DrawSerreStrip(run);
+                return;
+            }
             var m=run.Mission;
             int limit=m.Limit;
             Title(duel!=null ? $"1 gegen 1   ·   {m.Name}" :
@@ -80,6 +85,11 @@ public partial class Main
                 Row($"1 gegen 1   ·   {m.Name}",-16,Brass,20);
                 Row(m.Task(Player),17,Ivory);
                 Row(run.Result,53,Muted);
+                return;
+            }
+            if (run.Serre is { } progress)
+            {
+                DrawSerreDialog(c,run,progress);
                 return;
             }
             Row(m.Task(Player),-29,Ivory,18);

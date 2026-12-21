@@ -243,6 +243,9 @@ public partial class Lobby
             Press(Key.Escape);
             Require(map.Current.Match.Paused,"Pausenzustand bleibt");
             await LeaveMatch(map);
+            // Stopping the last Ogg stream queues a fade-out on the audio
+            // thread. Give the mixer time to retire it before quitting.
+            await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);
             GD.Print("SOMMETEST OK");
             GetTree().Quit();
         }

@@ -139,6 +139,41 @@ sich der Blick auf die Ausbildung in der Kaserne. Der Spielablauf der
 Kampagne und die [historischen Schauplätze](Somme-1916.md) sind getrennt
 dokumentiert.
 
+#### Serre · Wann zählt die Haltezeit?
+
+Nimm mit einem deiner drei Züge **B** ein. Du gewinnst, sobald dir B
+30 Sekunden am Stück gehört. Dafür hast du 300 Sekunden, einschließlich
+des letzten Viertelsekundenschritts. Ein Sieg bis einschließlich Sekunde
+105 bringt einen Zusatzstern. Gehört dir beim Sieg auch A oder C, bekommst
+du einen weiteren Stern.
+
+Zur Einnahme muss deine Seite zehn Sekunden allein im Graben stehen.
+Sobald dir B gehört, darfst du deine Trupps abziehen. **Die Haltezeit läuft
+auch im leeren oder umkämpften Graben weiter.** Die Zahl unter B und der
+Balken in der Missionsleiste zeigen, wie lange du B schon hältst. Daneben
+steht, wie viel Zeit der Gegner noch für die Rückeroberung braucht.
+Rückt ein eigener Trupp rechtzeitig in den Graben nach oder zieht der
+Gegner ab, bricht die Rückeroberung ab. Erst wenn die Gegenseite zehn
+Sekunden ununterbrochen allein im Graben war, wechselt B den Besitzer
+und deine Haltezeit beginnt bei der nächsten Einnahme wieder bei null.
+
+![Die Alliierten halten B seit 8,5 Sekunden. Der Gegner braucht noch 9,75 Sekunden zur Rückeroberung.](screenshots/spiel/serre-haltezeit.png)
+
+*Hier brauchst du Verstärkung. Dir fehlen noch 21,5 Sekunden. Der Gegner
+kann B schon in 9,75 Sekunden zurückerobern.*
+
+Fehlen dir zum Sieg noch zwei Sekunden und dem Gegner zur Rückeroberung
+noch drei, gewinnst du auch ohne Ablösung. Bei Gleichstand wechselt der
+Besitz zuerst. Schicke in diesem Fall rechtzeitig einen Trupp nach B.
+
+Nach der Partie siehst du den letzten Besitzwechsel, deine längste
+Haltezeit und die verdienten Sterne. Unter **Starttrupps** zählen die
+Verluste unter den 39 Einheiten vom Beginn der Mission, auch wenn du
+die Züge später umstellst. **Ersatz** zählt Verluste unter den im
+Spiel ausgebildeten Trupps. Bestellungen in der Warteschlange zählen
+noch nicht. Prüfe für den Zug mit den meisten Verlusten, ob du seinen
+Anmarsch besser decken oder ihn früher ablösen kannst.
+
 ### Kampagne „Karpatenwinter 1915“
 
 Wähle **Kampagnen → Karpatenwinter**. Unten links auf dem Plakat

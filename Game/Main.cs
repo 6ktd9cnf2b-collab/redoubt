@@ -66,11 +66,29 @@ public partial class Main : Node3D
     private bool CanSwitch => session.Match.Rules.SwitchSides;
     private string ModeName => Connection!=null ? "1 gegen 1" : session.Attempt?.Lesson.ModeName ?? (Stage is {Opponent:false} ? "Ohne Gegner" : Practice ? "Freie Übung" : Level.ToString());
 
+    // Compile the initial platoon and planner paths once during loading.
+    // This scratch battle has no policy binding, recorder, save or UI.
+    private static bool serrePrepared;
+    private void PrepareSerre()
+    {
+        if (session.Match.Campaign is not { Serre:not null } run) return;
+        // Show an officer's command bar in the briefing. Its first draw
+        // otherwise coincides with the first order during play.
+        session.Select([view.Platoons[0].Leader!.Value],false);
+        if (serrePrepared) return;
+        var preview=new Session(()=>run.Mission.Create(InitialSide,1916),InitialSide,Level);
+        preview.Step();
+        preview.Select([preview.View.Platoons[0].Leader!.Value],false);
+        preview.Order(preview.Selection,OrderKind.Capture,1);
+        preview.Step();
+        serrePrepared=true;
+    }
+
     public override void _Ready()
     {
         var args=OS.GetCmdlineUserArgs();
         bool benchmark = args.Contains("--benchmark");
-        bool scripted = benchmark || args.Any(a=>a is "--bedienung" or "--abnahme" or "--pakettest"
+        bool scripted = benchmark || args.Any(a=>a is "--bedienung" or "--abnahme" or "--pakettest" or "--serretest"
             or "--la-boisselle" or "--uebungskarten" or "--freie-uebung" or "--beendentest");
         if (Connection!=null)
             StartNetwork(Connection);
@@ -97,6 +115,7 @@ public partial class Main : Node3D
         if (CanSwitch) session.Match.SetSuccession(Player.Other(),platoonBook.Mode);
         session.Match.Paused = Connection==null;
         view = session.View;
+        PrepareSerre();
         BeginPlaytest();
         lastCapture = new int[Location.Zones.Count];
         GetWindow().MouseExited += LeaveWindow;
@@ -248,6 +267,7 @@ public partial class Main : Node3D
         if (session.Attempt?.AwaitingPrediction==true) return;
         if (disconnected!=null) return;
         leaveMenu=false;
+        if (briefing && session.Match.Campaign?.Serre!=null) session.Selection.Clear();
         briefing = false;
         session.Match.Paused = false;
         ShowActions();

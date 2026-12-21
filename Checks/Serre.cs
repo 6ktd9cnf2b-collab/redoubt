@@ -10,6 +10,7 @@ internal static class SerreChecks
     internal static void Run()
     {
         SerreSeries.CheckReplay();
+        ReinforcementBudget();
         foreach (var side in Enum.GetValues<Side>())
         {
             var map=Somme.SerreSections;
@@ -17,10 +18,75 @@ internal static class SerreChecks
             Reports(empty);
             PublicControl(empty);
             HiddenOrders(side);
+            SerreTrial.Boundaries(side);
+            foreach (var level in Enum.GetValues<Autonomy>())
+            {
+                var match=new Session(()=>SerreTrial.Stage.Create(side,1916),side,Difficulty.Schwer);
+                match.Match.SetAutonomy(side,level);
+                SerreTrial.Individual(match);
+            }
+            Replacements(side);
+            OtherModes(side);
             SerrePlanChecks.Run(side);
             SerreHistoryChecks.Run(side);
         }
-        Console.WriteLine("SERRE OK · Befehle, Wiederholung, Schwerpunkt, Sichtverlust und Neustart");
+        Console.WriteLine("SERRE OK · Befehle, Wiederholung, Schwerpunkt, Sichtverlust, Besitz, Verluste und Spielarten");
+    }
+
+    private static void ReinforcementBudget()
+    {
+        // League regression. Gold replaces an officer in an idle barracks
+        // just before checking the price of an airfield in the same pass.
+        var battle=new Battle(Somme.TrenchMaps[0],1917);
+        for (int i=0;i<=480;i++)
+        {
+            BattlePlanner.Play(battle,Side.Blue,Difficulty.Normal);
+            BattlePlanner.Play(battle,Side.Gold,Difficulty.Leicht);
+            if (i==480) Check(battle.Observe(Side.Gold).Supply==82,"Nachschub nach Offiziersbestellung");
+            battle.Advance();
+        }
+    }
+
+    private static void Replacements(Side side)
+    {
+        var game=SerreTrial.Stage.Create(side,1916);
+        var initial=game.Observe(side).Own.First(p=>p.Kind==Kind.Infantry);
+        var ledger=game.Campaign!.Serre!;
+        foreach (var army in Enum.GetValues<Side>())
+        {
+            game.Add(army,Kind.Barracks,new(game.Map.Base(army).X,15),0);
+            int school=game.Observe(army).Own.Single(p=>p.Kind==Kind.Barracks).Id;
+            Check(game.Train(army,school,Kind.Pioneer)==null,"Nachbestellung");
+        }
+        Check(ledger.Recruited==0,"wartende Ausbildung");
+        for (int i=0;i<120;i++) game.Advance();
+        var state=game.Observe(side);
+        var recruit=state.Own.Single(p=>p.Kind==Kind.Pioneer && p.PlatoonNumber==null);
+        Check(ledger.Recruited==1 && ledger.Losses(state)==(0,0,0,0),"eigene fertig ausgebildete Trupps");
+        BattleView Without(params int[] ids) => state with { Own=[..state.Own.Where(p=>!ids.Contains(p.Id))] };
+        Check(ledger.Losses(Without(recruit.Id))==(0,1,0,0) &&
+            ledger.Losses(Without(initial.Id,recruit.Id))==(1,1,initial.PlatoonNumber,1),"getrennte Verluste");
+    }
+
+    private static void OtherModes(Side side)
+    {
+        var entry=LessonBook.Entries.Single(e=>e.Id==LessonBook.Leader);
+        var book=new Session(LessonBook.Open(new(entry.Id,entry.Version,side,LessonBook.ReferenceSeed,LessonMode.Guided)));
+        var practice=Practice.Create(Somme.SerreSections,1916);
+        var duel=Battle.TwoPlayers(new(Practice.Maps.ToList().IndexOf(Somme.Serre),DuelMode.Trenches,side),1916);
+        foreach (var battle in new[]{book.Match,practice,duel})
+        {
+            Check(battle.Map==Somme.SerreSections && battle.Campaign==null && !battle.Rules.Computer,
+                "Serre außerhalb der Kampagne");
+            for (int i=0;i<16;i++)
+            {
+                BattlePlanner.Play(battle,side.Other(),Difficulty.Schwer);
+                battle.Advance();
+            }
+            Check(battle.Observe(side.Other()).Platoons.All(p=>p.Order==null),"fremde Zugbefehle");
+        }
+        Check(practice.Rules.SwitchSides && !duel.Rules.SwitchSides && duel.Rules.Score &&
+            book.Attempt!=null,"Regeln für Übung, Duell und Heft");
     }
 
     private static void Reports(BattleView start)

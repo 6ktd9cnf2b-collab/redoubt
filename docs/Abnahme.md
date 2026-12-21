@@ -1,3 +1,184 @@
+# Serre · Haltezeit und macOS-Export · 21. Dezember 2026
+
+**In allen zwölf Partien stimmten Spielkern und Export überein.**
+Die [Partieprotokolle](Serre-191-Partien.csv) enthalten fünf Siege und
+sieben Niederlagen. Die Prüfung zu [#190](https://github.com/dr-dimitri/redoubt/issues/190)
+und [#191](https://github.com/dr-dimitri/redoubt/issues/191) lief ohne Fenster.
+Zum Einsatz kamen ein Apple M2 Pro mit macOS 27.3 (26C62), Godot 4.8 .NET
+(`6b1d9928d`) und das .NET SDK 10.0.405. Die reguläre signierte App lief
+mit `--headless`. Für die Bilder und Zeitmessungen renderte eine getrennte
+Testkopie mit Metal 4.0 und Forward+ in den Bildspeicher. Die Präsentation
+am Bildschirm, VSync und der Wechsel zwischen macOS-Schreibtischen sind
+damit nicht geprüft.
+
+## Besitz und Abrechnung
+
+`--serre` und der Export mit `--serretest` bewegen auf beiden Seiten
+Infanterie an den Enden des Grabens. In diesen festen Lagen ruht der
+Gegnerplaner. Bewegung, Besetzung und Wertung laufen im normalen Spielkern.
+Ein Takt dauert 0,25 Sekunden. Die Einnahme zählt als erster Haltetakt.
+
+| Lage | Beobachtung auf beiden Seiten |
+| --- | --- |
+| Referenz mit Startwert 1926 | B gehört dem Spieler ab 153,75 s. Ab 159,25 s ist B leer. Der 120. Haltetakt bringt bei 183,5 s den Sieg. |
+| Gegenwehr und Abbruch | Beide Seiten im Graben blockieren die Einnahme. Nach dem eigenen Abzug beginnt der Gegner. Bricht er nach 15 Takten ab, läuft die Haltezeit weiter. |
+| Rückeroberung | Nach 39 Takten fehlen dem Gegner 0,25 s. Erst der 40. Takt beendet den Besitz. Die längste eigene Serie bleibt mit 15,25 s erhalten. |
+| Beide Uhren enden gleichzeitig | Bei 119 Haltetakten und 39 gegnerischen Einnahmetakten wechselt zuerst der Besitz. Die Partie geht weiter. |
+| 300-Sekunden-Frist | Übernahme bei 270,25 s reicht zum Sieg im letzten Takt. Bei 270,5 s bleiben nur 119 Takte. |
+
+Die Verlustrechnung folgt den Kennungen der 39 eigenen Starteinheiten
+und ihrer ursprünglichen Zugzuordnung. Eine Zugauflösung kostet keine
+Einheit. Der Test lässt beide Seiten Pioniere ausbilden und prüft mit
+gezielt entfernten Einträgen in der eigenen Sicht den Verlust eines
+Starttrupps und eines Ersatztrupps. Nur ausgelieferter eigener Ersatz zählt.
+Die Missionsleiste liest den öffentlichen Besitz, die öffentliche Einnahme
+und eigene Trupps. Das Entfernen aller gegnerischen Kontakte ändert den
+Text in keiner Prüflage.
+
+## Export und Bedienung
+
+Startwert 1916, F2 „Unterstützt“, klassische Zielwahl. In Takt null gehen
+die Züge 1, 2 und 3 über ihre Offiziere nach B. Der Export bekommt
+Rechtsklicks auf die Raute. Der Kern bekommt den entsprechenden
+Einnahmeauftrag. Nach „Neu starten“ läuft jede Kombination ohne Befehle
+bis zur Niederlage bei 300 s. Gespeicherte Bestwerte der ersten drei
+Missionen, die Freischaltung von Pozières und die Serre-Sterne blieben
+beim erneuten Laden erhalten. Dafür nutzt der Test eine eigene, temporäre
+Kampagnendatei.
+
+| Spielerseite | Gegner | Entscheidung mit Angriff | Sterne | Verluste von 39 |
+| --- | --- | ---: | ---: | ---: |
+| Alliierte | Leicht | Sieg nach 69,5 s | 2 | 12 |
+| Alliierte | Normal | Sieg nach 68,5 s | 2 | 19 |
+| Alliierte | Schwer | Niederlage nach 300 s | 0 | 33 |
+| Deutsches Reich | Leicht | Sieg nach 79,25 s | 2 | 19 |
+| Deutsches Reich | Normal | Sieg nach 58 s | 2 | 17 |
+| Deutsches Reich | Schwer | Sieg nach 75,5 s | 2 | 17 |
+
+Die zwölf Zeilen mit `SERRE-LAUF` waren bytegleich. Die CSV nennt die
+Befehle mit Takt und Zugnummer. `84:1B` schickt Zug 1 in Takt 84 nach B,
+`0:1R45/17` weist ihm zu Beginn die Position (45, 17) zu. Der Prüfer
+liest geänderte KI-Zugaufträge nach dem Schritt aus der Gegensicht.
+Diese Daten bleiben im Prüfprotokoll. Die Spalte „Besitzwechsel“ erfasst
+alle drei Gräben nach jedem Takt.
+
+```sh
+./pruefen.sh
+python3 build.py macos
+app=build/Redoubt.app/Contents/MacOS/Redoubt
+"$app" --headless -- --pakettest
+dotnet Checks/bin/Release/net10.0/Checks.dll --serre-abnahme > kern.log
+"$app" --headless -- --serretest > export.log
+grep '^SERRE-LAUF ' export.log | diff -u kern.log -
+```
+
+- Auf beiden Seiten ließen sich alle F2-Stufen über das Menü einstellen.
+  In 16 Kombinationen aus Seite, Stufe und Modelloption überstand der
+  Einzelhalt einen Zugauftrag. Die beiden anderen eigenen Züge blieben
+  ohne Befehl. Nur auf Stufe 4 erhielt ein abgetrennter eigener Trupp
+  selbstständig ein Ziel.
+- Die ausgelieferte App enthält keine Gewichte. Mit eingeschalteter Option
+  meldete sie „Kein Modell enthalten“ und spielte auf allen Stufen identisch
+  zur klassischen KI. Eine separate Testkopie enthielt die lokalen
+  CPU-Modelle `f9580b28` für den Gegner und `993dc782` für Stufe 4.
+  Mit einem freien Trupp je Seite gab es bei eingeschalteter Option
+  pro Seite vier Auswertungen auf den Stufen 1 bis 3 und acht auf Stufe 4.
+- Bilder und Eingaben bei 1024 × 640 und im Vollbildformat 3456 × 2168,
+  jeweils mit beiden Seiten auf Schwer, bei Zoom 10 und in der Übersicht.
+  Alle 24 Rechtsklicks auf B in Kopfzeile, Spielfeld und Minikarte führten
+  zum richtigen Zugauftrag. Bei der gestaffelten Eröffnung nach 1, 2 und
+  3 Sekunden zeigten die [beiden Uhren](screenshots/spiel/serre-haltezeit.png)
+  8,5 s eigenen Besitz und 9,75 s bis zum Verlust. Karte und Leiste zeigen
+  nun dieselbe Restzeit. Die alliierte Niederlage nannte 18 s als längste
+  Haltezeit und 33 Verluste. Der deutsche Sieg brachte drei Sterne bei
+  15 Verlusten.
+- Der zusätzliche Somme-Bedientest erreichte 11 von 15 Sternen über
+  alle fünf Missionen. Im ersten Versuch fehlten die Audioquellen, weil
+  das Spiel sie im Headless-Modus ausspart. Für `--sommetest` mit einem
+  aktiven Renderer mischt der stumme Treiber jetzt auch den Raumklang.
+  Stereorichtung, Entfernung, Stimmen und Kampagnenablauf bestanden.
+
+## Vergleich der anderen Spielarten mit `9e9e389`
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `--sommetest` | Nur Serre änderte sich. Alliierte von 78 s und zwei Sternen auf 99,25 s und drei Sterne. Deutsches Reich von 57,75 s auf 74,75 s bei zwei Sternen. |
+| `--wechsel 12` | Identisch über 96 Durchläufe, 13.447 Eingaben und 67.136 Schritte. |
+| `--liga 10`, `--spiegel 40`, `--autonomie 20` | Nach der unten beschriebenen Korrektur je 240 abgeschlossene Partien. Jede Zeile stimmt mit der korrigierten Kontrolle überein. |
+| `--winter-serie`, `--netzwerk` | Identische Ausgaben für 144 Winterpartien und den Netzwerktest einschließlich aller drei Serre-Spielarten. |
+| `--uebungsheft`, `--zuege` | Identische Ausgaben. Zusätzlich prüft `--serre` Führungswechsel, freie Übung und Grabenduell mit beiden Seiten ohne Kampagnenplaner. |
+
+Die unveränderte Ausgangsversion brach in allen drei langen Serien mit
+„Zu wenig Nachschub“ ab. Bei Beaumont-Hamel mit Gräben, Startwert 1917,
+Normal gegen Leicht, bezahlte Gold in Takt 480 einen Ersatzoffizier.
+Der Planer hielt noch 182 Punkte für verfügbar und versuchte, für 150
+einen Flugplatz zu bauen. Tatsächlich blieben 82. Nach einer erfolgreichen
+Ersatzbestellung liest er jetzt den Bestand neu. Ein fester Test wiederholt
+diesen Ablauf. Für den Vergleich erhielt eine getrennte Kopie von
+`9e9e389` ausschließlich diese Korrektur.
+
+## Zeitmessung mit Metal und Forward+
+
+[Alle 2.880 Bilder](Serre-191-Bildzeiten.csv) bei 1920 × 1200, Alliierte
+auf Schwer, Startwert 1916, je 39 Einheiten. Die Züge 1 bis 3 erhalten
+in den Takten 4, 8 und 12 den Auftrag für B. Die protokollierten
+Kameratransformationen stimmten für jedes Paar überein. Start zeigt
+Zug 2 bei Zoom 10, Karte die Übersicht bei 63,72, B den Kampf bei Zoom 10.
+Start und Karte laufen von Takt 0 bis 120, B von 96 bis 216.
+
+Alle Zeiten in Millisekunden als **Median / P95 / P99** nach 60
+Aufwärmbildern ohne Zeitschritt. Ein Prozess je Szene und Stand, vier
+Bilder pro Viertelsekundenschritt. Die Planung umfasst 30 Aufrufe von
+`BattlePlanner.Play`, der Schritt 120 Aufrufe von `AdvanceTurn` einschließlich
+Planung. Die Nullen der jeweils übrigen Bilder sind ausgelassen. Bei 30
+Planungen ist P99 der Höchstwert. Die Bildzeit umfasst 480 Intervalle bis
+`FramePostDraw`. Die GPU-Spalte summiert die von Godot gemessenen
+Viewport-Zeiten. Sie ist getrennt von der Bildzeit zu lesen.
+
+| Kamera | Stand | KI-Planung | Schritt | Bild | GPU |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Start | 9e9e389 | 0,30 / 5,74 / 26,13 | 5,91 / 8,76 / 11,66 | 8,88 / 18,40 / 23,23 | 6,95 / 7,81 / 7,91 |
+| Start | Neu | 0,46 / 6,91 / 7,30 | 6,33 / 9,39 / 14,12 | 9,26 / 19,60 / 25,32 | 7,00 / 7,89 / 8,12 |
+| Karte | 9e9e389 | 0,31 / 6,01 / 25,42 | 5,86 / 8,96 / 12,62 | 14,19 / 23,71 / 28,71 | 11,13 / 12,06 / 12,41 |
+| Karte | Neu | 0,47 / 7,31 / 7,57 | 6,40 / 9,57 / 17,67 | 14,87 / 26,18 / 31,64 | 11,86 / 12,96 / 13,39 |
+| B | 9e9e389 | 0,36 / 5,69 / 8,44 | 3,45 / 6,81 / 10,02 | 9,52 / 17,21 / 21,06 | 7,44 / 8,37 / 8,50 |
+| B | Neu | 0,41 / 7,18 / 12,18 | 3,51 / 8,71 / 13,65 | 10,67 / 19,96 / 25,33 | 7,95 / 8,93 / 9,35 |
+
+Der erste Schritt kostete im Zwischenstand bei Zoom 10 ein Bild von
+121,23 ms. Jetzt laufen zwei Schritte in einer getrennten Partie beim
+ersten Laden von Serre. Die Einweisung zeigt die Befehlsleiste eines
+Offiziers. „Losspielen“ entfernt diese Auswahl. Die Vorbereitung verlagert
+Arbeit in die Ladezeit. Beim ersten Schritt sank die Bildzeit von 97,65 ms
+in der Ausgangsversion auf 46,12 ms, beim ersten gezeichneten Zugauftrag
+von 73,40 auf 25,32 ms. Im Kampf bei B stieg P99 der Bildzeit um 4,27 ms.
+Der teuerste Planungstakt dort benötigte 12,18 ms, das längste Bild
+31,29 ms. In der Übersicht dauerte Bild 343 einmal 63,47 ms. In diesem
+Schritt lief keine KI-Planung. In einem weiteren Durchlauf mit derselben Kamera
+und denselben Befehlen dauerte das Bild 29,93 ms. Die einzelne Spitze
+bleibt in der Messreihe. Die Ergebnisse gelten für diese Folge und dieses Gerät.
+
+### Messung wiederholen
+
+1. Godot `6b1d9928d` mit `git archive` in ein eigenes Verzeichnis entpacken.
+   `python3 Checks/serre_metal.py <Godot-Kopie>` ergänzt den fensterlosen
+   Display-Server um Metal ohne Ausgabefläche. Die Testvorlage mit
+   `scons platform=macos target=template_release arch=arm64 module_mono_enabled=yes metal=yes vulkan=no opengl3=no angle=no accesskit=no lto=none optimize=speed -j8`
+   bauen.
+2. Für den Bildtest die reguläre App kopieren. Für die Zeitmessung je
+   Stand ein separates Archiv von Redoubt mit `python3 Checks/serre_profile.py <Redoubt-Kopie>`
+   instrumentieren und darin `python3 build.py macos` ausführen. Die
+   Instrumentierung ersetzt nur in diesen Kopien den Aufruf des Pakettests.
+3. In jeder Testkopie ausschließlich `Contents/MacOS/Redoubt` durch
+   `godot.macos.template_release.arm64.mono` ersetzen. Mit
+   `codesign --force --sign - --options runtime --entitlements Game/Redoubt.entitlements.plist <Test.app>`
+   signieren. Alle Aufrufe beginnen mit `--headless --rendering-method forward_plus --rendering-driver metal`.
+4. Bildtest mit `--resolution 1024x640 -- --serretest --bildtest --klein`
+   oder `--fullscreen --resolution 3456x2168 -- --serretest --bildtest`.
+   Optional legt `--aufnahme=<Ordner>` die Bilder im App-Container ab.
+   Der Somme-Bedientest läuft mit `--resolution 1280x800 -- --sommetest --fensterstart --randlos=1280x800`.
+   Für die Messung je Kamera `--windowed --resolution 1920x1200 -- --pakettest --kamera=Start`
+   ausführen und für `Karte` und `B` wiederholen.
+
 # Serre · Folgeangriffe und Gegnerstufen · 21. Dezember 2026
 
 **Mit der gestaffelten B-Eröffnung auf Schwer gewann die Spielerseite
