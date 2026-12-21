@@ -39,7 +39,7 @@ public partial class Lobby
                 {
                     if (i==(run.Delayed ? JournalRun.JoinAt : 0))
                     {
-                        session.Select([session.View.Platoons.Single().Leader!.Value],false);
+                        session.Select(session.View.Members(session.View.Platoons.Single().Number).Select(p=>p.Id),false);
                         if (withdraw) Press(Key.T);
                         else Click(active.ZoneBadge(1),MouseButton.Right);
                     }

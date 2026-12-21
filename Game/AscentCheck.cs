@@ -97,7 +97,8 @@ public partial class Main
             if (Player!=army || Location!=Somme.SerreSections || sides.Any(s=>
                 session.Match.Observe(s).Own.Count(p=>p.Kind.GroundTroop())!=39))
                 throw new Exception("Aufstellung am Hang");
-            if (selected) session.Select([view.Platoons.Single(p=>p.Number==2).Leader!.Value],false);
+            if (selected) PickPlatoon(2,false,false);
+            if (session.Selection.Count!=(selected ? 13 : 0)) throw new Exception("Auswahl des ganzen Zugs");
             string label=$"{army}-{zoom}-{(selected ? "Zug" : "frei")}";
             void Look(Cell at)
             {
@@ -119,6 +120,22 @@ public partial class Main
                 if (view.Tick!=tick) throw new Exception("Uhr am Hang");
             }
             Cell Leader() => view.Members(2).First(p=>p.Id==view.Platoons.Single(u=>u.Number==2).Leader).Cell;
+            if (zoom==2 && !selected)
+            {
+                var squad=view.Members(2).First(p=>p.Kind==Kind.Infantry);
+                Look(squad.Cell);
+                foreach (var posture in new[]{Posture.Kneel,Posture.Prone,Posture.Auto})
+                {
+                    if (session.Match.SetPosture(army,[squad.Id],posture) is string error) throw new Exception(error);
+                    for (int i=0;i<24;i++)
+                    {
+                        _Process(Session.StepSeconds/8);
+                        if (i is 12 or 23) await Photo($"{posture}-{i}");
+                    }
+                }
+                Restart();
+                if (Player!=army) SwitchSide();
+            }
             Until(32);
             Look(Leader());
             await Photo("Marsch");
@@ -126,6 +143,8 @@ public partial class Main
             Look(Leader());
             await Photo("Deckung");
             Until(94);
+            if (selected && !session.Selection.SetEquals(view.Members(2).Select(p=>p.Id)))
+                throw new Exception("Unvollständige Auswahl vor dem Einschlag");
             GD.Print($"HANG {label} · {Leader()} · {view.Tick} · {Size} · {camera.Size}");
             Look(bank);
             if (zoom==10 && selected) await Photo("Vorher");
