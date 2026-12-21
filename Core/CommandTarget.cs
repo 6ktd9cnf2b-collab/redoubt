@@ -1,6 +1,6 @@
 namespace Redoubt;
 
-public enum TargetAction { Move, Position, Occupy, Occupied, Attack, Treat, Repair, Recall, Relocate, Invalid, Wait }
+public enum TargetAction { Move, Position, Occupy, Occupied, Attack, Treat, Repair, Recall, Relocate, Invalid, Wait, Barrage }
 
 public sealed record CommandTarget(TargetAction Action, int[] Participants, int[] Guns, Platoon? Group=null);
 
@@ -12,6 +12,10 @@ public partial record BattleView
     {
         var selected=Own.Where(p=>selection.Contains(p.Id)).ToArray();
         var guns=selected.Where(p=>p.Kind.Artillery()).Select(p=>p.Id).ToArray();
+        // Alt targets the ground even without a contact. Leave any selected
+        // troops on their current orders and never fall back to relocation.
+        if (attackBuilding && guns.Length>0)
+            return new(TargetAction.Barrage,guns,[]);
         var members=selected.Where(p=>!p.Kind.Artillery()).ToArray();
         var ids=members.Select(p=>p.Id).ToArray();
         if (members.Length==0)

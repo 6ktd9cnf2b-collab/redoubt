@@ -39,7 +39,7 @@ internal static class DuelNetwork
 
     internal static async Task Run()
     {
-        var settings=new DuelSettings(1,DuelMode.Front,Side.Gold);
+        var settings=new DuelSettings(1,DuelMode.Front,Side.Gold) { Options=new(Artillery:Intensity.Extreme) };
         var loop=IPAddress.Loopback;
         Meter aMeter=null!,bMeter=null!;
         using var host=new DuelLink { OpenStream=s=>aMeter=new(s) };

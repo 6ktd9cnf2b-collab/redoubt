@@ -2,7 +2,7 @@ using Redoubt;
 
 internal static class VariantChecks
 {
-    private static readonly MatchOptions All=new(Intensity.High,Intensity.High,true,true,true);
+    private static readonly MatchOptions All=new(Intensity.Extreme,Intensity.High,true,true,true);
     private static readonly Side[] Armies=[Side.Blue,Side.Gold];
 
     private static void Check(bool ok,string reason)
@@ -45,6 +45,11 @@ internal static class VariantChecks
         foreach (var e in FieldExercises.All)
         {
             var site=e.Site;
+            foreach (var map in Practice.Variants(site).Append(e.Sections).Distinct())
+            {
+                Battery(map);
+                BlindFire(map);
+            }
             Layout(new Battle(e.Sections).Configure(All));
             Layout(Battle.FrontMatch(e.Sections,1916).Configure(All));
             var options=All with { Artillery=Intensity.Off,Trial=true };
@@ -123,7 +128,10 @@ internal static class VariantChecks
                 }
             var changed=lesson with { Options=All };
             var session=new Session(changed);
-            Check(lesson.RecordKey!=changed.RecordKey,entry.Id+" Bestzeiten");
+            Check(lesson.RecordKey!=changed.RecordKey &&
+                (lesson with { Options=new(Intensity.High) }).RecordKey==lesson.RecordKey+"/regeln-3-0-0-4s" &&
+                (lesson with { Options=new(Weather:Intensity.High) }).RecordKey==lesson.RecordKey+"/regeln-0-3-0",
+                entry.Id+" Bestzeiten");
             Layout(session.Match);
             if (changed.Plan is {} plan)
                 foreach (var at in new Cell?[]{plan.First,plan.Second}.OfType<Cell>())
@@ -191,21 +199,99 @@ internal static class VariantChecks
             Check(after.Members(1).Single(p=>p.Id==crew.Id).Assignment is PassageWork work && work.Site==site &&
                 after.Platoons.Single(p=>p.Number==1).Tactic==tactic,test+" Einzelauftrag vor Zugauftrag");
         }
+    }
 
-        // The target stays outside the gun's and the HQ's vision. Neither
-        // missing contacts nor the absence of a local trench cancels fire.
-        var map=e.Site;
-        var game=new Battle(map,1916,BattleRules.FreePractice,map.Starts.Where(p=>p.Kind==Kind.HQ)).Configure(All);
-        game.Add(Side.Blue,map.IsWinter ? Kind.Light : Kind.Field,map.IsWinter ? new(14,25) : map.Sites.Trial,0);
-        var start=game.Observe(Side.Blue);
-        var gun=start.Own.Single(p=>p.Kind.Artillery());
-        var aim=map.Board.Cells().First(c=>Battle.CanBombard(gun,map,c) && !start.Visible(c) && start.Board.Open(c));
-        game.Order(Side.Blue,[gun.Id],OrderKind.Barrage,point:aim);
-        for (int i=0;i<=gun.Stats.Cooldown;i++) game.Advance();
-        var end=game.Observe(Side.Blue);
-        Check(end.Ammunition==Battle.StartingAmmunition-2*gun.Stats.AmmunitionCost &&
-            end.Own.Single(p=>p.Id==gun.Id) is { Assignment:FireOrder } firing && firing.LastAim==aim,
-            e.Key+" verdecktes Dauerfeuer");
+    private static void Battery(Scenario map)
+    {
+        const int seed=1916;
+        // Keep observers near the first four impact sites so that we can
+        // count real explosions through the normal, filtered player view.
+        var stream=new OffMapBattery(map,seed,2);
+        var shots=Enumerable.Range(0,4).Select(_=>stream.Next()).ToArray();
+        foreach (var shot in shots)
+            Check((map.IsWinter ? shot.At.X>=map.Board.Width/3 && shot.At.X<2*map.Board.Width/3 :
+                map.Lines.All(l=>l.BeyondFront(shot.At))) && map.Starts.All(p=>p.Cell!=shot.At),map.Name+" Trefferzone");
+        foreach (var (level,seconds) in new[]{(Intensity.Off,0),(Intensity.Low,10),(Intensity.Medium,7),
+            (Intensity.High,4),(Intensity.Extreme,2)})
+        {
+            var game=new Battle(map,seed,BattleRules.FreePractice,map.Starts.Where(p=>p.Kind==Kind.HQ))
+                .Configure(new(Artillery:level));
+            game.SetAutonomy(Side.Blue,Autonomy.Manual);
+            foreach (var shot in shots)
+            {
+                var own=game.Observe(Side.Blue).Own;
+                var at=map.Board.Cells().First(c=>c.Within(shot.At,3) && map.Board.Open(c) &&
+                    !own.Any(p=>p.Occupies(c)));
+                game.Add(Side.Blue,Kind.Infantry,at,0);
+            }
+            int interval=seconds*Battle.TicksPerSecond;
+            int duration=shots.Length*(seconds==0 ? 10 : seconds)*Battle.TicksPerSecond;
+            for (int tick=1;tick<=duration;tick++)
+            {
+                if (tick==interval)
+                {
+                    game.Paused=true;
+                    game.Advance();
+                    game.Paused=false;
+                    game.StopBarrage(Side.Blue);
+                }
+                game.Advance();
+                var view=game.Observe(Side.Blue);
+                var blasts=view.Explosions.Where(b=>b.Origin!=null && b.Born==tick).ToArray();
+                bool due=interval>0 && tick%interval==0;
+                Check(view.Tick==tick && view.Ammunition==Battle.StartingAmmunition && view.Incoming.Length==0 &&
+                    view.Own.All(p=>p.WarningUntil==0) && blasts.Length==(due ? 1 : 0),
+                    $"{map.Name} {level} · Einschlag bei Takt {tick}");
+                if (!due) continue;
+                var expected=shots[tick/interval-1];
+                Check(blasts[0].At==expected.At && blasts[0].Origin==expected.Origin,map.Name+" Ort und Herkunft");
+            }
+        }
+    }
+
+    private static void BlindFire(Scenario map)
+    {
+        foreach (var side in Armies)
+        foreach (var kind in new[]{Kind.Light,Kind.Field,Kind.Heavy}.Where(k=>map.Allows(side,k)))
+        {
+            var game=new Battle(map,1916,BattleRules.FreePractice,map.Starts.Where(p=>p.Kind==Kind.HQ)).Configure(All);
+            var session=new Session(()=>game,side,Difficulty.Normal);
+            var post=map.IsWinter ? new Cell(14,25) : map.Sites.Trial;
+            game.Add(side,kind,post,0);
+            game.Add(side,Kind.Infantry,map.Sites.Companion,0);
+            game.Order(side,[session.View.Own.Single(p=>p.Kind==Kind.Infantry).Id],OrderKind.Hold);
+            var start=session.View;
+            var gun=start.Own.Single(p=>p.Kind==kind);
+            var troop=start.Own.Single(p=>p.Assignment?.Kind==OrderKind.Hold);
+            var enemy=side.Other();
+            var occupied=game.Observe(enemy).Own.OccupiedCells();
+            var aim=map.Board.Cells().First(c=>Battle.CanBombard(gun,map,c) && !start.Visible(c) &&
+                start.Board.Open(c) && !occupied.Contains(c));
+            game.Add(enemy,Kind.Infantry,aim,0);
+            game.SetAutonomy(enemy,Autonomy.Manual);
+            var defender=game.Observe(enemy).Own.Last();
+            session.Select([gun.Id,troop.Id],false);
+            Check(!game.HasArtilleryTarget(session.View,[gun]),map.Name+" keine automatische Zielerfassung");
+            session.Command(post,attackBuilding:true);
+            Check(session.View.Own.Contains(gun) && session.View.Own.Contains(troop),
+                map.Name+" kein Verlegen bei zu kurzem Schuss");
+            session.Command(aim,attackBuilding:true);
+            Check(session.View.Own.Contains(troop),map.Name+" Begleittrupp behält Auftrag");
+            game.Advance();
+            var fired=session.View;
+            Check(fired.Own.Single(p=>p.Id==gun.Id) is { Assignment:FireOrder, LastAttack:1 } firing &&
+                firing.LastAim==aim && firing.Cell==post && !fired.Visible(aim) &&
+                fired.Ammunition==Battle.StartingAmmunition-gun.Stats.AmmunitionCost,
+                $"{map.Name} {side} {kind} · verdecktes Zielfeld");
+            if (kind==Kind.Heavy) continue; // Scattered impacts can miss the selected field.
+            for (int i=0;i<Math.Max(Battle.WarningTicks,gun.Stats.Cooldown);i++) game.Advance();
+            var end=session.View;
+            Check(end.Ammunition==Battle.StartingAmmunition-2*gun.Stats.AmmunitionCost &&
+                end.Own.Single(p=>p.Id==gun.Id).LastAim==aim,map.Name+" verdecktes Dauerfeuer");
+            Check(game.Observe(enemy).Own.Single(p=>p.Id==defender.Id).Health<defender.Health &&
+                end.Contacts.All(p=>p.Id!=defender.Id) && end.Impacts.All(p=>p.At!=aim),
+                map.Name+" verdeckter Treffer ohne Kontaktmeldung");
+        }
     }
 
     private static void WinterConditions()

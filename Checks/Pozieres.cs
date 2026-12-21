@@ -57,26 +57,16 @@ internal static class PozieresChecks
     {
         int west=0,total=0;
         var fields=new HashSet<Cell>();
-        foreach (var level in new[]{Intensity.Low,Intensity.Medium,Intensity.High})
         for (int seed=0;seed<32;seed++)
         {
-            var stream=new OffMapBattery(Map,seed,level);
-            int last=0;
-            for (int window=0;window<24;window++)
+            var stream=new OffMapBattery(Map,seed,All.ShellIntervalSeconds);
+            for (int i=0;i<216;i++)
             {
-                int start=stream.End, low=50-10*(int)level;
-                var shots=stream.Window().ToArray();
-                Check(stream.End-start>=low*4 && stream.End-start<=(low+10)*4 &&
-                    shots.Length==(int)level+1,"Zeitfenster");
-                foreach (var shot in shots)
-                {
-                    Check(shot.Tick>start && shot.Tick<=stream.End && shot.Tick-last>=4,"Einzelschuss");
-                    Check(Map.Lines.All(l=>l.BeyondFront(shot.At)) && Map.Starts.All(s=>s.Cell!=shot.At),"Niemandsland");
-                    last=shot.Tick;
-                    fields.Add(shot.At);
-                    if (shot.Origin==Blue) west++;
-                    total++;
-                }
+                var shot=stream.Next();
+                Check(Map.Lines.All(l=>l.BeyondFront(shot.At)) && Map.Starts.All(s=>s.Cell!=shot.At),"Niemandsland");
+                fields.Add(shot.At);
+                if (shot.Origin==Blue) west++;
+                total++;
             }
         }
         Check(Math.Abs(2*west-total)<total/20 && fields.Count>1400,"Verteilung");
@@ -107,6 +97,8 @@ internal static class PozieresChecks
             Check(view.Ammunition==Battle.StartingAmmunition && view.Crater(new(36,27)) &&
                 view.Explosions.Single() is { Origin:Blue, Width:3 } && Get(game,team[1]).Cell==team[1].Cell &&
                 Get(game,team[1]).Health<team[1].Health,"Wirkung und Halt");
+            Step(game,80);
+            Check(game.Observe(Blue).Explosions.Count==0,"Nur ein Probeschuss");
         }
         var regular=Field(new(Trial:true));
         var post=Add(regular,Gold,Kind.Field,new(49,27));

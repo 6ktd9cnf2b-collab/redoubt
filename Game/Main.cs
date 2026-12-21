@@ -703,17 +703,16 @@ public partial class Main : Node3D
             Notify("Außerhalb des Sektors · Richtung mit Klick bestätigen");
             return;
         }
-        var guns=SelectedGuns();
-        bool barrage=attackBuilding && guns.Length>0 && guns.Length==session.Selection.Count;
+        bool barrage=attackBuilding && Commands.Units.Any(p=>p.Kind.Artillery());
         if (barrage && BarrageError(target) is string reason) { Notify(reason); return; }
-        string result=barrage ? IssueOrder(session.Selection.ToArray(),OrderKind.Barrage,point:target) :
-            session.Command(target,attackBuilding);
+        string result=session.Command(target,attackBuilding);
         var after=session.View;
         ConfirmOrder(after);
         view = after;
-        if (session.Selection.Any(id => view.Own.Any(p => p.Id == id && p.RepairOrder != null && p.Target == target)))
+        if (!barrage && session.Selection.Any(id => view.Own.Any(p => p.Id == id && p.RepairOrder != null && p.Target == target)))
             result = "Reparatur beauftragt";
-        playtest?.Record(view.Tick,attackBuilding ? "AttackBuilding" : "Command",session.Selection,result,target);
+        if (barrage) playtest?.Record(view.Tick,"Barrage",Participants(UnitScope.Artillery),result,target);
+        else playtest?.Record(view.Tick,attackBuilding ? "AttackBuilding" : "Command",session.Selection,result,target);
         Notify(result);
     }
 
@@ -1027,9 +1026,14 @@ public partial class Main : Node3D
             ToggleAutonomy();
             return;
         }
+        if (right && DirectBarrage)
+        {
+            if (MiniMap.HasPoint(cursor)) GiveOrder(MiniCell(),true);
+            else if (OnMap(cursor)) GiveOrder(RightPoint(),true);
+            return;
+        }
         if (WinterClick(right,button.ShiftPressed)) return;
-        if (ZoneAt(cursor) is int zone && !Targeting &&
-            !(right && button.AltPressed && SelectedGuns().Length>0))
+        if (ZoneAt(cursor) is int zone && !Targeting)
         {
             if (right)
                 Issue(ButtonFor(OrderKind.Capture) with { Scope=UnitScope.Ground },zone);

@@ -72,8 +72,8 @@ und Lazarett (41,22) sind frei platzierte Spielziele. Für ein Lazarett in
 diesem Haus fehlt ein Beleg. Draht (39,22), Gartenmauer (40,22) und
 Verbindungsgang (29,9) schaffen einen zweiten Anmarschweg und eine
 Reparaturaufgabe. Die [Blender-Modelle](../art/pozieres.py) verwenden
-eigene Geometrie und die gemeinsamen Flaggen. Gleich häufige Schüsse aus
-beiden Hinterländern, Zeitfenster, der 90°-Sektor, Schwenkzeit und
+eigene Geometrie und die gemeinsamen Flaggen. Gleiche Chancen für beide
+Herkunftsrichtungen, feste Schussabstände, der 90°-Sektor, Schwenkzeit und
 Niederhaltung sind Spielwerte. Die Folge von Regen und Nebel ist eine
 zeitlich geraffte Variante ohne Aussage über das Wetter am 23. Juli.
 

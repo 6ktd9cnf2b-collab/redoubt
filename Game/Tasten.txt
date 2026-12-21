@@ -42,7 +42,7 @@ Bauten, Geschütze und Flugzeuge
 5|MG-Nest
 Umschalt + N|Waffenfabrik bauen
 6 / 7 / 8|In Fabrik leicht / Feld / schwer
-Umschalt + F|Dauerfeuer, dann Ziel wählen
+Umschalt + F|Dauerfeuer auch ohne Sicht
 9|Flugplatz, Eingabe für Vorschlag
 0|Am Flugplatz bauen / auswählen
 W|Stacheldraht als Linie
@@ -63,7 +63,7 @@ Rad / Spreizen|Zoom am Zeiger
 Komma / Punkt|Karte drehen
 Shift + Wischen|Karte horizontal drehen
 Tab|Draufsicht / halten für Karte
-Alt + Rechtsklick|Dorfgebäude angreifen
+Alt + Rechtsklick|Dauerfeuer oder Haus angreifen
 
 Spiel und Ansicht
 F1|Tastenübersicht

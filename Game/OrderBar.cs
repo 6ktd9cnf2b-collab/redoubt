@@ -143,10 +143,10 @@ public partial class Main
     private static readonly OrderButton gunAttack = ButtonFor(OrderKind.Attack) with
     {
         Scope=UnitScope.Artillery,
-        Hint="Auf das Feld eines sichtbaren Gegners feuern. Ist keiner in Reichweite, Zielfeld für Dauerfeuer anklicken."
+        Hint="Sichtbaren Gegner angreifen. Ohne Kontakt ein Feld wählen. Umschalt + F öffnet immer die freie Zielwahl."
     };
     private static readonly OrderButton bombard = new(OrderKind.Barrage,"Dauerfeuer",Key.F,
-        "Auch verdeckte Felder wählen. Alt + Rechtsklick startet direkt das Dauerfeuer.",Scope:UnitScope.Artillery);
+        "Auch verdeckte Felder wählen. Alt + Rechtsklick befiehlt nur den Geschützen Dauerfeuer.",Scope:UnitScope.Artillery);
     private static readonly OrderButton drum = new(OrderKind.Assault,"Trommelfeuer",Key.None,
         "Eine gegnerische Grabenlinie wählen. Die Artillerie wechselt zwischen erreichbaren Abschnitten.",Scope:UnitScope.Artillery);
     private static readonly OrderButton fireLine = new(OrderKind.FireLine,"Sperrfeuer",Key.I,
