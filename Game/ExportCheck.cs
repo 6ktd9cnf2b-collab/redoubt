@@ -1,6 +1,7 @@
 using Godot;
 using Redoubt;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Side = Redoubt.Side;
@@ -426,19 +427,25 @@ public partial class Lobby
         }
     }
 
-    // At Uschok only the deployment changes. Each Somme variant has its
-    // own Scenario, including the three objectives of the trench version.
+    // Keep an independent list of the expected menu order. The two
+    // computer opponents are checked separately by CheckFields.
     private static Scenario[] FreePracticeLayouts(int index)
     {
-        var map=Practice.Maps[index];
-        if (map==Somme.Serre) return [map,Somme.SerreSections,Somme.SerreSections,Somme.SerreHollow,Somme.SerreConnection];
-        return map.IsWinter ? CampaignMission.Winter.Select(m=>m.Map).ToArray() : Practice.Variants(map).ToArray();
+        var site=Practice.Maps[index];
+        var drills=FieldExercises.For(site);
+        IEnumerable<Scenario> layouts=site.IsWinter ?
+            CampaignMission.Winter.Select(m=>m.Map) : Practice.Variants(site);
+        return [..layouts,drills.Sections,drills.Hollow,drills.Connection];
     }
 
+    private static bool RollingLayout(Scenario map,int setup) =>
+        FieldExercises.All.Any(e=>map==e.Sections &&
+            setup==(e.Site.IsWinter ? CampaignMission.Winter.Count : Practice.Variants(e.Site).Count));
+
     private static string PracticeLabel(Scenario map,int setup) =>
+        RollingLayout(map,setup) ? $"{map.Name}-Feuerwalze" :
+        map.IsHollow ? $"{map.Name}-Mulde" : map.IsConnection ? $"{map.Name}-Verbindung" :
         map.IsWinter ? $"{map.Name}-{CampaignMission.Winter[setup].Name}" :
-        map==Somme.SerreSections && setup==2 ? "Serre-Feuerwalze" :
-        map==Somme.SerreHollow ? "Serre-Mulde" : map==Somme.SerreConnection ? "Serre-Verbindung" :
         map.TrenchVictory ? $"{map.Name}-Gräben" : map.Name;
 
     private static void CheckPracticeStart(Main active,Scenario expected,int setup,Side player)
@@ -446,24 +453,24 @@ public partial class Lobby
         var session=active.Current;
         var match=session.Match;
         string tag=PracticeLabel(expected,setup)+"-"+player;
-        bool rolling=expected==Somme.SerreSections && setup==2;
-        var rules=BattleRules.FreePractice with { UnlimitedSupply=!rolling && expected!=Somme.SerreConnection };
+        bool rolling=RollingLayout(expected,setup);
+        var rules=BattleRules.FreePractice with { UnlimitedSupply=!rolling && !expected.IsConnection };
         Require(active.Practice && active.PracticeSetup==setup && active.Location==expected && match.Map==expected &&
             active.Stage==null && active.Exercise==null && !active.FrontMode && session.Attempt==null &&
             match.Campaign==null && match.Rules==rules && session.View.UnlimitedSupply==rules.UnlimitedSupply &&
             match.Tick==0 && !session.Ended && session.Player==player && session.Selection.Count==0,
             "Freie Übung · "+tag);
-        var reference=expected.IsWinter ? CampaignMission.Winter[setup].Create(player,match.Seed) : null;
+        var reference=expected.IsWinter && !expected.WinterExercise ? CampaignMission.Winter[setup].Create(player,match.Seed) : null;
         foreach (var army in Enum.GetValues<Side>())
         {
             var view=match.Observe(army);
             if (rolling)
                 Require(match.DrillAttacker==player && view.Own.Count(p=>p.Kind.GroundTroop())==(army==player ? 8 : 3)
                     && view.Own.Count(p=>p.Kind==Kind.Field)==(army==player ? 2 : 0),"Feuerwalze · "+tag);
-            else if (expected==Somme.SerreHollow)
-                Require(view.Own.Single(p=>p.Kind==Kind.Medic).Cell==(army==player ? HollowRoute.Start : HollowRoute.Lookout),
+            else if (expected.IsHollow)
+                Require(view.Own.Single(p=>p.Kind==Kind.Medic).Cell==(army==player ? expected.RunnerStart : expected.Post),
                     "Mulde · "+tag);
-            else if (expected==Somme.SerreConnection)
+            else if (expected.IsConnection)
                 Require(view.DeliveryBlocked && SupplyLine.Preview(view)?.Sites.Length==3,"Verbindung · "+tag);
             else if (reference==null)
                 Require(view.Platoons.Length==3 && view.Own.Count(p=>p.Kind.GroundTroop())==39,
@@ -562,7 +569,7 @@ public partial class Lobby
                 Pick(places[index]);
                 var layouts=FreePracticeLayouts(index);
                 Require(location==index && practiceSetup==0 && practiceSetups.Select((b,i)=>
-                    b.Visible==(layouts.Length>1 && i<layouts.Length)).All(ok=>ok),
+                    b.Visible==(i<layouts.Length+2)).All(ok=>ok),
                     $"Variantenwahl · {Practice.Maps[index].Name}");
                 for (int setup=0;setup<layouts.Length;setup++)
                 {
@@ -595,8 +602,15 @@ public partial class Lobby
                         Press(Key.Enter);
                         Press(Key.Q);
                         Press(Key.V);
-                        bool Held(Side army) => original.Observe(army).Own.Any(p=>
-                            p.Kind==Kind.Infantry && p.Assignment?.Kind==OrderKind.Hold);
+                        bool Held(Side army)
+                        {
+                            var current=original.Observe(army);
+                            // Q selects the single assault platoon in the fire drill.
+                            // V then belongs to that platoon, even after switching sides.
+                            if (original.DrillAttacker==army)
+                                return current.Platoons.Single().Order?.Task==Mission.Hold;
+                            return current.Own.Any(p=>p.Kind==Kind.Infantry && p.Assignment?.Kind==OrderKind.Hold);
+                        }
                         Require(!original.Paused && Held(player),"Stellung halten · "+label);
                         active._Process(1);
                         await Capture($"Übung-{label}-{player}");

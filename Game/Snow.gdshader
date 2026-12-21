@@ -68,6 +68,9 @@ void fragment() {
         track = mix(track,clay*(.38+.35*mud.b),wheel);
         colour = mix(colour,track,road);
         colour = mix(colour,clay*(1.-.68*shot),earth);
+        float ejecta = smoothstep(.02,.23,shot) * (1.-smoothstep(.26,.65,shot));
+        colour = mix(colour,clay*(1.3+.6*powder),.6*ejecta);
+        colour *= 1.-.33*smoothstep(.55,.95,shot);
         vec2 edge = abs(p+.5-extent*.5)-extent*.5;
         float rim = smoothstep(.0,1.24,max(edge.x,edge.y));
         ALBEDO = colour*sky*(1.-.79*rim);

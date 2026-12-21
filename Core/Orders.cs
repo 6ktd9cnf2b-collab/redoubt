@@ -65,7 +65,7 @@ public sealed partial class Battle
             return guns==0 ? "Kein Feld der Linie in Reichweite" :
                 $"Sperrfeuer   ·   {guns} von {group.Length} in Reichweite";
         }
-        if (Map.IsWinter && kind==OrderKind.Assault) return "Keine Schützengräben am Pass";
+        if (Map.IsWinter && !Map.WinterExercise && kind==OrderKind.Assault) return "Keine Schützengräben am Pass";
         if (kind == OrderKind.Assault)
             return Assault(group,view,point);
         if (kind == OrderKind.Stop)
@@ -123,7 +123,7 @@ public sealed partial class Battle
         {
             OrderKind.Attack => "Angriff", OrderKind.Retreat => "Rückzug",
             OrderKind.Hold => "Stellung halten", OrderKind.Cover => "In Deckung gehen",
-            OrderKind.Capture => $"{(Map.TrenchVictory && !Map.IsWinter ? "Graben" : "Kontrollzone")} {(char)('A'+zone!.Value)}",
+            OrderKind.Capture => $"{(Map.TrenchVictory && (!Map.IsWinter || Map.WinterExercise) ? "Graben" : "Kontrollzone")} {(char)('A'+zone!.Value)}",
             _ => "Auftrag"
         };
         return $"{label}   ·   {given} von {group.Length} bestätigt";

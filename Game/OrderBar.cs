@@ -528,7 +528,7 @@ public partial class Main
             return "F2   Autonomie für die Auswahl oder als Vorgabe ändern   ·   J   Fortsetzen oder freigeben";
         if (Location.IsJournal && SupplyPlate.HasPoint(cursor))
             return "Einsatzstärke   ·   Trupps und Führung im Feld von allen für diesen Einsatz vorgesehenen Einheiten";
-        if (Location.IsWinter && SupplyPlate.HasPoint(cursor))
+        if (Location.IsWinter && !LinkDrill && SupplyPlate.HasPoint(cursor))
         {
             if (AmmunitionArea.HasPoint(cursor))
                 return view.Own.Any(p=>p.Kind.Artillery()) ? AmmunitionHint : Location.Unit(Player)+"   ·   1915";

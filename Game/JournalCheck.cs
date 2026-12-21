@@ -54,7 +54,8 @@ public partial class Lobby
             defaultAutonomy=Autonomy.Support;
             ShowPage(Page.Campaigns);
             await Picture("Kampagnen");
-            Pick("Zugbuch · Serre");
+            Pick("Zugbuch");
+            Pick("Serre");
             await Frame();
             foreach (bool withdraw in new[]{true,false})
             {

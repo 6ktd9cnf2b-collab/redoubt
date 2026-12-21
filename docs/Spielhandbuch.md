@@ -139,17 +139,20 @@ sich der Blick auf die Ausbildung in der Kaserne. Der Spielablauf der
 Kampagne und die [historischen Schauplätze](Somme-1916.md) sind getrennt
 dokumentiert.
 
-#### Zugbuch · Serre
+#### Zugbuch auf allen Karten
 
-Unter **Kampagnen → Zugbuch · Serre** begleitest du einen fiktiven Zug
-des 11th East Lancashire am 1. Juli 1916. Das Zugbuch hat einen eigenen
-Spielstand. Deine Sterne und Freischaltungen bleiben erhalten.
+Unter **Kampagnen → Zugbuch** wählst du einen der sechs Schauplätze.
+Du begleitest einen fiktiven Zug über zwei Einsätze. In Serre gehört
+er zum 11th East Lancashire am 1. Juli 1916. Jede Karte speichert ihre
+Berichte getrennt. Dein bisheriger Serre-Spielstand, Sterne und
+Freischaltungen bleiben erhalten.
 
 1. **Am Hang** hast du 90 Sekunden für B. Markiere den Zug und klicke
    mit rechts auf B. Mit **T** ziehst du ihn zurück. Sobald alle
    Überlebenden zurück sind, endet der Einsatz. Auch wenn die Zeit
    abläuft oder der Zug ausfällt, geht es zur Verteidigung weiter.
-2. **Die eigene Linie** liegt weiter westlich. Halte das neue B
+2. **Die eigene Linie** liegt in Serre weiter westlich. An den anderen
+   Orten verteidigst du den Abschnitt aus dem ersten Einsatz. Halte B
    innerhalb von 80 Sekunden für 30 Sekunden am Stück mit Besatzung.
    Mit Führung und mindestens sechs einsatzfähigen Einheiten kannst du
    sofort die Reserve einsetzen. Andernfalls beginnen drei Trupps im
@@ -164,7 +167,7 @@ Die Erfahrung zählt abgeschlossene Einsätze und gibt keinen Schadensbonus.
 
 Das Spiel speichert jeden Gefechtsbericht automatisch. Abbrechen
 und Neustarten lassen den letzten Abschluss stehen. Ein neuer Abschluss
-von **Am Hang** ersetzt beide Berichte. Wiederholst du die Verteidigung,
+von **Am Hang** ersetzt beide Berichte am gewählten Ort. Wiederholst du die Verteidigung,
 beginnst du immer mit dem Ergebnis des ersten Einsatzes.
 [Historischer Hintergrund und Spielannahmen](Somme-1916.md#zugbuch-und-gefechtsbild-am-hang).
 
@@ -595,13 +598,27 @@ Mit den Pfeilen neben **Variante** oder **Aufstellung** änderst du die Auswahl.
 | Ort | Auswahl |
 | --- | --- |
 | Beaumont-Hamel, Pozières und Serre | **Grundkarte** mit A und B oder [**Grabenabschnitte** mit A, B und C](screenshots/spiel/serre-uebung.png). Einen Abschnitt übernimmst du nach zehn Sekunden allein im Graben. |
-| Serre | In der [**Feuerwalze**](#feuerwalze-in-serre) greift die Startseite mit einem Zug und zwei Feldhaubitzen B an. |
-| Serre | In [**Mulde**](#durch-die-mulde) vergleichst du zwei Marschwege. In [**Verbindung**](#verbindung-zu-b) entscheidet der Zustand des Grabens, wann Munition und Meldungen ankommen. |
+| Alle sechs Orte | **B · adaptiv** und **B · fester Plan** starten ein Gefecht gegen den Computer. |
+| Alle sechs Orte | In der [**Feuerwalze**](#feuerwalze-in-serre) greift die Startseite mit einem Zug und zwei Feldhaubitzen B an. |
+| Alle sechs Orte | In [**Mulde**](#durch-die-mulde) vergleichst du zwei Marschwege. In [**Verbindung**](#verbindung-zu-b) entscheidet der Zustand des Grabens, wann Munition und Meldungen ankommen. |
 | La Boisselle und Longueval | Grundkarte mit Krater oder Dorf und Wald. |
 | Uschok-Pass | **Passangriff** mit Gebirgskanone, **Nachschub** mit drei unbewaffneten Lasttrupps oder **Rückzug** mit zwei erschöpften Trupps. |
 
-Am **Uschok-Pass** übst du mit der festen Einsatzgruppe der gewählten
-Lage. Alle drei Aufstellungen stehen auch vor dem ersten Kampagnensieg
+Unter **B · adaptiv** oder **B · fester Plan** wählst du Seite, Gegnerstärke
+und Autonomie. Beide Varianten beginnen mit derselben Aufstellung.
+Halte B innerhalb von fünf Minuten 30 Sekunden am Stück. Der adaptive
+Gegner bewertet sichtbare Kontakte und Anmarschzeiten und kann seine
+Reserve umleiten. Vergleiche nach dem Gefecht Haltezeit und Verluste.
+Die Übungssterne zählen nur für diesen Versuch. **F3** ist hier gesperrt.
+
+Die Gräben, Sichtposten und Batterien dieser Übungen sind fiktiv.
+Der Abschnitt B für **Verbindung** kann an einer anderen Stelle liegen,
+damit der Graben frei von Häusern und Kratern bleibt. Am Pass dienen
+die Haubitzen und das MG als Übungsgerät. Schnee, Sicht und Erschöpfung
+wirken sich weiter aus.
+
+In **Passangriff**, **Nachschub** und **Rückzug** am **Uschok-Pass** übst
+du jeweils mit einer festen Einsatzgruppe. Alle drei Aufstellungen stehen auch vor dem ersten Kampagnensieg
 bereit. Die [Winterregeln](#kampagne-karpatenwinter-1915) gelten weiterhin.
 Probiere etwa aus, was ein russischer Posten vom Kamm aus vor und während
 eines Schneeschauers sieht. Trupps am Talausgang oder bei Sianki bleiben
@@ -618,13 +635,13 @@ Klicke auf das Schild oder die Zugzeile links, um den Zug auszuwählen.
 ausgewählt, entfernt ihn derselbe Klick wieder. Ein Doppelklick zentriert
 die Kamera. Beide Anzeigen zählen den Offizier mit. Einzelne Trupps
 wählst du auf der Karte.
-Mit **F3** oder **Seite wechseln** oben im Bild übernimmst du die andere
+In den **Übungen ohne Gegner** übernimmst du mit **F3** oder **Seite wechseln** die andere
 Seite. Die Kamera bleibt am Ort. **H** bringt dich zum aktiven HQ.
 Du siehst die Karte aus Sicht der aktiven Seite. Beim Wechsel wird die
 Auswahl aufgehoben. Beide Seiten behalten ihre Befehle, ihre sechs
 Auswahlgruppen und ihre eigenen F2-Einstellungen.
 
-Es gibt keine Gegner-KI, kein Zeitlimit und keine Siegbedingung. Die
+Bei freier Seitenwahl gibt es kein Zeitlimit und keine Siegbedingung. Die
 Trupps reagieren weiter entsprechend ihren Aufträgen und ihrer Autonomie.
 Außer in **Feuerwalze** und **Verbindung** sind Nachschub und Artilleriemunition beidseits unbegrenzt. An der Somme
 bleiben die Baugebiete, Bauzeiten und die Dauer der Ausbildung erhalten.
@@ -634,7 +651,7 @@ Startseite. Über die **Leertaste** und **Zur Auswahl** kommst du ins Hauptmenü
 
 #### Durch die Mulde
 
-Wähle **Üben → Serre → Variante → Mulde**. Schicke den Sanitäter mit
+Wähle **Mulde** unter **Variante** oder **Aufstellung**. Schicke den Sanitäter mit
 **Hang** über die kurze gelbe Strecke oder mit **Mulde** über den
 türkisfarbenen Umweg. Die rote Linie umschließt die Felder, die vom
 markierten Posten aus einsehbar sind. Der Punkt bleibt als Vergleich
@@ -651,7 +668,7 @@ haben Vorrang, auch vor dem zweiten Teil des Umwegs.
 
 #### Verbindung zu B
 
-Wähle **Üben → Serre → Variante → Verbindung**. Mit **Pionier zu B**
+Wähle **Verbindung** unter **Variante** oder **Aufstellung**. Mit **Pionier zu B**
 verstärkst du die Stellung sofort. Alternativ schließt der Pionier
 die rot markierte Lücke vom Rückraum nach B. Der Infanterietrupp kann
 inzwischen schon vorrücken.
@@ -681,8 +698,8 @@ Mit **F3** übernimmst du die eigene Verbindung der anderen Seite.
 
 #### Feuerwalze in Serre
 
-Wähle **Üben → Serre → Variante → Feuerwalze**. In dieser
-[frei gestalteten Übung bei Railway Hollow](Somme-1916.md#feuerunterstützung-westlich-von-serre)
+Wähle **Feuerwalze** unter **Variante** oder **Aufstellung**. Wie im
+[Beispiel bei Railway Hollow](Somme-1916.md#feuerunterstützung-westlich-von-serre)
 beginnt die Startseite hinter Sandsäcken. Die Gegenseite hält drei
 Trupps und ein MG bei B bereit. **F3** wechselt die Sicht und die
 Befehlsgewalt. Die Feldhaubitzen bedienst du auf der Angriffsseite.

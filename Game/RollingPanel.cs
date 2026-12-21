@@ -7,7 +7,8 @@ public partial class Main
 {
     private int delaySeconds=5;
     private bool reverseFire,slowFire;
-    private RollingFire PreviewFire => new(Player,view.Tick+delaySeconds*Battle.TicksPerSecond,reverseFire,slowFire);
+    private RollingFire PreviewFire => new(Player,view.Tick+delaySeconds*Battle.TicksPerSecond,reverseFire,slowFire)
+        { Target=Location.Zones[1].Cell };
     internal Rect2 FireButton(int index) => new(168+index*137,69,130,31);
 
     private bool RollingClick()
@@ -98,9 +99,9 @@ public partial class Main
             {
                 Color tint=i==current ? match.Rolling!=null ? Enemy : Brass : Ivory;
                 int x=plan.Column(i);
-                for (int y=18;y<=21;y++)
+                for (int y=plan.Target.Y-1;y<=plan.Target.Y+2;y++)
                     if (OnMap(Screen(new(x,y)))) Tile(new(x,y),tint,i==current);
-                var at=Screen(new(x,17));
+                var at=Screen(new(x,plan.Target.Y-2));
                 if (!OnMap(at)) continue;
                 canvas.DrawCircle(at,10,Ink);
                 Text((i+1).ToString(),at.X,at.Y+5,14,tint,true);

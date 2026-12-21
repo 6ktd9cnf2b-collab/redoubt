@@ -65,7 +65,7 @@ internal sealed partial class Landscape
         // Derive shape and orientation from location. Changes to the
         // vegetation or game mode must not move any of the rims.
         var random = new Random(cell.X*7919+cell.Y*31);
-        int foreground = map==Somme.TrenchMaps[1] ? Somme.PozieresForefield.IndexOf(cell) : -1;
+        int foreground = map.IsPozieres && map.TrenchVictory ? Somme.PozieresForefield.IndexOf(cell) : -1;
         int style = foreground<0 ? random.Next(ImpactShapes) : ImpactShapes+foreground;
         float scale = .87f+.22f*random.NextSingle();
         var rotation = new Basis(Vector3.Up,random.NextSingle()*Mathf.Tau);
@@ -142,10 +142,10 @@ internal sealed partial class Landscape
         clay.SetShaderParameter("loam",Workshop.Bake("Loam"));
         clay.SetShaderParameter("soil_scan",GD.Load<Texture2D>("res://Soil.png"));
         clay.SetShaderParameter("chalk",village || map.Landmark!=null ? 1f : .57f);
-        int shapes = map==Somme.TrenchMaps[1] ? Bowls.Length : ImpactShapes;
+        int shapes = map.IsPozieres && map.TrenchVictory ? Bowls.Length : ImpactShapes;
         for (int i=0;i<shapes;i++)
             Place(root,$"Rim{i}L",clay,craters.Values.Where(c=>c.Style==i).Select(c=>(c.Rim,Colors.White)).ToList(),.52f);
-        if (map==Somme.TrenchMaps[1])
+        if (map.IsPozieres && map.TrenchVictory)
         {
             BuildGardens(root);
             BuildDebris(root,clay);
@@ -164,7 +164,7 @@ internal sealed partial class Landscape
         var trees = new List<(int Style, Transform3D Transform, Color Color)>();
         foreach (var cell in map.Board.Cells().Where(c=>map.Terrain(c)=='T'))
         {
-            int orchard = map==Somme.TrenchMaps[1] ? Somme.PozieresGardenTrees.IndexOf(cell) : -1;
+            int orchard = map.IsPozieres && map.TrenchVictory ? Somme.PozieresGardenTrees.IndexOf(cell) : -1;
             var origin = new Vector3(cell.X,map.Elevation(cell),cell.Y);
             if (orchard>=0)
             {

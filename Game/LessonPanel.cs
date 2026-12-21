@@ -24,21 +24,24 @@ public partial class Main
         if (session.Match.Journal is { } run)
         {
             camera.Size=Math.Min(19,overview);
-            focus=new(run.Defending ? 20 : 32,0,19);
+            var b=Location.Zones[1].Cell;
+            focus=new(run.Defending ? Location.IsSerre ? 20 : b.X : b.X-9,0,b.Y);
             Aim();
             return;
         }
         if (HollowDrill || LinkDrill)
         {
             camera.Size=Math.Min(18,overview);
-            focus=HollowDrill ? new(24,0,16) : new(41,0,19);
+            var centre=HollowDrill ? Location.Post : Location.Zones[1].Cell;
+            focus=new(centre.X-(HollowDrill ? 1 : 0),0,centre.Y);
             Aim();
             return;
         }
         if (FireDrill)
         {
             camera.Size=Math.Min(22,overview);
-            focus=new(InitialSide==Redoubt.Side.Blue ? 36 : 46,0,19);
+            var b=Location.Zones[1].Cell;
+            focus=new(b.X+(InitialSide==Redoubt.Side.Blue ? -5 : 5),0,b.Y);
             Aim();
             return;
         }

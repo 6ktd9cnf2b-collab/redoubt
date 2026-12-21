@@ -32,7 +32,8 @@ public partial class Main
         var capture=view.Captures[1];
         Color tint=capture.Contested ? Brass : capture.Claimant==Player.Other() ? Enemy :
             view.Control[1]==Player || capture.Claimant==Player ? Mine : Ivory;
-        Title("4/5   ·   Serre",24,88,18,Brass);
+        string label=run.Mission.Training ? Location.Name : "4/5   ·   Serre";
+        Title(label,24,88,StripFont(label,Size.X*.19f-32,18),Brass);
         float start=Size.X*.19f;
         float width=Size.X*.25f;
         Text($"B   ·   Haltezeit   {Seconds(run.Held)} / 30 s",start,84,16,Ivory);

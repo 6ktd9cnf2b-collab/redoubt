@@ -35,7 +35,7 @@ public partial class Lobby
         var choices=DuelSettings.Modes(index);
         var mode=SelectedMode;
         if (practice && index==location)
-            mode=Map.IsWinter ? choices.Single(m=>DuelSettings.MissionFor(m)?.Index==practiceSetup) :
+            mode=Map.IsWinter && Drill<0 ? choices.Single(m=>DuelSettings.MissionFor(m)?.Index==practiceSetup) :
                 !Map.TrenchVictory ? DuelMode.Headquarters :
                 duelMode==DuelMode.Front ? DuelMode.Front : DuelMode.Trenches;
         duelMode=choices.Contains(mode) ? mode : choices[0];

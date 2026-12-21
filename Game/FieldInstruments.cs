@@ -34,6 +34,7 @@ public partial class Main
     private Rect2 MissionPlate => new(9,62,Size.X-18,Header-65);
     private string LocationHint => Location.IsJournal ? "Zugbuch   ·   11th East Lancashire   ·   1. Juli 1916" :
         Connection!=null && Stage!=null ? $"{Stage.Name}   ·   {ModeName}" :
+        Stage?.Training==true ? $"Übung um B   ·   {(FixedPlan ? "Fester Plan" : "Adaptiv")}   ·   {ModeName}" :
         Stage!=null ? $"{Stage.CampaignName}   ·   Mission {Stage.Index+1} von {Stage.Chapters.Count}   ·   {ModeName}" :
         Exercise!=null ? $"Übungsheft   ·   {ModeName}" : Practice ? ModeName :
         $"{(FrontMode ? "Wechselnde Front" : Location.TrenchVictory ? "Grabenherrschaft" : "HQ-Gefecht")}   ·   {ModeName}";
@@ -153,7 +154,8 @@ public partial class Main
             Title($"{view.Own.Count(p=>p.Kind.GroundTroop())} / {run.Team.Length}",ammo,39,20,Mine);
             return;
         }
-        if (Location.IsWinter)
+        bool weather=Location.IsWinter && !LinkDrill;
+        if (weather)
         {
             int troops=view.Own.Count(p=>p.Kind.GroundTroop());
             Title(view.Whiteout ? "Schneetreiben" : "Klare Sicht",stock,30,16,Ivory);
@@ -181,11 +183,11 @@ public partial class Main
         if (view.UnlimitedSupply)
         {
             int font=StripFont("Unbegrenzt",75,15);
-            if (!Location.IsWinter) Title("Unbegrenzt",stock+35,37,font,Ivory);
+            if (!weather) Title("Unbegrenzt",stock+35,37,font,Ivory);
             Title("Unbegrenzt",ammo+32,37,font,Ivory);
             return;
         }
-        if (!Location.IsWinter)
+        if (!weather)
         {
             Title(view.Supply.ToString(),stock+38,32,21,Ivory);
             Text($"+{view.Income} / s",stock+39,47,12,Brass);

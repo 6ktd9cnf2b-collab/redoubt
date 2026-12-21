@@ -69,7 +69,7 @@ public partial class Main
 
     private void DrawPlatoons()
     {
-        if (Location.IsSerre && camera.Size is >=6 and <20) DrawMarchLabels();
+        if (camera.Size is >=6 and <20) DrawMarchLabels();
         int? highlighted=HoveredPlatoon;
         if (highlighted is int number)
             foreach (var member in view.Members(number))

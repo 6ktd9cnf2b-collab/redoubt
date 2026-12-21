@@ -17,7 +17,7 @@ public partial class Main
         Frame(r,selected==members.Length ? Mine : Trim);
         if (selected>0) Fill(new(pos,new Vector2(3,r.Size.Y)),Mine);
         Text($"{group.Number}. Zug   {PlatoonCount(members.Length,selected)}",pos.X+10,pos.Y+15,12,tint);
-        Text(leader?.Name switch { "Second Lieutenant"=>"2nd Lt", "Oberleutnant"=>"Oblt.",
+        Text(Location.IsWinter && leader!=null ? $"St. {leader.Grade+1}" : leader?.Name switch { "Second Lieutenant"=>"2nd Lt", "Oberleutnant"=>"Oblt.",
             "Lieutenant"=>"Lt", "Hauptmann"=>"Hptm.", "Leutnant"=>"Lt.", "Captain"=>"Capt.", _=>"–" },
             r.End.X-22,pos.Y+15,11,Patina,true);
         string status=group.Offer is { } offer ? offer.Destination is int n ? $"Zu Zug {n} wechseln" :
@@ -42,7 +42,7 @@ public partial class Main
     private ZKey zKey;
     private bool PlatoonShortcut(InputEvent input)
     {
-        if (Location.IsWinter) return false;
+        if (Location.IsWinter && !Location.WinterExercise) return false;
         if (Stopped || input is InputEventMouseButton { Pressed:true })
         {
             zKey=ZKey.Up;

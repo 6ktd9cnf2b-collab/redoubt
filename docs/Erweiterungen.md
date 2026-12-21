@@ -541,6 +541,34 @@ Weg, Befehl, Zufallsstrom oder Kontakt wird dort geändert. Das Wörterbuch
 existiert nur im Versuch. Prüfe Zeitfolge, Faktoren, Erholung, Sicht und
 Eingriffe mit [den Serre-Versuchen](Abnahme.md#serre-versuche-ohne-fenster-wiederholen).
 
+### Übungen an allen sechs Schauplätzen
+
+[FieldExercises](../Core/FieldExercises.cs) ordnet jeder Grundkarte drei
+Zielgräben, einen Beobachtungsposten, eine Verbindungsstellung und einen
+dauerhaften Schlüssel für das Zugbuch zu. Die historischen Grundlagen
+stehen bei [der Somme](Somme-1916.md) und [dem Uschok-Pass](Karpatenwinter-1915.md).
+Zusätzliche Gräben, die Geländefalte am Übungsposten und die Aufstellungen
+sind Spielannahmen. Das gilt auch für die aus dem Somme-Bestand entliehenen
+Geschütze und das MG in den Passübungen. Die drei Wintermissionen, die
+historischen Truppenlisten und die Duellkennungen bleiben unverändert.
+
+Der Wettkampf übernimmt die Regeln der Serre-Mission. `Training` trennt
+ihn von der Sternvergabe im Feldzug. Für beide Varianten gilt Startwert
+1916. Im freiwilligen Spielprotokoll steht A für den festen Plan und B
+für den adaptiven Gegner. Vergleiche nur dieselbe Karte, Seite, Gegnerstärke
+und Autonomie. Diese automatischen Läufe messen keine Spielerentscheidungen.
+
+- `dotnet run -c Release --project Checks -- --kartenuebungen` prüft beide
+  Seiten, beide Pläne, Feuerlinien, Wegzeiten, Sicht, Ausbau, Unterbrechung,
+  Reparatur und beide Fortsetzungen im Zugbuch.
+- `--kartenvergleich` spielt die drei Zugbefehle auf B für beide Seiten
+  auf Normal durch. Mit `--kartenvergleich alle` kommen Leicht und Schwer dazu.
+- `build/Redoubt.app/Contents/MacOS/Redoubt --headless -- --kartentest`
+  prüft den Start über das Menü und die getrennten Berichte. Vergleiche die
+  zwölf Zeilen mit Präfix `KARTEN-LAUF` mit dem Spielkern. Für Bilder
+  zusätzlich `--bildtest` und `--aufnahme=…` mit der
+  [fensterlosen Metal-Vorlage](Abnahme.md#serre-versuche-ohne-fenster-wiederholen) nutzen.
+
 ### Mulde und Verbindung zu B
 
 **Üben → Serre** bietet zwei weitere Aufstellungen. Die Karten
@@ -922,7 +950,8 @@ Reihenfolge aus dem ersten Abschluss ab. Diese Reihenfolge und die
 Schwellenwerte gehören zum Speicherformat. Bei Änderungen Version
 erhöhen und eine Migration für vorhandene Berichte prüfen.
 
-[Journal.cs](../Game/Journal.cs) ersetzt `user://serre-zugbuch.json`
+[Journal.cs](../Game/Journal.cs) ersetzt pro Karte `user://<Schlüssel>-zugbuch.json`
+(in Serre weiterhin `user://serre-zugbuch.json`)
 über eine temporäre Datei erst bei Abschluss. Ein unlesbarer Stand bleibt
 erhalten. Brich den neuen Versuch ab, lade das Ergebnis erneut und prüfe,
 ob beide Sternlisten gleich geblieben sind. Der Test benutzt eine eigene
@@ -1121,7 +1150,7 @@ Mittellinien entstehen aus den benachbarten Wegfeldern. Bei Longueval
 beschreibt `ClosePassage` für den Zeitvergleich eine neue Instanz,
 bei Serre ergänzt `WithObjectives` die drei Grabenabschnitte.
 Aufstellung, Schäden durch Übungsereignisse, Hinweise und Auswertung
-gehören zur jeweiligen Aufgabe. In der freien Übung an der Somme
+gehören zur jeweiligen Aufgabe. In den Grundaufstellungen an der Somme
 erzeugt `DeployPlatoons` drei vollständige Züge je Seite.
 `Practice.Create` verwendet am Uschok-Pass den gewählten Index
 in `CampaignMission.Winter` für Trupps, Wetter und Anfangszustand.
@@ -1795,8 +1824,9 @@ drei Leisten im 1 gegen 1.
 [`Checks.dll --uebungskarten`](../Checks/FreePractice.cs) prüft den
 gesamten Katalog auf beiden Seiten, einschließlich der Ausgabe von
 Befehlen, des Wetters und der Neustarts. [`--freie-uebung`](../Game/ExportCheck.cs)
-prüft im Spiel die sechs Kartenbilder, die elf Aufstellungen und beide
-Startseiten. Der Lauf wechselt durch Kampagne, Übungsheft und HQ-Gefecht.
+prüft die sechs Kartenbilder, elf Grundaufstellungen und je sechs
+Feuerwalzen, Mulden und Verbindungen auf beiden Startseiten. Der Lauf
+wechselt durch Kampagne, Übungsheft und HQ-Gefecht.
 Prüfe für die Somme-Orte zusätzlich `--la-boisselle` und `--uebungskarten`.
 [LaBoisselleCheck.cs](../Game/LaBoisselleCheck.cs) klickt das gleiche Ziel
 auf dem Gelände und auf der Minikarte an. Der gezeichnete Weg muss mit

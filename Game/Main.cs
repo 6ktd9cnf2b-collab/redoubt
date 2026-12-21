@@ -56,9 +56,11 @@ public partial class Main : Node3D
     internal event Action<int>? NewLayout;
     public bool Practice { get; init; }
     internal int PracticeSetup { get; init; }
-    private bool FireDrill => Practice && Location==Somme.SerreSections && PracticeSetup==2;
-    private bool HollowDrill => Practice && Location==Somme.SerreHollow;
-    private bool LinkDrill => Practice && Location==Somme.SerreConnection;
+    internal bool RollingExercise { get; init; }
+    internal bool FixedPlan { get; init; }
+    private bool FireDrill => Practice && RollingExercise;
+    private bool HollowDrill => Practice && Location.IsHollow;
+    private bool LinkDrill => Practice && Location.IsConnection;
     public Lesson? Exercise { get; init; }
     public bool FrontMode { get; init; }
     public CampaignMission? Stage { get; init; }
@@ -80,7 +82,7 @@ public partial class Main : Node3D
         // otherwise coincides with the first order during play.
         session.Select([view.Platoons[0].Leader!.Value],false);
         if (serrePrepared) return;
-        var preview=new Session(()=>run.Mission.Create(InitialSide,1916,Comparison=='A'),InitialSide,Level);
+        var preview=new Session(()=>run.Mission.Create(InitialSide,1916,Comparison=='A' || FixedPlan),InitialSide,Level);
         preview.Step();
         preview.Select([preview.View.Platoons[0].Leader!.Value],false);
         preview.Order(preview.Selection,OrderKind.Capture,1);
@@ -102,12 +104,12 @@ public partial class Main : Node3D
         {
             Battle CreateMatch()
             {
-                if (Location.IsJournal) return Battle.JournalBattle(Checkpoint);
+                if (Location.IsJournal) return Battle.JournalBattle(Checkpoint,Location);
                 if (args.Contains("--hangtest")) return Redoubt.Practice.SerreAscent();
-                if (Comparison!=null) return Stage!.Create(InitialSide,1916,Comparison=='A');
-                if (FireDrill) return Battle.RailwayHollow(InitialSide);
-                if (HollowDrill) return Battle.HollowDrill(InitialSide);
-                if (LinkDrill) return Battle.ConnectionDrill();
+                if (Comparison!=null || Stage?.Training==true) return Stage!.Create(InitialSide,1916,Comparison=='A' || FixedPlan);
+                if (FireDrill) return Battle.RailwayHollow(InitialSide,terrain:Location);
+                if (HollowDrill) return Battle.HollowDrill(InitialSide,terrain:Location);
+                if (LinkDrill) return Battle.ConnectionDrill(terrain:Location);
                 int seed=args.Contains("--wintertest") || args.Contains("--sommetest") && Location.IsWinter
                     ? 1915 : scripted || args.Contains("--sommetest") ? 1916 : System.Random.Shared.Next();
                 if (Stage!=null) return Stage.Create(InitialSide,seed);
@@ -136,8 +138,8 @@ public partial class Main : Node3D
         SetupSounds();
         // Low light across the Albert road. Keep the sky cool enough to
         // separate a khaki uniform from the sunlit chalk at trench level.
-        bool lowSun = Location==Somme.TrenchMaps[1];
-        bool ridge = Location==Somme.Pozieres || lowSun;
+        bool lowSun = Location.IsPozieres && Location.TrenchVictory;
+        bool ridge = Location.IsPozieres;
         RenderingServer.GlobalShaderParameterSet("somme_ridge",ridge);
         RenderingServer.GlobalShaderParameterSet("pozieres_trenches",lowSun);
         RenderingServer.GlobalShaderParameterSet("carpathians",Location.IsWinter);

@@ -71,7 +71,7 @@ public partial class Main
             if (!units.Any(p=>p.Id==group.Leader && p.HasHouseOrder))
                 attackers.UnionWith(view.Members(group.Number).Where(p=>p.CanTakeMission &&
                     Battle.CanAssault(p.Kind)).Select(p=>p.Id));
-        if (!Location.IsWinter && (led.Length>0 || attackers.Count>0)) skills.Add(assault);
+        if ((!Location.IsWinter || Location.WinterExercise) && (led.Length>0 || attackers.Count>0)) skills.Add(assault);
         if (!Location.IsWinter && Has(Kind.Infantry))
         {
             if (formation!=null && !guns) skills.Insert(0,blade);
