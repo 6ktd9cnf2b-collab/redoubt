@@ -17,20 +17,22 @@ public partial class Lobby
     }
 
     // Entering from a campaign or a trench battle keeps the selected terrain.
-    private void SelectPractice(Scenario map)
+    private static (int Site,int Layout) PracticeSelection(Scenario map)
     {
         for (int i=0;i<Practice.Maps.Count;i++)
         {
             var layouts=Practice.Variants(Practice.Maps[i]);
             for (int j=0;j<layouts.Count;j++)
                 if (layouts[j]==map)
-                {
-                    location=i;
-                    practiceSetup=map.IsWinter ? Stage.Index : j;
-                    return;
-                }
+                    return (i,j);
         }
         throw new InvalidOperationException($"Übungskarte fehlt für {map.Name}");
+    }
+
+    private void SelectPractice(Scenario map)
+    {
+        (location,practiceSetup)=PracticeSelection(map);
+        if (map.IsWinter) practiceSetup=Stage.Index;
     }
 
     private void SetupPractice()

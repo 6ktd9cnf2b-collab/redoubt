@@ -105,7 +105,7 @@ Zwei Zusatzaufgaben je Karte bringen dir bis zu 15 Sterne insgesamt.
 | [![Ein Einschlag erhellt den Graben neben einem kahlen Baum in Beaumont-Hamel.](docs/screenshots/spiel/beaumont-hamel.jpg)](docs/screenshots/spiel/beaumont-hamel.jpg) | [![In Pozières nähern sich Trupps einem besetzten Graben, über dem noch Rauch liegt.](docs/screenshots/spiel/pozieres.jpg)](docs/screenshots/spiel/pozieres.jpg) |
 | Vom Hang zur Y-Schlucht liegt fast alles offen. Ein kahler Baum hilft dir, dich zwischen den Trichtern zu orientieren. | Folge der Dorfstraße zwischen Häusern und Gärten zum Höhenrücken. Dreh die Kamera, bis du in den Graben blicken kannst. |
 
-Unter [Üben → Freie Übung](docs/Spielhandbuch.md#freie-übung) kannst du
+Unter [Üben](docs/Spielhandbuch.md#freie-übung) kannst du
 alle sechs Orte sofort spielen. Probiere in **Beaumont-Hamel**, **Pozières**
 und **Serre** auch die Grabenabschnitte aus. Am **Uschok-Pass** stehen
 die Aufstellungen für Passangriff, Nachschub und Rückzug bereit.
@@ -199,7 +199,8 @@ damit die Aufgabe gelöst, obwohl du die Partie verlierst.
 
 ## Deine ersten 90 Sekunden
 
-1. Klicke im Hauptmenü auf **Steuerung lernen** und dann auf **Losspielen**.
+1. Wähle auf dem [Meldeblock](docs/Startbilder.md) **Steuerung lernen**
+   und **Geführt**. Klicke in der Einweisung auf **Losspielen**.
    In Beaumont-Hamel warten zwei Trupps auf dich. Du hast 90 Spielsekunden
    und spielst ohne Computergegner.
 2. Wähle die gold markierte Infanterie auf der Karte. Klicke oben mit der rechten
@@ -210,7 +211,7 @@ damit die Aufgabe gelöst, obwohl du die Partie verlierst.
 
 | Steuerung lernen | Der erste Trupp ist unterwegs |
 | :---: | :---: |
-| [![Hauptmenü mit der Schaltfläche „Steuerung lernen“ oben auf der Karte.](docs/screenshots/spiel/spielauswahl.png)](docs/screenshots/spiel/spielauswahl.png) | [![Die Übung „Zwei Abschnitte“ markiert den zweiten Trupp für A.](docs/screenshots/spiel/zwei-abschnitte.png)](docs/screenshots/spiel/zwei-abschnitte.png) |
+| [![Meldeblock mit „Steuerung lernen“ als fünftem Eintrag](docs/screenshots/startbilder/meldeblock.webp)](docs/Startbilder.md) | [![Die Übung „Zwei Abschnitte“ markiert den zweiten Trupp für A.](docs/screenshots/spiel/zwei-abschnitte.png)](docs/screenshots/spiel/zwei-abschnitte.png) |
 
 > [!TIP]
 > Klicke auf ein Zugschild und zeige auf ein Ziel, um Weg und Ankunftszeit

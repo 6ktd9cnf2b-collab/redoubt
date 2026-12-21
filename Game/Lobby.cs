@@ -20,7 +20,7 @@ public partial class Lobby : Control
     private Texture2D Preview => campaign ? ChapterPreview :
         Map==Somme.TrenchMaps[0] ? trenchPreviews[0] : Map==Somme.TrenchMaps[1] ? trenchPreviews[1] : previews[location];
     private readonly Control panel = new() { Size = new Vector2(1280, 800) };
-    private TitleScreen? title;
+    private readonly TitleScreen title=new() { Visible=false };
     private readonly Color ink = new("202b2b");
     private readonly Color paper = new("e1d3b1");
     private readonly Color accent = new("e8bb73");
@@ -37,6 +37,7 @@ public partial class Lobby : Control
     private bool limitFrames;
     private const int DefaultFps = 30;
     private OptionButton frameRate = null!;
+    private OptionButton resolution = null!;
     private int activeFps = DefaultFps;
     private double activity;
     private double nextRefresh;
@@ -97,6 +98,9 @@ public partial class Lobby : Control
         start = Choice("Partie starten   →", 682, 697, 221, Start);
         start.Size = new(221, 60);
         SetupNetwork();
+        AddChild(title);
+        var home = Choice("‹  Hauptmenü",46,40,232,()=>ShowPage(Page.Home));
+        home.AddThemeStyleboxOverride("normal",Box(ink));
         GetTree().AutoAcceptQuit = false;
         GetWindow().CloseRequested += RequestQuit;
         var quit = Choice("Beenden", 1086, 697, 104, RequestQuit);
@@ -135,8 +139,7 @@ public partial class Lobby : Control
         GetWindow().FocusEntered += WakeDisplay;
         GetWindow().SizeChanged += WakeDisplay;
         DisplayOptions();
-        if (args.Contains("--startbildtest")) _ = CheckTitles();
-        else if (args.Contains("--wintertest")) _ = CheckWinter();
+        if (args.Contains("--wintertest")) _ = CheckWinter();
         else if (args.Contains("--freie-uebung")) _ = CheckFreePractice();
         else if (args.Contains("--sommetest")) _ = CheckSomme();
         else if (args.Contains("--pakettest")) _ = CheckPackage();
@@ -177,12 +180,10 @@ public partial class Lobby : Control
         else if (args.Contains("--anzeigetest"))
             _ = CheckDisplay();
         else
-            foreach (var motif in Enum.GetValues<TitleScreen.Motif>())
-                if (args.Contains($"--startbild={(int)motif}"))
-                {
-                    OpenTitle(motif);
-                    break;
-                }
+        {
+            ShowPage(Page.Home);
+            if (args.Contains("--startbildtest")) _ = CheckTitles();
+        }
     }
 
     public override void _Process(double delta)
@@ -302,7 +303,7 @@ public partial class Lobby : Control
     {
         var window = GetWindow();
         window.MinSize = new Vector2I(1024, 640);
-        var selector = new OptionButton
+        var selector = resolution = new OptionButton
         {
             Position = new(990, 12), Size = new(200, 40), FitToLongestItem=false,
             MouseDefaultCursorShape = CursorShape.PointingHand,
@@ -340,6 +341,7 @@ public partial class Lobby : Control
                 }
                 selector.Select(modes.IndexOf(window.Size) + 1);
             }
+            if (page==Page.Options && title.Visible) ShowPage(Page.Options);
         }
         selector.ItemSelected += async index =>
         {
@@ -393,63 +395,14 @@ public partial class Lobby : Control
         if (game!=null || input is not InputEventKey { Pressed:true,Echo:false } key ||
             key.MetaPressed || key.CtrlPressed || key.AltPressed || key.ShiftPressed)
             return false;
-        if (key.Keycode is >=Key.Key1 and <=Key.Key3)
-            OpenTitle((TitleScreen.Motif)(1+(int)key.Keycode-(int)Key.Key1));
-        else if (key.Keycode==Key.Escape && title!=null)
-            CloseTitle();
+        if (key.Keycode==Key.Escape) BackToMenu();
+        else if (key.Keycode is Key.Left or Key.Right && title.Visible)
+        {
+            if (!title.Adjust(key.Keycode==Key.Left ? -1 : 1)) return false;
+        }
         else return false;
         GetViewport().SetInputAsHandled();
         return true;
-    }
-
-    private void OpenTitle(TitleScreen.Motif motif)
-    {
-        if (title?.Picture==motif) return;
-        // Keep the map and rules if a regular battle was already configured.
-        void BattleSetup()
-        {
-            CloseTitle();
-            if (practice || campaign) SetMode(0);
-        }
-        void CampaignSetup()
-        {
-            CloseTitle();
-            if (!campaign) SetMode(4);
-            campaigns[winterCampaign ? 1 : 0].GrabFocus();
-        }
-        void PracticeSetup()
-        {
-            CloseTitle();
-            if (!practice) SetMode(2);
-            practiceModes[book ? 1 : 0].GrabFocus();
-        }
-
-        title?.Hide();
-        title?.QueueFree();
-        panel.Hide();
-        title=new TitleScreen();
-        AddChild(title);
-        title.Setup(motif,[
-            ("Gefecht",BattleSetup),
-            ("Kampagnen",CampaignSetup),
-            ("1 gegen 1",()=>{ BattleSetup(); OpenNetwork(); }),
-            ("Üben",PracticeSetup),
-            ("Steuerung lernen",()=>{ CloseTitle(); SetMode(0); BeginIntro(LessonMode.Guided); }),
-            ("Beenden",RequestQuit),
-            ("Tasten  F1",ToggleKeys),("Ton  F4",ToggleSound),("Lizenzen",ShowLicenses)
-        ]);
-        title.Fit(Size);
-        QueueRedraw();
-    }
-
-    private void CloseTitle()
-    {
-        title!.Hide();
-        title.QueueFree();
-        title=null;
-        panel.Show();
-        start.GrabFocus();
-        QueueRedraw();
     }
 
     // Keep these revisions in sync with THIRD_PARTY_NOTICES.md when upgrading the binaries.
@@ -534,7 +487,7 @@ public partial class Lobby : Control
     private void LayoutPanel()
     {
         panel.Position = (Size - panel.Size) * .5f;
-        title?.Fit(Size);
+        if (title.Visible) title.Fit(Size);
         QueueRedraw();
     }
 
@@ -557,7 +510,7 @@ public partial class Lobby : Control
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(Vector2.Zero, Size), title==null ? ink : Colors.Black);
+        DrawRect(new Rect2(Vector2.Zero, Size), title.Visible ? Colors.Black : ink);
     }
 
     internal static StyleBoxFlat Box(Color fill, int border = 0) => new()
@@ -678,6 +631,7 @@ public partial class Lobby : Control
             return;
         }
         WakeDisplay();
+        RemoveTitle();
         panel.Hide();
         Hide();
         introActive=intro;
@@ -720,9 +674,13 @@ public partial class Lobby : Control
         game = null;
         UpdateScale();
         Show();
-        panel.Show();
         Refresh();
-        (repeatIntro ? learn : start).GrabFocus();
+        if (page==Page.Overview)
+        {
+            panel.Show();
+            (repeatIntro ? learn : start).GrabFocus();
+        }
+        else ShowPage(page);
     }
 
     private void MapTitle(Scenario map)
@@ -751,7 +709,6 @@ public partial class Lobby : Control
         else if (book) PaintBook();
         else if (practice) PaintPractice();
         else MapArt();
-        Label("REDOUBT", 55, 85, 52, ink, true);
         Label(campaign ? Stage.CampaignName : book ? "Übungsheft" : practice ? "Freie Übung" : "Somme 1916", 58, 126, 28, ink);
         panel.DrawRect(new Rect2(0,638,610,162),paper);
         panel.DrawLine(new(45,638),new(573,638),new Color("ac976f"),1.5f);

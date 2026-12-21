@@ -1,15 +1,22 @@
 using Godot;
+using Redoubt;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Side = Redoubt.Side;
+using Motif = TitleScreen.Motif;
 
 public partial class Lobby
 {
-    // Godot can cull the lettering while its children still receive clicks.
-    // Sample the first label on the rendered surface, including the paper rotation.
-    private async Task CheckTitlePrint(TitleScreen.Motif motif)
+    // Sample the focused label on the rendered surface, including the paper
+    // rotation. Godot can cull the lettering while still receiving clicks.
+    private async Task CheckTitlePrint(Motif motif,string name)
     {
-        await Drawn();
+        Require(title.Visible && title.Picture==motif && title.Texture!=null && !panel.Visible,name);
+        // Occluded macOS windows may not send FramePostDraw. Flush the new
+        // controls before reading the same surface for the check and the PNG.
+        await Frame();
+        RenderingServer.ForceDraw();
         var window=GetWindow();
         using var frame=window.GetTexture().GetImage();
         var button=window.GuiGetFocusOwner()!;
@@ -19,87 +26,178 @@ public partial class Lobby
         for (int x=(int)bounds.Position.X;x<bounds.End.X;x+=2)
         {
             float value=frame.GetPixel(x,y).Luminance;
-            // Count antialiased gold strokes too at 1024 × 640.
-            if (motif==TitleScreen.Motif.Meldeblock ? value<.45f : value>.5f) inkPixels++;
+            if (motif==Motif.Meldeblock ? value<.45f : value>.5f) inkPixels++;
             samples++;
         }
         Require(inkPixels>samples*.01f,$"Schrift auf {motif} bei {window.Size} fehlt ({inkPixels}/{samples})");
+        var output=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--aufnahme="))?.Split('=',2)[1];
+        if (output!=null) Require(frame.SavePng($"{output}/{name}.png")==Error.Ok,$"Aufnahme {name}");
+        GD.Print($"MENÜ {name} · {button.AccessibilityName}");
     }
 
     private async Task CheckTitles()
     {
         try
         {
-            await CheckStartSize();
-            if (OS.GetCmdlineUserArgs().Contains("--klein")) await TestWindow();
             string? Focus() => GetViewport().GuiGetFocusOwner()?.AccessibilityName;
-            void Pick(string name)
+            TextureButton Button(string name) => title.FindChildren("*","TextureButton",owned:false)
+                .Cast<TextureButton>().Single(b=>b.Visible && b.AccessibilityName==name);
+            void Pick(string name,float? x=null)
             {
-                var button=title!.FindChildren("*","TextureButton",owned:false)
-                    .Cast<TextureButton>().Single(b=>b.AccessibilityName==name);
-                var point=button.GetGlobalTransform()*(button.Size*.5f);
+                var button=Button(name);
+                var point=button.GetGlobalTransform()*new Vector2(x ?? button.Size.X*.5f,button.Size.Y*.5f);
                 Hover(point);
                 Require(Focus()==name,$"Zeiger auf {name}");
                 Click(point);
             }
-
-            foreach (var motif in Enum.GetValues<TitleScreen.Motif>())
+            async Task BackFromMatch()
             {
-                var key=(Key)((int)Key.Key1+(int)motif-1);
-                Press(key);
+                Require(game!=null && !title.Visible && !panel.Visible,"Spiel ohne verdeckte Menüs");
                 await Frame();
-                Require(title?.Picture==motif && title.Texture!=null && !panel.Visible,$"Startbild {motif}");
-                Require(Focus()=="Gefecht","Tastaturfokus beim Öffnen");
-                await CheckTitlePrint(motif);
-                await Capture($"Startbild-{motif}");
-                Press(Key.Right);
-                Require(Focus()=="Kampagnen","Weiter mit den Pfeiltasten");
-                Press(Key.Enter);
-                Require(panel.Visible && campaign && title==null,"Kampagnen per Tastatur");
-
-                Press(key);
-                Pick("Üben");
-                Require(panel.Visible && practice && !campaign,"Übung per Maus");
-                Press(key);
-                Pick("1 gegen 1");
-                Require(pairing.Visible && link==null && !practice,"Netzwerk ohne Einladung");
-                Press(Key.Escape);
-                Press(key);
-                Pick("Gefecht");
-                Require(panel.Visible && !practice && !campaign && start.HasFocus(),"Partie einrichten");
-                Press(key);
-                Pick("Tasten  F1");
-                Press(Key.Key1);
-                Require(reference.Visible && title?.Picture==motif,"Hilfe vor Startbild");
-                Press(Key.Escape);
-                Pick("Ton  F4");
-                Require(soundShade.Visible,"Ton vom Startbild aus");
-                Press(Key.Escape);
-                Pick("Lizenzen");
+                Return();
                 await Frame();
-                GetChildren().OfType<AcceptDialog>().Single(d=>d.Visible).Hide();
-                await Frame();
-                Press(Key.Escape);
-                Require(title==null && panel.Visible,"Zurück zur Spielauswahl");
-                await Frame();
+                Require(title.Visible && game==null && !panel.Visible,"Zurück zum Kartenmenü");
             }
-            SetMode(3);
-            Choose(1);
-            Press(Key.Key1);
+
+            Require(Focus()=="Gefecht","Tastaturfokus beim Öffnen");
+            await CheckStartSize();
+            if (OS.GetCmdlineUserArgs().Contains("--klein")) await TestWindow();
+            // Moving the window underneath the pointer can select another row.
+            Button("Gefecht").GrabFocus();
+            await CheckTitlePrint(Motif.Meldeblock,"Startbild-Meldeblock");
+            Press(Key.Down);
+            Require(Focus()=="Kampagnen","Weiter mit den Pfeiltasten");
+            Press(Key.Enter);
+            Require(page==Page.Campaigns,"Kampagnen per Tastatur");
+            Pick("Die Somme");
+            Require(page==Page.Missions && Unlocked==0 && !title.FindChildren("*","TextureButton",owned:false)
+                .OfType<TextureButton>().Any(b=>b.Visible && b.AccessibilityName=="2. Beaumont-Hamel"),"Folgemission noch gesperrt");
+            Pick("1. La Boisselle");
+            await CheckTitlePrint(Motif.LaBoisselle,"Startbild-LaBoisselle");
+            Press(Key.Enter);
+            Require(game?.Stage==CampaignMission.All[0],"Kampagnenstart La Boisselle");
+            await BackFromMatch();
+            Press(Key.Escape);
+            Array.Fill(sommeStars,1);
+            ShowPage(Page.Missions);
+            foreach (var mission in CampaignMission.All)
+            {
+                Pick($"{mission.Index+1}. {mission.Name}");
+                Require(Stage==mission && title.Picture==Artwork(mission.Map),"Somme · "+mission.Name);
+                Press(Key.Escape);
+            }
+            Array.Clear(sommeStars);
+            Press(Key.Escape);
+            Pick("Karpatenwinter");
+            Require(winterCampaign && campaign && Stage.Index==0,"Winterkampagne");
+            await CheckTitlePrint(Motif.Karpaten,"Startbild-Karpaten");
+            Pick("Mission starten");
+            Require(game?.Stage?.Id==Chapter.PassAttack,"Kampagnenstart Uschok");
+            await BackFromMatch();
+            Array.Fill(winterStars,1);
+            ShowPage(Page.Setup);
+            Pick("Mission");
+            Require(Stage.Id==Chapter.Supply,"Freigeschaltete Wintermission");
+            Press(Key.Right);
+            Require(Stage.Id==Chapter.Withdrawal,"Rückzug im Februar");
+            Array.Clear(winterStars);
+            missionIndex=0;
+            Pick("Hauptmenü");
+
             Pick("Gefecht");
-            Require(moving && location==1,"Spielweise und Ort bleiben erhalten");
+            await CheckTitlePrint(Motif.Meldeblock,"Startbild-Kartenwahl");
+            Pick("Beaumont-Hamel");
+            await CheckTitlePrint(Motif.Somme,"Startbild-Somme");
+            Pick("Spielart");
+            Require(trenches && !moving,"Grabenherrschaft");
+            Press(Key.Right);
+            Require(moving && Focus()=="Spielart","Wechselnde Front");
+            Pick("Spielart",150);
+            Require(trenches && !moving,"Linker Pfeil per Maus");
+            Press(Key.Left);
+            Require(!trenches && !moving,"HQ-Gefecht");
+            Pick("‹ Kartenwahl");
+            Pick("Pozières");
+            await CheckTitlePrint(Motif.Pozieres,"Startbild-Pozieres");
+            Pick("Seite");
+            Pick("Gegner");
+            Pick("Autonomie");
+            Pick("Partie starten");
+            Require(game?.Location==Somme.Pozieres && game.InitialSide==Side.Gold &&
+                game.Level==Difficulty.Schwer && game.InitialAutonomy==Autonomy.Independent,"Gefechtsoptionen");
+            await BackFromMatch();
+            Require(title.Picture==Motif.Pozieres && side==Side.Gold,"Karte und Seite erhalten");
+            Pick("Details");
+            Require(panel.Visible && !title.Visible && Map==Somme.Pozieres,"Detailansicht");
+            Press(Key.Escape);
+            Pick("1 gegen 1");
+            Pick("Beaumont-Hamel");
+            Pick("Netzwerk");
+            Require(pairing.Visible && link==null && !title.Visible,"Netzwerk ohne Einladung");
+            Press(Key.Escape);
+            Require(!pairing.Visible && title.Visible && page==Page.Setup,"Netzwerk zurück");
+            Pick("Hauptmenü");
+
+            Pick("Üben");
+            Motif[] pictures=[Motif.Somme,Motif.Pozieres,Motif.LaBoisselle,Motif.Longueval,Motif.Serre,Motif.Karpaten];
+            for (int i=0;i<Practice.Maps.Count;i++)
+            {
+                var map=Practice.Maps[i];
+                Pick(map.Name);
+                Require(practice && !book && !campaign && Map==map && title.Picture==pictures[i],map.Name);
+                if (map==Somme.Longueval || map==Somme.Serre) await CheckTitlePrint(pictures[i],"Startbild-"+map.Name);
+                if (map.IsWinter)
+                {
+                    Pick("Aufstellung");
+                    Require(practiceSetup==1,"Winteraufstellung");
+                    Pick("Übung starten");
+                    Require(game is { Practice:true,PracticeSetup:1 },"Start mit Nachschub");
+                    await BackFromMatch();
+                }
+                else if (Practice.Variants(map).Count>1)
+                {
+                    Pick("Variante");
+                    Require(Map==Practice.Variants(map)[1] && title.Picture==pictures[i],"Übungsvariante");
+                }
+                Press(Key.Escape);
+                Require(page==Page.Practice,"Zurück zur freien Übung");
+            }
+            Pick("Übungsheft");
+            Require(panel.Visible && book && practice,"Übungsheft");
+            Press(Key.Escape);
+            Pick("Tasten  F1");
             Press(Key.Key1);
-            Press(Key.Key2);
-            Press(Key.Key3);
-            Require(title?.Picture==TitleScreen.Motif.Karpaten,"Direktvergleich");
+            Require(reference.Visible && page==Page.Home,"Hilfe vor Startbild");
+            Press(Key.Escape);
+            Pick("Ton  F4");
+            Require(soundShade.Visible,"Ton vom Startbild aus");
+            Press(Key.Escape);
+            Pick("Optionen");
+            await CheckTitlePrint(Motif.Meldeblock,"Startbild-Optionen");
+            int currentSize=resolution.Selected;
+            Pick("Anzeige");
+            Press(Key.Left);
+            Require(currentSize==pendingSize && currentSize==resolution.Selected,"Fenstergröße erst nach Bestätigung");
+            Pick("Bildrate");
+            Require(activeFps==40,"Bildrate über Optionen");
+            Pick("Gelernte KI");
+            Require(policy.Enabled,"Zielwahl ein");
+            Pick("Gelernte KI");
+            Pick("Lizenzen");
+            await Frame();
+            GetChildren().OfType<AcceptDialog>().Single(d=>d.Visible).Hide();
+            await Frame();
+            Press(Key.Escape);
             Pick("Steuerung lernen");
-            Require(game!=null && introActive && title==null,"Geführten Einstieg starten");
+            Pick("Geführt");
+            Require(game!=null && introActive && !title.Visible,"Geführten Einstieg starten");
             Press(Key.Key2);
-            Require(title==null,"Kein Startbild während der Partie");
-            await Frame();
-            Return();
-            await Frame();
-            Press(Key.Key2);
+            Require(!title.Visible,"Kein Startbild während der Partie");
+            await BackFromMatch();
+            Require(page==Page.Intro && repeatIntro,"Einstieg wiederholen");
+            Press(Key.Escape);
+            Pick("Beenden");
+            Require(page==Page.Quit && quitDeadline==0,"Beenden bestätigen");
             Pick("Beenden");
             Require(quitDeadline!=0 || !IsFullscreen(GetWindow()),"Vollbild verlassen");
             GD.Print("STARTBILDER OK");

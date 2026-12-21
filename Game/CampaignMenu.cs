@@ -18,7 +18,8 @@ public partial class Lobby
     private string CampaignFile(bool winter) =>
         $"user://{(winter ? "karpatenwinter-1915" : "somme")}{(sounds.IsTest ? "-test" : "")}.cfg";
 
-    private Texture2D ChapterPreview => Stage.Id switch
+    private Texture2D ChapterPreview => MissionPreview(Stage);
+    private Texture2D MissionPreview(CampaignMission mission) => mission.Id switch
     {
         Chapter.Beaumont => trenchPreviews[0], Chapter.Pozieres => trenchPreviews[1],
         Chapter.LaBoisselle => previews[2], Chapter.Longueval => previews[3],
