@@ -1,0 +1,87 @@
+Planung,Spielerseite,Lage,Startwert,Takt,Zug,Ziel,Grund,Erwartet,Ankunft,AusfallSpitze,BesitzB,Endtakt,Ergebnis,Sterne
+Fest,Blue,Früh,1916,0,1,A,Zugnummer,84,100,223,183:Gold 299:Blue,418,Sieg,2
+Fest,Blue,Früh,1916,0,2,B,Zugnummer,75,74,223,183:Gold 299:Blue,418,Sieg,2
+Fest,Blue,Früh,1916,0,3,C,Zugnummer,66,64,223,183:Gold 299:Blue,418,Sieg,2
+Fest,Blue,Verzögert,1916,0,1,A,Zugnummer,84,102,348,113:Gold 396:Blue,515,Sieg,1
+Fest,Blue,Verzögert,1916,0,2,B,Zugnummer,75,74,348,113:Gold 396:Blue,515,Sieg,1
+Fest,Blue,Verzögert,1916,0,3,C,Zugnummer,66,64,348,113:Gold 396:Blue,515,Sieg,1
+Fest,Blue,Finte,1916,0,1,A,Zugnummer,84,129,519,113:Gold 550:Blue,669,Sieg,1
+Fest,Blue,Finte,1916,0,2,B,Zugnummer,75,74,519,113:Gold 550:Blue,669,Sieg,1
+Fest,Blue,Finte,1916,0,3,C,Zugnummer,66,64,519,113:Gold 550:Blue,669,Sieg,1
+Fest,Blue,Sperre,1916,0,1,A,Zugnummer,84,99,,134:Blue,253,Sieg,2
+Fest,Blue,Sperre,1916,0,3,C,Zugnummer,66,66,,134:Blue,253,Sieg,2
+Fest,Blue,Führung,1917,0,1,A,Zugnummer,84,120,165,193:Blue,312,Sieg,2
+Fest,Blue,Führung,1917,0,2,B,Zugnummer,75,74,165,193:Blue,312,Sieg,2
+Fest,Blue,Führung,1917,0,3,C,Zugnummer,66,64,165,193:Blue,312,Sieg,2
+Fest,Gold,Früh,1916,0,1,A,Zugnummer,71,90,107,124:Gold,243,Sieg,2
+Fest,Gold,Früh,1916,0,2,B,Zugnummer,86,,107,124:Gold,243,Sieg,2
+Fest,Gold,Früh,1916,0,3,C,Zugnummer,87,101,107,124:Gold,243,Sieg,2
+Fest,Gold,Verzögert,1916,0,1,A,Zugnummer,71,90,,146:Blue,1200,Niederlage,0
+Fest,Gold,Verzögert,1916,0,2,B,Zugnummer,86,107,,146:Blue,1200,Niederlage,0
+Fest,Gold,Verzögert,1916,0,3,C,Zugnummer,87,99,,146:Blue,1200,Niederlage,0
+Fest,Gold,Verzögert,1916,468,4,B,Zugnummer,593,,,146:Blue,1200,Niederlage,0
+Fest,Gold,Finte,1916,0,1,A,Zugnummer,71,91,773,143:Blue 812:Gold,931,Sieg,1
+Fest,Gold,Finte,1916,0,2,B,Zugnummer,86,104,773,143:Blue 812:Gold,931,Sieg,1
+Fest,Gold,Finte,1916,0,3,C,Zugnummer,87,99,773,143:Blue 812:Gold,931,Sieg,1
+Fest,Gold,Sperre,1916,0,1,A,Zugnummer,71,88,,124:Gold,243,Sieg,2
+Fest,Gold,Sperre,1916,0,3,C,Zugnummer,87,102,,124:Gold,243,Sieg,2
+Fest,Gold,Führung,1917,0,1,A,Zugnummer,71,90,106,113:Gold,232,Sieg,2
+Fest,Gold,Führung,1917,0,2,B,Zugnummer,86,,106,113:Gold,232,Sieg,2
+Fest,Gold,Führung,1917,0,3,C,Zugnummer,87,100,106,113:Gold,232,Sieg,2
+Adaptiv,Blue,Früh,1916,0,2,B,B sichern,75,78,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Früh,1916,0,1,Reserve 47/19,Reserve für B,64,68,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Früh,1916,0,3,C,Zugang zu B decken,66,64,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Früh,1916,92,1,B,Angriff auf B,108,101,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Früh,1916,236,3,B,Angriff auf B,273,315,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Verzögert,1916,0,2,B,B sichern,75,78,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Verzögert,1916,0,1,Reserve 47/19,Reserve für B,64,68,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Verzögert,1916,0,3,C,Zugang zu B decken,66,64,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Verzögert,1916,96,3,A,Flankenangriff,179,,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Verzögert,1916,148,3,B,Angriff auf B,148,148,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Verzögert,1916,220,1,B,Angriff auf B,236,236,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Verzögert,1916,540,2,Reserve 47/19,Reserve für B,551,,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Verzögert,1916,540,3,A,Flankenangriff,575,839,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Finte,1916,0,2,B,B sichern,75,78,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Finte,1916,0,1,Reserve 47/19,Reserve für B,64,68,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Finte,1916,0,3,C,Zugang zu B decken,66,64,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Finte,1916,88,3,A,Flankenangriff,171,,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Finte,1916,148,3,B,Angriff auf B,148,148,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Finte,1916,168,1,B,Angriff auf B,184,175,,117:Gold,1200,Niederlage,0
+Adaptiv,Blue,Sperre,1916,0,1,B,B sichern,75,89,,156:Gold,1200,Niederlage,0
+Adaptiv,Blue,Sperre,1916,0,3,Reserve 47/19,Reserve für B,70,76,,156:Gold,1200,Niederlage,0
+Adaptiv,Blue,Sperre,1916,92,3,B,Angriff auf B,108,110,,156:Gold,1200,Niederlage,0
+Adaptiv,Blue,Führung,1917,0,2,B,B sichern,75,78,155,189:Blue,308,Sieg,3
+Adaptiv,Blue,Führung,1917,0,1,Reserve 47/19,Reserve für B,64,68,155,189:Blue,308,Sieg,3
+Adaptiv,Blue,Führung,1917,0,3,C,Zugang zu B decken,66,64,155,189:Blue,308,Sieg,3
+Adaptiv,Blue,Führung,1917,84,1,B,Angriff auf B,100,103,155,189:Blue,308,Sieg,3
+Adaptiv,Blue,Führung,1917,144,3,B,B umkämpft,181,,155,189:Blue,308,Sieg,3
+Adaptiv,Gold,Früh,1916,0,3,B,B sichern,84,117,203,224:Gold,343,Sieg,2
+Adaptiv,Gold,Früh,1916,0,2,Reserve 35/19,Reserve für B,68,72,203,224:Gold,343,Sieg,2
+Adaptiv,Gold,Früh,1916,0,1,A,Zugang zu B decken,71,86,203,224:Gold,343,Sieg,2
+Adaptiv,Gold,Früh,1916,84,2,B,Angriff auf B,100,,203,224:Gold,343,Sieg,2
+Adaptiv,Gold,Früh,1916,140,1,B,B umkämpft,184,339,203,224:Gold,343,Sieg,2
+Adaptiv,Gold,Verzögert,1916,0,3,B,B sichern,84,87,356,126:Blue,1200,Niederlage,0
+Adaptiv,Gold,Verzögert,1916,0,2,Reserve 35/19,Reserve für B,68,72,356,126:Blue,1200,Niederlage,0
+Adaptiv,Gold,Verzögert,1916,0,1,A,Zugang zu B decken,71,90,356,126:Blue,1200,Niederlage,0
+Adaptiv,Gold,Verzögert,1916,116,2,B,Angriff auf B,132,139,356,126:Blue,1200,Niederlage,0
+Adaptiv,Gold,Verzögert,1916,192,2,Reserve 35/19,Reserve für B,203,203,356,126:Blue,1200,Niederlage,0
+Adaptiv,Gold,Verzögert,1916,208,2,B,Angriff auf B,224,214,356,126:Blue,1200,Niederlage,0
+Adaptiv,Gold,Verzögert,1916,336,1,B,Angriff auf B,377,387,356,126:Blue,1200,Niederlage,0
+Adaptiv,Gold,Verzögert,1916,464,2,Reserve 35/19,Reserve für B,475,477,356,126:Blue,1200,Niederlage,0
+Adaptiv,Gold,Verzögert,1916,500,3,Reserve 35/19,Reserve für B,507,507,356,126:Blue,1200,Niederlage,0
+Adaptiv,Gold,Verzögert,1916,500,2,C,Zugang zu B decken,542,818,356,126:Blue,1200,Niederlage,0
+Adaptiv,Gold,Finte,1916,0,3,B,B sichern,84,87,497,217:Blue,1200,Niederlage,0
+Adaptiv,Gold,Finte,1916,0,2,Reserve 35/19,Reserve für B,68,72,497,217:Blue,1200,Niederlage,0
+Adaptiv,Gold,Finte,1916,0,1,A,Zugang zu B decken,71,86,497,217:Blue,1200,Niederlage,0
+Adaptiv,Gold,Finte,1916,92,2,B,Angriff auf B,108,181,497,217:Blue,1200,Niederlage,0
+Adaptiv,Gold,Finte,1916,476,1,B,Angriff auf B,517,618,497,217:Blue,1200,Niederlage,0
+Adaptiv,Gold,Finte,1916,912,2,Reserve 35/19,Reserve für B,919,921,497,217:Blue,1200,Niederlage,0
+Adaptiv,Gold,Finte,1916,912,3,C,Zugang zu B decken,948,950,497,217:Blue,1200,Niederlage,0
+Adaptiv,Gold,Sperre,1916,0,3,B,B sichern,84,115,213,264:Gold,383,Sieg,3
+Adaptiv,Gold,Sperre,1916,0,1,Reserve 35/19,Reserve für B,73,77,213,264:Gold,383,Sieg,3
+Adaptiv,Gold,Sperre,1916,84,1,B,Angriff auf B,100,117,213,264:Gold,383,Sieg,3
+Adaptiv,Gold,Führung,1917,0,3,B,B sichern,84,122,117,113:Gold,232,Sieg,2
+Adaptiv,Gold,Führung,1917,0,2,Reserve 35/19,Reserve für B,68,72,117,113:Gold,232,Sieg,2
+Adaptiv,Gold,Führung,1917,0,1,A,Zugang zu B decken,71,86,117,113:Gold,232,Sieg,2
+Adaptiv,Gold,Führung,1917,76,2,B,Einnahme stören,92,,117,113:Gold,232,Sieg,2
+Adaptiv,Gold,Führung,1917,100,1,B,Rückeroberung vorbereiten,144,,117,113:Gold,232,Sieg,2

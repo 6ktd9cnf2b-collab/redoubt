@@ -41,6 +41,7 @@ public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Ob
 
 public sealed partial class CampaignRun(CampaignMission mission,Side player)
 {
+    internal const int SerreHoldTicks=30*Battle.TicksPerSecond;
     public CampaignMission Mission { get; } = mission;
     public Side Player { get; } = player;
     public int Held { get; private set; }
@@ -100,7 +101,7 @@ public sealed partial class CampaignRun(CampaignMission mission,Side player)
             case Chapter.Serre:
                 Held=control[1]==Player ? Held+1 : 0;
                 Bonus=count>=2;
-                success=Held>=30*Battle.TicksPerSecond;
+                success=Held>=SerreHoldTicks;
                 break;
             default:
                 Bonus=count==3;

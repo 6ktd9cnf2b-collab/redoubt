@@ -23,11 +23,19 @@ public static class BattlePlanner
             game.WinterPlan(view,difficulty,false);
             return;
         }
+        HashSet<int> engaged;
         if (game.Campaign is { Mission.Id:Chapter.Serre } serre)
-            serre.ObserveSerre(view);
-        if (view.Own.Any(p=>p.Kind==Kind.Officer) || view.Platoons.Length!=0)
-            view = CoordinatePlatoons(game,view);
-        var engaged = view.Map.TrenchVictory ? [] : TrenchOrders(game,view);
+        {
+            if (serre.Duel || side==serre.Player) return;
+            engaged=[];
+            view = CoordinateSerre(game,view,serre,difficulty,engaged);
+        }
+        else
+        {
+            if (view.Own.Any(p=>p.Kind==Kind.Officer) || view.Platoons.Length!=0)
+                view = CoordinatePlatoons(game,view);
+            engaged = view.Map.TrenchVictory ? [] : TrenchOrders(game,view);
+        }
         if (!view.Map.TrenchVictory && difficulty != Difficulty.Leicht && view.Houses.Count > 0)
             foreach (var troop in view.Own.Where(p => p.Kind == Kind.Infantry && p.PlatoonNumber==null && p.Ready(view.Tick) &&
                 p.Response == null && p.Assignment is not AmbushOrder && !engaged.Contains(p.Id)))
@@ -82,6 +90,44 @@ public static class BattlePlanner
         return null;
     }
 
+    private static BattleView CoordinateSerre(Battle game,BattleView view,CampaignRun run,
+        Difficulty difficulty,HashSet<int> engaged)
+    {
+        var side=view.Side;
+        foreach (var group in view.Platoons.Where(g=>g.Leader==null && g.Replacement==null))
+        {
+            if (view.Pending(group.Number,Kind.Officer)>0) continue;
+            var nearest=view.Members(group.Number).Where(p=>!p.Underground(view.Tick))
+                .MinBy(p=>(p.Cell.Distance(group.Rally),p.Id));
+            var officer=nearest==null ? null : view.Own.Where(p=>p.Kind==Kind.Officer &&
+                p.PlatoonNumber==null && SerrePlanner.Available(p,view.Tick) && Battle.CanJoin(view,p,nearest))
+                .MinBy(p=>(p.Cell.Distance(nearest.Cell),p.Id));
+            if (officer!=null) game.ReplaceOfficer(side,group.Number,officer.Id);
+            else if (view.Supply>=Kind.Officer.Info().Cost) game.Reinforce(side,group.Number);
+            view=game.Observe(side);
+        }
+
+        foreach (var unit in view.Own)
+            if (unit.PlatoonNumber==null && unit.Kind.GroundTroop() && !SerrePlanner.Available(unit,view.Tick))
+                engaged.Add(unit.Id);
+        foreach (var order in run.PlanSerre(view,difficulty))
+        {
+            if (order.Squad is int id)
+            {
+                engaged.Add(id);
+                var squad=view.Own.Single(p=>p.Id==id);
+                if (squad.Duty?.Zone==1 && (squad.Target ?? squad.Cell)==order.Goal) continue;
+                game.AssignDuty(side,new(id,order.Goal,new(DutyKind.Zone,1)));
+                var updated=game.Observe(side).Own.Single(p=>p.Id==id);
+                if (updated.Duty?.Zone!=1 || (updated.Target ?? updated.Cell)!=order.Goal) continue;
+            }
+            else if (game.DirectPlatoon(side,order.Number,order.Task,order.Goal,zone:order.Zone)!=null)
+                continue;
+            run.RecordSerreOrder?.Invoke(order);
+        }
+        return game.Observe(side);
+    }
+
     // The ordinary opponent uses the same public commands as the player.
     // Keep a mobile reserve for the existing HQ and objective planner.
     private static BattleView CoordinatePlatoons(Battle game, BattleView view)
@@ -91,12 +137,6 @@ public static class BattlePlanner
             if (view.Pending(group.Number,Kind.Officer)==0 && view.Supply>=Kind.Officer.Info().Cost &&
                 !view.Own.Any(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null))
                 game.Reinforce(side,group.Number);
-        if (game.Campaign?.Mission.Id==Chapter.Serre)
-        {
-            foreach (var group in view.Platoons.Where(p=>p.Leader!=null && p.Order==null))
-                game.DirectPlatoon(side,group.Number,Mission.Capture,zone:group.Number<=3 ? group.Number-1 : 1);
-            return game.Observe(side);
-        }
         var officer = view.Own.Where(p=>p.Kind==Kind.Officer && p.Ready(view.Tick) &&
             (p.PlatoonNumber==null || view.Platoons.Any(g=>g.Leader==p.Id)))
             .MinBy(p=>(p.PlatoonNumber!=null,p.Id));

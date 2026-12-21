@@ -1,5 +1,11 @@
 using Redoubt;
 
+if (args is ["--serre-einsatz"])
+{
+    SerreEngagement.Run();
+    return;
+}
+
 if (args is ["--serre-serie"])
 {
     SerreSeries.Run();

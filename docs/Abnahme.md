@@ -1,3 +1,97 @@
+# Serre · Zugverteilung und Reserve · 21. Dezember 2026
+
+Auf [Stand 47b9e9d](https://github.com/dr-dimitri/redoubt/commit/47b9e9d617916fb090425499c5aaecaa4b86898e0420442bea66e4e4fe4d87b4)
+gewann die Spielerseite mit drei gestaffelten Aufträgen auf B **64 von
+200 Partien** auf Schwer. Mit der festen Verteilung waren es 189.
+Die [neue Messreihe](Serre-187-Serie.csv) wiederholt die
+[Referenz aus #184](Serre-184.csv) mit denselben Startwerten,
+Aufstellungen, Zeitabständen und Wertungsregeln. Alle 1.200 Befehle
+pro Serie wurden bestätigt. Beide Durchläufe der neuen Serie ergaben
+bytegleiche CSV-Dateien mit jeweils 400 abgeschlossenen Partien.
+
+| Spielerseite | Ziele | Siege vorher | Siege jetzt | Drei Sterne vorher | Drei Sterne jetzt |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Alliierte | B, B, B | 89/100 | 2/100 | 0 | 0 |
+| Deutsches Reich | B, B, B | 100/100 | 62/100 | 0 | 22 |
+| Alliierte | A, B, C | 0/100 | 0/100 | 0 | 0 |
+| Deutsches Reich | A, B, C | 42/100 | 2/100 | 21 | 2 |
+
+**Der Seitenunterschied ist groß.** Bei der B-Eröffnung nahm der deutsche
+Computergegner B in allen 100 Partien zuerst ein, der alliierte in 41.
+Auch die Verzögerung zählt. Mit zwei oder drei Sekunden Abstand gewann
+die deutsche Spielerseite jeweils 20 von 20 Partien, bei acht Sekunden
+keine. Eine erfolgreiche Rückeroberung durch die alliierte KI zeigt die
+verteilte Eröffnung mit Startwert 1924 und einer Sekunde Abstand. Das
+Deutsche Reich übernahm B in Takt 308, die KI holte B in Takt 391 nach
+83 Haltetakten zurück.
+
+Das sind feste Befehlsfolgen. Die [Abstimmung in #189](https://github.com/dr-dimitri/redoubt/issues/189)
+muss die frühen Ankünfte und die Erfolgsaussichten beider Seiten getrennt
+untersuchen. Die dafür zurückgelegten Startwerte blieben unberührt.
+
+## Zugaufträge im Vergleich
+
+Der [Prüfstand b6f7ab7](https://github.com/dr-dimitri/redoubt/commit/b6f7ab79b3c2a11676971db4a4e553033cce55eaa012c5c81d72383ebed77cbf)
+enthält die fünf Tests mit der bisherigen KI. Der [neue Lauf](../Checks/SerreEngagement.cs)
+verwendet dieselben Spielerbefehle auf Schwer. Alle Zahlen für die
+Befehlszeitpunkte sind Simulationstakte, vier Takte ergeben eine Sekunde.
+Die Ergebnisspalten nennen die Sterne der Spielerseite vor und nach der
+Änderung. Null Sterne bedeuten eine Niederlage.
+
+| Lage | Spielerbefehle und Testaufbau | Alliierte | Deutsches Reich |
+| --- | --- | ---: | ---: |
+| Früh | Züge 1, 2 und 3 bei 4, 8 und 12 nach B | 2 → 0 | 2 → 2 |
+| Verzögert | Zug 1 bei 4 nach A, Züge 2 und 3 bei 88 und 96 nach B | 1 → 0 | 0 → 0 |
+| Finte | Zug 1 bei 4 nach A und bei 80 nach B, Züge 2 und 3 bei 84 und 88 nach B | 1 → 0 | 1 → 0 |
+| Sperre | Wie Früh, nur im Test sperrt eigener Draht den mittleren KI-Zug ein | 2 → 0 | 2 → 3 |
+| Führung | Alle drei Züge bei 0 nach B, Startwert 1917 statt 1916 | 2 → 3 | 2 → 2 |
+
+Das [Befehlsprotokoll](Serre-187.csv) vergleicht die feste und die
+adaptive Planung. Jede Zeile nennt einen bestätigten Auftrag der KI.
+`Erwartet` ist der geschätzte Ankunftstakt bei Auftragserteilung.
+`Ankunft` zählt den ersten einsatzbereiten, zur Einnahme befähigten
+Trupp des Zugs im Abschnitt, bei der Reserve den Offizier am Sammelpunkt.
+Ein leeres Feld bedeutet, dass bis zum nächsten Auftrag oder dem Ende
+der Partie keine Ankunft beobachtet wurde. `AusfallSpitze` dokumentiert
+den Verlust des Offiziers, der zuerst den Auftrag für B erhielt. Bei
+der festen Verteilung war das Zug 2. `BesitzB` enthält die Wechsel mit
+Takt und neuer Seite. Das Endergebnis wiederholt sich je Partie.
+
+- Beim frühen Angriff erreichte die deutsche KI B in Takt 78. Sie
+  schickte die Reserve in Takt 92 los, der erste Trupp kam in Takt 101
+  an. Die alliierte KI erreichte B in Takt 117. Ihre in Takt 84
+  entsandte Reserve kam im Gefecht nicht bis in den Graben.
+- Bei der Finte gegen die deutsche KI wechselte Zug 3 in Takt 88 von
+  C nach A. In Takt 148 erhielt er den Auftrag für B, wo bereits ein
+  Trupp des Zugs stand. Zug 1 folgte aus der Reserve in Takt 168.
+- Bei der Sperre blieb B früher ohne Zugauftrag. Jetzt übernahmen
+  der deutsche Zug 1 und der alliierte Zug 3 diese Aufgabe. Im Test Führung fiel
+  der zuerst für B eingeteilte Offizier im regulären Gefecht auf beiden
+  Seiten. Die Spielerseite gewann hier weiterhin beide Partien.
+
+Die [Grenztests](../Checks/SerrePlan.cs) prüfen beide Seiten mit der
+regulären Bewegung und Wertung. Ein Einmarsch im 40. Takt störte die
+Einnahme. Nach der Übernahme in Takt 40 reichte ein Einmarsch in Takt
+120 für die vollständige Rückeroberung in Takt 159. Beim Einmarsch in
+Takt 121 gewann die Spielerseite in Takt 159. Dem Computergegner fehlte
+ein Takt für die Rückeroberung.
+
+### Vergleich ohne Spielfenster wiederholen
+
+Auf dem jeweiligen Stand im Projektordner ausführen. Die feste Variante
+bezeichnet den Ausfall der Spitze in der CSV noch als `Ausfall2`.
+Die [Anleitung zur Referenzserie](#messreihe-wiederholen) beschreibt
+die Spalten für die 400 Partien.
+
+```sh
+mkdir -p build
+dotnet build -c Release Checks
+checks=Checks/bin/Release/net10.0/Checks.dll
+dotnet "$checks" --serre
+dotnet "$checks" --serre-einsatz > build/serre-einsatz.csv
+dotnet "$checks" --serre-serie > build/serre-serie.csv
+```
+
 # Serre · Angriff auf Graben B · 21. Dezember 2026
 
 Auf [Stand 9e9e389](https://github.com/dr-dimitri/redoubt/commit/9e9e389eac16ca6604f1aa16b505975236bca927109771ae6402d975172bdb68)
@@ -78,8 +172,8 @@ Trupps vor B und schließlich vier Kontakte bei C. Bei einem zweiten
 Versuch sehen beide Gegner denselben Trupp bei B. Die verdeckten Wege
 nach A und C ergeben identische Meldungen. Erst eine sichtbare Verstärkung
 erhöht den gemeldeten Druck. Die [Bewertung](Erweiterungen.md#lagebewertung-in-serre)
-bleibt innerhalb der Gegnerplanung. Die Vergabe neuer Zugaufträge folgt
-in #186.
+blieb in diesem Schritt rein beobachtend. [#186 und #187](#zugaufträge-im-vergleich)
+nutzen sie für die Vergabe der Zugaufträge.
 
 # 1 gegen 1 und freie Übung · 21. Dezember 2026
 
