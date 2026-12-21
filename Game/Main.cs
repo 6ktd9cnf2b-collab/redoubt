@@ -57,6 +57,8 @@ public partial class Main : Node3D
     public bool Practice { get; init; }
     internal int PracticeSetup { get; init; }
     private bool FireDrill => Practice && Location==Somme.SerreSections && PracticeSetup==2;
+    private bool HollowDrill => Practice && Location==Somme.SerreHollow;
+    private bool LinkDrill => Practice && Location==Somme.SerreConnection;
     public Lesson? Exercise { get; init; }
     public bool FrontMode { get; init; }
     public CampaignMission? Stage { get; init; }
@@ -102,6 +104,8 @@ public partial class Main : Node3D
             {
                 if (Comparison!=null) return Stage!.Create(InitialSide,1916,Comparison=='A');
                 if (FireDrill) return Battle.RailwayHollow(InitialSide);
+                if (HollowDrill) return Battle.HollowDrill(InitialSide);
+                if (LinkDrill) return Battle.ConnectionDrill();
                 int seed=args.Contains("--wintertest") || args.Contains("--sommetest") && Location.IsWinter
                     ? 1915 : scripted || args.Contains("--sommetest") ? 1916 : System.Random.Shared.Next();
                 if (Stage!=null) return Stage.Create(InitialSide,seed);
@@ -313,6 +317,7 @@ public partial class Main : Node3D
         slow = false;
         recordMessage = "";
         MarchTrials=null;
+        marchPlan=null;
         Array.Clear(lastCapture);
         ResetSideView();
         BeginPlaytest();
@@ -341,6 +346,7 @@ public partial class Main : Node3D
 
     private void ResetSideView()
     {
+        proposedWork=null;
         zKey = ZKey.Up;
         expanded = null;
         ResetSounds();
@@ -957,6 +963,7 @@ public partial class Main : Node3D
         if (!right && button.ButtonIndex != MouseButton.Left)
             return;
         if (!right && FireDrill && RollingClick()) return;
+        if (!right && (HollowDrill || LinkDrill) && DrillClick()) return;
         if (right && (blueprint != null || Targeting))
         {
             DiscardPlot();

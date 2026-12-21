@@ -3,7 +3,10 @@ namespace Redoubt;
 // The current leg lives in Piece.Target. The fixed endpoints are part of
 // the order, so cancelling it also removes the return trip.
 public sealed record MarchOrder(Cell First, Cell? Second)
-    : Assignment(Second == null ? OrderKind.Advance : OrderKind.Patrol);
+    : Assignment(Second == null ? OrderKind.Advance : OrderKind.Patrol)
+{
+    internal Cell? Via { get; init; }
+}
 
 public sealed partial class Battle
 {

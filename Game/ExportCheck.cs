@@ -431,13 +431,14 @@ public partial class Lobby
     private static Scenario[] FreePracticeLayouts(int index)
     {
         var map=Practice.Maps[index];
-        if (map==Somme.Serre) return [map,Somme.SerreSections,Somme.SerreSections];
+        if (map==Somme.Serre) return [map,Somme.SerreSections,Somme.SerreSections,Somme.SerreHollow,Somme.SerreConnection];
         return map.IsWinter ? CampaignMission.Winter.Select(m=>m.Map).ToArray() : Practice.Variants(map).ToArray();
     }
 
     private static string PracticeLabel(Scenario map,int setup) =>
         map.IsWinter ? $"{map.Name}-{CampaignMission.Winter[setup].Name}" :
         map==Somme.SerreSections && setup==2 ? "Serre-Feuerwalze" :
+        map==Somme.SerreHollow ? "Serre-Mulde" : map==Somme.SerreConnection ? "Serre-Verbindung" :
         map.TrenchVictory ? $"{map.Name}-Gräben" : map.Name;
 
     private static void CheckPracticeStart(Main active,Scenario expected,int setup,Side player)
@@ -446,7 +447,7 @@ public partial class Lobby
         var match=session.Match;
         string tag=PracticeLabel(expected,setup)+"-"+player;
         bool rolling=expected==Somme.SerreSections && setup==2;
-        var rules=BattleRules.FreePractice with { UnlimitedSupply=!rolling };
+        var rules=BattleRules.FreePractice with { UnlimitedSupply=!rolling && expected!=Somme.SerreConnection };
         Require(active.Practice && active.PracticeSetup==setup && active.Location==expected && match.Map==expected &&
             active.Stage==null && active.Exercise==null && !active.FrontMode && session.Attempt==null &&
             match.Campaign==null && match.Rules==rules && session.View.UnlimitedSupply==rules.UnlimitedSupply &&
@@ -459,6 +460,11 @@ public partial class Lobby
             if (rolling)
                 Require(match.DrillAttacker==player && view.Own.Count(p=>p.Kind.GroundTroop())==(army==player ? 8 : 3)
                     && view.Own.Count(p=>p.Kind==Kind.Field)==(army==player ? 2 : 0),"Feuerwalze · "+tag);
+            else if (expected==Somme.SerreHollow)
+                Require(view.Own.Single(p=>p.Kind==Kind.Medic).Cell==(army==player ? HollowRoute.Start : HollowRoute.Lookout),
+                    "Mulde · "+tag);
+            else if (expected==Somme.SerreConnection)
+                Require(view.DeliveryBlocked && SupplyLine.Preview(view)?.Sites.Length==3,"Verbindung · "+tag);
             else if (reference==null)
                 Require(view.Platoons.Length==3 && view.Own.Count(p=>p.Kind.GroundTroop())==39,
                     $"Drei volle Züge · {tag} · {army}");

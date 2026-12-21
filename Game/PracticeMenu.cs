@@ -6,17 +6,21 @@ public partial class Lobby
 {
     private int practiceSetup;
     private bool RollingSetup => practice && !book && Practice.Maps[location]==Somme.Serre && practiceSetup==2;
+    private static readonly string[] SerreChoices=["Grundkarte","Gräben","Feuerwalze","Mulde","Verbindung"];
     private int PracticeCount => Map.IsWinter ? CampaignMission.Winter.Count :
-        Practice.Maps[location]==Somme.Serre ? 3 : Practice.Variants(Map).Count;
+        Practice.Maps[location]==Somme.Serre ? SerreChoices.Length : Practice.Variants(Map).Count;
     private Button duelBack=null!;
-    private readonly Button[] practiceSetups = new Button[CampaignMission.Winter.Count];
+    private readonly Button[] practiceSetups = new Button[Math.Max(SerreChoices.Length,CampaignMission.Winter.Count)];
     private readonly TextureButton[] thumbnails = new TextureButton[Practice.Maps.Count];
     private Scenario PracticeMap
     {
         get
         {
             var site=Practice.Maps[location];
-            if (site==Somme.Serre && practiceSetup==2) return Somme.SerreSections;
+            if (site==Somme.Serre && practiceSetup>=2) return practiceSetup switch
+            {
+                2=>Somme.SerreSections, 3=>Somme.SerreHollow, _=>Somme.SerreConnection
+            };
             return site.IsWinter || practiceSetup==0 ? site : Practice.Variants(site)[practiceSetup];
         }
     }
@@ -101,10 +105,11 @@ public partial class Lobby
             button.Visible=count>1 && i<count;
             if (!button.Visible) continue;
             button.Text=duel ? GameType(choices[i]) : Map.IsWinter ? CampaignMission.Winter[i].Name :
-                i==0 ? "Grundkarte" : i==1 ? "Grabenabschnitte" : "Feuerwalze";
-            button.AddThemeFontSizeOverride("font_size",duel || count==3 && !Map.IsWinter ? 15 : 17);
-            button.Position=new(682+(count==2 ? 259 : 172)*i,502);
-            button.Size=new(count==2 ? 249 : 164,45);
+                count==SerreChoices.Length ? SerreChoices[i] : i==0 ? "Grundkarte" : "Grabenabschnitte";
+            button.AddThemeFontSizeOverride("font_size",count>3 ? 14 : duel ? 15 : 17);
+            int pitch=count==2 ? 259 : count==3 ? 172 : 103;
+            button.Position=new(682+pitch*i,502);
+            button.Size=new(pitch-(count==2 ? 10 : count==3 ? 8 : 5),45);
         }
         Highlight(practiceSetups,duel ? choices.IndexOf(duelMode) : practiceSetup);
     }
@@ -117,7 +122,11 @@ public partial class Lobby
             "Beide Seiten führen   ·   Ohne Gegner, Zeitlimit und Wertung",46,625,16,ink);
     }
 
-    private string PracticeDescription => RollingSetup ?
+    private string PracticeDescription => Map==Somme.SerreHollow ?
+        "Schicke einen Sanitäter über den offenen Hang oder durch die Mulde. Vergleiche Marschzeit und Sicht vom markierten Posten." :
+        Map==Somme.SerreConnection ?
+        "Verstärke B sofort oder lass den Pionier einen Graben ausheben. Unterbrich die Verbindung und prüfe Lieferung und Meldungen." :
+        RollingSetup ?
         "Freier Versuch bei Railway Hollow. Die Startseite greift B an. Plane die Feuerlinie und entscheide, wann der Zug die Deckung verlässt." :
         Map.IsWinter ? CampaignMission.Winter[practiceSetup].Id switch
     {

@@ -94,6 +94,7 @@ public partial class Main
 
     private string Activity(Piece unit, int tick)
     {
+        if (unit.Assignment is TrenchWork work) return work.Action+" · Verbindung B";
         if (unit.Halted) return "Halt · J";
         if (unit.WaitFor!=null) return unit.Target==null ? "Wartet am Ziel" : "Zum Warteplatz";
         if (unit.Automatic?.Bunker!=null)
@@ -144,7 +145,7 @@ public partial class Main
                 OrderKind.FireLine => "Sperrfeuer", OrderKind.Assault => "Trommelfeuer", _ => "Dauerfeuer"
             };
             if (!view.HasAmmunition(unit))
-                return $"{name} · Warte auf Munition · {view.DeliverySeconds} s";
+                return view.DeliveryBlocked ? $"{name} · Lieferweg gesperrt" : $"{name} · Warte auf Munition · {view.DeliverySeconds} s";
             int seconds = Mathf.CeilToInt((unit.NextShot-tick)/(float)Battle.TicksPerSecond);
             return seconds>0 ? $"{name} {seconds} s" : name;
         }

@@ -134,7 +134,7 @@ public sealed partial class Battle
                 pieces[gun.Id] = gun with { Target=GunPosition(gun) };
             return;
         }
-        var blocked=Map.IsWinter ? TravelObstacles(Observe(gun.Side),gun) : TravelObstacles(board,gun,Tick,pieces.Values);
+        var blocked=Map.TerrainSight ? TravelObstacles(Observe(gun.Side),gun) : TravelObstacles(board,gun,Tick,pieces.Values);
         blocked.UnionWith(Map.RoughGround);
         blocked.UnionWith(shellCraters);
         if (!blocked.Contains(goal) && board.Route(gun.Cell,goal,blocked,allowed:GunPath(Map,gun),firstStep:occupied) is {Length:>0} path)

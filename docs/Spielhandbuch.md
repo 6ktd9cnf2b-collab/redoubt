@@ -541,6 +541,7 @@ Mit den Pfeilen neben **Variante** oder **Aufstellung** änderst du die Auswahl.
 | --- | --- |
 | Beaumont-Hamel, Pozières und Serre | **Grundkarte** mit A und B oder [**Grabenabschnitte** mit A, B und C](screenshots/spiel/serre-uebung.png). Einen Abschnitt übernimmst du nach zehn Sekunden allein im Graben. |
 | Serre | In der [**Feuerwalze**](#feuerwalze-in-serre) greift die Startseite mit einem Zug und zwei Feldhaubitzen B an. |
+| Serre | In [**Mulde**](#durch-die-mulde) vergleichst du zwei Marschwege. In [**Verbindung**](#verbindung-zu-b) entscheidet der Zustand des Grabens, wann Munition und Meldungen ankommen. |
 | La Boisselle und Longueval | Grundkarte mit Krater oder Dorf und Wald. |
 | Uschok-Pass | **Passangriff** mit Gebirgskanone, **Nachschub** mit drei unbewaffneten Lasttrupps oder **Rückzug** mit zwei erschöpften Trupps. |
 
@@ -570,11 +571,58 @@ Auswahlgruppen und ihre eigenen F2-Einstellungen.
 
 Es gibt keine Gegner-KI, kein Zeitlimit und keine Siegbedingung. Die
 Trupps reagieren weiter entsprechend ihren Aufträgen und ihrer Autonomie.
-Außer in der Feuerwalze sind Nachschub und Artilleriemunition beidseits unbegrenzt. An der Somme
+Außer in **Feuerwalze** und **Verbindung** sind Nachschub und Artilleriemunition beidseits unbegrenzt. An der Somme
 bleiben die Baugebiete, Bauzeiten und die Dauer der Ausbildung erhalten.
 Am Uschok-Pass gibt es keinen Bau und keine Nachbestellungen.
 **R** stellt die gewählte Aufstellung wieder her und wechselt zurück zur
 Startseite. Über die **Leertaste** und **Zur Auswahl** kommst du ins Hauptmenü.
+
+#### Durch die Mulde
+
+Wähle **Üben → Serre → Variante → Mulde**. Schicke den Sanitäter mit
+**Hang** über die kurze gelbe Strecke oder mit **Mulde** über den
+türkisfarbenen Umweg. Die rote Linie umschließt die Felder, die vom
+markierten Posten aus einsehbar sind. Der Punkt bleibt als Vergleich
+stehen, auch wenn du den Beobachter wegbewegst. **F3** zeigt dir,
+wann die Gegenseite den Sanitäter tatsächlich entdeckt.
+
+![Bei Zoom 10 führt die türkise Strecke links an der roten Sichtgrenze vorbei und quert sie erst beim Aufstieg zum Ziel.](screenshots/spiel/serre-mulde.png)
+
+Oben siehst du vor dem Aufbruch die Marschzeit und die Zahl der
+einsehbaren Felder. **KI wählt** schickt den Sanitäter auf die Strecke
+mit der kleineren Summe aus Marschzeit und drei Sekunden je einsehbarem
+Feld. Mit **R** kannst du sofort den anderen Weg probieren. Neue Befehle
+haben Vorrang, auch vor dem zweiten Teil des Umwegs.
+
+#### Verbindung zu B
+
+Wähle **Üben → Serre → Variante → Verbindung**. Mit **Pionier zu B**
+verstärkst du die Stellung sofort. Alternativ schließt der Pionier
+die rot markierte Lücke vom Rückraum nach B. Der Infanterietrupp kann
+inzwischen schon vorrücken.
+
+1. Wähle **Ausheben**. Prüfe, welche Felder der Pionier aus höchstens
+   drei Feldern Entfernung erreicht. **Bestätigen** gibt 30 Nachschub
+   aus. Nach 12 Sekunden bietet der neue Graben Deckung. Ein anderer
+   Befehl für den Pionier bricht die Arbeit ab. Die Kosten bleiben verbraucht.
+2. Wähle **Unterbrechen**, sobald der Weg frei ist. Auch ein
+   Artillerietreffer kann den Graben verschütten. Die vorhandene
+   [Munition](#artilleriemunition) kannst du weiter verschießen.
+3. **Umleiten** schickt die Lieferung über den längeren Weg. Sie braucht
+   ab dem Liefertermin zehn Sekunden länger. Wartet sie bereits, zählen
+   die zehn Sekunden ab dem Befehl. **Reparieren** und **Bestätigen**
+   öffnen die erreichbaren Schadstellen für 10 Nachschub in 6 Sekunden.
+   Sobald der Graben wieder durchgängig ist, gilt der direkte Weg.
+   Höchstens eine fällige Lieferung wartet. Danach gilt wieder der
+   30-Sekunden-Takt.
+
+![Der gelbe Umweg führt um den verschütteten Graben. Die Meldung von Sekunde 15 trifft in Sekunde 23 ein.](screenshots/spiel/serre-verbindung.png)
+
+Alle 15 Sekunden meldet B die Zahl deiner Trupps im Abschnitt. Bei
+intakter Leitung kommt der Bericht sofort. Sonst braucht der Läufer
+acht Sekunden, auch wenn du inzwischen reparierst. **Gesehen** und
+**Eingang** zeigen beide Zeiten. Deine Befehle gelten weiterhin sofort.
+Mit **F3** übernimmst du die eigene Verbindung der anderen Seite.
 
 #### Feuerwalze in Serre
 
@@ -1797,6 +1845,8 @@ Alle Geschütze deiner Seite teilen sich einen Vorrat. Du startest mit
 die Lieferung bei aktuellem Besitz und die Zeit bis dahin. Der Besitz
 im Moment der Lieferung entscheidet. Mehr als 32 kannst du nicht lagern.
 Weitere Waffenfabriken und Geschütze erhöhen die Lieferung nicht.
+In der [Verbindungsübung](#verbindung-zu-b) kann sich der Eingang
+durch eine Sperre oder einen Umweg verschieben.
 
 | Geschütz | Verbrauch je Schuss | Schüsse aus 32 Einheiten Munition |
 |---|---:|---:|

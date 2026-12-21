@@ -134,6 +134,76 @@ Punkte, Offiziersersatz und die Aufstellung der drei Züge im Heft
 liegen in den [Aufgabendefinitionen](../Core/Exercises.cs). In der
 Kampagne startet jede Seite mit der regulären Aufstellung der freien Übung.
 
+### Mulde und Sicht am Gegenhang
+
+Der [Geländegang von Andrew Jackson, Abschnitt Sheffield Memorial Park
+bis Railway Hollow Cemetery](https://www.pals.org.uk/visit.htm) beschreibt
+das Gefälle von den Gehölzen zur Mulde sowie den offenen Hang, den Teile
+der nachfolgenden Wellen überwinden mussten. Er ergänzt Masefields
+Beschreibung und die Luftaufnahme vom 29. Juni. Der heutige Weg und die
+Grabreihen dienen nur der Orientierung. Aus ihnen lässt sich die Sicht
+eines einzelnen Postens am Morgen des 1. Juli nicht bestimmen.
+
+In der Übung **Mulde** gehen beide Seiten zum Vergleich auf demselben
+Streifen von (26,10) nach (26,21). Die kurze Strecke folgt Spalte 26,
+die lange führt über (19,16) und die Leiter (20,17). Der Beobachtungspunkt
+(25,16), die beiden Sanitäter und eine örtlich verstärkte Geländekante
+bei (22,16) sind frei gewählt. Der Rollenwechsel bei gleicher Strecke prüft
+den Einfluss des Weges. Sie weist keiner Einheit einen historischen
+Marsch zu. [Höhenraster und Übertragungsgrenzen](Hoehenprofile.md#sichtversuch-in-serre)
+und [Vergleichsläufe](Abnahme.md#wege-durch-railway-hollow) ergänzen die Karte.
+
+### Verbindungsgräben, Munition und Nachrichten
+
+**Arbeit im Frühjahr.** Für das 11. Bataillon East Lancashire Regiment
+nennt [Andrew Jackson, *Life in the Trenches*, Absatz nach Colincamps
+und Anm. 4](https://www.pals.org.uk/trenches.htm) Arbeitskommandos im
+vorderen und rückwärtigen Graben sowie das Tragen von Material und
+Munition zur Linie. Percy Allsup hielt für den 17. April Antreten um
+21.30 Uhr und Ablösung um 3 Uhr fest. Am 27. April lagen zwischen dem
+Antreten um 8 Uhr und dem Ende der Grabarbeit um 14.30 Uhr sechseinhalb
+Stunden. Das sind Zeitfenster einschließlich Antreten. Länge, Zahl der
+Arbeiter und Fertigstellung eines bestimmten Gangs bleiben offen.
+
+Als Größenordnung nennt [Shoreham Fort, *The Great War Training Trench*,
+Absatz zu britischen Baurichtwerten](https://www.shorehamfort.co.uk/past/the-great-war-training-trench/)
+rund sechs Stunden für 450 Mann und 275 Yards Frontgraben beim gleichzeitigen
+Aushub. Beim Vortrieb von der Stirnseite konnten viel weniger Männer zugleich
+arbeiten. Dieser Richtwert für einen Frontgraben erlaubt keine Berechnung
+der Bauzeit eines Verbindungsgangs bei Serre.
+
+**Nacht und Angriff.** [Arthur Wilmot Rickman, Bericht vom 30. Juni,
+21.40 Uhr, und 1. Juli, 0.20 Uhr](https://www.pals.org.uk/rickman.htm)
+schildert über knietiefen Schlamm in Central Avenue. Noch vor der Gabelung
+schickte er die zweite Welle zeitweise über offenes Gelände.
+[Hubert Conway Rees, Absätze zum 30. Juni und zum Gefechtsstand vor
+Observation Wood](https://pals.org.uk/rees2.htm) beschreibt die langen
+Verbindungsgänge, die Belastung des Anmarschs und einen eigenen Unterstand
+für die Nachrichtentruppe. Der kürzere Weg über freies Feld bedeutete
+zugleich mehr Gefahr durch Beschuss.
+
+[Rickman, Einträge 7.39, 7.42 und 7.50 Uhr und der anschließende
+Bericht Macalpines](https://www.pals.org.uk/rickman.htm) vermerkt Meldungen
+per Läufer, die erste über Mark Copse. Die Fernsprechverbindung blieb
+seinem Bericht zufolge den ganzen Tag ausgefallen. Die genannten Zeiten
+belegen keine Empfangszeiten. Eine Bitte um Verstärkung erreichte das
+Bataillon nach [Jacksons Rekonstruktion für 7.50 Uhr, Anm. 16](https://pals.org.uk/map0750.htm)
+gar nicht. Diese Vorgänge liegen nach dem gewählten Kartenausschnitt
+um 7.20 bis 7.30 Uhr.
+
+**Freie Übung.** Das Spiel fasst Trägerweg und Fernsprechleitung im
+selben Graben zusammen. Von (35,19) bzw. (47,19) bis zum vorhandenen
+Abschnitt B fehlen jeweils drei ausgebaute Felder. Beide Seiten bekommen
+dieselben Möglichkeiten. Die Lage bildet weder den Verlauf von Central Avenue
+noch einen belegten deutschen Versorgungsplan ab. Die Arbeit von Stunden
+ist auf 12 Spielsekunden für den Aushub und 6 für das Wiederöffnen verkürzt.
+Das verhindert lange Wartezeiten innerhalb eines Lieferintervalls. Für die
+Kosten, den zehnsekündigen Umweg und die acht Sekunden eines stets erfolgreichen
+Läufers gibt es keinen örtlichen Messwert. Die Reparatur stellt auch die
+Leitung wieder her. So lassen sich die Folgen im selben Versuch vergleichen.
+Die [Übungsregeln](Spielhandbuch.md#verbindung-zu-b) gelten ausschließlich
+in dieser Aufstellung.
+
 ### Feuerunterstützung westlich von Serre
 
 Für den Abschnitt der 94. Brigade stehen zwei Zeiten nebeneinander.

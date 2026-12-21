@@ -15,6 +15,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Marsch, Warteplätze und Grabenangriff | [Traffic.cs](../Core/Traffic.cs), [WaitingPlaces.cs](../Core/WaitingPlaces.cs), [Assault.cs](../Core/Assault.cs), [TrenchSweep.cs](../Core/TrenchSweep.cs) | [Traffic.cs](../Checks/Traffic.cs), [MarchCombat.cs](../Checks/MarchCombat.cs), [Assaults.cs](../Checks/Assaults.cs), [TrenchSweep.cs](../Checks/TrenchSweep.cs) |
 | Übungsaufstellung und Seitenwechsel | [Practice.cs](../Core/Practice.cs), [Session.cs](../Core/Session.cs), [Main.cs](../Game/Main.cs) | [Practice.cs](../Checks/Practice.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
 | Feuerwalze in der freien Übung | [RollingFire.cs](../Core/RollingFire.cs), [Suppression.cs](../Core/Suppression.cs), [RollingPanel.cs](../Game/RollingPanel.cs) | [Spielkern](../Checks/RollingFire.cs), [Bedienung](../Game/RollingCheck.cs) |
+| Wege und Versorgung in Serre | [Hollow.cs](../Core/Hollow.cs), [Connection.cs](../Core/Connection.cs), [DrillPanel.cs](../Game/DrillPanel.cs) | [Mulde](../Checks/HollowChecks.cs), [Verbindung](../Checks/ConnectionChecks.cs), [Bedienung](../Game/DrillCheck.cs) |
 | Übungsheft und Auswertung | [Lessons.cs](../Core/Lessons.cs), [Attempt.cs](../Core/Attempt.cs), [LessonMenu.cs](../Game/LessonMenu.cs), [LessonPanel.cs](../Game/LessonPanel.cs) | [Kernprüfung](../Checks/Lessons.cs), [Exportprüfung](../Game/LessonCheck.cs) |
 | Bajonett und Nahkampf | [Bayonets.cs](../Core/Bayonets.cs), [Battle.cs](../Core/Battle.cs), [FigureMesh.cs](../Game/FigureMesh.cs) | [Initiative.cs](../Checks/Initiative.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
 | Hinterhalt und Tarnung | [Ambush.cs](../Core/Ambush.cs), [Battle.cs](../Core/Battle.cs), [Waypoints.cs](../Game/Waypoints.cs) | [Ambush.cs](../Checks/Ambush.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
@@ -539,6 +540,45 @@ Deckung. Der Wert beeinflusst ausschließlich den Schussabstand. Kein
 Weg, Befehl, Zufallsstrom oder Kontakt wird dort geändert. Das Wörterbuch
 existiert nur im Versuch. Prüfe Zeitfolge, Faktoren, Erholung, Sicht und
 Eingriffe mit [den Serre-Versuchen](Abnahme.md#serre-versuche-ohne-fenster-wiederholen).
+
+### Mulde und Verbindung zu B
+
+**Üben → Serre** bietet zwei weitere Aufstellungen. Die Karten
+`Somme.SerreHollow` und `Somme.SerreConnection` erben die drei
+Zielabschnitte. Sie bleiben außerhalb des Duells und der Kampagne.
+[DrillPanel.cs](../Game/DrillPanel.cs) zeigt Plan, Strecke und Zeiten
+aus der Sicht der gewählten Seite.
+
+- [Hollow.cs](../Core/Hollow.cs) verwendet dieselbe Oberfläche für Netz,
+  Wege und Sicht. `Board` bewertet die Schritte schon beim Aufbau aus
+  `Scenario.TravelTicks`. Ab 0,05 Anstieg kommen zwei Viertelsekunden
+  hinzu, ab 0,12 drei. Ab 0,05 Gefälle kostet der Abstieg eine zusätzliche
+  Viertelsekunde. Das Verlassen eines Grabens kostet weiterhin fünf
+  Schritte der Spieluhr zuzüglich Hangzuschlag. Keine Winterwerte setzen.
+- `HollowSight` prüft Zwischenfelder entlang der längeren Achse und
+  lässt eine Tangente frei. Die Höhen sind auf Hundertstel gerundet.
+  Bei einem Hauseinsturz behält ein älterer Blick auf das Feld sein
+  bisheriges `Board`. Bodensicht, Zielwahl und Sichtmaske verwenden
+  dieselbe Prüfung. Ballon und fliegender Doppeldecker überblicken das
+  Bodenprofil. Artillerie darf gemeldete Koordinaten beschießen.
+- `HollowRoute.Preview` nutzt `PreviewWalk` und `ArrivalTicks`. Der
+  Zwischenhalt gehört zum Marschauftrag und verschwindet mit ihm.
+  Für die Übungs-KI zählen allein Wegzeit und Sicht vom öffentlichen
+  Bezugspunkt. Die normale Zugplanung bleibt unberührt.
+- [Connection.cs](../Core/Connection.cs) hält die Lücken im selben
+  Zustand wie eingestürzte Gräben. Dadurch ändern sich Deckung, Ausstieg
+  und Darstellung gemeinsam. Ein `TrenchWork` gehört genau einem Pionier.
+  Der Spielkern prüft vor der Abbuchung die aktuelle Baustelle erneut.
+  Ein neuer Auftrag ersetzt die Arbeit dauerhaft.
+- `SupplyLine` gilt pro Seite. Eine fällige Lieferung wartet bis zur
+  Freigabe oder Ankunft über die Umleitung. `DeliverAmmunition` berechnet
+  die Menge beim Eingang und ordnet wartende Feueraufträge der versorgten
+  Seite neu. Berichte mit Truppenzahl bleiben bis zum Empfang im Spielkern.
+  Die direkte Befehlsverarbeitung läuft unabhängig von der Meldezeit.
+
+[Vergleichsläufe und Aufrufe](Abnahme.md#wege-durch-railway-hollow)
+prüfen beide Startseiten. Die [Quellen und zeitlichen Grenzen](Somme-1916.md#verbindungsgräben-munition-und-nachrichten)
+gehören zur Beurteilung einer weiteren Karte.
 
 ## Baugebiet und Granattrichter
 

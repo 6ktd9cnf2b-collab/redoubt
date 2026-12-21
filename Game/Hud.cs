@@ -8,7 +8,7 @@ public partial class Main
 {
     private bool PracticeObjectives => Practice && Location.TrenchVictory;
     private bool WinterPractice => Practice && Location.IsWinter;
-    private float Header => FireDrill ? 134 : Exercise!=null ? 118 : Stage!=null || FrontMode ? 104 : 62;
+    private float Header => FireDrill || HollowDrill || LinkDrill ? 134 : Exercise!=null ? 118 : Stage!=null || FrontMode ? 104 : 62;
     private const float Deck = 94;
     private float DeckTop => Size.Y-Deck;
     private readonly FontVariation interfaceFont = new() { VariationEmbolden = -.14f };
@@ -24,6 +24,7 @@ public partial class Main
     internal Rect2 KeyButton => new(Size.X-119,12,44,38);
     internal Rect2 AmmunitionArea => new(SupplyPlate.End.X-133,SupplyPlate.Position.Y,133,SupplyPlate.Size.Y);
     private string AmmunitionHint => view.UnlimitedSupply ? "In der freien Übung ist die Artilleriemunition unbegrenzt." :
+        LinkDrill ? "Alle 30 s 8 plus 1 je eigener Zone. Bei Sperre wartet eine Lieferung. Umleitung kostet 10 s. Vorrat bleibt nutzbar." :
         $"Alle {Battle.DeliveryTicks/Battle.TicksPerSecond} s kommen {Battle.BaseAmmunitionDelivery} plus 1 je eigener Zone. " +
         $"Pro Schuss   ·   Leicht {Kind.Light.Info().AmmunitionCost}   ·   Feld {Kind.Field.Info().AmmunitionCost}" +
         $"   ·   Schwer {Kind.Heavy.Info().AmmunitionCost}";
@@ -67,7 +68,7 @@ public partial class Main
     // Keep the draw list on a quiet field. Timers, progress bars and scenario
     // objectives still need updates even when pieces haven't changed.
     private bool HudChanged(BattleView previous) =>
-        FireDrill || Exercise != null || Stage != null || FrontMode || view.Finished ||
+        FireDrill || HollowDrill || LinkDrill || Exercise != null || Stage != null || FrontMode || view.Finished ||
         view.Training.Count + previous.Training.Count > 0 || view.Lines.Count + previous.Lines.Count > 0 ||
         view.Impacts.Length + previous.Impacts.Length > 0 ||
         view.Supply != previous.Supply || view.Income != previous.Income ||
@@ -1080,7 +1081,8 @@ public partial class Main
             DrawModeDialog(c);
             return;
         }
-        string title = briefing ? FireDrill ? "Feuerwalze   ·   Railway Hollow" : Practice ? "Du steuerst beide Seiten" :
+        string title = briefing ? HollowDrill ? "Serre   ·   Durch die Mulde" : LinkDrill ? "Serre   ·   Verbindung zu B" :
+            FireDrill ? "Feuerwalze   ·   Railway Hollow" : Practice ? "Du steuerst beide Seiten" :
             Location.TrenchVictory ? $"Grabenherrschaft   ·   {Battle.VictoryScore} Punkte" :
             "Zerstöre das gegnerische Hauptquartier" : view.Finished ? view.Outcome : "Pause";
         Text(title, c.X, c.Y - 75, 26, Ivory, true);
@@ -1101,6 +1103,7 @@ public partial class Main
             Text($"{Location.Unit(Player)}   ·   Dauer {TimeSpan.FromSeconds(view.Tick * Session.StepSeconds):hh\\:mm\\:ss}",
                 c.X, c.Y + (Location.TrenchVictory ? 68 : 34), 16, Muted, true);
         }
+        else if (HollowDrill || LinkDrill) DrawDrillBriefing(c);
         else if (FireDrill)
         {
             Text("Freier Versuch in Serre. Die Startseite greift mit einem Zug B an.",c.X,c.Y-27,17,Brass,true);

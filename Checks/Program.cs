@@ -1,5 +1,17 @@
 using Redoubt;
 
+if (args is ["--verbindung"])
+{
+    ConnectionChecks.Run();
+    return;
+}
+
+if (args is ["--mulde"])
+{
+    HollowChecks.Run();
+    return;
+}
+
 if (args is ["--feuerwalze"])
 {
     RollingChecks.Run();
@@ -197,6 +209,8 @@ ControlChecks.Check();
 SommeChecks.Run();
 SerreChecks.Run();
 RollingChecks.Run();
+HollowChecks.Run();
+ConnectionChecks.Run();
 WinterRules.Run();
 foreach(var row in WinterMatrix.Run()) Console.WriteLine(row);
 HeadquartersChecks.Run();

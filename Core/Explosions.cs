@@ -71,10 +71,14 @@ public sealed partial class Battle
 
     // Visibility and automatic target selection share the same smoke test.
     // Nearby figures remain distinguishable. Thin, overlapping clouds add up.
-    private bool ClearSight(Piece observer, Piece target)
+    private bool ClearSight(Piece observer, Piece target,bool spotting=false)
     {
-        if (Map.IsWinter && !observer.Kind.Artillery() &&
+        // A gun can fire at a reported coordinate. To discover the target
+        // itself it needs the same line of sight as any ground observer.
+        if (Map.IsHollow && observer.Kind.Artillery() && !spotting) return true;
+        if (Map.TerrainSight && !spotting && !observer.Kind.Artillery() &&
             !observer.Sees(target.Nearest(observer.Cell),Tick)) return false;
+        if (Map.IsHollow) return ClearSight(observer.Nearest(target.Cell),target.Nearest(observer.Cell));
         if (haze.Count==0 || !target.Kind.GroundTroop() && !observer.Kind.GroundTroop())
             return true;
         var from = observer.Nearest(target.Cell);
@@ -101,5 +105,6 @@ public sealed partial class Battle
     }
 
     private bool Spots(Piece observer, Piece target) =>
-        !target.Concealed && !target.Underground(Tick) && observer.Sees(target.Nearest(observer.Cell),Tick) && ClearSight(observer,target);
+        !target.Concealed && !target.Underground(Tick) && observer.Sees(target.Nearest(observer.Cell),Tick) &&
+        ClearSight(observer,target,spotting:true);
 }

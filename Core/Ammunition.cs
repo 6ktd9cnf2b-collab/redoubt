@@ -16,10 +16,18 @@ public sealed partial class Battle
         foreach (var side in Enum.GetValues<Side>())
         {
             int i = (int)side;
+            if (connections!=null)
+            {
+                var line=connections[i];
+                if (line.Arrival is not int at || Tick<at) continue;
+                // At most one consignment waits. Resume the regular cadence.
+                connections[i]=line with { Due=Tick-Tick%DeliveryTicks+DeliveryTicks };
+            }
             ammunition[i] = Math.Min(MaxAmmunition,ammunition[i]+AmmunitionDelivery(side,control));
+            if (connections!=null) RegroupFireOrders(afterDelivery:true,supplied:side);
         }
 
-        RegroupFireOrders(afterDelivery:true);
+        if (connections==null) RegroupFireOrders(afterDelivery:true);
     }
 
     private bool SpendAmmunition(Piece gun)
@@ -36,8 +44,10 @@ public partial record BattleView
 {
     public int Ammunition { get; init; }
     public int AmmunitionDelivery => Battle.AmmunitionDelivery(Side,Control);
-    public int DeliverySeconds => (Battle.DeliveryTicks-Tick%Battle.DeliveryTicks+Battle.TicksPerSecond-1)
-        / Battle.TicksPerSecond;
+    public SupplyLine? Connection { get; init; }
+    public bool DeliveryBlocked => Connection is { Arrival:null };
+    public int DeliverySeconds => DeliveryBlocked ? 0 : (Math.Max(0,Connection?.Arrival-Tick ?? Battle.DeliveryTicks-Tick%Battle.DeliveryTicks)
+        +Battle.TicksPerSecond-1)/Battle.TicksPerSecond;
     public bool HasAmmunition(Piece gun) => UnlimitedSupply || Ammunition>=gun.Stats.AmmunitionCost;
 
     // Estimate at sustained fire, without future deliveries. Include other
