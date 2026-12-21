@@ -39,6 +39,7 @@ public partial class Main
 
     private static bool MovementOrder(Piece unit,PlatoonOrder? mission,BattleView after)
     {
+        if (mission?.Task==Mission.Cover) return unit.Station is Cell post && post!=unit.Cell;
         if (mission!=null)
             return mission.Task==Mission.Patrol || mission.Task!=Mission.Defend && mission.Goal!=unit.Cell;
         if (unit.Target is not Cell goal || goal==unit.Cell || !unit.Kind.Mobile()) return false;

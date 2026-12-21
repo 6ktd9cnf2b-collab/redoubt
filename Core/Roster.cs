@@ -136,6 +136,7 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public bool DefenceHouse { get; init; }
     public bool BoundToHouse => Garrisoned && !DefenceHouse;
     public bool HasHouseOrder => BoundToHouse || Entering && Assignment is not RetreatToPost and not {Kind:OrderKind.Cover};
+    public bool CanLead(Mission task) => task==Mission.Cover ? !BoundToHouse : !HasHouseOrder;
     public bool CanFollowPlatoon => Kind.GroundTroop() && !Directed && !CanRelease && !BoundToHouse;
     public int? RepairOrder { get; init; }
     public int? Repairing { get; init; }
@@ -229,8 +230,9 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
     public bool FriendlyHouse(Cell cell) => StandingHouse(cell) && Occupant(cell)?.Side==Side;
     public Piece? Occupant(Cell cell) => Own.FirstOrDefault(p => p.Garrisoned && p.Cell == cell)
         ?? Contacts.FirstOrDefault(p => p.Garrisoned && p.Cell == cell);
-    public bool Cover(Cell cell) => StandingHouse(cell) || Crater(cell) || Ruin(cell) ||
+    public bool Shelter(Cell cell) => StandingHouse(cell) || Crater(cell) ||
         Map.Board.Trenches.Contains(cell) && !Breaches.Contains(cell);
+    public bool Cover(Cell cell) => Shelter(cell) || Ruin(cell);
 
     // Posture is a presentation of activity. Protection comes from the ground itself.
     public Posture Stance(Piece piece)

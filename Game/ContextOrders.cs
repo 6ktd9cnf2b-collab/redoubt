@@ -80,7 +80,9 @@ public partial class Main
             var march=ButtonFor(OrderKind.Advance) with { Scope=UnitScope.Ground };
             if (formation==null) general.Add(march);
             else officerOrders.Add(march with { Caption="Position", Hint="Ziel wählen. Der Zug bezieht dort Position." });
-            general.Add(ButtonFor(OrderKind.Cover) with { Scope=UnitScope.Ground });
+            var cover=ButtonFor(OrderKind.Cover) with { Scope=UnitScope.Ground };
+            general.Add(formation==null ? cover : cover with
+                { Hint="Ersetzt den Zugauftrag. Freie Trupps suchen und halten Deckung." });
             general.Add(ButtonFor(OrderKind.Hold) with { Scope=UnitScope.Ground });
             if (!strip) general.Add(release);
         }
@@ -173,12 +175,15 @@ public partial class Main
     private int ReturningPlanes(OrderButton order) => order.Kind==OrderKind.Retreat && order.Scope==null ?
         Commands.Units.Count(p=>p.Flight!=null) : 0;
 
+    private static Mission CommandMission(OrderButton order) =>
+        PlatoonOrder.MissionFor(order.Kind) ?? Mission.Defend;
+
     private int Recipients(OrderButton order)
     {
         if (order.Kind==OrderKind.Ambush) return 1;
         if (order==assault) return Commands.Assault.Count;
         if (CommandedPlatoon(order) is { } target)
-            return target.Officer.HasHouseOrder ? 0 : target.Following+ReturningPlanes(order);
+            return target.Officer.CanLead(CommandMission(order)) ? target.Following+ReturningPlanes(order) : 0;
         return Commands.Units.Count(p=>(order.Scope==null || Category(p)==order.Scope) && (order switch
         {
             { Key:Key.J } => p.CanRelease,
@@ -195,7 +200,7 @@ public partial class Main
 
     private string? Disabled(OrderButton order)
     {
-        if (CommandedPlatoon(order)?.Officer.HasHouseOrder==true)
+        if (CommandedPlatoon(order) is { } target && !target.Officer.CanLead(CommandMission(order)))
             return "Der Offizier muss zuerst das Gebäude verlassen.";
         if (order.Action==Management.Recall && FocusedPlatoon()?.Contact is not { Bypass:false })
             return "Keine Sicherung im Einsatz.";
@@ -222,7 +227,7 @@ public partial class Main
             return command.Group.Order?.Task==Mission.Assault && command.Officer.CanFollowPlatoon;
         if (CommandedPlatoon(order) is { } target)
         {
-            var task=order.Action==Management.Defend ? Mission.Defend : PlatoonOrder.MissionFor(order.Kind);
+            var task=CommandMission(order);
             if (target.Group.Order?.Task!=task) return false;
             var officer=target.Officer;
             return task==Mission.Retreat ? officer.Assignment?.Kind==OrderKind.Retreat ||

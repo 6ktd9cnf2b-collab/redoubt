@@ -107,6 +107,9 @@ public partial class Main
         {
             if (platoon.Guard is { } guard && guard.Includes(unit.Id))
                 return guard.Covering.Contains(unit.Id) ? "Sichert Rückzug" : "Setzt sich ab";
+            if (platoon.Order?.Task==Mission.Cover && unit.CanFollowPlatoon && unit.Treating==null)
+                return view.Shelter(unit.Cell) ? "Hält Deckung" : unit.Station==unit.Cell ?
+                    "Wartet auf Deckung" : unit.Waiting ? "Weg blockiert" : "Sucht Deckung";
             if (platoon.Order?.Task==Mission.Assault && unit.CanFollowPlatoon && unit.Treating==null)
                 return platoon.Contact?.Includes(unit)==true ? "MG angreifen" :
                     unit.Id==platoon.Leader ? platoon.Status(view) :

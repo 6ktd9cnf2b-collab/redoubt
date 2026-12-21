@@ -421,7 +421,9 @@ auf allen Stufen bei. Mit J kannst du auch diese Verteilung freigeben.
 Für eine Hausbesatzung bleibt **E** der Auszug. Beim Neustart bleibt
 die Vorgabe erhalten, Ausnahmen für einzelne Trupps entfallen.
 
-Nach **D** (Deckung) oder **Z** (Einnahme) sichern freie Trupps auf den
+Gibst du dem Offizier oder seinem ganzen Zug **D** (Deckung), hält der Zug
+die Deckung auf allen vier Stufen bis zum nächsten Zugauftrag.
+Nach einem Einzelbefehl **D** oder **Z** (Einnahme) sichern freie Trupps auf den
 Stufen 1 bis 3 die erreichte Position. Ab Stufe 2 dürfen sie bei Gefahr
 kurz Schutz suchen und kehren danach zurück. Auf Stufe 4 können sie nach
 Abschluss ein neues Ziel wählen. Zugmitglieder folgen nach einem solchen
@@ -892,7 +894,7 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 | U | Patrouille | Zwei Punkte anklicken. Die Trupps laufen zum ersten Punkt und wechseln dann zwischen beiden Punkten hin und her. |
 | I | Sperrfeuer | Eine Linie ziehen oder zwei verschiedene Felder anklicken. Esc oder Rechtsklick verwirft die Vorschau. |
 | V | Stellung | Am aktuellen Platz bleiben, selbstständig verteidigen und bis zum nächsten Auftrag niemanden verfolgen. |
-| D | Deckung | Jeder Bodentrupp sucht den kürzesten freien Weg zu einem Graben, Granattrichter oder Dorfgebäude. |
+| D | Deckung | Jeder Bodentrupp sucht einen freien Grabenplatz, Granattrichter oder ein Dorfgebäude. Beim Offizier oder ganzen Zug ersetzt **D** den bisherigen Zugauftrag. |
 | Umschalt + H | [Hinterhalt](#hinterhalt) | Einen Trichter oder ein Dorfgebäude wählen. Ein Infanterietrupp wartet dort verborgen auf den ersten Gegner im Nachbarfeld. |
 | Z | Einnehmen | Die Gruppe sucht die nächste erreichbare Zone, die der eigenen Seite noch nicht gehört. |
 | Z + Ziffer | Zug auswählen | Z halten und die Nummer drücken. Die 0 steht für Zug 10. |
@@ -984,13 +986,14 @@ du einzelne Trupps nachbestellen oder im Zugmenü [Verluste ersetzen](#verluste-
 3. Klicke links auf die Zugzeile oder wähle den Offizier allein. Mit **Z**
    lässt du den Zug ein Gebiet einnehmen und sichern. Mit **Rechtsklick**
    auf den Boden oder **M** bezieht er eine Position. **U** startet eine
-   Patrouille zwischen zwei Punkten. **Verteidigen** sichert
+   Patrouille zwischen zwei Punkten. Mit **D** sucht und hält der Zug
+   Deckung. **Verteidigen** sichert
    die Umgebung des Offiziers. **T** befiehlt den Rückzug.
 4. Ein Doppelklick auf die Zugzeile zentriert die Kamera.
    Wähle einzelne Mitglieder auf der Karte für
    eigene Befehle oder **Zug verwalten → Herauslösen**.
 
-Bei **M**, **U**, **Z** und **T** entscheidet die Auswahl der Fußtrupps.
+Bei **M**, **U**, **D**, **Z** und **T** entscheidet die Auswahl der Fußtrupps.
 Der Offizier allein oder der vollständige Zug erhält einen Zugauftrag.
 Markierst du den Offizier und nur einen Teil seiner Leute oder mehrere
 Züge, erhalten die gewählten Trupps Einzelaufträge. Mitgewählte Geschütze
@@ -1632,10 +1635,20 @@ Bodenziele verteidigen. **Halt** beendet auch „Stellung halten“.
 Bei **In Deckung gehen** verteilen sich die Trupps auf freie Plätze. Wer
 schon geschützt steht, bleibt dort. Intakte und beschädigte Dorfhäuser
 kommen infrage, eingestürzte Grabenstücke und Ruinen scheiden als Ziele
-aus. Geht die Deckung unterwegs verloren, sucht der Trupp erneut. Am Ziel
-bleibt er dort, bis ein neuer Auftrag folgt, er auf Stufe 4 eine Aufgabe
-übernimmt oder sich wieder seinem Zug anschließt. Eine ausdrücklich
-befohlene Hausbesatzung bleibt im Haus. Die Wege zur Deckung sind hellgrün.
+aus. Die Wege zur Deckung sind hellgrün.
+
+**Offizier oder ganzer Zug.** **D** ersetzt den bisherigen Zugauftrag. Die
+Trupps halten ihre Plätze, bis du dem Zug einen neuen Auftrag gibst. Die
+Anzeige **Deckung · 10/12** bedeutet, dass zehn von zwölf Einheiten mit
+diesem Auftrag geschützt stehen. Wer keinen Platz bekommt oder seine
+Deckung verliert, sucht weiter. Ist für niemanden Deckung erreichbar,
+bleibt der vorherige Auftrag bestehen. Sanitäter versorgen von ihrem Platz
+aus benachbarte Verwundete. Persönliche Befehle an Untergebene gelten weiter.
+
+**Einzelauftrag.** Ein einzeln beauftragtes Zugmitglied schließt sich
+nach Erreichen der Deckung wieder seinem Zug an. Freie Trupps sichern
+ihren Platz und können auf Stufe 4 eine neue Aufgabe übernehmen. Eine
+ausdrücklich befohlene Hausbesatzung bleibt im Haus.
 
 Mit **Kontrollzone einnehmen** bleibt die Gruppe zusammen. Vorrang hat
 die Zone, die die meisten ausgewählten Bodentrupps erreichen können.

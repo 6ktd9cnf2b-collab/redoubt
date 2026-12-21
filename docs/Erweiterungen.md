@@ -291,7 +291,7 @@ die Startseite gebunden.
    verknüpft Beschriftung, Kürzel und Hinweis. [ContextOrders.cs](../Game/ContextOrders.cs)
    ordnet die direkten Befehle und Menüeinträge je Auswahl den Bereichen
    **Allgemein**, **Spezialfähigkeiten** und **Offizier** zu. Ordne M, U,
-   Z und T nach `Battle.SelectedGroundPlatoon` ein. Die Zielbuchstaben
+   D, Z und T nach `Battle.SelectedGroundPlatoon` ein. Die Zielbuchstaben
    gehören in das Menü des jeweiligen Einnahmebefehls.
    [OrderLayout.cs](../Game/OrderLayout.cs) berechnet die Flächen für
    Zeichnung, Mausklick und Hinweis aus demselben Auswahlstand und der
@@ -675,10 +675,15 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Zufallsstrom. Nahkampfverluste gehen vor der Granatenprüfung in dieselbe
   Schadensliste wie alle anderen Verluste des Schritts.
 - `SelectedPlatoon` erkennt den Offizier allein oder genau den ganzen Zug.
-  Für M, U, Z und T verwenden Befehlsleiste, Spielkern und Übungsauswertung
+  Für M, U, D, Z und T verwenden Befehlsleiste, Spielkern und Übungsauswertung
   `PlatoonOrder.MissionFor` und `SelectedGroundPlatoon`. Bei T erhalten auch
   ausgewählte Flugzeuge ihren Rückflug. Der Rechtsklick bleibt kontextabhängig
   und wird in `PlanCommand` aufgelöst.
+- Bei `Mission.Cover` reserviert `ArrangeCover` einzelne Plätze über
+  `Piece.Station`. Der Zug hält diese Plätze ohne erneutes Sammeln beim
+  Offizier. Nur ein einzelnes D endet über `UpdatePositionOrder`. Prüfe
+  in `--zuege` die 13 Einheiten vor dem deutschen HQ auf Serre und mit
+  `--headless -- --walzentest` die Schaltfläche und das Tastenkürzel.
 - [Einzelauftrag vor Zugauftrag vor örtlicher Unterstützung vor freier
   Zielwahl](Taktik.md#wenn-zwei-aufträge-zusammentreffen). `CanFollowPlatoon`
   prüft persönliche Bindungen. Beim Verteilen der Posten wartet `Available`

@@ -473,6 +473,8 @@ public partial class Main
                     OrderKind.Advance => AdvanceTint, OrderKind.Patrol => PatrolTint,
                     OrderKind.Retreat => Mine, OrderKind.Attack or OrderKind.Assault or OrderKind.Barrage => Enemy,
                     OrderKind.Cover or OrderKind.Ambush => ShelterTint, OrderKind.Capture => Brass,
+                    null when p.Station==target && p.CanFollowPlatoon && p.Treating==null &&
+                        view.Platoons.Any(g=>g.Number==p.PlatoonNumber && g.Order?.Task==Mission.Cover) => ShelterTint,
                     _ => p.Automatic!=null || p.Duty!=null ? ShelterTint : Ivory
                 };
                 if (p.Assignment is GunMove || p.Kind.GroundTroop() && !p.WindowOrder && p.Assignment?.Kind != OrderKind.Attack)

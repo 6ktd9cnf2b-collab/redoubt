@@ -11,7 +11,7 @@ public sealed partial class Battle
             (ids.Count==1 || ids.SetEquals(view.Members(g.Number).Select(p=>p.Id))));
     }
 
-    // M, U, Z and T address the foot troops. An accompanying gun or
+    // M, U, D, Z and T address the foot troops. An accompanying gun or
     // aircraft cannot turn a mission into individual orders for the men.
     public static Platoon? SelectedGroundPlatoon(BattleView view, IEnumerable<Piece> units) =>
         view.Platoons.Length==0 ? null :
@@ -31,8 +31,10 @@ public sealed partial class Battle
         var officer = pieces[id];
         var view = Observe(side);
         var members = view.Members(number).ToArray();
-        if (officer.HasHouseOrder) return "Zuerst das Gebäude verlassen";
+        if (!officer.CanLead(task)) return "Zuerst das Gebäude verlassen";
         if (!Enum.IsDefined(task)) return "Unbekannter Zugauftrag";
+        if (task==Mission.Cover)
+            return CoverPlatoon(view,group,officer,members);
         if (task==Mission.Assault)
             return StormTrench(view,group,officer,members,point);
         if (task==Mission.Retreat)
@@ -103,6 +105,12 @@ public sealed partial class Battle
                 if (order is { Task:Mission.Patrol, Return:Cell back } && officer.Cell==order.Goal)
                     order = order with { Goal=back, Return=order.Goal };
                 current = current with { Rally=officer.Cell, Order=order };
+                if (order?.Task==Mission.Cover)
+                {
+                    groups[current.Number]=current;
+                    ArrangeCover(members,CoverPosts(view,members,reserved));
+                    continue;
+                }
                 if (order?.Task==Mission.Retreat)
                 {
                     groups[current.Number]=ArrangeRetreat(current,officer,members,view);
