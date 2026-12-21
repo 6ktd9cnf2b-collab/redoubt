@@ -1,3 +1,86 @@
+# Serre · Angriff auf Graben B · 21. Dezember 2026
+
+Auf [Stand 9e9e389](https://github.com/dr-dimitri/redoubt/commit/9e9e389eac16ca6604f1aa16b505975236bca927109771ae6402d975172bdb68)
+gewann die Spielerseite **189 von 200 Partien** mit drei Zugbefehlen auf B.
+Mit je einem Zug auf A, B und C gewann sie **42 von 200 Partien**. Alle
+42 Siege der verteilten Eröffnung entfielen auf das Deutsche Reich.
+Für die spätere Abstimmung der Gegnerstufen beide Seiten getrennt betrachten.
+Das sind Simulationen zweier fester Eröffnungen in der Kampagnenmission.
+Sie messen keine menschliche Spielstärke.
+
+| Abstand | Alle auf B · Alliierte | Alle auf B · Deutsches Reich | A, B, C · Alliierte | A, B, C · Deutsches Reich |
+| --- | ---: | ---: | ---: | ---: |
+| 1 s | 20 | 20 | 0 | 15 |
+| 2 s | 20 | 20 | 0 | 20 |
+| 3 s | 20 | 20 | 0 | 1 |
+| 5 s | 20 | 20 | 0 | 3 |
+| 8 s | 9 | 20 | 0 | 3 |
+
+Jede Zahl zählt Spielersiege in 20 Partien mit den Startwerten 1916 bis
+1935. Auf beiden Seiten beginnen drei Züge mit je 13 Einheiten. Gegner
+**Schwer**, klassische Zielwahl, F2 **Unterstützt**, Marschtaktik **Flexibel**.
+Für einen Abstand von 2 s erhält der erste Offizier bei Sekunde 2 seinen
+Auftrag, der zweite bei 4 und der dritte bei 6. Danach spielt die
+[Simulation](../Checks/SerreSeries.cs) ohne weitere Eingabe bis zur
+Entscheidung. Alle 1.200 Aufträge wurden bestätigt. Alle Partien endeten
+regulär. Bei BBB gab es keinen Sieg mit drei Sternen, bei ABC waren es 21.
+
+## Messreihe wiederholen
+
+Auf macOS mit .NET 10 im Projektordner ausführen. Die Befehle öffnen
+kein Fenster. `--serre` prüft zwei Wiederholungen und die Lagebewertung.
+`--serre-serie` schreibt nur die CSV auf die Standardausgabe. Die Bilanz
+und etwaige Ablehnungsgründe erscheinen auf dem Fehlerkanal.
+
+```sh
+mkdir -p build
+dotnet build -c Release Checks
+checks=Checks/bin/Release/net10.0/Checks.dll
+dotnet "$checks" --serre
+dotnet "$checks" --serre-serie > build/serre-1.csv
+dotnet "$checks" --serre-serie > build/serre-2.csv
+cmp build/serre-1.csv build/serre-2.csv
+dotnet "$checks" --sommetest
+```
+
+In der [CSV zu #184](Serre-184.csv) bezeichnet `Stand` den Git-Stand
+beim Kompilieren von Core. Für die Referenz wurde die neue Prüfroutine
+mit dem unveränderten Spielkern von 9e9e389 ausgeführt. Bei einem
+späteren Build für den Vergleich mit der Referenz die erste Spalte
+auslassen. Zwei Durchläufe desselben Builds müssen bytegleich sein.
+Die Siegquoten sind Vergleichswerte und bleiben veränderlich.
+
+- `Blue` steht für die Alliierten, `Gold` für das Deutsche Reich.
+  Die drei Buchstaben des Plans geben die Ziele der Züge 1, 2 und 3 an.
+  Vier Takte ergeben eine Sekunde. Eine leere Befehlsspalte bedeutet
+  fehlende Bestätigung. Abgelehnte Aufträge und Partien mit Ergebnis
+  `offen` werden gesondert gezählt und führen zu einem Fehlerstatus.
+- `103:C=Gold` bedeutet, dass C ab Takt 103 dem Deutschen Reich gehört.
+  Die Besitzfolge enthält auch die ersten Einnahmen. Die Wechselspalten
+  zählen nur Übernahmen von der Gegenseite. Die längste eigene Besitzzeit
+  von B schließt den Takt der Übernahme ein. Die Wertung läuft bei
+  Leerstand oder Gegenwehr bis zur vollendeten Rückeroberung weiter.
+- Die Verluste zählen nur fehlende IDs der 39 eigenen Starteinheiten.
+  Ersatz ändert diese Zahl nicht.
+
+Für den unabhängigen Abschlusstest in #189 bleiben 20 weitere Startwerte
+reserviert. Für jedes ganze `k` von 0 bis 9 das Paar `1840018 + 20*k`
+und `1840019 + 20*k` verwenden. Die Reste 18 und 19 bei Division
+durch 20 entsprechen der [Aufteilung der Testdaten](KI-Training.md#eine-serie-planen-und-fortsetzen).
+Diese Werte kamen in der Serie und bei der Abstimmung nicht zum Einsatz.
+
+## Lagebewertung ohne neue Aufträge
+
+Mit der [Auswertung für #185](../Core/SerreAssessment.cs) blieb die
+Messreihe aller 400 Partien unverändert. Im [Sichttest](../Checks/Serre.cs)
+erkennen beide Seiten zunächst einen Posten an A, dann drei vorrückende
+Trupps vor B und schließlich vier Kontakte bei C. Bei einem zweiten
+Versuch sehen beide Gegner denselben Trupp bei B. Die verdeckten Wege
+nach A und C ergeben identische Meldungen. Erst eine sichtbare Verstärkung
+erhöht den gemeldeten Druck. Die [Bewertung](Erweiterungen.md#lagebewertung-in-serre)
+bleibt innerhalb der Gegnerplanung. Die Vergabe neuer Zugaufträge folgt
+in #186.
+
 # 1 gegen 1 und freie Übung · 21. Dezember 2026
 
 Auf dem M2 Pro mit Godot 4.8 .NET, Metal und Forward+ bestand der

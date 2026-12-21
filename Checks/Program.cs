@@ -1,5 +1,17 @@
 using Redoubt;
 
+if (args is ["--serre-serie"])
+{
+    SerreSeries.Run();
+    return;
+}
+
+if (args is ["--serre"])
+{
+    SerreChecks.Run();
+    return;
+}
+
 if (args.FirstOrDefault()=="--winter-serie")
 {
     foreach(int start in Enumerable.Range(1912,8))
@@ -159,6 +171,7 @@ InitiativeChecks.Run();
 BunkerChecks.Run();
 ControlChecks.Check();
 SommeChecks.Run();
+SerreChecks.Run();
 WinterRules.Run();
 foreach(var row in WinterMatrix.Run()) Console.WriteLine(row);
 HeadquartersChecks.Run();
