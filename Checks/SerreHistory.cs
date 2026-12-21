@@ -21,19 +21,25 @@ internal static class SerreHistoryChecks
         Evidence(side);
         IdenticalView(side);
         Profiles(side);
-        foreach (bool feint in new[]{false,true})
+        // Vary the third signal while the reserve is still on the march.
+        // Also check a settled formation and a feint after a long pause.
+        foreach (int third in new[]{80,88,96,104,276})
+        foreach (bool feint in third==276 ? new[]{false,true} : new[]{false})
         {
-            var ordinary=Replay(side,feint,false);
-            var memory=Replay(side,feint,true);
+            var ordinary=Replay(side,third,feint,false);
+            var memory=Replay(side,third,feint,true);
             Check(ordinary.Start==memory.Start && ordinary.Post!=memory.Post,
                 "gleiche Ausgangslage vor dem Vorziehen der Reserve");
             if (feint)
-                Check(memory.FalseAlarms==0 && memory.Covered && ordinary.Covered,"Finte und Flankenwechsel");
+                Check(memory.FalseAlarms==0 && ordinary.FalseAlarms==0 && memory.Covered && ordinary.Covered,"Finte und Flankenwechsel");
             else
                 Check(memory.Response<ordinary.Response && memory.Arrival<=Battle.CaptureTicks &&
                     ordinary.Arrival<=Battle.CaptureTicks,
                     "wiederholter Angriff ohne rechtzeitige Reaktion");
-            Check(memory.Reversals==0 && ordinary.Reversals==0,"kurzer Rückwechsel");
+            if (third==80)
+                Check(memory.Arrival<ordinary.Arrival && memory.Arrival>0,"Ankunft beim ersten Folgeangriff");
+            if (third==276)
+                Check(memory.Reversals==0 && ordinary.Reversals==0,"kurzer Rückwechsel bei ruhiger Lage");
         }
     }
 
@@ -69,6 +75,13 @@ internal static class SerreHistoryChecks
             }
             else Check(See(132,Sight(side,zone==0 ? 2 : 0,5,3))==null &&
                 See(136,[])==null,"frischer Flankenwechsel");
+
+            See(504,Sight(side,zone,6,3,true));
+            See(508,Sight(side,zone,5,3,true));
+            Check(See(540,[])==null,"zu lange Pause zwischen Vorstößen");
+            See(544,Sight(side,zone,6,2,true));
+            See(548,Sight(side,zone,5,2,true));
+            Check(See(580,[])==null,"schwache zweite Welle");
         }
     }
 
@@ -76,28 +89,37 @@ internal static class SerreHistoryChecks
     // observed approach in the first wave or an unseen destination differs.
     private static void IdenticalView(Side side)
     {
-        var view=Stage.Create(side.Other(),1916).Observe(side);
-        IReadOnlyList<SerreOrder> Decide(bool first,int hidden,int remaining=500)
+        var session=new Session(()=>Stage.Create(side.Other(),1916),side.Other(),Difficulty.Schwer);
+        var view=session.Match.Observe(side);
+        var present=view with { Tick=88, Contacts=Sight(side,1,6,2) };
+        IReadOnlyList<SerreOrder> Decide(bool first,int hidden,int offset=0)
         {
-            var planner=new SerrePlanner();
+            session.Restart();
+            var run=session.Match.Campaign!;
             foreach (int start in first ? new[]{0,48} : new[]{48})
             {
                 foreach (int elapsed in new[]{0,4,36})
                 {
                     var contacts=elapsed==36 ? [] : Sight(side,1,6-elapsed/4,3);
-                    var sight=view with { Tick=start+elapsed, Contacts=contacts.Select(p=>
+                    var sight=view with { Tick=offset+start+elapsed, Contacts=contacts.Select(p=>
                         p with { Target=view.Map.Zones[hidden].Cell }).ToArray() };
-                    planner.Orders(sight,Difficulty.Schwer,0,1200-sight.Tick);
+                    run.PlanSerre(sight,Difficulty.Schwer);
                 }
             }
-            return planner.Orders(view with { Tick=88, Contacts=Sight(side,1,6,2) },
-                Difficulty.Schwer,0,remaining);
+            return run.PlanSerre(present with { Tick=offset+present.Tick },Difficulty.Schwer);
         }
 
+        Check(Decide(true,0,940).SequenceEqual(Decide(false,0,940)),"Restzeit geht vor Erwartung");
         var repeated=Decide(true,0);
         Check(repeated.Count(o=>o.Zone==1)==2 && Decide(false,0).Count(o=>o.Zone==1)==1 &&
             repeated.SequenceEqual(Decide(true,2)),"Vorgeschichte, verborgene Ziele und frischer Planer");
-        Check(Decide(true,0,170).SequenceEqual(Decide(false,0,170)),"Restzeit geht vor Erwartung");
+        session.Restart();
+        var fresh=session.Match.Campaign!.PlanSerre(present,Difficulty.Schwer);
+        var switched=Stage.Create(side,1916);
+        var other=switched.Observe(side.Other()) with { Tick=88, Contacts=Sight(side.Other(),1,6,2) };
+        Check(fresh.Count(o=>o.Zone==1)==1 &&
+            switched.Campaign!.PlanSerre(other,Difficulty.Schwer).Count(o=>o.Zone==1)==1,
+            "Erinnerung nach Neustart oder Seitenwechsel");
     }
 
     private static void Profiles(Side side)
@@ -119,11 +141,11 @@ internal static class SerreHistoryChecks
 
     // Supply identical controlled sight reports to the two planners. No
     // extra troops enter the match. The unmodified formations actually move.
-    private static Result Replay(Side side,bool feint,bool remember)
+    private static Result Replay(Side side,int third,bool feint,bool remember)
     {
         var game=Stage.Create(side.Other(),1916);
         var planner=new SerrePlanner(remember);
-        const int third=276;
+        var (first,second,duration)=third==276 ? (100,180,12) : (0,40,4);
         int? response=null,arrival=null,extra=null,reserve=null;
         Cell post=default;
         HashSet<int> arriving=[];
@@ -136,7 +158,7 @@ internal static class SerreHistoryChecks
             var view=game.Observe(side);
             if (tick%4==0)
             {
-                if (tick==224)
+                if (tick==second+duration+SerreObserver.Lifetime)
                 {
                     start=string.Join(' ',view.Own.Select(p=>$"{p.Id}{p.Cell}"));
                     flank=view.Platoons.Any(g=>g.Order?.Zone==0) ? 2 : 0;
@@ -149,11 +171,11 @@ internal static class SerreHistoryChecks
                     arriving=view.Members(reserve.Value).Where(p=>!view.Map.Zones[1].Contains(p.Cell))
                         .Select(p=>p.Id).ToHashSet();
                 }
-                int age=tick>=180 ? tick-180 : tick-100;
+                int age=tick>=second ? tick-second : tick-first;
                 Piece[] contacts=tick>=third ? feint ?
                     tick==third ? Sight(side,1,6,1) : Sight(side,flank,4,4) :
                     tick<third+8 ? Sight(side,1,6,2) : Sight(side,1,5,4) :
-                    age is >=0 and <=12 ? Sight(side,1,6-age/4,4) : [];
+                    age>=0 && age<=duration ? Sight(side,1,6-age/4,4) : [];
                 var orders=planner.Orders(view with { Contacts=contacts },Difficulty.Schwer,0,1200-tick);
                 foreach (var order in orders)
                 {
@@ -161,7 +183,12 @@ internal static class SerreHistoryChecks
                         "Vergleichsauftrag abgelehnt");
                     string role=order.Zone<0 ? $"R{order.Goal}" : order.Zone.ToString();
                     if (roles.TryGetValue(order.Number,out var old) && old.Previous==role &&
-                        old.Last!=role && tick-old.Since<=SerreObserver.Lifetime) reversals++;
+                        old.Last!=role && tick-old.Since<=SerreObserver.Lifetime)
+                    {
+                        reversals++;
+                        Check(order.Zone==1 && contacts.Length>=2 &&
+                            (tick==second || tick==third || tick==third+8),"Rückwechsel ohne neue Angriffsmeldung");
+                    }
                     roles[order.Number]=(role,old.Last,tick);
                     if (tick>=third && order.Zone==1)
                     {
@@ -176,11 +203,11 @@ internal static class SerreHistoryChecks
                     if (p.Kind.Captures() && p.Ready(tick) && !p.Underground(tick) && view.Map.Zones[1].Contains(p.Cell))
                     {
                         arrival??=tick-third;
-                        if (response!=null && arriving.Contains(p.Id)) extra??=tick-third;
+                        if (arriving.Contains(p.Id)) extra??=tick-third;
                     }
             game.Advance();
         }
-        Console.WriteLine($"SERRE Spieler {side.Other()} · Finte {feint} · Vorgeschichte {remember} · Posten {post} · "+
+        Console.WriteLine($"SERRE Spieler {side.Other()} · Signal {third} · Finte {feint} · Vorgeschichte {remember} · Posten {post} · "+
             $"Reaktion {response} · vor Ort {arrival} · neu {extra} · Fehlalarm {alarms} · Rückwechsel {reversals} · Flanke {covered}");
         return new(start,post,response,arrival,alarms,reversals,covered);
     }

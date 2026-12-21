@@ -1,3 +1,225 @@
+# Serre · Folgeangriffe und Gegnerstufen · 21. Dezember 2026
+
+**Mit der gestaffelten B-Eröffnung auf Schwer gewann die Spielerseite
+83 von 200 Referenzpartien und 78 von 200 unabhängigen Partien.**
+Mit der festen Zugverteilung aus [#184](Serre-184.csv)
+waren es 189 und 186. Das Prüfziel aus [#189](https://github.com/dr-dimitri/redoubt/issues/189)
+ist für beide Seiten gegenüber dieser Ausgangslage erreicht.
+Die Ergebnisse messen die angegebenen Befehlsfolgen. Eine menschliche
+Siegquote lässt sich daraus nicht ableiten.
+
+| Serie und Spielerseite | Spielersiege fest | Nach #187 | Jetzt | Zuwachs an KI-Siegen gegenüber fest in Prozentpunkten mit 95-%-Intervall |
+| --- | ---: | ---: | ---: | ---: |
+| Referenz · Alliierte | 89/100 | 2/100 | 26/100 | +63 [56, 69] |
+| Referenz · Deutsches Reich | 100/100 | 62/100 | 57/100 | +43 [36, 50] |
+| Unabhängig · Alliierte | 86/100 | 3/100 | 25/100 | +61 [55, 68] |
+| Unabhängig · Deutsches Reich | 100/100 | 65/100 | 53/100 | +47 [40, 54] |
+
+**Gegenüber dem Zwischenstand #187 verschiebt sich die Stärke.**
+In der unabhängigen Serie gewinnt die deutsche KI gegen die Alliierten
+22 Prozentpunkte seltener [−27, −17], die alliierte KI gegen das Deutsche
+Reich 12 Punkte häufiger [4, 21]. Der Abstand der Spielerseiten sinkt
+von 62 auf 28 Punkte. Über alle sechs Pläne auf Schwer gewinnen Spieler
+bei beiden Ständen jeweils 175 von 400 Partien. Der große Fortschritt
+gegenüber der festen Verteilung umfasst auch die Zugplanung aus #186
+und #187. Die Wirkung der Vorgeschichte prüft ein [getrennter Versuch](#wiederholte-angriffe-und-finte).
+
+Der Zeitvorsprung an B erklärt einen Teil des Unterschieds. In den
+100 unabhängigen BBB-Partien der Alliierten erreichte die deutsche KI
+B jedes Mal zuerst und übernahm den Graben 82-mal zuerst. Bei deutscher
+Spielerseite kam die alliierte KI 49-mal zuerst an und übernahm 51-mal
+zuerst. Der erste Einmarsch der KI lag im Median bei Takt 76 bzw. 102.
+Die deutsche Spielerseite gewann 47 der 49 Partien mit eigener erster
+Übernahme. Bei acht Sekunden Befehlsabstand gelangen ihr keine Siege,
+bei einer und zwei Sekunden je 18 von 20.
+
+## Andere Angriffspläne
+
+Spielersiege in der unabhängigen Serie. Pro Zeile entfallen 100 Partien
+auf BBB und je 20 auf die anderen fünf Pläne. Die [Bilanz](Serre-189-Bilanz.csv)
+enthält für jeden Stand, jede Seite, Stufe und Befehlsfolge zusätzlich
+die Verteilung der Sterne, Dauer, Verluste und Befehlswechsel.
+
+| Spielerseite | Stufe | BBB | ABC | Sofort | Reserve | Flanke | Konter | Siege / 200 | Davon drei Sterne |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Alliierte | Leicht | 71 | 3 | 20 | 16 | 20 | 18 | 148 | 16 |
+| Alliierte | Normal | 28 | 0 | 20 | 11 | 20 | 9 | 88 | 17 |
+| Alliierte | Schwer | 25 | 0 | 11 | 0 | 14 | 0 | 50 | 10 |
+| Deutsches Reich | Leicht | 79 | 3 | 20 | 20 | 20 | 16 | 158 | 22 |
+| Deutsches Reich | Normal | 74 | 1 | 19 | 15 | 17 | 15 | 141 | 9 |
+| Deutsches Reich | Schwer | 53 | 2 | 20 | 16 | 20 | 14 | 125 | 19 |
+
+Auch ohne BBB verteidigt Schwer häufiger erfolgreich als Leicht.
+Gegen die Alliierten hält die KI 75 statt 23 von 100 Partien, gegen das
+Deutsche Reich 28 statt 21. Eine offene Balancefrage bleibt der deutsche
+Sofortangriff. Er gewinnt auf Schwer alle 20 Partien, ebenso der Wechsel
+von A nach B. Auf Normal gewinnt das Deutsche Reich bei den fünf
+Varianten zusammen 67 Partien, auf Schwer 72.
+
+Die [Protokolle](Serre-189-abschluss-neu.csv) zeigen beim deutschen
+Flankenwechsel drei Siege auf Schwer, die auf Normal ausbleiben
+(1840019, 1840099, 1840179). In allen drei Fällen schickt Schwer die
+Reserve in Takt 76, Normal erst in Takt 80. Dennoch kommt die erste
+alliierte Einheit auf Normal jeweils in Takt 111 an, auf Schwer in
+112, 120 bzw. 112. Bei 1840099 beginnt der deutsche Einmarsch in Takt
+74. Auf Normal stört der alliierte Einmarsch die Einnahme noch, auf
+Schwer gehört B ab Takt 113 dem Deutschen Reich. Ein früherer Befehl
+garantiert bei geänderter Aufstellung und laufendem Gefecht keine
+frühere Ankunft. Die Serie wurde für diese Beobachtung nicht nachjustiert.
+
+**Nachspielbare Siege auf Schwer** mit drei Sternen gelingen den
+Alliierten mit Flanke bei 1840038 (Takt 313, 14 Verluste) und Sofort
+bei 1840078 (325, 20). Das Deutsche Reich schafft sie mit ABC bei
+1840178 (304, 17) und BBB mit einer Sekunde Abstand bei 1840018
+(293, 16). Drei Sterne erfordern einen Sieg bis einschließlich Takt
+420 und am Ende zusätzlich A oder C.
+
+## Wiederholte Angriffe und Finte
+
+[Der kontrollierte Test](../Checks/SerreHistory.cs) vergleicht denselben
+Planer auf Schwer mit und ohne Auswertung abgeschlossener Vorstöße.
+Beide erhalten dieselben künstlichen Sichtmeldungen bei Startwert 1916.
+Die Züge bewegen sich nach regulären Aufträgen im Spielkern. Die gemeldeten
+Angreifer sind keine zusätzlichen Einheiten. Die Messung isoliert die
+Bereitschaft der Reserve und erlaubt keine Aussage über gewonnene Gefechte.
+
+Zwei Wellen mit je vier Kontakten nähern sich B in den Takten 0 und 4
+sowie 40 und 44. Beim dritten Signal sind zunächst zwei Trupps in
+derselben Richtung zu sehen. Nach acht Takten rücken vier vor. Eine
+zweite Versuchsreihe verwendet die Takte 100 bis 112 und 180 bis 192
+mit längerem Abstand zum dritten Signal. Vor der ersten unterschiedlichen
+Reserveentscheidung sind die Positionen beider Läufe gleich.
+
+| Spielerseite | Drittes Signal in Takt | Erster Reservetrupp in B ohne Vorgeschichte | Mit Vorgeschichte |
+| --- | --- | --- | --- |
+| Alliierte | 80, 88, 96, 104, 276 | 11, 3, 0, 0, 0 | 5, 0, 0, 4, 0 |
+| Deutsches Reich | 80, 88, 96, 104, 276 | 27, 34, 29, 20, 0 | 23, 22, 15, 7, 0 |
+
+Die Werte zählen Takte ab Signal. Vier Takte ergeben eine Sekunde.
+Null bedeutet, dass bereits ein einsatzfähiger Trupp in B steht.
+Der Test gibt zusätzlich die erste Ankunft eines beim Signal noch
+außerhalb stehenden Trupps aus. Ein leeres Feld bedeutet keine solche
+Ankunft im 48-Takte-Fenster. Bei 276 waren auf beiden Seiten schon
+Trupps vor Ort. Nur ohne Auswertung der Vorgeschichte gegen die
+Alliierten kam noch ein weiterer Trupp nach neun Takten an.
+
+- Mit Vorgeschichte rückt der Posten von vier auf drei Felder hinter B.
+  Der Auftrag für B kommt in allen zehn Vergleichen sofort statt nach
+  zwei Sekunden. Beide Varianten decken B stets innerhalb von 40 Takten.
+  Bei Signal 104 gegen die Alliierten braucht die vorgezogene Reserve
+  vier Takte länger bis zur ersten Präsenz.
+- Bei der Finte in Takt 276 folgt einem einzelnen Späher an B ab 280
+  ein Angriff mit vier Kontakten auf die freie Flanke. In allen vier
+  Läufen deckt ein Zug die neue Flanke. Es gibt keinen Fehlalarm
+  (zusätzlicher Einnahmeauftrag für B) und keinen kurzen Rückwechsel.
+  Das vorsorgliche Vorziehen des Sammelpunkts kostet trotzdem einen Weg.
+- In den vier frühen Versuchen je Seite gibt es ohne Vorgeschichte
+  sieben, mit ihr acht Rückwechsel binnen acht Sekunden. Jeder fällt
+  auf eine neue Angriffsmeldung für B. Ohne neuen Anlass gab es keinen.
+  In den späten Versuchen gab es keine kurzen Rückwechsel.
+- Bei identischer aktueller Sicht lösen zwei abgeschlossene Anmärsche
+  eine andere Entscheidung aus als einer. Unterschiede in verborgenen
+  Zielen ändern den Auftrag nicht. Kurze Sichtlücken, Richtung, Stärke,
+  Verfall, Seitenwechsel, Neustart und Zeitdruck prüft `--serre` getrennt.
+  Bei drei stehenden Kontakten schickt nur Schwer einen zweiten Zug.
+  Bei laufender gegnerischer Einnahme tun das Normal und Schwer.
+
+Der [Führungsausfall](../Checks/SerreEngagement.cs) wird jetzt mit
+Startwert 1916 geprüft. Bei 1917 überlebte der erste zur Sicherung von B
+entsandte deutsche Offizier. Mit 1916 fiel er in Takt 149, der alliierte
+in 130. Der historische Vergleich aus #187 bleibt bei 1917.
+
+## Stufenvergleich wiederholen
+
+Der [Prüflauf](../Checks/SerreBalance.cs) verwendet dieselben
+Kampagnenregeln, 39 Starteinheiten pro Seite, klassische Zielwahl,
+F2 Unterstützt und Flexibel. B muss innerhalb von 300 Sekunden für
+30 Sekunden gehalten werden. Sicht, Startaufstellung, Ressourcen,
+Trefferwerte und Wertung bleiben gleich. Nur die KI der Kampagnenmission
+Serre erhält die [neuen Regeln](Erweiterungen.md#wiederholte-vorstöße-auf-schwer).
+Die Planung läuft weiter alle 16, 8 bzw. 4 Takte auf Leicht, Normal
+bzw. Schwer.
+
+| Plan | Befehle in Simulationstakten |
+| --- | --- |
+| BBB | Zug 1, 2 und 3 bei d, 2d und 3d nach B. Für d gelten 4, 8, 12, 20 und 32 Takte. |
+| ABC | Zug 1 bei 4 nach A, 2 bei 8 nach B, 3 bei 12 nach C. |
+| Sofort | Alle drei Züge bei 0 nach B. |
+| Reserve | Züge 1 und 2 bei 0 nach B, Zug 3 bei 64 nach B. |
+| Flanke | Zug 1 bei 0 nach A, Züge 2 und 3 bei 0 nach B. Zug 1 bei 64 nach B umleiten. |
+| Konter | Züge 1 und 2 bei 0 nach B. Nach dem eigenen Einmarsch Zug 3 nach B schicken, sobald der Gegner die Einnahme beginnt, B umkämpft ist oder zwei sichtbare einnahmefähige Gegner höchstens sechs Felder von der Mitte entfernt sind. |
+
+Konter verwendet nur die Spielersicht. Die Bedingung für Zug 3 blieb
+beim neuen Stand zehnmal aus. In diesen zehn alliierten Partien auf
+Schwer erreichte die Spitze B nie. Alle Partien zählen, die Simulation
+bricht bei einem abgelehnten Befehl ab.
+
+| Spielkern | 200 Referenzpartien | 1.200 unabhängige Partien |
+| --- | --- | --- |
+| [Fest mit Beobachter aus #185](https://github.com/dr-dimitri/redoubt/commit/b6f7ab79b3c2a11676971db4a4e553033cce55eaa012c5c81d72383ebed77cbf) | [CSV](Serre-189-referenz-fest.csv) | [CSV](Serre-189-abschluss-fest.csv) |
+| [Zwischenstand #187](https://github.com/dr-dimitri/redoubt/commit/3ee013151075d23263449f810c0d139a1148c4985ffa5594ba18600a40ac0548) | [CSV](Serre-189-referenz-187.csv) | [CSV](Serre-189-abschluss-187.csv) |
+| [Neu, vor dem Abschlusstest festgeschrieben](https://github.com/dr-dimitri/redoubt/commit/564a0d1f0dd790853abaf2b2c86ac582748ce6521aa59deaba41e3163e8af404) | [CSV](Serre-189-referenz-neu.csv) | [CSV](Serre-189-abschluss-neu.csv) |
+
+Die Referenz enthält nur BBB auf Schwer mit den Startwerten 1916 bis
+1935. Auf dem festen Stand entsprechen Sterne, Verluste und Endtakt
+aller 200 Partien der [alten Messreihe](Serre-184.csv). Dasselbe gilt
+für [#187](Serre-187-Serie.csv) und den Zwischenstand. Die Abstimmung
+verwendete in der Stufenprobe 1916, 1917, 1924 und 1931. Erst nach
+Festlegung der KI und Befehlsfolgen wurden die für #189 reservierten
+Paare `1840018 + 20*k` und `1840019 + 20*k` mit k von 0 bis 9 gespielt.
+Pro Startwert ergeben zwei Spielerseiten, drei Stufen und zehn Abläufe
+60 Partien je Stand. Ein zweiter Durchlauf mit dem neuen Spielkern
+ergab für alle 1.400 Partien bytegleiche CSV-Dateien.
+
+- `Blue` sind die Alliierten, `Gold` das Deutsche Reich. `Abstand` steht
+  in Sekunden, die übrigen Zeitpunkte der Rohdaten in Takten.
+  `SpielerInB` und `KIInB` sind der erste Einmarsch laut öffentlicher
+  Einnahme oder Gegenwehr. Leere Felder bedeuten kein Ereignis.
+  `BesitzB` nennt die vollständigen Übernahmen. Die Mittelwerte für
+  Zeit und Verluste der 39 eigenen Starteinheiten schließen Niederlagen ein.
+- `KIPlan` erfasst die Zugaufträge nach dem Planungsschritt. Etwa
+  `80:2B:1/35/7` bedeutet in Takt 80 Zug 2 nach B bei einem sichtbaren
+  Trupp, 35 Punkten Druck und sieben Einnahmetakten an B. R bezeichnet
+  den Reserveposten mit Koordinaten. `KIWechsel` zählt Änderungen je
+  Zugnummer einschließlich Ortswechsel der Reserve, ohne Erstauftrag.
+- Als Hinweise auf Fehlentscheidungen zählen Rückwechsel zum vorigen
+  Ziel innerhalb von acht Sekunden (`KurzZurueck`) und beginnende
+  Phasen einer Spielereinnahme ohne geführten Zugauftrag, freien
+  Truppauftrag oder anwesenden Trupp der KI an B (`OhneSchutz`).
+  Das sind Summen. Ausfälle können eine Lücke unvermeidbar machen.
+  Beim einzigen kurzen Rückwechsel der neuen KI auf Schwer in der
+  unabhängigen Serie (1840119, Gold, BBB, 5 s) lagen in Takt 800 drei
+  frische Kontakte vor. In Takt 788 waren es null.
+- In der Bilanz geben die Zeilen `fest` und `187` jeweils den Gewinn
+  der neuen KI gegenüber diesem Stand in Prozentpunkten an. Für das
+  gepaarte 95-%-Intervall werden je Serie 10.000-mal 20 Startwerte mit
+  Zurücklegen gezogen (`random.Random(426)`). Jeder Startwert behält
+  beide Seiten, alle Stufen, Stände und Befehlsabstände. Die sortierten
+  Differenzen an Rang 250 und 9.750 ergeben die Grenzen. Das Prüfziel
+  gilt für BBB auf Schwer gegenüber der festen KI je Spielerseite.
+  Weitere Intervalle sind beschreibend.
+
+Auf macOS mit .NET 10, Python 3 und der Git-Historie im Projektordner
+ausführen. Das [Skript](../Checks/serre.py) baut den jeweiligen Spielkern
+mit demselben Prüfprogramm in einem temporären Verzeichnis und räumt
+es danach auf. `compare` prüft die gespeicherten Reihen auch ohne neue
+Simulation mit `python3 Checks/serre.py compare docs`.
+
+```sh
+dotnet build -c Release Checks
+dotnet Checks/bin/Release/net10.0/Checks.dll --serre
+export DOTNET_TieredCompilation=0
+out=build/serre-189
+mkdir -p "$out"
+for serie in referenz abschluss; do
+    python3 Checks/serre.py run fest "$serie" "$out/Serre-189-$serie-fest.csv"
+    python3 Checks/serre.py run 3ee013151075d23263449f810c0d139a1148c4985ffa5594ba18600a40ac0548 "$serie" "$out/Serre-189-$serie-187.csv"
+    python3 Checks/serre.py run 564a0d1f0dd790853abaf2b2c86ac582748ce6521aa59deaba41e3163e8af404 "$serie" "$out/Serre-189-$serie-neu.csv"
+done
+python3 Checks/serre.py compare "$out" > "$out/Serre-189-Bilanz.csv"
+cmp docs/Serre-189-Bilanz.csv "$out/Serre-189-Bilanz.csv"
+```
+
 # Serre · Zugverteilung und Reserve · 21. Dezember 2026
 
 Auf [Stand 47b9e9d](https://github.com/dr-dimitri/redoubt/commit/47b9e9d617916fb090425499c5aaecaa4b86898e0420442bea66e4e4fe4d87b4)
