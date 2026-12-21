@@ -144,9 +144,11 @@ public partial class Main
         cursor=LocationPlate.GetCenter();
         if (PanelHint()?.Contains(ModeName)!=true) throw new Exception("Spielweise im Ortshinweis fehlt");
         cursor=SupplyPlate.Position+new Vector2(30,25);
-        if (PanelHint()?.StartsWith("Nachschub")!=true) throw new Exception("Nachschubhinweis fehlt");
+        string stock=Location.IsWinter ? view.Whiteout ? "Schneetreiben" : "Klare Sicht" : "Nachschub";
+        if (PanelHint()?.StartsWith(stock)!=true) throw new Exception("Hinweis zur Versorgung oder Sicht fehlt");
         cursor=AmmunitionArea.GetCenter();
-        if (PanelHint()!=AmmunitionHint) throw new Exception("Munitionshinweis fehlt");
+        string ammo=Location.IsWinter && !view.Own.Any(p=>p.Kind.Artillery()) ? Location.Unit(Player)+"   ·   1915" : AmmunitionHint;
+        if (PanelHint()!=ammo) throw new Exception("Munitions- oder Seitenhinweis fehlt");
         cursor=previous;
 
         var rail=VisibleRail;
@@ -180,7 +182,11 @@ public partial class Main
         if (!SquadStrip || Commands.All.Contains(release)!=Commands.HasGround ||
             Commands.All.Any(o=>o.Kind==OrderKind.Capture)!=Commands.Units.Any(p=>p.Kind.Captures()))
             throw new Exception("Falsche Leiste, Freigabe oder Zielwahl");
-        if (SelectedGuns().Length>0)
+        if (SelectedGuns().Length>0 && Location.IsWinter)
+            CheckSection(OrderMenu.Skills,Commands.HasGround ?
+                ["Dauerfeuer","Sperrfeuer","Feuer einstellen","Hinterhalt"] :
+                ["Dauerfeuer","Sperrfeuer","Feuer einstellen"]);
+        else if (SelectedGuns().Length>0)
             CheckSection(OrderMenu.Skills,"Dauerfeuer","Trommelfeuer","Sperrfeuer","Feuer einstellen");
         else CheckOrderLayout();
         if (ShowStances && (StanceButton(0).Position.Y<OrderBar.End.Y || StanceButton(0).Position.X<MiniMap.End.X ||

@@ -7,6 +7,12 @@ beschreibt die heutige Lage, die historische Straße und die Höhenprofile.
 [Truppen und Ausrüstung](Uschok-Truppen.md) ordnet die Quellen den beiden
 Armeen zu. Diese drei Texte bilden das Schlachtdossier für #159.
 
+Im [1 gegen 1](Spielhandbuch.md#1-gegen-1-im-netzwerk) führen zwei
+Spieler dieselben Einsatzgruppen mit den jeweiligen Zielen und Fristen.
+In der [freien Übung](Spielhandbuch.md#freie-übung) kann ein Spieler
+beide Seiten ohne Zeitlimit führen. Alle drei Lagen sind in beiden
+Spielweisen unabhängig vom Kampagnenfortschritt zugänglich.
+
 ## Historische Lage und Quellenkritik
 
 Die österreichisch-ungarische 3. Armee sollte den Zugang nach Galizien

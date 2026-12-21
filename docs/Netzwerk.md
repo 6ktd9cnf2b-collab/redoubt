@@ -71,6 +71,23 @@ Verluste einschließlich des fehlenden Offiziers. Die frühere Option für
 eine getrennte Bestellung ist ungültig. Auch mit gültiger Einladung
 gilt die Gegenstelle als unvertrauenswürdig.
 
+Die Ortsnummern 0 bis 5 folgen der Reihenfolge von
+[`Practice.Maps`](../Core/Practice.cs). Die bisherigen sechs Kombinationen
+behalten ihre Paketbytes und Referenzverläufe. Vor dem Öffnen und beim
+Empfang prüft `DuelSettings` jede Kombination aus Ort, Spielart und Seite.
+Frühere Ausgaben mit nur zwei Orten verwerfen die zusätzlichen Angebote.
+
+| Ort | Zulässige Spielarten im Angebot |
+| --- | --- |
+| 0 Beaumont-Hamel, 1 Pozières, 4 Serre | 0 HQ-Gefecht, 1 Grabenherrschaft, 2 Wechselnde Front |
+| 2 La Boisselle, 3 Longueval | 0 HQ-Gefecht |
+| 5 Uschok-Pass | 3 Passangriff, 4 Nachschub, 5 Rückzug |
+
+Am Uschok-Pass verwenden beide Rechner dieselbe Winteraufstellung und
+werten den Auftrag aus Sicht Österreich-Ungarns aus. Die Anzeige zeigt
+jeder Seite ihre eigenen Ziele und Hinweise. Der Sieger steht unabhängig
+von Sternen fest. Das Duell speichert keinen Kampagnenfortschritt.
+
 Die [Festlegung und Offenlegung](../Core/Network/DuelCommitment.cs) folgt
 dem [Lockstep-Verfahren von Baughman, Liberatore und Levine](https://courses.cs.duke.edu/spring14/cps212/15-744/S07/papers/p1-baughman.pdf#page=4).
 Beide senden zuerst nur eine SHA-256-Summe. Erst wenn die Summe der Gegenseite
@@ -125,14 +142,17 @@ Zugpläne dürfen bis zu zwölf zusätzliche Trupptypen enthalten.
    inzwischen unmögliche Aktion kann regulär scheitern. Die Grenze von
    je 192 mobilen Einheiten und Bauten pro Seite schließt ausstehende
    Ausbildung, geplante Zugstärken und Baulinien ein.
-4. Beide führen zuerst die alliierten, dann die deutschen Befehle und
-   genau einen Simulationsschritt aus. Ohne Gegenpaket wartet die Uhr.
+4. Beide führen zuerst die Befehle von Blau (Alliierte oder Österreich-Ungarn),
+   dann von Gold (Deutsches Reich oder Russland) und genau einen
+   Simulationsschritt aus. Ohne Gegenpaket wartet die Uhr.
    Die Bedienung bleibt verfügbar. Computergegner, Seitenwechsel,
    lokale Neustarts und gelernte Zielwahl sind deaktiviert.
 5. Alle 16 Schritte, einschließlich Schritt null, und vor Anzeige des
    Endergebnisses vergleichen beide acht Byte eines SHA-256-Prüfwerts.
    Darin stecken unter anderem Einheiten, Befehlsarten, Bauaufträge,
-   Vorräte, Punkte und die Siegerseite in fester Reihenfolge. Die
+   Vorräte, Punkte und die Siegerseite in fester Reihenfolge. Im Winter
+   zählen auch Auftrag, Haltezeit, Kolonnenfortschritt, Erschöpfung,
+   Lasten und der Transportzustand der Gebirgskanone. Die
    Prüfsumme erkennt Abweichungen in diesen Daten stichprobenartig.
    Sie beweist weder einen identischen internen Zustand noch die
    Echtheit der anderen Software. Ein Unterschied beendet die Partie.
@@ -204,7 +224,8 @@ build/Redoubt.app/Contents/MacOS/Redoubt --windowed -- --bedienung --fensterstar
 ```
 
 [Die Kernprüfung](../Checks/DuelChecks.cs) vergleicht feste Paketbytes,
-sechs Referenzverläufe und die beiden Simulationen nach jedem Schritt.
+elf Referenzverläufe an der Somme und die beiden Simulationen nach jedem
+Schritt. Für jeden Winterauftrag spielt sie beide möglichen Sieger durch.
 Sie prüft alle Aktionen, abgeschnittene, übergroße und zufällige Eingaben,
 fremde IDs, Mengen, Wiederholungen und abweichende Prüfsummen. Feste
 Referenzwerte prüfen die Bindung an Angebot, Partie, Seite und Schritt.
@@ -221,10 +242,10 @@ keinen Test zwischen physischen Rechnern in unterschiedlichen Netzen.
 
 [Der Godot-Test](../Game/NetworkCheck.cs) läuft im Editor und im
 Debug-Export innerhalb der macOS App Sandbox. Er bedient beide Rollen
-über das Menü gegen eine lokale Gegenstelle. Für HQ-Gefecht,
-Grabenherrschaft und Wechselnde Front prüft er Kopfzeile, Seitenleiste
-und Kontextleiste in Beaumont-Hamel als Gastgeber und in Pozières als Gast. In der
-Grabenherrschaft wählt er Ziel C über die Leiste. Der Release-Export enthält
+über das Menü gegen eine lokale Gegenstelle. Er prüft Kopfzeile,
+Seitenleiste und Kontextleiste für alle 14 Kombinationen aus Ort und
+Spielart. Am Pass spielt er jeden Auftrag von beiden Seiten an.
+In der Grabenherrschaft wählt er Ziel C über die Leiste. Der Release-Export enthält
 keinen Startparameter für diesen Netzwerktest. Für einen Test mit zwei Geräten die
 [Anleitung](Spielhandbuch.md#1-gegen-1-im-netzwerk) befolgen und im zweiten
 Durchlauf die Rollen tauschen.

@@ -43,7 +43,7 @@ public partial class Lobby : Control
     private double nextRefresh;
     private bool highResolution;
     private ulong quitDeadline;
-    private Scenario Map => campaign ? Stage.Map : practice ? PracticeMap :
+    private Scenario Map => duel ? Offer.Map : campaign ? Stage.Map : practice ? PracticeMap :
         (trenches ? Somme.TrenchMaps : Somme.Maps)[location];
 
     public override void _Ready()
@@ -542,6 +542,7 @@ public partial class Lobby : Control
 
     private void Choose(int index)
     {
+        if (duel) { ChooseDuel(index); return; }
         practiceSetup=0;
         location = index;
         Refresh();
@@ -556,6 +557,7 @@ public partial class Lobby : Control
     private void SetMode(int mode)
     {
         if (mode==2 && !practice) SelectPractice(Map);
+        duel=false;
         if (mode!=2) practiceSetup=0;
         practice = mode == 2;
         book = false;
@@ -568,7 +570,7 @@ public partial class Lobby : Control
 
     private void Refresh()
     {
-        if (!practice && location>=Somme.Maps.Count) location = 0;
+        if (!duel && !practice && location>=Somme.Maps.Count) location = 0;
         Highlight(places, location);
         Highlight(sides, (int)side);
         Highlight(levels, practice ? -1 : (int)difficulty);
@@ -581,8 +583,8 @@ public partial class Lobby : Control
         RefreshBook();
         RefreshIntro();
         RefreshCampaign();
-        start.Text = campaign ? "Mission starten   →" : book ? "Aufgabe starten   →" : practice ? "Übung starten   →" : "Partie starten   →";
-        network.Visible=!practice && !campaign;
+        start.Text = duel ? "Netzwerk   →" : campaign ? "Mission starten   →" : book ? "Aufgabe starten   →" : practice ? "Übung starten   →" : "Partie starten   →";
+        network.Visible=!duel && !practice && !campaign;
         start.Size=new(network.Visible ? 221 : 390,60);
         start.Disabled = !book && (Map.Zones.Count != (Map.TrenchVictory ? 3 : 2) || Preview == null);
         panel.QueueRedraw();
@@ -621,7 +623,11 @@ public partial class Lobby : Control
             window.ContentScaleSize = design;
     }
 
-    private void Start() => Launch(book ? SelectedLesson : null);
+    private void Start()
+    {
+        if (duel) OpenNetwork();
+        else Launch(book ? SelectedLesson : null);
+    }
 
     private void Launch(Lesson? lesson,bool intro=false,DuelLink? connection=null)
     {
@@ -638,7 +644,8 @@ public partial class Lobby : Control
         game = new Main { Connection=connection, Location = connection?.Settings.Map ?? lesson?.Map ?? Map,
             InitialSide = connection?.Player ?? side, Level = lesson?.Start.Opponent ?? difficulty,
             Practice = practice && lesson==null, PracticeSetup=practiceSetup, Exercise = lesson,
-            FrontMode = connection!=null ? connection.Settings.Mode==DuelMode.Front : moving && lesson==null, Stage = campaign && lesson==null ? Stage : null,
+            FrontMode = connection!=null ? connection.Settings.Mode==DuelMode.Front : moving && lesson==null,
+            Stage = connection!=null ? connection.Settings.Mission : campaign && lesson==null ? Stage : null,
             InitialAutonomy = defaultAutonomy, Policy=policy, Preferences=preferences, Sounds=sounds };
         UpdateScale();
         game.NewLayout += seed => { Return(); variant=seed; Refresh(); Start(); };
@@ -707,9 +714,9 @@ public partial class Lobby : Control
     {
         if (campaign) PaintCampaign();
         else if (book) PaintBook();
-        else if (practice) PaintPractice();
+        else if (practice || duel) PaintPractice();
         else MapArt();
-        Label(campaign ? Stage.CampaignName : book ? "Übungsheft" : practice ? "Freie Übung" : "Somme 1916", 58, 126, 28, ink);
+        Label(duel ? "1 gegen 1" : campaign ? Stage.CampaignName : book ? "Übungsheft" : practice ? "Freie Übung" : "Somme 1916", 58, 126, 28, ink);
         panel.DrawRect(new Rect2(0,638,610,162),paper);
         panel.DrawLine(new(45,638),new(573,638),new Color("ac976f"),1.5f);
         if (moving)
@@ -721,6 +728,11 @@ public partial class Lobby : Control
         {
             Label("Jeder Sieg öffnet die nächste Mission. Dein bestes Ergebnis bleibt.",46,768,16,ink);
         }
+        else if (duel)
+        {
+            Label("Die Spielzeit läuft auch bei offenen Menüs weiter.",46,765,16,ink);
+            Label("Für jede Partie brauchst du eine neue Einladung.",46,787,16,ink);
+        }
         else if (!practice)
         {
             Label(trenches ?
@@ -730,7 +742,8 @@ public partial class Lobby : Control
                 $"Jeder Graben bringt 1 Punkt pro Sekunde. Ziel sind {Battle.VictoryScore} Punkte." :
                 "Zerstöre das gegnerische Hauptquartier und schütze deins.", 46, 787, 16, ink);
         }
-        Label(!book && Map.IsWinter ? "Die Trupps nutzen die klassische Zielwahl für das Gebirge." :
+        Label(duel ? "Im Netzwerk nutzen beide Seiten die klassische Zielwahl." :
+            !book && Map.IsWinter ? "Die Trupps nutzen die klassische Zielwahl für das Gebirge." :
             PolicyControls.Hint,682,686,14,paper);
         if (book) return;
         if (!campaign) Label(repeatIntro ? "Zwei Abschnitte   ·   Ohne Gegner" : "Geführt   ·   Ohne Computergegner",308,155,15,ink);
@@ -755,9 +768,9 @@ public partial class Lobby : Control
         else Paragraph(Map.Introduction,682,329,16,light);
         Label(practice ? "Start" : "Seite", 682, 403, 18, light, true);
         Label(Map.Unit(side), 774, 403, 16, paper);
-        if (practice) PaintSetup();
+        if (practice || duel) PaintSetup();
         else Label(campaign && !Stage.Opponent ? "Etappe ohne Computergegner" : "Gegner", 682, 491, 18, light, true);
-        string hint = campaign ? Stage.Limit==0 ? "Finale   ·   Kein Zeitlimit" : $"Zeitlimit   {Stage.Limit} s   ·   Zwei optionale Sternziele" :
+        string hint = duel ? MatchOrder : campaign ? Stage.Limit==0 ? "Finale   ·   Kein Zeitlimit" : $"Zeitlimit   {Stage.Limit} s   ·   Zwei optionale Sternziele" :
             moving ? "Der Computer kennt das nächste Ziel ab derselben Ankündigung wie du." : practice ? "F3 wechselt die Seite   ·   R startet die Aufstellung neu." : difficulty switch
         {
             Difficulty.Leicht => "Plant in größeren Abständen und baut langsamer.",

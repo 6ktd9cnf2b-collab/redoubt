@@ -94,8 +94,8 @@ public partial class Lobby
         {
             Page.Setup=>model.Rows.Length,
             Page.Missions=>missionIndex,
-            Page.Practice=>PracticeSelection(Map).Site,
-            Page.Battle or Page.Duel when !practice && !campaign=>location,
+            Page.Practice or Page.Duel=>PracticeSelection(Map).Site,
+            Page.Battle when !practice && !campaign && !duel=>location,
             _=>0
         };
         title.Setup(model,focus);
@@ -113,34 +113,33 @@ public partial class Lobby
     private MenuPage MapList(Page list)
     {
         bool free=list==Page.Practice;
-        var maps=free ? Practice.Maps : Somme.Maps;
+        var maps=list==Page.Battle ? Somme.Maps : Practice.Maps;
         void Select(int index)
         {
-            duel=list==Page.Duel;
-            if (free)
+            if (list==Page.Duel) ChooseDuel(index);
+            else if (free)
             {
                 if (!practice || book) SetMode(2);
             }
-            else if (practice || campaign) SetMode(0);
+            else if (practice || campaign || duel) SetMode(0);
             if (location!=index) Choose(index);
             ShowPage(Page.Setup);
         }
         var rows=maps.Select((map,i)=>new MenuItem(map.Name,()=>Select(i),
-            free ? map.IsWinter ? "Winter 1915" : map.Date :
+            list!=Page.Battle ? map.IsWinter ? "Winter 1915" : map.Date :
                 map.Date+(i==0 ? " · Vor der Y-Schlucht" : " · Kampf im Dorf"),
             Photo:previews[i],Caption:map.Name+" · "+(map.IsWinter ? "Winter 1915" : map.Date),
             Tip:map.Introduction)).ToArray();
         return new(Motif.Meldeblock,rows,free ? [BackItem,new("Übungsheft",OpenBook)] :
             [BackItem,new("Kampagnen",()=>ShowPage(Page.Campaigns))],
             free ? "Freie Übung" : list==Page.Duel ? "1 gegen 1" : "Gefecht",
-            free ? "Beide Seiten führen" : "Somme · Karte wählen");
+            free ? "Beide Seiten führen" : list==Page.Duel ? "Karte für die Einladung wählen" : "Somme · Karte wählen");
     }
 
     private MenuPage CampaignList()
     {
         void Open(bool winter)
         {
-            duel=false;
             winterCampaign=winter;
             SetMode(4);
             ShowPage(winter ? Page.Setup : Page.Missions);
@@ -181,6 +180,18 @@ public partial class Lobby
 
     private static int Step(int current,int delta,int count) => (current+delta+count)%count;
 
+    private string MatchOrder => Offer.Mission is { } m ? $"{m.Task(side)} Zeitlimit {m.Limit} s." :
+        SelectedMode==DuelMode.Front ? "Halte den markierten Graben länger als der Gegner. Gewinne zwei Runden." :
+        SelectedMode==DuelMode.Trenches ? $"Besetze die Gräben und sammle als Erster {Battle.VictoryScore} Punkte." :
+        "Zerstöre das gegnerische Hauptquartier und schütze dein eigenes.";
+
+    private void ToggleDuel()
+    {
+        if (duel) SetMode(2);
+        else ChooseDuel(location);
+        ShowPage(Page.Setup);
+    }
+
     private MenuPage MapMenu()
     {
         var settings=new List<MenuItem>();
@@ -202,6 +213,12 @@ public partial class Lobby
                 Add(Map.IsWinter ? "Aufstellung" : "Variante",practiceSetups[practiceSetup].Text,
                     d=>practiceSetup=Step(practiceSetup,d,count));
         }
+        else if (duel)
+        {
+            var choices=DuelSettings.Modes(location);
+            Add("Spielart",GameType(duelMode),choices.Length==1 ? null :
+                d=>duelMode=choices[Step(choices.IndexOf(duelMode),d,choices.Length)]);
+        }
         else if (campaign && Map.IsWinter)
         {
             Add("Mission",Stage.Name,Unlocked==0 ? null : d=>missionIndex=Step(missionIndex,d,Unlocked+1),
@@ -221,23 +238,27 @@ public partial class Lobby
         string launch=duel ? "Netzwerk" : campaign ? "Mission starten" : practice ? "Übung starten" : "Partie starten";
         string order=practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
             campaign ? Stage.Task(side)+(Stage.Limit>0 && Stage.Id!=Chapter.LaBoisselle ? $" Zeitlimit {Stage.Limit} s." : "") :
-            moving ? "Halte den markierten Graben länger als der Gegner. Gewinne zwei Runden." :
-            trenches ? $"Besetze die Gräben und sammle als Erster {Battle.VictoryScore} Punkte." :
-            "Zerstöre das gegnerische Hauptquartier und schütze dein eigenes.";
-        MenuItem startItem=new(launch,duel ? OpenNetwork : Start,Tip:order);
+            MatchOrder;
+        MenuItem startItem=new(launch,Start,Tip:order);
         var back=new MenuItem(campaign ? winterCampaign ? "‹ Kampagnen" : "‹ Missionen" : "‹ Kartenwahl",BackToMenu);
+        MenuItem[] Footer(string details)
+        {
+            var info=new MenuItem(details,Overview,Tip:order);
+            return practice || duel ? [back,info,new(duel ? "Üben" : "1 gegen 1",ToggleDuel),HomeItem] :
+                [back,info,HomeItem];
+        }
         if (Map.IsWinter)
         {
-            var mission=practice ? CampaignMission.Winter[practiceSetup] : Stage;
+            var mission=duel ? Offer.Mission! : practice ? CampaignMission.Winter[practiceSetup] : Stage;
             string date=mission.WinterDate;
-            string status=practice ? "Freie Übung" : $"Mission {missionIndex+1} von {Missions.Count} · {stars[missionIndex]}/3 Sterne";
-            return new(Motif.Karpaten,settings.ToArray(),[back,new($"{date}  ·  {status}  ·  Details",Overview,Tip:order),HomeItem],
-                mission.Id==Chapter.Withdrawal ? "FEB." : "JAN.",Start:startItem);
+            string status=duel ? "1 gegen 1" : practice ? "Freie Übung" : $"Mission {missionIndex+1} von {Missions.Count} · {stars[missionIndex]}/3 Sterne";
+            return new(Motif.Karpaten,settings.ToArray(),Footer($"{date}  ·  {status}  ·  Details"),
+                mission.Id==Chapter.Withdrawal ? "FEB." : "JAN.",Start:startItem,Army:side);
         }
         string series=practice ? "FREIE ÜBUNG" : campaign ? $"DIE SOMME · {missionIndex+1}/{Missions.Count}" :
             duel ? "1 GEGEN 1" : "AN DER SOMME";
-        return new(Artwork(Map),settings.ToArray(),[back,new("Details",Overview),HomeItem],
-            Map.Name,Map.Date,series,Map.Unit(side),order,startItem);
+        return new(Artwork(Map),settings.ToArray(),Footer("Details"),
+            Map.Name,Map.Date,series,Map.Unit(side),order,startItem,Army:side);
     }
 
     private MenuPage OptionsMenu()

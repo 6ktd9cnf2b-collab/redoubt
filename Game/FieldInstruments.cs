@@ -32,7 +32,8 @@ public partial class Main
     private Rect2 ObjectivePlate => new(Size.X*.5f-262,4,524,54);
     private Rect2 SupplyPlate => new(Size.X-405,6,260,51);
     private Rect2 MissionPlate => new(9,62,Size.X-18,Header-65);
-    private string LocationHint => Stage!=null ? $"{Stage.CampaignName}   ·   Mission {Stage.Index+1} von {Stage.Chapters.Count}   ·   {ModeName}" :
+    private string LocationHint => Connection!=null && Stage!=null ? $"{Stage.Name}   ·   {ModeName}" :
+        Stage!=null ? $"{Stage.CampaignName}   ·   Mission {Stage.Index+1} von {Stage.Chapters.Count}   ·   {ModeName}" :
         Exercise!=null ? $"Übungsheft   ·   {ModeName}" : Practice ? ModeName :
         $"{(FrontMode ? "Wechselnde Front" : Location.TrenchVictory ? "Grabenherrschaft" : "HQ-Gefecht")}   ·   {ModeName}";
 

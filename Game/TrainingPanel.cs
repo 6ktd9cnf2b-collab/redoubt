@@ -114,7 +114,7 @@ public partial class Main
 
     private void BuildCard(Kind kind)
     {
-        if (WinterPractice)
+        if (Location.IsWinter)
         {
             Notify("Am Uschok-Pass sind Trupps und Gebäude fest vorgegeben.");
             return;

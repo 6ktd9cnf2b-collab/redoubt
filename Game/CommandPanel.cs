@@ -189,7 +189,7 @@ public partial class Main
             if (post.Trench) return unit.Target!=null ? "Zum Graben" : "Im Graben";
             if (post.AfterRetreat && view.Crater(unit.Cell)) return "Im Trichter";
             if (unit.SupportingRetreat) return unit.Target!=null ? "Zum Zug" : "Beim Zug";
-            if (unit.Target!=null) return WinterPractice ? "Unterwegs" : "Zur Kaserne";
+            if (unit.Target!=null) return Location.IsWinter ? "Unterwegs" : "Zur Kaserne";
             return unit.Kind==Kind.Pioneer || unit.Kind.SupportRole() ? "Bereitschaft" : "Reserve";
         }
         if (unit.Target != null) return unit.Kind.Mobile() ? "Unterwegs" : "Ziel erfasst";

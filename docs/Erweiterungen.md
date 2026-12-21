@@ -837,10 +837,14 @@ Modellübergabe der freien Trupps bleibt unverändert.
 
 ## Ein Ziel oder eine Karte ergänzen
 
-Die freie Übung verwendet den gemeinsamen Katalog
+Die freie Übung und das 1 gegen 1 verwenden den gemeinsamen Katalog
 [`Practice.Maps`](../Core/Practice.cs). Er enthält die fünf Einträge
 aus `Somme.PracticeMaps` sowie den Uschok-Pass. Füge neue Orte dort und
-bei den Vorschaubildern in [Lobby.cs](../Game/Lobby.cs) ein.
+bei den Vorschaubildern in [Lobby.cs](../Game/Lobby.cs) am Ende ein.
+Die Position ist zugleich die Ortsnummer im [Netzwerkangebot](Netzwerk.md).
+Prüfe für neue Orte die zulässigen Spielarten in
+[`DuelSettings.Modes`](../Core/Network/DuelSettings.cs), die beiden
+Menübilder und die Referenzläufe in [DuelChecks.cs](../Checks/DuelChecks.cs).
 [PracticeMenu.cs](../Game/PracticeMenu.cs) übernimmt beim Wechsel zu
 **Üben** den Ort und die Variante aus der bisherigen Auswahl.
 `Practice.Variants` ordnet der Grundkarte gegebenenfalls die Variante

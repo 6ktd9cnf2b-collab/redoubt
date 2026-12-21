@@ -145,6 +145,11 @@ public sealed partial class Battle
         void CellValue(Cell? cell) { w.Write(cell?.X ?? -1); w.Write(cell?.Y ?? -1); }
         w.Write(Seed); w.Write(Tick); w.Write(nextId); w.Write(Finished); w.Write((int?)winner ?? -1);
         w.Write(Map.Board.Width); w.Write(Map.Board.Height);
+        if (Campaign is { Mission.IsWinter:true } run)
+        {
+            w.Write((int)run.Mission.Id); w.Write(run.Held); w.Write(run.Arrivals); w.Write(run.Lost);
+            foreach (int id in run.ConvoyIds.Order()) CellValue(run.Waypoint(id)?.Cell);
+        }
         w.Write(front?.Round ?? 0); w.Write(front?.Elapsed ?? 0);
         for (int i=0;i<control.Length;i++)
         {
@@ -177,6 +182,7 @@ public sealed partial class Battle
             w.Write(p.Assignment?.ReferenceId ?? -1); w.Write(p.Halted); w.Write((int)p.Preference);
             w.Write((int?)p.Override ?? -1); w.Write(p.ManualBayonet); w.Write(p.Garrisoned);
             w.Write((int?)p.Flight?.Phase ?? -1);
+            if (Map.IsWinter) { w.Write(p.Fatigue); w.Write(p.Carrier); w.Write(p.Packed); }
         }
         foreach (var (id,line) in training.OrderBy(pair=>pair.Key))
         {

@@ -131,11 +131,50 @@ public partial class Lobby
             Require(panel.Visible && !title.Visible && Map==Somme.Pozieres,"Detailansicht");
             Press(Key.Escape);
             Pick("1 gegen 1");
-            Pick("Beaumont-Hamel");
-            Pick("Netzwerk");
-            Require(pairing.Visible && link==null && !title.Visible,"Netzwerk ohne Einladung");
-            Press(Key.Escape);
-            Require(!pairing.Visible && title.Visible && page==Page.Setup,"Netzwerk zurück");
+            await CheckTitlePrint(Motif.Meldeblock,"Duell-Kartenwahl");
+            foreach (var site in Practice.Maps)
+            {
+                Pick(site.Name);
+                var motif=Artwork(site);
+                string army=site.IsWinter ? "Russland" : "Feldgrau";
+                Require(duel && !practice && !campaign && side==Side.Gold && Map==site &&
+                    title.Texture.ResourcePath.EndsWith($"{motif}-{army}.webp"),"Seitenbild "+site.Name);
+                await CheckTitlePrint(motif,"Duell-"+motif);
+                Pick("Seite");
+                Require(side==Side.Blue && title.Texture.ResourcePath.EndsWith($"/{motif}.webp"),"Gegenbild "+site.Name);
+                if (site.IsWinter) await CheckTitlePrint(motif,"Duell-Oesterreich");
+                Pick("Seite");
+                var choices=DuelSettings.Modes(location);
+                foreach (var mode in choices)
+                {
+                    Require(SelectedMode==mode && Offer.Map==Map && !start.Disabled,"Spielart "+mode);
+                    Pick("Netzwerk");
+                    Require(pairing.Visible && link==null && !title.Visible &&
+                        connectionDetails.Text.Contains(GameType(mode)) && connectionDetails.Text.Contains(site.Unit(side)),
+                        "Netzwerk ohne Einladung "+mode);
+                    Press(Key.Escape);
+                    Require(!pairing.Visible && title.Visible && page==Page.Setup,"Netzwerk zurück");
+                    var terrain=Map;
+                    Pick("Üben");
+                    Require(practice && !duel && Map==terrain && (!site.IsWinter ||
+                        practiceSetup==DuelSettings.MissionFor(mode)!.Index),"Duell als Übung");
+                    Pick("1 gegen 1");
+                    Require(duel && Map==terrain && SelectedMode==mode && side==Side.Gold,"Zurück zum Duell");
+                    if (choices.Length>1) Pick("Spielart");
+                }
+                Press(Key.Escape);
+                Require(page==Page.Duel && Focus()==site.Name,"Zurück zur Duellkarte");
+            }
+            Pick("Serre");
+            Pick("Details");
+            Require(panel.Visible && duel && places.All(b=>b.Visible) && levels.All(b=>!b.Visible),"Duellübersicht");
+            Click(practiceSetups[2].GetGlobalRect().GetCenter());
+            Require(Offer.Map==Somme.SerreSections && SelectedMode==DuelMode.Front,"Serre mit Front");
+            Click(thumbnails[2].GetGlobalRect().GetCenter());
+            Require(Map==Somme.LaBoisselle && SelectedMode==DuelMode.Headquarters,"Wechsel zur Grundkarte");
+            Click(duelBack.GetGlobalRect().GetCenter());
+            Pick("Uschok-Pass");
+            Pick("Seite");
             Pick("Hauptmenü");
 
             Pick("Üben");

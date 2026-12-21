@@ -3,7 +3,13 @@
 In Beaumont-Hamel und Pozières wählt der Spieler im regulären Gefecht
 die alliierte oder die deutsche Seite. Die jeweils andere Seite übernimmt
 der Computer. In der freien Übung führt ein Spieler beide Seiten.
-Hier stehen zusätzlich La Boisselle, Longueval und Serre zur Wahl.
+Für die Übung und das [1 gegen 1](Spielhandbuch.md#1-gegen-1-im-netzwerk)
+stehen zusätzlich La Boisselle, Longueval und Serre zur Wahl.
+Die Duelle übernehmen auf allen fünf Karten die gleichen Starttrupps
+und Baumöglichkeiten je Seite, damit beide ihre Basis ausbauen können.
+Die drei zusätzlichen Grabenabschnitte in Serre dienen auch dem Wettlauf
+um Punkte und dem wechselnden Rundenziel. Diese Aufstellungen und Ziele
+sind Spielregeln. Die historischen Kartenausschnitte bleiben gleich.
 
 Die [Höhenprofile der beiden Gefechtskarten](Hoehenprofile.md) verknüpfen die
 historischen Befunde mit heutigen Messwerten des IGN. Sie zeigen auch,

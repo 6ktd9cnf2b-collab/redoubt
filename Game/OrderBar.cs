@@ -212,7 +212,7 @@ public partial class Main
     private ButtonText MeasureCommand(OrderButton order, float width, int count, bool menu=false)
     {
         string label=order==blade ? BayonetLabel() :
-            menu && order.Kind==OrderKind.Capture ? (WinterPractice ? "Ziel einnehmen" :
+            menu && order.Kind==OrderKind.Capture ? (Location.IsWinter ? "Ziel einnehmen" :
                 Location.TrenchVictory ? "Graben einnehmen" : "Zone einnehmen") :
             menu ? order.Caption : Caption(order);
         int font=menu ? 14 : 13;
@@ -422,7 +422,7 @@ public partial class Main
             SwitchSide();
             return true;
         }
-        if (WinterPractice && key.Keycode is Key.X or Key.G)
+        if (Location.IsWinter && key.Keycode is Key.X or Key.G)
         {
             Notify("Dieser Befehl ist am Uschok-Pass nicht verfügbar.");
             return true;
@@ -525,7 +525,7 @@ public partial class Main
             return "F3   Seite wechseln   ·   H zum eigenen HQ";
         if (AutonomyButton.HasPoint(cursor))
             return "F2   Autonomie für die Auswahl oder als Vorgabe ändern   ·   J   Halt oder Stellung freigeben";
-        if (WinterPractice && SupplyPlate.HasPoint(cursor))
+        if (Location.IsWinter && SupplyPlate.HasPoint(cursor))
         {
             if (AmmunitionArea.HasPoint(cursor))
                 return view.Own.Any(p=>p.Kind.Artillery()) ? AmmunitionHint : Location.Unit(Player)+"   ·   1915";
@@ -589,7 +589,7 @@ public partial class Main
                 { Scope:UnitScope.Other }=>"MG / Flugzeuge", _=>"Auswahl"
             };
             if (order.Action!=null || order.Key==Key.C) return order.Hint;
-            string hint=WinterPractice && order.Scope!=UnitScope.Artillery ? order.Kind switch
+            string hint=Location.IsWinter && order.Scope!=UnitScope.Artillery ? order.Kind switch
             {
                 OrderKind.Hold => "Hier verteidigen. J gibt die Stellung frei.",
                 OrderKind.Cover => "Freie Deckung aufsuchen. Danach gilt wieder die gewählte F2-Stufe.",

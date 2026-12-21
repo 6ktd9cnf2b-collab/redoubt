@@ -103,16 +103,17 @@ public partial class Main
                 Text(forSelection && troops.All(t=>t.Override==null) ? "VORGABE" : "AKTIV",p.X+578,p.Y+22,12,Mine,true);
             else if (forSelection && count>0)
                 Text($"{count} von {troops.Length}",p.X+578,p.Y+22,13,Brass,true);
-            Text(level.Description(Location.TrenchVictory,Practice,WinterPractice),p.X+54,p.Y+44,14,Muted);
+            Text(level.Description(Location.TrenchVictory,Practice,Location.IsWinter),p.X+54,p.Y+44,14,Muted);
         }
         int custom = troops.Count(p=>p.Override!=null);
         int held = troops.Count(p=>p.CanRelease);
         Button(InheritButton,$"0   Vorgabe übernehmen   ·   {custom}",enabled:custom>0);
         Button(ReleaseButton,$"J   Freigeben   ·   {held} von {troops.Length}",enabled:held>0);
-        if (WinterPractice)
+        if (Location.IsWinter)
         {
             Text("Am Pass führst du eine feste Einsatzgruppe. Einzelbefehle gehen vor.",o.X+30,o.Y+480,15,Brass);
-            Text("Mit F3 wechselst du nach dem Schließen zur anderen Seite.",o.X+30,o.Y+515,14,Muted);
+            Text(CanSwitch ? "Mit F3 wechselst du nach dem Schließen zur anderen Seite." :
+                Stage?.Task(Player) ?? Location.Unit(Player),o.X+30,o.Y+515,14,Muted);
             return;
         }
         Text("Wenn ein Offizier fällt",o.X+30,o.Y+480,15,Brass);
@@ -212,7 +213,7 @@ public partial class Main
                 else if (ScopeButton(true).HasPoint(cursor)) forSelection = SelectedTroops().Length>0;
                 else if (InheritButton.HasPoint(cursor)) ApplyLevel(null);
                 else if (ReleaseButton.HasPoint(cursor)) ReleaseSelection();
-                else if (!WinterPractice && SuccessionButton.HasPoint(cursor)) CycleSuccession();
+                else if (!Location.IsWinter && SuccessionButton.HasPoint(cursor)) CycleSuccession();
                 else
                     foreach (var level in Enum.GetValues<Autonomy>())
                         if (LevelButton(level).HasPoint(cursor))

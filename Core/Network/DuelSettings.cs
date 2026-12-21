@@ -1,22 +1,63 @@
+using System.Collections.Immutable;
+
 namespace Redoubt;
 
-public enum DuelMode { Headquarters, Trenches, Front }
+// Stable wire values. Locations follow Practice.Maps (append only).
+public enum DuelMode { Headquarters, Trenches, Front, PassAttack, Supply, Withdrawal }
 
 // The offer contains only choices the host is entitled to make.
 public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
 {
     internal const int Length=4;
     internal const byte Version=4;
-    public Scenario Map => (Mode==DuelMode.Headquarters ? Somme.Maps : Somme.TrenchMaps)[Location];
+    private static readonly ImmutableArray<DuelMode> headquarters=[DuelMode.Headquarters];
+    private static readonly ImmutableArray<DuelMode> sections=[DuelMode.Headquarters,DuelMode.Trenches,DuelMode.Front];
+    private static readonly ImmutableArray<DuelMode> winter=[DuelMode.PassAttack,DuelMode.Supply,DuelMode.Withdrawal];
 
-    internal byte[] Encode() => [Version,(byte)Location,(byte)Mode,(byte)Host];
+    public static ImmutableArray<DuelMode> Modes(int location)
+    {
+        if (location<0 || location>=Practice.Maps.Count) return [];
+        var site=Practice.Maps[location];
+        if (site.IsWinter) return winter;
+        return Practice.Variants(site).Count>1 ? sections : headquarters;
+    }
+
+    public static CampaignMission? MissionFor(DuelMode mode) => mode switch
+    {
+        DuelMode.PassAttack => CampaignMission.Winter.Single(m=>m.Id==Chapter.PassAttack),
+        DuelMode.Supply => CampaignMission.Winter.Single(m=>m.Id==Chapter.Supply),
+        DuelMode.Withdrawal => CampaignMission.Winter.Single(m=>m.Id==Chapter.Withdrawal),
+        _ => null
+    };
+
+    public CampaignMission? Mission => MissionFor(Mode);
+    public Scenario Map
+    {
+        get
+        {
+            Validate();
+            var site=Practice.Maps[Location];
+            return Mode is DuelMode.Trenches or DuelMode.Front ? Practice.Variants(site)[1] : site;
+        }
+    }
+
+    internal void Validate()
+    {
+        if (!Modes(Location).Contains(Mode) || !Enum.IsDefined(Host)) throw new InvalidDataException();
+    }
+
+    internal byte[] Encode()
+    {
+        Validate();
+        return [Version,(byte)Location,(byte)Mode,(byte)Host];
+    }
 
     internal static DuelSettings Decode(ReadOnlySpan<byte> data)
     {
-        if (data.Length!=Length || data[0]!=Version || data[1]>=Somme.Maps.Count ||
-            data[1]>=Somme.TrenchMaps.Count || !Enum.IsDefined((DuelMode)data[2]) ||
-            !Enum.IsDefined((Side)data[3])) throw new InvalidDataException();
-        return new(data[1],(DuelMode)data[2],(Side)data[3]);
+        if (data.Length!=Length || data[0]!=Version) throw new InvalidDataException();
+        var settings=new DuelSettings(data[1],(DuelMode)data[2],(Side)data[3]);
+        settings.Validate();
+        return settings;
     }
 }
 
@@ -24,8 +65,13 @@ public sealed partial class Battle
 {
     internal static Battle TwoPlayers(DuelSettings settings,int seed)
     {
-        var battle=new Battle(settings.Map,seed,BattleRules.Regular with { Computer=false },settings.Map.Starts);
+        var map=settings.Map;
+        var mission=settings.Mission;
+        var rules=BattleRules.Regular with { Computer=false, Score=mission==null };
+        var battle=new Battle(map,seed,rules,mission?.WinterStarts() ?? map.Starts);
         if (settings.Mode==DuelMode.Front) battle.front=new();
+        // Both machines simulate the same column. Only the HUD changes sides.
+        if (mission!=null) battle.BeginCampaign(mission,Side.Blue,duel:true);
         return battle;
     }
 }

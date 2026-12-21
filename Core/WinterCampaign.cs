@@ -73,11 +73,11 @@ public sealed partial class CampaignRun
     internal IEnumerable<int> Evacuated => arrived;
     private bool cededPass, lostBend;
 
-    private string WinterStatus => Mission.Id switch
+    public string WinterStatus(Side side) => Mission.Id switch
     {
         Chapter.PassAttack => Held==0 ? "B   ·   Russland hält die Höhe   ·   0 / 30 s" :
             $"B   ·   Österreich-Ungarn   ·   {Held*Session.StepSeconds:0.##} / 30 s",
-        Chapter.Supply when Player==Side.Blue =>
+        Chapter.Supply when side==Side.Blue =>
             $"Wartend {Waiting}   ·   Unterwegs {Moving}   ·   Angekommen {Arrivals}/2   ·   Ausfälle {Lost}",
         Chapter.Supply => $"Angekommen {Arrivals}/2   ·   Ausfälle {Lost}/2",
         _ => $"Gerettet {Arrivals}/2   ·   Kehre A bei {(lostBend ? "Russland" : "Österreich-Ungarn")}"
@@ -179,7 +179,8 @@ public sealed partial class CampaignRun
         }
         DecisionTick=tick;
         Result=$"{tick*Session.StepSeconds:0.##} s   ·   {reason}";
-        Stars=blue==saved ? 1+(Fast ? 1 : 0)+(Bonus ? 1 : 0) : 0;
+        Winner=saved ? Side.Blue : Side.Gold;
+        Stars=!Duel && Player==Winner ? 1+(Fast ? 1 : 0)+(Bonus ? 1 : 0) : 0;
         return true;
     }
 }
