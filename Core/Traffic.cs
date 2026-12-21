@@ -60,8 +60,10 @@ public sealed partial class Battle
 
     private static HashSet<Cell> TravelObstacles(Board board,Piece unit,int tick,IEnumerable<Piece> units,bool share=true)
     {
+        // A medic tracks his patient. Detouring around him on each step can
+        // make both walk sideways forever. Allow the usual reserved passage.
         var blocked=units.Where(p=>p.Id!=unit.Id && p.Kind!=Kind.Biplane &&
-            (p.Side==unit.Side ? !CanPass(board,unit,p,tick,share) : !p.Concealed)).OccupiedCells();
+            (p.Side==unit.Side ? !CanPass(board,unit,p,tick,share || p.Treating==unit.Id) : !p.Concealed)).OccupiedCells();
         if (unit.WaitFor is Cell goal) blocked.Add(goal);
         return blocked;
     }

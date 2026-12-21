@@ -17,9 +17,8 @@ public partial class Lobby
             if (pictures)
             {
                 Require(RenderingServer.GetRenderingDevice()!=null,"Bildtest braucht einen Renderer");
-                bool small=args.Contains("--klein");
-                GetWindow().Mode=small ? Window.ModeEnum.Windowed : Window.ModeEnum.Fullscreen;
-                if (small) GetWindow().Size=new(1024,640);
+                await CheckStartSize();
+                if (args.Contains("--klein")) await TestWindow();
             }
             else GetWindow().Size=new(1280,800);
             await Frame();
@@ -86,6 +85,23 @@ public partial class Lobby
                 active._Process(0);
                 active.CheckMissionButtons(troops.Length);
                 active.CheckOrderLayout();
+                Press(Key.S);
+                Press(Key.C);
+                var officer=troops.Single(p=>p.Kind==Kind.Officer);
+                var point=officer.Cell with { Y=officer.Cell.Y-4 };
+                Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
+                Require(active.CommandsOpen,"Zugmenü vor dem Marsch");
+                CheckPointer(active,active.Screen(point),"Position");
+                Click(active.Screen(point),MouseButton.Right);
+                Require(!active.CommandsOpen && session.View.Platoons.Single().Order?.Goal==point &&
+                    session.View.Members(1).All(p=>!p.Halted),"Rechtsklick neben dem Zugmenü nach Halt");
+                active._Process(Session.StepSeconds);
+                Require(session.View.Own.Single(p=>p.Id==officer.Id).Cell!=officer.Cell,"Zug marschiert nicht los");
+                Press(Key.M);
+                Click(active.Screen(officer.Cell));
+                Require(session.View.Platoons.Single().Order?.Goal==officer.Cell,"M ändert das Zugziel nicht");
+                Click(active.Screen(point),ctrl:true);
+                Require(session.View.Platoons.Single().Order?.Goal==point,"Ctrl-Klick ändert das Zugziel nicht");
                 Click(active.DirectButton(Key.D).GetCenter());
                 Require(active.ActiveOrder(Key.D) && session.View.Platoons.Single().Order?.Task==Mission.Cover,
                     "Deckung über die Zugauswahl");

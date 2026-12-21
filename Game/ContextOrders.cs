@@ -51,8 +51,8 @@ public partial class Main
         if (formation!=null)
         {
             attack=attack with { Hint="Sichtbare Gegner angreifen. Danach hält der Zug die erreichten Plätze." };
-            if (formation.Order!=null)
-                stop=stop with { Hint="Zugauftrag unterbrechen. Mit J setzt der Zug ihn fort." };
+            stop=stop with { Hint=formation.Order==null ? "Sammeln unterbrechen. Mit J sammelt sich der Zug weiter." :
+                "Zugauftrag unterbrechen. Mit J setzt der Zug ihn fort." };
         }
         var patrol=ButtonFor(OrderKind.Patrol) with { Scope=UnitScope.Ground };
         var capture=ButtonFor(OrderKind.Capture) with { Scope=UnitScope.Ground };
@@ -179,7 +179,7 @@ public partial class Main
             new(OrderMenu.Skills,skills.Take(slots).ToArray(),skills.Skip(slots).ToArray()),
             new(OrderMenu.Platoon,officerOrders.ToArray(),management.ToArray())
         ],attackers,view.ReleaseTargets(contextIds).Count(),
-            formation?.Order==null ? 0 : view.Own.Count(p=>!contextIds.Contains(p.Id) && formation.PausesWithOfficer(p)),target);
+            formation==null ? 0 : view.Own.Count(p=>!contextIds.Contains(p.Id) && formation.PausesWithOfficer(p)),target);
     }
 
     private PlatoonContext? CommandedPlatoon(OrderButton order) => order.Action==Management.Defend ? Commands.Platoon :

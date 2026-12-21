@@ -48,14 +48,14 @@ public sealed partial class Attempt
     }
 
     internal void Issued(BattleView before,BattleView after,IReadOnlySet<int> ids,OrderKind? kind,
-        Cell? point,Cell? end,bool mini)
+        Cell? point,Cell? end,bool mini,bool attackBuilding=false)
     {
         if (Ended) return;
         Inputs++;
         if (Lesson.Plan==null || before.Side!=Start.Side) return;
         var formation=kind switch
         {
-            null => Battle.SelectedPlatoon(before,ids),
+            null when point is Cell at => before.PlanCommand(ids,at,attackBuilding).Group,
             _ when PlatoonOrder.MissionFor(kind)!=null =>
                 Battle.SelectedGroundPlatoon(before,before.Own.Where(p=>ids.Contains(p.Id))),
             _ => null

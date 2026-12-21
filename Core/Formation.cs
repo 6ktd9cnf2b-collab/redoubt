@@ -195,7 +195,9 @@ public sealed partial class Battle
                         (p.PlatoonNumber!=group.Number || !Available(p))))
                 {
                     var path=WaitingRoute(view,officer,goal,reserved);
-                    destination=path is { Length:>0 } ? path[^1] : centre;
+                    // A full ring of waiting places must not pin the column
+                    // at its starting point. Keep approaching the original goal.
+                    if (path!=null) destination=path.Length>0 ? path[^1] : centre;
                 }
                 Zone? section = order?.Task==Mission.Capture ? Map.Zones[order.Zone] : null;
                 // Keep one non-support squad on the scoring area. Leave the
@@ -288,7 +290,13 @@ public sealed partial class Battle
                     var free=places.Where(Free);
                     var ranked=protect && !scoring && view.Level(member)>=Autonomy.Protection
                         ? free.OrderByDescending(Shelter).ThenBy(Cost) : free.OrderBy(Cost);
+                    // Once the officer has arrived, a post requiring a trip
+                    // outside the formation would trigger another reunion.
+                    bool Reachable(Cell c) => c==member.Cell || board.Route(member.Cell,c,occupied,breaches,
+                        leaveHouse:member.Garrisoned,allowed:p=>p.Within(centre,Platoon.Radius))!=null;
                     var best=ranked.FirstOrDefault(member.Cell);
+                    if (current.AtPosition && !Reachable(best))
+                        best=ranked.FirstOrDefault(Reachable,member.Cell);
                     reserved.Add(best);
                     assigned.Add((best,member.Kind));
                     SetStation(member,best,false);
@@ -328,6 +336,14 @@ public sealed partial class Battle
             !reserved.Any(p=>Crowding(unit.Kind,c,Kind.Infantry,p)>=3)).ToHashSet();
         Cell? Find(HashSet<Cell> candidates) => board.Closest(unit.Cell,candidates,blocked,breaches,unit.Garrisoned,Clear);
         var place = Find(spaced) ?? Find(goals);
+        // A manned ladder may be the only way back. Share a stationary
+        // guard's tile en route, leaving the moving column and goals clear.
+        if (place==null && goals.Count>0)
+        {
+            var passage=TravelObstacles(view,unit);
+            foreach (var ally in allies.Where(Leaving)) passage.Add(ally.Cell);
+            place=board.Closest(unit.Cell,goals,passage,breaches,unit.Garrisoned,Clear);
+        }
         bool waiting = place==null;
         if (waiting && !view.Cover(unit.Cell))
         {
@@ -355,27 +371,34 @@ public sealed partial class Battle
         // Keep tactical spacing on open ground. Share a passage when
         // the formation cannot reach its station around the other squads.
         var occupied = TravelObstacles(view.Board,unit,view.Tick,view.Own.Concat(view.Contacts),share:false);
-        if (occupied.Contains(goal)) return null;
+        // A mission can point at an occupied tile, including the enemy HQ.
+        // Board permits that tile only as the endpoint. MoveColumn still
+        // checks the actual last step. Ordinary formation posts must be free.
+        if (occupied.Contains(goal) && !(group?.Leader==unit.Id && group.Order?.Goal==goal &&
+            group.Order.Task is Mission.Position or Mission.Patrol)) return null;
         var threats = Threats(view);
-        var defence = !unit.Joining && unit.Treating==null && unit.PatientOrder==null &&
-            group?.Order?.Task==Mission.Defend ? group.Order : null;
         var contact=group?.Contact;
         bool returning=group?.Returning?.Includes(unit)==true;
         var leap=!unit.Joining && group?.Bound is { } bound && (unit.Id==group.Leader || bound.Includes(unit.Id))
             ? bound : null;
+        var area = !unit.Joining && unit.Treating==null && unit.PatientOrder==null &&
+            (group?.Order?.Task==Mission.Defend || group?.AtPosition==true && unit.Id!=group.Leader &&
+                contact==null && leap==null) ? group.Order : null;
         // A moving search window can alternate the costs of two routes on
-        // every step. Include the whole defensive circle and its neighbours.
+        // every step. Include the whole formation and its neighbours.
         var friends = view.Own.Where(p=>p.Id!=unit.Id && p.Kind.GroundTroop() &&
-            (defence==null ? p.Cell.Within(unit.Cell,7) : p.Cell.Within(defence.Goal,Platoon.Radius+3))).ToArray();
+            (area==null ? p.Cell.Within(unit.Cell,7) : p.Cell.Within(area.Goal,Platoon.Radius+3))).ToArray();
         bool Allowed(Cell c) => !threats.Any(p=>p.Threatens(c));
         int Cost(Cell c)
         {
             int cost = 0;
             foreach (var ally in friends)
                 cost += Crowding(unit.Kind,c,ally.Kind,ally.Cell);
-            // A second medic may follow a wounded colleague. Avoid a
-            // turn on every step as their relative positions change.
-            if (leap!=null || unit.SupportingRetreat && unit.Treating!=null) return Math.Min(cost,1);
+            // Once the officer has arrived, a squad catching up must not
+            // circle the rear ranks. Keep tactical spacing on the march.
+            if (unit.Joining && !returning && group?.AtPosition==true ||
+                leap!=null || unit.SupportingRetreat && unit.Treating!=null)
+                return Math.Min(cost,1);
             if (returning)
             {
                 // Avoid spending the entire march circling the rear ranks.
@@ -391,10 +414,10 @@ public sealed partial class Battle
             unit.AidBase is Cell home && (unit.Treating!=null || unit.PlatoonNumber==null ||
                 view.Platoons.Any(g=>g.Number==unit.PlatoonNumber && g.Leader==null)))
             limit = c=>c.Within(home,AidRadius) && Allowed(c);
-        // A detour outside the defended circle would trigger reunion and
+        // A detour outside the formation would trigger reunion and
         // release the post. Use the same boundary for movement and preview.
-        else if (defence!=null)
-            limit = c=>c.Within(defence.Goal,Platoon.Radius);
+        else if (area!=null)
+            limit = c=>c.Within(area.Goal,Platoon.Radius);
         else if (leap!=null)
             limit=c=>BoundStep(view,leap,c) && (unit.Kind!=Kind.Officer || Allowed(c));
         else if (!unit.Joining && contact!=null && unit.Treating==null && unit.PatientOrder==null)

@@ -23,12 +23,12 @@ public sealed partial class Battle
         AllowPassage(unit,view,blocked,reserved);
         blocked.Add(goal);
         bool house=view.StandingHouse(goal);
-        var neighbours=Nearby(goal,2).Where(c=>c!=goal && Math.Abs(c.X-goal.X)<=1 &&
-            Math.Abs(c.Y-goal.Y)<=1 && view.Board.Open(c) && !blocked.Contains(c) &&
+        bool Free(Cell c) => view.Board.Open(c) && !blocked.Contains(c) &&
             !reserved.Contains(c) && taken?.Contains(c)!=true &&
-            (house || view.Board.Adjacent(c,goal)) &&
             (!view.Board.Trenches.Contains(c) || view.Board.Trenches.Contains(goal) ||
-                view.Board.Exit(c,view.Breaches))).ToHashSet();
+                view.Board.Exit(c,view.Breaches));
+        var neighbours=Nearby(goal,2).Where(c=>Math.Abs(c.X-goal.X)<=1 && Math.Abs(c.Y-goal.Y)<=1 &&
+            Free(c) && (house || view.Board.Adjacent(c,goal))).ToHashSet();
         // The last step of an existing approach and the last usable door
         // must stay clear. A squad may wait beside a door and enter later.
         var entrances=neighbours.Where(c=>!house || c.Distance(goal)==1).ToHashSet();
@@ -40,7 +40,15 @@ public sealed partial class Battle
         }
         Cell[]? Find(HashSet<Cell> cells) =>
             view.Board.NearestRoute(unit.Cell,cells,blocked,view.Breaches,unit.Garrisoned);
-        if (!house) return Find(entrances) ?? Find(neighbours);
+        if (!house)
+        {
+            var path=Find(entrances) ?? Find(neighbours);
+            // A large selection can fill every neighbouring tile. Continue
+            // outwards without losing the order or displacing the guard.
+            for (int r=2;path==null && r<=Platoon.Radius;r++)
+                path=Find(Nearby(goal,r).Where(c=>!c.Within(goal,r-1) && Free(c)).ToHashSet());
+            return path;
+        }
         if (neighbours.Count(c=>c.Distance(goal)==1)>1 && Find(entrances) is Cell[] direct) return direct;
         neighbours.RemoveWhere(c=>c.Distance(goal)==1);
         return Find(neighbours);

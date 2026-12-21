@@ -522,9 +522,11 @@ public partial class Main
                 return true;
             }
         }
-        bool close=expanded!=null;
+        // A click on the menu only closes it. A right click on exposed
+        // terrain must issue its order on the very same press.
+        bool consumed=OnOrderBar(cursor) || MenuArea.HasPoint(cursor) || !right && expanded!=null && OnMap(cursor);
         expanded=null;
-        return OnOrderBar(cursor) || close && OnMap(cursor);
+        return consumed;
     }
 
     private string? PanelHint()

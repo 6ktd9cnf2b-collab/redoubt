@@ -51,7 +51,9 @@ public sealed partial class Battle
         var selected=ids.ToHashSet();
         var view=Observe(side);
         var group=SelectedGroundPlatoon(view,view.Own.Where(p=>selected.Contains(p.Id)));
-        if (group?.Order==null) return ApplyCommand(side,selected,null,halt:true);
+        // Gathering before the first mission is also a platoon activity.
+        // A stop here must not turn every follower into a personal hold.
+        if (group==null) return ApplyCommand(side,selected,null,halt:true);
         var following=view.Own.Where(group.PausesWithOfficer).ToArray();
         selected.UnionWith(following.Select(p=>p.Id));
         if (ApplyCommand(side,selected,null,halt:true) is string error) return error;

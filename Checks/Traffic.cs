@@ -84,6 +84,13 @@ internal static partial class TrafficChecks
             LateHold(side);
             Patrol(side);
             Officer(side);
+            PlatoonMarch(side);
+            MarchWithMedic(side);
+            CatchUp(side);
+            ReachablePost(side);
+            OccupiedDestination(side);
+            RejoinThroughGuard(side);
+            GroupApproach(side);
             IndependentCover(side);
             foreach (var order in new[]{OrderKind.Stop,OrderKind.Hold,OrderKind.Cover})
                 Protected(side,order);
@@ -328,6 +335,159 @@ internal static partial class TrafficChecks
         game.Command(side,[guard],new(23,6));
         Step(game,side,16);
         Check(Unit(game,side,officer).Cell==goal,"Zugziel bei Freigabe vergessen");
+    }
+
+    private static void PlatoonMarch(Side side)
+    {
+        var goal=new Cell(22,6);
+        foreach (bool click in new[]{true,false})
+        {
+            var game=Course(side);
+            var session=new Session(()=>game,side,Difficulty.Normal);
+            int officer=Place(game,side,new(5,6),Kind.Officer);
+            int troop=Place(game,side,new(5,9));
+            int guard=Place(game,side,new(5,3));
+            int nest=Place(game,side,new(2,7),Kind.Nest);
+            Check(game.Enlist(side,[officer,troop,guard])==null,"Zug aufstellen");
+            session.Select([officer,troop,guard],false);
+            session.Order(session.Selection,OrderKind.Stop);
+            Step(game,side,4);
+            Check(session.View.Members(1).All(p=>p.Halted),"Zughalt beim Sammeln");
+            session.Command(new(-1,6));
+            Check(session.View.Members(1).All(p=>p.Halted),"Ungültiges Ziel löst Zughalt");
+            session.Order([guard],OrderKind.Hold);
+            session.Select([officer,nest],false);
+            string result=click ? session.Command(goal) : session.Order(session.Selection,OrderKind.Advance,point:goal);
+            Check(result=="1. Zug · Position" && session.View.Platoons.Single().Order?.Goal==goal,
+                "Mitgewählte Stellung verhindert Zugauftrag");
+            Step(game,side,95);
+            Check(Unit(game,side,officer).Cell==goal && Unit(game,side,troop).Cell.Within(goal,Platoon.Radius) &&
+                Unit(game,side,guard) is { CanRelease:true, Cell:{ X:5,Y:3 } } && Unit(game,side,nest).Target==null,
+                "Zughalt bleibt nach Marschbefehl bestehen oder persönliche Stellung verloren");
+        }
+    }
+
+    private static void MarchWithMedic(Side side)
+    {
+        var game=Course(side);
+        game.SetAutonomy(side,Autonomy.Support);
+        game.Add(side,Kind.Officer,new(16,4),0,60);
+        int officer=game.Observe(side).Own.Single(p=>p.Kind==Kind.Officer).Id;
+        int medic=Place(game,side,new(16,5),Kind.Medic);
+        Check(game.Enlist(side,[officer,medic])==null,"Verwundeten Offizier aufstellen");
+        var session=new Session(()=>game,side,Difficulty.Normal);
+        session.Select([officer,medic],false);
+        var goal=new Cell(15,8);
+        session.Command(goal);
+        Step(game,side);
+        Check(Unit(game,side,medic).Treating==officer,"Sanitäter folgt dem Offizier");
+        Step(game,side,60);
+        var leader=Unit(game,side,officer);
+        Check(leader.Cell==goal && leader.Health==leader.Stats.Health,
+            "Offizier und Sanitäter pendeln auf freier Fläche");
+    }
+
+    private static void CatchUp(Side side)
+    {
+        var game=Course(side);
+        var goal=new Cell(15,6);
+        int officer=Place(game,side,goal,Kind.Officer);
+        int troop=Place(game,side,new(9,4),Kind.Flame);
+        Check(game.Enlist(side,[officer,troop])==null,"Nachzügler aufstellen");
+        // The officer moves in and out of the squad's local search
+        // window as it alternates between (9,4) and (8,5).
+        Cell[] posts=[new(12,6),new(13,4),new(13,9),new(17,7),new(10,6),new(11,8),new(16,3)];
+        foreach (var post in posts)
+        {
+            int guard=Place(game,side,post,post==posts[^1] ? Kind.Flame : Kind.Infantry);
+            game.Order(side,[guard],OrderKind.Hold);
+        }
+        var session=new Session(()=>game,side,Difficulty.Normal);
+        session.Select([officer],false);
+        session.Command(goal);
+        Step(game,side,90);
+        Check(Unit(game,side,troop).Cell.Within(goal,Platoon.Radius) && !Unit(game,side,troop).Joining,
+            "Nachzügler kehrt auf freiem Feld bei jedem Schritt um");
+    }
+
+    private static void ReachablePost(Side side)
+    {
+        var game=Course(side,rows=>
+        {
+            foreach (var cell in Board.Cardinal(new(15,3))) rows[cell.Y][cell.X]='T';
+        });
+        var goal=new Cell(15,6);
+        int officer=Place(game,side,goal,Kind.Officer);
+        int troop=Place(game,side,new(15,1));
+        Check(game.Enlist(side,[officer,troop])==null,"Zug am Ziel aufstellen");
+        game.Order(side,[officer],OrderKind.Advance,point:goal);
+        Step(game,side,50);
+        var member=Unit(game,side,troop);
+        Check(!member.Waiting && member.Station==member.Cell && member.Cell.Within(goal,Platoon.Radius),
+            "Unzugänglicher Platz blockiert die Aufstellung am Ziel");
+    }
+
+    private static void OccupiedDestination(Side side)
+    {
+        var game=Course(side);
+        var session=new Session(()=>game,side,Difficulty.Normal);
+        int officer=Place(game,side,new(6,6),Kind.Officer);
+        int troop=Place(game,side,new(6,3));
+        Check(game.Enlist(side,[officer,troop])==null,"Zug vor belegtem Ziel aufstellen");
+        session.Select([officer,troop],false);
+        var goal=new Cell(22,6);
+        int gun=Place(game,side,goal,Kind.Field);
+        session.Command(goal);
+        Step(game,side,78);
+        Check(Unit(game,side,officer).Cell.Within(goal,2) && Unit(game,side,gun).Cell==goal,
+            "Belegtes Marschziel hält den Zug schon am Start auf");
+        game.Relocate(side,[gun],new(26,6));
+        Step(game,side,32);
+        Check(Unit(game,side,officer).Cell==goal,"Freigewordenes Ziel nicht erreicht");
+        var hq=game.Map.Base(side.Other());
+        session.Command(hq);
+        Step(game,side,120);
+        Check(session.View.Contacts.Single(p=>p.Kind==Kind.HQ).Health<Kind.HQ.Info().Health,
+            "Zug nähert sich dem gegnerischen Hauptquartier nicht");
+    }
+
+    private static void RejoinThroughGuard(Side side)
+    {
+        var game=Course(side,rows=>
+        {
+            for (int y=0;y<rows.Length;y++) if (y!=6) rows[y][13]='T';
+        });
+        int officer=Place(game,side,new(11,6),Kind.Officer);
+        int troop=Place(game,side,new(3,6));
+        int guard=Place(game,side,new(13,6));
+        game.Order(side,[guard],OrderKind.Hold);
+        Check(game.Enlist(side,[officer,troop])==null,"Zug vor Engstelle aufstellen");
+        var session=new Session(()=>game,side,Difficulty.Normal);
+        var goal=new Cell(24,6);
+        session.Select([officer],false);
+        session.Command(goal);
+        Step(game,side,120);
+        Check(Unit(game,side,officer).Cell==goal && Unit(game,side,troop).Cell.Within(goal,Platoon.Radius) &&
+            Unit(game,side,guard).Cell==new Cell(13,6),"Nachzügler bleibt vor eigener Wache stehen");
+    }
+
+    private static void GroupApproach(Side side)
+    {
+        var game=Course(side);
+        var session=new Session(()=>game,side,Difficulty.Normal);
+        var goal=new Cell(22,6);
+        int guard=Place(game,side,goal);
+        game.Order(side,[guard],OrderKind.Hold);
+        // More squads than immediate neighbours, as with a leaderless platoon.
+        var ids=column.Skip(1).Select(c=>Place(game,side,c)).ToArray();
+        session.Select(ids,false);
+        session.Command(goal);
+        var places=session.View.Own.Where(p=>session.Selection.Contains(p.Id)).ToArray();
+        Check(places.All(p=>p.WaitFor==goal && p.Target!=null) &&
+            places.Select(p=>p.Target).Distinct().Count()==ids.Length,"Zu wenige Warteplätze stoppen die ganze Auswahl");
+        Step(game,side,140);
+        Check(ids.All(id=>Unit(game,side,id).Cell.Within(goal,3)) && Unit(game,side,guard).Cell==goal,
+            "Gruppe erreicht belegtes Ziel nicht gemeinsam");
     }
 
     private static void Patrol(Side side)

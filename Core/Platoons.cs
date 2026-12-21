@@ -41,8 +41,9 @@ public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray
     public const int Limit = 12;
     public const int PerSide = 10;
     public const int Radius = 6;
-    public bool PausesWithOfficer(Piece member) => member.PlatoonNumber==Number && Order!=null &&
-        (member.Id==Leader || member.CanTakeMission || Order.Task==Mission.Retreat && member.Withdrawing);
+    internal bool AtPosition => Leader!=null && Order?.Task==Mission.Position && Rally==Order.Goal;
+    public bool PausesWithOfficer(Piece member) => member.PlatoonNumber==Number &&
+        (member.Id==Leader || member.CanTakeMission || Order?.Task==Mission.Retreat && member.Withdrawing);
     public MarchTactic Tactic { get; init; } = MarchTactic.Flexible;
     public MarchDecision? Decision { get; init; }
     public MarchContact? Contact { get; init; }

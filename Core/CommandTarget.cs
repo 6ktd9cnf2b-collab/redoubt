@@ -24,9 +24,6 @@ public partial record BattleView
         bool house=StandingHouse(at);
         bool occupy=!attackBuilding && house && members.Any(p=>p.Kind.GroundTroop()) &&
             Occupant(at)?.Side!=Side.Other();
-        if (!occupy && !attackBuilding && Battle.SelectedPlatoon(this,ids.ToHashSet()) is Platoon group)
-            return new(TargetAction.Position,ids,guns,group);
-
         var enemy=Contacts.FirstOrDefault(p=>p.Occupies(at));
         // A fixed position must not veto an ordinary move.
         if (!occupy && members.Any(p=>p.Kind.Mobile()))
@@ -34,6 +31,10 @@ public partial record BattleView
             members=members.Where(p=>p.Kind.Mobile() || p.Stats.Reaches(p.Cell,at) && (house || enemy!=null)).ToArray();
             ids=members.Select(p=>p.Id).ToArray();
         }
+        // Ignore non-participating emplacements before deciding whether the
+        // order goes to a platoon or to individual squads.
+        if (!occupy && !attackBuilding && Battle.SelectedPlatoon(this,ids.ToHashSet()) is Platoon group)
+            return new(TargetAction.Position,ids,guns,group);
         if (members is [{Kind:Kind.Medic} medic] &&
             Own.FirstOrDefault(p=>p.Cell==at && p.PatientOf(medic,Tick)) is Piece patient)
             return new(CanTreat(medic,patient) ? TargetAction.Treat : TargetAction.Invalid,ids,guns);
