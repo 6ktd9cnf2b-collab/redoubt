@@ -1,12 +1,20 @@
 using Godot;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
-// All lettering and hit areas share the same 1280 × 800 artwork coordinates.
-// In particular, the buttons on the field message turn with the sheet.
+// The label, the two arrows and the keyboard share one focus stop per setting.
+internal sealed record MenuItem(string Text, Action? Select=null, string Note="",
+    Action<int>? Change=null, Texture2D? Photo=null, string Caption="", string Tip="");
+
+internal sealed record MenuPage(TitleScreen.Motif Picture, MenuItem[] Rows, MenuItem[] Footer,
+    string Heading="", string Subtitle="", string Series="", string Unit="", string Order="",
+    MenuItem? Start=null, MenuItem[]? Navigation=null);
+
 internal partial class TitleScreen : TextureRect
 {
-    internal enum Motif { Somme=1, Meldeblock, Karpaten }
-    internal Motif Picture { get; private set; }
+    internal enum Motif { Meldeblock, Somme, Pozieres, LaBoisselle, Longueval, Serre, Karpaten }
+    internal Motif Picture => page.Picture;
     private const string Folder="res://Workshop/Start/";
     private readonly Control print=new() { MouseFilter=MouseFilterEnum.Ignore };
     private readonly Color ivory=new("fff0d3"), brass=new("e8bd7c"), graphite=new("33271d"),
@@ -15,15 +23,24 @@ internal partial class TitleScreen : TextureRect
     private readonly Font typewriter=Face(["Courier","Courier New","Menlo"],700);
     private readonly Font condensed=Face(["DIN Condensed","Helvetica Neue","Arial"],700);
     private readonly Font slab=Face(["Superclarendon","Rockwell","Georgia"],800);
-    private readonly Font capitals=Face(["Baskerville","Georgia"],600,4);
+    private readonly Font capitals=Face(["Baskerville","Georgia"],600);
     private readonly Font dates=Face(["Baskerville","Georgia"],600,3);
     private readonly Font script=Face(["Snell Roundhand","Times"],600);
-    private Texture2D? ornament;
+    private readonly Font hand=Face(["Bradley Hand","Noteworthy","Georgia"],600);
+    private readonly Font poster=Face(["Impact","Avenir Next Condensed","Helvetica Neue"],900,3);
+    private static readonly string[] Numbers=["I.","II.","III.","IV.","V.","VI."];
+    private Texture2D? poppy;
+    private readonly Control photo=new() { Size=new(350,204),Position=new(254,425),Rotation=.14f,
+        MouseFilter=MouseFilterEnum.Ignore,Visible=false };
+    private readonly List<TextureButton> buttons=[];
+    private ShaderMaterial ink=null!;
+    private MenuPage page=null!;
+    private MenuItem[] entries=[];
     private float topCrop;
     private int selected;
-    private (string Text,Action Select)[] entries=[];
-    private static readonly int[] Columns=[50,223,434,621,755,1051,1230];
-    private static readonly string[] Numbers=["I.","II.","III.","IV.","V.","VI."];
+    private bool Home => Picture==Motif.Meldeblock && page.Heading.Length==0;
+    private int FooterStart => entries.Length-page.Footer.Length;
+    private int StartIndex => page.Start==null ? -1 : page.Rows.Length;
 
     private static Font Face(string[] names,int weight=400,int tracking=0)
     {
@@ -31,93 +48,145 @@ internal partial class TitleScreen : TextureRect
         return tracking==0 ? face : new FontVariation { BaseFont=face,SpacingGlyph=tracking };
     }
 
-    internal void Setup(Motif motif, (string Text,Action Select)[] actions)
+    // Keep the system fonts alive across page changes and HUD scale changes.
+    // Godot refreshes the font caches when the window switches to the game.
+    public override void _Ready()
     {
-        Picture=motif;
-        entries=actions;
         ExpandMode=ExpandModeEnum.IgnoreSize;
         Size=new(1280,800);
-        Texture=GD.Load<Texture2D>($"{Folder}{motif}.webp");
-        // The origin can lie just outside a non-16:10 window. Give Godot the
-        // full print area for visibility checks even though we draw it by hand.
-        print.Size=Picture==Motif.Meldeblock ? new(528,720) : Size;
+        AddChild(photo);
+        photo.Material=new ShaderMaterial { Shader=GD.Load<Shader>("res://FieldPhoto.gdshader") };
+        photo.Draw+=PaintPhoto;
         AddChild(print);
+        ink=new ShaderMaterial { Shader=GD.Load<Shader>("res://Letterpress.gdshader") };
         print.TextureFilter=TextureFilterEnum.LinearWithMipmaps;
-        if (Picture!=Motif.Somme)
-            print.Material=new ShaderMaterial { Shader=GD.Load<Shader>("res://Letterpress.gdshader") };
-        switch (Picture)
+        print.Draw+=()=>
         {
-            case Motif.Somme:
-                ornament=GD.Load<Texture2D>(Folder+"Mohn.svg");
-                print.Draw+=PaintSomme;
-                break;
-            case Motif.Meldeblock:
-                print.Position=new(652,30);
-                print.Rotation=.038f;
-                print.Draw+=PaintPaper;
-                break;
-            case Motif.Karpaten:
-                ornament=GD.Load<Texture2D>(Folder+"Holzschnitt.svg");
-                print.Draw+=PaintWinter;
-                break;
-        }
-        var buttons=new TextureButton[entries.Length];
-        for (int i=0;i<entries.Length;i++)
-        {
-            int index=i;
-            var rect=Row(i);
-            var button=buttons[i]=new TextureButton
-            {
-                AccessibilityName=entries[i].Text,Position=rect.Position,Size=rect.Size,
-                MouseDefaultCursorShape=CursorShape.PointingHand,FocusMode=FocusModeEnum.All
-            };
-            button.Pressed+=entries[i].Select;
-            button.GuiInput+=input=>
-            {
-                if (input is InputEventMouseMotion && !button.HasFocus()) button.GrabFocus();
-            };
-            button.FocusEntered+=()=>{ selected=index; print.QueueRedraw(); };
-            print.AddChild(button);
-        }
-        for (int i=0;i<buttons.Length;i++)
+            if (Picture==Motif.Meldeblock) PaintPaper();
+            else if (Picture==Motif.Karpaten) PaintWinter();
+            else PaintSomme();
+        };
+    }
+
+    internal void Setup(MenuPage model,int focus)
+    {
+        Hide();
+        page=model;
+        entries=[..page.Rows,..(page.Start==null ? [] : new[]{page.Start}),..page.Navigation ?? [],..page.Footer];
+        Texture=GD.Load<Texture2D>($"{Folder}{Picture}.webp");
+        bool paper=Picture==Motif.Meldeblock;
+        print.Size=paper ? new(528,720) : Size;
+        print.Position=paper ? new(652,30) : Vector2.Zero;
+        print.Rotation=paper ? .038f : 0;
+        print.Material=paper || Picture==Motif.Karpaten ? ink : null;
+        if (print.Material==null) poppy??=GD.Load<Texture2D>(Folder+"Mohn.svg");
+        photo.Visible=page.Rows.Any(r=>r.Photo!=null);
+        while (buttons.Count<entries.Length) buttons.Add(AddButton(buttons.Count));
+        var active=new List<int>();
+        for (int i=0;i<buttons.Count;i++)
         {
             var b=buttons[i];
-            b.FocusNeighborTop=b.FocusNeighborLeft=b.GetPathTo(buttons[(i+buttons.Length-1)%buttons.Length]);
-            b.FocusNeighborBottom=b.FocusNeighborRight=b.GetPathTo(buttons[(i+1)%buttons.Length]);
+            b.Visible=i<entries.Length && (entries[i].Select!=null || entries[i].Change!=null);
+            if (!b.Visible) continue;
+            var rect=Row(i);
+            b.Position=rect.Position;
+            b.Size=rect.Size;
+            b.AccessibilityName=entries[i].Text;
+            b.AccessibilityDescription=entries[i].Note;
+            b.TooltipText=entries[i].Tip;
+            active.Add(i);
         }
-        buttons[0].GrabFocus();
+        for (int i=0;i<active.Count;i++)
+        {
+            var b=buttons[active[i]];
+            b.FocusNeighborTop=b.FocusNeighborLeft=b.GetPathTo(buttons[active[(i+active.Count-1)%active.Count]]);
+            b.FocusNeighborBottom=b.FocusNeighborRight=b.GetPathTo(buttons[active[(i+1)%active.Count]]);
+        }
+        Show();
+        buttons[active.Contains(focus) ? focus : active[0]].GrabFocus();
+    }
+
+    private TextureButton AddButton(int index)
+    {
+        var button=new TextureButton
+        {
+            MouseDefaultCursorShape=CursorShape.PointingHand,FocusMode=FocusModeEnum.All
+        };
+        int direction=1;
+        button.GuiInput+=input=>
+        {
+            if (input is InputEventMouseMotion && !button.HasFocus()) button.GrabFocus();
+            if (input is InputEventMouseButton { Pressed:true,ButtonIndex:MouseButton.Left } mouse)
+                direction=mouse.Position.X<ArrowLeft(button.GetRect())-button.Position.X+22 ? -1 : 1;
+            else if (input is InputEventKey) direction=1;
+        };
+        button.FocusEntered+=()=>
+        {
+            selected=index;
+            print.QueueRedraw();
+            if (photo.Visible) photo.QueueRedraw();
+        };
+        button.Pressed+=()=>
+        {
+            var item=entries[index];
+            if (item.Change!=null) item.Change(direction);
+            else item.Select!();
+        };
+        print.AddChild(button);
+        return button;
+    }
+
+    internal bool Adjust(int direction)
+    {
+        if (entries[selected].Change is not { } change) return false;
+        change(direction);
+        return true;
     }
 
     internal void Fit(Vector2 area)
     {
-        // Cover up to 16:9 without stretching. The poster has room to crop
-        // the sky, the sheet needs both margins, the painting needs its caption.
         float zoom=Math.Max(Math.Min(10f/9,area.X/Size.X),Math.Min(1.04f,area.Y/Size.Y));
         Scale=new(zoom,zoom);
         var space=area-Size*zoom;
-        float anchor=Picture switch { Motif.Karpaten=>1, Motif.Somme=>.78f, _=>.5f };
-        Position=new(space.X*.5f,space.Y*(space.Y<0 ? anchor : .5f));
+        Position=new(space.X*.5f,space.Y*(Picture==Motif.Karpaten && space.Y<0 ? 1 : .5f));
         topCrop=Math.Max(0,-Position.Y/zoom);
         print.QueueRedraw();
     }
 
     private Rect2 Row(int index)
     {
-        if (index>=6)
+        if (index>=FooterStart)
         {
-            var origin=Picture switch
+            var (x,y,w)=Picture switch
             {
-                Motif.Somme=>new Vector2(57,708), Motif.Meldeblock=>new Vector2(56,634),
-                _=>new Vector2(436,748)
+                Motif.Meldeblock=>(48f,630f,432f),
+                Motif.Karpaten=>(48f,750f,1184f),
+                _=>(48f,697f,446f)
             };
-            return new(origin+new Vector2((index-6)*136,0),new(136,46));
+            int i=index-FooterStart;
+            if (Picture==Motif.Karpaten)
+                return i==1 ? new(x+184,y,w-368,46) : new(i==0 ? x : x+w-184,y,184,46);
+            float width=w/page.Footer.Length;
+            return new(x+i*width,y,width,46);
         }
-        return Picture switch
+        if (Picture==Motif.Meldeblock)
         {
-            Motif.Somme=>new(64,268+index*57+(index==5 ? 41 : 0),370,57),
-            Motif.Meldeblock=>new(51,180+index*62,422,62),
-            _=>new(Columns[index],687,Columns[index+1]-Columns[index],61)
-        };
+            if (Home) return new(51,180+index*62,422,62);
+            if (index==StartIndex) return new(48,545,432,66);
+            if (index>=page.Rows.Length) return new(48+(index-page.Rows.Length)*216,535,216,83);
+            float height=286f/page.Rows.Length;
+            return new(48,240+index*height,432,height);
+        }
+        if (Picture==Motif.Karpaten)
+        {
+            if (index==StartIndex) return new(1000,691,230,51);
+            // Give the longer country names more space than the other choices.
+            int[] columns=page.Rows.Length==4 ? [48,284,599,779,990] : [48,320,698,990];
+            return new(columns[index],687,columns[index+1]-columns[index],58);
+        }
+        if (index==StartIndex) return new(54,606,430,72);
+        float step=248f/page.Rows.Length;
+        return new(56,224+step*index,430,step);
     }
 
     private void Text(Font face,string value,float x,float baseline,int size,Color color,
@@ -133,55 +202,156 @@ internal partial class TitleScreen : TextureRect
 
     private void Footer(Font face,int size,Color color,Color active)
     {
-        for (int i=6;i<entries.Length;i++)
+        for (int i=FooterStart;i<entries.Length;i++)
         {
-            var p=Row(i).GetCenter();
-            if (i>6) print.DrawCircle(p-new Vector2(68,0),2,color);
-            Text(face,entries[i].Text,p.X,p.Y+6,size,i==selected ? active : color,116);
+            var r=Row(i);
+            var p=r.GetCenter();
+            if (i>FooterStart && Picture!=Motif.Karpaten) print.DrawCircle(new(r.Position.X,p.Y),2,color);
+            Text(face,entries[i].Text,p.X,p.Y+6,size,i==selected ? active : color,r.Size.X-16);
             if (i==selected) Rule(p.X-45,p.X+45,p.Y+13,active,2);
         }
     }
 
+    private float ArrowLeft(Rect2 r) => Picture==Motif.Karpaten ? r.Position.X+16 : r.Position.X+151;
+
+    private void Setting(int i)
+    {
+        var r=Row(i);
+        var item=entries[i];
+        bool paper=Picture==Motif.Meldeblock, winter=Picture==Motif.Karpaten;
+        var normal=paper ? graphite : ivory;
+        var mark=paper ? carmine : winter ? new Color("ffa377") : brass;
+        float y=r.GetCenter().Y;
+        float left=ArrowLeft(r), right=r.End.X-16;
+        if (!winter)
+            Text(paper ? typewriter : roman,item.Text,r.Position.X+3,y+7,paper ? 20 : 24,normal,132,false);
+        if (item.Change!=null)
+        {
+            foreach (int d in new[]{-1,1})
+            {
+                float x=d<0 ? left : right;
+                print.DrawPolyline([new(x-d*4,y-7),new(x+d*3,y),new(x-d*4,y+7)],
+                    paper ? carmine : winter ? ivory : brass,2,true);
+            }
+        }
+        var face=winter ? condensed : paper ? typewriter : capitals;
+        Text(face,winter ? item.Note.ToUpperInvariant() : item.Note,(left+right)/2,y+(winter ? 10 : 8),
+            winter ? 29 : paper ? 21 : 25,i==selected ? mark : normal,right-left-31);
+        if (i==selected) Rule(left+15,right-15,y+20,mark,1.5f);
+    }
+
     private void PaintSomme()
     {
-        Text(capitals,"REDOUBT",264,158,78,ivory,410);
-        Text(dates,"1914 – 1918",264,203,22,brass,166);
-        foreach (int side in new[]{-1,1})
+        // Keep the text legible at the irregular edge of the foreground shadow.
+        print.DrawPolygon([new(0,0),new(486,0),new(635,0),new(635,800),new(486,800),new(0,800)],
+            [new("090a0d66"),new("090a0d77"),Colors.Transparent,Colors.Transparent,new("090a0d77"),new("090a0d66")]);
+        float top=topCrop*.4f;
+        Text(dates,page.Series,271,73+top,20,brass,240);
+        Rule(56,144,66+top,brass);
+        Rule(398,486,66+top,brass);
+        Text(capitals,page.Heading,271,144+top*.5f,55,ivory,430);
+        Text(roman,page.Subtitle,271,186,26,ivory,426);
+        Rule(56,486,224,new("e8bd7c99"));
+        for (int i=0;i<page.Rows.Length;i++)
         {
-            float x=264+side*94;
-            Rule(x,264+side*198,195,brass);
-            print.DrawColoredPolygon([new(x-5,195),new(x,192),new(x+5,195),new(x,198)],brass);
+            Setting(i);
+            Rule(56,486,Row(i).End.Y,new("fff0d359"));
         }
-        for (int i=0;i<6;i++)
-        {
-            float y=Row(i).GetCenter().Y;
-            if (selected==i) print.DrawTextureRect(ornament,new(63,y-20,40,40),false);
-            Text(roman,entries[i].Text,119,y+11,36,selected==i ? brass : ivory,308,false);
-        }
-        Rule(120,196,573,brass);
+        Text(roman,page.Unit,56,511,23,brass,428,false);
+        print.DrawMultilineString(roman,new(56,545),page.Order,HorizontalAlignment.Left,430,22,3,ivory);
+        var p=Row(StartIndex).GetCenter();
+        print.DrawTextureRect(poppy,new(55,p.Y-20,40,40),false);
+        Text(roman,page.Start!.Text+"  →",109,p.Y+11,36,selected==StartIndex ? brass : ivory,370,false);
+        Rule(56,486,692,new("e8bd7c99"));
         Footer(roman,22,ivory,brass);
-        Text(script,"An der Somme, 1916",1095,752,28,ivory,276);
+        Text(script,"Somme, 1916",1102,739,30,new("19120fb0"),250);
+        Text(script,"Somme, 1916",1100,737,30,ivory,250);
+    }
+
+    private void PaintPhoto()
+    {
+        var item=entries[selected].Photo!=null ? entries[selected] : page.Rows.First(r=>r.Photo!=null);
+        for (int i=0;i<10;i++)
+            photo.DrawRect(new Rect2(4,7,350,204).Grow(i),new Color("160d0614"));
+        photo.DrawRect(new(0,0,350,204),new("e6d3b3"));
+        var image=item.Photo!;
+        float w=image.GetHeight()*326f/142;
+        photo.DrawTextureRectRegion(image,new(12,12,326,142),new((image.GetWidth()-w)/2,0,w,image.GetHeight()));
+        int size=22;
+        while (size>14 && hand.GetStringSize(item.Caption,fontSize:size).X>325) size--;
+        photo.DrawString(hand,new(10,186),item.Caption,HorizontalAlignment.Center,330,size,graphite);
     }
 
     private void PaintPaper()
     {
-        Text(slab,"REDOUBT",263,121,68,graphite,420);
-        Rule(52,474,145,graphite,3);
-        Rule(52,474,151,graphite);
-        for (int i=0;i<6;i++)
+        Text(slab,"REDOUBT",263,Home ? 121 : 98,68,graphite,420);
+        if (Home)
         {
-            float y=Row(i).GetCenter().Y;
-            var tone=selected==i ? carmine : graphite;
-            if (i!=selected) Text(typewriter,Numbers[i],91,y+8,22,graphite,65);
-            Text(typewriter,entries[i].Text,141,y+9,27,tone,315,false);
-            if (i==selected) PencilMark(y,typewriter.GetStringSize(entries[i].Text,fontSize:27).X);
+            Rule(52,474,145,graphite,3);
+            Rule(52,474,151,graphite);
+            for (int i=0;i<page.Rows.Length;i++)
+            {
+                float y=Row(i).GetCenter().Y;
+                if (i!=selected) Text(typewriter,Numbers[i],91,y+8,22,graphite,65);
+                Text(typewriter,entries[i].Text,141,y+9,27,selected==i ? carmine : graphite,315,false);
+                if (i==selected) PencilMark(y,typewriter.GetStringSize(entries[i].Text,fontSize:27).X);
+            }
+            print.DrawSetTransform(new(376,583),-.14f);
+            print.DrawRect(new(-94,-23,188,46),new("9f3628c9"),false,3,true);
+            print.DrawRect(new(-89,-18,178,36),new("9f3628ad"),false,1,true);
+            Text(typewriter,"1914 – 1918",0,8,24,carmine,166);
+            print.DrawSetTransform(Vector2.Zero,0);
         }
-        Rule(52,474,628,new("63412b99"));
+        else
+        {
+            foreach (int x in new[]{48,356})
+            {
+                Rule(x,x+124,123,graphite,3);
+                Rule(x,x+124,129,graphite);
+            }
+            Text(typewriter,"1914 – 1918",264,133,20,graphite,168);
+            Text(slab,page.Heading,264,188,31,graphite,425);
+            Text(typewriter,page.Subtitle,264,222,19,graphite,425);
+            Rule(48,480,240,new("63412b88"));
+            for (int i=0;i<page.Rows.Length;i++)
+            {
+                var r=Row(i);
+                float y=r.GetCenter().Y;
+                var item=entries[i];
+                var tone=i==selected ? carmine : item.Select==null ? new Color("6b5b4b") : graphite;
+                if (item.Change!=null) Setting(i);
+                else if (r.Size.Y>=98 && item.Note!="")
+                {
+                    Text(slab,item.Text,54,y-4,28,tone,391,false);
+                    Text(roman,item.Note,54,y+31,22,graphite,391,false);
+                }
+                else
+                {
+                    Text(typewriter,item.Text,54,y+8,24,tone,item.Note=="" ? 387 : 246,false);
+                    Text(roman,item.Note,375,y+7,20,graphite,138);
+                }
+                if (item.Select!=null)
+                    print.DrawPolyline([new(460,y-7),new(467,y),new(460,y+7)],carmine,2,true);
+                Rule(48,480,r.End.Y,new("63412b70"));
+            }
+            if (page.Navigation!=null)
+            {
+                for (int i=page.Rows.Length;i<FooterStart;i++)
+                {
+                    var p=Row(i).GetCenter();
+                    Text(typewriter,entries[i].Text,p.X,p.Y+7,21,i==selected ? carmine : graphite,210);
+                    if (i==selected) Rule(p.X-65,p.X+65,p.Y+15,carmine,2);
+                }
+            }
+            if (page.Start!=null)
+            {
+                var r=Row(StartIndex);
+                Text(typewriter,page.Start.Text,264,r.GetCenter().Y+7,21,
+                    selected==StartIndex ? carmine : graphite,416);
+            }
+        }
+        Rule(48,480,628,new("63412b99"));
         Footer(typewriter,18,graphite,carmine);
-        print.DrawSetTransform(new(376,583),-.14f);
-        print.DrawRect(new(-94,-23,188,46),new("9f3628c9"),false,3,true);
-        print.DrawRect(new(-89,-18,178,36),new("9f3628ad"),false,1,true);
-        Text(typewriter,"1914 – 1918",0,8,24,carmine,166);
     }
 
     private void PencilMark(float y,float width)
@@ -200,26 +370,23 @@ internal partial class TitleScreen : TextureRect
 
     private void PaintWinter()
     {
-        float middle=94+topCrop*.46f;
-        var size=new Vector2(670-topCrop*2.15f,120-topCrop*.62f);
-        print.DrawTextureRect(ornament,new(new Vector2(640,middle)-size*.5f,size),false);
-        foreach (float x in new[]{153+topCrop,1127-topCrop})
+        float middle=90+topCrop*.5f;
+        Text(poster,"USCHOK-PASS",640,middle+12,92-(int)(topCrop*.45f),navy,712);
+        Text(slab,"K A R P A T E N W I N T E R",640,middle+59-topCrop*.32f,23,navy,570);
+        foreach (float x in new[]{143,1137})
         {
             Rule(x-76,x+76,middle-32,navy,3);
-            Text(slab,x<640 ? "1914" : "1918",x,middle+16,46,vermilion,152);
+            Text(slab,x<640 ? page.Heading : "1915",x,middle+16,42,vermilion,152);
             Rule(x-76,x+76,middle+34,navy,3);
         }
         Rule(0,1280,179,navy);
         Rule(0,1280,185,navy,5);
-        for (int i=0;i<6;i++)
-        {
-            var r=Row(i);
-            var p=r.GetCenter();
-            if (i==selected) print.DrawRect(r.GrowIndividual(-9,-7,-9,-7),vermilion);
-            Text(condensed,entries[i].Text.ToUpperInvariant(),p.X,p.Y+12,35,ivory,r.Size.X-32);
-        }
-        Rule(73,413,771,ivory);
-        Rule(867,1207,771,ivory);
-        Footer(roman,22,ivory,brass);
+        for (int i=0;i<page.Rows.Length;i++) Setting(i);
+        var r=Row(StartIndex);
+        print.DrawRect(r,selected==StartIndex ? vermilion : new Color("a4321d"));
+        if (selected==StartIndex) print.DrawRect(r.Grow(-4),ivory,false,1);
+        Text(condensed,page.Start!.Text.ToUpperInvariant(),r.GetCenter().X,r.GetCenter().Y+10,29,ivory,r.Size.X-16);
+        Rule(50,1230,748,new("ffe9c2a8"));
+        Footer(roman,21,ivory,brass);
     }
 }

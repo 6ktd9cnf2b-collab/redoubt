@@ -2,12 +2,14 @@
 
 [Zurück zu Redoubt](../README.md) · [Auf dem Mac kompilieren](../README.md#auf-dem-mac-kompilieren) · [Tasten als PDF](../output/pdf/Redoubt-Tastenbelegung.pdf)
 
-Wähle im Hauptmenü **Steuerung lernen**, um in Beaumont-Hamel zwei
+Wähle im Hauptmenü **Steuerung lernen → Geführt**, um in Beaumont-Hamel zwei
 Trupps zu führen. Wenn du direkt gegen den Computer spielen möchtest,
 beginne mit dem [Schnellstart im Gefecht](#schnellstart-im-gefecht).
 
-Mit **1**, **2** oder **3** öffnest du im Hauptmenü die
-[drei Startbilder](Startbilder.md). **Esc** führt zurück zur Spielauswahl.
+Auf dem [Meldeblock](Startbilder.md) wählst du die Spielweise und den
+Schauplatz. Im Kartenmenü wechselst du mit **↑** und **↓** die Zeile,
+mit **←** und **→** den Wert. **Enter** bestätigt, **Esc** geht zurück.
+Unter **Details** findest du die ausführliche Spielauswahl.
 
 | Was möchtest du tun? | Kapitel |
 | --- | --- |
@@ -38,15 +40,16 @@ Beide Rechner müssen sich direkt über **TCP-Port 41916** erreichen können.
 Am einfachsten geht das im selben privaten Netzwerk oder in einem bereits
 eingerichteten privaten VPN. Redoubt richtet keine Portfreigaben ein.
 
-1. **Einladen.** Wähle Karte, Spielweise und deine Seite. Klicke neben
-   „Partie starten“ auf **1 gegen 1**. Wähle deine IP-Adresse im gemeinsamen
+1. **Einladen.** Wähle **1 gegen 1**, die Karte, die Spielart und deine Seite.
+   Klicke auf **Netzwerk**. Wähle deine IP-Adresse im gemeinsamen
    Netz und klicke **Einladung öffnen**. Erst jetzt wartet Redoubt auf einen
    Gast. Die Einladung gilt zwei Minuten und für einen einzigen Versuch.
 2. **Code weitergeben.** Markiere den 43 Zeichen langen Code und kopiere
    ihn. Teile IP-Adresse und Code nur mit deinem Mitspieler, etwa über einen
    vertraulichen Chat. Wer den Code kennt, kann sich als Gast ausgeben.
    Achte beim Kopieren auch auf den Verlauf deiner Zwischenablage.
-3. **Beitreten.** Öffne beim zweiten Rechner **1 gegen 1**. Gib rechts die
+3. **Beitreten.** Öffne beim zweiten Rechner **1 gegen 1**, wähle eine
+   Karte und klicke auf **Netzwerk**. Gib rechts die
    IP-Adresse des Einladenden und den Code ein. Klicke **Verbindung anfragen**.
    Du übernimmst die andere Seite der angebotenen Partie. Eine lokale
    Gegnerstufe oder ein KI-Modell spielt dabei keine Rolle.
@@ -102,7 +105,8 @@ erhöhen die [Munitionslieferung](#artilleriemunition).
 
 ### Kampagne „Die Somme“
 
-Im Hauptmenü kannst du vor jeder Mission die Seite wählen. Ein Sieg bringt
+Unter **Kampagnen → Die Somme** wählst du eine freigeschaltete Mission
+und im Kartenmenü die Seite. Ein Sieg bringt
 einen Stern und schaltet die nächste Mission frei. **Weiter** beginnt sie
 direkt. Unter **Zur Auswahl** kannst du freigeschaltete Missionen wiederholen.
 Der höchste Sternestand pro Mission bleibt lokal in `user://somme.cfg`
@@ -125,7 +129,8 @@ dokumentiert.
 
 ### Kampagne „Karpatenwinter 1915“
 
-Wähle unter **Kampagnen** den **Karpatenwinter 1915**. Du kannst jede
+Wähle **Kampagnen → Karpatenwinter**. Unten links auf dem Plakat
+wechselst du zwischen freigeschalteten Missionen. Du kannst jede
 Mission für Österreich-Ungarn oder das Russische Kaiserreich auf Leicht,
 Normal oder Schwer spielen. Ein Sieg öffnet die nächste Mission. **Weiter**
 behält Seite und Stufe bei. Über **Zur Auswahl** kannst du beides ändern.
@@ -302,7 +307,7 @@ zur Einnahme nicht.
 
 ### Gelernte KI ein- und ausschalten
 
-Der Schalter **Gelernte KI** im Hauptmenü und in der Pause gilt für beide
+Der Schalter **Gelernte KI** unter **Optionen** und in der Pause gilt für beide
 Seiten. Redoubt merkt sich die Einstellung und das Gerät auf diesem Mac.
 **Aus** ist voreingestellt. Der klassische Gegner behält alle drei Stufen,
 **F2** regelt weiterhin die Autonomie jedes Trupps. Die freie Übung bleibt
@@ -316,7 +321,7 @@ Stellung bleiben gültig. Bau, Ausbildung und der Angriff auf das gegnerische
 HQ bleiben bei dir.
 
 **Automatisch** verwendet derzeit die **CPU**. Mit **GPU** kannst du auf
-Apple Silicon Metal wählen. Unter dem Schalter stehen das tatsächliche
+Apple Silicon Metal wählen. Die Statuszeile nennt das tatsächliche
 Gerät und die Modellkennung oder der Grund für den Wechsel zur CPU oder
 zur klassischen Planung. Bis zur Freigabe eines Modells enthält der
 Standardexport keine Gewichte. Das Spiel lädt nichts nach und trainiert
@@ -324,7 +329,7 @@ während des Spielens nicht.
 
 ### Autonomie der eigenen Bodentrupps
 
-Wähle die Vorgabe im Hauptmenü. Im Spiel öffnet **F2** oder ein Klick
+Wähle die Vorgabe im Kartenmenü. Im Spiel öffnet **F2** oder ein Klick
 oben auf **Autonomie** das Menü und hält die Zeit an. Sind Trupps markiert,
 änderst du zunächst nur diese Auswahl. **Tab** wechselt zwischen Auswahl
 und Vorgabe. Ein Klick oder **1 bis 4** bestätigt die neue Stufe.
@@ -394,9 +399,8 @@ gewinnen würde. Gegnerische Befehle und unsichtbare Trupps bleiben geheim.
 
 ## Üben und Tastenbelegung
 
-Mit **Steuerung lernen** im Hauptmenü gelangst du direkt zur geführten
-Aufgabe **Zwei Abschnitte** in Beaumont-Hamel. Vom anfänglichen Fokus
-auf Beaumont-Hamel kommst du mit **↑** und **Eingabe** dorthin. Du spielst
+Mit **Steuerung lernen → Geführt** gelangst du zur Aufgabe **Zwei
+Abschnitte** in Beaumont-Hamel. Du spielst
 die gewählte Seite mit **Unterstützt** ohne Computergegner. Nach der
 Rückkehr kannst du die Aufgabe wiederholen oder selbstständig lösen.
 Deine Einstellungen für das nächste Gefecht bleiben erhalten.
@@ -474,13 +478,16 @@ Bestzeit aus. Menschliche Versuche fließen nicht ins KI-Training ein.
 
 ### Freie Übung
 
-Unter **Üben → Freie Übung** kannst du sofort an allen sechs Orten üben.
+Unter **Üben** kannst du sofort an allen sechs Orten üben.
 Wähle die Karte, gegebenenfalls die Variante, deine Startseite und
 **Übung starten**. Wenn du aus der Kampagnenauswahl oder einem
 Grabenmodus zu **Üben** wechselst, ist die passende Karte vorausgewählt.
-Ein Klick auf das Kartenbild oder den Ortsnamen wählt die erste Variante.
+Mit den Pfeilen neben **Variante** oder **Aufstellung** änderst du die Auswahl.
 
-![Alle sechs Orte und die drei Aufstellungen am Uschok-Pass](screenshots/spiel/freie-uebung.png)
+Über **Details** kannst du die sechs Orte und ihre Varianten auch in der
+Übersicht vergleichen.
+
+![Detailansicht mit sechs Orten und den drei Aufstellungen am Uschok-Pass](screenshots/spiel/freie-uebung.png)
 
 | Ort | Auswahl |
 | --- | --- |
@@ -534,8 +541,8 @@ erklärt, welche Geländemerkmale für den Vormittag belegt sind.
 
 ### Tastenbelegung
 
-**F1** öffnet die Hilfe im Menü und im Spiel. Du kannst auch oben rechts
-auf **Tasten** oder **F1** klicken. Beim ersten Öffnen siehst du **Erste
+**F1** öffnet die Hilfe im Menü und im Spiel. Du kannst auch unten auf
+dem Meldeblock auf **Tasten** klicken. Beim ersten Öffnen siehst du **Erste
 Handgriffe**. Mit **Tab** oder einem Klick wechselst du zwischen der
 Kurzhilfe und **Alle Tasten**. Deine letzte Ansicht bleibt bis zum
 Beenden des Spiels ausgewählt. Beim Nachschlagen pausiert
@@ -546,15 +553,15 @@ vorher schon pausierte Partie bleibt angehalten.
 
 ## Schnellstart im Gefecht
 
-Wähle für deine erste Partie **Beaumont-Hamel**, eine Seite und die
+Wähle für deine erste Partie **Gefecht → Beaumont-Hamel**, eine Seite und die
 Schwierigkeit **Leicht**. Wähle **HQ-Gefecht** und klicke auf **Partie starten**.
 Lies die Einweisung in Ruhe. Mit **Losspielen** beginnt die Partie.
 
-Oben im Menü kannst du zwischen
-nativem Vollbild und kleineren Fenstern bis 1024 × 640 wechseln. F11 wechselt
-auch im Spiel den Modus.
+Unter **Optionen → Anzeige** wechselst du zwischen nativem Vollbild und
+kleineren Fenstern bis 1024 × 640. Bestätige mit **Fenstergröße übernehmen**.
+F11 wechselt auch im Spiel den Modus.
 
-Rechts neben **Tasten** stellst du die maximale Bildrate ein. Redoubt
+Unter **Optionen → Bildrate** stellst du die maximale Bildrate ein. Redoubt
 startet mit **30 FPS**, um Energie zu sparen. Für flüssigere Bewegungen
 kannst du **40 FPS** oder **60 FPS** wählen. Die Auswahl bleibt
 nach dem Beenden gespeichert. Spieltempo, Auflösung und Effekte bleiben gleich.

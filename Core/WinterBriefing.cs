@@ -37,11 +37,19 @@ public sealed partial record CampaignMission
         _ => Bonus
     };
 
+    public string WinterDate => Id switch
+    {
+        Chapter.PassAttack => "26. Januar 1915",
+        Chapter.Supply => "30.–31. Januar 1915",
+        Chapter.Withdrawal => "1.–2. Februar 1915",
+        _ => ""
+    };
+
     public string HistorySource => Id switch
     {
-        Chapter.PassAttack => "26. Januar 1915   /   Pap, S. 82–83",
-        Chapter.Supply => "30.–31. Januar 1915   /   Schnellers Tagebuch",
-        Chapter.Withdrawal => "1.–2. Februar 1915   /   Tominac, S. 503",
+        Chapter.PassAttack => WinterDate+"   /   Pap, S. 82–83",
+        Chapter.Supply => WinterDate+"   /   Schnellers Tagebuch",
+        Chapter.Withdrawal => WinterDate+"   /   Tominac, S. 503",
         _ => ""
     };
 

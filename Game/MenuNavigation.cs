@@ -1,0 +1,268 @@
+using Godot;
+using Redoubt;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Device = Redoubt.Inference.Device;
+using Motif = TitleScreen.Motif;
+using Side = Redoubt.Side;
+
+public partial class Lobby
+{
+    // The full overview also hosts the exercise book. Both views use the
+    // same scenario, progress, options and Launch path.
+    private enum Page { Overview, Home, Battle, Duel, Campaigns, Missions, Practice, Setup, Options, Intro, Quit }
+    private Page page, optionsFrom;
+    private bool duel;
+    private int pendingSize;
+    private MenuItem BackItem => new("‹ Zurück",BackToMenu);
+    private MenuItem HomeItem => new("Hauptmenü",()=>ShowPage(Page.Home));
+    private MenuItem[] Tools => [new("Tasten  F1",ToggleKeys),new("Ton  F4",ToggleSound),new("Optionen",()=>ShowPage(Page.Options))];
+
+    private void RemoveTitle()
+    {
+        title.Hide();
+        title.Texture=null;
+        QueueRedraw();
+    }
+
+    private void Overview()
+    {
+        RemoveTitle();
+        page=Page.Overview;
+        panel.Show();
+        start.GrabFocus();
+    }
+
+    private void BackToMenu()
+    {
+        switch (page)
+        {
+            case Page.Home: break;
+            case Page.Setup when campaign:
+                if (winterCampaign) ShowPage(Page.Campaigns,1);
+                else ShowPage(Page.Missions,missionIndex);
+                break;
+            case Page.Setup:
+                ShowPage(practice ? Page.Practice : duel ? Page.Duel : Page.Battle,location);
+                break;
+            case Page.Missions: ShowPage(Page.Campaigns); break;
+            case Page.Campaigns: ShowPage(Page.Home,1); break;
+            case Page.Duel: ShowPage(Page.Home,2); break;
+            case Page.Practice: ShowPage(Page.Home,3); break;
+            case Page.Intro: ShowPage(Page.Home,4); break;
+            case Page.Quit: ShowPage(Page.Home,5); break;
+            case Page.Options: ShowPage(optionsFrom); break;
+            default: ShowPage(Page.Home); break;
+        }
+    }
+
+    private void ShowPage(Page next,int focus=-1)
+    {
+        if (next==Page.Options && page!=Page.Options) optionsFrom=page;
+        page=next;
+        if (next==Page.Options && focus<0) pendingSize=resolution.Selected;
+        MenuPage model=next switch
+        {
+            Page.Home=>new(Motif.Meldeblock,[
+                new("Gefecht",()=>ShowPage(Page.Battle)),
+                new("Kampagnen",()=>ShowPage(Page.Campaigns)),
+                new("1 gegen 1",()=>ShowPage(Page.Duel)),
+                new("Üben",()=>ShowPage(Page.Practice)),
+                new("Steuerung lernen",()=>ShowPage(Page.Intro)),
+                new("Beenden",()=>ShowPage(Page.Quit))
+            ],Tools),
+            Page.Battle or Page.Duel or Page.Practice=>MapList(next),
+            Page.Campaigns=>CampaignList(),
+            Page.Missions=>MissionList(),
+            Page.Setup=>MapMenu(),
+            Page.Options=>OptionsMenu(),
+            Page.Intro=>new(Motif.Meldeblock,[
+                new(repeatIntro ? "Wiederholen" : "Geführt",()=>BeginIntro(LessonMode.Guided),"Zwei Trupps mit Hinweisen führen"),
+                new("Selbstständig",()=>BeginIntro(LessonMode.Independent),"Dieselbe Aufgabe ohne Hinweise")
+            ],[BackItem,new("Übungsheft",OpenBook)],"Steuerung lernen","Zwei Abschnitte · Ohne Gegner"),
+            Page.Quit=>new(Motif.Meldeblock,[
+                new("Im Menü bleiben",BackToMenu),new("Beenden",RequestQuit)
+            ],[BackItem],"Spiel beenden?","Zum Schreibtisch zurückkehren"),
+            _=>throw new InvalidOperationException()
+        };
+        if (next is Page.Battle or Page.Duel or Page.Campaigns or Page.Missions or Page.Practice or Page.Intro)
+            model=model with { Navigation=model.Footer, Footer=Tools };
+        panel.Hide();
+        QueueRedraw();
+        if (focus<0) focus=next switch
+        {
+            Page.Setup=>model.Rows.Length,
+            Page.Missions=>missionIndex,
+            Page.Practice=>PracticeSelection(Map).Site,
+            Page.Battle or Page.Duel when !practice && !campaign=>location,
+            _=>0
+        };
+        title.Setup(model,focus);
+        title.Fit(Size);
+    }
+
+    private void OpenBook()
+    {
+        SetMode(2);
+        book=true;
+        Refresh();
+        Overview();
+    }
+
+    private MenuPage MapList(Page list)
+    {
+        bool free=list==Page.Practice;
+        var maps=free ? Practice.Maps : Somme.Maps;
+        void Select(int index)
+        {
+            duel=list==Page.Duel;
+            if (free)
+            {
+                if (!practice || book) SetMode(2);
+            }
+            else if (practice || campaign) SetMode(0);
+            if (location!=index) Choose(index);
+            ShowPage(Page.Setup);
+        }
+        var rows=maps.Select((map,i)=>new MenuItem(map.Name,()=>Select(i),
+            free ? map.IsWinter ? "Winter 1915" : map.Date :
+                map.Date+(i==0 ? " · Vor der Y-Schlucht" : " · Kampf im Dorf"),
+            Photo:previews[i],Caption:map.Name+" · "+(map.IsWinter ? "Winter 1915" : map.Date),
+            Tip:map.Introduction)).ToArray();
+        return new(Motif.Meldeblock,rows,free ? [BackItem,new("Übungsheft",OpenBook)] :
+            [BackItem,new("Kampagnen",()=>ShowPage(Page.Campaigns))],
+            free ? "Freie Übung" : list==Page.Duel ? "1 gegen 1" : "Gefecht",
+            free ? "Beide Seiten führen" : "Somme · Karte wählen");
+    }
+
+    private MenuPage CampaignList()
+    {
+        void Open(bool winter)
+        {
+            duel=false;
+            winterCampaign=winter;
+            SetMode(4);
+            ShowPage(winter ? Page.Setup : Page.Missions);
+        }
+        return new(Motif.Meldeblock,[
+            new("Die Somme",()=>Open(false),$"Frankreich · 1916 · {sommeStars.Sum()}/{sommeStars.Length*3} Sterne",
+                Photo:previews[2],Caption:"La Boisselle · 1. Juli 1916"),
+            new("Karpatenwinter",()=>Open(true),$"Uschok-Pass · 1915 · {winterStars.Sum()}/{winterStars.Length*3} Sterne",
+                Photo:previews[5],Caption:"Uschok-Pass · Winter 1915")
+        ],[BackItem,new("Zum Gefecht",()=>ShowPage(Page.Battle))],"Kampagnen","Schauplatz wählen");
+    }
+
+    private MenuPage MissionList()
+    {
+        void Select(int i)
+        {
+            missionIndex=i;
+            Refresh();
+            ShowPage(Page.Setup);
+        }
+        var rows=Missions.Select((m,i)=>new MenuItem($"{i+1}. {m.Name}",i>Unlocked ? null : ()=>Select(i),
+            i>Unlocked ? "Gesperrt" : stars[i]>0 ? $"{stars[i]}/3 Sterne" : "Offen",
+            Photo:MissionPreview(m),Caption:m.Name+" · "+m.Map.Date,Tip:m.Objective)).ToArray();
+        return new(Motif.Meldeblock,rows,[BackItem,HomeItem],"Die Somme","Ein Sieg öffnet die nächste Mission");
+    }
+
+    private static Motif Artwork(Scenario site)
+    {
+        var map=Practice.Variants(site)[0];
+        if (map==Somme.Beaumont) return Motif.Somme;
+        if (map==Somme.Pozieres) return Motif.Pozieres;
+        if (map==Somme.LaBoisselle) return Motif.LaBoisselle;
+        if (map==Somme.Longueval) return Motif.Longueval;
+        if (map==Somme.Serre) return Motif.Serre;
+        if (map.IsWinter) return Motif.Karpaten;
+        throw new InvalidOperationException($"Menübild fehlt für {site.Name}");
+    }
+
+    private static int Step(int current,int delta,int count) => (current+delta+count)%count;
+
+    private MenuPage MapMenu()
+    {
+        var settings=new List<MenuItem>();
+        void Add(string name,string value,Action<int>? change,string tip="")
+        {
+            int index=settings.Count;
+            void Update(int delta)
+            {
+                change!(delta);
+                Refresh();
+                ShowPage(Page.Setup,index);
+            }
+            settings.Add(new(name,Note:value,Change:change==null ? null : Update,Tip:tip));
+        }
+        if (practice)
+        {
+            int count=Map.IsWinter ? CampaignMission.Winter.Count : Practice.Variants(Map).Count;
+            if (count>1)
+                Add(Map.IsWinter ? "Aufstellung" : "Variante",practiceSetups[practiceSetup].Text,
+                    d=>practiceSetup=Step(practiceSetup,d,count));
+        }
+        else if (campaign && Map.IsWinter)
+        {
+            Add("Mission",Stage.Name,Unlocked==0 ? null : d=>missionIndex=Step(missionIndex,d,Unlocked+1),
+                Unlocked==0 ? "Ein Sieg öffnet die nächste Mission." : "Freigeschaltete Mission wählen");
+        }
+        else if (!campaign)
+        {
+            int[] modes=[0,1,3];
+            Add("Spielart",GameType(SelectedMode),d=>SetMode(modes[Step(moving ? 2 : trenches ? 1 : 0,d,modes.Length)]));
+        }
+        Add(practice ? "Startseite" : "Seite",sides[(int)side].Text,_=>side=side==Side.Blue ? Side.Gold : Side.Blue);
+        if (!practice && !duel && (!campaign || Stage.Opponent))
+            Add("Gegner",difficulty.ToString(),d=>difficulty=(Difficulty)Step((int)difficulty,d,levels.Length));
+        Add("Autonomie",defaultAutonomy.Title(),d=>defaultAutonomy=(Autonomy)Step((int)defaultAutonomy,d,autonomy.Length),
+            autonomy[(int)defaultAutonomy].TooltipText);
+
+        string launch=duel ? "Netzwerk" : campaign ? "Mission starten" : practice ? "Übung starten" : "Partie starten";
+        string order=practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
+            campaign ? Stage.Task(side)+(Stage.Limit>0 && Stage.Id!=Chapter.LaBoisselle ? $" Zeitlimit {Stage.Limit} s." : "") :
+            moving ? "Halte den markierten Graben länger als der Gegner. Gewinne zwei Runden." :
+            trenches ? $"Besetze die Gräben und sammle als Erster {Battle.VictoryScore} Punkte." :
+            "Zerstöre das gegnerische Hauptquartier und schütze dein eigenes.";
+        MenuItem startItem=new(launch,duel ? OpenNetwork : Start,Tip:order);
+        var back=new MenuItem(campaign ? winterCampaign ? "‹ Kampagnen" : "‹ Missionen" : "‹ Kartenwahl",BackToMenu);
+        if (Map.IsWinter)
+        {
+            var mission=practice ? CampaignMission.Winter[practiceSetup] : Stage;
+            string date=mission.WinterDate;
+            string status=practice ? "Freie Übung" : $"Mission {missionIndex+1} von {Missions.Count} · {stars[missionIndex]}/3 Sterne";
+            return new(Motif.Karpaten,settings.ToArray(),[back,new($"{date}  ·  {status}  ·  Details",Overview,Tip:order),HomeItem],
+                mission.Id==Chapter.Withdrawal ? "FEB." : "JAN.",Start:startItem);
+        }
+        string series=practice ? "FREIE ÜBUNG" : campaign ? $"DIE SOMME · {missionIndex+1}/{Missions.Count}" :
+            duel ? "1 GEGEN 1" : "AN DER SOMME";
+        return new(Artwork(Map),settings.ToArray(),[back,new("Details",Overview),HomeItem],
+            Map.Name,Map.Date,series,Map.Unit(side),order,startItem);
+    }
+
+    private MenuPage OptionsMenu()
+    {
+        MenuItem Option(int index,string name,string value,Action<int> change,string tip="")
+        {
+            return new(name,Note:value,Change:d=>{ change(d); ShowPage(Page.Options,index); },Tip:tip);
+        }
+        void ApplySize()
+        {
+            resolution.Select(pendingSize);
+            resolution.EmitSignal(OptionButton.SignalName.ItemSelected,pendingSize);
+        }
+        void Rate(int d)
+        {
+            frameRate.Select(Step(frameRate.Selected,d,frameRate.ItemCount));
+            frameRate.EmitSignal(OptionButton.SignalName.ItemSelected,frameRate.Selected);
+        }
+        var device=policyMenu.DeviceMenu;
+        return new(Motif.Meldeblock,[
+            Option(0,"Anzeige",resolution.GetItemText(pendingSize),d=>pendingSize=Step(pendingSize,d,resolution.ItemCount)),
+            Option(1,"Bildrate",frameRate.Text,Rate,frameRate.TooltipText),
+            Option(2,"Gelernte KI",policy.Enabled ? "Ein" : "Aus",_=>policyMenu.Set(!policy.Enabled,policy.Preference),PolicyControls.Hint),
+            Option(3,"Gerät",device.Text,d=>policyMenu.Set(policy.Enabled,(Device)Step(device.Selected,d,device.ItemCount)),device.TooltipText)
+        ],[BackItem,new("Lizenzen",ShowLicenses)],"Optionen",policyMenu.Status.Text,
+            Start:new("Fenstergröße übernehmen",ApplySize));
+    }
+}

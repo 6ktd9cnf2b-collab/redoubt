@@ -55,7 +55,7 @@ internal sealed class PolicyControls
             Enum.IsDefined((Device)choice) ? (Device)choice : Device.Auto);
     }
 
-    private void Set(bool enabled,Device device)
+    internal void Set(bool enabled,Device device)
     {
         policy.Configure(enabled,device);
         if (path!=null)
@@ -99,8 +99,7 @@ public partial class Lobby
             });
         }
         else if (args.Contains("--ki-test")) preferences="user://ki-test.cfg";
-        else if (!args.Any(a=>a is "--bedienung" or "--spiele" or "--abnahme" or "--pakettest" or "--la-boisselle" or "--uebungskarten"
-            or "--beendentest" or "--anzeigetest" or "--sommetest" or "--freie-uebung"))
+        else if (!sounds.IsTest && !args.Contains("--anzeigetest"))
         {
             preferences="user://ki.cfg";
             PolicyControls.Load(policy,preferences);

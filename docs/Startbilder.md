@@ -1,62 +1,60 @@
-# Drei Startbilder für Redoubt
+# Hauptmenü und Kartenwahl
 
-Drücke in der Spielauswahl **1**, **2** oder **3**. Mit denselben Tasten
-wechselst du direkt zwischen den Entwürfen. Wähle mit der Maus oder mit
-den Pfeiltasten und **Enter**. **Esc** bringt dich zur Spielauswahl zurück.
-Beim nächsten Start öffnet Redoubt wieder die bisherige Auswahl.
+Redoubt startet am Kartentisch. Wähle auf dem Meldeblock mit der Maus
+oder mit den Pfeiltasten und **Enter**. In der Kartenliste siehst du ein
+Geländefoto des markierten Ortes. **Esc** führt eine Ebene zurück.
 
-## 1 · An der Somme
+| Hauptmenü | Kartenwahl |
+| :---: | :---: |
+| [![Meldeblock mit rot markiertem Gefecht](screenshots/startbilder/meldeblock.webp)](screenshots/startbilder/meldeblock.webp) | [![Zwei Karten zur Auswahl und eine Aufnahme der Gräben](screenshots/startbilder/kartenwahl.webp)](screenshots/startbilder/kartenwahl.webp) |
 
-![Ein Soldat blickt aus dem Graben ins Morgenlicht. Eine Mohnblüte markiert links die Auswahl.](screenshots/startbilder/somme.webp)
+- **Gefecht** und **1 gegen 1** öffnen die Wahl zwischen Beaumont-Hamel und
+  Pozières. Auf der Karte stellst du die Spielart und deine Seite ein.
+  Im [Netzwerk](Spielhandbuch.md#1-gegen-1-im-netzwerk) folgt die Einladung
+  oder der Beitritt erst nach **Netzwerk**.
+- **Kampagnen** zeigt die Sterne für die Somme und den Karpatenwinter.
+  Die fünf Somme-Missionen führen zu unterschiedlichen Karten. Am Uschok-Pass
+  blätterst du direkt auf dem Winterplakat durch die freigeschalteten Missionen.
+- **Üben** bietet alle sechs Orte zur freien Übung an. Hier kannst du auch
+  alle drei Winteraufstellungen ausprobieren. Das **Übungsheft** findest du
+  unter der Ortsliste.
+- **Steuerung lernen** öffnet die Aufgabe *Zwei Abschnitte*. Wähle zwischen
+  **Geführt** und **Selbstständig**.
 
-Der Schatten der Grabenwand lässt Platz für die Schrift. Der Blick
-über den offenen Hang und der zersplitterte Baum greifen Motive aus
-[Beaumont-Hamel im Juli 1916](Somme-1916.md#beaumont-hamel--1-juli-1916-vormittag)
-auf. Die Figur steht für einen Infanteristen an der Somme. Das Bild
-zeigt keine bestimmte Person.
+## Die sechs Kartenmenüs
 
-## 2 · Meldeblock
+Wechsle die Zeile mit **↑** oder **↓**. Mit **←** und **→** oder den Pfeilen
+neben einem Wert änderst du die Auswahl. **Enter** bestätigt den markierten
+Eintrag. **Details** öffnet die ausführliche Spielauswahl mit Gelände,
+Aufträgen und Zusatzsternen. Von dort kommst du mit **Hauptmenü** oder
+**Esc** zum Meldeblock. Nach der Rückkehr aus einer direkt vom Kartenmenü
+gestarteten Partie kannst du dort deine Einstellungen ändern.
 
-![Auf dem Kartentisch liegt ein Blatt mit dem Menü. Ein roter Stift hat die Auswahl eingekreist.](screenshots/startbilder/meldeblock.webp)
+| Beaumont-Hamel | Pozières |
+| :---: | :---: |
+| [![Blick aus dem Graben in Richtung Y-Schlucht](screenshots/startbilder/somme.webp)](screenshots/startbilder/somme.webp) | [![Beschädigte Häuser an der Dorfstraße](screenshots/startbilder/pozieres.webp)](screenshots/startbilder/pozieres.webp) |
+| **La Boisselle** | **Longueval** |
+| [![Der helle Kreiderand des Lochnagar-Kraters](screenshots/startbilder/laboisselle.webp)](screenshots/startbilder/laboisselle.webp) | [![Die Schneise am Rand des Delville Wood](screenshots/startbilder/longueval.webp)](screenshots/startbilder/longueval.webp) |
+| **Serre** | **Uschok-Pass** |
+| [![Beobachter am Rand von Railway Hollow](screenshots/startbilder/serre.webp)](screenshots/startbilder/serre.webp) | [![Die Winterkolonne und die erste Mission am Pass](screenshots/startbilder/karpaten.webp)](screenshots/startbilder/karpaten.webp) |
 
-Die Schrift folgt der Drehung des Blatts. Der rote Stift verbindet
-die Linien auf der Karte mit der Markierung im Menü. Die Karte und das
-Gruppenbild sind frei gestaltet. Als historischer Anhaltspunkt für die
-Darstellung von Stellungen dient die [Lagekarte von Pozières vom 23. Juli
-1916, Blatt 38](https://www.awm.gov.au/collection/C3416751).
+## Motive und Herkunft
 
-## 3 · Karpatenwinter
+Die fünf Gemälde orientieren sich an den Ortsbeschreibungen und Quellen
+im [Somme-Dossier](Somme-1916.md). Die Bilder verdichten die Blickachsen
+für die Menüschrift. Trupps, Abzeichen, Schäden und Lichtstimmung sind
+künstlerische Annahmen. Für die Winterkolonne dienen die
+[Feldkappen, Mäntel und Lasten am Uschok-Pass](Uschok-Truppen.md) als
+Anhaltspunkte. Die rote Sonne gehört zur Plakatgestaltung.
 
-![Auf einem Plakat ziehen Soldaten durch den Schnee. Die Spielweisen stehen nebeneinander unter der Kolonne.](screenshots/startbilder/karpaten.webp)
+Für den Kartentisch diente die [Lagekarte von Pozières vom 23. Juli 1916,
+Blatt 38](https://www.awm.gov.au/collection/C3416751) als historischer
+Anhaltspunkt. Die Karte und das Gruppenfoto sind frei gestaltet.
 
-Die Kolonne bestimmt die Leserichtung. Feldkappen, Mäntel und Gepäck
-orientieren sich an der [Ausrüstung am Uschok-Pass](Uschok-Truppen.md)
-im Winter 1915. Die rote Sonne und der Schriftzug sind Gestaltungsmittel
-des Plakats. Die Größe der Kolonne ist frei gewählt.
-
-## Motiv beim Start festlegen
-
-Aus dem Projektordner öffnet der folgende Aufruf direkt den Meldeblock.
-Für die anderen Motive ersetze die **2** durch **1** oder **3**.
-
-```sh
-build/Redoubt.app/Contents/MacOS/Redoubt -- --startbild=2
-```
-
-In allen Varianten öffnet **Gefecht** die Einstellungen für die Partie.
-**1 gegen 1** übernimmt Karte, Seite und Regeln eines eingerichteten
-Gefechts. Aus einer Übung oder Kampagne wechselst du damit zum
-[HQ-Gefecht im Netzwerk](Spielhandbuch.md#1-gegen-1-im-netzwerk).
-**Steuerung lernen** führt direkt zur ersten Übung. Das Bild legt
-weder den Schauplatz noch die Spielseite fest.
-
-## Bilder und Schrift
-
-Die drei [Hintergründe](../Game/Workshop/Start) entstanden für Redoubt
-mit dem integrierten ImageGen-Werkzeug aus [Textvorgaben](../art/Startbilder.txt)
-ohne fremde Bildvorlagen. Das Gruppenbild auf dem Schreibtisch ist Teil
-der Illustration. Es stammt aus keinem Archiv. Die Mohnblüte und der
-Schriftzug des Plakats sind eigene SVG-Zeichnungen. [Godot](../Game/TitleScreen.cs)
-setzt die übrige Schrift mit den auf dem Mac installierten Schriften
-und zeichnet die Auswahlmarkierungen. Für die eigenen Grafiken und
-Aufnahmen gilt die [Projektlizenz](../LICENSE).
+Die sieben [Hintergründe](../Game/Workshop/Start) wurden für Redoubt mit
+dem integrierten ImageGen-Werkzeug aus [Textvorgaben](../art/Startbilder.txt)
+ohne fremde Bildvorlagen erstellt. Die kleine Aufnahme auf dem Tisch
+zeigt jeweils die Spielvorschau der Karte. Die Mohnblüte ist eine eigene
+SVG-Zeichnung. Für die eigenen Grafiken und Aufnahmen gilt die
+[Projektlizenz](../LICENSE). Godot verwendet die auf dem Mac installierten
+Schriften. Die Schriftdateien sind kein Bestandteil des Spiels.

@@ -86,6 +86,7 @@ public partial class Lobby
 
     private void OpenNetwork()
     {
+        title.Hide();
         panel.Hide();
         pairing.Show();
         interfaces.Clear();
@@ -124,6 +125,11 @@ public partial class Lobby
     {
         ResetNetwork("");
         pairing.Hide();
+        if (page==Page.Setup)
+        {
+            ShowPage(Page.Setup);
+            return;
+        }
         panel.Show();
         network.GrabFocus();
     }
