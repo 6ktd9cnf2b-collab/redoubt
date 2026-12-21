@@ -139,6 +139,35 @@ sich der Blick auf die Ausbildung in der Kaserne. Der Spielablauf der
 Kampagne und die [historischen Schauplätze](Somme-1916.md) sind getrennt
 dokumentiert.
 
+#### Zugbuch · Serre
+
+Unter **Kampagnen → Zugbuch · Serre** begleitest du einen fiktiven Zug
+des 11th East Lancashire am 1. Juli 1916. Das Zugbuch hat einen eigenen
+Spielstand. Deine Sterne und Freischaltungen bleiben erhalten.
+
+1. **Am Hang** hast du 90 Sekunden für B. Markiere den Zug und klicke
+   mit rechts auf B. Mit **T** ziehst du ihn zurück. Sobald alle
+   Überlebenden zurück sind, endet der Einsatz. Auch wenn die Zeit
+   abläuft oder der Zug ausfällt, geht es zur Verteidigung weiter.
+2. **Die eigene Linie** liegt weiter westlich. Halte das neue B
+   innerhalb von 80 Sekunden für 30 Sekunden am Stück mit Besatzung.
+   Mit Führung und mindestens sechs einsatzfähigen Einheiten kannst du
+   sofort die Reserve einsetzen. Andernfalls beginnen drei Trupps im
+   Graben. Dein Zug folgt nach zwölf Sekunden.
+
+F01 kennzeichnet die Führung, T02 bis T08 die ersten Trupps. Unter
+halber Stärke zählen Überlebende als verwundet. Ab einem Viertel der
+vollen Stärke kehren sie mit bis zu einem Viertel zusätzlicher Stärke
+zurück. Fehlt die Führung, übernimmt F09. Ersatz ab T10 füllt den Zug
+auf mindestens fünf Einheiten auf. T20 bis T22 bilden die Ablösung.
+Die Erfahrung zählt abgeschlossene Einsätze und gibt keinen Schadensbonus.
+
+Das Spiel speichert jeden Gefechtsbericht automatisch. Abbrechen
+und Neustarten lassen den letzten Abschluss stehen. Ein neuer Abschluss
+von **Am Hang** ersetzt beide Berichte. Wiederholst du die Verteidigung,
+beginnst du immer mit dem Ergebnis des ersten Einsatzes.
+[Historischer Hintergrund und Spielannahmen](Somme-1916.md#zugbuch-und-gefechtsbild-am-hang).
+
 #### Serre · Wann zählt die Haltezeit?
 
 Nimm mit einem deiner drei Züge **B** ein. Du gewinnst, sobald dir B

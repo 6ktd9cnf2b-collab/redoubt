@@ -21,6 +21,13 @@ public partial class Main
 
     private void FocusExercise()
     {
+        if (session.Match.Journal is { } run)
+        {
+            camera.Size=Math.Min(19,overview);
+            focus=new(run.Defending ? 20 : 32,0,19);
+            Aim();
+            return;
+        }
         if (HollowDrill || LinkDrill)
         {
             camera.Size=Math.Min(18,overview);

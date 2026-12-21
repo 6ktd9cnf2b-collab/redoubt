@@ -114,6 +114,11 @@ public partial class Main
 
     private void BuildCard(Kind kind)
     {
+        if (Location.IsJournal)
+        {
+            Notify("Die Einsatzgruppe ist im Zugbuch festgelegt.");
+            return;
+        }
         if (Location.IsWinter)
         {
             Notify("Am Uschok-Pass sind Trupps und Gebäude fest vorgegeben.");

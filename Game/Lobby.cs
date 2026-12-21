@@ -69,6 +69,7 @@ public partial class Lobby : Control
         modes[3] = Choice("Wechselnde Front",46,698,255,()=>SetMode(3));
         modes[4] = Choice("Kampagnen",312,698,261,()=>SetMode(4));
         SetupCampaign();
+        ReadJournal();
         SetupBook();
         SetupIntro();
         sides[0] = Choice("Alliierte", 682, 416, 249, () => SetSide(Side.Blue));
@@ -139,7 +140,9 @@ public partial class Lobby : Control
         GetWindow().FocusEntered += WakeDisplay;
         GetWindow().SizeChanged += WakeDisplay;
         DisplayOptions();
-        if (args.Contains("--muldenprobe")) _ = CheckDrills();
+        if (args.Contains("--zugbuchtest")) _ = CheckJournal();
+        else if (args.Contains("--hangtest")) _ = CheckAscent();
+        else if (args.Contains("--muldenprobe")) _ = CheckDrills();
         else if (args.Contains("--walzentest")) _ = CheckRolling();
         else if (args.Contains("--serre-probe")) _ = CheckComparison();
         else if (args.FirstOrDefault(a=>a.StartsWith("--serre-paar=",StringComparison.Ordinal)) is string pair)
@@ -639,7 +642,8 @@ public partial class Lobby : Control
         else Launch(book ? SelectedLesson : null);
     }
 
-    private void Launch(Lesson? lesson,bool intro=false,DuelLink? connection=null,char? comparison=null)
+    private void Launch(Lesson? lesson,bool intro=false,DuelLink? connection=null,char? comparison=null,
+        bool journalMode=false,JournalReport? checkpoint=null)
     {
         if (quitDeadline!=0 || start.Disabled || game != null || pairing.Visible)
         {
@@ -652,11 +656,12 @@ public partial class Lobby : Control
         Hide();
         introActive=intro;
         game = new Main { Connection=connection, Comparison=comparison,
-            Location = comparison!=null ? Somme.SerreSections : connection?.Settings.Map ?? lesson?.Map ?? Map,
-            InitialSide = connection?.Player ?? side, Level = lesson?.Start.Opponent ?? difficulty,
-            Practice = practice && lesson==null, PracticeSetup=practiceSetup, Exercise = lesson,
-            FrontMode = connection!=null ? connection.Settings.Mode==DuelMode.Front : moving && lesson==null,
-            Stage = comparison!=null ? SerreTrial.Stage :
+            Location = journalMode ? checkpoint==null ? SerreJournal.Approach : SerreJournal.Front :
+                comparison!=null ? Somme.SerreSections : connection?.Settings.Map ?? lesson?.Map ?? Map,
+            Checkpoint=checkpoint, InitialSide = journalMode ? Side.Blue : connection?.Player ?? side, Level = lesson?.Start.Opponent ?? difficulty,
+            Practice = !journalMode && practice && lesson==null, PracticeSetup=practiceSetup, Exercise = lesson,
+            FrontMode = connection!=null ? connection.Settings.Mode==DuelMode.Front : !journalMode && moving && lesson==null,
+            Stage = journalMode ? null : comparison!=null ? SerreTrial.Stage :
                 connection!=null ? connection.Settings.Mission : campaign && lesson==null ? Stage : null,
             InitialAutonomy = defaultAutonomy, Policy=policy, Preferences=preferences, Sounds=sounds };
         UpdateScale();
@@ -665,7 +670,12 @@ public partial class Lobby : Control
         if (limitFrames) game.Motion += WakeDisplay;
         game.OpenSound += ToggleSound;
         game.FinishMission = comparison!=null ? _=>"Spieltest ohne Speicherung im Feldzug" : SaveCampaign;
-        game.NextMission += () => { Return(); missionIndex++; Refresh(); Start(); };
+        if (journalMode)
+        {
+            game.FinishJournal=SaveJournal;
+            game.NextMission+=()=>{ Return(); Launch(null,journalMode:true,checkpoint:journal.Attack); };
+        }
+        else game.NextMission += () => { Return(); missionIndex++; Refresh(); Start(); };
         game.Back += comparison!=null ? RequestQuit : Return;
         game.Quit += RequestQuit;
         GetParent().AddChild(game);

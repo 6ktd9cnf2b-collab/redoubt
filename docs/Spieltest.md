@@ -1,5 +1,26 @@
 # Spieltests am Mac
 
+## Warum steht mein Zug hier?
+
+**Offene Spielprobe zu [#196](https://github.com/dr-dimitri/redoubt/issues/196).**
+Nach freiwilliger Zustimmung zwei Durchgänge über **Kampagnen → Zugbuch
+· Serre** spielen lassen. Ein Durchgang beginnt mit frühem Rückzug, einer
+mit einem entschlossenen Angriff auf B. Reihenfolge zwischen Personen
+wechseln. Vorab nur die Bedienung erklären. Den ersten Abschluss vor dem
+erneuten Angriff festhalten, da er im Zugbuch ersetzt wird.
+
+- Im ersten Bericht fragen „Wen erwartest du beim nächsten Einsatz und wann?“
+- In der zweiten Einweisung fragen „Wer ist schon da, wer kommt später und
+  woran erkennst du, wer zurückkam?“
+- Nach der Verteidigung fragen „Welche deiner Entscheidungen hat die
+  Ausgangslage verändert? Was würdest du beim nächsten Mal anders machen?“
+
+Je Verlauf Ergebnis, verfügbare Führung, Zahl der Rückkehrer, tatsächliche
+Startaufstellung und Erklärung ohne Hilfestellung anonym festhalten.
+Fehlinterpretationen und nötige Hinweise getrennt vermerken. Wenn beide
+Verläufe dieselbe Ausgangslage erzeugen, die fehlende Variante nachholen.
+Bislang liegen keine Aussagen von Testpersonen vor.
+
 ## Planwechsel in Serre
 
 **Stand zu [#192](https://github.com/dr-dimitri/redoubt/issues/192) am 21. Dezember 2026.**

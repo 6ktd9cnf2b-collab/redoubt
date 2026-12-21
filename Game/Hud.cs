@@ -8,7 +8,7 @@ public partial class Main
 {
     private bool PracticeObjectives => Practice && Location.TrenchVictory;
     private bool WinterPractice => Practice && Location.IsWinter;
-    private float Header => FireDrill || HollowDrill || LinkDrill ? 134 : Exercise!=null ? 118 : Stage!=null || FrontMode ? 104 : 62;
+    private float Header => FireDrill || HollowDrill || LinkDrill ? 134 : Exercise!=null ? 118 : Stage!=null || FrontMode || Location.IsJournal ? 104 : 62;
     private const float Deck = 94;
     private float DeckTop => Size.Y-Deck;
     private readonly FontVariation interfaceFont = new() { VariationEmbolden = -.14f };
@@ -68,7 +68,7 @@ public partial class Main
     // Keep the draw list on a quiet field. Timers, progress bars and scenario
     // objectives still need updates even when pieces haven't changed.
     private bool HudChanged(BattleView previous) =>
-        FireDrill || HollowDrill || LinkDrill || Exercise != null || Stage != null || FrontMode || view.Finished ||
+        FireDrill || HollowDrill || LinkDrill || Exercise != null || Stage != null || FrontMode || Location.IsJournal || view.Finished ||
         view.Training.Count + previous.Training.Count > 0 || view.Lines.Count + previous.Lines.Count > 0 ||
         view.Impacts.Length + previous.Impacts.Length > 0 ||
         view.Supply != previous.Supply || view.Income != previous.Income ||
@@ -888,6 +888,9 @@ public partial class Main
             else if (view.Cover(unit.Cell))
                 extra += "   ·   In Deckung";
             if (unit.PlatoonNumber is int n) extra += $"   ·   {n}. Zug";
+            if (session.Match.Journal?.Member(unit.Id) is { } member)
+                extra=$"   ·   {member.Mark}   ·   "+(member.Tours>0 ? "Zweiter Einsatz" :
+                    member.Relief ? "Ablösung" : member.Replacement ? "Ersatz" : "Erster Einsatz");
             if (Location.IsWinter)
             {
                 string rest=unit.Garrisoned && Uschok.Shelter(unit.Cell) ? "warm · 12 %/s" : view.Whiteout ? "Rast · 1 %/s" : "Rast · 3 %/s";
@@ -1076,6 +1079,11 @@ public partial class Main
         if (disconnected!=null || resultCheck!=null || leaveMenu)
         {
             DrawNetworkDialog(c);
+            return;
+        }
+        if (session.Match.Journal is { } journal)
+        {
+            DrawJournal(c,journal);
             return;
         }
         if (FrontMode || Stage!=null)

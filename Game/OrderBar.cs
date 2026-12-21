@@ -526,6 +526,8 @@ public partial class Main
             return "F3   Seite wechseln   ·   H zum eigenen HQ";
         if (AutonomyButton.HasPoint(cursor))
             return "F2   Autonomie für die Auswahl oder als Vorgabe ändern   ·   J   Fortsetzen oder freigeben";
+        if (Location.IsJournal && SupplyPlate.HasPoint(cursor))
+            return "Einsatzstärke   ·   Trupps und Führung im Feld von allen für diesen Einsatz vorgesehenen Einheiten";
         if (Location.IsWinter && SupplyPlate.HasPoint(cursor))
         {
             if (AmmunitionArea.HasPoint(cursor))

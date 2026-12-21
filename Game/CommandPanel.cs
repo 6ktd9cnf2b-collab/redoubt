@@ -53,7 +53,7 @@ public partial class Main
             if (ReferenceEquals(buildingView,view)) return buildingRows;
             buildingView=view;
             buildingRows.Clear();
-            if (Location.IsWinter) return buildingRows;
+            if (Location.IsWinter || Location.IsJournal) return buildingRows;
             foreach (var kind in SidebarBuildings)
             {
                 matchingSites.Clear();

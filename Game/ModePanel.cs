@@ -17,6 +17,11 @@ public partial class Main
 
     private void DrawModeStrip()
     {
+        if (session.Match.Journal is { } journal)
+        {
+            DrawJournalStrip(journal);
+            return;
+        }
         if (view.Front==null && Stage==null) return;
         Plate(MissionPlate);
         if (view.Front is { } front)
