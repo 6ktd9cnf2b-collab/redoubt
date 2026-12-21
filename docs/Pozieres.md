@@ -35,11 +35,13 @@ vier F2-Stufen und je 40 Aufstellungen pro Taktik.
    beim Einschlag ein. **Alle Geschütze · Feuer aus** stoppt diese Probe
    nicht. Einen regulären Schuss gleichzeitig ankommen lassen und die
    Warnung für das reguläre Geschoss kontrollieren.
-3. Für die Verteilungsprobe je Stufe die Startwerte 0 bis 31 und je 24
-   vollständige Fenster verwenden. Von 6.912 Einzelereignissen kamen 3.500
-   aus Westen und 3.412 aus Osten. Die Probe traf 1.594 verschiedene Felder
-   zwischen den Fronten. Auch über Fenstergrenzen blieb der Abstand bei
-   mindestens vier Takten. Die geplanten Schüsse bleiben im Spielkern.
+3. Für die Verteilungsprobe je 216 Einschläge mit den Startwerten 0 bis 31
+   auswerten. Von 6.912 Granaten kamen 3.474 aus Westen und 3.438 aus Osten.
+   Die Probe traf 1.633 verschiedene Felder zwischen den Fronten.
+   Der [Kartentest](../Checks/VariantChecks.cs) zählt die ersten vier
+   Einschläge jeder aktiven Stufe im Spiel. Ab Spielbeginn liegen je nach
+   Stufe 40, 28, 16 oder 8 Takte zwischen den Einschlägen. Bei gleichem
+   Startwert bleiben Ziel und Herkunft in derselben Reihenfolge.
    Nur der beim Aufschlag erzeugte Effekt enthält die Herkunft.
 4. Bei intensivem Wetter einen Scharfschützen bei (30,12) ohne weitere
    Beobachter stehen lassen. Ein Gegner bei (35,12) verschwindet im Nebel.
@@ -202,4 +204,4 @@ Forward+ und 3456 × 2168 Pixeln ergaben sich folgende Bildzeiten.
 
 Beide Duellinstanzen mit allen fünf Regeln hatten in 520 Schritten
 denselben Spielstand. Der Pionier öffnete den Draht auf beiden Seiten
-bei Takt 16. Die Einladung verwendet jetzt [Protokollversion 6](Netzwerk.md).
+bei Takt 16. Die Einladung verwendet [Protokollversion 7](Netzwerk.md).

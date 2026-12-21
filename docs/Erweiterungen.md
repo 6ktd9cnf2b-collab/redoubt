@@ -477,6 +477,10 @@ Kontakten und Regeln wie `AttackNearest`, ob ein Ziel erreichbar ist.
 Fehlt es, öffnet die Leiste die Feldwahl für Dauerfeuer. Erst der gültige
 Klick erteilt den Auftrag. Das gilt auch für **Angriff · Artillerie**
 in einer gemischten Auswahl. Der gemeinsame Angriff bleibt unverändert.
+`Session.Command` setzt **Alt + Rechtsklick** bei markierten Geschützen
+über `PlanCommand` in einen Feldauftrag für diese Geschütze um. Wie bei
+**Umschalt + F** benötigt das Feld keinen Sichtkontakt. Der Auftrag
+geht im Duell als `OrderKind.Barrage` an die Gegenseite.
 `--freie-uebung` und `--sommetest --karpaten` prüfen am Pass den Abschuss
 über die Leiste, die Minikarte mit F, den Abbruch und den Transport.
 
@@ -549,6 +553,14 @@ erhalten. `Battle.Configure` übernimmt die Auswahl vor dem ersten Takt.
 Beim Duell liefert sie das bestätigte [Angebot](Netzwerk.md). Eine
 `Lesson` trägt die Auswahl für Neustarts, Vergleichsläufe und Bestzeiten.
 Die Einstellungen der Standardpartie behalten ihren bisherigen Schlüssel.
+Bei aktivem Zufallsbeschuss enthält der Bestzeitschlüssel zusätzlich den
+Schussabstand. So bleiben Bestzeiten aus den alten Zeitfenstern getrennt.
+
+`MatchOptions.ShellIntervalSeconds` liefert die Abstände für Menü und
+Simulation. `OffMapBattery.Next` zählt ab Spielbeginn in festen Schritten
+und lost jeweils Ziel und Herkunft aus. `AdvanceConditions` stellt das
+Geschoss `Battle.WarningTicks` vor dem Einschlag für die Schutzreaktion
+bereit. Beim einmaligen Probeschuss bleibt die Batterie ausgeschaltet.
 
 Lege für jedes neue Gelände die Standorte in [RuleSites](../Core/RuleSites.cs)
 fest und ordne sie in `Scenario.Sites` dem Höhenprofil zu. Alle Ableitungen

@@ -34,7 +34,7 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
   Ausprobieren anhand eines mitgeschnittenen Nachweises angreifbar.
   Der Einmalcode gehört ausschließlich in einen vertraulichen Kanal.
 - Der Einladende sendet eine zufällige Herausforderung von 32 Byte.
-  Der Gast antwortet mit HMAC-SHA-256 über Versionsbyte 5, Phasenbyte 1 und die
+  Der Gast antwortet mit HMAC-SHA-256 über das Versionsbyte, Phasenbyte 1 und die
   Herausforderung, mit dem geheimen Teil als Schlüssel. Erst nach
   konstantzeitlichem Vergleich beginnt auf der einladenden Seite TLS.
   Der Gast verlangt das Zertifikat mit dem vereinbarten Prüfwert. Erst
@@ -62,10 +62,13 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 6](../Core/Network/DuelSettings.cs) verwendet Little Endian. Das
+[Version 7](../Core/Network/DuelSettings.cs) verwendet Little Endian. Das
 Angebot enthält sieben Bytes. Auf Version, Ort, Spielweise und Gastgeberseite
-folgen die Stufen für Beschuss und Wetter (je 0 bis 3) sowie ein Byte mit
+folgen die Stufen für Beschuss (0 bis 4) und Wetter (0 bis 3) sowie ein Byte mit
 den Schaltern für Häuser, MG-Sektoren und Durchgänge (Bits 0 bis 2).
+Die vier aktiven Beschussstufen lösen alle 10, 7, 4 bzw. 2 Spielsekunden
+einen Einschlag aus. Version 6 verwendete zufällige Zeitfenster und ist
+deshalb mit dem neuen Spieltakt inkompatibel.
 Alle sechs Karten und alle Duellarten verwenden diese drei Zusatzbytes.
 Der feste Probeschuss bleibt der freien Übung vorbehalten. Beide Seiten
 bestätigen die angezeigten Regeln und brauchen dieselbe Protokollversion. Ein Baubefehl für

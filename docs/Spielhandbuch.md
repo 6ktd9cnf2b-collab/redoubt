@@ -122,29 +122,38 @@ ein MG-Nest und **Durchgänge** einen Pionier. Bereits vorhandene Einheiten
 reichen aus. Die Zusatztrupps zählen weder zur Winterkolonne noch zur
 Stärke und Verlustliste des Zugbuchs.
 
-| Einstellung | Gering | Mäßig bzw. Normal | Heftig bzw. Intensiv |
-| --- | --- | --- | --- |
-| Zufälliger Beschuss | 2 in 40–50 s | 3 in 30–40 s | 4 in 20–30 s |
-| Klare Zeit vor Nebel oder Regen | 70–100 s | 40–70 s | 20–40 s |
+**Zufälliger Beschuss.** Im gewählten Abstand schlägt jeweils eine Granate
+ein. Der Takt gilt für beide Herkunftsrichtungen zusammen. Die erste
+Granate fällt nach einem vollen Intervall der Spieluhr.
 
-**Beschuss.** Die Zahlen gelten für das ganze Niemandsland zusammen.
-Am Uschok-Pass liegt die Trefferzone im mittleren Drittel der Karte.
-Zwischen zwei Einschlägen liegt mindestens eine Sekunde. Jede Granate kommt
-zufällig von Westen oder Osten. Sie trifft beide Seiten wie ein Feldgeschütz
-auf 3 × 3 Feldern. Du hörst und siehst keine Vorwarnung. Freie Trupps können
-ab F2-Stufe 2 in den letzten 1,5 s Schutz suchen. Ein persönlicher Marsch
-geht vor. Deine Munition und **Feuer aus** betreffen nur eigene Geschütze.
+| Stufe | Abstand | Erste drei Einschläge nach Spielbeginn |
+| --- | ---: | --- |
+| Gering | 10 s | 10, 20 und 30 s |
+| Mäßig | 7 s | 7, 14 und 21 s |
+| Heftig | 4 s | 4, 8 und 12 s |
+| Extrem | 2 s | 2, 4 und 6 s |
+
+Für jede Granate wählt das Spiel zufällig ein Feld im Niemandsland
+und die Herkunft aus Westen oder Osten. Am Uschok-Pass liegt die
+Trefferzone im mittleren Drittel der Karte. Wie ein Feldgeschütz kann
+die Granate auf 3 × 3 Feldern beide Seiten treffen. Du hörst und siehst
+keine Vorwarnung. Ab F2-Stufe 2 können freie Trupps in den letzten 1,5 s
+Schutz suchen. Ein persönlicher Marsch geht vor. Deine Munition und
+**Feuer aus** betreffen nur eigene Geschütze.
 In den regulären Aufstellungen der freien Übung kannst du **Probeschuss**
 wählen. Zwei Trupps stehen nebeneinander. Nach 20 s trifft eine einzelne
 Granate das erste Feld. In Pozières bietet der Trichter bei (34,27) Deckung.
 
-Für **Dauerfeuer** mit eigenen Geschützen wählst du mit **Umschalt + F**
-ein Feld in Reichweite. Auch verdeckte Felder sind möglich. Bei reiner
-Geschützauswahl genügt **Alt + Rechtsklick** auf Karte oder Minikarte.
+Für **Dauerfeuer** mit eigenen Geschützen drückst du **Umschalt + F** und
+klickst auf ein Feld in Reichweite. **Alt + Rechtsklick** gibt den Auftrag
+sofort. Beides funktioniert auch auf verdeckten Feldern der Karte und
+Minikarte. Auch bei gemischter Auswahl behalten die Fußtrupps ihren Auftrag.
 
-**Wetter.** Die Partie beginnt bei klarer Sicht. Fünf Sekunden vor einem
-Wechsel erscheint oben rechts ein Symbol mit Restzeit. Nebel und Regen
-dauern jeweils 20 s. Dazwischen klart es auf. Im Nebel sehen Bodentrupps
+**Wetter.** Die Partie beginnt bei klarer Sicht. Die klaren Phasen dauern
+bei **Gering** 70–100 s, bei **Normal** 40–70 s und bei **Intensiv** 20–40 s.
+Fünf Sekunden vor einem Wechsel erscheint oben rechts ein Symbol mit
+Restzeit. Nebel und Regen dauern jeweils 20 s. Dazwischen klart es auf.
+Im Nebel sehen Bodentrupps
 und Stellungen höchstens drei Felder weit, Ballone und Flugzeuge halb so
 weit wie sonst. Am Pass begrenzt Schneetreiben die Sicht zusätzlich auf
 zwei Felder. Rauch kann die Sicht weiter einschränken.
@@ -2067,9 +2076,10 @@ Klicke auf der Karte oder Minikarte ein Feld in Reichweite an. Mit
 **Esc** oder Rechtsklick bleibt der bisherige Auftrag erhalten.
 Bei einer gemischten Auswahl wählst du unter **Mehr** den Befehl
 **Angriff · Artillerie**, um nur die Geschütze zu beauftragen.
-**Umschalt + F** lässt dich auch ein **verdecktes Feld** wählen. Hast du
-nur Geschütze markiert, startet **Alt + Rechtsklick** auf Karte oder
-Minikarte das Dauerfeuer sofort. Das Ziel bleibt dieselbe Koordinate.
+**Umschalt + F** lässt dich auch bei sichtbaren Gegnern ein **verdecktes
+Feld** wählen. **Alt + Rechtsklick** auf Karte oder Minikarte startet das
+Dauerfeuer sofort. Hast du auch andere Einheiten markiert, erhalten nur die
+Geschütze den Befehl. Das Ziel bleibt dieselbe Koordinate.
 Feindbewegungen im Sichtnebel werden dabei nicht angezeigt. Reichweite,
 Mindestabstand, Munitionsvorrat und Schutz des gegnerischen HQ gelten weiter.
 
@@ -2245,9 +2255,10 @@ auf ein freies Feld schickt den Trupp dorthin. Mit **E** oder **Gebäude
 verlassen** wechselt er auf ein freies Nachbarfeld. Mit **S** brichst du
 einen laufenden Auftrag ab. Ein Trupp im Haus bleibt dabei in Deckung.
 
-**Angreifen.** Mit **Alt (⌥) + Rechtsklick** greifst du auch ein leeres
-Haus an. Bei sichtbarer gegnerischer Besatzung genügt ein Rechtsklick.
-Nahe Artillerieeinschläge können das Haus ebenfalls beschädigen.
+**Angreifen.** Mit **Alt (⌥) + Rechtsklick** greifen bewaffnete Fußtrupps
+auch ein leeres Haus an. Bei sichtbarer gegnerischer Besatzung genügt ein
+Rechtsklick. Sind Geschütze mit ausgewählt, befiehlt **Alt + Rechtsklick**
+nur ihnen Dauerfeuer. Nahe Einschläge können das Haus ebenfalls beschädigen.
 
 **Einsturz.** Die Besatzung verliert einmalig 40 Prozent ihrer maximalen
 Lebenspunkte. Das kann einen angeschlagenen Trupp vollständig ausschalten.

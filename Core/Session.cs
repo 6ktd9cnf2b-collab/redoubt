@@ -105,6 +105,9 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
 
     public string Command(Cell? target, bool attackBuilding = false)
     {
+        if (attackBuilding && target is Cell aim &&
+            View.PlanCommand(Selection,aim,true) is { Action:TargetAction.Barrage } fire)
+            return Order(fire.Participants,OrderKind.Barrage,point:aim);
         if (Network!=null)
             return Submit(new(PlayerAction.Target,attackBuilding ? 1 : 0,Units:[..Selection],Point:target)) ?? "Auftrag vorgemerkt";
         if (Attempt==null || Match.Paused) return ExecuteCommand(target,attackBuilding);

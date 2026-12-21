@@ -46,7 +46,8 @@ public sealed record Lesson(LessonStart Start, string Title, Scenario Map, Battl
     public string Assignment => string.Join("   →   ",Goals.Skip(Start.Part).Select(g=>g.Title));
     public string RecordKey => FormattableString.Invariant(
         $"{Start.Id}/{Start.Version}/{Start.Seed}/{Start.Side}/{Start.Mode}/{Start.Opponent}/{Start.Level}/{Start.Part}")+(Start.Unbound ? "/frei" : "")+
-        (Options==default ? "" : $"/regeln-{(byte)Options.Artillery}-{(byte)Options.Weather}-{Options.Flags}");
+        (Options==default ? "" : $"/regeln-{(byte)Options.Artillery}-{(byte)Options.Weather}-{Options.Flags}")+
+        (Options.Artillery==Intensity.Off ? "" : $"-{Options.ShellIntervalSeconds}s");
 
     public SampleSet Set => Start.Source==RunSource.Player ? SampleSet.Human : Partition;
 

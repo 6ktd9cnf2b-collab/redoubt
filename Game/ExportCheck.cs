@@ -512,6 +512,15 @@ public partial class Lobby
         var next=aim with { X=aim.X+1 };
         Click(active.ExercisePoint(next));
         Require(Gun().Target==next && Gun().NextShot==shot.NextShot,"F und Minikarte erhalten die Nachladezeit");
+        var escort=session.View.Own.First(p=>p.Kind==Kind.Infantry);
+        session.Select([escort.Id],true);
+        Click(active.ExercisePoint(aim),MouseButton.Right,alt:true);
+        Require(Gun().Target==aim && Gun().Assignment is FireOrder && session.View.Own.Contains(escort),
+            "Alt + Rechtsklick auf der Minikarte beauftragt nur die Kanone");
+        Click(active.Screen(next),MouseButton.Right,alt:true);
+        Require(Gun().Target==next && Gun().NextShot==shot.NextShot && session.View.Own.Contains(escort),
+            "Verdecktes Feld auf der Karte ohne Verlegen angreifen");
+        session.Select([gun.Id],false);
         Press(Key.F,shift:true);
         Click(active.Screen(aim),MouseButton.Right);
         Require(Gun().Target==next,"Rechtsklick bricht die Zielwahl ab");

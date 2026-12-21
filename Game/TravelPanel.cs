@@ -12,7 +12,7 @@ public partial class Main
     private void DrawTravelPreview()
     {
         travelHint=default;
-        if (Stopped || drag!=null || blueprint!=null || Targeting || expanded!=null ||
+        if (Stopped || drag!=null || blueprint!=null || Targeting || DirectBarrage || expanded!=null ||
             session.Selection.Count==0 || HoveredPlatoon!=null) return;
         int? zone=ZoneAt(cursor);
         var target=zone is int i ? Location.Zones[i].Cell : MiniMap.HasPoint(cursor) ? MiniCell() : hover;

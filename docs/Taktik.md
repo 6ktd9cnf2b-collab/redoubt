@@ -50,7 +50,8 @@ Unter der Erde können sie weder beobachten noch kämpfen.
 **Unterstützung außerhalb des Zugs.** MG-Nester feuern vom Standort aus.
 [Geschütze](Spielhandbuch.md#waffenfabrik-und-mobile-artillerie) lassen sich
 verlegen. Dauerfeuer (**Umschalt + F**) gilt auch einem verdeckten Feld.
-Bei reiner Geschützauswahl genügt **Alt + Rechtsklick**. Sperrfeuer (**I**) gilt
+**Alt + Rechtsklick** gibt den Feuerauftrag sofort. Andere markierte
+Einheiten behalten ihren Auftrag. Sperrfeuer (**I**) gilt
 einer frei gezogenen Linie und Trommelfeuer einem Graben. **Feuer einstellen**
 gilt für ausgewählte Geschütze, **Alle Geschütze · Feuer aus** für die ganze
 Seite. [Doppeldecker](Spielhandbuch.md#doppeldecker) erhalten Flugziele und

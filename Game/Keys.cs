@@ -33,7 +33,7 @@ public partial class Lobby
         string[] shelter=["Erholung", "Goldener Punkt|Wärmestube auf der Karte",
             "Rechtsklick|Freies Haus besetzen", "E|Gebäude verlassen"];
         if (gun)
-            commands=[..commands,"Rechtsklick|Gebirgskanone verlegen","Umschalt + F|Dauerfeuer, dann Ziel wählen",
+            commands=[..commands,"Rechtsklick|Gebirgskanone verlegen","Umschalt + F|Dauerfeuer auch ohne Sicht",
                 "I|Sperrfeuer, Linie ziehen"];
         return [commands,selection,sites,shelter,bindings[4],bindings[5]];
     }

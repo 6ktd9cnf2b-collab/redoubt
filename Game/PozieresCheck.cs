@@ -30,6 +30,15 @@ public partial class Lobby
                 Pick("Regeln");
                 foreach (var name in new[]{"Beschuss","Wetter","Häuser","MG-Sektoren","Durchgänge"}) Pick(name);
                 Require(variants==new MatchOptions(Intensity.Low,Intensity.Low,true,true,true),site.Name+" Auswahl");
+                foreach (var level in new[]{Intensity.Medium,Intensity.High,Intensity.Extreme})
+                {
+                    Pick("Beschuss");
+                    Require(variants.Artillery==level && !variants.Trial,site.Name+" "+level);
+                }
+                Require(VariantMenu().Rows[0].Note=="Extrem · alle 2 s",site.Name+" Intervall");
+                Pick("Beschuss");
+                Require(variants.Trial && variants.Artillery==Intensity.Off && title.Adjust(-1) &&
+                    variants.Artillery==Intensity.Extreme && !variants.Trial,site.Name+" Probeschuss");
                 await Drawn();
                 await Capture($"Regeln-{site.Name}");
                 Pick("Übernehmen");
@@ -50,6 +59,9 @@ public partial class Lobby
                     duelMode=mode;
                     ShowPage(Page.Setup);
                     Pick("Regeln");
+                    Pick("Beschuss");
+                    Require(variants.Artillery==Intensity.Off && !variants.Trial && title.Adjust(-1) &&
+                        variants.Artillery==Intensity.Extreme,site.Name+" Duell ohne Probeschuss");
                     Pick("Übernehmen");
                     Require(Offer.Options==variants,site.Name+" Duell "+mode);
                 }
@@ -246,9 +258,12 @@ public partial class Main
         PlotPoint(new(46,27));
         Require(At(Player,gun.Cell).Assignment is FireOrder,"Dauerfeuer");
         game.StopBarrage(Player);
+        session.Select([blue.Id],true);
+        var escort=At(Player,blue.Cell);
         GiveOrder(new(45,28),true);
         Require(At(Player,gun.Cell).Assignment is FireOrder { Mode:OrderKind.Barrage } &&
-            At(Player,gun.Cell).Target==new Cell(45,28),"Direktes Dauerfeuer");
+            At(Player,gun.Cell).Target==new Cell(45,28) && At(Player,blue.Cell)==escort,
+            "Direktes Dauerfeuer bei gemischter Auswahl");
         game.StopBarrage(Player);
         Until(()=>view.Weather==Conditions.Rain);
         var walker=At(Player,new(30,12));

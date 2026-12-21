@@ -119,8 +119,10 @@ die Aufstellungen für Passangriff, Nachschub und Rückzug bereit.
 
 Unter [**Regeln**](docs/Spielhandbuch.md#freie-regeln) kannst du auf allen
 Karten und in jeder Spielweise Beschuss, Wetter, Häuser, MG-Sektoren und
-Durchgänge einzeln einschalten. **Umschalt + F** weist einem Geschütz
-auch ein verdecktes Feld für Dauerfeuer zu.
+Durchgänge einzeln einschalten. Je nach Stufe schlägt alle 10, 7, 4 oder
+2 Spielsekunden eine Granate auf einem zufälligen Feld ein. Für eigenes
+Dauerfeuer auf verdeckte Felder nutze **Umschalt + F** oder direkt
+**Alt + Rechtsklick**. Andere markierte Einheiten behalten ihren Auftrag.
 
 Auf jeder Karte kannst du **B · adaptiv** und **B · fester Plan** vergleichen.
 Halte B mit drei Zügen 30 Sekunden lang gegen den Computer. In den Übungen

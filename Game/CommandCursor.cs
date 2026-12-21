@@ -6,6 +6,7 @@ using System.Linq;
 public partial class Main
 {
     private bool shiftDown,altDown;
+    private bool DirectBarrage => altDown && Commands.Units.Any(p=>p.Kind.Artillery());
     private Piece? SingleMedic => Commands.Units.FirstOrDefault(p=>p.Kind==Kind.Medic) is Piece medic &&
         Commands.Units.All(p=>p==medic || p.Kind.Artillery()) ? medic : null;
 
@@ -22,6 +23,7 @@ public partial class Main
     // the same hit test for the pointer as for a right click or Ctrl-click.
     private Cell RightPoint()
     {
+        if (DirectBarrage) return AtCursor(view.Contacts)?.Nearest(hover) ?? HouseAtCursor() ?? hover;
         Piece? friendly=null;
         if (SingleMedic is Piece medic) friendly=AtCursor(view.Own.Where(p=>p.PatientOf(medic,view.Tick)));
         else if (Commands.Units.Any(p=>p.Kind==Kind.Pioneer)) friendly=AtCursor(SupportTargets(Kind.Pioneer));
@@ -43,7 +45,7 @@ public partial class Main
         }
         // Target modes have their own validity overlays. Right-click cancels.
         if (plotting!=null || special!=null) return default;
-        if (altDown && Commands.Units.Length==session.Selection.Count && Commands.Units.All(p=>p.Kind.Artillery()))
+        if (DirectBarrage)
         {
             var field=RightPoint();
             return BarrageError(field) is string why ? (why,TargetAction.Invalid,null) :

@@ -1,28 +1,40 @@
 namespace Redoubt;
 
-public enum Intensity : byte { Off, Low, Medium, High }
+public enum Intensity : byte { Off, Low, Medium, High, Extreme }
 public enum Conditions { Clear, Fog, Rain }
 
 public readonly record struct MatchOptions(Intensity Artillery=0, Intensity Weather=0,
     bool Facilities=false, bool Sectors=false, bool Passages=false, bool Trial=false)
 {
+    public int ShellIntervalSeconds => Artillery switch
+    {
+        Intensity.Off=>0, Intensity.Low=>10, Intensity.Medium=>7, Intensity.High=>4, Intensity.Extreme=>2,
+        _=>throw new ArgumentOutOfRangeException(nameof(Artillery))
+    };
     internal byte Flags => (byte)((Facilities ? 1 : 0) | (Sectors ? 2 : 0) | (Passages ? 4 : 0));
     internal bool Needs(Kind kind) => kind switch
     {
         Kind.Medic=>Facilities, Kind.Nest=>Sectors, Kind.Pioneer=>Passages, _=>false
     };
-    internal bool Valid(bool practice) => Enum.IsDefined(Artillery) && Enum.IsDefined(Weather) &&
+    internal bool Valid(bool practice) => Enum.IsDefined(Artillery) && Weather<=Intensity.High &&
         (!Trial || practice && Artillery==Intensity.Off);
 }
 
 internal readonly record struct ExternalShot(int Tick,Cell At,Side Origin);
 
-// Complete one window at a time. Sample without replacement in a compressed
-// interval, then insert one second between shots, including across windows.
-internal sealed class OffMapBattery(Scenario map,int seed,Intensity level)
+// One clock for both directions. Only the location and origin are random.
+internal sealed class OffMapBattery(Scenario map,int seed,int intervalSeconds)
 {
     private readonly Random roll=new(seed ^ 0x206b);
     private readonly Cell[] targets=Targets(map);
+    private int tick;
+
+    internal ExternalShot Next()
+    {
+        tick+=intervalSeconds*Battle.TicksPerSecond;
+        return new(tick,targets[roll.Next(targets.Length)],(Side)roll.Next(2));
+    }
+
     private static Cell[] Targets(Scenario map)
     {
         // Uschok has no opposing trench lines. Its exercise trenches are
@@ -33,26 +45,6 @@ internal sealed class OffMapBattery(Scenario map,int seed,Intensity level)
         return map.Board.Cells().Where(c=>Between(c) &&
             !map.Starts.Any(p=>p.Cell==c) && !map.Headquarters(Side.Blue).Contains(c) &&
             !map.Headquarters(Side.Gold).Contains(c)).ToArray();
-    }
-    internal int End { get; private set; }
-
-    internal IEnumerable<ExternalShot> Window()
-    {
-        int n=(int)level+1;
-        int start=End;
-        int low=50-10*(int)level;
-        End+=roll.Next(low,low+11)*Battle.TicksPerSecond;
-        const int gap=Battle.TicksPerSecond;
-        var times=new SortedSet<int>();
-        // Allow the full reaction time even at the start of the match.
-        int first=start+(start==0 ? Battle.WarningTicks+1 : gap);
-        while (times.Count<n) times.Add(roll.Next(first,End-(n-1)*(gap-1)+1));
-        int offset=0;
-        foreach (int time in times)
-        {
-            yield return new(time+offset,targets[roll.Next(targets.Length)],(Side)roll.Next(2));
-            offset+=gap-1;
-        }
     }
 }
 
@@ -76,7 +68,7 @@ public sealed partial class Battle
 {
     public MatchOptions Options { get; private set; }
     private OffMapBattery? batteryOutside;
-    private readonly Queue<ExternalShot> scheduled=[];
+    private ExternalShot? nextExternal;
     private readonly List<Shell> external=[];
     private Random? forecastRoll;
     private int changeAt;
@@ -88,10 +80,14 @@ public sealed partial class Battle
         if (Tick!=0 || Options!=default || !options.Valid(Rules==BattleRules.FreePractice && Campaign==null && !IsLesson && !Map.IsHollow))
             throw new ArgumentException("Ungültige Spielregeln.");
         Options=options;
-        if (options.Artillery!=0) batteryOutside=new(Map,Seed,options.Artillery);
+        if (options.Artillery!=Intensity.Off)
+        {
+            batteryOutside=new(Map,Seed,options.ShellIntervalSeconds);
+            nextExternal=batteryOutside.Next();
+        }
         if (options.Trial)
         {
-            scheduled.Enqueue(new(20*TicksPerSecond,Map.Sites.Trial,Side.Blue));
+            nextExternal=new(20*TicksPerSecond,Map.Sites.Trial,Side.Blue);
             Add(Side.Blue,Kind.Infantry,Map.Sites.Trial,0);
             Add(Side.Blue,Kind.Infantry,Map.Sites.Companion,0);
         }
@@ -143,11 +139,9 @@ public sealed partial class Battle
 
     private void AdvanceConditions()
     {
-        if (batteryOutside!=null && Tick>=batteryOutside.End-WarningTicks)
-            foreach (var shot in batteryOutside.Window()) scheduled.Enqueue(shot);
-        if (scheduled.TryPeek(out var next) && Tick==next.Tick-WarningTicks)
+        if (nextExternal is { } next && Tick==next.Tick-WarningTicks)
         {
-            scheduled.Dequeue();
+            nextExternal=batteryOutside?.Next();
             var from=new Cell(next.Origin==Side.Blue ? -1 : board.Width,next.At.Y);
             var impact=Explosion.Create(next.At,from,Kind.Field,next.Tick,0) with { Origin=next.Origin };
             external.Add(new(next.Origin,from,next.At,impact,houses.GetValueOrDefault(next.At)>0));
