@@ -139,7 +139,15 @@ public partial class Lobby : Control
         GetWindow().FocusEntered += WakeDisplay;
         GetWindow().SizeChanged += WakeDisplay;
         DisplayOptions();
-        if (args.Contains("--serretest")) _ = CheckSerre(args.Contains("--bildtest"));
+        if (args.Contains("--walzentest")) _ = CheckRolling();
+        else if (args.Contains("--serre-probe")) _ = CheckComparison();
+        else if (args.FirstOrDefault(a=>a.StartsWith("--serre-paar=",StringComparison.Ordinal)) is string pair)
+        {
+            if (pair is "--serre-paar=A" or "--serre-paar=B")
+                Callable.From(()=>StartComparison(pair[^1],args.Contains("--deutsch") ? Side.Gold : Side.Blue)).CallDeferred();
+            else { GD.PrintErr("Serre-Spieltest braucht A oder B"); GetTree().Quit(1); }
+        }
+        else if (args.Contains("--serretest")) _ = CheckSerre(args.Contains("--bildtest"));
         else if (args.Contains("--wintertest")) _ = CheckWinter();
         else if (args.Contains("--freie-uebung")) _ = CheckFreePractice();
         else if (args.Contains("--sommetest")) _ = CheckSomme();
@@ -630,7 +638,7 @@ public partial class Lobby : Control
         else Launch(book ? SelectedLesson : null);
     }
 
-    private void Launch(Lesson? lesson,bool intro=false,DuelLink? connection=null)
+    private void Launch(Lesson? lesson,bool intro=false,DuelLink? connection=null,char? comparison=null)
     {
         if (quitDeadline!=0 || start.Disabled || game != null || pairing.Visible)
         {
@@ -642,20 +650,22 @@ public partial class Lobby : Control
         panel.Hide();
         Hide();
         introActive=intro;
-        game = new Main { Connection=connection, Location = connection?.Settings.Map ?? lesson?.Map ?? Map,
+        game = new Main { Connection=connection, Comparison=comparison,
+            Location = comparison!=null ? Somme.SerreSections : connection?.Settings.Map ?? lesson?.Map ?? Map,
             InitialSide = connection?.Player ?? side, Level = lesson?.Start.Opponent ?? difficulty,
             Practice = practice && lesson==null, PracticeSetup=practiceSetup, Exercise = lesson,
             FrontMode = connection!=null ? connection.Settings.Mode==DuelMode.Front : moving && lesson==null,
-            Stage = connection!=null ? connection.Settings.Mission : campaign && lesson==null ? Stage : null,
+            Stage = comparison!=null ? SerreTrial.Stage :
+                connection!=null ? connection.Settings.Mission : campaign && lesson==null ? Stage : null,
             InitialAutonomy = defaultAutonomy, Policy=policy, Preferences=preferences, Sounds=sounds };
         UpdateScale();
         game.NewLayout += seed => { Return(); variant=seed; Refresh(); Start(); };
         game.Help += ToggleKeys;
         if (limitFrames) game.Motion += WakeDisplay;
         game.OpenSound += ToggleSound;
-        game.FinishMission = SaveCampaign;
+        game.FinishMission = comparison!=null ? _=>"Spieltest ohne Speicherung im Feldzug" : SaveCampaign;
         game.NextMission += () => { Return(); missionIndex++; Refresh(); Start(); };
-        game.Back += Return;
+        game.Back += comparison!=null ? RequestQuit : Return;
         game.Quit += RequestQuit;
         GetParent().AddChild(game);
     }

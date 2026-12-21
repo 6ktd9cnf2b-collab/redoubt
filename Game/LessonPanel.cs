@@ -21,6 +21,13 @@ public partial class Main
 
     private void FocusExercise()
     {
+        if (FireDrill)
+        {
+            camera.Size=Math.Min(22,overview);
+            focus=new(InitialSide==Redoubt.Side.Blue ? 36 : 46,0,19);
+            Aim();
+            return;
+        }
         if (session.Attempt?.Lesson is not { Plan:not null } lesson) return;
         var origin=lesson.Units[2].Cell;
         var (at,size)=lesson.Start.Id switch

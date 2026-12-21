@@ -1,4 +1,122 @@
-# Grabenherrschaft am Mac testen
+# Spieltests am Mac
+
+## Planwechsel in Serre
+
+**Stand zu [#192](https://github.com/dr-dimitri/redoubt/issues/192) am 21. Dezember 2026.**
+Freiwillige Partien und Interviews stehen aus. Die [automatischen
+Durchläufe](Abnahme.md#serre-im-spieltest-und-feuerwalze) prüfen die Technik.
+Ob jemand die Gegenreaktion erkennt, kann nur die Person selbst erklären.
+Beibehalten, Ändern und Abwarten sind gleichwertige Entscheidungen.
+
+### Vorbereitung durch die Testleitung
+
+Vorab Freiwilligkeit, Abbruch, lokale Aufzeichnung und Löschung besprechen.
+Erst nach Zustimmung aufzeichnen. Einen zufälligen Code je Person verwenden.
+Keine Zuordnung zu Namen aufbewahren. Gleicher Mac, Export, Zoom zu Beginn,
+Eingabegerät und Pausenangebot. Der Aufruf öffnet direkt die Einweisung.
+Ohne `--spieltest` entsteht keine Datei.
+
+```sh
+spiel=build/Redoubt.app/Contents/MacOS/Redoubt
+ziel="$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen/S01"
+"$spiel" --fullscreen -- --serre-paar=A --spieltest="$ziel"
+"$spiel" --fullscreen -- --serre-paar=B --deutsch --spieltest="$ziel"
+python3 docs/spieltest.py --serre "$ziel" > build/S01.csv
+```
+
+Diese beiden Aufrufe zeigen die beiden möglichen Schalter. Für jeden Block
+die passende Kombination einsetzen. Ohne `--deutsch` führt man die Briten.
+**A** übernimmt die [frühere Zugverteilung](https://github.com/dr-dimitri/redoubt/blob/9e9e389eac16ca6604f1aa16b505975236bca927109771ae6402d975172bdb68/Core/BattlePlanner.cs#L85-L97)
+auf A, B und C. **B** verwendet die adaptive Planung. Diese Buchstaben
+bleiben der Testleitung vorbehalten. Die Bezeichnung des Grabens B gilt
+in beiden Varianten. Alle übrigen Regeln, Startwert 1916, Stufe Schwer,
+drei Züge, Autonomie „Unterstützt“ und vorgeschlagener Führungswechsel
+sind gleich. Die optionale gelernte Zielwahl ist aus. Der Spieltest
+verändert keine Kampagnensterne und gibt im Ergebnis keinen taktischen Tipp.
+
+| Reihenfolge | Block 1 | Block 2 | Block 3 | Block 4 |
+| --- | --- | --- | --- | --- |
+| 1 | A britisch | B deutsch | B britisch | A deutsch |
+| 2 | B deutsch | A britisch | A deutsch | B britisch |
+| 3 | B britisch | A deutsch | A britisch | B deutsch |
+| 4 | A deutsch | B britisch | B deutsch | A britisch |
+
+Die erste Zeile auslosen, danach reihum wechseln. Unterbrechungen zulassen
+und fehlende Blöcke offen lassen. Vor jeder ersten Partie nur die Aufgabe
+nennen. „Nimm B ein und halte den Graben 30 Sekunden am Stück.“ Keine
+taktischen Hinweise geben. Nach der Befragung über **Neu starten** einen
+zweiten Versuch mit selbst gewählter Anpassung anbieten. Die Person darf
+ihren Plan ausdrücklich beibehalten. Erst danach **Test beenden** und für
+den nächsten Block den Export erneut starten.
+
+### Beobachtung je Partie
+
+| Feld | Anonyme Notiz |
+| --- | --- |
+| Code, Block, Versuch, Variante, Seite | |
+| Eröffnung, Auftrag und Ziel je Zug mit Spielzeit | |
+| Zuerst bemerkte gegnerische Reaktion, Zeitpunkt und sichtbares Zeichen oder „keine“ | |
+| Nächster Zugbefehl und Anlass oder Grund fürs Festhalten am Plan | |
+| Reserve, wann und warum zurückgehalten oder eingesetzt | |
+| Beabsichtigte und bestätigte Aktion, Fehlbedienung oder benötigte Hilfe | |
+| Startverluste, Ersatzverluste, längster Besitz von B, Ergebnis und Abbruchgrund | |
+
+Nach **jeder** Partie zuerst offen fragen. „Wodurch hast du B gehalten
+oder verloren?“ „Was hat der Gegner zuerst anders gemacht? Woran hast du
+das erkannt?“ „Was hat deinen nächsten Auftrag ausgelöst?“ „Welche Einheit
+hast du bewusst zurückgehalten oder eingesetzt?“ „Wirkte eine Reaktion
+unfair? Welche und wann?“ „Was würdest du beim nächsten Versuch ändern?“
+Erst danach die Notizen mit der Aufzeichnung abgleichen.
+
+Die bisherigen Grabenpunkte sagen in der Kampagne nichts über den Sieg aus.
+`Serre-*.json` verwendet dieselben eigenen Eingaben und öffentlichen Wechsel,
+ergänzt die Nummern beteiligter Zugführer unter `Inputs[].Leaders` und führt
+getrennte Verlustkonten für Start und Ersatz. `Feedback` bei jedem Auftrag
+prüfen. Ein ausgewählter Offizier allein beweist keinen ausgeführten
+Zugbefehl. Die CSV prüft aktuelle und längste Haltezeit einschließlich
+Einnahmetakt sowie Ergebnis und Sterne. Ein leerer oder umkämpfter Graben
+bleibt bis zur Übernahme im Besitz der bisherigen Seite. Abbruch und
+Neustart getrennt von beendeten Partien behandeln.
+
+Bei Verdacht auf Kenntnis verborgener Befehle Seite, Startwert, Takt,
+eigene Aufträge und letzte sichtbare Lage sichern. Den Ausschnitt wie in
+[`HiddenOrders`](../Checks/Serre.cs) zweimal im C#-Kern herstellen.
+Nur den verdeckten Auftrag ändern. Bis zur ersten abweichenden Sichtmeldung
+oder öffentlichen Zustandsänderung Lagebild und neue Rechneraufträge
+vergleichen. Abweichungen mit kleinem reproduzierbarem Test belegen.
+Unvollständig rekonstruierbare Fälle als ungeklärt führen.
+
+### Auswertung
+
+Pro Person zuerst den ersten Versuch beider Varianten auf derselben Seite
+vergleichen. Zweitversuche separat betrachten. Erkanntes Signal, begründete
+Entscheidung und Folge für B zählen. Die Zahl der Eingaben ist kein
+Erfolgsmaß. Bedienprobleme, unlesbare Rückmeldungen und taktische
+Fehleinschätzungen getrennt führen. Wiederkehrende Probleme zuerst nach
+Auswirkung (Abbruch, falsche Entscheidung, Verzögerung), dann nach Zahl
+betroffener Personen ordnen. Nach einer Änderung dieselbe Aufgabe mit
+derselben Seite und Reihenfolge erneut prüfen.
+
+| Problem | Betroffene / Teilnehmende | Auswirkung auf B | Änderung | Nachprüfung |
+| --- | --- | --- | --- | --- |
+
+In die gemeinsame Auswertung nur anonymisierte Beobachtungen und
+zusammengefasste Ergebnisse übernehmen. Rohdateien, genaue Zeitstempel
+und Ordnernamen bleiben lokal. Automatik hat immer einen eigenen Ordner
+und erfordert zusätzlich `--abnahme` beim Auslesen.
+
+### Getrennter Verständlichkeitstest zur Feuerwalze
+
+Auch für [#193](https://github.com/dr-dimitri/redoubt/issues/193) stehen die
+Spielerrunden aus. Erst nach dem KI-Vergleich die [freie Übung](Spielhandbuch.md#feuerwalze-in-serre)
+auf beiden Seiten spielen lassen. Vor Freigabe den erwarteten ersten und
+letzten Einschlag und gefährdete eigene Trupps zeigen lassen. Nach Abbruch
+fragen, was noch einschlägt. Bei einem Trupp den Unterschied zwischen
+Druck, Treffer und Erholung erklären lassen. Festhalten, ob Rauch,
+Feuerrate und Rückzug verständlich waren. Vor einer Übernahme in die
+Kampagne auch einen vollständigen Lauf mit reagierender Gegnerplanung prüfen.
+
+## Grabenherrschaft am Mac testen
 
 Dieser freiwillige Durchlauf ergänzt die [automatisierte Abnahme](Abnahme.md).
 Jede Person spielt einmal auf jeder Startseite beider Orte. Die zweite
@@ -12,7 +130,7 @@ die Stufen tauschen, damit Übung und Startseite unterscheidbar bleiben.
 | Beaumont-Hamel | Deutsches Reich | Schwer | 3 | 2 |
 | Pozières | Alliierte | Normal | 4 | 1 |
 
-## Erster Einstieg ohne Einweisung
+### Erster Einstieg ohne Einweisung
 
 Vor weiteren Aufgaben das Hauptmenü zeigen und nur das Ziel nennen.
 Die Person soll die Steuerung lernen und den ersten Auftrag bestätigen
@@ -29,7 +147,7 @@ Die Ausgabe `EINSTIEG` aus `--bedienung` misst den programmierten Weg
 einschließlich Ladezeit. Sie sagt nichts darüber aus, wie lange eine
 Person zum Finden und Verstehen der Bedienelemente braucht.
 
-## Protokoll starten
+### Protokoll starten
 
 Nach dem [macOS-Export](../README.md#eigene-app-exportieren) im Projektordner ausführen.
 Pro Person einen eigenen Ordner ohne Klarnamen wählen.
@@ -63,7 +181,7 @@ Rückmeldung. Für Sekunden die Schritte durch `TicksPerSecond` teilen.
 Die Schalter `--abnahme` und `--bedienung` markieren automatisierte Läufe.
 Nur `python3 docs/spieltest.py --abnahme "$ziel"` wertet diese separat aus.
 
-## Aufgaben und Beobachtungen
+### Aufgaben und Beobachtungen
 
 Erst die Aufgabe nennen, dann ohne Hinweise beobachten. Benötigte Hilfe
 und den ersten Fehlversuch festhalten. F1 bleibt verfügbar.

@@ -28,13 +28,16 @@ public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Ob
         new(Chapter.Pozieres,Somme.TrenchMaps[1],"Gewinne die Grabenherrschaft mit 300 Punkten.",0,210,"Am Ende alle drei Gräben halten")
     ];
 
-    public Battle Create(Side side,int seed)
+    public Battle Create(Side side,int seed) => Create(side,seed,false);
+
+    public Battle Create(Side side,int seed,bool fixedSerre)
     {
+        if (fixedSerre && Id!=Chapter.Serre) throw new ArgumentException(nameof(fixedSerre));
         var rules=BattleRules.Regular with { Computer=Opponent, Score=Id==Chapter.Pozieres };
         var starts=IsWinter ? WinterStarts() :
             Map.Starts.Where(p=>p.Kind==Kind.HQ || Id!=Chapter.Serre && (Opponent || p.Side==side));
         var match=new Battle(Map,seed,rules,starts);
-        match.BeginCampaign(this,side);
+        match.BeginCampaign(this,side,fixedSerre:fixedSerre);
         return match;
     }
 }
@@ -50,6 +53,7 @@ public sealed partial class CampaignRun(CampaignMission mission,Side player)
     public bool Fast { get; private set; }
     public int Stars { get; private set; }
     internal bool Duel { get; init; }
+    internal bool FixedSerre { get; init; }
     internal Side? Winner { get; private set; }
     public int? DecisionTick { get; private set; }
     private readonly HashSet<int> convoy = [], passed = [], arrived = [];
@@ -124,11 +128,11 @@ public sealed partial class Battle
 {
     public CampaignRun? Campaign { get; private set; }
 
-    internal void BeginCampaign(CampaignMission mission,Side player,bool duel=false)
+    internal void BeginCampaign(CampaignMission mission,Side player,bool duel=false,bool fixedSerre=false)
     {
         if (mission.Id==Chapter.Serre) DeployPlatoons();
         if (mission.IsWinter) PrepareWinter(mission.Id);
-        Campaign=new(mission,player) { Duel=duel };
+        Campaign=new(mission,player) { Duel=duel, FixedSerre=fixedSerre };
         Campaign.Register(pieces.Values);
     }
 

@@ -1,5 +1,11 @@
 using Redoubt;
 
+if (args is ["--feuerwalze"])
+{
+    RollingChecks.Run();
+    return;
+}
+
 if (args is ["--serre-abnahme"])
 {
     SerreTrial.Reference(Console.WriteLine);
@@ -190,6 +196,7 @@ BunkerChecks.Run();
 ControlChecks.Check();
 SommeChecks.Run();
 SerreChecks.Run();
+RollingChecks.Run();
 WinterRules.Run();
 foreach(var row in WinterMatrix.Run()) Console.WriteLine(row);
 HeadquartersChecks.Run();

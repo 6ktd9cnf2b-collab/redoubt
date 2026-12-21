@@ -208,7 +208,7 @@ public partial class Lobby
         }
         if (practice)
         {
-            int count=Map.IsWinter ? CampaignMission.Winter.Count : Practice.Variants(Map).Count;
+            int count=PracticeCount;
             if (count>1)
                 Add(Map.IsWinter ? "Aufstellung" : "Variante",practiceSetups[practiceSetup].Text,
                     d=>practiceSetup=Step(practiceSetup,d,count));
@@ -236,7 +236,8 @@ public partial class Lobby
             autonomy[(int)defaultAutonomy].TooltipText);
 
         string launch=duel ? "Netzwerk" : campaign ? "Mission starten" : practice ? "Übung starten" : "Partie starten";
-        string order=practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
+        string order=RollingSetup ? PracticeDescription :
+            practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
             campaign ? Stage.Task(side)+(Stage.Limit>0 && Stage.Id!=Chapter.LaBoisselle ? $" Zeitlimit {Stage.Limit} s." : "") :
             MatchOrder;
         MenuItem startItem=new(launch,Start,Tip:order);

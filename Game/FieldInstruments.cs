@@ -50,7 +50,8 @@ public partial class Main
         if (duel!=null) Text("Esc",PauseButton.GetCenter().X,37,15,tone,true);
         else for (int i=0;i<2;i++) Fill(new(Size.X-49+10*i,23,5,16),tone);
 
-        if (session.Attempt is { } run) DrawLessonStrip(run);
+        if (FireDrill) DrawRollingStrip();
+        else if (session.Attempt is { } run) DrawLessonStrip(run);
         else DrawModeStrip();
         if (CanSwitch)
         {
