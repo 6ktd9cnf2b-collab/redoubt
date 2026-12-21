@@ -105,6 +105,38 @@ public partial class Main
             Aim();
             await Wait(.15);
             Check(listener!.IsCurrent() && Screen(toRight).X>FieldArea.GetCenter().X,"Hörpunkt rechts");
+            if (Location.IsSerre)
+            {
+                var gun=view.Own.First(p=>p.Kind==Kind.Field);
+                var report=Sounds.Report(gun,false);
+                EmitAt(Sound.Distance,toRight,report);
+                var nearby=await Measure();
+                ResetSounds();
+                await Wait(.1);
+                var distant=center with { X=center.X+24 };
+                EmitAt(Sound.Distance,distant,report);
+                var farGun=await Measure();
+                Check(farGun.Length()>0 && farGun.Length()<nearby.Length()*.6f,"Entfernte Artillerie");
+                ResetSounds();
+                await Wait(.1);
+                EmitAt(Sound.Move,toLeft);
+                var voice=await Measure();
+                Check(voice.X>voice.Y*1.35f,"Zuruf von links");
+                ResetSounds();
+                EmitAt(Sound.Order,center);
+                EmitAt(Sound.Blast,toRight);
+                EmitAt(Sound.Distance,toLeft,report);
+                UpdateSpatial(.1f);
+                var fire=sources.Single(s=>s.Id==Sound.Distance && s.Player.Playing).Player;
+                var explosion=sources.Single(s=>s.Id==Sound.Blast && s.Player.Playing).Player;
+                Check(fire.MaxDb==-6 && explosion.MaxDb==-4,"Platz für Zurufe");
+                sources.Single(s=>s.Id==Sound.Order).Player.Stop();
+                UpdateSpatial(.25f);
+                Check(fire.VolumeDb==0 && explosion.VolumeDb==0,"Pegel nach Zuruf");
+                GD.Print($"HANGTON · Geschütz nah {nearby} · fern {farGun} · Ruf {voice}");
+                ResetSounds();
+                await Wait(.12);
+            }
             var blast=new Explosion(toRight,Kind.Field,view.Tick,1,toRight);
             var seen=view with { Explosions=[blast],Impacts=[new(center,toRight,Kind.Field,false)] };
             ImpactsAt(seen,view);

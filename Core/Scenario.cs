@@ -16,6 +16,8 @@ public sealed class Scenario
     public string GermanUnit { get; }
     public Flag AlliedFlag { get; init; } = Flag.UnionJack;
     public bool IsWinter { get; }
+    public bool IsJournal { get; private init; }
+    public bool IsSerre => Profile!=null && ReferenceEquals(Profile,Somme.Serre.Profile);
     internal bool IsHollow { get; }
     internal bool TerrainSight => IsWinter || IsHollow;
     public bool Allows(Side side,Kind kind) => !IsWinter || kind is Kind.Infantry or Kind.HQ || side==Side.Blue && kind==Kind.Light;
@@ -194,6 +196,20 @@ public sealed class Scenario
         }
         return new(Name, Date, Introduction, AlliedUnit, GermanUnit,
             terrain.Select(row => new string(row)).ToArray(), sections.ToArray()) { Profile = Profile, AlliedFlag = AlliedFlag };
+    }
+
+    // Both sorties share the same ground. The second marks the existing
+    // British front trench, leaving the forward ditch intact.
+    internal Scenario JournalMap(bool defend)
+    {
+        var objectives=Zones.ToArray();
+        if (defend)
+        {
+            var line=Enumerable.Range(16,7).Select(y=>Board.Trenches.Single(c=>c.Y==y && c.X<28)).ToArray();
+            objectives[1]=new(line[3]) { Section=[..line] };
+        }
+        return new(Name,Date,Introduction,"11th East Lancashire",GermanUnit,rows,objectives)
+            { Profile=Profile, IsJournal=true };
     }
 
     internal Scenario WithHollow() => new(Name,Date,Introduction,AlliedUnit,GermanUnit,

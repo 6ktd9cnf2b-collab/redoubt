@@ -19,7 +19,7 @@ public partial class Main
     private int firstBatch;
     private Piece? TrainingOfficer()
     {
-        if (blueprint!=null || Targeting || session.Selection.Count==0) return null;
+        if (Location.IsJournal || blueprint!=null || Targeting || session.Selection.Count==0) return null;
         var officer = view.Own.FirstOrDefault(p=>p.Kind==Kind.Officer && p.Ready(view.Tick) &&
             session.Selection.Contains(p.Id));
         if (officer==null) return null;
@@ -114,6 +114,11 @@ public partial class Main
 
     private void BuildCard(Kind kind)
     {
+        if (Location.IsJournal)
+        {
+            Notify("Die Einsatzgruppe ist im Zugbuch festgelegt.");
+            return;
+        }
         if (Location.IsWinter)
         {
             Notify("Am Uschok-Pass sind Trupps und Gebäude fest vorgegeben.");

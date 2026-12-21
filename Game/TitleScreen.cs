@@ -324,7 +324,7 @@ internal partial class TitleScreen : TextureRect
                 var item=entries[i];
                 var tone=i==selected ? carmine : item.Select==null ? new Color("6b5b4b") : graphite;
                 if (item.Change!=null) Setting(i);
-                else if (r.Size.Y>=98 && item.Note!="")
+                else if (r.Size.Y>=95 && item.Note!="")
                 {
                     Text(slab,item.Text,54,y-4,28,tone,391,false);
                     Text(roman,item.Note,54,y+31,22,graphite,391,false);

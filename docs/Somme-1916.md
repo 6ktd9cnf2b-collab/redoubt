@@ -134,6 +134,36 @@ Punkte, Offiziersersatz und die Aufstellung der drei Züge im Heft
 liegen in den [Aufgabendefinitionen](../Core/Exercises.cs). In der
 Kampagne startet jede Seite mit der regulären Aufstellung der freien Übung.
 
+### Zugbuch und Gefechtsbild am Hang
+
+Der [Eintrag des 11th East Lancashire Regiment vom 1. Juli](https://pals.org.uk/pals_diary.htm)
+verbindet zwei Tätigkeiten desselben Bataillons. Um 7.30 Uhr begann der
+Angriff zwischen Mark und Matthew Copse. Im Lauf des Tages besetzten
+unverwundet Zurückgekehrte die eigene vordere Linie. Auch der
+[Bericht von Oberstleutnant Rickman über den 1. Juli](https://www.pals.org.uk/rickman.htm)
+beschreibt die Sicherung der Ausgangsstellung. Der zweite Einsatz
+verschiebt B deshalb vom frei entworfenen Abschnitt vor den Trupps
+auf sieben Felder des britischen Frontgrabens. Die übrigen Gräben,
+Gehölze und Wege bleiben am selben Ort.
+
+Führung und Trupps sind erfunden. Die beiden Gegenstöße, die Rückkehr
+leicht Verwundeter, der kurzfristige Ersatz und die Ablösung im Spiel
+sollen die Folgen des ersten Befehls im zweiten Einsatz spürbar machen.
+Das Tagebuch verzeichnet die tatsächliche Ablösung durch das 13th York
+and Lancaster erst am 2. Juli um 1 Uhr und den Ersatz danach. Es gibt
+keinen Beleg für die Zusammensetzung dieses Spielzugs, seine Verluste
+oder einen solchen Kampf um B. Beide Einsätze verdichten Stunden auf
+Sekunden. Beide verwenden zur Orientierung dieselbe Morgenbeleuchtung.
+
+[Otto Lais, IR 169, Schilderung des Morgens](https://pals.org.uk/lais_e.htm)
+erinnert sich an helle Sonne, Staub und Rauch. Die
+[Rekonstruktion für 7.30 Uhr](https://pals.org.uk/map0730.htm)
+ordnet das Feuer am offenen Hang ein. Lichtfarbe, Sonnenhöhe und
+Rauchverlauf sind gestalterische Näherungen. Die Übung übernimmt die
+offenen Grasflächen, vier Gehölze und den zerschossenen Boden der
+Serre-Karte. Es gibt keine zufällige Wettervariante. Für die Sicht
+zählt der Rauch des Spielkerns. Die Beleuchtung schafft keine Deckung.
+
 ### Mulde und Sicht am Gegenhang
 
 Der [Geländegang von Andrew Jackson, Abschnitt Sheffield Memorial Park

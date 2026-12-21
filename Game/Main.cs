@@ -68,7 +68,7 @@ public partial class Main : Node3D
     internal Func<CampaignRun,string>? FinishMission;
     internal event Action? NextMission;
     private bool CanSwitch => session.Match.Rules.SwitchSides;
-    private string ModeName => Connection!=null ? "1 gegen 1" : session.Attempt?.Lesson.ModeName ?? (Stage is {Opponent:false} ? "Ohne Gegner" : Practice ? "Freie Übung" : Level.ToString());
+    private string ModeName => Location.IsJournal ? "Zugbuch" : Connection!=null ? "1 gegen 1" : session.Attempt?.Lesson.ModeName ?? (Stage is {Opponent:false} ? "Ohne Gegner" : Practice ? "Freie Übung" : Level.ToString());
 
     // Compile the initial platoon and planner paths once during loading.
     // This scratch battle has no policy binding, recorder, save or UI.
@@ -102,6 +102,8 @@ public partial class Main : Node3D
         {
             Battle CreateMatch()
             {
+                if (Location.IsJournal) return Battle.JournalBattle(Checkpoint);
+                if (args.Contains("--hangtest")) return Redoubt.Practice.SerreAscent();
                 if (Comparison!=null) return Stage!.Create(InitialSide,1916,Comparison=='A');
                 if (FireDrill) return Battle.RailwayHollow(InitialSide);
                 if (HollowDrill) return Battle.HollowDrill(InitialSide);
@@ -142,6 +144,8 @@ public partial class Main : Node3D
         var (rotation, energy, sunlight, sky, ambient) = (lowSun,ridge,Location.IsVillage) switch
         {
             _ when Location.IsWinter => (new Vector3(-29,-54,0),2.02f,"ffebce","c6deff",.69f),
+            // Morning sun from the east, across the exposed slope above Railway Hollow.
+            _ when Location.IsSerre => (new Vector3(-28,77,0),2.08f,"ffe4be","c2d7f0",.64f),
             (true,_,_) => (new Vector3(-21,-117,0),3.37f,"ffd39a","cdd3e0",.49f),
             (_,true,_) => (new Vector3(-27,-126,0),2.95f,"ffe0b0","c6dcfa",.56f),
             (_,_,true) => (new Vector3(-46,-37,0),1.51f,"fff3df","c8daee",.59f),
@@ -165,7 +169,7 @@ public partial class Main : Node3D
                 FogEnabled = true, FogMode = Godot.Environment.FogModeEnum.Depth,
                 // In the orthographic view the pivot is always 50 units away.
                 FogDepthBegin = ridge ? 50 : 47, FogDepthEnd = ridge ? 68 : 82, FogDepthCurve = .87f, FogSkyAffect = 0,
-                FogDensity = ridge ? .21f : Location.IsVillage ? .16f : .22f,
+                FogDensity = Location.IsSerre ? .10f : ridge ? .21f : Location.IsVillage ? .16f : .22f,
                 FogLightColor = new Color(Location.IsWinter ? "c4d9ed" : lowSun ? "e6bb91" : Location.IsVillage ? "d4c7af" : "acbdcd"),
                 SsaoEnabled = true, SsaoRadius = OcclusionRadius, SsaoIntensity = 2.4f, SsaoPower = 1.6f,
                 SsaoLightAffect = ridge ? .48f : .28f,
@@ -244,7 +248,9 @@ public partial class Main : Node3D
         }
         else if (!session.Ended)
             ActionButton(briefing ? "Losspielen" : "Fortsetzen", Resume);
-        if (Connection==null && Comparison==null && session.Ended && view.Outcome=="Sieg" && Stage is { Last:false })
+        if (session.Match.Journal is { Defending:false, Report:not null })
+            ActionButton("Zur Verteidigung",()=>NextMission?.Invoke());
+        else if (Connection==null && Comparison==null && session.Ended && view.Outcome=="Sieg" && Stage is { Last:false })
             ActionButton("Weiter   →",()=>NextMission?.Invoke());
         if (!briefing && Connection==null)
             ActionButton("Neu starten", RequestRestart);
@@ -254,7 +260,7 @@ public partial class Main : Node3D
         if (view.Finished && Exercise==null)
             ActionButton("Schlachtfeld", InspectRuins);
         if (!session.Ended && !briefing) ActionButton("Ton   F4",()=>OpenSound?.Invoke());
-        if (Exercise==null && Stage==null)
+        if (Exercise==null && Stage==null && !Location.IsJournal)
             ActionButton("Beenden", () => Quit?.Invoke());
         actions.GetChild<Button>(0).GrabFocus();
     }
@@ -327,7 +333,7 @@ public partial class Main : Node3D
         overview = 0;
         ResizeCamera();
         FocusExercise();
-        if (session.Attempt?.Lesson.Plan!=null)
+        if (session.Attempt?.Lesson.Plan!=null || Location.IsJournal)
         {
             session.Match.Paused=true;
             briefing=true;
@@ -528,6 +534,8 @@ public partial class Main : Node3D
                         recordMessage = LessonRecords.Finish(attempt,view.Tick);
                         if (attempt.March!=null) CompareMarch(attempt.Lesson);
                     }
+                    if (session.Match.Journal is { Report:not null } entry)
+                        recordMessage=FinishJournal?.Invoke(entry) ?? "";
                     if (duel==null && session.Match.Campaign is { Stars:>0 } completed)
                         recordMessage=FinishMission?.Invoke(completed) ?? "";
                     if (duel!=null)

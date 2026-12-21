@@ -2,6 +2,7 @@ using Godot;
 using Redoubt;
 using System.Collections.Generic;
 using System.Linq;
+using Side = Redoubt.Side;
 
 public partial class Main
 {
@@ -68,6 +69,7 @@ public partial class Main
 
     private void DrawPlatoons()
     {
+        if (Location.IsSerre && camera.Size is >=6 and <20) DrawMarchLabels();
         int? highlighted=HoveredPlatoon;
         if (highlighted is int number)
             foreach (var member in view.Members(number))
@@ -89,6 +91,83 @@ public partial class Main
             Frame(box,full ? Ink : some ? Ivory : Mine,some ? 3 : 1);
             string count=PlatoonCount(mark.Total,mark.Selected);
             Text($"{mark.Number}. Zug   ·   {count}",box.GetCenter().X,box.GetCenter().Y+5,15,full || hot ? Ink : Ivory,true);
+        }
+    }
+
+    // At tactical zoom leave the figures individually selectable. A short
+    // caption follows the officer. Unlike the overview tags it takes no clicks.
+    private readonly List<Rect2> occupiedLabels=[];
+    private void DrawMarchLabels()
+    {
+        occupiedLabels.Clear();
+        if (LeftEdge>0) occupiedLabels.Add(VisibleRail);
+        for (int i=0;i<Location.Zones.Count;i++)
+        {
+            var badge=MapBadge(i);
+            if (!InField(badge)) continue;
+            occupiedLabels.Add(new(badge-new Vector2(26,26),new(52,52)));
+            if (Location.TrenchVictory && Pixels>=32) occupiedLabels.Add(ObjectiveLabel(badge,ZoneStatus(i)));
+        }
+        foreach (var unit in view.Own.Concat(view.Contacts))
+        {
+            if (unit.Underground(view.Tick) || unit.Garrisoned) continue;
+            if (session.Selection.Contains(unit.Id) && unit.Target is Cell goal)
+                occupiedLabels.Add(new(Screen(goal)-Vector2.One*13,Vector2.One*26));
+            var at=Marker(unit);
+            if (!InField(at)) continue;
+            float top=camera.Size<10 || session.Selection.Contains(unit.Id) ? Pixels*.61f+32 : 36;
+            occupiedLabels.Add(new(at-new Vector2(26,top),new(52,top+36)));
+        }
+        foreach (var group in view.Platoons)
+        {
+            if (group.Order is not { } job || group.Leader is not int id) continue;
+            var officer=view.Own.First(p=>p.Id==id);
+            if (officer.Underground(view.Tick) || officer.Garrisoned) continue;
+            var anchor=Marker(officer);
+            if (!InField(anchor)) continue;
+            bool blocked=false, moving=false;
+            foreach (var unit in view.Members(group.Number))
+            {
+                if (!unit.CanFollowPlatoon && !unit.Withdrawing) continue;
+                blocked|=unit.Waiting;
+                moving|=!unit.Waiting && unit.MoveAt>view.Tick;
+            }
+            string state=job.Task switch
+            {
+                Mission.Cover => "Deckung",
+                Mission.Retreat => blocked ? "Rückweg stockt" : "Rückzug",
+                Mission.Capture when view.Captures[job.Zone].Contested => $"{(char)('A'+job.Zone)} umkämpft",
+                Mission.Capture when view.Control[job.Zone]==Player => $"{(char)('A'+job.Zone)} sichern",
+                _ when blocked && !moving => "Weg blockiert",
+                _ when group.Contact is { } contact && view.Contacts.Any(p=>p.Id==contact.Enemy) => "Feindkontakt",
+                Mission.Capture or Mission.Position when moving => "Rückt vor",
+                _ => job.Label
+            };
+            string label=$"{group.Number}. Zug · {state}";
+            float width=interfaceFont.GetStringSize(label,fontSize:15).X+20;
+            int rear=Player==Side.Blue ? -1 : 1;
+            foreach (int row in new[]{-1,1,-2,2,0})
+            {
+                bool placed=false;
+                for (int side=0;side<2;side++)
+                {
+                    int sign=side==0 ? rear : -rear;
+                    var box=new Rect2(anchor+new Vector2(sign>0 ? 44 : -44-width,47*row-13),new(width,26));
+                    if (!FieldBounds.Encloses(box.Grow(4)) || occupiedLabels.Any(r=>r.Intersects(box.Grow(3)))) continue;
+                    var edge=new Vector2(sign>0 ? box.Position.X : box.End.X,box.GetCenter().Y);
+                    var start=anchor+anchor.DirectionTo(edge)*13;
+                    var tint=blocked && !moving ? Brass : Mine;
+                    Line(start,edge,Ink,4);
+                    Line(start,edge,tint,1.5f);
+                    Fill(box,Ink);
+                    Frame(box,tint,session.Selection.Contains(id) ? 2 : 1);
+                    Text(label,box.GetCenter().X,box.GetCenter().Y+5,15,Ivory,true);
+                    occupiedLabels.Add(box);
+                    placed=true;
+                    break;
+                }
+                if (placed) break;
+            }
         }
     }
 

@@ -232,6 +232,7 @@ internal sealed partial class Landscape(Scenario map)
             soil.SetShaderParameter("meadow_scan", GD.Load<Texture2D>("res://Meadow.png"));
             soil.SetShaderParameter("sward",Workshop.Bake("Sward"));
             soil.SetShaderParameter("chalk", village || map.Landmark!=null ? .94f : .45f);
+            soil.SetShaderParameter("serre",map.IsSerre);
         }
         soil.SetShaderParameter("extent", new Vector2(map.Board.Width, map.Board.Height));
         root.AddChild(Ground);

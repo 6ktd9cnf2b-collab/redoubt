@@ -53,7 +53,7 @@ public partial class Main
             if (ReferenceEquals(buildingView,view)) return buildingRows;
             buildingView=view;
             buildingRows.Clear();
-            if (Location.IsWinter) return buildingRows;
+            if (Location.IsWinter || Location.IsJournal) return buildingRows;
             foreach (var kind in SidebarBuildings)
             {
                 matchingSites.Clear();
@@ -296,7 +296,7 @@ public partial class Main
                 Text($"Erschöpft   {tired}",9,ListTop+9,13,tired>0 ? Brass : Ivory);
                 Text("Gold · Wärmestube",9,ListTop+28,12,Muted);
             }
-            else Text(firstRow<FirstBuilding ? "ZÜGE" : "GEBÄUDE",9,ListTop-12,12,Brass);
+            else Text(firstRow<FirstBuilding ? "ZÜGE" : Location.IsJournal ? "ABLÖSUNG" : "GEBÄUDE",9,ListTop-12,12,Brass);
             if (entries > RowCount)
             {
                 for (int i=0; i<2; i++)

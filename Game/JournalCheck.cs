@@ -1,0 +1,117 @@
+using Godot;
+using Redoubt;
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Side = Redoubt.Side;
+
+public partial class Lobby
+{
+    private async Task CheckJournal()
+    {
+        try
+        {
+            await Frame();
+            var args=OS.GetCmdlineUserArgs();
+            if (!args.Contains("--bildtest")) GetWindow().Size=new(1280,800);
+            await Frame();
+            async Task Picture(string name)
+            {
+                if (!args.Contains("--bildtest")) return;
+                await Drawn();
+                await Capture("Zugbuch-"+name);
+            }
+            void Pick(string name)
+            {
+                var button=title.FindChildren("*","TextureButton",owned:false).Cast<TextureButton>()
+                    .Single(b=>b.Visible && b.AccessibilityName==name);
+                Click(button.GetGlobalTransform()*(button.Size*.5f));
+            }
+            void Play(bool withdraw)
+            {
+                var active=game!;
+                var session=active.Current;
+                var run=session.Match.Journal!;
+                Press(Key.Enter);
+                Require(!session.Match.Paused && session.Player==Side.Blue,"Zugbuch starten");
+                for (int i=0;i<400 && !session.Ended;i++)
+                {
+                    if (i==(run.Delayed ? JournalRun.JoinAt : 0))
+                    {
+                        session.Select(session.View.Members(session.View.Platoons.Single().Number).Select(p=>p.Id),false);
+                        active.CheckOrderLayout();
+                        if (withdraw) Press(Key.T);
+                        else Click(active.ZoneBadge(1),MouseButton.Right);
+                    }
+                    active._Process(Session.StepSeconds);
+                }
+                Require(run.Report!=null && run.Report.Withdrawn==withdraw && run.Report.Won!=withdraw,
+                    $"Zugbuch · Ergebnis {run.Report?.Result} · {session.View.Tick}");
+            }
+            Array.Fill(sommeStars,2);
+            Array.Fill(winterStars,1);
+            defaultAutonomy=Autonomy.Support;
+            ShowPage(Page.Campaigns);
+            await Picture("Kampagnen");
+            Pick("Zugbuch · Serre");
+            await Frame();
+            foreach (bool withdraw in new[]{true,false})
+            {
+                Pick("1. Am Hang");
+                game!.SetProcess(false);
+                await Frame();
+                await Picture("Angriff");
+                Play(withdraw);
+                await Frame();
+                await Picture(withdraw ? "Rueckzug" : "Verluste");
+                string first=journal.Encode();
+                ReadJournal();
+                Require(journal.Encode()==first && journal.Defence==null,"Ersten Bericht einzeln laden");
+                Require(journal.Attack!=null && journal.Attack.NeedsRelief!=withdraw,"Folge im Bericht");
+                Click(game.DialogButton("Zur Verteidigung"));
+                game!.SetProcess(false);
+                await Frame();
+                Require(game.Current.Match.Journal!.Delayed!=withdraw,"Weiter nach Rückzug oder Angriff");
+                await Picture(withdraw ? "Reserve" : "Abloesung");
+                Play(false);
+                await Frame();
+                await Picture("Ende");
+                string saved=journal.Encode();
+                Require(journal.Defence?.Won==true,"Verteidigung sichern");
+                Press(Key.R);
+                Require(game.Current.Match.Tick==0 && game.Current.Match.Journal?.Report==null,"Bericht nach R");
+                Return();
+                await Frame();
+                ReadJournal();
+                Require(journal.Encode()==saved && page==Page.Journal,"Wiederanlauf");
+                await Picture("Auswahl");
+                Pick("2. Die eigene Linie");
+                game!.SetProcess(false);
+                await Frame();
+                Press(Key.Enter);
+                game._Process(Session.StepSeconds);
+                Return();
+                await Frame();
+                ReadJournal();
+                Require(journal.Encode()==saved && sommeStars.All(n=>n==2) && winterStars.All(n=>n==1),
+                    "Abbruch verändert Spielstand");
+            }
+            Require(sounds.IsTest,"Isolierter Spielstand");
+            File.WriteAllText(JournalPath,"{");
+            ReadJournal();
+            Require(journalReadError && journal.Attack==null,"Defekten Stand erkennen");
+            Pick("1. Am Hang");
+            game!.SetProcess(false);
+            await Frame();
+            Play(true);
+            Require(journal.Attack?.Withdrawn==true && File.ReadAllText(JournalPath)=="{",
+                "Unlesbaren Stand erhalten und nur in der Sitzung fortsetzen");
+            Return();
+            GD.Print("ZUGBUCHTEST OK · Angriff, Rückzug, Ablösung, Reserve, Wiederholung, Speichern und Laden");
+            GetTree().Quit();
+        }
+        catch (Exception ex) { GD.PrintErr(ex); GetTree().Quit(1); }
+        finally { if (sounds.IsTest) File.Delete(JournalPath); }
+    }
+}

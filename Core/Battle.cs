@@ -101,7 +101,7 @@ public sealed partial class Battle
         {
             Stats = Map.Info(kind), Weather=weather,
             SightGround=Map.IsHollow ? new(Map,board) : null,
-            Grade = kind == Kind.Officer ? new Random(unchecked(Seed + nextId * 7919)).Next(3) : 0,
+            Grade = kind == Kind.Officer && !Map.IsJournal ? new Random(unchecked(Seed + nextId * 7919)).Next(3) : 0,
             Opposite = kind==Kind.Factory ? Footprint.Site(kind,cell).Opposite :
                 kind==Kind.HQ && Map.Headquarters(side).Opposite!=cell
                 ? Map.Headquarters(side).Opposite : null,
@@ -179,6 +179,7 @@ public sealed partial class Battle
 
     public static string? PlacementError(BattleView view, Kind kind, Cell cell)
     {
+        if (view.Map.IsJournal) return "Im Zugbuch ist die Einsatzgruppe vorgegeben";
         if (view.Map.IsWinter) return FixedRoster;
         if (!kind.Trained() && !Roster.Menu.Contains(kind))
             return "Nicht baubar";
@@ -471,6 +472,7 @@ public sealed partial class Battle
         UpdateControl();
         UpdateConnections();
         UpdateCampaign();
+        if (Journal!=null) UpdateJournal(Journal);
         if (!Finished)
             UpdateAssignments();
         if (Tick % TicksPerSecond == 0 && !Finished && !Rules.UnlimitedSupply)

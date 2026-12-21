@@ -68,6 +68,14 @@ public partial class Main
 
     internal Vector2 MapBadge(int i) => MarkerPosition(Location.Zones[i]).Badge;
 
+    private Rect2 ObjectiveLabel(Vector2 marker,string detail)
+    {
+        var label=new Rect2(marker+new Vector2(26,-13),
+            new Vector2(interfaceFont.GetStringSize(detail,fontSize:14).X+22,26));
+        if (label.End.X>Size.X-10) label.Position-=Vector2.Right*(label.Size.X+52);
+        return label;
+    }
+
     private Vector2 MiniPoint(Cell cell) => MiniMap.Position +
         new Vector2(cell.X+.5f,cell.Y+.5f) * MiniMap.Size / new Vector2(Location.Board.Width,Location.Board.Height);
 
@@ -222,10 +230,7 @@ public partial class Main
                 ? $"{Remaining(timer)} s" : ZoneStatus(i);
             if (PozieresTrenchMatch && view.Captures[i].Claimant is Redoubt.Side taking)
                 tint = taking==Player ? Mine : Enemy;
-            var label = new Rect2(marker+new Vector2(26,-13),
-                new Vector2(interfaceFont.GetStringSize(detail,fontSize:14).X+22,26));
-            if (label.End.X > Size.X-10)
-                label.Position -= Vector2.Right*(label.Size.X+52);
+            var label=ObjectiveLabel(marker,detail);
             Fill(label,Ink);
             Frame(label,tint);
             Text(detail,label.Position.X+11,label.Position.Y+18,14,PozieresTrenchMatch ? tint : Ivory);

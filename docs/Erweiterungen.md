@@ -912,6 +912,59 @@ Modellübergabe der freien Trupps bleibt unverändert.
   keine Zufallszahlen aus der Simulation. Prüfe beide Varianten, bevor du
   aus einem Einzelergebnis Rückschlüsse auf die Schwierigkeit ziehst.
 
+## Zugbuch und Bildvergleich in Serre
+
+[SerreJournal](../Core/SerreJournal.cs) trennt den dauerhaften Bericht
+vom laufenden Gefecht. `JournalUnit.Number` bezeichnet einen fiktiven
+Trupp oder die Führung. Die interne `Piece.Id` gilt immer nur für einen
+Einsatz. `Roster` leitet Rückkehrer, Ersatz und Ablösung in fester
+Reihenfolge aus dem ersten Abschluss ab. Diese Reihenfolge und die
+Schwellenwerte gehören zum Speicherformat. Bei Änderungen Version
+erhöhen und eine Migration für vorhandene Berichte prüfen.
+
+[Journal.cs](../Game/Journal.cs) ersetzt `user://serre-zugbuch.json`
+über eine temporäre Datei erst bei Abschluss. Ein unlesbarer Stand bleibt
+erhalten. Brich den neuen Versuch ab, lade das Ergebnis erneut und prüfe,
+ob beide Sternlisten gleich geblieben sind. Der Test benutzt eine eigene
+Datei. Das [Protokoll für Testpersonen](Spieltest.md#warum-steht-mein-zug-hier)
+bleibt eine gesonderte Prüfung.
+
+```sh
+dotnet run -c Release --project Checks -- --zugbuch
+app=build/Redoubt.app/Contents/MacOS/Redoubt
+"$app" --headless -- --zugbuchtest
+"$app" --headless -- --hangtest
+```
+
+Der [Hangtest](../Game/AscentCheck.cs) startet auf der Grabenkarte
+mit Startwert 1916, drei Zügen und einem Feldgeschütz je Seite. Das
+Zusatzgeschütz steht nur im Prüfaufbau bereit. Die automatische
+Zeitsteuerung bleibt ausgeschaltet. Auf jeden Takt entfallen im
+Messfenster acht Bilder. Der Test prüft Auswahl, Schaltflächen, beide
+Treffer, Grabenbruch, Trichter und Spuren nach dem Rauch.
+
+Für Bilder und Ton die [fensterlose Metal-Vorlage](Abnahme.md#messung-wiederholen)
+in einer separaten Kopie der App verwenden. Für den Hangtest ist keine
+weitere Instrumentierung erforderlich. `testapp` bezeichnet darin die
+ausführbare Datei, `bilder` ein leeres Verzeichnis im App-Container,
+`stand` ein eigenes Protokollverzeichnis je Stand. Diagnoseausgabe und
+Messwerte getrennt schreiben. Prüfe auch die Fehlerprotokolle.
+
+```sh
+mkdir -p "$stand" "$bilder"
+set -- --headless --rendering-method forward_plus --rendering-driver metal
+"$testapp" "$@" --windowed --resolution 1024x640 -- --hangtest --klein --bildtest --aufnahme="$bilder" > "$stand/klein.log" 2> "$stand/klein.err"
+"$testapp" "$@" --fullscreen --resolution 3456x2168 -- --hangtest --bildtest --aufnahme="$bilder" > "$stand/gross.log" 2> "$stand/gross.err"
+"$testapp" "$@" --windowed --resolution 1024x640 -- --zugbuchtest --bildtest --aufnahme="$bilder"
+"$testapp" "$@" --windowed --resolution 1280x800 -- --hangtest --klangprobe
+python3 Checks/serre_ascent.py "$vorher" "$nachher" > "$stand/Bildzeiten.csv"
+```
+
+Die Klangprobe läuft auf dem Dummy-Ausgabegerät. Für neue Richtungsangaben
+ausschließlich die eigene Beobachtung nutzen. Die Markierungen bei
+mittlerem Zoom liegen auf der Zeichenebene. Sie dürfen keine Klicks
+abfangen oder über die Ziele und Warnungen gezeichnet werden.
+
 ## Lagebewertung in Serre
 
 In der Kampagnenmission aktualisiert `BattlePlanner.Play` die

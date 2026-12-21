@@ -1,5 +1,11 @@
 using Redoubt;
 
+if (args is ["--zugbuch"])
+{
+    JournalChecks.Run();
+    return;
+}
+
 if (args is ["--verbindung"])
 {
     ConnectionChecks.Run();
@@ -208,6 +214,7 @@ BunkerChecks.Run();
 ControlChecks.Check();
 SommeChecks.Run();
 SerreChecks.Run();
+JournalChecks.Run();
 RollingChecks.Run();
 HollowChecks.Run();
 ConnectionChecks.Run();

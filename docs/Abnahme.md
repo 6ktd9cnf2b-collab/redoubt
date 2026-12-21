@@ -1,3 +1,117 @@
+# Serre · Zugbuch und Gefecht am Hang
+
+Die Prüfungen zu [#196](https://github.com/dr-dimitri/redoubt/issues/196)
+und [#197](https://github.com/dr-dimitri/redoubt/issues/197) liefen
+fensterlos. Der [historische Abschnitt](Somme-1916.md#zugbuch-und-gefechtsbild-am-hang)
+und das [Spielhandbuch](Spielhandbuch.md#zugbuch--serre) trennen den
+belegten Einsatz des Bataillons von der fiktiven Zuggeschichte.
+
+## Folgen des ersten Einsatzes
+
+In der Regelprüfung führt F01 sieben Infanterietrupps. Nach dem ersten
+Befehl an den Zug gibt es im Angriff keine weiteren Eingaben. Im
+zweiten Einsatz erhält der Zug den Auftrag zur Einnahme von B bei
+seinem Eintreffen. Die Ablösung bleibt im Graben.
+
+| Erster Abschluss | Besetzung zu Beginn der Verteidigung | Verteidigung gewonnen nach |
+| --- | --- | --- |
+| Rückzug nach 14 s, alle acht gerettet | Zug sofort verfügbar | 40,5 s |
+| B nach 63,25 s genommen, fünf gerettet | T20 bis T22 lösen ab, vier Rückkehrer und T10 folgen | 39,75 s |
+| Zeit nach 90 s abgelaufen, alle acht gerettet | Zug sofort verfügbar | 40,5 s |
+| Prüfstand mit ausgefallener Führung und zwei Rückkehrern | Ablösung, dann F09 und ergänzter Zug | 39,75 s |
+| Prüfstand ohne Überlebende | Ablösung, dann F09 und vier Ersatztrupps | 39,75 s |
+
+Die beiden letzten Reihen verwenden absichtlich gesetzte Verluststände.
+Im regulär gewonnenen Angriff fallen T04, T06 und T08 aus. T02 kehrt
+verwundet zurück, T05 bleibt zurück. Bei den verzögerten Aufstellungen
+trifft der Zug nach 12 s ein. In beiden Varianten ist ein Sieg ohne
+Wiederholung des Angriffs möglich.
+
+Über echte Menüeingaben wurden Rückzug und Einnahme, Übergang nach
+einem Fehlschlag, Wiederholen, Abbrechen und Laden nach beiden Berichten
+geprüft. Ein beschädigter Teststand blieb beim neuen Abschluss erhalten.
+Die Sternlisten beider Kampagnen blieben gleich. Die [Spielprobe mit
+Testpersonen](Spieltest.md#warum-steht-mein-zug-hier) steht aus.
+Ob die Spielenden die Folgen selbst richtig erklären können, bleibt offen.
+
+## Gefechtsbild am Anstieg
+
+[Vorher](screenshots/spiel/serre-hang-vorher.png) und
+[nachher](screenshots/spiel/serre-hang-nachher.png) zeigen denselben
+Marsch in der achten Sekunde mit dem vollständig markierten zweiten Zug.
+Die [Anleitung zur Wiederholung](Erweiterungen.md#zugbuch-und-bildvergleich-in-serre)
+beschreibt die Testvorlage. Der Vergleichsstand `0791989` enthält bereits
+das Zugbuch und den Prüfablauf.
+
+| Takt | Ablauf für beide Seiten |
+| --- | --- |
+| 0, 32 | Je drei Züge marschieren auf A, B und C. Aufnahme am zweiten Zug. |
+| 60, 68, 76 | Deckung, Aufnahme, erneuter Marsch auf die drei Abschnitte. |
+| 94, 96, 97 | Blick auf B, Feuer auf Graben (41,19) und Feld (40,19), Feuer einstellen. |
+| 106, 121 | Zwei Einschläge, danach abziehender Rauch. |
+| 124, 132 | Nach 180° Kameradrehung Rückzug und Blick auf die Führung. |
+| 152 | Zurück zu B. Der Rauch ist abgezogen. Trichter, Erdsaum und eingebrochener Rand bleiben. |
+
+Die Gegenprobe enthält für beide Seiten jeweils Zoom 2, Zoom 10 und
+Übersicht, mit und ohne ausgewählten Zug. Bei Zoom 2 kommen die
+Haltungswechsel hinzu. Beim Hinlegen weicht der vordere Mann vor den
+Sandsäcken zurück. Die Gruppe schließt beim Grabenwechsel auf. Bei Zoom
+10 folgt der Hinweis der eigenen Führung, die Zielbuchstaben und die
+Befehlsleiste bleiben bedienbar. In der Übersicht gelten weiterhin die
+anklickbaren Zugschilder. Die Licht- und Materialänderungen verwenden
+die vorhandenen Modelle und Texturen. Die zwölf Referenzpartien von
+[#191](Serre-191-Partien.csv) hatten identische Verlaufsprotokolle.
+
+## Ton und Bildzeiten auf dem Mac
+
+Im Stereoausgang des Spiels lagen die Effektivwerte für den Einschlag
+rechts bei 0,040 links und 0,106 rechts. Nach der halben Drehung
+vertauschten sich die beiden Werte. Der Zuruf von links ergab 0,081 und
+0,031. Beim selben Geschütz sank die Länge des Wertepaares von 0,031
+auf 0,007, als die Entfernung von sechs auf 24 Felder stieg. Ein verdeckter
+Abschuss blieb an der gegnerischen Stellung stumm. Während eines Zurufs
+sinken die Pegelgrenzen für Beschuss um 6 dB und für Explosionen um 4 dB.
+Die Messung am Dummy-Ausgang prüft Richtung, Abstand, Pegel und Pausen.
+Sie enthält kein subjektives Hörurteil.
+
+Godot 4.8 .NET, Metal 4.0 mit Forward+ auf einem Apple M2 Pro unter
+macOS 27.3 (26C62). Die Renderziele hatten Fenster- und Vollbildgröße,
+ohne sichtbare Ausgabefläche. Je Stand 152 Bilder in 24 Kombinationen.
+Alle 152 Bildpaare wurden auf Dateizuordnung und Größe geprüft. Die
+Sichtprüfung umfasste Stichproben aus beiden Seiten und allen Zoomstufen.
+
+[4.608 Einzelbilder](Serre-197-Bildzeiten.csv) nach je 32 Aufwärmbildern,
+96 Messbilder je Kombination, Takt 94 bis 106. Die Tabelle zeigt je
+384 Bilder in Millisekunden. Pro Spalte steht der Vergleich vorher →
+nachher. Spiel misst die CPU-Zeit in `_Process`. Render und GPU sind
+die Summen der Messwerte von Godot für Hauptansicht und gegebenenfalls
+Spielfeld. Sie können sich zeitlich überlagern und lassen sich nicht
+zur Bildzeit addieren. Bild misst den Abstand zweier fertiger Bilder.
+Die ersten vier Messspalten sind Mediane. P95 gibt die Grenze für die
+schnellsten 95 Prozent der Bilder an.
+
+| Größe | Zoom | Spiel | Render | GPU | Bild | P95 | Maximum | Über 33,33 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1024 × 640 | 2 | 0,21 → 0,20 | 0,61 → 0,62 | 9,51 → 8,59 | 5,22 → 5,14 | 17,73 → 17,51 | 29,10 → 31,28 | 0 → 0 |
+| 1024 × 640 | 10 | 0,19 → 0,21 | 0,42 → 0,43 | 3,46 → 3,61 | 5,76 → 6,10 | 16,99 → 17,47 | 41,44 → 39,18 | 2 → 2 |
+| 1024 × 640 | Übersicht | 0,23 → 0,29 | 0,54 → 0,57 | 8,99 → 9,50 | 12,16 → 12,83 | 24,32 → 26,03 | 33,46 → 36,56 | 1 → 5 |
+| 3456 × 2168 | 2 | 0,26 → 0,34 | 0,63 → 0,74 | 46,09 → 50,25 | 15,77 → 16,04 | 33,55 → 34,47 | 40,17 → 39,31 | 22 → 24 |
+| 3456 × 2168 | 10 | 0,25 → 0,27 | 0,47 → 0,45 | 15,26 → 14,55 | 17,80 → 17,25 | 29,86 → 29,61 | 55,56 → 51,79 | 15 → 14 |
+| 3456 × 2168 | Übersicht | 0,25 → 0,29 | 0,59 → 0,60 | 16,24 → 16,57 | 19,69 → 19,99 | 31,60 → 32,62 | 41,42 → 63,42 | 15 → 17 |
+
+Die längste Spitze im neuen Vollbildlauf fiel auf Bild 23 in Takt 97
+mit ausgewähltem britischem Zug in der Übersicht. Davon entfielen
+30,92 ms auf die Spiellogik und Darstellung in `_Process`. Das längste
+Bild bei Zoom 10 dauerte im Vollbild 51,79 ms. Die Nahansicht ist
+weiterhin aufwendig. Einzelne Läufe erlauben keine allgemeine
+Leistungsaussage.
+
+Beim Beenden der Vollbildprobe des Vergleichsstands meldete Godot noch
+ausklingende Tonspuren. Die wiederholte Messung trennte die Ausgabe der
+Bildzeiten vom Fehlerprotokoll. Der aktuelle Test kehrt zuerst ins Menü
+zurück und wartet auf den Audiomischer. Beide endgültigen Bildläufe
+endeten ohne Fehler oder Warnung.
+
 # Wege durch Railway Hollow
 
 **Technische Abnahme vom 21. Dezember 2026.** Die Versuche zu

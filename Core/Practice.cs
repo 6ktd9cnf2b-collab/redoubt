@@ -19,6 +19,15 @@ public static class Practice
     public static Battle Create(Scenario map,int seed,int setup=0) =>
         new(map,seed,practice:true,setup);
 
+    // Repeatable rendering and audio check. Leave the normal practice roster alone.
+    public static Battle SerreAscent()
+    {
+        var battle=Create(Somme.SerreSections,1916);
+        battle.Add(Side.Blue,Kind.Field,new(31,18),0);
+        battle.Add(Side.Gold,Kind.Field,new(51,18),0);
+        return battle;
+    }
+
     internal static IEnumerable<Deployment> Starts(Scenario map,int setup)
     {
         if (!map.IsWinter) return map.Starts.Where(p=>p.Kind==Kind.HQ);

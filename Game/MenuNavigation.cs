@@ -11,7 +11,7 @@ public partial class Lobby
 {
     // The full overview also hosts the exercise book. Both views use the
     // same scenario, progress, options and Launch path.
-    private enum Page { Overview, Home, Battle, Duel, Campaigns, Missions, Practice, Setup, Options, Intro, Quit }
+    private enum Page { Overview, Home, Battle, Duel, Campaigns, Missions, Practice, Setup, Options, Intro, Quit, Journal }
     private Page page, optionsFrom;
     private bool duel;
     private int pendingSize;
@@ -47,6 +47,7 @@ public partial class Lobby
                 ShowPage(practice ? Page.Practice : duel ? Page.Duel : Page.Battle,location);
                 break;
             case Page.Missions: ShowPage(Page.Campaigns); break;
+            case Page.Journal: ShowPage(Page.Campaigns,2); break;
             case Page.Campaigns: ShowPage(Page.Home,1); break;
             case Page.Duel: ShowPage(Page.Home,2); break;
             case Page.Practice: ShowPage(Page.Home,3); break;
@@ -74,6 +75,7 @@ public partial class Lobby
             ],Tools),
             Page.Battle or Page.Duel or Page.Practice=>MapList(next),
             Page.Campaigns=>CampaignList(),
+            Page.Journal=>JournalList(),
             Page.Missions=>MissionList(),
             Page.Setup=>MapMenu(),
             Page.Options=>OptionsMenu(),
@@ -86,7 +88,7 @@ public partial class Lobby
             ],[BackItem],"Spiel beenden?","Zum Schreibtisch zurückkehren"),
             _=>throw new InvalidOperationException()
         };
-        if (next is Page.Battle or Page.Duel or Page.Campaigns or Page.Missions or Page.Practice or Page.Intro)
+        if (next is Page.Battle or Page.Duel or Page.Campaigns or Page.Journal or Page.Missions or Page.Practice or Page.Intro)
             model=model with { Navigation=model.Footer, Footer=Tools };
         panel.Hide();
         QueueRedraw();
@@ -94,6 +96,7 @@ public partial class Lobby
         {
             Page.Setup=>model.Rows.Length,
             Page.Missions=>missionIndex,
+            Page.Journal when journal.Attack!=null=>1,
             Page.Practice or Page.Duel=>PracticeSelection(Map).Site,
             Page.Battle when !practice && !campaign && !duel=>location,
             _=>0
@@ -148,7 +151,9 @@ public partial class Lobby
             new("Die Somme",()=>Open(false),$"Frankreich · 1916 · {sommeStars.Sum()}/{sommeStars.Length*3} Sterne",
                 Photo:previews[2],Caption:"La Boisselle · 1. Juli 1916"),
             new("Karpatenwinter",()=>Open(true),$"Uschok-Pass · 1915 · {winterStars.Sum()}/{winterStars.Length*3} Sterne",
-                Photo:previews[5],Caption:"Uschok-Pass · Winter 1915")
+                Photo:previews[5],Caption:"Uschok-Pass · Winter 1915"),
+            new("Zugbuch · Serre",()=>ShowPage(Page.Journal),"Zwei verbundene Einsätze · 1916",
+                Photo:previews[4],Caption:"Railway Hollow · 1. Juli 1916")
         ],[BackItem,new("Zum Gefecht",()=>ShowPage(Page.Battle))],"Kampagnen","Schauplatz wählen");
     }
 
