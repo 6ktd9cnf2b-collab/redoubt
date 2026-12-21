@@ -1,15 +1,23 @@
 # Somme 1916
 
-In Beaumont-Hamel und Pozières wählt der Spieler im regulären Gefecht
-die alliierte oder die deutsche Seite. Die jeweils andere Seite übernimmt
-der Computer. In der freien Übung führt ein Spieler beide Seiten.
-Für die Übung und das [1 gegen 1](Spielhandbuch.md#1-gegen-1-im-netzwerk)
-stehen zusätzlich La Boisselle, Longueval und Serre zur Wahl.
+In Beaumont-Hamel, Pozières, La Boisselle, Longueval und Serre wählt
+der Spieler im regulären Gefecht die alliierte oder die deutsche Seite.
+Die jeweils andere Seite übernimmt der Computer. In der freien Übung
+führt ein Spieler beide Seiten. Alle fünf Karten stehen auch für das
+[1 gegen 1](Spielhandbuch.md#1-gegen-1-im-netzwerk) zur Wahl.
 Die Duelle übernehmen auf allen fünf Karten die gleichen Starttrupps
 und Baumöglichkeiten je Seite, damit beide ihre Basis ausbauen können.
 Die drei zusätzlichen Grabenabschnitte in Serre dienen auch dem Wettlauf
 um Punkte und dem wechselnden Rundenziel. Diese Aufstellungen und Ziele
 sind Spielregeln. Die historischen Kartenausschnitte bleiben gleich.
+
+Die [freien Regeln](Spielhandbuch.md#freie-regeln) ergänzen bei Bedarf
+Häuser in Beaumont-Hamel, La Boisselle und Serre. In Pozières und
+Longueval dienen vorhandene Dorfhäuser als Posten. Beide Seiten erreichen
+alle drei Posten. Die drei Hindernisse lassen sich zu Fuß umgehen.
+Die Zuordnung von Funktionen, Hindernissen, Wetter und Beschuss ist eine
+Spielannahme. Die ursprüngliche Landschaft bleibt bei ausgeschalteten
+Regeln erhalten.
 
 Die [Höhenprofile der beiden Gefechtskarten](Hoehenprofile.md) verknüpfen die
 historischen Befunde mit heutigen Messwerten des IGN. Sie zeigen auch,
@@ -58,7 +66,7 @@ genannten Unterstand](https://s3-ap-southeast-2.amazonaws.com/awm-media/collecti
 [eine Mauer an der Funkstation](https://s3-ap-southeast-2.amazonaws.com/awm-media/collection/RCDIG1069468/document/5518971.PDF#page=14)
 und [Draht vor der Stellung](https://s3-ap-southeast-2.amazonaws.com/awm-media/collection/RCDIG1069468/document/5518971.PDF#page=25).
 
-Die [freien Regeln](Spielhandbuch.md#freie-regeln-für-pozières) übertragen
+Die [freien Regeln](Spielhandbuch.md#freie-regeln) übertragen
 diese Aufgaben auf kurze Entscheidungen. Beobachter (33,6), Depot (39,16)
 und Lazarett (41,22) sind frei platzierte Spielziele. Für ein Lazarett in
 diesem Haus fehlt ein Beleg. Draht (39,22), Gartenmauer (40,22) und

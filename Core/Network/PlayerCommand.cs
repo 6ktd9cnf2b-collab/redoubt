@@ -52,9 +52,9 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             PlayerAction.CeaseFire => Value==(count==0 ? 0 : 1) && Option==0,
             PlayerAction.Release or PlayerAction.Enlist => count>0 && plain,
             PlayerAction.Dismantle => count==1 && plain,
-            PlayerAction.AimNest => map.IsPozieres && count==1 && plain && cells<=1,
-            PlayerAction.OpenPassage => map.IsPozieres && count>0 && plain && cells==1,
-            PlayerAction.Build => count==0 && (cells==1 || cells==2 && map.IsPozieres && (Kind)Value==Kind.Nest && Point!=End) &&
+            PlayerAction.AimNest => count==1 && plain && cells<=1,
+            PlayerAction.OpenPassage => count>0 && plain && cells==1,
+            PlayerAction.Build => count==0 && (cells==1 || cells==2 && (Kind)Value==Kind.Nest && Point!=End) &&
                 Option==0 &&
                 (Kind)Value is Kind.Nest or Kind.Balloon or Kind.Factory or Kind.Barracks or Kind.Airfield or Kind.Biplane,
             PlayerAction.Line => count==0 && cells==2 && Option==0 && ((Kind)Value).Barrier(),

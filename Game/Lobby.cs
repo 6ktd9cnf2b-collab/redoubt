@@ -133,7 +133,7 @@ public partial class Lobby : Control
 #endif
         // Keep the player's frame pacing for idle and practice measurements.
         limitFrames = RenderingServer.RenderLoopEnabled && DisplayServer.GetName() != "headless" &&
-            !args.Any(a=>a is "--pozierestest" or "--wintertest" or "--freie-uebung" or "--bedienung" or "--spiele" or "--la-boisselle" or "--uebungskarten" or "--kontextleiste") &&
+            !args.Any(a=>a is "--variantentest" or "--pozierestest" or "--wintertest" or "--freie-uebung" or "--bedienung" or "--spiele" or "--la-boisselle" or "--uebungskarten" or "--kontextleiste") &&
             (!args.Contains("--benchmark") || args.Contains("--uebung") || args.Contains("--leerlauf"));
         SetupFrameRate(!sounds.IsTest && !args.Contains("--anzeigetest"));
         WakeDisplay();
@@ -143,6 +143,7 @@ public partial class Lobby : Control
         if (args.Contains("--gefechtstest")) _ = CheckBattles();
         else if (args.Contains("--kartentest")) _ = CheckFields();
         else if (args.Contains("--zugbuchtest")) _ = CheckJournal();
+        else if (args.Contains("--variantentest")) _ = CheckVariants();
         else if (args.Contains("--pozierestest")) _ = CheckVillage();
         else if (args.Contains("--hangtest")) _ = CheckAscent();
         else if (args.Contains("--muldenprobe")) _ = CheckDrills();
@@ -597,7 +598,7 @@ public partial class Lobby : Control
         foreach (var level in Enum.GetValues<Autonomy>())
             autonomy[(int)level].TooltipText = level.Description(trenchRules,practice && !book && !ContestSetup,!book && Map.IsWinter);
         RefreshPractice();
-        variantButton.Visible=OffersVariants;
+        variantButton.Position=book ? new(442,342) : new(1060,248);
         variantButton.TooltipText=Summary(MatchRules);
         RefreshBook();
         RefreshIntro();
@@ -663,7 +664,8 @@ public partial class Lobby : Control
         introActive=intro;
         bool training=!journalMode && lesson==null && connection==null && comparison==null && ContestSetup;
         game = new Main { Connection=connection, Comparison=comparison,
-            Variants=connection==null && lesson==null && !journalMode && comparison==null ? MatchRules : default,
+            Variants=connection?.Settings.Options ?? lesson?.Options ??
+                (journalMode || comparison!=null ? StandardRules : MatchRules),
             Location = journalMode ? checkpoint==null ? JournalExercises.Attack : JournalExercises.Defence :
                 comparison!=null ? Somme.SerreSections : connection?.Settings.Map ?? lesson?.Map ?? Map,
             Checkpoint=checkpoint, InitialSide = journalMode ? Side.Blue : connection?.Player ?? side, Level = lesson?.Start.Opponent ?? difficulty,

@@ -101,7 +101,8 @@ public sealed partial class Battle
 
     internal void Add(Side side, Kind kind, Cell cell, int readyAt, int? health = null)
     {
-        if (!(Campaign?.Mission.Allows(side,kind) ?? Map.Allows(side,kind))) throw new ArgumentException(FixedRoster);
+        if (!(Campaign?.Mission.Allows(side,kind) ?? Map.Allows(side,kind)) && (Tick!=0 || !Options.Needs(kind)))
+            throw new ArgumentException(FixedRoster);
         pieces.Add(nextId, new Piece(nextId, side, kind, cell, health ?? kind.Info().Health, readyAt)
         {
             Stats = Map.Info(kind), Weather=weather, InFog=conditions==Conditions.Fog,
@@ -321,6 +322,7 @@ public sealed partial class Battle
 
     public string? Dismantle(Side side, int id)
     {
+        if (Map.IsJournal) return "Im Zugbuch ist die Einsatzgruppe vorgegeben";
         if (Map.IsWinter) return FixedRoster;
         if (Paused || Finished || !pieces.TryGetValue(id, out var piece) || piece.Side != side ||
             piece.Kind == Kind.HQ || (piece.Ready(Tick) && piece.Kind.Mobile() && (!piece.Kind.Artillery() || piece.InTransit(Tick))))
@@ -680,7 +682,7 @@ public sealed partial class Battle
         occupied?.Add(next);
         bool arrived = piece.Target==next;
         var (delay,fatigue)=Map.IsWinter
-            ? WinterStep(Map,piece,piece.Cell,next,piece.Fatigue,Tick)
+            ? WinterStep(piece,TravelTicks(piece.Cell,next),piece.Fatigue,Tick)
             : (TravelTicks(piece.Cell,next),0);
         if (Map.IsWinter && !entered) Footsteps(piece.Cell,next);
         var moved = piece with

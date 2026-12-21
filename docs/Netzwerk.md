@@ -7,7 +7,7 @@
 [Plattformen](https://github.com/dr-dimitri/redoubt/issues/137)
 
 Zwei Rechner simulieren dieselbe Partie. Der Einladende bestimmt Karte,
-Modus und eigene Seite. Den Startwert bilden beide gemeinsam. In die
+Modus, eigene Seite und freie Regeln. Den Startwert bilden beide gemeinsam. In die
 Simulation übernehmen sie nur Spielerbefehle vom Gegenüber. Die gesamte Netzwerklogik in
 [Core/Network](../Core/Network) läuft mit .NET 10 ohne Godot. Die App
 benötigt weder ein Konto noch einen zentralen Dienst. Die Tests für das
@@ -62,13 +62,13 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 5](../Core/Network/DuelSettings.cs) verwendet Little Endian. Das
+[Version 6](../Core/Network/DuelSettings.cs) verwendet Little Endian. Das
 Angebot enthält sieben Bytes. Auf Version, Ort, Spielweise und Gastgeberseite
 folgen die Stufen für Beschuss und Wetter (je 0 bis 3) sowie ein Byte mit
 den Schaltern für Häuser, MG-Sektoren und Durchgänge (Bits 0 bis 2).
-Außerhalb von Pozières müssen alle drei Zusatzbytes null sein. Die feste
-Probe bei C gibt es nur in der freien Übung. Beide Seiten bestätigen die
-angezeigten Regeln und müssen dieselbe Version verwenden. Ein Baubefehl für
+Alle sechs Karten und alle Duellarten verwenden diese drei Zusatzbytes.
+Der feste Probeschuss bleibt der freien Übung vorbehalten. Beide Seiten
+bestätigen die angezeigten Regeln und brauchen dieselbe Protokollversion. Ein Baubefehl für
 ein MG kann ein Richtungsfeld enthalten. `AimNest` ohne Feld gibt die Richtung
 frei. `OpenPassage` prüft die ausgewählten Pioniere und den Abschnitt erneut
 beim Ausführen. Die Spielstände vergleichen auch Wetter, Einschläge,

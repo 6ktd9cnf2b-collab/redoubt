@@ -20,7 +20,7 @@ internal sealed class SoundBank
     internal bool IsTest { get; }=OS.GetCmdlineUserArgs().Any(a=>a is "--abnahme" or "--bedienung" or
         "--wintertest" or "--freie-uebung" or "--sommetest" or "--spiele" or "--pakettest" or "--benchmark" or "--uebungskarten" or "--la-boisselle"
         or "--ki-test" or "--beendentest" or "--startbildtest" or "--serretest" or "--serre-probe"
-        or "--walzentest" or "--muldenprobe" or "--zugbuchtest" or "--gefechtstest" or "--kartentest" or "--hangtest" or "--pozierestest" || a.StartsWith("--serre-paar=",StringComparison.Ordinal));
+        or "--walzentest" or "--muldenprobe" or "--zugbuchtest" or "--gefechtstest" or "--kartentest" or "--hangtest" or "--pozierestest" or "--variantentest" || a.StartsWith("--serre-paar=",StringComparison.Ordinal));
     private string FileName => IsTest ? "user://ton-test.cfg" : "user://ton.cfg";
 
     internal void Load()

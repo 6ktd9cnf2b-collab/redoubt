@@ -24,7 +24,8 @@ public partial class Main
     internal Rect2 KeyButton => new(Size.X-119,12,44,38);
     internal Rect2 AmmunitionArea => new(SupplyPlate.End.X-133,SupplyPlate.Position.Y,133,SupplyPlate.Size.Y);
     private string AmmunitionHint => view.UnlimitedAmmunition ? "In der freien Übung ist die Artilleriemunition unbegrenzt." :
-        LinkDrill ? "Alle 30 s 8 plus 1 je eigener Zone. Bei Sperre wartet eine Lieferung. Umleitung kostet 10 s. Vorrat bleibt nutzbar." :
+        LinkDrill ? "Alle 30 s 8 plus 1 je eigener Zone. "+(view.Options.Facilities ? "Besetztes Depot +2. " : "")+
+            "Bei Sperre wartet eine Lieferung. Umleitung kostet 10 s. Vorrat bleibt nutzbar." :
         $"Alle {Battle.DeliveryTicks/Battle.TicksPerSecond} s kommen {Battle.BaseAmmunitionDelivery} plus 1 je eigener Zone. " +
         (view.Options.Facilities ? "Besetztes Depot +2. " : "")+
         $"Pro Schuss   ·   Leicht {Kind.Light.Info().AmmunitionCost}   ·   Feld {Kind.Field.Info().AmmunitionCost}" +

@@ -8,9 +8,9 @@ public enum DuelMode { Headquarters, Trenches, Front, PassAttack, Supply, Withdr
 // The offer contains only choices the host is entitled to make.
 public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
 {
-    public PozieresRules Options { get; init; }
+    public MatchOptions Options { get; init; }
     internal const int Length=7;
-    internal const byte Version=5;
+    internal const byte Version=6;
     private static readonly ImmutableArray<DuelMode> headquarters=[DuelMode.Headquarters];
     private static readonly ImmutableArray<DuelMode> sections=[DuelMode.Headquarters,DuelMode.Trenches,DuelMode.Front];
     private static readonly ImmutableArray<DuelMode> winter=[DuelMode.PassAttack,DuelMode.Supply,DuelMode.Withdrawal];
@@ -45,7 +45,7 @@ public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
     internal void Validate()
     {
         if (!Modes(Location).Contains(Mode) || !Enum.IsDefined(Host) ||
-            !Options.Valid(Practice.Maps[Location],false)) throw new InvalidDataException();
+            !Options.Valid(false)) throw new InvalidDataException();
     }
 
     internal byte[] Encode()
@@ -76,10 +76,9 @@ public sealed partial class Battle
         var mission=settings.Mission;
         var rules=BattleRules.Regular with { Computer=false, Score=mission==null };
         var battle=new Battle(map,seed,rules,mission?.WinterStarts() ?? map.Starts);
-        battle.Configure(settings.Options);
         if (settings.Mode==DuelMode.Front) battle.front=new();
         // Both machines simulate the same column. Only the HUD changes sides.
         if (mission!=null) battle.BeginCampaign(mission,Side.Blue,duel:true);
-        return battle;
+        return battle.Configure(settings.Options);
     }
 }

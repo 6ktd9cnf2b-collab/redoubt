@@ -79,7 +79,8 @@ public partial class Lobby
             new("2. Die eigene Linie",attack==null ? null : ()=>Launch(null,journalMode:true,checkpoint:attack),
                 journal.Defence is { } second ? Record(second) : attack==null ? "Nach dem ersten Einsatz" :
                     attack.NeedsRelief ? "Ablösung · Zug folgt nach 12 s" : "Reserve sofort verfügbar",
-                Photo:previews[journalSite],Caption:map.IsSerre ? "1. Juli 1916 · Später am Tag" : map.Date)
+                Photo:previews[journalSite],Caption:map.IsSerre ? "1. Juli 1916 · Später am Tag" : map.Date),
+            RulesItem(StandardRules)
         ],[BackItem,HomeItem],$"Zugbuch · {map.Name}",journalReadError ? "Lesefehler · Nur für diese Sitzung" : "Eine fiktive Zuggeschichte");
     }
 }

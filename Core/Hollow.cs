@@ -14,7 +14,12 @@ internal readonly record struct HollowSight(Scenario Map,Board Board)
         {
             var c=new Cell((int)Math.Round((from.X*n+dx*i)/(double)n),
                 (int)Math.Round((from.Y*n+dy*i)/(double)n));
-            int obstacle=Map.Terrain(c) switch { 'T'=>75, '#' when !Board.Open(c)=>100, _=>0 };
+            int obstacle=Map.Terrain(c) switch
+            {
+                'T'=>75, '#' when !Board.Open(c)=>100,
+                '.' when !Board.Open(c) && (c==Map.Sites.Lookout || c==Map.Sites.Depot || c==Map.Sites.Hospital)=>100,
+                _=>0
+            };
             if ((HollowRoute.Height(Map,c)+obstacle)*n>start*(n-i)+end*i) return false;
         }
         return true;
@@ -40,7 +45,8 @@ public sealed record HollowRoute(bool Sheltered,TravelPreview Walk,int Exposed)
     // The marker is a public reference point, even when nobody stands
     // there. No unit, range or order from the opponent is consulted.
     public static bool InSight(BattleView view,Cell c) =>
-        view.Map.IsHollow && (view.Map.IsWinter ?
+        view.Map.IsHollow && (view.Weather!=Conditions.Fog || view.Map.Post.Within(c,3)) &&
+        (view.Map.IsWinter ?
             WinterWeather.Sees(view.Map.Post,c,Kind.Medic.Info().Sight,view.Whiteout) : view.Map.Post.Within(c,Kind.Medic.Info().Sight)) &&
         new HollowSight(view.Map,view.Board).Clear(view.Map.Post,c) &&
         (view.SightSmoke==null || Battle.SmokeClear(view.SightSmoke,view.Map.Post,c));

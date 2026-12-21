@@ -168,7 +168,8 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public bool Underground(int tick) => Below || Shelter is { } visit && tick>=visit.InsideAt;
     internal bool Observing(int tick) => Ready(tick) && !Underground(tick) && Flight?.OnGround != true;
     public bool Sees(Cell cell, int tick) => Observing(tick) &&
-        (Weather?.Sees(Nearest(cell),cell,Stats.Sight,tick) ?? Nearest(cell).Within(cell,Sight)) &&
+        (Weather?.Sees(Nearest(cell),cell,Sight,tick) ?? Nearest(cell).Within(cell,Sight)) &&
+        (!InFog || Weather==null || Nearest(cell).Within(cell,Sight)) &&
         (SightGround is not {} ground || Kind.Airborne() || ground.Clear(Nearest(cell),cell));
 }
 

@@ -55,7 +55,7 @@ public partial class Main : Node3D
     public event Action? Help;
     internal event Action<int>? NewLayout;
     public bool Practice { get; init; }
-    internal PozieresRules Variants { get; init; }
+    internal MatchOptions Variants { get; init; }
     internal int PracticeSetup { get; init; }
     internal bool RollingExercise { get; init; }
     internal bool FixedPlan { get; init; }
@@ -96,7 +96,7 @@ public partial class Main : Node3D
         var args=OS.GetCmdlineUserArgs();
         bool benchmark = args.Contains("--benchmark");
         bool scripted = benchmark || args.Any(a=>a is "--bedienung" or "--abnahme" or "--pakettest" or "--serretest" or "--gefechtstest"
-            or "--la-boisselle" or "--uebungskarten" or "--freie-uebung" or "--beendentest");
+            or "--variantentest" or "--la-boisselle" or "--uebungskarten" or "--freie-uebung" or "--beendentest");
         if (Connection!=null)
             StartNetwork(Connection);
         else if (Exercise!=null)
@@ -106,7 +106,6 @@ public partial class Main : Node3D
             Battle CreateMatch()
             {
                 if (Location.IsJournal) return Battle.JournalBattle(Checkpoint,Location);
-                if (args.Contains("--pozierestest")) return Redoubt.Practice.PozieresTrial(Variants);
                 if (args.Contains("--hangtest")) return Redoubt.Practice.SerreAscent();
                 if (Comparison!=null || Stage?.Training==true) return Stage!.Create(InitialSide,1916,Comparison=='A' || FixedPlan);
                 if (FireDrill) return Battle.RailwayHollow(InitialSide,terrain:Location);
@@ -115,10 +114,11 @@ public partial class Main : Node3D
                 int seed=args.Contains("--wintertest") || args.Contains("--sommetest") && Location.IsWinter
                     ? 1915 : scripted || args.Contains("--sommetest") ? 1916 : System.Random.Shared.Next();
                 if (Stage!=null) return Stage.Create(InitialSide,seed);
-                if (Practice) return Redoubt.Practice.Create(Location,seed,PracticeSetup).Configure(Variants);
-                return (FrontMode ? Battle.FrontMatch(Location,seed) : new Battle(Location,seed)).Configure(Variants);
+                if (Practice) return Redoubt.Practice.Create(Location,seed,PracticeSetup);
+                return FrontMode ? Battle.FrontMatch(Location,seed) : new Battle(Location,seed);
             }
-            session = new Session(CreateMatch,InitialSide,Level);
+            session = new Session(()=>args.Contains("--pozierestest") ? Redoubt.Practice.PozieresTrial(Variants) :
+                CreateMatch().Configure(Variants),InitialSide,Level);
             session.Match.SetAutonomy(Player, InitialAutonomy);
             if (Practice)
                 session.Match.SetAutonomy(Player.Other(),InitialAutonomy);

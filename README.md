@@ -117,6 +117,11 @@ alle sechs Orte sofort spielen. Probiere in **Beaumont-Hamel**, **Pozières**
 und **Serre** auch die Grabenabschnitte aus. Am **Uschok-Pass** stehen
 die Aufstellungen für Passangriff, Nachschub und Rückzug bereit.
 
+Unter [**Regeln**](docs/Spielhandbuch.md#freie-regeln) kannst du auf allen
+Karten und in jeder Spielweise Beschuss, Wetter, Häuser, MG-Sektoren und
+Durchgänge einzeln einschalten. **Umschalt + F** weist einem Geschütz
+auch ein verdecktes Feld für Dauerfeuer zu.
+
 Auf jeder Karte kannst du **B · adaptiv** und **B · fester Plan** vergleichen.
 Halte B mit drei Zügen 30 Sekunden lang gegen den Computer. In den Übungen
 **Feuerwalze**, **Mulde** und **Verbindung** wechselst du mit <kbd>F3</kbd>

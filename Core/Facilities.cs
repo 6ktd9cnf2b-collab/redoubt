@@ -26,11 +26,18 @@ public partial record BattleView
 
 public sealed partial class Battle
 {
-    private static readonly HousePost[] posts=[
-        new(Facility.Lookout,new(33,6)), new(Facility.Depot,new(39,16)), new(Facility.Hospital,new(41,22))];
+    private HousePost[] posts=[];
+
+    private void CreateFacilities()
+    {
+        var sites=Map.Sites;
+        posts=[new(Facility.Lookout,sites.Lookout),new(Facility.Depot,sites.Depot),new(Facility.Hospital,sites.Hospital)];
+        foreach (var post in posts) houses.TryAdd(post.Cell,Buildings.HouseHealth);
+    }
+
     private readonly Dictionary<Cell,(int Id,int Since)> occupants=[];
 
-    private bool HoldsPost(Piece p,Cell at) => p.Garrisoned && p.Cell==at && p.Kind.Captures() &&
+    private bool HoldsPost(Piece p,Cell at) => p.Garrisoned && p.Cell==at && p.Kind.Captures() && !p.Carrier &&
         p.Assignment is not AmbushOrder && houses.GetValueOrDefault(at)>0;
 
     private HousePost PostState(HousePost post)
@@ -84,7 +91,8 @@ public sealed partial class Battle
 
     private bool AtHospital(Piece medic,Piece patient)
     {
+        if (!Controls(Facility.Hospital,medic.Side)) return false;
         var site=posts[(int)Facility.Hospital].Cell;
-        return Controls(Facility.Hospital,medic.Side) && medic.Cell.Within(site,3) && patient.Cell.Within(site,3);
+        return medic.Cell.Within(site,3) && patient.Cell.Within(site,3);
     }
 }

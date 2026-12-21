@@ -52,9 +52,8 @@ public sealed partial class Battle
             pieces[p.Id]=p with { Weather=weather };
     }
 
-    internal static (int Delay,int Fatigue) WinterStep(Scenario map,Piece p,Cell from,Cell to,int fatigue,int tick)
+    internal static (int Delay,int Fatigue) WinterStep(Piece p,int duration,int fatigue,int tick)
     {
-        int duration=map.TravelTicks(from,to);
         int load=duration-1+(p.Weather?.Storm(tick)==true ? 1 : 0);
         return (duration+(fatigue>=75 ? 2 : 0)+(p.Carrier ? 1 : 0),Math.Min(100,fatigue+load));
     }

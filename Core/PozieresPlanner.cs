@@ -12,7 +12,7 @@ public static partial class BattlePlanner
                 engaged.Add(unit.Id);
         int decision=view.Map.TrenchVictory ? view.Tick : view.Tick+1;
         if (decision%(4*Battle.TicksPerSecond)!=0) return view;
-        var available=view.Own.Where(p=>p.Kind.Captures() && !p.Kind.SupportRole() && p.Ready(view.Tick) &&
+        var available=view.Own.Where(p=>p.Kind.Captures() && !p.Kind.SupportRole() && !p.Carrier && p.Ready(view.Tick) &&
             !p.Directed && !p.Garrisoned && p.Response==null && !engaged.Contains(p.Id) &&
             !view.Map.Zones.Any(z=>z.Contains(p.Cell)) && p.Repairing==null).ToArray();
         var threats=view.Contacts.Where(p=>p.Ready(view.Tick) && (p.Kind==Kind.Nest || p.Kind.Captures())).ToArray();

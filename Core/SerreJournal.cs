@@ -170,7 +170,8 @@ public sealed partial class Battle
             SendJournalTeam(run,Map.IsSerre ? new(12,19) : new(b.X-5,b.Y));
         }
         if (run.Defending && Tick==20*TicksPerSecond) JournalWave(-1,3);
-        var live=pieces.Values.Where(p=>p.Side==Side.Blue && p.Kind.GroundTroop()).ToArray();
+        // The journal follows its named team, including any late relief.
+        var live=run.Ids.Values.Where(pieces.ContainsKey).Select(id=>pieces[id]).ToArray();
         bool retired=!run.Defending && live.Length>0 && live.All(p=>p.Automatic?.AfterRetreat==true);
         bool onPost=control[1]==Side.Blue && live.Any(p=>p.Kind.Captures() && !p.Underground(Tick) && Map.Zones[1].Contains(p.Cell));
         run.Held=onPost ? run.Held+1 : 0;

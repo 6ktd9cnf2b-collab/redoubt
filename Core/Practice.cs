@@ -20,7 +20,7 @@ public static class Practice
         new(map,seed,practice:true,setup);
 
     // Repeatable rendering and audio check. Leave the normal practice roster alone.
-    public static Battle PozieresTrial(PozieresRules options)
+    public static Battle PozieresTrial(MatchOptions options)
     {
         var battle=Create(Somme.TrenchMaps[1],1916).Configure(options);
         battle.Add(Side.Blue,Kind.Field,new(25,27),0);

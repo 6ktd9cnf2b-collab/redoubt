@@ -13,6 +13,13 @@ In der [freien Übung](Spielhandbuch.md#freie-übung) kann ein Spieler
 beide Seiten ohne Zeitlimit führen. Alle drei Lagen sind in beiden
 Spielweisen unabhängig vom Kampagnenfortschritt zugänglich.
 
+Die [freien Regeln](Spielhandbuch.md#freie-regeln) übernehmen die vorhandenen
+drei Wärmestuben. Damit die gewählten Aufgaben trotz der festen Aufstellung
+spielbar sind, kommen bei Bedarf ein Sanitäter, ein Pionier oder ein MG-Nest
+am jeweiligen Gefechtsstand hinzu. Diese Ergänzungen, die Hindernisse,
+Regen und Nebel sowie der Beschuss im mittleren Kartendrittel sind freie
+Spielvarianten. Die historische Zuordnung der Truppen bleibt unverändert.
+
 ## Historische Lage und Quellenkritik
 
 Die österreichisch-ungarische 3. Armee sollte den Zugang nach Galizien

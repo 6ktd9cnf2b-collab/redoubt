@@ -39,7 +39,10 @@ public partial class Lobby
         switch (page)
         {
             case Page.Home: break;
-            case Page.Variants: ShowPage(Page.Setup); break;
+            case Page.Variants:
+                if (variantsFrom==Page.Overview) Overview();
+                else ShowPage(variantsFrom);
+                break;
             case Page.Setup when campaign:
                 if (winterCampaign) ShowPage(Page.Campaigns,1);
                 else ShowPage(Page.Missions,missionIndex);
@@ -63,6 +66,7 @@ public partial class Lobby
     private void ShowPage(Page next,int focus=-1)
     {
         if (next==Page.Options && page!=Page.Options) optionsFrom=page;
+        if (next==Page.Variants && page!=Page.Variants) variantsFrom=page;
         page=next;
         if (next==Page.Options && focus<0) pendingSize=resolution.Selected;
         MenuPage model=next switch
@@ -85,7 +89,8 @@ public partial class Lobby
             Page.Options=>OptionsMenu(),
             Page.Intro=>new(Motif.Meldeblock,[
                 new(repeatIntro ? "Wiederholen" : "Geführt",()=>BeginIntro(LessonMode.Guided),"Zwei Trupps mit Hinweisen führen"),
-                new("Selbstständig",()=>BeginIntro(LessonMode.Independent),"Dieselbe Aufgabe ohne Hinweise")
+                new("Selbstständig",()=>BeginIntro(LessonMode.Independent),"Dieselbe Aufgabe ohne Hinweise"),
+                RulesItem(StandardRules)
             ],[BackItem,new("Übungsheft",OpenBook)],"Steuerung lernen","Zwei Abschnitte · Ohne Gegner"),
             Page.Quit=>new(Motif.Meldeblock,[
                 new("Im Menü bleiben",BackToMenu),new("Beenden",RequestQuit)
@@ -255,9 +260,7 @@ public partial class Lobby
         Add("Autonomie",defaultAutonomy.Title(),d=>defaultAutonomy=(Autonomy)Step((int)defaultAutonomy,d,autonomy.Length),
             autonomy[(int)defaultAutonomy].TooltipText);
 
-        if (OffersVariants)
-            settings.Add(new("Regeln",()=>ShowPage(Page.Variants),MatchRules==default ? "Auswählen  →" : "Anpassen  →",
-                Tip:Summary(MatchRules)));
+        if (!Map.IsWinter) settings.Add(RulesItem(MatchRules));
         string launch=duel ? "Netzwerk" : campaign ? "Mission starten" : practice ? "Übung starten" : "Partie starten";
         string order=Drill>=0 ? PracticeDescription :
             practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
@@ -268,8 +271,11 @@ public partial class Lobby
         MenuItem[] Footer(string details)
         {
             var info=new MenuItem(details,Overview,Tip:order);
-            return practice || duel ? [back,info,new(duel ? "Üben" : "1 gegen 1",ToggleDuel),HomeItem] :
-                [back,info,HomeItem];
+            var items=new List<MenuItem> { back,info };
+            if (Map.IsWinter) items.Add(RulesItem(MatchRules));
+            if (practice || duel) items.Add(new(duel ? "Üben" : "1 gegen 1",ToggleDuel));
+            items.Add(HomeItem);
+            return items.ToArray();
         }
         if (Map.IsWinter && !duel && !campaign && !practice)
             return new(Motif.Karpaten,settings.ToArray(),Footer("Gefechtsvariante   ·   Details"),

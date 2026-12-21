@@ -17,7 +17,7 @@ internal static class DuelChecks
     internal static void Run()
     {
         var settings=new DuelSettings(1,DuelMode.Front,Side.Gold);
-        Require(settings.Encode().SequenceEqual(new byte[]{5,1,2,1,0,0,0}),"Format der Einladung");
+        Require(settings.Encode().SequenceEqual(new byte[]{6,1,2,1,0,0,0}),"Format der Einladung");
         Reject(()=>DuelSettings.Decode([3,1,2,1]));
         Reject(()=>DuelSettings.Decode([4,1,2,1,4,3,2,1]));
         Require(DuelSettings.Decode(settings.Encode())==settings,"Spielauswahl");
@@ -45,8 +45,11 @@ internal static class DuelChecks
         Require(Practice.Maps.SequenceEqual(sites),"Ortsnummern der Einladung");
         Reject(()=>new DuelSettings(-1,DuelMode.Front,Side.Blue).Encode());
         Reject(()=>new DuelSettings(256,DuelMode.Headquarters,Side.Blue).Encode());
-        Reject(()=>DuelSettings.Decode([5,6,0,0,0,0,0]));
+        Reject(()=>DuelSettings.Decode([6,6,0,0,0,0,0]));
         Reject(()=>DuelSettings.Decode([5,0,0,0,1,1,7]));
+        Reject(()=>DuelSettings.Decode([6,0,0,0,4,1,7]));
+        Reject(()=>DuelSettings.Decode([6,0,0,0,1,4,7]));
+        Reject(()=>DuelSettings.Decode([6,0,0,0,1,1,8]));
         Reject(()=>DuelSettings.Decode([4,1,2,1]));
         for (int i=0;i<sites.Length;i++)
         foreach (var mode in Enum.GetValues<DuelMode>())
@@ -60,7 +63,7 @@ internal static class DuelChecks
             foreach (var host in Enum.GetValues<Side>())
             {
                 var offer=new DuelSettings(i,mode,host);
-                byte[] bytes=[5,(byte)i,(byte)mode,(byte)host,0,0,0];
+                byte[] bytes=[6,(byte)i,(byte)mode,(byte)host,0,0,0];
                 if (!valid)
                 {
                     Reject(()=>offer.Encode());
@@ -129,8 +132,8 @@ internal static class DuelChecks
         var first=DuelCommitment.Seed(offer,Side.Blue,blue);
         var second=DuelCommitment.Seed(offer,Side.Gold,gold);
         var game=DuelCommitment.Start(offer,Side.Blue,blue,gold,second);
-        Require(Convert.ToHexString(first)=="0E18DBD6A5D0EBCA8971DA5CAC782A05C88ECEA13E3B5BB90F982D95A0F29EC6" &&
-            Convert.ToHexString(game)=="43D9112E5F47F4B4E387FA60F5AEF9D2B623FB169B6AA2E9DBF5E0AAB810856F" &&
+        Require(Convert.ToHexString(first)=="721D1ABFBAF0A258B42A2CB831E184E026BC5337AD439ACAA46E756C81DD93F9" &&
+            Convert.ToHexString(game)=="E4E0071DA995981F5AE30443191AC0AAC857CFB6407A266BF0C69542C820497F" &&
             game.SequenceEqual(DuelCommitment.Start(offer,Side.Gold,gold,blue,first)),"Gemeinsamer Start");
         Reject(()=>DuelCommitment.Start(offer,Side.Blue,blue,blue,first));
         Reject(()=>DuelCommitment.Start(offer,Side.Gold,gold,gold,first));
@@ -141,7 +144,7 @@ internal static class DuelChecks
         var salt=blue[..16];
         var idle=DuelFrame.Encode(1,0,[])[2..];
         var digest=DuelCommitment.Step(game,Side.Gold,salt,idle);
-        Require(Convert.ToHexString(digest)=="6F744F40AE3E6DB2712C2C80A0BC7485BE7E48E88010CA84FDAE95919EAFB088",
+        Require(Convert.ToHexString(digest)=="C0C9B305C5659DE161038CF71195D2B74D9C0EFF781FA6CD5FCFDE28D63A2339",
             "Verbindlicher Leerlauf");
         DuelCommitment.Verify(game,Side.Gold,salt,idle,digest);
         Reject(()=>DuelCommitment.Verify(game,Side.Blue,salt,idle,digest));

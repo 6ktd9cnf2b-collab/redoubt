@@ -4,7 +4,7 @@ public sealed partial class Battle
 {
     // Use this side's snapshot. Only the escort consults the progress of its
     // own convoy. The intercept force knows the road and public objectives.
-    internal void WinterPlan(BattleView view,Difficulty level,bool delegated,FieldPlan? field=null)
+    internal void WinterPlan(BattleView view,Difficulty level,bool delegated,FieldPlan? field=null,IReadOnlySet<int>? busy=null)
     {
         if (Campaign is not { } run) return;
         bool blue=view.Side==Side.Blue;
@@ -14,7 +14,7 @@ public sealed partial class Battle
         int focus=mission==Chapter.Withdrawal ? 0 : 1;
         var troops=view.Own.Where(p=>p.Kind.GroundTroop() && p.Ready(view.Tick)).OrderBy(p=>p.Id).ToArray();
         var column=blue ? troops.Where(p=>run.ConvoyIds.Contains(p.Id)).ToArray() : [];
-        var guards=troops.Except(column).ToArray();
+        var guards=troops.Except(column).Where(p=>p.Kind!=Kind.Medic && busy?.Contains(p.Id)!=true).ToArray();
         var enemies=view.Contacts.Where(p=>p.Kind.GroundTroop()).ToArray();
         var claims=new HashSet<Cell>();
         bool Free(Piece p) => !delegated || Level(p)==Autonomy.Independent && !p.Directed && !p.Garrisoned;

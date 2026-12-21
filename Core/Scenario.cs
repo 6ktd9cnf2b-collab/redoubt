@@ -19,6 +19,11 @@ public sealed class Scenario
     public bool IsJournal { get; private init; }
     public bool IsSerre => Profile!=null && ReferenceEquals(Profile,Somme.Serre.Profile);
     public bool IsPozieres => ReferenceEquals(Profile,Relief.Pozieres);
+    public RuleSites Sites => IsWinter ? RuleSites.Uschok : IsPozieres ? RuleSites.Pozieres :
+        IsSerre ? RuleSites.Serre : Profile==Relief.Beaumont ? RuleSites.Beaumont :
+        Profile==Somme.LaBoisselle.Profile ? RuleSites.LaBoisselle :
+        Profile==Somme.Longueval.Profile ? RuleSites.Longueval :
+        throw new InvalidOperationException($"Für {Name} fehlen die Standorte der freien Regeln.");
     public bool IsHollow { get; }
     public bool IsConnection { get; private init; }
     public bool WinterExercise => IsWinter && Zones[1].Section.Length>0;
@@ -303,21 +308,21 @@ public sealed class Scenario
         return baseTicks+Math.Max(0,Uschok.Rise(from,to)+7)/16;
     }
 
-    public int TravelTicks(Cell from, Cell to, IReadOnlySet<Cell>? shellCraters=null,bool rain=false,bool link=false)
+    public int TravelTicks(Cell from, Cell to, IReadOnlySet<Cell>? shellCraters=null,bool rain=false,Cell? link=null)
     {
-        if (IsWinter) return WinterTicks(from,to);
         // The board prices its links during construction. Read the source
         // cells here, before the finished board is available.
+        bool trench=Terrain(from) is '~' or 'L' || link==from;
+        bool entering=Terrain(to) is '~' or 'L' || link==to;
+        bool wet=rain && !trench && !entering && Terrain(to) is '.' or 'A' or 'D' or '*' &&
+            shellCraters?.Contains(to)!=true;
+        if (IsWinter) return WinterTicks(from,to)+(wet ? 1 : 0);
         int slope=IsHollow ? HollowRoute.Climb(this,from,to) : 0;
-        bool trench=Terrain(from) is '~' or 'L' || link && from==PassageWork.Link;
-        bool entering=Terrain(to) is '~' or 'L' || link && to==PassageWork.Link;
         if (trench && !entering)
             return 5+slope;
         int ticks = entering ? 4 : shellCraters?.Contains(to)==true ? 3 : Terrain(to) switch { '=' or 'p' => 2, '~' or 'L' or 'v' => 4, _ => 3 };
         if (from.X != to.X && from.Y != to.Y && !trench)
             ticks = (int)Math.Round(ticks * Math.Sqrt(2));
-        bool wet=rain && !trench && !entering && Terrain(to) is '.' or 'A' or 'D' or '*' &&
-            shellCraters?.Contains(to)!=true;
         return ticks + (wet ? 1 : 0) + slope + (Terrain(from)=='O' || shellCraters?.Contains(from)==true ? CraterExitTicks : 0);
     }
 
