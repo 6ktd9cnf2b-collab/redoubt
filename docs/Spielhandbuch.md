@@ -132,6 +132,10 @@ Granate fällt nach einem vollen Intervall der Spieluhr.
 | Mäßig | 7 s | 7, 14 und 21 s |
 | Heftig | 4 s | 4, 8 und 12 s |
 | Extrem | 2 s | 2, 4 und 6 s |
+| Trommelfeuer | 0,5–1 s | z. B. 0,75, 1,25 und 2,25 s |
+
+Bei **Trommelfeuer** lost das Spiel vor jedem Einschlag neu aus, ob
+0,5, 0,75 oder 1 Spielsekunde vergeht. Das gilt auch für die erste Granate.
 
 Für jede Granate wählt das Spiel zufällig ein Feld im Niemandsland
 und die Herkunft aus Westen oder Osten. Am Uschok-Pass liegt die
@@ -413,7 +417,7 @@ erholen sie sich besonders schnell. Löse müde Posten rechtzeitig ab,
 damit der Gegner die Kehre während der Rast nicht übernehmen kann.
 
 Die Wegvorschau zeigt die geschätzte Ankunft des vordersten Trupps.
-Goldene Abschnitte markieren Steigungen und Tiefschnee. Ab **75 %**
+Ein Hinweis nennt Anstiege und Tiefschnee. Ab **75 %**
 Erschöpfung dauert jeder Schritt eine halbe Sekunde länger. Auch die
 Feuerpause verlängert sich um eine halbe Sekunde. **S** hält den
 Trupp an. Ohne Feuer erholt er sich um drei Prozentpunkte pro Sekunde,
@@ -486,13 +490,12 @@ ohne die Entfernung auf der Karte ab.
 ![Pozières im Spiel mit sechs Sekunden bis zur Einnahme von Graben C](screenshots/spiel/graben-c.webp)
 
 *Du nimmst C in sechs Sekunden ein. Der Gegner braucht für A noch fünf
-Sekunden und für B zehn. Die gestrichelte Linie führt deinen zweiten Trupp
-zur Leiter.*
+Sekunden und für B zehn. Dein zweiter Trupp läuft zur Leiter.*
 
 In Pozières siehst du beim [Start](screenshots/spiel/pozieres-start.webp)
 das ganze Schlachtfeld in 3D. Auch wenn du [weit herauszoomst](screenshots/spiel/graben-c-fern.webp),
-bleiben die Landschaft, die blauen Truppringe und der helle Marschweg
-zum Graben sichtbar. Dunklere Bereiche liegen außerhalb deiner Sicht.
+bleiben die Landschaft, die blauen Truppringe und die Zielmarkierungen
+sichtbar. Dunklere Bereiche liegen außerhalb deiner Sicht.
 Du kannst bei jedem Zoom Trupps auswählen und Befehle erteilen.
 Die freie Fläche unter der Gebäudeliste gehört zum Spielfeld.
 Unten links bleibt die Minikarte sichtbar. Halte **Tab** für die taktische Karte.
@@ -605,8 +608,8 @@ die Deckung auf allen vier Stufen bis zum nächsten Zugauftrag.
 Nach einem Einzelbefehl **D** oder **Z** (Einnahme) sichern freie Trupps auf den
 Stufen 1 bis 3 die erreichte Position. Ab Stufe 2 dürfen sie bei Gefahr
 kurz Schutz suchen und kehren danach zurück. Auf Stufe 4 können sie nach
-Abschluss ein neues Ziel wählen. Zugmitglieder folgen nach einem solchen
-Einzelauftrag wieder dem Zug. Mit **V** bindest du sie am Ort.
+Abschluss ein neues Ziel wählen. Zugmitglieder halten die erreichte
+Position bis zum nächsten Zugauftrag oder zur Freigabe mit **J**.
 
 ### Computergegner
 
@@ -669,7 +672,7 @@ Mit **R** wiederholst du die aktuelle Lage auf derselben Seite.
 | Infanteriemassenangriff | Serre | Halte B 30 Sekunden und erreiche anschließend C. Wechsle im Heft oder nach dem Versuch zwischen drei Zügen und denselben 36 ungebundenen Trupps. |
 | Wettlauf um 300 | Serre | Schätze den Ausgang bei unverändertem Besitz. Die spätere Partie kann anders ausgehen. |
 | Der längere Weg | Longueval | Vergleiche die Wegvorschauen vor dem Start. Die Auswertung nennt beide Wegzeiten in Spielschritten. |
-| Nach Verlusten weiterführen | Serre | Wähle die Zugzeile und schicke den Zug zu Punkt 1. Die Wache mit persönlichem Halt bleibt stehen. |
+| Nach Verlusten weiterführen | Serre | Wähle die Zugzeile und schicke den Zug zu Punkt 1. Der neue Zugauftrag nimmt die zuvor angehaltene Wache mit. |
 | Halt und Freigabe | La Boisselle | Prüfe nach **J**, welche Aufträge bestehen bleiben. Im F2-Menü wechselt **Tab** von der Auswahl zur Seitenvorgabe. |
 | Sanitätsdienst | Longueval | Vergleiche im selbstständigen Lauf Stufe 1 mit Stufe 3. Die Auswertung zeigt Wartezeit, Abschluss und Eingriffe. |
 | Feindkontakt auf dem Marsch | Serre | Führe Zug 1 mit mindestens sechs der acht Trupps zu Punkt 1. Der [Zugvergleich](#zugvergleich-in-serre) zeigt Dauer, Verluste, Kampfkraft und Wiederanschluss. |
@@ -879,7 +882,7 @@ Der Trupp behält seinen Auftrag. Diese Regeln gelten nur in der Übung.
 
 Südlich der Dorfruinen liegt der **Lochnagar-Krater**. Auf der
 Minikarte erkennst du ihn am hellen Ring um die dunkle Mulde. Wähle
-ein Ziel auf der anderen Seite und verfolge den gestrichelten Weg.
+ein Ziel auf der anderen Seite und beobachte, wie dein Trupp die Mulde umgeht.
 Bodentrupps können über den Rand laufen, die Mulde bleibt gesperrt.
 Am Rand gibt es weder Bauplätze noch den Deckungsbonus der kleinen
 Trichter. Die [Rekonstruktion](Somme-1916.md#la-boisselle--1-juli-1916-vormittag)
@@ -1044,8 +1047,9 @@ Nach der Lieferung feuern die Geschütze selbstständig weiter.
 **Wer marschiert?** Drücke **M** und klicke mit links auf ein Feld. Bei
 einem ganzen Zug wird daraus ein Positionsauftrag. Mehrere
 vollständig ausgewählte Züge erhalten getrennte Ziele und verteilen
-sich auf benachbarte Ziele. Persönliche Aufträge der Untergebenen
-bleiben bestehen. **Esc** oder Rechtsklick bricht die Zielwahl ab.
+sich auf benachbarte Ziele. Auch Trupps, die nach einem Einzelauftrag
+ihren Platz halten, marschieren wieder mit. **Esc** oder Rechtsklick
+bricht die Zielwahl ab.
 
 **Wie viele folgen?** Die Zahl auf einer Schaltfläche zeigt, wie viele
 Einheiten der Befehl anspricht. Bei wenig Platz findest du die Zahl im
@@ -1208,9 +1212,8 @@ Die laufende Vorbereitung behält ihren Endzeitpunkt.
 **Unterbrechen oder Stellung halten.** Soll der Zug später weitermarschieren,
 gib dem Zug **S** und anschließend **J**. Das funktioniert schon
 beim Sammeln vor dem ersten Marsch. Gibst du stattdessen ein neues
-Zugziel vor, löst das den Zughalt. Seine Leute mit persönlichen
-Aufträgen führst du weiterhin einzeln. Soll der Zug genau dort bleiben,
-drücke **V**. Jeder freie Trupp verteidigt seinen Platz, bis du dem Zug
+Zugziel vor, löst das den Zughalt und nimmt persönliche Posten mit.
+Soll der Zug genau dort bleiben, drücke **V**. Jeder freie Trupp verteidigt seinen Platz, bis du dem Zug
 einen neuen Auftrag gibst. **J** bringt den alten Marsch dann nicht zurück.
 
 **Angriff und Sicherung.** Bei **F** wählt jeder freie bewaffnete Trupp
@@ -1219,13 +1222,20 @@ erreichten Platz. Sobald die letzte Verfolgung endet, zeigt der Zug
 **Stellung halten**. Findet anfangs kein Trupp ein angreifbares Ziel,
 bleibt der bisherige Zugauftrag bestehen.
 
-Ein Zugauftrag gilt auf allen vier Autonomiestufen. Ein persönlicher Auftrag
-an einen Untergebenen hat Vorrang. Nach Abschluss kehrt er zum Zug zurück.
-**S** und **V** binden ihn bis **J** oder zu einem neuen Einzelbefehl.
-Ein persönlicher Rückzugsbefehl bindet den Trupp auch nach der Ankunft
-bis **J** oder zu einem neuen Einzelbefehl. Manuelle Hausbesatzungen und
-gezielte Reparaturaufträge bleiben gebunden. Auch automatisch reparierende
-oder kurz ausweichende Trupps folgen dem Zugrückzug.
+**Einzelbefehle im Zug.** Nach einem abgeschlossenen Einzelauftrag hält
+der Trupp seinen erreichten Platz. Der bisherige Zugauftrag holt ihn
+auch dann nicht zurück, wenn der übrige Zug weiterzieht. Das gilt auf
+allen vier Autonomiestufen, auch nach einem Angriff, einer Behandlung
+oder einer Reparatur.
+
+Mit einem neuen Auftrag an den ganzen Zug nimmst du die Trupps wieder
+mit. Das gilt auch für persönlichen Halt, Stellung und Rückzugsposten.
+Laufende Einzelaufträge wie Patrouillen oder gezielte Reparaturen
+bleiben bestehen. Eine per Rechtsklick eingesetzte Hausbesatzung
+verlässt das Haus mit **E**. Lehnt der Zug einen Auftrag ab, behalten
+alle Trupps ihre bisherigen Befehle.
+Mit **J** kannst du einen Posten schon vorher freigeben. Ein neuer
+Einzelbefehl gilt sofort für die ausgewählten Trupps.
 
 #### Geordneter Rückzug
 
@@ -1464,7 +1474,7 @@ weiter nach einem sicheren Weg zum Zug.
 Die Rückkehr zum aktuellen Standort des Zugs gilt auch auf F2-Stufe 1.
 Ab Stufe 2 darf die Sicherung in Deckung wechseln, ab Stufe 3 achtet sie
 bei der Platzwahl stärker auf Abstand. Stufe 4 bevorzugt zusätzlich
-gedeckte Rückwege. Ein persönlicher Befehl hat immer Vorrang.
+gedeckte Rückwege. Ein laufender Einzelauftrag hat Vorrang.
 
 #### Überschlagendes Vorgehen
 
@@ -1844,8 +1854,10 @@ der Minikarte. Esc oder Rechtsklick bricht die Zielwahl ab. Bis zum
 letzten Klick bleibt der bisherige Auftrag bestehen. Mit S beendest du
 einen laufenden Auftrag.
 
-Beim Vorrücken zeigt die orange Linie das Marschziel. Sobald kein
+Beim Vorrücken zeigt ein orangefarbener Ring das Marschziel. Sobald kein
 angreifbarer Gegner mehr in Reichweite ist, geht der Trupp weiter.
+Einzeln geschickte Zugmitglieder bleiben am Marschziel. Das gilt auch
+für Rechtsklicks und eine Auswahl mehrerer Trupps aus demselben Zug.
 Bei einer Patrouille kannst du beide Punkte frei setzen. Nach dem
 ersten Klick zeigt eine violette Linie den Weg zum Mauszeiger.
 Ein rotes Feld weist auf einen ungültigen Punkt oder einen fehlenden
@@ -1863,7 +1875,7 @@ Eine Zugstellung bleibt auch nach **S** und **J** erhalten.
 Bei **In Deckung gehen** verteilen sich die Trupps auf freie Plätze. Wer
 schon geschützt steht, bleibt dort. Intakte und beschädigte Dorfhäuser
 kommen infrage, eingestürzte Grabenstücke und Ruinen scheiden als Ziele
-aus. Die Wege zur Deckung sind hellgrün.
+aus. Hellgrüne Ringe markieren die Deckungsziele.
 
 **Ganzer Zug.** **D** ersetzt den bisherigen Zugauftrag. Die
 Trupps halten ihre Plätze, bis du dem Zug einen neuen Auftrag gibst. Die
@@ -1871,20 +1883,20 @@ Anzeige **Deckung · 10/12** bedeutet, dass zehn von zwölf Einheiten mit
 diesem Auftrag geschützt stehen. Wer keinen Platz bekommt oder seine
 Deckung verliert, sucht weiter. Ist für niemanden Deckung erreichbar,
 bleibt der vorherige Auftrag bestehen. Sanitäter versorgen von ihrem Platz
-aus benachbarte Verwundete. Persönliche Befehle an Untergebene gelten weiter.
+aus benachbarte Verwundete. Laufende Einzelaufträge gelten weiter.
 
-**Einzelauftrag.** Ein einzeln beauftragtes Zugmitglied schließt sich
-nach Erreichen der Deckung wieder seinem Zug an. Freie Trupps sichern
+**Einzelauftrag.** Ein einzeln beauftragtes Zugmitglied hält die
+erreichte Deckung bis zum nächsten Zugauftrag oder zur Freigabe. Freie Trupps sichern
 ihren Platz und können auf Stufe 4 eine neue Aufgabe übernehmen. Eine
 ausdrücklich befohlene Hausbesatzung bleibt im Haus.
 
 Mit **Kontrollzone einnehmen** bleibt die Gruppe zusammen. Vorrang hat
 die Zone, die die meisten ausgewählten Bodentrupps erreichen können.
 Bei gleicher Anzahl zählt die geringste Gesamtzahl an Schritten.
-Die goldenen Linien zeigen das Ziel. Über die **Buchstaben** neben
+Goldene Ringe zeigen das Ziel. Über die **Buchstaben** neben
 dem Befehl kannst du direkt eine Zone wählen und auch eine eigene
 verstärken. Ein geführter Zug sichert die Zone. Einzeln beauftragte
-Zugmitglieder schließen sich danach wieder an. Freie Trupps bleiben dort,
+Zugmitglieder bleiben nach der Einnahme am erreichten Platz. Freie Trupps bleiben dort,
 bis sie einen neuen Auftrag erhalten oder auf Stufe 4 wieder selbst entscheiden.
 Ist der Bereich besetzt, warten weitere Trupps in der Nähe auf einen
 freien Platz.
@@ -1895,7 +1907,7 @@ eigenen Graben an. Für die Platzwahl gilt der
 zur Orientierung für die erste Position. Auf Karten ohne eigene Grabenlinie
 kommen fertige Sandsäcke, MG-Nester, Artilleriestellungen und zuletzt das HQ
 als Ausweichziele infrage.
-Die Karte zeigt Rückzugswege in
+Die Karte zeigt Rückzugsziele in
 Türkis und Angriffsziele in Orange. Ein neuer Rechtsklick auf die Karte
 ersetzt den jeweiligen Auftrag.
 
@@ -2449,8 +2461,8 @@ Beide Seiten können dort bis zum Ende der Partie herausklettern.
 ### Wegvorschau
 
 Wähle einen Bodentrupp und zeige auf ein freies Feld oder einen
-Zielbuchstaben. Die gestrichelte Vorschau zeigt den Weg. Gold markiert
-langsame Abschnitte. Bei mehreren Einheiten siehst du die Schätzung für
+Zielbuchstaben. Am Zeiger siehst du die geschätzte Ankunftszeit
+und Hinweise auf langsame Abschnitte. Bei mehreren Einheiten siehst du die Schätzung für
 den Bezugstrupp oder einen vorderen Trupp. Ein Warteplatz liegt außerhalb
 des besetzten Ziels. Die Zeit bezieht sich auf den Weg und enthält keine
 Einnahmezeit. Andere Trupps und neue Hindernisse können die Ankunft

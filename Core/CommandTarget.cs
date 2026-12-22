@@ -59,7 +59,7 @@ public partial record BattleView
             if (Battle.EnemyTrench(Map,Side,at))
             {
                 var (led,squads)=Battle.AssaultSelection(this,members);
-                if (squads.Length>0 || led.Any(g=>Members(g.Number).Any(p=>p.CanTakeMission && Battle.CanAssault(p.Kind))))
+                if (squads.Length>0 || led.Any(g=>Members(g.Number).Any(p=>p.CanStartMission && Battle.CanAssault(p.Kind))))
                     return new(TargetAction.Storm,foot,[],group);
             }
             if (!wait && Shelter(at) && (Crater(at) || Battle.EnemyTrench(Map,Side.Other(),at)))

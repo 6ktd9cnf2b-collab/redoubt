@@ -177,7 +177,6 @@ public partial class Main
         session.FinishPlan(apply);
         CancelPlot();
         view=session.View;
-        routes.Clear();
         Notify(apply ? session.PlanFeedback ?? "Plan übernommen" : "Plan verworfen");
         ShowActions();
     }

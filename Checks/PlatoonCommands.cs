@@ -15,8 +15,8 @@ internal static partial class PlatoonChecks
         Cell[] Places()=>game.Observe(side).Members(1).OrderBy(p=>p.Id).Select(p=>p.Cell).ToArray();
         Platoon Group()=>game.Observe(side).Platoons.Single();
         Require(game.Enlist(side,team)==null,"Zug für Stellung und Halt");
-        game.Order(side,[bound],OrderKind.Hold);
         game.Order(side,team,OrderKind.Advance,point:goal);
+        game.Order(side,[bound],OrderKind.Hold);
         Step(game,8);
         var here=Places();
         var march=Group().Order;
@@ -31,7 +31,7 @@ internal static partial class PlatoonChecks
         game.Order(side,team,OrderKind.Hold);
         Step(game,80);
         Require(Group().Order?.Task==Mission.Hold && Places().SequenceEqual(here) &&
-            game.Release(side,team)==1 && !Unit(bound).CanRelease,"V verdrängt persönlichen Befehl oder J löst Zugstellung");
+            game.Release(side,team)==0 && !Unit(bound).CanRelease,"V übernimmt persönlichen Posten, J erhält Zugstellung");
         Step(game,40);
         Require(Places().SequenceEqual(here) && Group().Order?.Task==Mission.Hold,"V ruft den alten Marsch zurück");
         game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Advance,point:goal);
@@ -85,8 +85,11 @@ internal static partial class PlatoonChecks
         Step(game,120);
         Require(Unit(leader).Cell==goal && Unit(follower).Cell.Within(goal,Platoon.Radius) &&
             Unit(separate).Automatic is { AfterRetreat:true, Trench:true } &&
-            Unit(held).Assignment?.Kind==OrderKind.Hold && Unit(halted).Halted,
+            Unit(held).CanFollowPlatoon && Unit(halted).CanFollowPlatoon,
             "Abmarsch während des Rückzugs oder Vorrang der Einzelbefehle");
+        Require(game.DirectPlatoon(side,1,Mission.Position,new(X(18),8))==null &&
+            Unit(separate).CanFollowPlatoon && !Unit(separate).Withdrawing,
+            "Neuer Zugauftrag löst abgeschlossenen Einzelrückzug");
     }
 
     private static void MixedAttack(Side side)
@@ -126,15 +129,16 @@ internal static partial class PlatoonChecks
         Piece Unit(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
         Platoon Group()=>game.Observe(side).Platoons.Single();
         Require(game.Enlist(side,team)==null,"Zug für Angriff");
-        game.Order(side,[post],OrderKind.Hold);
         game.Order(side,team,OrderKind.Advance,point:new(2,9));
+        game.Order(side,[post],OrderKind.Hold);
         var before=game.Observe(side);
         Require(game.Order(side,team,OrderKind.Attack)=="Kein sichtbarer Gegner erreichbar" &&
             before.Own.SequenceEqual(game.Observe(side).Own) && before.Platoons.Single()==Group(),
             "F ohne Feindkontakt ersetzt Auftrag");
         int enemy=Add(game,Kind.Sandbags,new(13,9),side.Other(),20);
         Require(game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Attack)=="1. Zug · Angriff" &&
-            Unit(troop).Assignment?.ReferenceId==enemy && Unit(post).CanRelease,"Angriff des Zugs");
+            Unit(troop).Assignment?.ReferenceId==enemy && Unit(post).Assignment is PlatoonAttack,"Angriff des Zugs");
+        game.Order(side,[post],OrderKind.Hold);
         game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Stop);
         Step(game,12);
         Require(game.Release(side,game.Observe(side).Members(1).Where(p=>p.Assignment is PlatoonPause).Select(p=>p.Id))==2 && Unit(troop).Assignment?.ReferenceId==enemy &&
@@ -157,10 +161,10 @@ internal static partial class PlatoonChecks
         game.Order(side,[troop],OrderKind.Attack);
         Require(Unit(troop).Assignment?.Kind==OrderKind.Attack && Group().Order?.Task==Mission.Hold,
             "Einzelangriff überschreibt Zugstellung");
-        game.Order(side,team,OrderKind.Attack);
         Require(game.Dismantle(side.Other(),target)==null,"Feindkontakt entfernen");
         Step(game,25);
         Require(Group().Order?.Task==Mission.Hold && Unit(leader).Cell!=contact &&
-            Unit(troop).Assignment==null,"Verlorener Kontakt wird zum Marschziel");
+            Unit(troop) is { Target:null, Assignment.Kind:OrderKind.Hold },
+            "Einzelangriff hält nach Kontaktverlust den erreichten Platz");
     }
 }

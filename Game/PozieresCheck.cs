@@ -37,8 +37,11 @@ public partial class Lobby
                 }
                 Require(VariantMenu().Rows[0].Note=="Extrem · alle 2 s",site.Name+" Intervall");
                 Pick("Beschuss");
+                Require(variants.Artillery==Intensity.Drumfire && VariantMenu().Rows[0].Note=="Trommelfeuer · alle 0,5–1 s",
+                    site.Name+" Trommelfeuer");
+                Pick("Beschuss");
                 Require(variants.Trial && variants.Artillery==Intensity.Off && title.Adjust(-1) &&
-                    variants.Artillery==Intensity.Extreme && !variants.Trial,site.Name+" Probeschuss");
+                    variants.Artillery==Intensity.Drumfire && !variants.Trial,site.Name+" Probeschuss");
                 await Drawn();
                 await Capture($"Regeln-{site.Name}");
                 Pick("Übernehmen");
@@ -61,7 +64,7 @@ public partial class Lobby
                     Pick("Regeln");
                     Pick("Beschuss");
                     Require(variants.Artillery==Intensity.Off && !variants.Trial && title.Adjust(-1) &&
-                        variants.Artillery==Intensity.Extreme,site.Name+" Duell ohne Probeschuss");
+                        variants.Artillery==Intensity.Drumfire,site.Name+" Duell ohne Probeschuss");
                     Pick("Übernehmen");
                     Require(Offer.Options==variants,site.Name+" Duell "+mode);
                 }

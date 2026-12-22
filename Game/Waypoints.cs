@@ -169,7 +169,6 @@ public partial class Main
                 var after=session.View;
                 ConfirmOrder(after);
                 view=after;
-                routes.Clear();
             }
             string response=supportError ?? (role==Kind.Medic ? "Versorgung beauftragt" : "Reparatur beauftragt");
             playtest?.Record(view.Tick,role==Kind.Medic ? "Treat" : "Repair",
@@ -206,7 +205,6 @@ public partial class Main
             point:plotStart ?? point,end:plotStart == null ? null : point,mini:miniStart && MiniMap.HasPoint(cursor),append:AppendOrder);
         CancelPlot();
         view = session.View;
-        routes.Clear();
         Notify(result);
     }
 

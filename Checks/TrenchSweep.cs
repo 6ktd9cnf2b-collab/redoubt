@@ -87,13 +87,13 @@ internal static partial class TrafficChecks
             int guide=Place(game,side,At(15,6),Kind.Infantry);
             int[] ids=[guide,Place(game,side,At(16,6)),Place(game,side,At(16,7)),Place(game,side,At(16,5))];
             Check(game.Enlist(side,ids)==null,"Zug zum Durchsuchen bilden");
-            game.Order(side,[ids[^1]],OrderKind.Hold);
             if (defended)
             {
                 int enemy=Place(game,side.Other(),At(29,6),Kind.Pioneer);
                 game.Order(side.Other(),[enemy],OrderKind.Hold);
             }
             game.Order(side,ids,OrderKind.Assault,point:At(22,6));
+            game.Order(side,[ids[^1]],OrderKind.Hold);
             return game;
         }
         var battle=Start(true);
@@ -134,10 +134,10 @@ internal static partial class TrafficChecks
         Check(Group().Order?.Sweep?.Secured==true && battle.Observe(side.Other()).Own.Length==1,
             "Erneute Suche nach Verstärkung");
         battle.Order(side,battle.Observe(side).Members(Group().Number).Select(p=>p.Id),OrderKind.Retreat);
-        Check(View().Members(1).Count(p=>p.Withdrawing)==3 && View().Members(1).Last().CanRelease,
+        Check(View().Members(1).Count(p=>p.Withdrawing)==4,
             "Zugrückzug nach der Suche");
         Step(battle,side,200);
-        Check(View().Members(1).Count(p=>p.Automatic?.AfterRetreat==true && p.Cell.X==At(7,0).X)==3,
+        Check(View().Members(1).Count(p=>p.Automatic?.AfterRetreat==true && p.Cell.X==At(7,0).X)==4,
             "Rückweg durch die einzige Leiter");
     }
 
@@ -184,8 +184,8 @@ internal static partial class TrafficChecks
         Step(game,side);
         Check(Group().Contact?.Enemy==second,"Zweites MG am gesicherten Graben übergangen");
         game.Order(side,View().Members(1).Select(p=>p.Id),OrderKind.Retreat);
-        Check(Group().Screen==null && View().Members(1).All(p=>p.Id==stopped ? p.Halted : p.Withdrawing),
-            "Zugrückzug unter MG-Feuer oder persönlicher Halt");
+        Check(Group().Screen==null && View().Members(1).All(p=>p.Withdrawing && !p.Halted),
+            "Zugrückzug unter MG-Feuer löst persönlichen Halt");
     }
 
     private static void AnchorLossAtNest(Side side,bool retreat)

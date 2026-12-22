@@ -68,7 +68,6 @@ public partial class Main
             point==null ? "MG · Automatisch" : "MG · Richtung halten";
         CancelPlot();
         view=session.View;
-        routes.Clear();
         Notify(result);
     }
 

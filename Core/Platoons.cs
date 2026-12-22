@@ -66,7 +66,7 @@ public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray
     public string Status(BattleView view)
     {
         if (!view.Members(Number).Any(p=>p.CanTakeMission))
-            return "Alle Trupps gebunden";
+            return view.Members(Number).Any(p=>p.CanStartMission) ? "Hält Stellung" : "Alle Trupps gebunden";
         var guide = view.Own.Single(p=>p.Id==Leader);
         if (Order?.Task==Mission.Retreat && guide.Withdrawing)
         {

@@ -130,6 +130,7 @@ internal static class VariantChecks
             var session=new Session(changed);
             Check(lesson.RecordKey!=changed.RecordKey &&
                 (lesson with { Options=new(Intensity.High) }).RecordKey==lesson.RecordKey+"/regeln-3-0-0-4s" &&
+                (lesson with { Options=new(Intensity.Drumfire) }).RecordKey==lesson.RecordKey+"/regeln-5-0-0-2-4ticks" &&
                 (lesson with { Options=new(Weather:Intensity.High) }).RecordKey==lesson.RecordKey+"/regeln-0-3-0",
                 entry.Id+" Bestzeiten");
             Layout(session.Match);
@@ -206,13 +207,13 @@ internal static class VariantChecks
         const int seed=1916;
         // Keep observers near the first four impact sites so that we can
         // count real explosions through the normal, filtered player view.
-        var stream=new OffMapBattery(map,seed,2);
+        var stream=new OffMapBattery(map,seed,All);
         var shots=Enumerable.Range(0,4).Select(_=>stream.Next()).ToArray();
         foreach (var shot in shots)
             Check((map.IsWinter ? shot.At.X>=map.Board.Width/3 && shot.At.X<2*map.Board.Width/3 :
                 map.Lines.All(l=>l.BeyondFront(shot.At))) && map.Starts.All(p=>p.Cell!=shot.At),map.Name+" Trefferzone");
         foreach (var (level,seconds) in new[]{(Intensity.Off,0),(Intensity.Low,10),(Intensity.Medium,7),
-            (Intensity.High,4),(Intensity.Extreme,2)})
+            (Intensity.High,4),(Intensity.Extreme,2),(Intensity.Drumfire,0)})
         {
             var game=new Battle(map,seed,BattleRules.FreePractice,map.Starts.Where(p=>p.Kind==Kind.HQ))
                 .Configure(new(Artillery:level));
@@ -224,11 +225,13 @@ internal static class VariantChecks
                     !own.Any(p=>p.Occupies(c)));
                 game.Add(Side.Blue,Kind.Infantry,at,0);
             }
-            int interval=seconds*Battle.TicksPerSecond;
-            int duration=shots.Length*(seconds==0 ? 10 : seconds)*Battle.TicksPerSecond;
+            var rapid=new OffMapBattery(map,seed,new(Intensity.Drumfire));
+            var times=Enumerable.Range(1,shots.Length).Select(i=>level==Intensity.Drumfire ?
+                rapid.Next().Tick : i*seconds*Battle.TicksPerSecond).ToArray();
+            int duration=level==Intensity.Off ? 40*Battle.TicksPerSecond : times[^1];
             for (int tick=1;tick<=duration;tick++)
             {
-                if (tick==interval)
+                if (tick==times[0])
                 {
                     game.Paused=true;
                     game.Advance();
@@ -238,12 +241,13 @@ internal static class VariantChecks
                 game.Advance();
                 var view=game.Observe(Side.Blue);
                 var blasts=view.Explosions.Where(b=>b.Origin!=null && b.Born==tick).ToArray();
-                bool due=interval>0 && tick%interval==0;
+                int index=Array.IndexOf(times,tick);
+                bool due=index>=0;
                 Check(view.Tick==tick && view.Ammunition==Battle.StartingAmmunition && view.Incoming.Length==0 &&
                     view.Own.All(p=>p.WarningUntil==0) && blasts.Length==(due ? 1 : 0),
                     $"{map.Name} {level} · Einschlag bei Takt {tick}");
                 if (!due) continue;
-                var expected=shots[tick/interval-1];
+                var expected=shots[index];
                 Check(blasts[0].At==expected.At && blasts[0].Origin==expected.Origin,map.Name+" Ort und Herkunft");
             }
         }

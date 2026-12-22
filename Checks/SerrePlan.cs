@@ -131,8 +131,8 @@ internal static class SerrePlanChecks
         Check(game.TrainForPlatoon(side,guard,Kind.Infantry)==null,"Nachbestellung");
         BattlePlanner.Play(game,side,Difficulty.Schwer);
         var after=game.Observe(side);
-        Check(after.Pending(guard,Kind.Infantry)==1 && after.Own.Single(p=>p.Id==member).CanRelease &&
-            after.Platoons.All(g=>g.Order!=null),"Sonderauftrag und Nachbestellung bewahren");
+        Check(after.Pending(guard,Kind.Infantry)==1 && after.Own.Single(p=>p.Id==member).CanFollowPlatoon &&
+            after.Platoons.All(g=>g.Order!=null),"Posten beim Zugauftrag mitnehmen und Nachbestellung bewahren");
         BattlePlanner.Play(game,side.Other(),Difficulty.Schwer);
         Check(game.Observe(side.Other()).Platoons.All(g=>g.Order==null),"Spielerbefehle geschützt");
 

@@ -487,6 +487,13 @@ public sealed partial class Battle
         if (Options!=default) AdvanceConditions();
         impacts.Clear();
         ArrangeFormations();
+        // Remember personal orders across movement, combat and support. A member
+        // finishing one of these jobs must not resume the old formation next tick.
+        List<int>? personal=null;
+        if (platoons[0].Count+platoons[1].Count>0)
+            foreach (var unit in pieces.Values)
+                if (unit.PlatoonNumber!=null && unit.Directed && !unit.CanStartMission)
+                    (personal ??= []).Add(unit.Id);
         PrepareAid();
         SpreadMarches();
         UpdateWaitingPlaces();
@@ -508,7 +515,13 @@ public sealed partial class Battle
         UpdateCampaign();
         if (Journal!=null) UpdateJournal(Journal);
         if (!Finished)
+        {
             UpdateAssignments();
+            if (personal!=null)
+                foreach (int id in personal)
+                    if (pieces.TryGetValue(id,out var member) && member.CanFollowPlatoon)
+                        Hold(member);
+        }
         if (Tick % TicksPerSecond == 0 && !Finished && !Rules.UnlimitedSupply)
         {
             foreach (var side in Enum.GetValues<Side>())
@@ -697,6 +710,8 @@ public sealed partial class Battle
         };
         if (arrived && piece.WaitFor!=null)
             moved = moved with { Target=null, Waiting=true };
+        else if (arrived && piece.PlatoonNumber!=null && Walk(piece))
+            moved = moved with { Target=null };
         else if (piece.Assignment is TrenchOrder assault)
             moved = moved with { Assignment=assault with { Previous=piece.Cell } };
         else if (arrived && piece.Assignment is MarchOrder { Via:Cell via } leg && next==via)

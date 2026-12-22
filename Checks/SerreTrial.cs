@@ -112,9 +112,9 @@ internal static class SerreTrial
         var unit=session.View.Members(group.Number).First(p=>p.Kind==Kind.Infantry);
         var free=session.View.Members(group.Number).Last(p=>p.Kind==Kind.Infantry);
         Require(session.Match.Detach(session.Player,group.Number,[free.Id])==null,"eigener freier Trupp");
-        Require(session.Match.Command(session.Player,[unit.Id],null)==null,"Einzelhalt");
         session.Select(session.View.Members(group.Number).Select(p=>p.Id),false);
         session.Order(session.Selection,OrderKind.Capture,1);
+        Require(session.Match.Command(session.Player,[unit.Id],null)==null,"Einzelhalt");
         for (int i=0;i<16;i++) session.Step();
         var current=session.View;
         var held=current.Own.Single(p=>p.Id==unit.Id);

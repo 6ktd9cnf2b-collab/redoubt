@@ -68,9 +68,8 @@ public partial class Main
         var (led,individual)=Battle.AssaultSelection(view,units);
         var attackers=individual.Select(p=>p.Id).ToHashSet();
         foreach (var group in led)
-            if (!units.Any(p=>p.Id==group.Leader && p.HasHouseOrder))
-                attackers.UnionWith(view.Members(group.Number).Where(p=>p.CanTakeMission &&
-                    Battle.CanAssault(p.Kind)).Select(p=>p.Id));
+            attackers.UnionWith(view.Members(group.Number).Where(p=>p.CanStartMission &&
+                Battle.CanAssault(p.Kind)).Select(p=>p.Id));
         if ((!Location.IsWinter || Location.WinterExercise) && (led.Length>0 || attackers.Count>0)) skills.Add(assault);
         if (!Location.IsWinter && Has(Kind.Infantry)) skills.Add(blade);
 
@@ -141,7 +140,7 @@ public partial class Main
         {
             var members=view.Members(focus.Number).ToArray();
             var guide=members.Single(p=>p.Id==leader);
-            int following=members.Count(p=>p.CanTakeMission);
+            int following=members.Count(p=>p.CanStartMission);
             target=new(focus,guide,following,members.Length,formation!=null);
         }
         management.AddRange(administration.Where(o=>o.Action switch
@@ -190,7 +189,7 @@ public partial class Main
         if (order.Kind==OrderKind.Ambush) return 1;
         if (order==assault) return Commands.Assault.Count;
         if (CommandedPlatoon(order) is { } target)
-            return target.Anchor.CanLead(CommandMission(order)) ? target.Following+AdditionalUnits(order) : 0;
+            return target.Following+AdditionalUnits(order);
         if (order.Kind==OrderKind.Stop && order.Scope is null or UnitScope.Ground)
             return Commands.AdditionalStops+Commands.Units.Count(p=>order.Scope==null || p.Kind.GroundTroop());
         return Commands.Units.Count(p=>(order.Scope==null || Category(p)==order.Scope) && (order switch
@@ -208,7 +207,7 @@ public partial class Main
 
     private string? Disabled(OrderButton order)
     {
-        if (CommandedPlatoon(order) is { } target && !target.Anchor.CanLead(CommandMission(order)))
+        if (CommandedPlatoon(order) is { Following:0 } && AdditionalUnits(order)==0)
             return "Kein freier Trupp für diesen Auftrag.";
         if (order.Action==Management.Recall && FocusedPlatoon()?.Contact is not { Bypass:false })
             return "Keine Sicherung im Einsatz.";

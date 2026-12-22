@@ -220,15 +220,17 @@ public sealed partial class Attempt
             Fail("Zug aufgelöst");
             return;
         }
-        if (!v.Members(1).Any(p=>p.Id==3 && p.Halted))
+        var guard=v.Members(1).FirstOrDefault(p=>p.Id==3);
+        if (guard==null)
         {
-            Fail("Die Wache hat ihren persönlichen Halt verloren");
+            Fail("Die Wache fehlt im Zug");
             return;
         }
         bool ordered=group.Order is { Task:Mission.Position } && group.Order.Goal==Plan.First;
-        stage=!ordered ? 0 : v.Members(1).Any(p=>p.Cell==Plan.First) ? 2 : 1;
+        bool following=guard.CanFollowPlatoon && guard.Cell.Within(Plan.First,Platoon.Radius);
+        stage=!ordered ? 0 : following && v.Members(1).Any(p=>p.Cell==Plan.First) ? 2 : 1;
         Status=stage==0 ? "Zug zu Punkt 1 schicken" : group.Status(v);
-        Report=$"{Status} · Persönlicher Halt erhalten · {Time(v.Tick)}";
+        Report=$"{Status} · Wache {(following ? "beim Zug" : "zurück")} · {Time(v.Tick)}";
     }
 
     private static bool Moving(Piece p) => p.Directed && p.Target!=null &&

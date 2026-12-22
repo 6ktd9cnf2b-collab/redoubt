@@ -362,8 +362,8 @@ internal static partial class TrafficChecks
                 "Mitgewählte Stellung verhindert Zugauftrag");
             Step(game,side,95);
             Check(Unit(game,side,guide).Cell==goal && Unit(game,side,troop).Cell.Within(goal,Platoon.Radius) &&
-                Unit(game,side,guard) is { CanRelease:true, Cell:{ X:5,Y:3 } } && Unit(game,side,nest).Target==null,
-                "Zughalt bleibt nach Marschbefehl bestehen oder persönliche Stellung verloren");
+                Unit(game,side,guard).Cell.Within(goal,Platoon.Radius) && Unit(game,side,nest).Target==null,
+                "Zugmarsch löst gemeinsamen Halt und persönliche Stellung");
         }
     }
 

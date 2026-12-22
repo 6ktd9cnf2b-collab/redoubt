@@ -431,9 +431,6 @@ public partial class Main
             Ellipse(Screen(cell), Pixels * stats.MinimumRange, new Color(Enemy, .86f), 2);
     }
 
-    private int routesTick = -1;
-    private readonly System.Collections.Generic.Dictionary<(Cell, Cell, int), Cell[]> routes = [];
-
     private void Token(Piece p, bool own, Vector2 size, float zoom, Rect2 badges)
     {
         if (p.Underground(view.Tick))
@@ -489,47 +486,6 @@ public partial class Main
                         view.Platoons.Any(g=>g.Number==p.PlatoonNumber && g.Order?.Task==Mission.Cover) => ShelterTint,
                     _ => p.Automatic!=null || p.Duty!=null ? ShelterTint : Ivory
                 };
-                if (p.Assignment is GunMove || p.Kind.GroundTroop() && !p.WindowOrder && p.Assignment?.Kind != OrderKind.Attack)
-                {
-                    if (routesTick != view.Tick)
-                    {
-                        routes.Clear();
-                        routesTick = view.Tick;
-                    }
-                    int reach = view.StandingHouse(target) && !p.Entering && p.Response==null ? p.Stats.Range :
-                        p.RepairOrder != null ? Battle.PioneerRadius : 0;
-                    var key = (p.Cell, target, reach);
-                    if (!routes.TryGetValue(key, out var path))
-                    {
-                        var occupied = view.Own.Concat(view.Contacts).Where(x => x.Kind != Kind.Biplane)
-                            .OccupiedCells();
-                        var lane = p.Response==null ? Battle.TravelObstacles(view,p) : occupied;
-                        path = (p.Assignment is GunMove ? Battle.GunRoute(view,p.Cell,target) :
-                            p.Station!=null && p.Target==null && p.Response==null ? Battle.FormationRoute(view,p,target) :
-                            p.Assignment is RetreatToPost && p.Response==null ? Battle.RetreatPath(view,p,target,lane) :
-                            p.Assignment is TrenchOrder && p.Response==null
-                            ? Battle.AssaultPath(view,p,target,lane)
-                            : view.Board.Route(p.Cell,target,lane,view.Breaches,reach,p.Garrisoned,
-                                p.Entering || p.Response!=null && view.StandingHouse(target),
-                                p.Response==null ? p.Automatic?.RouteLimit(view,p) : null,occupied)) ?? [];
-                        routes[key] = path;
-                    }
-                    var from = at;
-                    foreach (var next in path)
-                    {
-                        var to = Screen(next);
-                        if (PozieresTrenchMatch && p.Assignment?.Kind==OrderKind.Capture)
-                        {
-                            // Keep the route legible over sunlit chalk.
-                            canvas.DrawDashedLine(from,to,new Color(Ink,.83f),5,6);
-                            canvas.DrawDashedLine(from,to,Ivory,3,6);
-                        }
-                        else canvas.DrawDashedLine(from, to, new Color(shade, .8f), 1.5f, 7);
-                        from = to;
-                    }
-                }
-                else
-                    canvas.DrawDashedLine(at, Screen(target), shade, 1.5f, 7);
                 Ellipse(Screen(target), 10, shade, 2);
             }
         }

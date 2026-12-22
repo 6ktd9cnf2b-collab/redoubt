@@ -59,10 +59,6 @@ public partial class Main
                     slowStep=uphill || snow;
                 }
                 rough|=slowStep;
-                var a=Screen(from);
-                var b=Screen(cell);
-                Line(a,b,new Color(Ink,.68f),3);
-                canvas.DrawDashedLine(a,b,slowStep ? Brass : Mine,1.6f,Math.Min(6,a.DistanceTo(b)*.6f));
                 from=cell;
             }
             string who=selected.Length==1 ? "" : unit.Id==leader ? "Zugspitze   ·   " : "Vorderer Trupp   ·   ";
@@ -74,7 +70,7 @@ public partial class Main
             (true,true)=> "Anstieg und Tiefschnee", (true,false)=>"Anstieg",
             (false,true)=>"Tiefschnee", _=>"Gebahnter Weg"
         };
-        string terrain=!Location.IsWinter ? "Gold   ·   langsamer" : unit.Kind.Artillery()
+        string terrain=!Location.IsWinter ? "Langsame Wegabschnitte" : unit.Kind.Artillery()
             ? "Zerlegen · Transport · Aufbau" : $"{conditions}   ·   Erschöpfung {unit.Fatigue} %";
         if (view.Weather==Conditions.Rain && unit.Kind.GroundTroop())
             terrain=(Location.IsWinter ? terrain+" · " : "")+"Regen · +0,25 s pro offenem Feld";

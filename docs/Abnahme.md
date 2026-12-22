@@ -1921,7 +1921,7 @@ beide Spielseiten. Auf einer verzweigten Linie mit nur einem Ausstieg
 folgen die Angreifer mit und ohne versteckten Verteidiger bis zum
 Sichtkontakt denselben Wegen. Sie überprüfen alle 20 Felder, bekämpfen
 den Verteidiger im Seitenast und reagieren auf spätere Verstärkung.
-Ein persönlicher Haltebefehl bleibt beim Zugrückzug erhalten.
+Der nächste Zugrückzug nimmt auch die zuvor einzeln angehaltenen Trupps mit.
 
 | Prüfablauf | Ergebnis |
 | --- | --- |

@@ -89,8 +89,8 @@ internal static partial class PlatoonChecks
         Piece[] Group()=>g.Observe(Blue).Members(1).ToArray();
         Require(g.Enlist(Blue,[guide,manual,first,second,held])==null &&
             g.Command(Blue,[manual],new(6,8),occupy:true)==null,"Manueller Einzug");
-        g.Order(Blue,[held],OrderKind.Hold);
         Require(g.DirectPlatoon(Blue,1,Mission.Defend,centre)==null,"Verteidigung");
+        g.Order(Blue,[held],OrderKind.Hold);
         Step(g,75);
         var posts = Group();
         string states = string.Join(" ",posts.Select(p=>$"{p.Kind}{p.Cell}>{p.Station}"));

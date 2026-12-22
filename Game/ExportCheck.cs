@@ -632,10 +632,9 @@ public partial class Lobby
                         bool Held(Side army)
                         {
                             var current=original.Observe(army);
-                            // Q selects the single assault platoon in the fire drill.
-                            // V then belongs to that platoon, even after switching sides.
-                            if (original.DrillAttacker==army)
-                                return current.Platoons.Single().Order?.Task==Mission.Hold;
+                            // Q selects every complete platoon, including in free practice.
+                            if (current.Platoons.Length>0)
+                                return current.Platoons.All(g=>g.Order?.Task==Mission.Hold);
                             return current.Own.Any(p=>p.Kind==Kind.Infantry && p.Assignment?.Kind==OrderKind.Hold);
                         }
                         Require(!original.Paused && Held(player),"Stellung halten · "+label);

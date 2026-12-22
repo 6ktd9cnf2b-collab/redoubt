@@ -53,8 +53,9 @@ public partial class Lobby
                 Click(active.DialogButton("Zur Auswahl"));
                 await Frame();
                 Pick(modes[(int)player]);
-                if (game!=null || places[index].Visible || Map==expected || start.Disabled)
-                    throw new Exception("Übungskarte im regulären Spiel");
+                var regular=player==Side.Blue ? expected : FieldExercises.For(expected).Sections;
+                if (game!=null || practice || !places[index].Visible || Map!=regular || start.Disabled)
+                    throw new Exception($"Kartenwechsel im regulären Spiel · {expected.Name}");
             }
             GD.Print(indices.Length==1 ? "LA BOISSELLE OK" : "ÜBUNGSKARTEN OK");
             GetTree().Quit();
@@ -85,7 +86,9 @@ public partial class Main
         bool wood = Location==Somme.Longueval;
         var center = Location.Landmark?.Center ?? (wood ? new Cell(44,17) : new Cell(19,19));
         var unit = view.Own.Where(p=>p.Kind==Kind.Infantry).MinBy(p=>p.Cell.Distance(center))!;
-        if (view.Own.Length!=40 || view.Platoons.Length!=3) throw new Exception("Unvollständige Belegung");
+        if (view.Own.Length!=37 || view.Platoons.Length!=3 ||
+            view.Platoons.Any(g=>view.Members(g.Number).Count()!=Platoon.Limit))
+            throw new Exception("Unvollständige Belegung");
 
         void Look(Cell at, float span)
         {
@@ -149,24 +152,21 @@ public partial class Main
             crater.Center with { X=crater.Center.X+(Player==Side.Blue ? 6 : -6) };
         var unit = view.Own.Where(p=>p.Kind==Kind.Infantry).MinBy(p=>p.Cell.Distance(crater?.Center ?? target))!;
         session.Select([unit.Id],false);
-        // Friendly foot troops can share a passage. Compare the drawn route
-        // with the pre-order preview, including its first-step occupancy rules.
         var expected = Battle.PreviewWalk(view,unit,target)?.Path;
-        if (expected is not { Length:>0 } || expected[^1]!=target)
+        if (expected is not { Length:>0 } || expected[^1]!=target ||
+            crater!=null && (expected.Any(crater.Basin) || !expected.Any(crater.Contains)))
             throw new Exception($"Kein Vorschauweg für {Player} von {unit.Cell} nach {target}");
         foreach (var position in new[]{Screen(target),MiniPoint(target)})
         {
             session.Order([unit.Id],OrderKind.Stop);
             if (session.View.Own.Single(p=>p.Id==unit.Id).Target!=null)
                 throw new Exception("Vorheriges Bewegungsziel noch aktiv");
-            routes.Clear();
             order(position);
             hud.QueueRedraw();
             await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-            if (session.View.Own.Single(p=>p.Id==unit.Id).Target!=target ||
-                !routes.TryGetValue((unit.Cell,target,0),out var path) || !path.SequenceEqual(expected) ||
-                crater!=null && (path.Any(crater.Basin) || !path.Any(crater.Contains)))
-                throw new Exception($"Wegvorschau {Player} von {unit.Cell} nach {target} bei {position}");
+            var ordered=session.View.Own.Single(p=>p.Id==unit.Id);
+            if (ordered.Target!=target || Battle.PreviewWalk(session.View,ordered,target)?.Path.SequenceEqual(expected)!=true)
+                throw new Exception($"Marschziel und Weg {Player} von {unit.Cell} nach {target} bei {position}");
         }
         GD.Print($"FELDWAHL UND WEG OK · {Player}");
     }

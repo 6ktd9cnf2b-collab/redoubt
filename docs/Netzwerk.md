@@ -62,20 +62,22 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 10](../Core/Network/DuelSettings.cs) verwendet Little Endian.
+[Version 11](../Core/Network/DuelSettings.cs) verwendet Little Endian.
 Beide Seiten brauchen dieselbe Version. Zugaufträge beziehen sich auf die
 vollständige Auswahl. Die Prüfsumme umfasst die dauerhafte Zugkennung,
 den aktuellen Bezugstrupp und den Zähler für neue Züge.
 Taktische Pause und Befehlsfolgen bleiben dem lokalen Spiel vorbehalten. Ein
 neuer Zugauftrag löst den gemeinsamen Rückzug auch für die Trupps im
-Graben und im Bunker ab. Version 7 ließ diese Trupps am Posten.
+Graben und im Bunker ab. Ab Version 11 halten Zugmitglieder nach einem
+Einzelauftrag ihre Position bis zur Freigabe oder zum nächsten Zugauftrag.
 
 Das Angebot enthält sieben Bytes. Auf Version, Ort, Spielweise und Gastgeberseite
-folgen die Stufen für Beschuss (0 bis 4) und Wetter (0 bis 3) sowie ein Byte mit
+folgen die Stufen für Beschuss (0 bis 5) und Wetter (0 bis 3) sowie ein Byte mit
 den Schaltern für Häuser, MG-Sektoren und Durchgänge (Bits 0 bis 2).
-Die vier aktiven Beschussstufen lösen alle 10, 7, 4 bzw. 2 Spielsekunden
-einen Einschlag aus. Version 6 verwendete zufällige Zeitfenster und ist
-deshalb mit dem neuen Spieltakt inkompatibel.
+Die Stufen 1 bis 4 lösen alle 10, 7, 4 bzw. 2 Spielsekunden einen
+Einschlag aus. Auf Stufe 5 (Trommelfeuer) bestimmen beide Rechner mit
+dem gemeinsamen Startwert für jede Granate einen Abstand von zwei,
+drei oder vier Takten. Ziel und Herkunft verwenden eine eigene Zufallsfolge.
 Alle sechs Karten und alle Duellarten verwenden diese drei Zusatzbytes.
 Der feste Probeschuss bleibt der freien Übung vorbehalten. Beide Seiten
 bestätigen die angezeigten Regeln und brauchen dieselbe Protokollversion. Ein Baubefehl für

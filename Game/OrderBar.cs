@@ -16,7 +16,7 @@ public partial class Main
         new(OrderKind.Advance,"Vorrücken",Key.M,"Ziel wählen. Unterwegs selbstständig kämpfen und danach weiterziehen."),
         new(OrderKind.Patrol,"Patrouille",Key.U,"Zwei Punkte wählen. Die Trupps laufen zwischen ihnen hin und her."),
         new(OrderKind.Hold,"Stellung",Key.V,"Hier verteidigen. Sanitäter versorgen am Platz. J gibt die Stellung frei."),
-        new(OrderKind.Cover,"Deckung",Key.D,"Freie Deckung aufsuchen. Danach gilt wieder der Zugauftrag oder F2."),
+        new(OrderKind.Cover,"Deckung",Key.D,"Deckung suchen. Zugmitglieder bleiben dort bis zum nächsten Zugauftrag oder J."),
         new(OrderKind.Ambush,"Hinterhalt",Key.H,"Der nächste erreichbare Infanterietrupp wartet nach 3 s unbeobachtet im Haus oder Trichter."),
         new(OrderKind.Capture,"Einnehmen",Key.Z,"Nächstes freies oder gegnerisches Ziel einnehmen. Buchstaben wählen das Ziel direkt."),
         new(OrderKind.Retreat,"Rückzug",Key.T,"Eigene Gräben von vorne auffüllen. Flugzeuge kehren um. Umschalt + T ruft alle Fußtrupps zurück."),
@@ -349,7 +349,6 @@ public partial class Main
         var after=session.View;
         ConfirmOrder(after);
         view=after;
-        routes.Clear();
         Notify(result);
     }
 
@@ -364,7 +363,6 @@ public partial class Main
             Notify(session.Submit(new(PlayerAction.Rejoin,Units:[..session.Selection])) ??
                 (session.Planning ? "Rückkehr geplant" : "Zurück zum Zug"));
             view=session.View;
-            routes.Clear();
             return;
         }
         if (order==blade) { ToggleBayonet(); return; }
@@ -417,7 +415,6 @@ public partial class Main
         {
             Notify(IssueOrder(Participants(list),kind,zone,append:append || session.Planning && appendDraft));
             view = session.View;
-            routes.Clear();
         }
         else if (session.Selection.Count == 0)
             Notify("Zuerst eine Einheit wählen");
@@ -435,7 +432,6 @@ public partial class Main
             var after=session.View;
             ConfirmOrder(after);
             view=after;
-            routes.Clear();
             Notify(result);
             return true;
         }
@@ -462,7 +458,6 @@ public partial class Main
             Notify(ids.Length>0 ? IssueOrder(ids,OrderKind.Assault) :
                 key.ShiftPressed ? "Keine geführten Züge" : "Infanterie, Flammenwerfer oder Zug wählen");
             view=session.View;
-            routes.Clear();
             return true;
         }
         if (directKeys.Contains(key.Keycode))

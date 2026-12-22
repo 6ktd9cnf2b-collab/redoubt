@@ -47,7 +47,7 @@ public sealed record Lesson(LessonStart Start, string Title, Scenario Map, Battl
     public string RecordKey => FormattableString.Invariant(
         $"{Start.Id}/{Start.Version}/{Start.Seed}/{Start.Side}/{Start.Mode}/{Start.Opponent}/{Start.Level}/{Start.Part}")+(Start.Unbound ? "/frei" : "")+
         (Options==default ? "" : $"/regeln-{(byte)Options.Artillery}-{(byte)Options.Weather}-{Options.Flags}")+
-        (Options.Artillery==Intensity.Off ? "" : $"-{Options.ShellIntervalSeconds}s");
+        (Options.FixedShellIntervalSeconds switch { 0=>"", null=>"-2-4ticks", int seconds=>$"-{seconds}s" });
 
     public SampleSet Set => Start.Source==RunSource.Player ? SampleSet.Human : Partition;
 
@@ -140,7 +140,7 @@ public static partial class LessonBook
         new(Sections,1,TwoSections),
         new(Drum,1,Fire,false), new(Line,1,Fire,false), new(Hide,1,Ambush),
         new(Mass,3,Platoons), new(Race,1,Score), new(Route,1,Detour,false),
-        new(Leader,1,Relief,false), new(Release,1,Orders,false), new(Aid,1,Medics,false),
+        new(Leader,2,Relief,false), new(Release,1,Orders,false), new(Aid,1,Medics,false),
         new(Passage,2,MarchPast,false), new(Bounds,1,Leapfrog,false)
     ];
 
