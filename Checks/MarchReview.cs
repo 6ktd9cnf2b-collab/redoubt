@@ -8,7 +8,7 @@ internal static partial class TrafficChecks
         Battle Start(Cell end,MarchTactic tactic=MarchTactic.Flexible)
         {
             var g=Course(side);
-            var ids=column.Take(9).Select((c,i)=>Place(g,side,c,i==0 ? Kind.Officer : Kind.Infantry)).ToArray();
+            var ids=column.Take(9).Select((c,i)=>Place(g,side,c,Kind.Infantry)).ToArray();
             Check(g.Enlist(side,ids)==null && g.SetTactic(side,1,tactic)==null &&
                 g.DirectPlatoon(side,1,Mission.Position,end)==null,"Marsch zur Lageprüfung");
             return g;
@@ -50,14 +50,14 @@ internal static partial class TrafficChecks
         Step(detour,side);
         Check(Group(detour).Contact is { Bypass:true },"Erster Umweg fehlt");
         var view=detour.Observe(side);
-        var officer=Unit(detour,side,2);
-        var path=Battle.FormationRoute(view,officer,new(24,6))!;
+        var guide=Unit(detour,side,2);
+        var path=Battle.FormationRoute(view,guide,new(24,6))!;
         // The second post covers the bend but cannot reach the direct road.
         Cell bend=path.MaxBy(c=>Math.Abs(c.Y-6));
         Cell second=new(17,bend.Y<6 ? 0 : 12);
         Place(detour,side,new(21,second.Y));
         Nest(detour,second);
-        var direct=view.Board.Route(officer.Cell,new(24,6),new HashSet<Cell>(),view.Breaches)!;
+        var direct=view.Board.Route(guide.Cell,new(24,6),new HashSet<Cell>(),view.Breaches)!;
         Check(path.Any(c=>c.Within(second,4)) && direct.All(c=>!c.Within(second,4)),
             "Teststellung bedroht ausschließlich den Umweg");
         Step(detour,side);
@@ -96,7 +96,7 @@ internal static partial class TrafficChecks
         Nest(danger,new(11,3));
         Step(danger,side);
         Check(Group(danger) is { Bound:null,Contact:null,Order.Goal:var end } && end==goal &&
-            Group(danger).ResumeAt>danger.Tick,"Unmittelbare Gefahr für den Offizier ignoriert");
+            Group(danger).ResumeAt>danger.Tick,"Unmittelbare Gefahr für den Zug ignoriert");
 
         var impact=Start(goal);
         Approach(impact);

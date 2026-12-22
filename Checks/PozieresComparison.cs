@@ -47,7 +47,7 @@ internal static class PozieresComparison
             (flank ? c.Y is 23 or 24 && Math.Abs(c.X-39)<=2 :
             (c.X-39)*dx>=5 && (c.X-39)*dx<=9 && Math.Abs(c.Y-26)<=2))
             .OrderBy(c=>c.Distance(flank ? new(39,23) : new(39+dx*6,26))).Take(8).ToArray();
-        for (int i=0;i<cells.Length;i++) game.Add(side,i==0 ? Kind.Officer : Kind.Infantry,cells[i],0);
+        for (int i=0;i<cells.Length;i++) game.Add(side,Kind.Infantry,cells[i],0);
         var attackers=game.Observe(side).Own.Where(p=>p.Kind.GroundTroop()).ToArray();
         if (game.Enlist(side,attackers.TakeLast(cells.Length).Select(p=>p.Id))!=null ||
             game.SetTactic(side,1,tactic)!=null || game.DirectPlatoon(side,1,Mission.Position,goal)!=null)

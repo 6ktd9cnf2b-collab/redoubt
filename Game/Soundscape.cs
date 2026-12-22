@@ -62,7 +62,7 @@ public partial class Main
     {
         if (!hasOutput || Stopped || view.Tick<nextOrder || Sounds.Gain(Sound.Master)<=0 ||
             sources.Any(s=>s.Id is Sound.Order or Sound.Move && s.Player.Playing)) return;
-        // The officer can receive a new destination before any individual target changes.
+        // The guide can receive a new destination before any individual target changes.
         var platoon=after.Platoons.Except(view.Platoons).FirstOrDefault();
         var changed=platoon?.Leader is int leader ? after.Own.Where(p=>p.Id==leader) : after.Own.Except(view.Own);
         var unit=changed.Where(p=>session.Selection.Contains(p.Id) && !p.Underground(after.Tick))

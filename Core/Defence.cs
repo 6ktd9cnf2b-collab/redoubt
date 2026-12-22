@@ -30,7 +30,7 @@ public sealed partial class Battle
             WreckAnchor(at)!=null || BehindTree(at,from) || NearSandbags(unit,units);
     }
 
-    private void ArrangeDefence(Piece officer, Piece[] members, Cell centre, BattleView view,
+    private void ArrangeDefence(Piece guide, Piece[] members, Cell centre, BattleView view,
         HashSet<Cell> occupied, HashSet<Cell> reserved)
     {
         // The order fixes the area. A change of post must not move the circle.
@@ -49,7 +49,7 @@ public sealed partial class Battle
         }
         var area = Nearby(centre,Platoon.Radius).Where(c=>board.Open(c) || view.StandingHouse(c))
             .ToDictionary(c=>c,Exposure);
-        bool Posted(Piece p) => Available(p) && !(p.Treating!=null && p.Cell.Within(officer.Cell,AidRadius));
+        bool Posted(Piece p) => Available(p) && !(p.Treating!=null && p.Cell.Within(guide.Cell,AidRadius));
         var assigned = new List<(Cell Cell,Kind Kind)>();
         foreach (var member in members.Where(p=>!Posted(p)))
         {
@@ -90,7 +90,7 @@ public sealed partial class Battle
         foreach (var member in pending.OrderByDescending(p=>p.DefenceHouse)
             .ThenBy(p=>area.GetValueOrDefault(p.Cell,exposed))
             .ThenBy(p=>p.Station is Cell c ? area.GetValueOrDefault(c,exposed) : exposed)
-            .ThenByDescending(p=>p.Id==officer.Id))
+            .ThenByDescending(p=>p.Id==guide.Id))
         {
             if (!member.Cell.Within(centre,member.Joining ? 4 : Platoon.Radius))
             {
@@ -104,7 +104,7 @@ public sealed partial class Battle
             (int Exposure,bool Outside,bool Move,int Cost) Rank((Cell Cell,int Crowd) place)
             {
                 var (c,crowd) = place;
-                int gap = Math.Abs(c.Distance(centre)-(member.Id==officer.Id ? 0 : 3));
+                int gap = Math.Abs(c.Distance(centre)-(member.Id==guide.Id ? 0 : 3));
                 int cost = c==member.Station ? 0 :
                     c.Distance(member.Cell)+8*crowd+(area[c]==exposed ? 0 : 2*gap);
                 return (area[c],guard && !zone!.Contains(c),c!=member.Cell,cost);

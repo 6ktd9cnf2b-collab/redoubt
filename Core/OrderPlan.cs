@@ -123,10 +123,10 @@ public sealed partial class Session
             int id=group.Leader!.Value;
             var members=view.Members(group.Number).ToArray();
             if (!members.Any(p=>p.CanTakeMission)) return true;
-            var officer=members.Single(p=>p.Id==id);
-            if (officer.Halted || group.Order is { } job && job.Task switch
+            var guide=members.Single(p=>p.Id==id);
+            if (guide.Halted || group.Order is { } job && job.Task switch
             {
-                Mission.Position => officer.Cell!=job.Goal,
+                Mission.Position => guide.Cell!=job.Goal,
                 Mission.Capture => view.Control[job.Zone]!=view.Side || view.Captures[job.Zone].Contested,
                 Mission.Assault => job.Sweep?.Secured!=true,
                 Mission.Attack => members.Any(p=>p.Assignment is PlatoonAttack),
@@ -203,9 +203,9 @@ public sealed partial class Session
         }
     }
 
-    internal string? Defend(int number,Piece officer)
+    internal string? Defend(int number,Piece guide)
     {
-        var result=Match.DirectPlatoon(Player,number,Mission.Defend,officer.Cell);
+        var result=Match.DirectPlatoon(Player,number,Mission.Defend,guide.Cell);
         if (result==null) ReplaceSteps([], [View.Platoons.Single(g=>g.Number==number).Identity]);
         return result;
     }

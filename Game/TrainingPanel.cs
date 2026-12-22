@@ -6,7 +6,7 @@ using System.Linq;
 
 public partial class Main
 {
-    private static readonly Kind[] Recruits = [Kind.Infantry,Kind.Sniper,Kind.Flame,Kind.Pioneer,Kind.Officer,Kind.Medic];
+    private static readonly Kind[] Recruits = [Kind.Infantry,Kind.Sniper,Kind.Flame,Kind.Pioneer,Kind.Medic];
     private static readonly Kind[] IndividualRecruits = Recruits.Where(k=>!k.PlatoonOnly()).ToArray();
     private static readonly Kind[] Guns = [Kind.Light,Kind.Field,Kind.Heavy];
     private static readonly Kind[] Aircraft = [Kind.Biplane];
@@ -15,49 +15,41 @@ public partial class Main
         Kind.Factory => Guns, Kind.Airfield => Aircraft, _ => IndividualRecruits
     };
     private static readonly int[] Quantities = [1,5,10];
-    private static readonly Kind[] PlatoonRecruits = Recruits.Where(k=>k!=Kind.Officer).ToArray();
+    private static readonly Kind[] PlatoonRecruits = Recruits;
     private int firstBatch;
-    private Piece? TrainingOfficer()
+    private Piece? TrainingAnchor()
     {
         if (Location.IsJournal || blueprint!=null || Targeting || session.Selection.Count==0) return null;
-        var officer = view.Own.FirstOrDefault(p=>p.Kind==Kind.Officer && p.Ready(view.Tick) &&
-            session.Selection.Contains(p.Id));
-        if (officer==null) return null;
-        if (officer.PlatoonNumber==null) return session.Selection.Count==1 ? officer : null;
-        return Battle.SelectedPlatoon(view,session.Selection)!=null ? officer : null;
+        var group=Battle.SelectedPlatoon(view,session.Selection);
+        return group==null ? null : view.Own.Single(p=>p.Id==group.Leader);
     }
 
     private static int BatchSize(int button, int places) =>
         button>0 && Quantities[button-1]>=places ? 0 :
         button==Quantities.Length-1 ? places : Math.Min(places,Quantities[button]);
 
-    private void TrainFor(Piece officer, Kind kind, int count)
+    private void TrainFor(Piece guide, Kind kind, int count)
     {
-        var error = session.Submit(new(PlayerAction.Recruit,(int)kind,count,[officer.Id]));
-        RecordInput(view.Tick,$"TrainForOfficer {count} {kind}",[officer.Id],error ?? "OK",training:true);
+        var error = session.Submit(PlayerCommand.Recruit(guide.PlatoonNumber!.Value,kind,count));
+        RecordInput(view.Tick,$"TrainForPlatoon {count} {kind}",[guide.Id],error ?? "OK",training:true);
         view = session.View;
-        var group = view.Own.Single(p=>p.Id==officer.Id).PlatoonNumber;
+        var group = view.Own.Single(p=>p.Id==guide.Id).PlatoonNumber;
         Notify(error ?? (duel!=null ? $"{count} × {kind.Info().Name} vorgemerkt" :
             $"{group}. Zug   ·   {count} × {kind.Info().Name} bestellt"));
     }
 
-    private bool OfficerClick(bool right)
+    private bool ReinforcementClick(bool right)
     {
-        if (right || cursor.Y<CardDeckTop || TrainingOfficer() is not Piece officer) return false;
-        if (cursor.Y<OfficerCard(0).Position.Y || MiniMap.HasPoint(cursor))
+        if (right || cursor.Y<CardDeckTop || TrainingAnchor() is not Piece guide) return false;
+        if (cursor.Y<ReinforcementCard(0).Position.Y || MiniMap.HasPoint(cursor))
             return false;
-        if (OfficerPlanCard.HasPoint(cursor))
-        {
-            OpenPlanner(officer);
-            return true;
-        }
         for (int i=0;i<PlatoonRecruits.Length;i++)
         for (int q=0;q<Quantities.Length;q++)
-            if (OfficerButton(i,q).HasPoint(cursor))
+            if (ReinforcementButton(i,q).HasPoint(cursor))
             {
                 var kind = PlatoonRecruits[i];
                 int count = BatchSize(q,view.PlacesFor(FocusedPlatoon(),kind));
-                if (count>0) TrainFor(officer,kind,count);
+                if (count>0) TrainFor(guide,kind,count);
                 return true;
             }
         return true;
@@ -95,19 +87,18 @@ public partial class Main
     internal int BatchSlots => Math.Max(1,(int)((Size.X-634)/100));
     private Rect2 QueueArrow(bool forward) => BarButton(forward ? 494+BatchSlots*100 : 460,29);
     internal Rect2 BatchRect(int i) => BarButton(494+i*100,95);
-    private int OfficerCardCount => PlatoonRecruits.Length+(Commands.Platoon==null ? 1 : 0);
-    internal Rect2 OfficerPlanCard => Commands.Platoon==null ? OfficerCard(PlatoonRecruits.Length) : default;
-    private Rect2 OfficerCard(int i)
+    private int ReinforcementCardCount => PlatoonRecruits.Length;
+    private Rect2 ReinforcementCard(int i)
     {
         float margin=SquadStrip ? 15 : 0;
-        float step=(Size.X-Rail-4-2*margin)/OfficerCardCount;
+        float step=(Size.X-Rail-4-2*margin)/ReinforcementCardCount;
         float y=CardDeckTop+(SquadStrip ? 27 : 28);
         return new(Rail+margin+i*step,y,step-5,Size.Y-(SquadStrip ? 10 : 5)-y);
     }
 
-    private Rect2 OfficerButton(int i,int q)
+    private Rect2 ReinforcementButton(int i,int q)
     {
-        var card=OfficerCard(i);
+        var card=ReinforcementCard(i);
         float w=(card.Size.X-64)/3;
         return new(card.Position.X+62+q*w,card.End.Y-(SquadStrip ? 17 : 21),w-4,SquadStrip ? 16 : 18);
     }
@@ -131,9 +122,9 @@ public partial class Main
             Choose(kind);
             return;
         }
-        if (kind.Trained() && kind!=Kind.Officer && TrainingOfficer() is Piece officer)
+        if (kind.Trained() && TrainingAnchor() is Piece guide)
         {
-            TrainFor(officer,kind,1);
+            TrainFor(guide,kind,1);
             return;
         }
         if (kind.PlatoonOnly())
@@ -236,7 +227,7 @@ public partial class Main
         Text(line==null ? title : $"WARTESCHLANGE    {line.Count}",217,y+14,11,Brass);
         if (Progress(post) is Production current)
         {
-            string state = current.Delay ?? $"{current.Product.Info().Name}    ·    {current.Seconds} s";
+            string state = current.Delay ?? $"{(line?.Batches[0].Stats ?? current.Product.Info()).Name}    ·    {current.Seconds} s";
             Text(state,217,y+27,12,current.Delay==null ? Ivory : Enemy);
             ProgressBar(new(217,y+Bar-5),221,current);
         }
@@ -277,8 +268,8 @@ public partial class Main
                 else Text($"×{job.Count}",c.X+6,c.Y+4,13,Ivory,true);
                 Text("×",rect.End.X-12,c.Y+5,15,over && cursor.X>rect.End.X-24 ? Enemy : Muted,true);
                 if (over)
-                    hint = job.CanPlan ? "Klick   ·   Zugvorlage für den nächsten Offizier wählen oder ändern" :
-                        $"{job.Count} × {Ordnance.Name(job.Kind,post.Side)}   ·   {job.Kind.Info().Hint}";
+                    hint = job.CanPlan ? "Klick   ·   Zugvorlage ändern" :
+                        $"{job.Count} × {Ordnance.Name(job.Kind,post.Side)}   ·   {job.Stats.Hint}";
             }
         }
         var close = CloseSchool;
@@ -297,7 +288,7 @@ public partial class Main
         if ((cursor.Y<Header || InSidebar(cursor)) && PanelHint() is string panel) hint=panel;
         if (showStop && BarrageStop.HasPoint(cursor))
             hint = "Alle eigenen Feueraufträge der Artillerie beenden";
-        DeckText = PlannerOpen ? "Beim Ausbildungsende prüft der Offizier, welche Infanterie frei, in Sicht und erreichbar ist." :
+        DeckText = PlannerOpen ? "Nach der Aufstellung schließt sich erreichbare freie Infanterie aus der Nähe an." :
             messageTime>0 ? message : hint;
         Text(DeckText,Rail+2,DeckTop+56,14,Ivory,maxWidth:Size.X-Rail-14);
     }
@@ -308,7 +299,7 @@ public partial class Main
     {
         if (BuildingMenu is not BuildMenuLayout menu || menu.Site.Id!=post.Id) return null;
         if (post.Kind==Kind.Barracks && menu.Plan.HasPoint(cursor))
-            return "Einen Offizier mit Zugvorlage ausbilden oder freie Infanterie übernehmen.";
+            return "Zug nach Vorlage aufstellen und bei Bedarf freie Infanterie übernehmen.";
         int row=menu.RowAt(cursor);
         if (row<0) return null;
         var kind=Products(post.Kind)[row];
@@ -335,23 +326,9 @@ public partial class Main
         var types=PlatoonRecruits;
         var group=FocusedPlatoon();
         bool strip=SquadStrip;
-        var box=OfficerPlanCard;
-        if (box.HasArea())
-        {
-            Fill(box,box.HasPoint(cursor) ? Hover : strip ? new Color(Bronze,.08f) : Active);
-            Frame(box,box.HasPoint(cursor) ? Mine : strip ? Bronze : Brass);
-            float x=box.GetCenter().X, y=box.Position.Y;
-            Text("Zug planen   ›",x,y+13,12,Brass,true);
-            Text("Vorlage wählen",x,y+27,12,Ivory,true);
-            bool ready=view.Own.Any(p=>p.Kind==Kind.Barracks && p.Ready(view.Tick));
-            bool full=!view.CanFormPlatoon;
-            Text(full ? "Zehn Züge erreicht" : ready ? $"Bis zu {Platoon.Limit} Trupps" :
-                "N   Kaserne bauen",x,y+(strip ? 39 : 41),12,ready && !full ? Mine : Enemy,true);
-            if (box.HasPoint(cursor)) hint="Zugvorlage wählen, speichern oder freie Infanterie übernehmen.";
-        }
         for (int i=0; i<types.Length; i++)
         {
-            var card = OfficerCard(i);
+            var card = ReinforcementCard(i);
             var kind = types[i];
             int places = view.PlacesFor(group,kind);
             var stats = Location.Info(kind);
@@ -373,7 +350,7 @@ public partial class Main
             Text($"{cost}  ·  {stats.Seconds} s",pos.X+62,pos.Y+23,11,strip ? Bronze : Muted);
             for (int j=0;j<Quantities.Length;j++)
             {
-                var r = OfficerButton(i,j);
+                var r = ReinforcementButton(i,j);
                 int count = BatchSize(j,places);
                 if (count==0)
                 {

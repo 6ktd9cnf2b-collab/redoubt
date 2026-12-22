@@ -64,7 +64,7 @@ internal static class FreePracticeChecks
                 before.Platoons.Length==0,"Winteraufstellung "+label);
             Check(match.SetAutonomy(initial,Autonomy.Independent)==null,"Stufe 4");
         }
-        else Check(before.Own.Length==40 && before.Platoons.Length==3,"drei Züge "+label);
+        else Check(before.Own.Length==37 && before.Platoons.Length==3,"drei Züge "+label);
         session.Select([unit.Id],false);
         Check(session.StoreGroup(0) && session.SwitchSide() && session.Player==initial.Other() &&
             session.Selection.Count==0 && !session.RecallGroup(0),"getrennte Auswahl "+label);

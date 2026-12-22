@@ -31,7 +31,7 @@ public sealed record MarchReport(string Tactic,int? OrderTicks,int AtGoal,int He
         var game=new Session(lesson with { Start=lesson.Start with { Source=RunSource.Check } });
         if (game.Match.SetTactic(game.Player,1,tactic) is string error)
             throw new ArgumentException(error,nameof(tactic));
-        game.Order([2],OrderKind.Advance,point:lesson.Plan.First);
+        game.Order(game.View.Members(1).Select(p=>p.Id),OrderKind.Advance,point:lesson.Plan.First);
         while (!game.Ended)
         {
             game.Step();
@@ -55,7 +55,7 @@ public sealed partial class Attempt
 
     private void ObserveMarch(int tick,Side side,Platoon before,Platoon after)
     {
-        if (side!=Start.Side || after.Leader!=2) return;
+        if (side!=Start.Side || after.Number!=1) return;
         if (MarchOrdered(after)) orderedAt??=tick-1;
         if (orderedAt!=null)
         {
@@ -89,14 +89,14 @@ public sealed partial class Attempt
 
     private void MarchPast(BattleView view)
     {
-        var platoon=view.Platoons.FirstOrDefault(g=>g.Leader==2);
+        var platoon=view.Platoons.FirstOrDefault(g=>g.Number==1);
         bool legacy=Start is { Id:LessonBook.Passage,Version:1 };
         // Only the original infantry contributes. A new recruit does not
         // restore lost health or take a missing squad's place at the marker.
         int health=0, members=0, near=0;
         foreach (var p in view.Own)
         {
-            if (p.Id==2 || !p.Kind.GroundTroop() || !legacy && p.Id>=3+MarchReport.Squads) continue;
+            if (!p.Kind.GroundTroop() || !legacy && p.Id>=2+MarchReport.Squads) continue;
             health+=p.Health;
             if (p.PlatoonNumber!=(platoon?.Number ?? 1)) continue;
             members++;
@@ -107,7 +107,7 @@ public sealed partial class Attempt
             // Count arrival after movement, even if a new order cancels
             // the handoff before the next tick. A casualty is no arrival.
             if (platoon?.Bound is { } bound && bound.Started!=lastArrival &&
-                bound.AtPosts(view.Own.Single(p=>p.Id==2),view.Members(platoon.Number)))
+                bound.AtPosts(view.Own.Single(p=>p.Id==platoon.Leader),view.Members(platoon.Number)))
             {
                 completedBounds++;
                 lastArrival=bound.Started;
@@ -122,10 +122,10 @@ public sealed partial class Attempt
         }
         if (platoon==null || members<6)
         {
-            Fail(platoon==null ? "Der Offizier fehlt." : "Weniger als sechs Trupps im Zug.");
+            Fail(platoon==null ? "Der Zug fehlt." : "Weniger als sechs Trupps im Zug.");
             return;
         }
-        bool arrived=near>=6 && platoon.Screen==null && view.Own.Single(p=>p.Id==2).Cell==Plan.First;
+        bool arrived=near>=6 && platoon.Screen==null && view.Own.Single(p=>p.Id==platoon.Leader).Cell==Plan.First;
         stage=!MarchOrdered(platoon) ? 0 : arrived ? 2 : 1;
         Status=$"{platoon.Status(view)} · {near}/8 am Ziel";
         if (legacy)

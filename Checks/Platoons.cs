@@ -39,11 +39,8 @@ internal static partial class PlatoonChecks
     {
         OrderPlans();
         Templates();
-        SuccessionChecks();
-        DirectTraining();
         Defence();
         CoveredHits();
-        Training();
         Membership();
         Numbers();
         Scenarios();
@@ -67,9 +64,6 @@ internal static partial class PlatoonChecks
             AttackAndSecure(side);
             MixedAttack(side);
         }
-        Casualties();
-        Transfers();
-        LastSurvivor();
         Planning();
         Medicine();
         Contacts();
@@ -77,53 +71,19 @@ internal static partial class PlatoonChecks
         Console.WriteLine("Züge, Wiederanschluss, Ersatz und Versorgung bestanden.");
     }
 
-    private static void Training()
-    {
-        foreach (var map in Somme.Maps.Concat(Somme.TrenchMaps))
-        foreach (var side in new[]{Blue,Gold})
-        {
-            var game = map.Create();
-            BattleView View() => game.Observe(side);
-            var site = map.Board.Cells().First(c=>Battle.PlacementError(View(),Kind.Barracks,c)==null &&
-                Board.Cardinal(c).All(map.Board.Open));
-            int school = Add(game,Kind.Barracks,site,side);
-            int supply = View().Supply;
-            Require(game.Build(side,Kind.Officer,site)==null && game.Train(side,school,Kind.Medic,5)==null &&
-                game.Train(side,school,Kind.Officer,10)==null && View().Supply==supply-100,"Spezialisten bestellen");
-            Require(game.CancelTraining(side,school,2,true) && View().Training[school].Count==6,"Storno");
-            Step(game,8*Battle.TicksPerSecond);
-            var officer = View().Own.Single(p=>p.Kind==Kind.Officer);
-            Require(officer.Health==85 && officer.Grade is >=0 and <=2 && View().Supply==supply-100-70+8*Battle.BaseIncome,
-                "Ausbildung oder Kosten");
-            Step(game,6*Battle.TicksPerSecond);
-            Require(View().Own.Any(p=>p.Kind==Kind.Medic && p.Health==80 && p.Stats.Power==0),"Sanitäter fehlt");
-            Require(officer.Name==View().Own.Single(p=>p.Id==officer.Id).Name,"Wechselnder Dienstgrad");
-            var medic = View().Own.First(p=>p.Kind==Kind.Medic);
-            game.Order(side,[medic.Id],OrderKind.Capture,0);
-            Require(View().Own.Single(p=>p.Id==medic.Id).Assignment==null,"Sanitäter erobert");
-        }
-        var grades = Enumerable.Range(1,80).Select(seed=>
-        {
-            var g = Field(seed:seed);
-            int id = Add(g,Kind.Officer,new(4,4));
-            return g.Observe(Blue).Own.Single(p=>p.Id==id).Grade;
-        });
-        Require(grades.Distinct().Count()==3,"Rangvarianten");
-    }
-
     private static void Membership()
     {
         var g = Field();
-        var officer = Add(g,Kind.Officer,new(6,8));
-        var ids = Enumerable.Range(0,12).Select(i=>Add(g,i==11 ? Kind.Pioneer : Kind.Infantry,
+        var guide = Add(g,Kind.Infantry,new(6,8));
+        var ids = Enumerable.Range(0,11).Select(i=>Add(g,i==10 ? Kind.Pioneer : Kind.Infantry,
             new(3+2*(i%6),6+4*(i/6)))).ToArray();
-        var extra = Add(g,Kind.Officer,new(2,7));
+        var extra = Add(g,Kind.Infantry,new(2,7));
         BattleView View()=>g.Observe(Blue);
         var before = View();
-        Require(g.Enlist(Blue,[officer,..ids])==null && View().Members(1).Count()==13 &&
-            before.Platoons.Length==0 && before.Own.All(p=>p.PlatoonNumber==null),"12 + 1 oder alte Ansicht");
-        Require(g.Enlist(Blue,[officer,1])!=null && g.Enlist(Blue,[extra,ids[0]])!=null &&
-            View().Platoons.Length==1 && View().Members(1).Count()==13,"Überbelegung oder Doppelmitglied");
+        Require(g.Enlist(Blue,[guide,..ids])==null && View().Members(1).Count()==12 &&
+            before.Platoons.Length==0 && before.Own.All(p=>p.PlatoonNumber==null),"12 oder alte Ansicht");
+        Require(g.Enlist(Blue,[guide,1])!=null && g.Enlist(Blue,[extra,ids[0]])!=null &&
+            View().Platoons.Length==1 && View().Members(1).Count()==12,"Überbelegung oder Doppelmitglied");
         g.Order(Blue,[ids[0]],OrderKind.Hold);
         g.Command(Blue,[ids[1]],null);
         g.SetAutonomy(Blue,Autonomy.Independent);
@@ -135,12 +95,12 @@ internal static partial class PlatoonChecks
         {
             g.Advance();
             var members = View().Members(1).ToArray();
-            Require(members.Length==13 && TrafficChecks.SeparateStops(members,g.Tick) && members.All(p=>p.Duty==null),
+            Require(members.Length==12 && TrafficChecks.SeparateStops(members,g.Tick) && members.All(p=>p.Duty==null),
                 "Stapel oder Eingriff von Stufe 4");
             Require(members.Where(p=>p.Id==ids[0] || p.Id==ids[1]).All(p=>p.CanRelease &&
                 p.Cell==before.Own.Single(o=>o.Id==p.Id).Cell),"V oder S überschrieben");
         }
-        Require(View().Own.Single(p=>p.Id==officer).Cell==new Cell(21,8),"Offizier kommt nicht an");
+        Require(View().Platoons.Single().Rally==new Cell(21,8),"Zug kommt nicht an");
         g.Release(Blue,ids);
         Step(g,150);
         var end = View().Members(1).ToArray();
@@ -153,53 +113,18 @@ internal static partial class PlatoonChecks
 
     private static void Numbers()
     {
-        var game=Field(28);
-        foreach (var side in new[]{Gold,Blue})
+        foreach (var side in new[]{Blue,Gold})
         {
-            int y=side==Blue ? 6 : 21;
-            int school=Add(game,Kind.Barracks,new(2,y),side);
-            int[] officers=Enumerable.Range(0,11).Select(i=>Add(game,Kind.Officer,new(4+2*i,y),side)).ToArray();
-            int[] units=Enumerable.Range(0,11).Select(i=>Add(game,Kind.Infantry,new(4+2*i,y+1),side)).ToArray();
-            BattleView View()=>game.Observe(side);
-            Require(game.TrainForOfficer(side,officers[0],Kind.Pioneer,2)==null,"Erster Zug durch Ausbildung");
-            for (int i=1;i<10;i++)
-                Require(game.Enlist(side,[officers[i],units[i]])==null,"Zug bilden");
-            var before=View();
-            Require(before.Platoons.Select(g=>g.Number).SequenceEqual(Enumerable.Range(1,10)) &&
-                game.Enlist(side,[officers[10],units[10]])!=null &&
-                game.TrainForOfficer(side,officers[10],Kind.Infantry)!=null &&
-                View().Own.SequenceEqual(before.Own) && View().Training[school]==before.Training[school] &&
-                View().Supply==before.Supply && View().PlacesFor(null,Kind.Infantry)==0,"Elfter Zug");
-            Require(game.Enlist(side,[officers[9],units[0]])==null &&
-                game.TrainForOfficer(side,officers[9],Kind.Medic)==null,"Bestehenden zehnten Zug erweitern");
+            var game=Field();
+            int[] ids=Enumerable.Range(0,11).Select(i=>Add(game,Kind.Infantry,new(4+2*i,7),side)).ToArray();
+            foreach (int id in ids.Take(10)) Require(game.Enlist(side,[id])==null,"Zug bilden");
+            var old=game.Observe(side);
+            Require(!old.CanFormPlatoon && game.Enlist(side,[ids[10]])!=null,"Zuggrenze");
+            Require(game.Disband(side,3)==null && game.Enlist(side,[ids[10]])==null,"Nummer freigeben");
+            var now=game.Observe(side);
+            Require(now.Platoons[2].Number==3 && now.Platoons[2].Identity!=old.Platoons[2].Identity &&
+                now.Platoons[9]==old.Platoons[9],"Wiedervergabe ohne Umnummerierung");
         }
-        var old=game.Observe(Blue);
-        int barracks=old.Training.Keys.Single();
-        int leader=old.Own.Last(p=>p.Kind==Kind.Officer).Id;
-        int recruit=old.Own.Last(p=>p.Kind==Kind.Infantry).Id;
-        Require(game.Disband(Blue,1)==null && game.Enlist(Blue,[leader,recruit])==null,"Nummer erneut vergeben");
-        var current=game.Observe(Blue);
-        Require(current.Platoons[0].Leader==leader && current.Platoons[9]==old.Platoons[9] &&
-            current.Training[barracks].ReadyAt==old.Training[barracks].ReadyAt &&
-            current.Training[barracks].Batches[0]==new Batch(Kind.Pioneer,2) &&
-            current.Pending(10,Kind.Medic)==1 && old.Pending(1,Kind.Pioneer)==2 &&
-            game.Observe(Gold).Pending(1,Kind.Pioneer)==2,"Fremde Bestellungen bei Wiedervergabe");
-        Require(game.CancelTraining(Blue,barracks,0,false),"Alte Bestellung kürzen");
-        Step(game,Kind.Pioneer.Info().BuildTicks);
-        Require(game.Observe(Blue).Own.Single(p=>p.Kind==Kind.Pioneer).PlatoonNumber==null &&
-            game.Observe(Gold).Own.Single(p=>p.Kind==Kind.Pioneer).PlatoonNumber==1 &&
-            game.Observe(Blue).Platoons[0].Strength.SequenceEqual([Kind.Infantry]),"Lieferung nach Auflösung");
-
-        game=Field();
-        int first=Add(game,Kind.Officer,new(8,8),hp:1);
-        Add(game,Kind.Barracks,new(2,8));
-        Add(game,Kind.Nest,new(8,9),Gold);
-        Require(game.TrainForOfficer(Blue,first,Kind.Pioneer)==null,"Ausbildung vor Verlust");
-        game.Advance();
-        int next=Add(game,Kind.Officer,new(17,8));
-        Require(game.TrainForOfficer(Blue,next,Kind.Medic,12)==null &&
-            game.Observe(Blue).Pending(1,Kind.Pioneer)==0 && game.Observe(Blue).Pending(1,Kind.Medic)==12,
-            "Neue Nummer nach Verlust des letzten Mitglieds");
     }
 
     private static void Scenarios()
@@ -216,25 +141,25 @@ internal static partial class PlatoonChecks
             BattleView View()=>game.Observe(side);
             var start = View();
             var places = start.Board.Cells().Where(c=>start.Board.Open(c) && !start.Board.Trenches.Contains(c) &&
-                !start.Own.Any(p=>p.Occupies(c))).OrderBy(c=>c.Distance(map.Base(side))).Take(10).ToArray();
-            int id = Add(game,Kind.Officer,places[0],side);
+                !start.Own.Any(p=>p.Occupies(c))).OrderBy(c=>c.Distance(map.Base(side))).Take(9).ToArray();
+            int id = Add(game,Kind.Infantry,places[0],side);
             for (int i=1;i<places.Length;i++)
                 Add(game,i switch {1=>Kind.Pioneer,2=>Kind.Medic,_=>Kind.Infantry},places[i],side);
             var ids = View().Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id).ToArray();
             string context = $"{map.Name} {map.TrenchVictory} {side} {level}";
-            Require(ids.Length==13 && game.Enlist(side,ids)==null,context);
-            game.Order(side,[id],OrderKind.Capture,0);
+            Require(ids.Length==12 && game.Enlist(side,ids)==null,context);
+            game.Order(side,ids,OrderKind.Capture,0);
             for (int i=0;i<350;i++)
             {
                 game.Advance();
                 var troops = View().Members(1).ToArray();
-                if (troops.Length!=13 || !TrafficChecks.SeparateStops(troops,game.Tick))
+                if (troops.Length!=12 || !TrafficChecks.SeparateStops(troops,game.Tick))
                     throw new Exception($"Zug · Stapel {context} · Schritt {game.Tick}");
             }
             var end = View();
             string info = string.Join(" ",end.Members(1).Select(p=>$"{p.Kind}{p.Cell}>{p.Station}{(p.Waiting?"!":"")}"));
             Require(end.Control[0]==side,$"Einnahme {context} {map.Zones[0].Cell} {info}");
-            Require(end.Members(1).All(p=>p.Cell.Within(end.Own.Single(o=>o.Id==id).Cell,Platoon.Radius)),
+            Require(end.Members(1).All(p=>p.Cell.Within(end.Own.Single(o=>o.Id==end.Platoons.Single().Leader).Cell,Platoon.Radius)),
                 $"Abstand {context} {info}");
         });
     }
@@ -245,7 +170,7 @@ internal static partial class PlatoonChecks
         Battle Hidden(bool danger)
         {
             var game = Field();
-            int leader = Add(game,Kind.Officer,new(25,8));
+            int leader = Add(game,Kind.Infantry,new(25,8));
             int member = Add(game,Kind.Infantry,new(3,8));
             if (danger) Add(game,Kind.Nest,new(14,8),Gold);
             game.Enlist(Blue,[leader,member]);
@@ -261,11 +186,11 @@ internal static partial class PlatoonChecks
         {
             var g = Field(height);
             int y = height/2;
-            int officer = Add(g,Kind.Officer,new(24,y));
+            int guide = Add(g,Kind.Infantry,new(24,y));
             int id = Add(g,Kind.Infantry,new(4,y));
             int post = Add(g,kind,new(13,y),Gold);
             Add(g,Kind.Balloon,new(8,y+1));
-            g.Enlist(Blue,[officer,id]);
+            g.Enlist(Blue,[guide,id]);
             Piece Member()=>g.Observe(Blue).Own.Single(p=>p.Id==id);
             for (int i=0;i<100;i++)
             {
@@ -280,7 +205,7 @@ internal static partial class PlatoonChecks
                 g.DirectPlatoon(Blue,1,Mission.Position,new(22,y+1));
                 Step(g,115);
             }
-            Require(!Member().Joining && Member().Cell.Within(g.Observe(Blue).Own.Single(p=>p.Id==officer).Cell,6),
+            Require(!Member().Joining && Member().Cell.Within(g.Observe(Blue).Own.Single(p=>p.Id==guide).Cell,6),
                 $"Kein Anschluss {kind} {height} {Member().Cell}");
             Require(g.Observe(Gold).Contacts.All(p=>p.PlatoonNumber==null && p.Station==null &&
                 !p.Joining && !p.Waiting),"Private Aufträge sichtbar");
@@ -290,10 +215,10 @@ internal static partial class PlatoonChecks
     private static void Maneuvers()
     {
         var game = Field();
-        int officer = Add(game,Kind.Officer,new(8,7));
+        int guide = Add(game,Kind.Infantry,new(8,7));
         int soldier = Add(game,Kind.Infantry,new(8,10));
         int medic = Add(game,Kind.Medic,new(6,7));
-        int[] team = [officer,soldier,medic];
+        int[] team = [guide,soldier,medic];
         game.Enlist(Blue,team);
         BattleView View()=>game.Observe(Blue);
         Cell start = new(8,7), end = new(18,7);
@@ -302,11 +227,11 @@ internal static partial class PlatoonChecks
         for (int i=0;i<150;i++)
         {
             game.Advance();
-            var pos = View().Own.Single(p=>p.Id==officer).Cell;
+            var pos = View().Own.Single(p=>p.Id==guide).Cell;
             if ((pos==end || pos==start) && reached.LastOrDefault()!=pos) reached.Add(pos);
         }
         Require(reached.Contains(start) && reached.Contains(end) && reached.Count>=3,"Patrouille kehrt nicht um");
-        game.Order(Blue,[officer],OrderKind.Retreat);
+        game.Order(Blue,team,OrderKind.Retreat);
         Step(game,175);
         Require(View().Members(1).All(p=>p.Automatic?.AfterRetreat==true),"Rückzugsposten");
         Require(game.Release(Blue,team)==3,"Rückzug freigeben");
@@ -316,144 +241,6 @@ internal static partial class PlatoonChecks
         game.Command(Blue,[soldier],new(3,14));
         Step(game,150);
         Require(View().Members(1).All(p=>p.Cell.Within(new(12,9),Platoon.Radius)),"Ende eines Einzelauftrags");
-    }
-
-    private static void Casualties()
-    {
-        var holding = Field();
-        var area = holding.Map.Zones[0].Cell;
-        int guard = Add(holding,Kind.Infantry,area);
-        int leader = Add(holding,Kind.Officer,new(11,4),hp:1);
-        holding.Enlist(Blue,[leader,guard]);
-        holding.DirectPlatoon(Blue,1,Mission.Capture,zone:0);
-        Add(holding,Kind.Nest,new(11,5),Gold);
-        holding.Advance();
-        Require(holding.Observe(Blue).Platoons.Single().Leader==null && holding.Observe(Blue).Control[0]==Blue,
-            "Einnahme im Verlustschritt");
-
-        var g = Field();
-        int officer = Add(g,Kind.Officer,new(9,8),hp:1);
-        int soldier = Add(g,Kind.Infantry,new(10,8),hp:1);
-        int second = Add(g,Kind.Pioneer,new(10,10));
-        int school = Add(g,Kind.Barracks,new(3,8));
-        g.Enlist(Blue,[officer,soldier,second]);
-        g.DirectPlatoon(Blue,1,Mission.Defend,new(9,8));
-        int enemy = Add(g,Kind.Nest,new(8,8),Gold);
-        g.Advance();
-        Require(g.Observe(Blue).Platoons.Single().Leader==null,"Führung nach Verlust");
-        Step(g,4);
-        g.Dismantle(Gold,enemy);
-        var v = g.Observe(Blue);
-        Require(v.Members(1).Count()==1 && v.Missing(v.Platoons[0]).SequenceEqual([
-            new(Kind.Officer,1,1),new(Kind.Infantry,1,1)]),"Soll nach Verlust einschließlich Offizier");
-        var plan=new PlatoonPlan([Kind.Infantry,Kind.Sniper]);
-        Require(g.PlanOfficer(Blue,school,plan)==null && g.PlanOfficer(Blue,school,plan)==null &&
-            g.Reinforce(Blue,1)==null && g.Reinforce(Blue,1)!=null,"Ersatz genau einmal bestellen");
-        TrainingLine Line()=>g.Observe(Blue).Training[school];
-        Require(Line().Batches is [{Plan:not null},{Kind:Kind.Officer,PlatoonNumber:1},
-            {Kind:Kind.Infantry,PlatoonNumber:1},{Plan:not null}],"Ersatz vor dem zweiten Zug");
-        Step(g,Kind.Officer.Info().BuildTicks);
-        Require(Line().Batches is [{Kind:Kind.Infantry,PlatoonNumber:2},{Kind:Kind.Sniper,PlatoonNumber:2},
-            {Kind:Kind.Officer,PlatoonNumber:1},{Kind:Kind.Infantry,PlatoonNumber:1},{Plan:not null}],
-            "Angefangener Zug vor dem Ersatz, Ersatzoffizier vor Infanterie");
-        Require(g.CancelTraining(Blue,school,2,true) && g.Train(Blue,school,Kind.Pioneer)==null,
-            "Nur den Ersatzoffizier stornieren und einen freien Pionier bestellen");
-        Step(g,Kind.Infantry.Info().BuildTicks);
-        Require(g.Reinforce(Blue,1)==null && g.Reinforce(Blue,1)!=null &&
-            Line().Batches is [{Kind:Kind.Pioneer,PlatoonNumber:null},{Kind:Kind.Sniper,PlatoonNumber:2},
-                {Kind:Kind.Officer,PlatoonNumber:1},{Kind:Kind.Infantry,Count:1,PlatoonNumber:1},{Plan:not null}],
-            "Während der Unterbrechung nur den fehlenden Offizier erneut vor dem Trupp einreihen");
-        Require(g.CancelTraining(Blue,school,4,true),"Wartenden Zug stornieren");
-        Step(g,220);
-        var after = g.Observe(Blue);
-        Require(after.Platoons.Single(p=>p.Number==1) is {Leader:not null,Order.Task:Mission.Defend} &&
-            after.Members(1).Count()==3 && after.Members(2).Count()==3 && after.Training.Count==0,
-            "Beide Züge vollständig, Ersatz übernimmt Auftrag");
-    }
-
-    private static void Transfers()
-    {
-        var session = new Session(()=>Field(),Blue,Difficulty.Normal);
-        var game = session.Match;
-        foreach (var side in new[]{Blue,Gold})
-        {
-            int x = side==Blue ? 6 : 25;
-            int id = Add(game,Kind.Officer,new(x,8),side,1);
-            var team = Enumerable.Range(0,10).Select(i=>Add(game,Kind.Infantry,
-                new(x-4+2*(i%5),5+6*(i/5)),side)).ToArray();
-            Require(game.Enlist(side,[id,..team])==null && game.Observe(side).Members(1).Count()==11,
-                "Zugnummern beider Seiten");
-        }
-        var leader = session.View.Platoons.Single().Leader!.Value;
-        session.Select([leader],false);
-        session.Command(new(15,9));
-        game.Paused = true;
-        Require(game.Disband(Blue,1)!=null && game.DirectPlatoon(Blue,1,Mission.Defend,new(6,8))!=null,"Pause");
-        game.Paused = false;
-        int enemy = Add(game,Kind.Nest,new(5,8),Gold);
-        int school = Add(game,Kind.Barracks,new(1,8));
-        game.Advance();
-        game.Dismantle(Gold,enemy);
-        var before = session.View;
-        Require(before.Platoons.Single() is {Leader:null,Order.Task:Mission.Position} &&
-            before.Members(1).Count()==10 && before.Members(1).All(p=>!p.Joining && p.Station==null),
-            "Führungsverlust auf dem Marsch");
-        int direct = before.Members(1).First().Id;
-        game.Order(Blue,[direct],OrderKind.Hold);
-        game.SetAutonomy(Blue,Autonomy.Independent);
-        Require(game.Reinforce(Blue,1)==null,"Bestellung");
-        game.Dismantle(Blue,school);
-        Require(session.View.Pending(1,Kind.Officer)==0,"Verlorene Kaserne");
-        int next = Add(game,Kind.Officer,new(15,12));
-        Require(game.ReplaceOfficer(Blue,1,next)==null && game.Reinforce(Blue,1)!=null,"Freier Ersatz");
-        game.Advance();
-        Require(session.View.Platoons.Single() is {Leader:null,Replacement:not null},"Übernahme aus der Ferne");
-        Step(game,70);
-        Require(session.View.Platoons.Single().Leader==next && session.View.Members(1).Single(p=>p.Id==direct).CanRelease &&
-            session.View.Members(1).All(p=>p.Duty==null),"Übernahme nach Ankunft oder Einzelbefehl");
-        session.Restart();
-        Require(session.View.Platoons.Length==0 && session.Selection.Count==0,"Zug überlebt Neustart");
-
-        game = Field();
-        int officer = Add(game,Kind.Officer,new(12,9),hp:1);
-        int soldier = Add(game,Kind.Infantry,new(10,9));
-        int post = Add(game,Kind.Barracks,new(2,7));
-        game.Enlist(Blue,[officer,soldier]);
-        int rival = Add(game,Kind.Nest,new(13,9),Gold);
-        game.Advance();
-        game.Dismantle(Gold,rival);
-        var doors = Board.Cardinal(new(2,7)).Select(c=>Add(game,Kind.Sandbags,c)).ToArray();
-        Require(game.Reinforce(Blue,1)==null,"Bestellung bei blockiertem Ausgang");
-        Step(game,Kind.Officer.Info().BuildTicks+1);
-        Require(game.Observe(Blue).Training[post].Count==1 && game.Disband(Blue,1)==null,"Warten am Ausgang");
-        game.Dismantle(Blue,doors[0]);
-        Step(game,2);
-        Require(game.Observe(Blue).Own.Single(p=>p.Kind==Kind.Officer).PlatoonNumber==null,"Verwaister Auftrag");
-    }
-
-    private static void LastSurvivor()
-    {
-        foreach (var side in new[]{Blue,Gold})
-        {
-            var game=Field();
-            int leader=Add(game,Kind.Officer,new(9,8),side,1);
-            int soldier=Add(game,Kind.Infantry,new(10,8),side,1);
-            int replacement=Add(game,Kind.Officer,new(21,8),side);
-            Add(game,Kind.Barracks,new(19,5),side);
-            Require(game.Enlist(side,[leader,soldier])==null &&
-                game.DirectPlatoon(side,1,Mission.Defend,new(9,8))==null,"Verteidigung vor Führungswechsel");
-            int enemy=Add(game,Kind.Nest,new(8,8),side.Other());
-            game.Advance();
-            Require(game.ReplaceOfficer(side,1,replacement)==null,"Ersatz auf dem Weg zum letzten Trupp");
-            Step(game,4);
-            game.Dismantle(side.Other(),enemy);
-            var view=game.Observe(side);
-            Require(view.Members(1).Single().Id==replacement,"Nur der Ersatzoffizier überlebt");
-            Require(view.Platoons.Single() is {Leader:var id,Replacement:null,Order.Task:Mission.Defend} &&
-                id==replacement && game.TrainForOfficer(side,replacement,Kind.Infantry)==null &&
-                game.Observe(side).Platoons.Single().Strength.Length==1,
-                "Letzter Überlebender kann den Zug wieder aufstellen");
-        }
     }
 
     private static void Planning()
@@ -468,7 +255,7 @@ internal static partial class PlatoonChecks
             var recruit = v.Own.First(p=>p.Kind==Kind.Infantry);
             var open = v.Board.Cells().Where(c=>v.Board.Open(c) && !v.Own.Any(p=>p.Occupies(c)))
                 .OrderBy(c=>c.Distance(recruit.Cell)).Take(2).ToArray();
-            Add(game,Kind.Officer,open[0],side);
+            game.Enlist(side,[Add(game,Kind.Infantry,open[0],side)]);
             Add(game,Kind.Medic,open[1],side);
             for (int i=0;i<64 && !game.Observe(side).Members(1).Any(p=>p.Kind==Kind.Medic);i++)
             {
@@ -510,13 +297,13 @@ internal static partial class PlatoonChecks
             game.Advance();
             Require(!game.Ignored(Unit()),"Sichtkontakt endet nicht");
             var adjacent = map.Zones[1].Sites().First(c=>c.Within(site,1) && c!=site);
-            int rival = Add(game,Kind.Officer,adjacent,side.Other());
+            int rival = Add(game,Kind.Pioneer,adjacent,side.Other());
             game.Advance();
             bool ignored = game.Ignored(Unit());
             changed |= ignored!=first;
             Require((Unit().Health==Unit().Stats.Health)==ignored,"Direkte Zielwahl");
             Require(game.Observe(side).Captures[1].Claimant==side.Other(),"Sanitäter blockiert die Einnahme");
-            Require(game.Observe(side.Other()).Own.Single(p=>p.Id==rival).Health==Kind.Officer.Info().Health,
+            Require(game.Observe(side.Other()).Own.Single(p=>p.Id==rival).Health==Kind.Pioneer.Info().Health,
                 "Sanitäter greift an");
         }
         Require(changed,"Neuer Kontakt ohne neue Entscheidung");
@@ -555,7 +342,7 @@ internal static partial class PlatoonChecks
         g.Command(Blue,[first],null);
         Step(g,12);
         Require(Get(first).Treating==null,"Halt ignoriert");
-        int remote = Add(g,Kind.Officer,new(21,7),hp:10);
+        int remote = Add(g,Kind.Infantry,new(21,7),hp:10);
         g.SetAutonomy(Blue,Autonomy.Support,g.Observe(Blue).Own.Where(p=>p.Kind==Kind.Medic).Select(p=>p.Id));
         Step(g,65);
         Require(Get(a).Health==140 && Get(b).Health==140 && Get(remote).Health==10,$"Grenzen der Versorgung {Get(a).Health} {Get(b).Health} {Get(remote).Health}");
@@ -570,8 +357,8 @@ internal static partial class PlatoonChecks
         Require(session.Assist(Kind.Medic,Get(remote).Cell)==null && Get(first).PatientOrder==remote &&
             session.Selection.SetEquals([first,a]) && before.Contains(Get(a)),"Versorgung mit gemischter Auswahl");
         Require(g.Command(Blue,[first],Get(remote).Cell)==null,"Direkte Versorgung");
-        Step(g,100);
-        Require(Get(remote).Health==85 && Get(first).PatientOrder==null,"Direktes Ziel nicht geheilt");
+        Step(g,180);
+        Require(Get(remote).Health==140 && Get(first).PatientOrder==null,"Direktes Ziel nicht geheilt");
         var local = Field();
         var home = new Cell(8,9);
         int helper = Add(local,Kind.Medic,home);

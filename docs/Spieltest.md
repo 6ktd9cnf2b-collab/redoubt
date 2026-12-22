@@ -91,9 +91,9 @@ Erst danach die Notizen mit der Aufzeichnung abgleichen.
 
 Die bisherigen Grabenpunkte sagen in der Kampagne nichts über den Sieg aus.
 `Serre-*.json` verwendet dieselben eigenen Eingaben und öffentlichen Wechsel,
-ergänzt die Nummern beteiligter Zugführer unter `Inputs[].Leaders` und führt
+ergänzt die Nummern beteiligter Züge unter `Inputs[].Leaders` und führt
 getrennte Verlustkonten für Start und Ersatz. `Feedback` bei jedem Auftrag
-prüfen. Ein ausgewählter Offizier allein beweist keinen ausgeführten
+prüfen. Ein ausgewählter Trupp allein beweist keinen ausgeführten
 Zugbefehl. Die CSV prüft aktuelle und längste Haltezeit einschließlich
 Einnahmetakt sowie Ergebnis und Sterne. Ein leerer oder umkämpfter Graben
 bleibt bis zur Übernahme im Besitz der bisherigen Seite. Abbruch und
@@ -234,17 +234,17 @@ Seite, Startwert, Gegnerprofil, F2-Vorgabe, Ausbildung und Aufgabe gleich.
 Abwechselnd zuerst mit oder ohne Zugführung spielen. In beiden Durchläufen
 bleiben die vorhandenen Auswahlgruppen und Sammelbefehle erlaubt.
 
-1. Dieselben Trupps einschließlich eines Offiziers und eines Sanitäters
+1. Dieselben Trupps einschließlich eines Sanitäters
    ausbilden. In einem Durchlauf einen Zug bilden, im anderen die Trupps
    frei lassen. Graben B einnehmen, 30 Sekunden halten und danach eine
    zweite vorab festgelegte Position erreichen.
-2. Falls der Offizier fällt, auf die Reaktion, die Verständlichkeit der
-   Meldung und eine mögliche Ersatzbestellung achten. Den Fall im Protokoll
-   markieren. Die Person selbst entscheiden lassen, wie sie weiterspielt.
+2. Bei Verlusten die Reaktion, die Verständlichkeit der Meldung und eine
+   mögliche Ersatzbestellung erfassen. Die Person selbst entscheiden lassen,
+   wie sie weiterspielt.
 3. Je Versuch die erfolgreich abgeschlossenen Teilaufgaben, die Zeit bis
    zum Abschluss und die Verluste erfassen. Unter `Inputs` direkte
-   Befehle an einzelne Mitglieder zählen. Aufträge an den führenden
-   Offizier als Zugbefehle erfassen. Gruppenbefehle, Ausbildung, Verwaltung,
+   Befehle an einzelne Mitglieder zählen. Aufträge an vollständige Züge
+   als Zugbefehle erfassen. Gruppenbefehle, Ausbildung, Verwaltung,
    Fehlversuche und gesamte Eingriffszahl jeweils getrennt ausweisen.
 
 Für einen ergänzenden Vergleich im Übungsheft **Infanteriemassenangriff**
@@ -252,10 +252,10 @@ auf Serre wählen. Beide Aufstellungen sind schon fertig. Im Heft
 legt die Schaltfläche beim Auftrag die Reihenfolge fest. Nach der
 Auswertung sofort **Ohne Züge** beziehungsweise **Mit Zügen** wählen.
 So bleiben Startwert, Gegnerprofil, Seite und F2-Vorgabe gleich. Auch
-die Aufstellung der Offiziere bleibt erhalten. Der zweite Zielbereich
+die Aufstellung der 36 Trupps bleibt erhalten. Der zweite Zielbereich
 ist C. Erst ein neuer Eintritt nach dem Halten von B zählt.
 
-Beide Ergebnisse einschließlich Führungsverlusten, Zeit, Autonomiestufe
+Beide Ergebnisse einschließlich Verlusten, Zeit, Autonomiestufe
 und Zahl der Eingriffe ins Versuchsprotokoll übernehmen. Die Anzeige im
 Heft vergleicht ein Paar. Die Gesamtauswertung verwendet die Summen
 aller vergleichbaren Paare. Der Spieltest auf den beiden Gefechtskarten

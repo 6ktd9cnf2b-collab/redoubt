@@ -35,7 +35,7 @@ internal static class FieldChecks
                 {
                     var game=e.Contest.Create(side,1916,fixedPlan);
                     var session=new Session(()=>game,side,Difficulty.Normal);
-                    Check(e.Contest.Training && e.Contest.Last && game.Campaign?.Serre?.InitialCount==39 &&
+                    Check(e.Contest.Training && e.Contest.Last && game.Campaign?.Serre?.InitialCount==36 &&
                         session.View.Platoons.Length==3,name+" Aufstellung");
                     for (int i=0;i<12;i++) session.Step();
                     Check(game.Observe(side.Other()).Platoons.Any(p=>p.Order!=null),name+" Gegner");
@@ -82,7 +82,7 @@ internal static class FieldChecks
             while (!session.Ended && session.Match.Tick<=run.Limit*Battle.TicksPerSecond)
             {
                 if (session.Match.Tick==(run.Delayed ? JournalRun.JoinAt : 0))
-                    session.Order([session.View.Platoons.Single().Leader!.Value],order,1);
+                    session.Order(session.View.Members(1).Select(p=>p.Id),order,1);
                 session.Step();
             }
             Check(run.Report!=null,e.Key+" Bericht");

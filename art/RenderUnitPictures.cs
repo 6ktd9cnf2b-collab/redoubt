@@ -90,7 +90,6 @@ internal static class RenderUnitPictures
             Kind.Sniper => (235,154,70,2,0f),
             Kind.Flame => (77,150,78,1,.54f),
             Kind.Pioneer => (304,146,84,0,-.7f),
-            Kind.Officer => (151,160,51,2,-.12f),
             Kind.Medic => (125,146,87,1,.45f),
             _ => (210,158,57,0,-.08f)
         };

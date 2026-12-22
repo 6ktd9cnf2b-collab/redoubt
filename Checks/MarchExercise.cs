@@ -30,9 +30,9 @@ internal static partial class ExerciseChecks
         });
         Check(approach is { State:AttemptState.Solved,Inputs:1,March: { Sent:1,Returned:1,Bounds:>0 } } &&
             actions.IndexOf(MarchAction.Screen)>=0 && actions.IndexOf(MarchAction.Bypass)>actions.IndexOf(MarchAction.Screen) &&
-            actions.IndexOf(MarchAction.Regroup)>actions.IndexOf(MarchAction.Bypass) &&
-            actions.IndexOf(MarchAction.Bounding)>actions.IndexOf(MarchAction.Regroup),
-            "Neubewertung beim Marsch zu Punkt 1 · "+string.Join(", ",actions));
+            actions.IndexOf(MarchAction.Bounding)>actions.IndexOf(MarchAction.Bypass) &&
+            actions.Contains(MarchAction.Fight) && actions.Contains(MarchAction.Cover),
+            $"Neubewertung {approach.State} {approach.March?.Sent} {approach.March?.Returned} · "+string.Join(", ",actions));
 
         var player=lesson with { Start=lesson.Start with { Source=RunSource.Player } };
         var game=new Session(player);
@@ -45,7 +45,7 @@ internal static partial class ExerciseChecks
             game.Match.Tick==0 && game.Attempt!.Inputs==0 && game.Result!.Set==SampleSet.Human,
             "Unabhängige Referenzen aus derselben Lage");
         var goal=lesson.Plan!.First;
-        void March() => game.Order([2],OrderKind.Advance,point:goal);
+        void March() => game.Order(game.View.Members(1).Select(p=>p.Id),OrderKind.Advance,point:goal);
         Steps(game,4);
         Check(game.Attempt!.March is { OrderTicks:null,Strength:1 },"Warten vor dem Auftrag");
         March();
@@ -75,7 +75,7 @@ internal static partial class ExerciseChecks
         game.Restart();
         var post=lesson.Units.Single(p=>p.Side!=side && p.Kind==Kind.Infantry).Cell;
         var behind=post with { X=post.X+(side==Side.Blue ? 3 : -3) };
-        game.Order([2],OrderKind.Advance,point:behind);
+        game.Order(game.View.Members(1).Select(p=>p.Id),OrderKind.Advance,point:behind);
         for (int i=0;i<32 && game.View.Platoons.Single().Bound==null;i++) game.Step();
         Check(game.View.Platoons.Single() is { Tactic:MarchTactic.Flexible, Bound.Number:1,
             Decision.Reason:"Verteidigtes Ziel" } && game.Attempt!.March is { Bounds:1,Sent:0 },

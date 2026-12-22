@@ -119,12 +119,12 @@ public partial class Main
     {
         CheckInstruments();
         if (FieldArea.Position.X!=176 || Size.Y-FieldArea.End.Y!=130 ||
-            !Sidebar.Encloses(SidebarRow(RowCount-1)) || MiniMap.Intersects(OfficerCard(0)) ||
-            OfficerCard(OfficerCardCount-1).End.X>Size.X)
+            !Sidebar.Encloses(SidebarRow(RowCount-1)) || MiniMap.Intersects(ReinforcementCard(0)) ||
+            ReinforcementCard(ReinforcementCardCount-1).End.X>Size.X)
             throw new Exception($"Leisten überlappen oder verdecken die Karte bei {Size}");
         for (int i=0;i<PlatoonRecruits.Length;i++)
         for (int q=0;q<Quantities.Length;q++)
-            if (!OfficerCard(i).Encloses(OfficerButton(i,q)) || OfficerCard(i).Intersects(MiniMap))
+            if (!ReinforcementCard(i).Encloses(ReinforcementButton(i,q)) || ReinforcementCard(i).Intersects(MiniMap))
                 throw new Exception($"Ausbildung außerhalb der Karte für {PlatoonRecruits[i]}");
         GD.Print($"LEISTEN {Size} · Spielfeld {FieldArea.Size} · {RowCount} Zeilen");
     }
@@ -205,7 +205,7 @@ public partial class Main
             CheckSection(OrderMenu.Skills,"Dauerfeuer","Trommelfeuer","Sperrfeuer","Feuer einstellen");
         else CheckOrderLayout();
         if (ShowStances && (StanceButton(0).Position.Y<OrderBar.End.Y || StanceButton(0).Position.X<MiniMap.End.X ||
-            StanceButton(Stances.Length-1).End.X>Size.X || CompactStrip && StanceButton(0).End.Y>OfficerCard(0).Position.Y))
+            StanceButton(Stances.Length-1).End.X>Size.X || CompactStrip && StanceButton(0).End.Y>ReinforcementCard(0).Position.Y))
             throw new Exception("Befehle verdecken Haltung oder Ausbildung");
 
         var previous=cursor;
@@ -325,9 +325,9 @@ public partial class Main
             throw new Exception("Zugleiste nach Zielwahl");
         if (!Practice)
         {
-            cursor=OfficerButton(0,0).GetCenter();
+            cursor=ReinforcementButton(0,0).GetCenter();
             int number=view.Platoons.Single().Number;
-            if (OrderClick(false) || !OfficerClick(false) || view.Pending(number,Kind.Infantry)!=1)
+            if (OrderClick(false) || !ReinforcementClick(false) || view.Pending(number,Kind.Infantry)!=1)
                 throw new Exception("Ausbildung über die Zugleiste");
         }
         Choose(null);

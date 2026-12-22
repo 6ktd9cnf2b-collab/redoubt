@@ -165,7 +165,7 @@ public partial class Main
     private static string BuildKey(Kind kind) => kind switch
     {
         Kind.Wire => "W", Kind.Factory => "⇧N", Kind.Balloon => "B", Kind.Barracks => "N",
-        Kind.Officer => "O", Kind.Medic => "Y", Kind.Pioneer => "P",
+        Kind.Medic => "Y", Kind.Pioneer => "P",
         _ => Array.IndexOf(NumberKeys,kind).ToString()
     };
 
@@ -193,7 +193,7 @@ public partial class Main
 
         var types=hq ? Roster.Construction : Products(site.Kind);
         if (site.Kind==Kind.Barracks)
-            PlanButton(menu.Plan,"Offizier + Zug zusammenstellen",true);
+            PlanButton(menu.Plan,"Zug zusammenstellen",true);
         for (int i=0;i<types.Count;i++)
         {
             var kind=types[i];

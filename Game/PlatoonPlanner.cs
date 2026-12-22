@@ -10,15 +10,13 @@ public partial class Main
     private readonly LineEdit planName=new() { Visible=false, MaxLength=24, PlaceholderText="Name der Vorlage" };
     private Piece? planSource;
     private int? planIndex;
-    private Platoon? orphan;
     private PlatoonPlan draft=new([]);
     private PlatoonQuote quote=null!;
     private bool editingRoster, fillRest, choosingPreset, confirmingDelete;
     private int presetOffset;
     private PlatoonPreset? selectedPreset, lastPreset;
     private string plannerMessage="";
-    internal bool PlannerOpen => planSource!=null || orphan!=null;
-    private bool AtSchool => planSource?.Kind==Kind.Barracks;
+    internal bool PlannerOpen => planSource!=null;
     private static bool SameRoster(ImmutableArray<Kind> a,ImmutableArray<Kind> b) =>
         a.Length==b.Length && a.Order().SequenceEqual(b.Order());
     private string PresetName => editingRoster && draft.Roster.IsEmpty ? "Eigene Aufstellung" : selectedPreset?.Name ??
@@ -59,7 +57,6 @@ public partial class Main
     {
         planName.Hide();
         planSource=null;
-        orphan=null;
         UpdateCursor();
         hud.QueueRedraw();
     }
@@ -101,12 +98,12 @@ public partial class Main
     private void SubmitPlan()
     {
         var source=planSource!;
-        string? error=session.Submit(new(AtSchool ? PlayerAction.Plan : PlayerAction.Form,
+        string? error=session.Submit(new(PlayerAction.Plan,
             (planIndex ?? -1)+1,Units:[source.Id],Plan:draft));
-        RecordInput(view.Tick,AtSchool ? "PlanOfficer" : "FormPlatoon",[source.Id],error ?? "OK",training:true);
+        RecordInput(view.Tick,"PlanPlatoon",[source.Id],error ?? "OK",training:true);
         if (error!=null) { plannerMessage=error; return; }
         view=session.View;
-        if (AtSchool && planIndex==null)
+        if (planIndex==null)
         {
             if (duel==null) firstBatch=Math.Max(0,view.Training[source.Id].Batches.Length-BatchSlots);
             UpdateQuote();
@@ -114,8 +111,7 @@ public partial class Main
                 $"Bestellt   ·   {view.Training[source.Id].Count} in der Warteschlange";
             return;
         }
-        Notify(AtSchool ? "Aufstellung aktualisiert" :
-            $"{quote.Volunteers.Length} übernommen   ·   {quote.Count} neu bestellt");
+        Notify("Aufstellung aktualisiert");
         ClosePlanner();
     }
 
@@ -190,7 +186,6 @@ public partial class Main
     private void PlannerClick()
     {
         if (PlanClose.HasPoint(cursor)) { ClosePlanner(); return; }
-        if (orphan!=null) { SuccessionClick(orphan); return; }
         if (planName.Visible)
         {
             if (NameCancel.HasPoint(cursor)) { planName.Hide(); plannerMessage=""; }

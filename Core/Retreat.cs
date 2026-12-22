@@ -20,7 +20,7 @@ public sealed record Rearguard(int Started, int Number, ImmutableArray<int> Cove
 
 public sealed partial class Battle
 {
-    // Shift+T is a direct order to every ready foot unit. Keep each officer
+    // Shift+T is a direct order to every ready foot unit. Keep each guide
     // in charge of his own manoeuvre even when several platoons take part.
     public string RetreatAll(Side side)
     {
@@ -49,23 +49,23 @@ public sealed partial class Battle
         return $"Rückzug · {troops.Length} Fußtrupps"+(waiting==0 ? "" : $" · {waiting} warten");
     }
 
-    private bool WithdrawPlatoon(BattleView view,Platoon group,Piece officer,IEnumerable<Piece> members,bool all)
+    private bool WithdrawPlatoon(BattleView view,Platoon group,Piece guide,IEnumerable<Piece> members,bool all)
     {
         Cell goal;
         if (Map.Lines[(int)view.Side].Front.Count>0)
         {
-            if (!all) ReturnToLine(view,[..members.Where(p=>p.Id==officer.Id || p.CanFollowPlatoon)]);
-            goal=pieces[officer.Id].Target ?? officer.Cell;
+            if (!all) ReturnToLine(view,[..members.Where(p=>p.Id==guide.Id || p.CanFollowPlatoon)]);
+            goal=pieces[guide.Id].Target ?? guide.Cell;
         }
         else
         {
-            officer=officer with { PlatoonRetreat=true };
-            if (!WithdrawToLandmark(officer,view,null,out var anchor))
+            guide=guide with { PlatoonRetreat=true };
+            if (!WithdrawToLandmark(guide,view,null,out var anchor))
             {
                 if (!all) return false;
-                AwaitRetreat(officer);
+                AwaitRetreat(guide);
             }
-            foreach (var p in members.Where(p=>p.Id!=officer.Id && (all || p.CanFollowPlatoon)))
+            foreach (var p in members.Where(p=>p.Id!=guide.Id && (all || p.CanFollowPlatoon)))
                 WithdrawFoot(p with { PlatoonRetreat=true },view,anchor);
             goal=anchor?.Cell ?? Map.Base(view.Side);
         }
@@ -244,14 +244,14 @@ public sealed partial class Battle
         return null;
     }
 
-    private Platoon ArrangeRetreat(Platoon group,Piece officer,Piece[] members,BattleView view)
+    private Platoon ArrangeRetreat(Platoon group,Piece guide,Piece[] members,BattleView view)
     {
         var guard=group.Guard;
         if (!group.Regrouping.IsEmpty) group=group with { Regrouping=[] };
-        if (!officer.Withdrawing || officer.Health*2<=officer.Stats.Health)
+        if (!guide.Withdrawing || guide.Health*2<=guide.Stats.Health)
             return guard==null ? group : group with { Guard=null };
         var column=members.Where(p=>p.Assignment?.Kind==OrderKind.Retreat && p.Target!=null &&
-            p.Cell.Within(officer.Cell,Platoon.Radius)).ToArray();
+            p.Cell.Within(guide.Cell,Platoon.Radius)).ToArray();
         if (column.Length<2 || view.Incoming.Any(s=>column.Any(p=>s.Impact.Contains(p.Cell))))
             return group with { Guard=null, ResumeAt=0 };
         // Let the last watch catch up. Only the leading, sheltered part of

@@ -19,14 +19,11 @@ internal sealed class PlatoonBook
         new("Pionierzug",[..Enumerable.Repeat(Kind.Infantry,7),Kind.Sniper,Kind.Pioneer,Kind.Pioneer,Kind.Pioneer,Kind.Medic])
     ];
     internal const int FirstCustom=4;
-    internal Succession Mode=Succession.Suggest;
 
     internal void Load(string path=FileName)
     {
         using var config=new ConfigFile();
         if (config.Load(path)!=Error.Ok) return;
-        var mode=(Succession)config.GetValue(Section,"Führung",0).AsInt32();
-        if (Enum.IsDefined(mode)) Mode=mode;
         foreach (var key in config.GetSections().Where(k=>k.StartsWith("Vorlage ")))
         {
             string name=config.GetValue(key,"Name","").AsString().Trim();
@@ -42,7 +39,6 @@ internal sealed class PlatoonBook
     internal bool Save(string path=FileName)
     {
         using var config=new ConfigFile();
-        config.SetValue(Section,"Führung",(int)Mode);
         for (int i=FirstCustom;i<Presets.Count;i++)
         {
             string key=$"Vorlage {i}";

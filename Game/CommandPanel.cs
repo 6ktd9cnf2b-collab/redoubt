@@ -453,9 +453,7 @@ public partial class Main
         {
             Choose(null);
             var group=view.Platoons[index];
-            bool succession=group.Leader==null && !click.ShiftPressed && PlatoonButton(SidebarRow(index-firstRow)).HasPoint(cursor);
-            PickPlatoon(group.Number,click.ShiftPressed,!succession && click.DoubleClick);
-            if (succession) OpenSuccession(group);
+            PickPlatoon(group.Number,click.ShiftPressed,click.DoubleClick);
         }
         else
         {

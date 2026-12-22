@@ -34,7 +34,7 @@ public partial class Main
     private const float OrderHeading = 16;
     private float CardDeckTop => DeckTop+OrderHeading;
     private Rect2 DeckButton(float x,float width) => new(x-(SquadStrip ? 9 : 0),
-        CardDeckTop+(TrainingOfficer()!=null ? 3 : SquadStrip ? 38 : 28),width,22);
+        CardDeckTop+(TrainingAnchor()!=null ? 3 : SquadStrip ? 38 : 28),width,22);
 
     private readonly FontVariation platoonFont = new() { VariationEmbolden = -.32f };
     private void PlatoonText(string text,float x,float y,int size,Color color,bool center=false,float maxWidth=-1)
@@ -421,7 +421,6 @@ public partial class Main
         int radius = kind switch
         {
             Kind.Balloon => BalloonSight,
-            Kind.Officer => Platoon.Radius,
             Kind.Medic => Battle.AidRadius,
             Kind.Sandbags => 2,
             _ => stats.Range
@@ -472,7 +471,7 @@ public partial class Main
             {
                 if (!balloon && p.Flight?.OnGround != true && p is not { Assignment:AmbushOrder, Target:null })
                 {
-                    var defence = p.Kind==Kind.Officer ? view.Platoons.FirstOrDefault(g=>g.Leader==p.Id)?.Order : null;
+                    var defence = view.Platoons.FirstOrDefault(g=>g.Leader==p.Id)?.Order;
                     Range(defence?.Task==Mission.Defend ? defence.Goal : p.Cell,p.Kind,tint);
                 }
                 int radius=p.PioneerActive(view.Tick) ? Battle.PioneerRadius : p.BuildRadius(view.Tick);
@@ -744,7 +743,7 @@ public partial class Main
     {
         float y = CardDeckTop;
         ExerciseMarkers(true);
-        var officer = TrainingOfficer();
+        var guide = TrainingAnchor();
         var hovering = ConstructionAt(cursor);
         string info;
         var color = Ivory;
@@ -803,8 +802,6 @@ public partial class Main
         }
         else if (messageTime<=0 && VariantInfo() is string variant)
             info=variant;
-        else if (CanEnlist && AtCursor(view.Own) is { Kind:Kind.Officer } leader)
-            info = messageTime>0 ? message : $"{leader.Name}   ·   Umschalt + Rechtsklick zum Unterstellen";
         else if (SingleMedic is Piece medic && AtCursor(view.Own.Where(p=>view.CanTreat(medic,p))) is Piece patient)
             info = $"Rechtsklick zum Versorgen   ·   {patient.Name}   ·   {patient.Health} / {patient.Stats.Health}";
         else if (view.Own.Any(p => p.Kind == Kind.Pioneer && session.Selection.Contains(p.Id)) &&
@@ -927,9 +924,9 @@ public partial class Main
             info = $"{session.Selection.Count} ausgewählt     Rechtsklick   Auftrag      S   Halt      Q   Alle Trupps";
         else
             info = "Klick oder Rahmen   Auswahl      Rechtsklick oder Doppelklick   Ziel      Q   Alle Trupps      H   Hauptquartier";
-        if (officer!=null)
+        if (guide!=null)
         {
-            info = DrawPlatoonRecruits(officer,info);
+            info = DrawPlatoonRecruits(guide,info);
             if (messageTime>0) info = message;
         }
         else y+=SquadStrip ? 35 : 25;

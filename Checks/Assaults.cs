@@ -12,8 +12,8 @@ internal static partial class TrafficChecks
         {
             SearchBranches(side);
             AttackNest(side);
-            OfficerLoss(side,true);
-            OfficerLoss(side,false);
+            AnchorLossAtNest(side,true);
+            AnchorLossAtNest(side,false);
         }
         variants.AsParallel().WithDegreeOfParallelism(4).ForAll(c=>SmallPatrol(c.map,c.side));
         var practice=from entry in variants from step in times select (entry.map,entry.side,step);

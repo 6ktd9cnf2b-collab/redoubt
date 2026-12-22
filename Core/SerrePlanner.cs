@@ -90,7 +90,7 @@ internal sealed class SerrePlanner(bool useHistory=true)
         // shortfall justifies a third. Count support en route exactly once.
         int required=reinforce ? Math.Max(MinimumPower,InfantryPower*b.Visible+Math.Max(0,b.Need)/2) : MinimumPower;
         bool relief=plan.Columns.Any(c=>c.GuardsB && c.Power<MinimumPower);
-        bool fallen=view.Platoons.Any(g=>g.Leader==null && g.Order?.Zone==1);
+        bool fallen=view.Platoons.Any(g=>g.Order?.Zone==1 && !view.Members(g.Number).Any(p=>p.CanTakeMission && p.Kind.Captures()));
         int assigned=0;
         foreach (var column in ready)
         {
@@ -106,7 +106,7 @@ internal sealed class SerrePlanner(bool useHistory=true)
                 _ when repeated => "Wiederholter Vorstoß auf B",
                 _ when lastChance && reinforce => "Letzter Angriff auf B",
                 _ when reinforce => "Angriff auf B",
-                _ when fallen => "Führungsausfall an B",
+                _ when fallen => "Keine freien Trupps an B",
                 _ when relief => "Ablösung an B",
                 _ => "B sichern"
             };
@@ -140,14 +140,14 @@ internal sealed class SerrePlanner(bool useHistory=true)
             {
                 if (group.Leader is not int id || group.Order?.Task is not (null or Mission.Capture or Mission.Position))
                     continue;
-                var officer=view.Own.Single(p=>p.Id==id);
-                if (!Available(officer,tick)) continue;
+                var guide=view.Own.Single(p=>p.Id==id);
+                if (!Available(guide,tick)) continue;
                 var troops=view.Members(group.Number).Where(p=>p.Kind.Captures() && p.CanFollowPlatoon &&
                     p.Ready(tick) && !p.Underground(tick) && group.Screen?.Includes(p)!=true).ToArray();
-                int? travel=routes.EntryTicks(view,officer,1);
+                int? travel=routes.EntryTicks(view,guide,1);
                 if (travel!=null && troops.Any(p=>centre.Contains(p.Cell))) travel=0;
-                // A squad catching up with its officer remains part of the column.
-                columns.Add(new(group,officer,troops.Sum(p=>p.Joining ? Power(p)/2 : Power(p)),travel));
+                // A squad catching up with its guide remains part of the column.
+                columns.Add(new(group,guide,troops.Sum(p=>p.Joining ? Power(p)/2 : Power(p)),travel));
             }
             return columns;
         }
@@ -159,7 +159,7 @@ internal sealed class SerrePlanner(bool useHistory=true)
             Changes.Add(new(tick,column.Number,zone,goal,ticks,reason));
         }
 
-        // Use an ordinary duty to close a gap before an officer can arrive.
+        // Use an ordinary duty to close a gap before a guide can arrive.
         internal int FreeSquad(Column[] ready)
         {
             int best=ready.Select(c=>c.Travel!.Value).DefaultIfEmpty(int.MaxValue).Min();

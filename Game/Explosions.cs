@@ -126,7 +126,7 @@ internal sealed partial class Troops
     }
 
     internal static bool Traced(Impact hit) => !hit.Destroyed && !hit.Melee && hit.From!=hit.At &&
-        hit.Kind is Kind.Nest or Kind.Biplane or Kind.Infantry or Kind.Sniper or Kind.Pioneer or Kind.Officer;
+        hit.Kind is Kind.Nest or Kind.Biplane or Kind.Infantry or Kind.Sniper or Kind.Pioneer;
 
     // Four flashes at 9 Hz in Ordnance.gdshaderinc span two simulation ticks.
     // Keep only the second half of a burst, never an unseen firing position.

@@ -52,8 +52,6 @@ public partial class Main
             return BarrageError(field) is string why ? (why,TargetAction.Invalid,null) :
                 (view.Visible(field) ? "Dauerfeuer" : "Dauerfeuer · verdeckt",TargetAction.Attack,null);
         }
-        if (shiftDown && AtCursor(view.Own) is {Kind:Kind.Officer})
-            return CanEnlist ? ("Unterstellen",null,OrderKind.Hold) : ("Trupp wählen",TargetAction.Invalid,null);
         if (ZoneAt(cursor) is int z)
             return Commands.Units.Any(p=>p.Kind.Captures()) ? ($"{Letter(z)} einnehmen",null,OrderKind.Capture)
                 : ("Kein Einnahmetrupp",TargetAction.Invalid,null);

@@ -54,7 +54,7 @@ public sealed partial class Battle
 {
     private static readonly Kind[] practicePlatoon =
     [
-        Kind.Officer, Kind.Infantry, Kind.Infantry, Kind.Infantry, Kind.Infantry, Kind.Infantry, Kind.Infantry,
+        Kind.Infantry, Kind.Infantry, Kind.Infantry, Kind.Infantry, Kind.Infantry, Kind.Infantry,
         Kind.Flame, Kind.Flame, Kind.Sniper, Kind.Sniper, Kind.Pioneer, Kind.Medic
     ];
 
@@ -89,7 +89,7 @@ public sealed partial class Battle
                         int crowd = pieces.Values.Where(p=>p.Id>=first).Sum(p=>Crowding(kind,c,p.Kind,p.Cell));
                         return 8*crowd + Math.Abs(c.Distance(leader)-3) + (home.Within(c,stagingRadius) ? 5 : 0);
                     }
-                    var cell = kind==Kind.Officer ? leader : sites.MinBy(c=>(Cost(c),Map.Crater(c)));
+                    var cell = nextId==first ? leader : sites.MinBy(c=>(Cost(c),Map.Crater(c)));
                     sites.Remove(cell);
                     occupied.Add(cell);
                     Add(side,Map.Allows(side,kind) ? kind : Kind.Infantry,cell,0);

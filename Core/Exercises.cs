@@ -54,7 +54,7 @@ public static partial class LessonBook
             var units=new List<Deployment>{ new(s.Side,new(x,18),Kind.Heavy) };
             if (variable)
             {
-                units.Add(new(s.Side,new(x,19),Kind.Officer));
+                units.Add(new(s.Side,new(x,19),Kind.Infantry));
                 units.Add(new(s.Side,new(x,21),Kind.Heavy));
             }
             return Exercise(s,"Trommelfeuer",map,new("Bestätige die Grabenlinie. Beende den Auftrag erst beim Signal.",focus),units,
@@ -84,7 +84,7 @@ public static partial class LessonBook
             new($"Nutze {(house ? "das Haus" : "den Trichter")}. Schätze die Gegensicht ein und beende den Auftrag.",site,
                 house ? new(48,14) : new(25,17)),
             [new(s.Side,house ? new(32,15) : site,Kind.Infantry),
-             new(s.Side.Other(),house ? new(37-shift,14) : new(36+shift,17),Kind.Officer)],
+             new(s.Side.Other(),house ? new(37-shift,14) : new(36+shift,17),Kind.Infantry)],
             [
                 ("Gesehen","Infanterie wählen, Umschalt+H und den markierten Trichter anklicken. Gesehen blockiert die Vorbereitung."),
                 ("Vorbereitung","Sobald die Sicht endet, beginnt die Vorbereitung von selbst. Achte auf die Anzeige."),
@@ -118,8 +118,8 @@ public static partial class LessonBook
 
     private static List<Deployment> MarchColumn(Side side,Func<int,int,Cell> at)
     {
-        var units=new List<Deployment> { new(side,at(0,0),Kind.Officer) };
-        for (int i=0;i<MarchReport.Squads;i++)
+        var units=new List<Deployment> { new(side,at(0,0),Kind.Infantry) };
+        for (int i=0;i<MarchReport.Squads-1;i++)
             units.Add(new(side,at(i%3-1,i<3 ? 2 : i<6 ? -2 : 1),Kind.Infantry));
         return units;
     }
@@ -155,11 +155,11 @@ public static partial class LessonBook
         }
         if (variant!=4) units.Add(new(s.Side,At(4,5),Kind.Balloon));
         var goal=At(variant is 0 or 4 ? 16 : 21);
-        string brief=$"{MarchName(s)} · Bringe den Offizier und mindestens sechs Trupps zu Punkt 1.";
+        string brief=$"{MarchName(s)} · Bringe mindestens sechs Trupps zu Punkt 1.";
         return Exercise(s,"Überschlagendes Vorgehen",Somme.Serre,new(brief,goal),units,
             [
                 ("Zug 1 vorrücken lassen","Lass Flexibel eingestellt. Wähle mit Z + 1 den Zug und klicke mit M auf Punkt 1."),
-                ("Gemeinsam ankommen","Öffne Zug. Unter Taktik siehst du, wie der Offizier den Weg beurteilt.")
+                ("Gemeinsam ankommen","Öffne Zug. Unter Taktik siehst du, wie der Zug den Weg beurteilt.")
             ],seconds:90);
     }
 
@@ -192,7 +192,7 @@ public static partial class LessonBook
                 break;
         }
         string brief=s.Version==1 ? "Führe Zug 1 an zwei Gegnern vorbei zu Punkt 1. Bringe mindestens sechs Trupps mit." :
-            $"{MarchName(s)} · Führe Zug 1 mit Offizier und mindestens sechs Trupps zu Punkt 1.";
+            $"{MarchName(s)} · Führe Zug 1 mit mindestens sechs Trupps zu Punkt 1.";
         return Exercise(s,"Feindkontakt auf dem Marsch",Somme.Serre,new(brief,At(23)),units,
             [
                 ("Position befehlen","Z + 1 wählt den Zug. Unter Zug kannst du die Taktik wechseln. Mit M Punkt 1 anklicken."),
@@ -209,8 +209,8 @@ public static partial class LessonBook
         {
             int x=41+back*(7+layout/4);
             int y=(s.Version==2 ? 11 : 16)+i*3+layout%4;
-            units.Add(new(s.Side,new(x,y),Kind.Officer));
-            for (int j=0;j<MassStrength(s);j++)
+            units.Add(new(s.Side,new(x,y),Kind.Infantry));
+            for (int j=0;j<MassStrength(s)-1;j++)
                 units.Add(new(s.Side,new(x+back*(1+j%4),y+j/4-1),Kind.Infantry));
         }
         if (s.Opponent!=null)
@@ -220,7 +220,7 @@ public static partial class LessonBook
                 map.Zones[1].Cell,map.Zones[2].Cell),units,
             [
                 ("B einnehmen",s.Unbound ? "Wähle Trupps oder eine Auswahlgruppe und klicke mit rechts oben auf B."
-                    : "Zug mit Z + Ziffer oder per Klick auf den Offizier wählen. Dann Rechtsklick oben auf B."),
+                    : "Zug mit Z + Ziffer oder per Klick auf die Zugzeile wählen. Dann Rechtsklick oben auf B."),
                 ("30 s halten","B muss durchgehend dir gehören. Ein persönlicher Auftrag hat Vorrang vor dem Zugauftrag."),
                 ("C erreichen","Schicke nach Ablauf der Haltezeit einen Trupp aus der Startaufstellung nach C.")
             ],seconds:300);
@@ -276,17 +276,13 @@ public static partial class LessonBook
     {
         int d=s.Side==Side.Blue ? 1 : -1;
         int x=41-11*d;
-        bool ready=s.Mode==LessonMode.Guided;
-        return Exercise(s,"Führungswechsel",Somme.SerreSections,
-            new(ready ? "Weise dem Zug einen freien Offizier zu. Warte die Übergabe ab."
-                : s.Mode==LessonMode.Challenge ? "Bestelle Ersatz, storniere und bestelle erneut. Halte den Zug zusammen."
-                : "Wähle „Verluste ersetzen“. Erhalte Zugauftrag und persönlichen Halt.",new(x+6*d,19)),
-            [new(s.Side,new(x,19),Kind.Officer),new(s.Side,new(x,20),Kind.Infantry),
-             new(s.Side,new(x,18),Kind.Infantry),new(s.Side,new(x+d,19),Kind.Infantry),
-             new(s.Side,new(x-d*(ready ? 8 : 3+Layout(s)%3),19),ready ? Kind.Officer : Kind.Barracks)],
+        return Exercise(s,"Nach Verlusten weiterführen",Somme.SerreSections,
+            new("Der Zug hat einen Trupp verloren. Schicke ihn zu Punkt 1 und lass die Wache zurück.",new(x+6*d,19)),
+            [new(s.Side,new(x,19),Kind.Infantry),new(s.Side,new(x,20),Kind.Infantry),
+             new(s.Side,new(x,18),Kind.Infantry),new(s.Side,new(x+d,19),Kind.Infantry)],
             [
-                ("Ersatz zuweisen","Zug und freien Offizier mit Umschalt wählen und im Menü Zug zuweisen. In Sichtweite hilft das ! am Zug."),
-                ("Übergabe prüfen","Eine Zuweisung ist noch keine Übernahme. Warte, bis der Offizier den Zug erreicht hat.")
+                ("Zug wählen","Wähle die Zugzeile. Ein Trupp hält mit persönlichem Halt die Ausgangsstellung."),
+                ("Weiter vorrücken","Schicke den Zug zu Punkt 1. Die Wache behält ihren Halt.")
             ]);
     }
 
@@ -296,7 +292,7 @@ public static partial class LessonBook
         bool patrol=s.Mode==LessonMode.Challenge;
         var units=new List<Deployment>();
         for (int i=0;i<3;i++) units.Add(new(s.Side,new(x,15+3*i),Kind.Infantry));
-        if (patrol) units.Add(new(s.Side,new(x,24),Kind.Officer));
+        if (patrol) units.Add(new(s.Side,new(x,24),Kind.Infantry));
         return Exercise(s,"Halt und Freigabe",Somme.LaBoisselle,
             new(patrol ? "Mit 0 zur Vorgabe. Vorschau für die Patrouille abbrechen, dann F2 Stufe 4 und J."
                 : "Gib von oben nach unten Halt, Stellung und Marsch. Dann F2 Stufe 4 und J.",new(x,15)),

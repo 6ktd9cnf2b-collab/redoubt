@@ -12,7 +12,7 @@ public partial class Main
     private readonly HashSet<int> clustered=[];
 
     internal static string PlatoonCount(int total,int selected) => selected>0 && selected<total ?
-        $"{selected}/{total}" : $"{total}/{Platoon.Limit+1}";
+        $"{selected}/{total}" : $"{total}/{Platoon.Limit}";
 
     private int? HoveredPlatoon => !Stopped && blueprint==null && !Targeting &&
         drag==null && OnMap(cursor) ? Markers.Where(m=>m.Label.HasPoint(cursor))
@@ -96,7 +96,7 @@ public partial class Main
     }
 
     // At tactical zoom leave the figures individually selectable. A short
-    // caption follows the officer. Unlike the overview tags it takes no clicks.
+    // caption follows the guide. Unlike the overview tags it takes no clicks.
     private readonly List<Rect2> occupiedLabels=[];
     private void DrawMarchLabels()
     {
@@ -122,9 +122,9 @@ public partial class Main
         foreach (var group in view.Platoons)
         {
             if (group.Order is not { } job || group.Leader is not int id) continue;
-            var officer=view.Own.First(p=>p.Id==id);
-            if (officer.Underground(view.Tick) || officer.Garrisoned) continue;
-            var anchor=Marker(officer);
+            var guide=view.Own.First(p=>p.Id==id);
+            if (guide.Underground(view.Tick) || guide.Garrisoned) continue;
+            var anchor=Marker(guide);
             if (!InField(anchor)) continue;
             bool blocked=false, moving=false;
             foreach (var unit in view.Members(group.Number))

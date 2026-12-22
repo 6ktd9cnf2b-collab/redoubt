@@ -8,13 +8,13 @@ internal static partial class TrafficChecks
         Battle Start(int count,Action<char[][]>? terrain=null,MarchTactic tactic=MarchTactic.Bounding)
         {
             var g=Course(side,terrain);
-            var ids=column.Take(count+1).Select((c,i)=>Place(g,side,c,i==0 ? Kind.Officer : Kind.Infantry)).ToArray();
+            var ids=column.Take(Math.Min(Platoon.Limit,count+1)).Select((c,i)=>Place(g,side,c,Kind.Infantry)).ToArray();
             Check(g.Enlist(side,ids)==null && g.SetTactic(side,1,tactic)==null &&
                 g.DirectPlatoon(side,1,Mission.Position,end)==null,"Überschlagendes Vorgehen vorbereiten");
             return g;
         }
         Platoon Group(Battle g) => g.Observe(side).Platoons.Single();
-        Piece Officer(Battle g) => Unit(g,side,2);
+        Piece Guide(Battle g) => Unit(g,side,2);
         void Guard(Battle g,Cell cell)
         {
             int id=Place(g,side.Other(),cell);
@@ -46,7 +46,7 @@ internal static partial class TrafficChecks
                 "Automatische Ablösung · "+Group(auto));
             Step(auto,side,160);
             Check(Group(auto) is { Bound:null,Decision:null } && Group(auto).Tactic==tactic &&
-                Officer(auto).Cell==defended,"Auftrag nach automatischem Sprung");
+                Guide(auto).Cell==defended,"Auftrag nach automatischem Sprung");
             var cancel=Approach(tactic);
             Check(cancel.SetTactic(side,1,MarchTactic.Closed)==null &&
                 Group(cancel) is { Bound:null,Decision:null } && Group(cancel).Order?.Goal==defended,
@@ -88,7 +88,7 @@ internal static partial class TrafficChecks
         {
             var g=Start(count);
             int swaps=0;
-            for (int i=0;i<200 && Officer(g).Cell!=end;i++)
+            for (int i=0;i<200 && Guide(g).Cell!=end;i++)
             {
                 var before=g.Observe(side);
                 var previous=before.Platoons.Single().Bound;
@@ -101,7 +101,7 @@ internal static partial class TrafficChecks
                 var troops=v.Members(1).ToArray();
                 var leader=troops.Single(p=>p.Id==group.Leader);
                 Check(count>=4 && b.Moving.Length>=2 && b.Covering.Length>=2 &&
-                    b.Moving.Concat(b.Covering).Distinct().Count()==count && !b.Includes(2) &&
+                    b.Moving.Concat(b.Covering).Distinct().Count()==troops.Length-1 && !b.Includes(leader.Id) &&
                     troops.All(p=>!p.Directed && p.Cell.Within(leader.Cell,Platoon.Radius)),
                     "Stärke und Zusammenhalt beim Sprung");
                 var guards=troops.Where(p=>b.Covering.Contains(p.Id)).ToArray();
@@ -117,7 +117,7 @@ internal static partial class TrafficChecks
                     "Ablösung vor der Ankunft oder falsche Sprungrichtung");
                 swaps++;
             }
-            Check(Officer(g).Cell==end && Group(g).Bound==null && (count<4 ? swaps==0 : swaps>=3),
+            Check(Guide(g).Cell==end && Group(g).Bound==null && (count<4 ? swaps==0 : swaps>=3),
                 $"Marschziel mit {count} Trupps · Wechsel {swaps}");
         }
 
@@ -189,7 +189,7 @@ internal static partial class TrafficChecks
             "Rückzug übernimmt Sprung");
 
         var patrol=Start(6);
-        var home=Officer(patrol).Cell;
+        var home=Guide(patrol).Cell;
         Check(patrol.DirectPlatoon(side,1,Mission.Patrol,end,home)==null,"Patrouille");
         for (int i=0;i<240 && Group(patrol).Order!.Goal==end;i++) Step(patrol,side);
         Check(Group(patrol).Order!.Goal==home,"Patrouille wendet nicht");
@@ -218,7 +218,7 @@ internal static partial class TrafficChecks
         Step(narrow,side);
         Check(Group(narrow).Bound==null,"Sprung ohne freie Plätze");
         Step(narrow,side,200);
-        Check(Officer(narrow).Cell==end,"Zug an Engstelle aufgehalten");
+        Check(Guide(narrow).Cell==end,"Zug an Engstelle aufgehalten");
 
         var blocked=Start(6);
         Step(blocked,side);
@@ -230,14 +230,15 @@ internal static partial class TrafficChecks
             "Blockierter Sprung hält den Zug fest");
         Check(blocked.Dismantle(side,obstruction)==null,"Hindernis entfernen");
         Step(blocked,side,200);
-        Check(Officer(blocked).Cell==end,"Auftrag nach Engpass verloren");
+        Check(Guide(blocked).Cell==end,"Auftrag nach Engpass verloren");
 
         var lost=Start(8);
         Step(lost,side);
         int attacker=Place(lost,side.Other(),new(11,6));
         Check(lost.SetBayonet(side.Other(),[attacker],true)==null,"Führungsausfall vorbereiten");
         Step(lost,side);
-        Check(Group(lost) is { Leader:null,Bound:null,Order.Task:Mission.Position } &&
-            lost.Observe(side).Members(1).All(p=>p.Station==null),"Sprung ohne Offizier");
+        Check(Group(lost) is { Leader:int successor,Order.Task:Mission.Position } && successor!=2 &&
+            lost.Observe(side).Members(1).All(p=>p.Id!=2) && Group(lost).Bound?.Includes(successor)!=true,
+            "Sprung nach Verlust des Bezugstrupps");
     }
 }

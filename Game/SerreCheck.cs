@@ -202,7 +202,7 @@ public partial class Lobby
             await Drawn();
             foreach (var point in active.SerreTargets())
             {
-                session.Select([session.View.Platoons[0].Leader!.Value],false);
+                session.Select(session.View.Members(session.View.Platoons[0].Number).Select(p=>p.Id),false);
                 Click(point,MouseButton.Right);
                 Require(session.View.Platoons[0].Order?.Zone==1,"Zielklick B");
                 active.ResetSerreTest();
@@ -213,7 +213,7 @@ public partial class Lobby
             for (int i=1;i<=3;i++)
             {
                 active._Process(1);
-                session.Select([session.View.Platoons[i-1].Leader!.Value],false);
+                session.Select(session.View.Members(session.View.Platoons[i-1].Number).Select(p=>p.Id),false);
                 Click(active.ZoneBadge(1),MouseButton.Right);
                 Require(session.View.Platoons[i-1].Order?.Zone==1,"Zielklick in der Kopfzeile");
             }

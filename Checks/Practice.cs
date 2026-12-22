@@ -25,7 +25,7 @@ internal static class PracticeChecks
             foreach (var side in new[] {initial,initial.Other()})
             {
                 var view = session.View;
-                Check(session.Player==side && view.UnlimitedSupply && view.Own.Length==40 &&
+                Check(session.Player==side && view.UnlimitedSupply && view.Own.Length==37 &&
                     view.Platoons.Length==3 && session.Selection.Count==0 && session.Group(0).Count==0,
                     $"Startaufstellung {map.Name} {side}");
                 foreach (var unit in view.Own)
@@ -34,7 +34,7 @@ internal static class PracticeChecks
                 foreach (var group in view.Platoons)
                 {
                     var members = view.Members(group.Number).ToArray();
-                    Check(members.Length==13 && members.Single(p=>p.Kind==Kind.Officer).Id==group.Leader &&
+                    Check(members.Length==12 && members.Any(p=>p.Id==group.Leader) &&
                         members.Count(p=>p.Kind==Kind.Infantry)==6 && members.Count(p=>p.Kind==Kind.Flame)==2 &&
                         members.Count(p=>p.Kind==Kind.Sniper)==2 && members.Count(p=>p.Kind==Kind.Pioneer)==1 &&
                         members.Count(p=>p.Kind==Kind.Medic)==1 && !view.Missing(group).Any() &&
@@ -53,7 +53,7 @@ internal static class PracticeChecks
                 var view = session.View;
                 Check(session.RecallGroup(0) && session.Selection.SetEquals(view.Members(number).Select(p=>p.Id)) &&
                     view.Platoons[number-1].Order?.Goal==map.Zones[number-1].Cell &&
-                    view.Platoons.Count(g=>g.Order!=null)==1 && view.Own.Length==40,
+                    view.Platoons.Count(g=>g.Order!=null)==1 && view.Own.Length==37,
                     "Auftrag oder gespeicherte Gruppe bei Seitenwechsel");
                 if (number==1) session.SwitchSide();
             }

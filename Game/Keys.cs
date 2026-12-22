@@ -143,7 +143,7 @@ public partial class Lobby
             Row(580,"Leertaste   /   F4",online ? "Menü öffnen. Die Zeit läuft weiter. F4 öffnet die Tonregler." :
                 "In der Pause „Befehle planen“ wählen. F4 öffnet die Tonregler.");
             if (online) Row(624,"Zur Auswahl","Trennt die Verbindung für beide. Zum Neustart erneut einladen.");
-            else Row(624,"Umschalt + Rechtsklick","Wegpunkt anhängen. Auf einem eigenen Offizier unterstellst du Trupps.");
+            else Row(624,"Umschalt + Rechtsklick","Wegpunkt anhängen. Auf einer Zugzeile unterstellst du freie Trupps.");
         }
         else for (int col=0;col<3;col++)
         {

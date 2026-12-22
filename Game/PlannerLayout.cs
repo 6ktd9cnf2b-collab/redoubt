@@ -39,15 +39,8 @@ public partial class Main
     {
         get
         {
-            if (editingRoster && draft.Roster.IsEmpty) return "Mindestens einen Trupp wählen";
-            bool reserved=planIndex is int i && view.Training[planSource!.Id].Batches[i].Plan!=null;
-            if (!reserved && !view.CanFormPlatoon &&
-                (!draft.Roster.IsEmpty || draft.TakeFree)) return "Zehn Züge erreicht";
-            if (AtSchool) return null;
-            if (quote.Count>0 && !view.Own.Any(p=>p.Kind==Kind.Barracks && p.Ready(view.Tick)))
-                return "Kaserne erforderlich";
-            if (quote.Count+quote.Volunteers.Length>0) return null;
-            return draft.TakeFree ? "Keine Übernahme möglich" : "Infanterieübernahme wählen";
+            if (draft.Roster.IsEmpty) return "Mindestens einen Trupp wählen";
+            return planIndex==null && !view.CanFormPlatoon ? "Zehn Züge erreicht" : null;
         }
     }
 
@@ -59,13 +52,11 @@ public partial class Main
         var o=r.Position;
         Fill(r,Ink);
         Frame(r,Mine,1.8f);
-        Picture(Kind.Officer,o+new Vector2(26,21),34);
-        string title=orphan!=null ? $"{orphan.Number}. Zug   ·   Offizier gefallen" :
-            AtSchool ? planIndex==null ? "Zug zusammenstellen" : "Offiziersauftrag ändern" : "Zug bilden";
+        Picture(Kind.Barracks,o+new Vector2(26,21),34);
+        string title=planIndex==null ? "Zug zusammenstellen" : "Zugplan ändern";
         Text(title,o.X+49,o.Y+26,17,Brass);
         Text(duel==null ? "Pause" : "Live",o.X+356,o.Y+25,12,Muted,true);
         PlanButton(PlanClose,"×");
-        if (orphan!=null) { DrawSuccession(orphan); return; }
         Text("Zugvorlage",o.X+12,o.Y+60,14,Ivory);
         PlanButton(PresetButton,PresetName,true);
         Arrow(PresetButton.GetCenter()+Vector2.Right*143,choosingPreset ? -1 : 1,Mine);
@@ -98,26 +89,24 @@ public partial class Main
         else
         {
             Picture(Kind.Infantry,o+new Vector2(218,139),68);
-            Text(AtSchool ? "Nur den Offizier ausbilden" : "Vorhandene Infanterie unterstellen",o.X+218,o.Y+197,16,Brass,true);
-            Text("Keine weiteren Ausbildungsaufträge",o.X+218,o.Y+222,13,Ivory,true);
+            Text("Eigene Aufstellung",o.X+218,o.Y+197,16,Brass,true);
+            Text("Vorlage oder eigene Aufstellung wählen",o.X+218,o.Y+222,13,Ivory,true);
             Text("Einzelbefehle und bestehende Züge bleiben erhalten.",o.X+218,o.Y+246,13,Muted,true);
         }
         PlanButton(PlanFree,(draft.TakeFree ? "✓  " : "○  ")+
             $"Freie Infanterie übernehmen   ·   {quote.Nearby} in Sichtweite",draft.TakeFree);
         bool paid=planIndex==0 && view.Training[planSource!.Id].ReadyAt!=null;
-        int cost=quote.Cost+(AtSchool && !paid ? Kind.Officer.Info().Cost : 0);
+        int cost=quote.Cost+(!paid ? Batch.Preparation.Cost : 0);
         string price=view.UnlimitedSupply ? "Kostenlos" : paid ? $"Noch {cost} Nachschub" : $"{cost} Nachschub";
         if (draft.TakeFree)
-            price+=$"   ·   {(AtSchool ? "ca. " : "")}{quote.Volunteers.Length} übernehmen";
+            price+=$"   ·   ca. {quote.Volunteers.Length} übernehmen";
         string squads=quote.Count==1 ? "1 Trupp" : $"{quote.Count} Trupps";
-        string result=AtSchool ? quote.Count>0 ? "1 Offizier + "+squads : "1 Offizier" :
-            quote.Count>0 ? squads+" ausbilden" : "Keine neuen Bestellungen";
+        string result=$"Aufstellung · 8 s + {squads}";
         var problem=PlanProblem;
         Text(problem ?? result,o.X+13,o.Y+346,14,problem==null ? Ivory : Brass,maxWidth:260);
         string info=plannerMessage!="" ? plannerMessage : price;
         Text(info,o.X+13,o.Y+365,12,plannerMessage=="" ? Muted : Brass,maxWidth:262);
-        PlanButton(PlanSubmit,AtSchool ? planIndex==null ? "Ausbilden" : "Plan ändern" :
-            quote.Count==0 ? "Übernehmen" : "Zug bilden",true,problem==null);
+        PlanButton(PlanSubmit,planIndex==null ? "Ausbilden" : "Plan ändern",true,problem==null);
     }
 
     private void DrawPresets()

@@ -25,7 +25,7 @@ Zugmenü|Taktik und Rückruf der Sicherung
 Klick / Rahmen|Einheiten auswählen
 Doppelklick|Feld wie Rechtsklick, Trupp wählt Zug
 Umschalt + Klick|Auswahl ändern
-Shift + Rechtsklick|Trupps dem Offizier unterstellen
+Shift + Rechtsklick|Freie Trupps einem Zug zuweisen
 Rechtsklick|Ziel wählen, halten für Kreismenü
 Umschalt + Ziel|Im Einzelspiel Auftrag anhängen
 
@@ -35,7 +35,7 @@ N|Kaserne bauen
 2|Scharfschütze im Zug
 3|Flammenwerfer im Zug
 P|Pionier
-O / Y|Offizier / Sanitäter
+Y|Sanitäter
 Rechtsklick|Eine Einheit aus dem Auftrag nehmen
 × am Auftrag|Den ganzen Auftrag löschen
 

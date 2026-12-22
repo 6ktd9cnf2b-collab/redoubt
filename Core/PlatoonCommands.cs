@@ -15,23 +15,23 @@ public sealed partial class Battle
         WindowOrder=false, Halted=false
     };
 
-    private string? SecureGround(BattleView view,Platoon group,Piece officer,Piece[] members,Mission task,Cell? point)
+    private string? SecureGround(BattleView view,Platoon group,Piece guide,Piece[] members,Mission task,Cell? point)
     {
         if (task==Mission.Attack)
         {
             // Use the ordinary F rules for each weapon, including visibility,
             // reachable targets and preference for nearby flamethrowers.
             bool accepted=false;
-            foreach (var unit in members.Where(p=>p.Id==officer.Id || p.CanFollowPlatoon))
+            foreach (var unit in members.Where(p=>p.Id==guide.Id || p.CanFollowPlatoon))
                 if (AttackTarget(unit,view,point,platoon:true))
                     accepted=true;
             if (!accepted) return "Kein sichtbarer Gegner erreichbar";
         }
-        if (pieces[officer.Id].Assignment is not PlatoonAttack)
-            ApplyCommand(view.Side,[officer.Id],null);
+        if (pieces[guide.Id].Assignment is not PlatoonAttack)
+            ApplyCommand(view.Side,[guide.Id],null);
         platoons[(int)view.Side][group.Number]=group with
         {
-            Order=new(task,officer.Cell), Contact=null, Returning=null, Bound=null,
+            Order=new(task,guide.Cell), Contact=null, Returning=null, Bound=null,
             Guard=null, Decision=null, ReleasedEnemy=null, ResumeAt=0, Regrouping=[]
         };
         HoldGround(members);
@@ -58,7 +58,8 @@ public sealed partial class Battle
         // Gathering before the first mission is also a platoon activity.
         // A stop here must not turn every follower into a personal hold.
         if (group==null) return ApplyCommand(side,selected,null,halt:true);
-        var following=view.Own.Where(group.PausesWithOfficer).ToArray();
+        var following=view.Own.Where(group.PausesWithPlatoon).ToArray();
+        selected.ExceptWith(view.Members(group.Number).Select(p=>p.Id));
         selected.UnionWith(following.Select(p=>p.Id));
         if (ApplyCommand(side,selected,null,halt:true) is string error) return error;
         foreach (var unit in following)
@@ -76,7 +77,7 @@ public sealed partial class Battle
     {
         var view=Observe(side);
         var members=view.Own.Where(p=>ids.Contains(p.Id) && p.Commandable(Tick) &&
-            view.Platoons.Any(g=>g.Number==p.PlatoonNumber && p.Kind!=Kind.Officer)).ToArray();
+            p.PlatoonNumber!=null).ToArray();
         if (members.Length==0 || members.Length!=ids.Length) return "Geführte Zugmitglieder wählen";
         if (members.Any(p=>p.BoundToHouse)) return "Zuerst das Gebäude verlassen";
         return ApplyCommand(side,ids,null);
@@ -100,8 +101,10 @@ public partial record BattleView
 {
     public IEnumerable<Piece> ReleaseTargets(IReadOnlySet<int> selected)
     {
-        var group=Battle.SelectedGroundPlatoon(this,Own.Where(p=>selected.Contains(p.Id)));
-        return Own.Where(p=>p.CanRelease && (selected.Contains(p.Id) ||
-            p.Assignment is PlatoonPause && group!=null && p.PlatoonNumber==group.Number));
+        var paused=Battle.CompletePlatoons(this,selected)
+            .Where(g=>Members(g.Number).Any(p=>p.Assignment is PlatoonPause))
+            .Select(g=>g.Number).ToHashSet();
+        return Own.Where(p=>p.CanRelease && selected.Contains(p.Id) &&
+            (p.Assignment is PlatoonPause || p.PlatoonNumber is not int number || !paused.Contains(number)));
     }
 }

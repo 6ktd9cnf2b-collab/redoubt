@@ -38,7 +38,7 @@ public partial class Main
     private string PlatoonDetail(Platoon group)
     {
         var members=view.Members(group.Number).ToArray();
-        int detached=members.Count(p=>p.Id!=group.Leader && !p.CanTakeMission);
+        int detached=members.Count(p=>!p.CanTakeMission);
         int waiting=members.Count(p=>p.Waiting || p.WaitFor!=null);
         string info=$"{group.Number}. Zug · {MissionProgress(group)}";
         if (detached>0) info+=$" · {detached} mit Einzelauftrag";
@@ -50,20 +50,12 @@ public partial class Main
     {
         var members = view.Members(group.Number).ToArray();
         int selected=members.Count(p=>session.Selection.Contains(p.Id));
-        var leader = members.FirstOrDefault(p=>p.Id==group.Leader);
-        var tint = leader==null ? Enemy : Brass;
         var pos = r.Position;
         Fill(r,r.HasPoint(cursor) ? Hover : Active);
         Frame(r,selected==members.Length ? Mine : Trim);
         if (selected>0) Fill(new(pos,new Vector2(3,r.Size.Y)),Mine);
-        PlatoonText($"{group.Number}. Zug   {PlatoonCount(members.Length,selected)}",pos.X+10,pos.Y+15,11,tint);
-        PlatoonText(Location.IsWinter && leader!=null ? $"St. {leader.Grade+1}" : leader?.Name switch { "Second Lieutenant"=>"2nd Lt", "Oberleutnant"=>"Oblt.",
-            "Lieutenant"=>"Lt", "Hauptmann"=>"Hptm.", "Leutnant"=>"Lt.", "Captain"=>"Capt.", _=>"–" },
-            r.End.X-22,pos.Y+15,11,Patina,true);
-        string status=group.Offer is { } offer ? offer.Destination is int n ? $"Zu Zug {n} wechseln" :
-            "Offizier verfügbar" : MissionProgress(group);
-        PlatoonText(status,pos.X+7,pos.Y+31,11,group.Offer!=null ? Mine : Ivory,maxWidth:r.Size.X-(leader==null ? 39 : 14));
-        if (leader==null) PlanButton(PlatoonButton(r),group.Offer!=null ? "!" : "…",group.Offer!=null);
+        PlatoonText($"{group.Number}. Zug   {PlatoonCount(members.Length,selected)}",pos.X+10,pos.Y+15,11,Brass);
+        PlatoonText(MissionProgress(group),pos.X+7,pos.Y+31,11,Ivory,maxWidth:r.Size.X-14);
     }
 
     private void PickPlatoon(int number,bool extend,bool center)
@@ -116,16 +108,15 @@ public partial class Main
         return true;
     }
 
-    internal enum Management { Enlist, Detach, Defend, Tactic, Recall, Commission, Reinforce, Disband }
+    internal enum Management { Enlist, Detach, Defend, Tactic, Recall, Reinforce, Disband }
     private static readonly OrderButton[] administration =
     [
-        new(null,"Zug bilden / unterstellen",Key.None,"Einen Offizier und bis zu zwölf Fußtrupps wählen.",Action:Management.Enlist),
-        new(null,"Herauslösen",Key.None,"Markierte Mitglieder aus ihrem Zug nehmen. Der Offizier bleibt.",Action:Management.Detach),
+        new(null,"Zug bilden / unterstellen",Key.None,"Bis zu zwölf freie Fußtrupps wählen oder einem Zug zuweisen.",Action:Management.Enlist),
+        new(null,"Herauslösen",Key.None,"Markierte Mitglieder aus ihrem Zug nehmen.",Action:Management.Detach),
         new(null,"Gebiet verteidigen",Key.None,"Im Umkreis von sechs Feldern in Deckung gehen. Freie Häuser werden beim nächsten Auftrag verlassen.",Action:Management.Defend),
         new(null,"Taktik",Key.None,"Klicken, um die Marschtaktik dieses Zugs zu wechseln.",Action:Management.Tactic),
-        new(null,"Sicherung zurückrufen",Key.None,"Die Sicherung bricht den Kampf ab und sucht einen sicheren Weg zum Offizier.",Action:Management.Recall),
-        new(null,"Offizier zuweisen",Key.None,"Mit einem führungslosen Zug einen freien Offizier markieren.",Action:Management.Commission),
-        new(null,"Verluste ersetzen",Key.None,"Alle Verluste einmalig nachbestellen. Fehlt der Offizier, kommt er zuerst.",Action:Management.Reinforce),
+        new(null,"Sicherung zurückrufen",Key.None,"Die Sicherung bricht den Kampf ab und sucht einen sicheren Weg zum Zug.",Action:Management.Recall),
+        new(null,"Verluste ersetzen",Key.None,"Alle Verluste einmalig nachbestellen.",Action:Management.Reinforce),
         new(null,"Zug auflösen",Key.None,"Trupps freigeben. Offene Aufträge für Infanterie, Scharfschützen und Flammenwerfer stornieren.",Action:Management.Disband)
     ];
 
@@ -136,9 +127,9 @@ public partial class Main
     }
 
     private bool CanEnlist => view.Own.Any(p=>session.Selection.Contains(p.Id) && p.Kind.GroundTroop() &&
-        p.Kind!=Kind.Officer && p.PlatoonNumber==null);
+        p.PlatoonNumber==null);
 
-    private void EnlistAt(int officerId) => Manage(Management.Enlist,officerId);
+    private void EnlistAt(int memberId) => Manage(Management.Enlist,memberId);
 
     private void Manage(Management action, int? recipient=null)
     {
@@ -146,13 +137,12 @@ public partial class Main
         var ids = session.Selection.ToHashSet();
         if (recipient is int leader) ids.Add(leader);
         var selected = view.Own.Where(p=>ids.Contains(p.Id)).ToArray();
-        var officer = selected.FirstOrDefault(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null);
         int n = group?.Number ?? 0;
         var error = action switch
         {
             Management.Enlist => session.Submit(new(PlayerAction.Enlist,Units:[..ids])),
             _ when group==null => "Mitglieder genau eines Zugs wählen",
-            Management.Detach => session.Submit(new(PlayerAction.Detach,n,Units:[..selected.Where(p=>p.Kind!=Kind.Officer).Select(p=>p.Id)])),
+            Management.Detach => session.Submit(new(PlayerAction.Detach,n,Units:[..selected.Select(p=>p.Id)])),
             Management.Defend => session.Submit(new(PlayerAction.Defend,n)),
             Management.Tactic => session.Submit(new(PlayerAction.Tactic,n,(int)(group.Tactic switch
             {
@@ -162,9 +152,6 @@ public partial class Main
                 _ => MarchTactic.Closed
             }))),
             Management.Recall => session.Submit(new(PlayerAction.Recall,n)),
-            Management.Commission when officer!=null && selected.Count(p=>p.Kind==Kind.Officer)==1 =>
-                session.Submit(new(PlayerAction.Replace,n,Units:[officer.Id])),
-            Management.Commission => "Einen freien Offizier hinzuwählen",
             Management.Reinforce => session.Submit(new(PlayerAction.Reinforce,n)),
             Management.Disband => session.Submit(new(PlayerAction.Disband,n)),
             _ => "Unbekannter Auftrag"
@@ -197,9 +184,9 @@ public partial class Main
 
     private static string ReplacementUnits(Batch[] missing)
     {
-        int count=missing.Where(b=>b.Kind!=Kind.Officer).Sum(b=>b.Count);
+        int count=missing.Sum(b=>b.Count);
         string squads=count==1 ? "1 Trupp" : $"{count} Trupps";
-        return count==0 ? "Offizier" : missing[0].Kind==Kind.Officer ? $"Offizier + {squads}" : squads;
+        return squads;
     }
 
     private const int StrengthHeight = 178;
@@ -212,8 +199,8 @@ public partial class Main
         {
             Text("SO BILDEST DU EINEN ZUG",x,y+28,14,Brass);
             Text("Trupps auswählen, dann Umschalt",x,y+55,14,Ivory);
-            Text("+ Rechtsklick auf den Offizier.",x,y+76,14,Ivory);
-            Text("Oder beim Offizier ausbilden.",x,y+97,14,Ivory);
+            Text("+ Rechtsklick auf die Zugzeile.",x,y+76,14,Ivory);
+            Text("Oder freie Trupps gruppieren.",x,y+97,14,Ivory);
             Text("M   Position     U   Patrouille",x,y+128,14,Mine);
             Text("Z   Einnahme     T   Rückzug",x,y+150,14,Mine);
             return;
@@ -222,7 +209,7 @@ public partial class Main
         var decision=group.Decision;
         PlatoonText($"{group.Number}. Zug  ·  {group.Order?.Label ?? "Sammeln"}",x,y+22,12,Brass,maxWidth:152);
         Text("Ist    Soll    Bestellt",x+158,y+22,12,Patina);
-        foreach (var kind in Recruits.Where(k=>k!=Kind.Officer))
+        foreach (var kind in Recruits)
         {
             y+=decision==null ? 22 : 18;
             Text(kind.Info().Name,x,y+22,14,Ivory);
@@ -241,7 +228,7 @@ public partial class Main
         {
             int count=contact.Detail.Length;
             string task=group.Returning!=null ? "Rückkehr" : "Sicherung";
-            Text($"Hauptteil {view.Members(group.Number).Count()-count-1} + Offizier    ·    {task} {count}",x,y+61,13,Mine);
+            Text($"Hauptteil {view.Members(group.Number).Count()-count}    ·    {task} {count}",x,y+61,13,Mine);
         }
         if (group.Bound is { } bound)
         {
@@ -249,7 +236,7 @@ public partial class Main
             Text($"{bound.MovingName} {task} · {bound.Moving.Length}     {bound.CoverName} sichert · {bound.Covering.Length}",x,y+61,13,Mine);
         }
         if (group.Bound is { CheckingRoute:true })
-            Text("Offizier prüft den Marschweg",x,r.End.Y-8,13,Ivory);
+            Text("Zug prüft den Marschweg",x,r.End.Y-8,13,Ivory);
         else if (decision!=null)
             Text($"{decision.Choice.Label}  ·  {decision.Reason}",x,r.End.Y-8,13,Ivory,maxWidth:r.Size.X-24);
     }

@@ -2,18 +2,18 @@ using System.Collections.Immutable;
 
 namespace Redoubt;
 
-// Keep progress with the mission. A replacement officer inherits the search,
+// Keep progress with the mission. A new reference squad inherits the search,
 // while a different mission (in particular a retreat) replaces it outright.
 internal sealed record TrenchSweep(ImmutableArray<Cell> Section,ImmutableArray<Cell> Remaining,
     bool Searching=false,bool Secured=false);
 
 public sealed partial class Battle
 {
-    private string? StormTrench(BattleView view,Platoon group,Piece officer,Piece[] members,Cell? point)
+    private string? StormTrench(BattleView view,Platoon group,Piece guide,Piece[] members,Cell? point)
     {
         var troops=members.Where(p=>p.CanFollowPlatoon && CanAssault(p.Kind)).ToArray();
         if (troops.Length==0) return "Keine freie Infanterie oder Flammenwerfer im Zug";
-        point ??= NearestTrench(view,officer);
+        point ??= NearestTrench(view,guide);
         if (point is not Cell focus) return "Kein Grabenabschnitt erreichbar";
         var section=TrenchSection(Map,view.Side,focus);
         if (section.IsEmpty) return "Einen gegnerischen Graben wählen";
@@ -21,8 +21,8 @@ public sealed partial class Battle
         if (!troops.Any(p=>board.Route(p.Cell,focus,sites,breaches,leaveHouse:p.Garrisoned)!=null))
             return "Kein Grabenabschnitt erreichbar";
 
-        ApplyCommand(view.Side,[officer.Id],null);
-        foreach (var member in members.Where(p=>p.Id!=officer.Id && p.CanFollowPlatoon))
+        ApplyCommand(view.Side,[guide.Id],null);
+        foreach (var member in members.Where(p=>p.Id!=guide.Id && p.CanFollowPlatoon))
             SetStation(member,null,false);
         platoons[(int)view.Side][group.Number]=group with
         {
@@ -33,7 +33,7 @@ public sealed partial class Battle
         return null;
     }
 
-    private Platoon ArrangeAssault(Platoon group,Piece officer,Piece[] members,BattleView view,
+    private Platoon ArrangeAssault(Platoon group,Piece guide,Piece[] members,BattleView view,
         TrenchSweep sweep,HashSet<Cell> occupied,HashSet<Cell> reserved)
     {
         var line=sweep.Section;
@@ -99,7 +99,7 @@ public sealed partial class Battle
 
         // Keep the command post and support close behind the main body.
         var main=troops.Where(Main).OrderBy(p=>p.Cell.Distance(line[0])).ToArray();
-        var centre=main.Length==0 ? officer.Cell : inside.Length>0 ? line[0] : main[main.Length/2].Cell;
+        var centre=main.Length==0 ? guide.Cell : inside.Length>0 ? line[0] : main[main.Length/2].Cell;
         var behind=Map.Lines[(int)view.Side].Behind(centre,2);
         var safe=SafeSupportRoute(view);
         foreach (var p in available.Where(p=>Main(p) && !CanAssault(p.Kind)))
@@ -127,7 +127,7 @@ public sealed partial class Battle
         var ready=members.Where(p=>!p.Kind.SupportRole() && p.Ready(Tick)).ToArray();
         int count=group.Tactic==MarchTactic.Objective ? 1 : Math.Max(1,MarchSituation.GuardLimit(ready.Count(Fit)));
         var detail=ImmutableArray.CreateBuilder<int>();
-        foreach (var p in ready.OrderByDescending(p=>old?.Includes(p)==true)
+        foreach (var p in ready.OrderBy(p=>p.Id==group.Leader).ThenByDescending(p=>old?.Includes(p)==true)
             .ThenByDescending(Fit).ThenByDescending(p=>CanEngage(p,nest))
             .ThenBy(p=>p.Cell.Distance(nest.Cell)-p.Stats.Range).ThenBy(p=>p.Id))
         {

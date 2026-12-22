@@ -41,9 +41,9 @@ internal static class TrainingChecks
                     game.Build(side,kind,site)==Battle.NeedsPlatoon && !View().CanPlace(kind,site) &&
                     View().Training.Count==0 && View().Supply==balance,"Einzelauftrag "+kind);
             Require(game.Train(side,id,Kind.Pioneer,10)==null && game.Train(side,id,Kind.Medic,5)==null &&
-                game.Train(side,id,Kind.Officer,2)==null,"Gemischte Warteschlange");
+                game.PlanPlatoon(side,id,new([Kind.Infantry,Kind.Infantry]))==null,"Gemischte Warteschlange");
             var snapshot = View();
-            Require(snapshot.Training[id].Count==17 && snapshot.Training[id].Batches.Length==3 &&
+            Require(snapshot.Training[id].Count==16 && snapshot.Training[id].Batches.Length==3 &&
                 snapshot.Supply==balance-Kind.Pioneer.Info().Cost && !game.Observe(side.Other()).Training.ContainsKey(id),
                 "Kosten oder verdeckte Aufträge");
             game.Paused=true;
@@ -66,16 +66,16 @@ internal static class TrainingChecks
                 Require(TrafficChecks.SeparateStops(current.Own,game.Tick),"Doppelbelegung");
             }
             Require(idle>0 && order.SequenceEqual(Enumerable.Repeat(Kind.Pioneer,10)
-                .Concat(Enumerable.Repeat(Kind.Medic,5)).Concat(Enumerable.Repeat(Kind.Officer,2))),
+                .Concat(Enumerable.Repeat(Kind.Medic,5)).Concat(Enumerable.Repeat(Kind.Infantry,2))),
                 $"{side} Reihenfolge oder Nachschub, {order.Count}/17");
-            Require(snapshot.Training[id].Count==17 && !View().Training.ContainsKey(id),"Alte Ansicht");
-            int leader=View().Own.First(p=>p.Kind==Kind.Officer).Id;
-            Require(game.TrainForOfficer(side,leader,Kind.Sniper)==null && game.TrainForOfficer(side,leader,Kind.Sniper,4)==null &&
+            Require(snapshot.Training[id].Count==16 && !View().Training.ContainsKey(id),"Alte Ansicht");
+            int leader=View().Platoons.Single().Number;
+            Require(game.TrainForPlatoon(side,leader,Kind.Sniper)==null && game.TrainForPlatoon(side,leader,Kind.Sniper,4)==null &&
                 View().Training[id].Batches.Single()==new Batch(Kind.Sniper,5,1,5),"Scharfschützenserie");
             for (int i=0;i<500 && View().Training.ContainsKey(id);i++) game.Advance();
             Require(View().Members(1).Count(p=>p.Kind==Kind.Sniper)==5,"Scharfschützen fehlen");
             game.Train(side,id,Kind.Pioneer,5);
-            game.TrainForOfficer(side,leader,Kind.Flame,2);
+            game.TrainForPlatoon(side,leader,Kind.Flame,2);
             Require(game.CancelTraining(side,id,0,false) && View().Training[id].Count==6 &&
                 game.CancelTraining(side,id,0,true) && View().Training[id].Current==Kind.Flame,"Storno");
             Require(game.Dismantle(side,id)==null && !View().Training.ContainsKey(id),"Rückbau");

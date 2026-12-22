@@ -2,13 +2,12 @@ namespace Redoubt;
 
 public sealed partial class Battle
 {
-    // Commands addressed to an officer or to exactly his whole platoon are
-    // missions. Larger selections are split before dispatching each mission.
+    // Partial selections always issue personal orders, including to the anchor.
     public static Platoon? SelectedPlatoon(BattleView view, IReadOnlySet<int> ids)
     {
         if (ids.Count==0 || view.Platoons.Length==0) return null;
         return view.Platoons.FirstOrDefault(g=>g.Leader is int id && ids.Contains(id) &&
-            (ids.Count==1 && view.Own.Any(p=>p.Id==id && p.Kind==Kind.Officer) || ids.SetEquals(view.Members(g.Number).Select(p=>p.Id))));
+            ids.SetEquals(view.Members(g.Number).Select(p=>p.Id)));
     }
 
     // M, U, D, V, F, Z and T address the foot troops. An accompanying gun or
@@ -30,7 +29,7 @@ public sealed partial class Battle
     {
         if (Paused || Finished) return "Partie angehalten";
         var groups = platoons[(int)side];
-        if (!groups.TryGetValue(number,out var group)) return "Zug nicht verfügbar";
+        if (!groups.TryGetValue(number,out var group) || group.Leader==null) return "Zug nicht verfügbar";
         var members=PlatoonMembers(side,number).ToArray();
         group=WithAnchor(group,members);
         int id=group.Leader!.Value;
@@ -53,36 +52,38 @@ public sealed partial class Battle
         return error;
     }
 
-    private string? IssueMission(BattleView view,Platoon group,Piece officer,Mission task,Cell? point,Cell? end,int? zone)
+    private string? IssueMission(BattleView view,Platoon group,Piece guide,Mission task,Cell? point,Cell? end,int? zone)
     {
         var side=view.Side;
-        int id=officer.Id,number=group.Number;
+        int id=guide.Id,number=group.Number;
         var groups=platoons[(int)side];
         var members=PlatoonMembers(side,number).ToArray();
         if (task is Mission.Hold or Mission.Attack)
-            return SecureGround(view,group,officer,members,task,point);
+            return SecureGround(view,group,guide,members,task,point);
         if (task==Mission.Cover)
-            return CoverPlatoon(view,group,officer,members);
+            return CoverPlatoon(view,group,guide,members);
         if (task==Mission.Assault)
-            return StormTrench(view,group,officer,members,point);
+            return StormTrench(view,group,guide,members,point);
         if (task==Mission.Retreat)
-            return WithdrawPlatoon(view,group,officer,members,false) ? null : "Kein Rückzugsweg frei";
+            return WithdrawPlatoon(view,group,guide,members,false) ? null : "Kein Rückzugsweg frei";
         if (task==Mission.Capture)
         {
-            zone ??= NearestZone(members.Where(p=>p.Id==id || p.CanFollowPlatoon).ToArray(),view);
+            var fighters=members.Where(p=>p.CanFollowPlatoon && p.Kind.Captures()).ToArray();
+            if (fighters.Length==0) return "Kein freier Trupp zur Einnahme";
+            zone ??= NearestZone(fighters,view);
             if (zone is not int i || i<0 || i>=Map.Zones.Count)
                 return "Keine erreichbare Kontrollzone";
             point = Map.Zones[i].Cell;
         }
         if (point is not Cell goal) return "Ziel wählen";
-        if (task==Mission.Defend && officer.DefenceHouse && goal==officer.Cell &&
+        if (task==Mission.Defend && guide.DefenceHouse && goal==guide.Cell &&
             group.Order?.Task==Mission.Defend) goal = group.Order.Goal;
         if (PointError(view,goal) is string error) return error;
         if (task==Mission.Patrol && (end is not Cell turn || PatrolPath(view,goal,turn)==null))
             return "Kein begehbarer Hin- und Rückweg";
-        if (board.Route(officer.Cell,goal,FixedSites(view),breaches,leaveHouse:officer.Garrisoned)==null)
+        if (board.Route(guide.Cell,goal,FixedSites(view),breaches,leaveHouse:guide.Garrisoned)==null)
             return "Ziel unerreichbar";
-        // Only the officer receives the explicit command. Orders given directly
+        // Only the guide receives the explicit command. Orders given directly
         // to individual members, including indefinite ones, are never cleared.
         ApplyCommand(side,[id],null);
         groups[number] = groups[number] with { Order=new(task,goal,end,zone ?? -1), Decision=null };
@@ -114,18 +115,18 @@ public sealed partial class Battle
                     groups[group.Number]=current;
                     continue;
                 }
-                var officer = pieces[current.Leader!.Value];
+                var guide = pieces[current.Leader!.Value];
                 var order = current.Order;
-                if (order?.Task==Mission.Retreat && !members.Any(p=>p.PlatoonRetreat && p.Withdrawing))
+                if (order?.Task==Mission.Retreat && !members.Any(p=>p.PlatoonRetreat && p.Withdrawing || p.Assignment is PlatoonPause))
                     order = null;
-                if (order is { Task:Mission.Patrol, Return:Cell back } && officer.Cell==order.Goal)
+                if (order is { Task:Mission.Patrol, Return:Cell back } && guide.Cell==order.Goal)
                     order = order with { Goal=back, Return=order.Goal };
-                current = current with { Rally=officer.Cell, Order=order };
+                current = current with { Rally=guide.Cell, Order=order };
                 if (order?.Task is Mission.Hold or Mission.Attack)
                 {
                     if (order.Task==Mission.Attack && !members.Any(p=>p.Assignment is PlatoonAttack or
                         PlatoonPause { ReferenceId:>=0 }))
-                        current=current with { Order=new(Mission.Hold,officer.Cell) };
+                        current=current with { Order=new(Mission.Hold,guide.Cell) };
                     groups[current.Number]=current;
                     HoldGround(members);
                     continue;
@@ -138,14 +139,14 @@ public sealed partial class Battle
                 }
                 if (order?.Task==Mission.Retreat)
                 {
-                    groups[current.Number]=ArrangeRetreat(current,officer,members,view);
+                    groups[current.Number]=ArrangeRetreat(current,guide,members,view);
                     continue;
                 }
-                bool conducting = Available(officer);
+                bool conducting = Available(guide);
                 if (order?.Sweep is { } sweep)
                 {
                     if (conducting)
-                        groups[current.Number]=ArrangeAssault(current,officer,members,view,sweep,occupied,reserved);
+                        groups[current.Number]=ArrangeAssault(current,guide,members,view,sweep,occupied,reserved);
                     else
                     {
                         foreach (var member in members) SetStation(member,null,false);
@@ -153,12 +154,12 @@ public sealed partial class Battle
                     }
                     continue;
                 }
-                current=PlanContact(current,officer,members,view,conducting);
+                current=PlanContact(current,guide,members,view,conducting);
                 bool gathering=current.Decision?.Choice.Action==MarchAction.Regroup;
-                current=ArrangeDetail(current,officer,members,view,occupied,reserved);
+                current=ArrangeDetail(current,guide,members,view,occupied,reserved);
                 if (current.Tactic==MarchTactic.Bounding || current.Bound!=null ||
                     current.Decision?.Choice.Action is MarchAction.Fight or MarchAction.Cover)
-                    current=ArrangeBound(current,officer,members,view,conducting,occupied,reserved);
+                    current=ArrangeBound(current,guide,members,view,conducting,occupied,reserved);
                 RecordMarch?.Invoke(Tick,side,group,current);
                 groups[current.Number]=current;
                 if (current.Bound!=null) continue;
@@ -167,12 +168,12 @@ public sealed partial class Battle
                 var passing=current.Contact;
                 if (conducting && order?.Task==Mission.Defend)
                 {
-                    ArrangeDefence(officer,members,order.Goal,view,occupied,reserved);
+                    ArrangeDefence(guide,members,order.Goal,view,occupied,reserved);
                     continue;
                 }
-                var centre = officer.Cell;
+                var centre = guide.Cell;
                 Cell? destination = conducting ? order?.Goal : null;
-                // A newly formed platoon gathers around its officer. Keep the
+                // A newly formed platoon gathers around its guide. Keep the
                 // doors of active barracks clear, even on a single-exit site.
                 // A direct order or a platoon mission takes precedence.
                 bool assembling=conducting && order==null && view.Training.Count>0;
@@ -180,7 +181,7 @@ public sealed partial class Battle
                 {
                     exits??=view.Own.Where(p=>p.Kind==Kind.Barracks && view.Training.ContainsKey(p.Id))
                         .SelectMany(p=>Board.Cardinal(p.Cell)).ToHashSet();
-                    if (exits.Contains(centre) && !officer.Garrisoned)
+                    if (exits.Contains(centre) && !guide.Garrisoned)
                     {
                         var threats=Threats(view);
                         destination=board.PassingPlaces(centre,occupied,breaches)
@@ -191,21 +192,21 @@ public sealed partial class Battle
                 }
                 if (gathering) destination=centre;
                 if (destination is Cell goal && order?.Task is Mission.Position or Mission.Patrol &&
-                    view.Own.Any(p=>p.Id!=officer.Id && HoldsPlace(p,goal) &&
+                    view.Own.Any(p=>p.Id!=guide.Id && HoldsPlace(p,goal) &&
                         (p.PlatoonNumber!=group.Number || !Available(p))))
                 {
-                    var path=WaitingRoute(view,officer,goal,reserved);
+                    var path=WaitingRoute(view,guide,goal,reserved);
                     // A full ring of waiting places must not pin the column
                     // at its starting point. Keep approaching the original goal.
                     if (path!=null) destination=path.Length>0 ? path[^1] : centre;
                 }
                 Zone? section = order?.Task==Mission.Capture ? Map.Zones[order.Zone] : null;
                 // Keep one non-support squad on the scoring area. Leave the
-                // officer in cover nearby once a guard can take over.
-                var guard = section==null || !section.Cell.Within(centre,Platoon.Radius) ? null : members.Where(p=>p.Id!=officer.Id && !p.Kind.SupportRole() &&
+                // guide in cover nearby once a guard can take over.
+                var guard = section==null || !section.Cell.Within(centre,Platoon.Radius) ? null : members.Where(p=>p.Id!=guide.Id && !p.Kind.SupportRole() &&
                     p.Cell.Within(centre,Platoon.Radius) && Available(p))
                     .MinBy(p=>(!section.Contains(p.Cell),p.Cell.Distance(section.Cell),p.Id));
-                // An escort takes the exposed place nearest a contact. The officer
+                // An escort takes the exposed place nearest a contact. The guide
                 // has ordinary health and protection from the terrain, like his men.
                 bool GuardsGoal(Piece p) => current.Tactic is MarchTactic.Flexible or MarchTactic.Objective &&
                     order is { Task:Mission.Position or Mission.Capture or Mission.Patrol } &&
@@ -213,7 +214,7 @@ public sealed partial class Battle
                 var contacts=view.Contacts.Where(p=>p.Id!=passing?.Enemy && p.Id!=current.ReleasedEnemy &&
                     (p.Kind.Captures() || p.Kind==Kind.Nest) && p.Cell.Within(centre,Platoon.Radius));
                 // At a defended goal a nearer threat can be between the
-                // officer and the defender, even on a diagonal approach.
+                // guide and the defender, even on a diagonal approach.
                 bool approach=current.Screen==null &&
                     current.Decision is { Choice.Action:MarchAction.Fight or MarchAction.Cover,Situation.Urgent:false } &&
                     contacts.Any(p=>p.Ready(Tick) && GuardsGoal(p));
@@ -221,14 +222,14 @@ public sealed partial class Battle
                     p.InSector(centre) && centre.Within(p.Cell,p.GroundRange+1) &&
                     (p.Cell.X-centre.X)*(aim.X-centre.X)+(p.Cell.Y-centre.Y)*(aim.Y-centre.Y)>0;
                 var contact=contacts.MinBy(p=>(!InFront(p),!GuardsGoal(p),p.Cell.Distance(centre),p.Id));
-                var escort = contact==null ? null : members.Where(p=>p.Id!=officer.Id && p.Id!=guard?.Id && !p.Kind.SupportRole() &&
+                var escort = contact==null ? null : members.Where(p=>p.Id!=guide.Id && p.Id!=guard?.Id && !p.Kind.SupportRole() &&
                     p.Cell.Within(centre,Platoon.Radius) && Available(p))
                     .MinBy(p=>(p.Cell.Distance(contact.Cell),p.Id));
                 bool threatened=contact!=null && InFront(contact);
                 // Keep one free squad close enough to support the escort.
                 // Both stay in formation and keep their usual combat stops.
                 var support=escort==null || contact==null || !threatened ? null :
-                    members.Where(p=>p.Id!=officer.Id && p.Id!=escort.Id && p.Id!=guard?.Id && Fit(p) && p.Ready(Tick) &&
+                    members.Where(p=>p.Id!=guide.Id && p.Id!=escort.Id && p.Id!=guard?.Id && Fit(p) && p.Ready(Tick) &&
                         p.Cell.Within(centre,Platoon.Radius) && !CanEngage(p,contact))
                     .MinBy(p=>(p.Cell.Distance(contact.Cell),p.Id));
                 if (destination is Cell target && centre.Within(target,3) && guard!=null)
@@ -237,32 +238,32 @@ public sealed partial class Battle
                     (threatened || forward.Distance(contact.Cell)<centre.Distance(contact.Cell)) &&
                     contact.InSector(centre) && centre.Within(contact.Cell,contact.GroundRange+1))
                     destination = centre;
-                if (officer.DefenceHouse && destination==centre) destination = order?.Goal;
+                if (guide.DefenceHouse && destination==centre) destination = order?.Goal;
                 if (destination is Cell march && march!=centre && !march.Within(centre,1))
                 {
-                    var route = board.Route(centre,march,FixedSites(view),breaches,leaveHouse:officer.Garrisoned,
+                    var route = board.Route(centre,march,FixedSites(view),breaches,leaveHouse:guide.Garrisoned,
                         allowed:passing==null ? null : passing.Clear);
                     if (route is { Length:>0 }) centre = route[Math.Min(1,route.Length-1)];
                 }
-                SetStation(officer,destination,false);
-                reserved.Add(destination ?? officer.Cell);
+                SetStation(guide,destination,false);
+                reserved.Add(destination ?? guide.Cell);
                 // Keep the existing spacing for up to ten squads plus the
-                // officer. Larger formations need one more ring of cells.
+                // guide. Larger formations need one more ring of cells.
                 int radius = members.Length>11 ? Platoon.Radius-1 : 4;
                 bool protect=current.Decision?.Choice.Action==MarchAction.Cover;
-                var assigned = new List<(Cell Cell,Kind Kind)> { (centre,officer.Kind) };
-                foreach (var member in members.Where(p=>p.Id!=officer.Id)
+                var assigned = new List<(Cell Cell,Kind Kind)> { (centre,guide.Kind) };
+                foreach (var member in members.Where(p=>p.Id!=guide.Id)
                     .OrderBy(p=>p.Id==guard?.Id ? 0 : p.Id==support?.Id ? 1 : 2))
                 {
-                    if (!Available(member) || !conducting || member.Treating!=null && member.Cell.Within(officer.Cell,AidRadius))
+                    if (!Available(member) || !conducting || member.Treating!=null && member.Cell.Within(guide.Cell,AidRadius))
                     {
                         SetStation(member,null,false);
                         continue;
                     }
-                    if (!member.Cell.Within(officer.Cell,Platoon.Radius) ||
-                        member.Joining && !member.Cell.Within(officer.Cell,4))
+                    if (!member.Cell.Within(guide.Cell,Platoon.Radius) ||
+                        member.Joining && !member.Cell.Within(guide.Cell,4))
                     {
-                        Assemble(member,officer.Cell,view,reserved);
+                        Assemble(member,guide.Cell,view,reserved);
                         continue;
                     }
                     bool scoring = member.Id==guard?.Id;
@@ -286,11 +287,11 @@ public sealed partial class Battle
                     bool Shelter(Cell c) => (c==member.Cell || board.Adjacent(member.Cell,c)) && view.Cover(c) &&
                         !view.Incoming.Any(s=>s.Impact.Contains(c)) &&
                         (!board.Trenches.Contains(c) || board.Trenches.Contains(member.Cell) ||
-                            board.Route(c,officer.Cell,FixedSites(view),breaches)!=null);
+                            board.Route(c,guide.Cell,FixedSites(view),breaches)!=null);
                     var free=places.Where(Free);
                     var ranked=protect && !scoring && view.Level(member)>=Autonomy.Protection
                         ? free.OrderByDescending(Shelter).ThenBy(Cost) : free.OrderBy(Cost);
-                    // Once the officer has arrived, a post requiring a trip
+                    // Once the guide has arrived, a post requiring a trip
                     // outside the formation would trigger another reunion.
                     bool Reachable(Cell c) => c==member.Cell || board.Route(member.Cell,c,occupied,breaches,
                         leaveHouse:member.Garrisoned,allowed:p=>p.Within(centre,Platoon.Radius))!=null;
@@ -394,7 +395,7 @@ public sealed partial class Battle
             int cost = 0;
             foreach (var ally in friends)
                 cost += Crowding(unit.Kind,c,ally.Kind,ally.Cell);
-            // Once the officer has arrived, a squad catching up must not
+            // Once the guide has arrived, a squad catching up must not
             // circle the rear ranks. Keep tactical spacing on the march.
             if (unit.Joining && !returning && group?.AtPosition==true ||
                 leap!=null || unit.SupportingRetreat && unit.Treating!=null)

@@ -5,7 +5,7 @@ internal static partial class PlatoonChecks
     private static void MixedOrders(Side side)
     {
         var game=Field();
-        int leader=Add(game,Kind.Officer,new(10,9),side);
+        int leader=Add(game,Kind.Infantry,new(10,9),side);
         int soldier=Add(game,Kind.Infantry,new(7,9),side);
         int medic=Add(game,Kind.Medic,new(9,8),side);
         int gun=Add(game,Kind.Field,new(5,9),side);
@@ -16,7 +16,7 @@ internal static partial class PlatoonChecks
         Require(game.Enlist(side,[leader,soldier,medic])==null && game.Command(side,[plane],goal)==null &&
             game.Command(side,[gun],goal)==null,"Gemischte Auswahl vorbereiten");
         game.Order(side,[soldier],OrderKind.Hold);
-        game.Order(side,[leader,gun],OrderKind.Advance,point:goal);
+        game.Order(side,[leader,soldier,medic,gun],OrderKind.Advance,point:goal);
         Require(Group().Order?.Task==Mission.Position && Unit(leader).Target==null,"Geschütz ändert Zugmarsch");
         int[] all=[leader,soldier,medic,gun,plane];
         game.Order(side,all,OrderKind.Patrol,point:goal,end:new(18,9));
@@ -36,7 +36,7 @@ internal static partial class PlatoonChecks
     {
         var game=Field();
         game.SetAutonomy(side,Autonomy.Support);
-        int leader=Add(game,Kind.Officer,new(10,9),side);
+        int leader=Add(game,Kind.Infantry,new(10,9),side);
         int pioneer=Add(game,Kind.Pioneer,new(7,9),side);
         int nest=Add(game,Kind.Nest,new(5,9),side,10);
         Piece Crew()=>game.Observe(side).Own.Single(p=>p.Id==pioneer);
@@ -51,7 +51,7 @@ internal static partial class PlatoonChecks
         Require(game.Dismantle(side.Other(),attacker)==null,"Gegnerisches MG-Nest abbauen");
         game.Advance();
         Require(Crew().Repairing==nest,"Nach dem Gefecht fehlt die örtliche Reparatur");
-        game.Order(side,[leader],OrderKind.Advance,point:new(23,9));
+        game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Advance,point:new(23,9));
         Step(game,18);
         Require(Crew().Repairing==null && Crew().Cell.X>7 && Crew().Station!=null,
             "Automatische Reparatur hält Pionier beim Abmarsch zurück");
@@ -61,7 +61,7 @@ internal static partial class PlatoonChecks
     {
         var game=Field();
         game.SetAutonomy(side,Autonomy.Support);
-        int leader=Add(game,Kind.Officer,new(10,9),side);
+        int leader=Add(game,Kind.Infantry,new(10,9),side);
         int pioneer=Add(game,Kind.Pioneer,new(7,9),side);
         int repair=Add(game,Kind.Pioneer,new(13,9),side);
         int warned=Add(game,Kind.Infantry,new(10,6),side);
@@ -84,7 +84,7 @@ internal static partial class PlatoonChecks
         Require(Unit(pioneer).Repairing==post && Unit(repair).RepairOrder==manual &&
             Unit(warned).Response is { Shell:true },"Örtliche Reaktionen vor dem Rückzug");
         int warning=Unit(warned).WarningUntil;
-        game.Order(side,[leader],OrderKind.Retreat);
+        game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Retreat);
         Require(Unit(pioneer) is { Repairing:null, Assignment.Kind:OrderKind.Retreat } &&
             Unit(warned) is { Response:null, Assignment.Kind:OrderKind.Retreat } &&
             Unit(warned).WarningUntil==warning,"Automatik verhindert Zugrückzug");
@@ -100,8 +100,8 @@ internal static partial class PlatoonChecks
         Cell origin=new(77,20);
         Cell[] cells=[origin,new(75,16),new(77,17),new(79,18),new(74,18),new(81,20),new(72,20),
             new(74,20),new(79,21),new(74,22),new(76,22),new(75,24),new(77,24)];
-        Kind[] roster=[Kind.Officer,Kind.Infantry,Kind.Infantry,Kind.Infantry,Kind.Infantry,
-            Kind.Infantry,Kind.Infantry,Kind.Flame,Kind.Flame,Kind.Sniper,Kind.Sniper,Kind.Pioneer,Kind.Medic];
+        Kind[] roster=[Kind.Infantry,Kind.Infantry,Kind.Infantry,Kind.Infantry,Kind.Infantry,
+            Kind.Infantry,Kind.Flame,Kind.Flame,Kind.Sniper,Kind.Sniper,Kind.Pioneer,Kind.Medic];
         foreach (var level in Enum.GetValues<Autonomy>())
         {
             var game=new Battle(map,1916,BattleRules.FreePractice,map.Starts.Where(s=>s.Kind==Kind.HQ));
@@ -112,17 +112,16 @@ internal static partial class PlatoonChecks
             session.Select(ids,false);
             Require(session.Command(origin)=="1. Zug · Position","Position beim gegnerischen HQ");
             game.Advance();
-            if (level is Autonomy.Manual or Autonomy.Independent) session.Select([ids[0]],false);
             Require(session.Order(session.Selection,OrderKind.Cover)=="1. Zug · Deckung","Deckung als Zugauftrag");
             Piece[] Team()=>session.View.Members(1).OrderBy(p=>p.Id).ToArray();
-            Require(Team().Select(p=>p.Station).Distinct().Count()==13 && Team().All(p=>p.Station!=null),
+            Require(Team().Select(p=>p.Station).Distinct().Count()==12 && Team().All(p=>p.Station!=null),
                 "Deckungsziele nicht eindeutig reserviert");
             Step(game,100);
             var view=session.View;
             var posts=Team().Select(p=>p.Cell).ToArray();
-            Require(posts.Distinct().Count()==13 && posts.All(view.Shelter) &&
-                view.Platoons.Single().Status(view)=="Deckung · 13/13",
-                $"Serre · {level} · {posts.Count(view.Shelter)}/13 in Deckung");
+            Require(posts.Distinct().Count()==12 && posts.All(view.Shelter) &&
+                view.Platoons.Single().Status(view)=="Deckung · 12/12",
+                $"Serre · {level} · {posts.Count(view.Shelter)}/12 in Deckung");
             for (int tick=100;tick<280;tick++)
             {
                 game.Advance();
@@ -144,23 +143,23 @@ internal static partial class PlatoonChecks
                     p.Preference==posture && p.Automatic?.AfterRetreat==true && session.View.Shelter(p.Cell)),
                     $"Serre · {posture} löst Rückzug auf");
             }
-            Require(session.Release()==13,"Rückzug nicht mehr freigebbar");
+            Require(session.Release()==12,"Rückzug nicht mehr freigebbar");
         }
     }
 
     private static void CoverPriority(Side side)
     {
         var empty=Field();
-        int officer=Add(empty,Kind.Officer,new(10,9),side);
+        int guide=Add(empty,Kind.Infantry,new(10,9),side);
         int squad=Add(empty,Kind.Infantry,new(12,9),side);
-        Require(empty.Enlist(side,[officer,squad])==null &&
+        Require(empty.Enlist(side,[guide,squad])==null &&
             empty.DirectPlatoon(side,1,Mission.Position,new(22,9))==null &&
-            empty.Order(side,[officer],OrderKind.Cover)=="Keine freie Deckung erreichbar" &&
+            empty.Order(side,[guide,squad],OrderKind.Cover)=="Keine freie Deckung erreichbar" &&
             empty.Observe(side).Platoons.Single().Order?.Task==Mission.Position,
             "Erfolglose Deckungssuche löscht den Zugauftrag");
 
         var game=Field(terrain:rows=>{ rows[9][9]='O'; rows[9][15]='O'; rows[12][15]='O'; rows[5][10]='#'; });
-        int leader=Add(game,Kind.Officer,new(9,9),side);
+        int leader=Add(game,Kind.Infantry,new(9,9),side);
         int held=Add(game,Kind.Infantry,new(11,9),side);
         int halted=Add(game,Kind.Sniper,new(12,9),side);
         int guard=Add(game,Kind.Infantry,new(10,6),side);
@@ -204,7 +203,7 @@ internal static partial class PlatoonChecks
     private static void OccupiedCover(Side side)
     {
         var game=Field(terrain:rows=>{ rows[9][12]='O'; rows[9][5]='O'; rows[14][10]='O'; });
-        int leader=Add(game,Kind.Officer,new(10,9),side);
+        int leader=Add(game,Kind.Infantry,new(10,9),side);
         int soldier=Add(game,Kind.Infantry,new(10,14),side);
         Piece Unit(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
         Require(game.Enlist(side,[leader,soldier])==null &&
@@ -220,23 +219,23 @@ internal static partial class PlatoonChecks
     private static void TemporaryCover(Side side)
     {
         var house=Field(terrain:rows=>rows[9][10]='#');
-        int command=Add(house,Kind.Officer,new(10,10),side);
+        int command=Add(house,Kind.Infantry,new(10,10),side);
         int guard=Add(house,Kind.Infantry,new(13,10),side);
         Require(house.Enlist(side,[command,guard])==null &&
             house.Command(side,[command],new(10,9),occupy:true)==null &&
-            house.DirectPlatoon(side,1,Mission.Position,new(23,10))!=null,"Persönlichen Einzug übergangen");
+            house.DirectPlatoon(side,1,Mission.Position,new(23,10))==null && house.Observe(side).Own.Single(p=>p.Id==command).HasHouseOrder,"Persönlichen Einzug übergangen");
         house.Order(side,[command],OrderKind.Cover);
         Require(house.DirectPlatoon(side,1,Mission.Position,new(23,10))==null,
-            "Deckungssuche des Offiziers verhindert neuen Zugauftrag");
+            "Deckungssuche des Zugs verhindert neuen Zugauftrag");
 
-        foreach (bool officer in new[]{false,true})
+        foreach (bool guide in new[]{false,true})
         foreach (bool shell in new[]{false,true})
         {
             var game=Field(terrain:rows=>rows[9][10]='#');
             game.SetAutonomy(side,Autonomy.Protection);
-            int leader=Add(game,Kind.Officer,new(officer ? 10 : 13,10),side);
-            int soldier=Add(game,Kind.Infantry,new(officer ? 13 : 10,10),side);
-            int id=officer ? leader : soldier;
+            int leader=Add(game,Kind.Infantry,new(guide ? 10 : 13,10),side);
+            int soldier=Add(game,Kind.Infantry,new(guide ? 13 : 10,10),side);
+            int id=guide ? leader : soldier;
             Piece Unit()=>game.Observe(side).Own.Single(p=>p.Id==id);
             Require(game.Enlist(side,[leader,soldier])==null,"Zug für Deckung");
             if (shell)
@@ -253,7 +252,7 @@ internal static partial class PlatoonChecks
             Require(game.DirectPlatoon(side,1,Mission.Position,goal)==null,"Zugauftrag nach Deckung abgewiesen");
             Step(game,100);
             Require(!Unit().Garrisoned && Unit().Cell.Within(goal,Platoon.Radius),
-                $"Haus blockiert Anschluss · {side} · Offizier {officer} · Beschuss {shell}");
+                $"Haus blockiert Anschluss · {side} · Zug {guide} · Beschuss {shell}");
         }
     }
 }

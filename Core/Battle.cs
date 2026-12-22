@@ -108,7 +108,6 @@ public sealed partial class Battle
             Stats = Map.Info(kind), Weather=weather, InFog=conditions==Conditions.Fog,
             Mount=Options.Sectors && kind==Kind.Nest ? GunMount.Initial(side) : null,
             SightGround=Map.IsHollow ? new(Map,board) : null,
-            Grade = kind == Kind.Officer && !Map.IsJournal ? new Random(unchecked(Seed + nextId * 7919)).Next(3) : 0,
             Opposite = kind==Kind.Factory ? Footprint.Site(kind,cell).Opposite :
                 kind==Kind.HQ && Map.Headquarters(side).Opposite!=cell
                 ? Map.Headquarters(side).Opposite : null,
@@ -172,8 +171,8 @@ public sealed partial class Battle
             Facilities=VisibleFacilities(side,contacts), Obstacles=obstacles,
             SightSmoke=ClearLineRequired && haze.Count>0 ? new Dictionary<Cell,float>(haze) : null,
             Tracks=trail.Count==0 ? [] : trail.Values.Where(t=>Visible(t.Cell) && Visible(t.From)).ToArray(),
-            Platoons = [..platoons[(int)side].Values.OrderBy(g=>g.Number)],
-            Succession = succession[(int)side],
+            Platoons = [..platoons[(int)side].Values.Where(g=>g.Leader!=null).OrderBy(g=>g.Number)],
+            Forming=platoons[(int)side].Values.Count(g=>g.Leader==null),
             DefaultAutonomy = defaults[(int)side],
             EarlySpecialists = earlySpecialists,
             Captures = [.. captures], Front = front,
@@ -521,7 +520,6 @@ public sealed partial class Battle
         {
             UpdateLines();
             UpdateTraining();
-            UpdateSuccession();
             UpdatePostings();
         }
     }

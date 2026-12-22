@@ -64,7 +64,7 @@ public partial class Lobby
                     Require(match.Tick==tick,"Spieluhr");
                 }
                 Until(30);
-                session.Select([session.View.Platoons.Single().Leader!.Value],false);
+                session.Select(session.View.Members(1).Select(p=>p.Id),false);
                 Click(active.ZoneBadge(1),MouseButton.Right);
                 Require(session.View.Platoons.Single().Order?.Zone==1,"Anmarsch auf B");
                 Until(51);
@@ -88,8 +88,8 @@ public partial class Lobby
                 active.CheckOrderLayout();
                 Press(Key.S);
                 Press(Key.C);
-                var officer=troops.Single(p=>p.Kind==Kind.Officer);
-                var point=officer.Cell with { Y=officer.Cell.Y-4 };
+                var anchor=troops.Single(p=>p.Id==session.View.Platoons.Single().Leader);
+                var point=anchor.Cell with { Y=anchor.Cell.Y-4 };
                 Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
                 Require(active.CommandsOpen,"Zugmenü vor dem Marsch");
                 CheckPointer(active,active.Screen(point),"Position");
@@ -97,23 +97,23 @@ public partial class Lobby
                 Require(!active.CommandsOpen && session.View.Platoons.Single().Order?.Goal==point &&
                     session.View.Members(1).All(p=>!p.Halted),"Rechtsklick neben dem Zugmenü nach Halt");
                 active._Process(Session.StepSeconds);
-                Require(session.View.Own.Single(p=>p.Id==officer.Id).Cell!=officer.Cell,"Zug marschiert nicht los");
+                Require(session.View.Own.Single(p=>p.Id==anchor.Id).Cell!=anchor.Cell,"Zug marschiert nicht los");
                 Press(Key.M);
-                Click(active.Screen(officer.Cell));
-                Require(session.View.Platoons.Single().Order?.Goal==officer.Cell,"M ändert das Zugziel nicht");
+                Click(active.Screen(anchor.Cell));
+                Require(session.View.Platoons.Single().Order?.Goal==anchor.Cell,"M ändert das Zugziel nicht");
                 Click(active.Screen(point),ctrl:true);
                 Require(session.View.Platoons.Single().Order?.Goal==point,"Ctrl-Klick ändert das Zugziel nicht");
                 Click(active.DirectButton(Key.D).GetCenter());
                 Require(active.ActiveOrder(Key.D) && session.View.Platoons.Single().Order?.Task==Mission.Cover,
                     "Deckung über die Zugauswahl");
-                session.Select([session.View.Platoons.Single().Leader!.Value],false);
+                session.Select(session.View.Members(1).Select(p=>p.Id),false);
                 Click(active.ZoneBadge(1),MouseButton.Right);
                 Require(!active.ActiveOrder(Key.D) && session.View.Platoons.Single().Order?.Zone==1,
                     "Einnahme ersetzt Deckung");
                 Press(Key.D);
                 active._Process(Session.StepSeconds);
                 Require(active.ActiveOrder(Key.D) && session.View.Platoons.Single().Order?.Task==Mission.Cover,
-                    "Deckung über den Offizier");
+                    "Deckung per Tastatur");
                 Press(Key.V);
                 Press(Key.J);
                 Require(active.ActiveOrder(Key.V) && session.View.Platoons.Single().Order?.Task==Mission.Hold &&
@@ -125,7 +125,7 @@ public partial class Lobby
                 active._Process(Session.StepSeconds);
                 Require(active.ActiveOrder(Key.S) && !active.ActiveOrder(Key.Z) &&
                     session.View.Members(1).All(p=>p.Halted) && active.OrderRecipients(Key.J)==troops.Length &&
-                    release==active.DirectButton(Key.J),"Zughalt beim Offizier");
+                    release==active.DirectButton(Key.J),"Zughalt in der Zugzeile");
                 Press(Key.F1);
                 Require(reference.Visible,"Tastenhilfe während des Halts");
                 Press(Key.F1);

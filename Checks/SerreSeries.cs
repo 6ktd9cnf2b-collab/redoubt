@@ -60,7 +60,7 @@ internal static class SerreSeries
         battle.SetAutonomy(trial.Player,Autonomy.Support);
         var view=session.View;
         var start=view.Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id).ToHashSet();
-        if (start.Count!=39 || view.Platoons.Length!=3 || view.DefaultAutonomy!=Autonomy.Support ||
+        if (start.Count!=36 || view.Platoons.Length!=3 || view.DefaultAutonomy!=Autonomy.Support ||
             view.Platoons.Any(p=>p.Tactic!=MarchTactic.Flexible || p.Leader==null))
             throw new InvalidOperationException($"Serre · Aufstellung prüfen · {trial}");
 
@@ -76,10 +76,10 @@ internal static class SerreSeries
             {
                 int zone=trial.Plan[number-1]-'A';
                 var group=view.Platoons.SingleOrDefault(g=>g.Number==number);
-                string feedback="Offizier fehlt";
-                if (group?.Leader is int officer)
+                string feedback="Zug fehlt";
+                if (group?.Leader is int guide)
                 {
-                    session.Select([officer],false);
+                    session.Select(view.Members(number).Select(p=>p.Id),false);
                     feedback=session.Order(session.Selection,OrderKind.Capture,zone);
                     if (session.View.Platoons.Single(g=>g.Number==number).Order is
                         { Task:Mission.Capture } order && order.Zone==zone && feedback==$"{number}. Zug · {order.Label}")

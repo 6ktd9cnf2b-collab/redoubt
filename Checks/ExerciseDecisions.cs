@@ -116,7 +116,7 @@ internal static partial class ExerciseChecks
         var bound=OpenCase(Leader,side,level:Autonomy.Independent);
         var group=bound.Create();
         group.SetTargetEvaluator(side,_=>throw new Exception("Zugmitglied umgeleitet"));
-        group.ReplaceOfficer(side,1,6);
+        group.DirectPlatoon(side,1,Mission.Position,bound.Plan!.First);
         for (int t=0;t<45;t++)
         {
             Check(bound.Choices(group.Observe(side)).Count==0,"Freie Wahl während Übergabe");

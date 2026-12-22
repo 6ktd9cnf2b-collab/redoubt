@@ -56,12 +56,6 @@ public partial class Main
         void Block(float x, float y, float w, float h) => canvas.DrawRect(new(x,y,w,h),color);
         switch (kind)
         {
-            case Kind.Officer:
-                canvas.DrawColoredPolygon([center+new Vector2(-19,-11),center+new Vector2(19,-11),
-                    center+new Vector2(12,1),center+new Vector2(-12,1)],color);
-                Stroke(-12,6,12,6,4);
-                Stroke(-8,11,8,11,2);
-                break;
             case Kind.Medic:
                 Stroke(-6,-9,-6,-14,3);
                 Stroke(-6,-14,6,-14,3);

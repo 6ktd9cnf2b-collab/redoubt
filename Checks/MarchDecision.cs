@@ -15,8 +15,7 @@ internal static partial class TrafficChecks
                 g=new Battle(map,1916,false,map.Starts.Where(s=>s.Kind==Kind.HQ));
                 g.SetAutonomy(side,Autonomy.Manual);
             }
-            Place(g,side,column[0],Kind.Officer);
-            for (int i=1;i<=8;i++)
+            for (int i=0;i<8;i++)
             {
                 var kind=role?.Invoke(i) ?? Kind.Infantry;
                 g.Add(side,kind,column[i],0,Math.Min(health,kind.Info().Health));
@@ -34,7 +33,7 @@ internal static partial class TrafficChecks
             {
                 g.Order(side,ids,OrderKind.Stop);
                 Step(g,side);
-                Check(g.Release(side,ids[..9])==9 && g.Observe(side).Members(1).Count()==9,"Verlust vor dem Marsch");
+                Check(g.Release(side,ids[..8])==8 && g.Observe(side).Members(1).Count()==8,"Verlust vor dem Marsch");
             }
             return g;
         }
@@ -72,7 +71,7 @@ internal static partial class TrafficChecks
             "Ausfälle bei gleicher aktueller Stärke berücksichtigen");
         var expanding=Column();
         Place(expanding,side,new(4,4),Kind.Barracks);
-        Check(expanding.TrainForOfficer(side,2,Kind.Infantry,4)==null && Contact(expanding)==fit,
+        Check(expanding.TrainForPlatoon(side,1,Kind.Infantry,4)==null && Contact(expanding)==fit,
             "Neue Ausbildungsplätze als Verluste gezählt");
 
         Cell near=new(17,6);

@@ -79,13 +79,13 @@ public partial class Main : Node3D
     private void PrepareSerre()
     {
         if (session.Match.Campaign is not { Serre:not null } run) return;
-        // Show an officer's command bar in the briefing. Its first draw
+        // Show a platoon's command bar in the briefing. Its first draw
         // otherwise coincides with the first order during play.
-        session.Select([view.Platoons[0].Leader!.Value],false);
+        session.Select(view.Members(view.Platoons[0].Number).Select(p=>p.Id),false);
         if (serrePrepared) return;
         var preview=new Session(()=>run.Mission.Create(InitialSide,1916,Comparison=='A' || FixedPlan),InitialSide,Level);
         preview.Step();
-        preview.Select([preview.View.Platoons[0].Leader!.Value],false);
+        preview.Select(preview.View.Members(preview.View.Platoons[0].Number).Select(p=>p.Id),false);
         preview.Order(preview.Selection,OrderKind.Capture,1);
         preview.Step();
         serrePrepared=true;
@@ -124,9 +124,6 @@ public partial class Main : Node3D
                 session.Match.SetAutonomy(Player.Other(),InitialAutonomy);
         }
         if (!Sounds.IsTest) platoonBook.Load();
-        if (duel==null) session.Match.SetSuccession(Player,platoonBook.Mode);
-        else session.Submit(new(PlayerAction.Succession,(int)platoonBook.Mode));
-        if (CanSwitch) session.Match.SetSuccession(Player.Other(),platoonBook.Mode);
         session.Match.Paused = Connection==null;
         view = session.View;
         PrepareSerre();
@@ -319,7 +316,6 @@ public partial class Main : Node3D
         if (Comparison!=null)
         {
             session.Match.SetAutonomy(Player,InitialAutonomy);
-            session.Match.SetSuccession(Player,platoonBook.Mode=Succession.Suggest);
         }
         lastPreset=null;
         ResetAttempt();
@@ -509,10 +505,9 @@ public partial class Main : Node3D
             messageTime -= delta;
             while (elapsed >= Session.StepSeconds)
             {
-                // A delivery must not turn a selected platoon into a manual
-                // subset. Keep an individual selection (including its leader)
-                // and the six saved selection slots unchanged.
-                var selected = session.Selection.Count>1 ? Battle.CompletePlatoons(view,session.Selection) : [];
+                // Reinforcements follow the selected formation, even if it had
+                // just one survivor. Never follow a reused display number.
+                var selected=Battle.CompletePlatoons(view,session.Selection);
                 string previousReason=Policy.Reason;
                 if (duel==null) session.Step();
                 else if (!AdvanceNetwork()) break;
@@ -528,9 +523,9 @@ public partial class Main : Node3D
                 updateHud |= HudChanged(previous);
                 if (expanded is OrderMenu menu && !ShowList(menu)) expanded=null;
                 foreach (var group in selected)
-                    session.Selection.UnionWith(view.Members(group.Number).Select(p=>p.Id));
+                    if (view.Platoons.Any(g=>g.Identity==group.Identity))
+                        session.Selection.UnionWith(view.Members(group.Number).Select(p=>p.Id));
                 if (session.PlanFeedback is string feedback) Notify(feedback);
-                LeadershipChanges(previous);
                 if (duel!=null) RefreshNetworkPanels(previous);
                 if (Location.TrenchVictory)
                     for (int i=0; i<view.Control.Length; i++)
@@ -897,8 +892,8 @@ public partial class Main : Node3D
                 BuildCard(key.ShiftPressed ? Kind.Factory : Kind.Barracks);
             if (key.Keycode == Key.B)
                 BuildCard(Kind.Balloon);
-            if (key.Keycode is Key.O or Key.Y)
-                BuildCard(key.Keycode==Key.O ? Kind.Officer : Kind.Medic);
+            if (key.Keycode==Key.Y)
+                BuildCard(Kind.Medic);
             if (key.Keycode == Key.P)
                 BuildCard(Kind.Pioneer);
             if (key.Keycode is Key.K or Key.L or Key.A)
@@ -1049,11 +1044,6 @@ public partial class Main : Node3D
             DiscardPlot();
             return;
         }
-        if (right && button.ShiftPressed && AtCursor(view.Own) is { Kind:Kind.Officer } leader)
-        {
-            EnlistAt(leader.Id);
-            return;
-        }
         if (!right && Exercise!=null && SlowButton.HasPoint(cursor))
         {
             slow = !slow;
@@ -1067,7 +1057,7 @@ public partial class Main : Node3D
             return;
         }
         if (BuildingMenuClick(right,button.DoubleClick) || TrainingClick(right) || PanelClick(button,right) ||
-            OrderClick(right) || OfficerClick(right))
+            OrderClick(right) || ReinforcementClick(right))
             return;
         if (!right && AutonomyButton.HasPoint(cursor))
         {

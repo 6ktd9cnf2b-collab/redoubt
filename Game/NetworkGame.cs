@@ -99,12 +99,6 @@ public partial class Main
                 quote=view.PreviewPlatoon(current,draft);
             }
         }
-        if (orphan is { } group)
-        {
-            var next=Array.Find(view.Platoons,g=>g.Number==group.Number);
-            if (next==null || next.Leader!=null) ClosePlanner();
-            else orphan=next;
-        }
         if (AutonomyOpen && SelectedTroops().Length==0) forSelection=false;
         if (PlannerOpen || AutonomyOpen) hud.QueueRedraw();
     }

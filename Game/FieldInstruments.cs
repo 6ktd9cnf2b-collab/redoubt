@@ -292,8 +292,8 @@ public partial class Main
         string detail="";
         if (group is { Direct:true })
         {
-            title=$"{group.Group.Number}. Zug"+(mixed ? " + Artillerie" : same ? " · Offizier" : "");
-            detail=group.Officer.HasHouseOrder ? "Im Gebäude" : $"{group.Following}/{group.Total} · {group.Group.TacticLabel}";
+            title=$"{group.Group.Number}. Zug"+(mixed ? " + Artillerie" : "");
+            detail=group.Anchor.HasHouseOrder ? "Im Gebäude" : $"{group.Following}/{group.Total} · {group.Group.TacticLabel}";
         }
         else if (mixed)
         {
@@ -304,7 +304,7 @@ public partial class Main
             detail=$"{number}. Zug";
 
         float y=BottomEdge;
-        var role=group is { Direct:true } ? Kind.Officer : mixed ? units.First(p=>p.Kind.GroundTroop()).Kind : kind;
+        var role=mixed ? units.First(p=>p.Kind.GroundTroop()).Kind : kind;
         if (Location.IsWinter)
         {
             Picture(role,compact ? new(Rail+39,y+28) : new(Rail+48,y+42),compact ? 46 : 68);

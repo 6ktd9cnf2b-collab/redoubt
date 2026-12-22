@@ -55,9 +55,6 @@ internal static class SerreChecks
 
     private static void ReinforcementBudget()
     {
-        // A leaderless platoon can afford either the replacement or a
-        // new nest. Reproduce the budget conflict independently of which
-        // officers survive two minutes of a particular league opening.
         var battle=new Battle(Somme.TrenchMaps[0],1917);
         const Side army=Side.Blue;
         BattleView View() => battle.Observe(army);
@@ -68,7 +65,7 @@ internal static class SerreChecks
                 Battle.PlacementError(view,Kind.Barracks,c)==null);
             Check(battle.Build(army,Kind.Barracks,site)==null,"Kaserne für Ersatz");
         }
-        battle.Add(army,Kind.Officer,new(25,16),0,1);
+        battle.Add(army,Kind.Infantry,new(25,16),0,1);
         battle.Add(army,Kind.Infantry,new(26,16),0);
         Check(battle.Enlist(army,View().Own.TakeLast(2).Select(p=>p.Id))==null,"Ersatz-Zug");
         battle.Add(Side.Gold,Kind.Nest,new(24,16),0);
@@ -76,11 +73,9 @@ internal static class SerreChecks
         battle.Dismantle(Side.Gold,battle.Observe(Side.Gold).Own.Single(p=>p.Kind==Kind.Nest).Id);
         while (battle.Tick<48) battle.Advance();
         var before=View();
-        Check(before.Platoons.Single().Leader==null &&
-            BattlePlanner.Purchase(before,Difficulty.Leicht)?.Kind==Kind.Nest,"Budget vor Offiziersbestellung");
-        BattlePlanner.Play(battle,army,Difficulty.Leicht);
-        Check(View().Pending(1,Kind.Officer)==1 && View().Supply==before.Supply-Kind.Officer.Info().Cost &&
-            View().Supply<Kind.Nest.Info().Cost,"Nachschub nach Offiziersbestellung");
+        Check(before.Platoons.Single().Leader!=null && before.Members(1).Count()==1,"Zug bleibt einsatzbereit");
+        Check(battle.Reinforce(army,1)==null && View().Pending(1,Kind.Infantry)==1 &&
+            View().Supply==before.Supply-Kind.Infantry.Info().Cost,"Nur verlorenen Trupp ersetzen");
     }
 
     private static void Replacements(Side side)
@@ -213,7 +208,7 @@ internal static class SerreChecks
             // platoon advances, still out of sight, towards a different flank.
             game.Match.Add(computer,Kind.Balloon,new(41,15),0);
             game.Match.Add(player,Kind.Infantry,mission.Map.Zones[1].Cell,0);
-            game.Order([game.View.Platoons[0].Leader!.Value],OrderKind.Capture,zone);
+            game.Order(game.View.Members(1).Select(p=>p.Id),OrderKind.Capture,zone);
             Check(game.View.Platoons[0].Order?.Zone==zone,"verdeckter Testauftrag fehlt");
             return game;
         }

@@ -212,14 +212,14 @@ public partial class Main
         string hint = Guide.Text ?? run.Hint(Player);
         if (hint!="" && lesson.Start.Id==LessonBook.Passage && run.Current==1 &&
             view.Platoons.Any(g=>g.Leader==2 && g.Screen==null && (g.Bound!=null || g.Tactic==MarchTactic.Bounding)))
-            hint="A und B wechseln sich ab. Erst wenn die vordere Gruppe und der Offizier bereit sind, folgt die nächste.";
+            hint="A und B wechseln sich ab. Erst wenn die vordere Gruppe und der Zug bereit sind, folgt die nächste.";
         if (hint!="" && lesson.Start.Id==LessonBook.Bounds && run.Current==1 &&
             view.Platoons.FirstOrDefault(g=>g.Leader==2) is { } group)
             hint=group.Bound switch
             {
                 { CheckingRoute:true } => "Die Gruppen warten kurz. Bleibt der Weg frei, marschieren sie gemeinsam weiter.",
                 { Number:1 } when group.Decision!=null =>
-                    $"{group.Decision.Reason} · Der Offizier lässt in Sprüngen vorrücken. Öffne Zug und zeige auf Taktik.",
+                    $"{group.Decision.Reason} · Der Zug lässt in Sprüngen vorrücken. Öffne Zug und zeige auf Taktik.",
                 { } b => $"Sprung {b.Number} · {b.MovingName} rückt vor, {b.CoverName} sichert. Erst nach Ankunft wechseln die Gruppen.",
                 _ when run.March?.Bounds>0 => "Der Zug setzt den Auftrag gemeinsam fort. Das Ziel bleibt Punkt 1.",
                 _ => hint
@@ -326,7 +326,7 @@ public partial class Main
             Row(lesson.Plan?.Brief ?? lesson.Assignment,-34,lesson.Plan==null ? 22 : 19,Ivory);
             if (start.Id==LessonBook.Route) { CompareRoutes(run,c); return; }
             int seconds=lesson.Limit/Battle.TicksPerSecond;
-            Row(start.Id==LessonBook.Bounds ? $"Du hast {seconds} Sekunden. Ob der Zug in Sprüngen vorrückt, entscheidet der Offizier." :
+            Row(start.Id==LessonBook.Bounds ? $"Du hast {seconds} Sekunden. Ob der Zug in Sprüngen vorrückt, entscheidet der Zug." :
                 start.Id==LessonBook.Passage ? $"Du hast {seconds} Sekunden. Eine Sicherung muss bis dahin wieder beim Zug sein." :
                 $"Erreiche alle angezeigten Ziele in {seconds} Spielsekunden.",2,17,Ivory);
             Row(lesson.Start.Mode==LessonMode.Guided ? run.Hint(Player) :

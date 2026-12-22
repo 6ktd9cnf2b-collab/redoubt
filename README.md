@@ -62,9 +62,9 @@ Zeige links auf die Zeile der **Kaserne**, um das Menü zu öffnen.
 Dort kannst du [eigene Zugvorlagen](docs/Spielhandbuch.md#zugvorlagen)
 speichern. Jede Kaserne bildet einen Zug nach dem anderen aus.
 Mit **Verluste ersetzen** im Zugmenü bestellst du alle fehlenden
-Mitglieder nach. Der Offizier kommt zuerst, falls er fehlt.
-Fällt der Offizier, zeigt **!** einen möglichen [Führungswechsel](docs/Spielhandbuch.md#wenn-der-offizier-fällt)
-an. Ein freier Offizier übernimmt vor Ort den bisherigen Auftrag.
+Mitglieder nach. Der Zug behält seinen Auftrag bis zum letzten Trupp.
+In der Übung **Nach Verlusten weiterführen** übst du, den Zug zu bewegen,
+während eine einzelne Wache ihren Posten hält.
 
 ## Karpatenwinter 1915
 
@@ -142,17 +142,17 @@ und einen eigenen Spielstand.
 
 ### [Serre · 1. Juli](docs/Somme-1916.md#serre-und-railway-hollow--1-juli-1916-morgens)
 
-**Drei Züge, 39 Einheiten.** Im Übungsheft wartet der **Infanteriemassenangriff**.
+**Drei Züge, 36 Trupps.** Im Übungsheft wartet der **Infanteriemassenangriff**.
 Halte <kbd>Z</kbd> gedrückt und tippe <kbd>1</kbd>, um den ersten Zug
-mit zwölf Trupps und einem Offizier auszuwählen. Halte B für 30 Sekunden
+mit zwölf Trupps auszuwählen. Halte B für 30 Sekunden
 und erreiche anschließend C. Spiele dieselbe Aufgabe ein zweites Mal
 ohne Zugbindung. Wie viele Befehle sparst du mit der Zugführung?
 
-Bei **Feindkontakt auf dem Marsch** müssen der Offizier und mindestens
+Bei **Feindkontakt auf dem Marsch** müssen mindestens
 sechs der acht Trupps trotz mehrerer Gegner Punkt 1 erreichen. Im
 [Zugmenü](docs/Spielhandbuch.md#taktik-bei-feindkontakt) kannst du die
 Taktik wechseln und die Sicherung zurückrufen. Mit **Flexibel** oder
-**Auftragsorientiert** prüft der Offizier auch unterwegs, ob der Weg
+**Auftragsorientiert** prüft der Zug auch unterwegs, ob der Weg
 noch frei ist. Wird ein Umweg gefährlich, kann er die Sicherung
 zurückholen und in zwei Gruppen vorrücken. Nach jedem Sprung
 entscheidet er erneut. Mit **Überschlagend** gibst
@@ -247,7 +247,7 @@ damit die Aufgabe gelöst, obwohl du die Partie verlierst.
 > Die <kbd>Leertaste</kbd> pausiert die Partie. <kbd>F1</kbd> öffnet die Hilfe.
 
 [Erstes Gefecht gegen den Computer](docs/Spielhandbuch.md#schnellstart-im-gefecht) ·
-[Taktik der Trupps und Offiziere](docs/Taktik.md) ·
+[Taktik der Trupps und Züge](docs/Taktik.md) ·
 [Befehlsleiste und Tasten](docs/Spielhandbuch.md#befehlsleiste) ·
 [Tastenbelegung als PDF](output/pdf/Redoubt-Tastenbelegung.pdf)
 

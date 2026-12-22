@@ -1,7 +1,7 @@
 # Taktik der Bodentrupps
 
 **Wer soll handeln?** Wähle einzelne Trupps für persönliche Aufträge.
-Wähle den führenden Offizier allein oder seinen gesamten Zug für einen
+Wähle den gesamten Zug für einen
 gemeinsamen Auftrag. Ein gespeicherter Gruppenplatz erleichtert die Auswahl.
 
 Die [Befehlsleiste](Spielhandbuch.md#befehlsleiste) ordnet die Befehle
@@ -14,8 +14,8 @@ Bei einem Zugauftrag siehst du, wie viele Mitglieder folgen können.
 
 ## Was alle Bodentrupps können
 
-Für Infanterie, Scharfschützen, Flammenwerfer, Pioniere, Sanitäter und
-Offiziere gelten auf beiden Seiten dieselben Grundbefehle. Auf dem Mac
+Für Infanterie, Scharfschützen, Flammenwerfer, Pioniere und Sanitäter
+gelten auf beiden Seiten dieselben Grundbefehle. Auf dem Mac
 kannst du für einen Rechtsklick auch **Ctrl + Klick** verwenden.
 
 | Befehl | Wirkung bei einem einzelnen Trupp |
@@ -58,46 +58,41 @@ Seite. [Doppeldecker](Spielhandbuch.md#doppeldecker) erhalten Flugziele und
 kehren mit **T** oder **S** zurück. [Ballone](Spielhandbuch.md#beobachtungsballon)
 erweitern die eigene Sicht.
 
-## Was der Offizier übernimmt
+## Was ein Zug gemeinsam ausführt
 
 **Z halten und 1 bis 9 oder 0 drücken** wählt einen der zehn möglichen
-Züge. Ein Zug umfasst den Offizier und bis zu zwölf weitere Trupps.
-Mit **Umschalt + Rechtsklick** auf den Offizier oder seine Zugzeile
-unterstellst du ihm ausgewählte Trupps. Über **Zug** oder **Zug verwalten**
-kannst du Mitglieder herauslösen, einen freien Offizier zuweisen oder
-den Zug auflösen. **Verluste ersetzen** bestellt einmalig alle fehlenden
-Mitglieder, bei Führungsausfall zuerst den Offizier. Die Kaserne beendet
-einen angefangenen Zug und bildet den Ersatz vor neuen Zugplänen aus.
+Züge. Ein Zug umfasst bis zu zwölf Trupps. Mit **Umschalt + Rechtsklick**
+auf eine Zugzeile weist du freie Trupps zu. Über **Zug** kannst du
+Mitglieder herauslösen oder den Zug auflösen. **Verluste ersetzen**
+bestellt fehlende Mitglieder einmalig. Die Kaserne beendet den laufenden
+Zug und bildet den Ersatz vor neuen Zugplänen aus.
 
-Nach einem Führungsausfall meldet **!** einen möglichen Wechsel. Ein freier
-Offizier setzt den bisherigen Auftrag fort. Beim Anschluss an einen
-anderen Zug gilt dessen Auftrag. Soll der Zug eine wichtige Position
-halten, belasse **F2** auf **Anschluss vorschlagen** oder wähle
-**Zug zusammenhalten**.
+Bei Verlusten führt der übrige Zug den Auftrag mit unveränderter Taktik
+fort. Auch der letzte Trupp behält Zugnummer und Folgebefehle.
 
-| Zugauftrag | Was der Offizier regelt |
+| Zugauftrag | Was der Zug regelt |
 | --- | --- |
-| **M** Position | Zum gewählten Punkt marschieren und die Mitglieder um den Offizier verteilen. |
+| **M** Position | Zum gewählten Punkt marschieren und die Mitglieder um den Bezugstrupp verteilen. |
 | **G** Graben stürmen | Die nächste erreichbare gegnerische Linie angreifen. Ein Linksklick auf den Graben legt die Linie gezielt fest. |
 | **U** Patrouille | Den Zug zwischen zwei Punkten führen. Die gewählte Marschtaktik gilt in beiden Richtungen. |
 | **D** Deckung | Den bisherigen Zugauftrag ersetzen. Die freien Mitglieder suchen für sich Deckung und halten sie bis zum nächsten Zugauftrag. Bei Verlust suchen sie Ersatz. |
 | **F** Angreifen | Sichtbare Ziele angreifen. Jeder Trupp sichert den erreichten Platz, sobald sein Ziel ausfällt oder der Sichtkontakt abreißt. |
 | **V** Stellung halten | Den bisherigen Auftrag ersetzen und genau die aktuellen Plätze verteidigen. Erst ein neuer Zugauftrag löst die Stellung ab. |
 | **Z** Einnehmen | Eine Zone ansteuern und anschließend sichern. **Z** kurz antippen für die automatische Zielwahl oder unter **Zug** den Buchstaben anklicken. Bei Einzelaufträgen stehen die Buchstaben unter **Mehr**. |
-| **Verteidigen** | Im festen Umkreis von sechs Feldern um den bisherigen Standort des Offiziers getrennte Posten und Deckung suchen. Bei Auswahl eines Untergebenen erreichst du denselben Zugauftrag über **Zug verwalten → Gebiet verteidigen**. |
-| **T** Rückzug | Den Offizier und die freien Mitglieder zurückrufen. Auch gerade ausweichende oder automatisch reparierende Trupps erhalten den Rückzug. Persönliche Aufträge der Untergebenen bleiben bestehen. |
+| **Verteidigen** | Im festen Umkreis von sechs Feldern um den bisherigen Standort des Zugs getrennte Posten und Deckung suchen. Bei Auswahl eines Untergebenen erreichst du denselben Zugauftrag über **Zug verwalten → Gebiet verteidigen**. |
+| **T** Rückzug | Die freien Mitglieder zurückrufen. Auch gerade ausweichende oder automatisch reparierende Trupps erhalten den Rückzug. Persönliche Aufträge der Untergebenen bleiben bestehen. |
 | **S** Halt | Den Zugauftrag unterbrechen. Mit **J** setzt der Zug ihn fort. Ein pausierter Angriff geht bei Sichtverlust in **Stellung halten** über. |
 
 Bei **M**, **U**, **D**, **F**, **V**, **Z** und **T** zählt die Auswahl der Bodentrupps.
 Bei **F** greifen mitmarkierte Geschütze und Flugzeuge ebenfalls an.
 Bei **S** halten auch mitmarkierte Geschütze an. Die anderen Zugbefehle lassen
 ihren Feuerauftrag bestehen. **T** ruft zusätzlich
-ausgewählte Flugzeuge zurück. Wählst du den Offizier und nur einen Teil
-seiner Leute, erhalten die ausgewählten Trupps Einzelbefehle.
+ausgewählte Flugzeuge zurück. Wählst du einen Teil des Zugs, erhalten
+die markierten Trupps Einzelbefehle.
 
 **Umschalt + G** schickt alle geführten Züge mit freien Sturmtrupps zum
 [Grabenangriff](Spielhandbuch.md#grabenangriff-und-trommelfeuer). Der
-Offizier teilt gegen ein sichtbares MG bis zu zwei Trupps ein, bei
+Zug teilt gegen ein sichtbares MG bis zu zwei Trupps ein, bei
 **Auftragsorientiert** einen. Der Hauptteil stürmt weiter. Im Graben
 suchen freie Trupps die Enden und Abzweigungen ab. Persönliche Aufträge
 bleiben bestehen. An einer ausgewählten Kaserne schaltet **G** weiterhin
@@ -118,14 +113,14 @@ kann ein anderer schon unterwegs seinen Platz übernehmen.
 
 Mit **Zug → Taktik** änderst du die Vorgabe für den laufenden und die
 folgenden Märsche. Bei einem Wechsel kommt eine laufende Sicherung zurück. Der
-Offizier übernimmt weder den Umweg noch die Sprunggruppen der bisherigen
+Zug übernimmt weder den Umweg noch die Sprunggruppen der bisherigen
 Taktik. Die Gebietsverteidigung folgt eigenen Regeln.
 
 | Vorgabe | Auf dem Marsch | Beim [Zugrückzug](Spielhandbuch.md#geordneter-rückzug) unter Beschuss |
 | --- | --- | --- |
 | **Geschlossen** | Gemeinsam marschieren und kämpfen. | Eine kleine Nachhut sichert den Zug. |
-| **Flexibel** (Startvorgabe) | Der Offizier wählt je nach Sicht, Gefahr, Deckung und Kampfkraft Weg und Vorgehen. | Bei starkem Druck können sich zwei Gruppen ablösen. Sonst sichert eine Nachhut. |
-| **Auftragsorientiert** | Der Offizier akzeptiert längere Umwege und gewichtet die Wartezeit bei Sprüngen stärker. | Ein Trupp sichert kurz, um schnell die eigene Linie zu erreichen. |
+| **Flexibel** (Startvorgabe) | Der Zug wählt je nach Sicht, Gefahr, Deckung und Kampfkraft Weg und Vorgehen. | Bei starkem Druck können sich zwei Gruppen ablösen. Sonst sichert eine Nachhut. |
+| **Auftragsorientiert** | Der Zug akzeptiert längere Umwege und gewichtet die Wartezeit bei Sprüngen stärker. | Ein Trupp sichert kurz, um schnell die eigene Linie zu erreichen. |
 | **Überschlagend** | Zwei Gruppen wechseln sich auch auf freier Strecke beim Sichern und Vorrücken ab. | Zwei Gruppen setzen sich abwechselnd ab, solange der Gegner sie bedroht. |
 
 Bei **Flexibel** und **Auftragsorientiert** zeigt das Zugmenü die aktuelle
@@ -136,7 +131,7 @@ mögliche Reaktionen auf die Lage. Du brauchst dafür keinen weiteren Befehl.
 - **Binden** lässt ab sechs verfügbaren Kampftrupps einen, ab acht bis zu
   zwei an der Flanke zurück. **Sicherung zurückrufen** holt sie vorzeitig zurück.
 - Beim [überschlagenden Vorgehen](Spielhandbuch.md#überschlagendes-vorgehen)
-  wechseln zwei Gruppen die Rollen. Dafür braucht der Offizier mindestens
+  wechseln zwei Gruppen die Rollen. Dafür braucht der Zug mindestens
   vier freie Kampftrupps im Umkreis von sechs Feldern. Er und die beteiligten
   Trupps brauchen jeweils mehr als die Hälfte ihrer Lebenspunkte.
 
@@ -146,7 +141,7 @@ mögliche Reaktionen auf die Lage. Du brauchst dafür keinen weiteren Befehl.
 Karten. In Pozières kann ein Trupp das MG von Westen binden, während der
 Zug von Norden vorgeht.
 Der Rand des Feuerbereichs zählt noch zum Sektor. Dreht sich das MG, prüfen
-**Flexibel** und **Auftragsorientiert** den Umweg erneut. Der Offizier kennt
+**Flexibel** und **Auftragsorientiert** den Umweg erneut. Der Zug kennt
 nur die zuletzt beobachtete Richtung. Während ein Pionier den Weg öffnet,
 bleibt er an seinem Auftrag. **S** oder ein neuer Einzelbefehl beendet die
 Arbeit. Ein verdeckter Hinterhalt im Haus unterbricht dessen Vorteil.
@@ -154,28 +149,27 @@ Arbeit. Ein verdeckter Hinterhalt im Haus unterbricht dessen Vorteil.
 ## Wenn zwei Aufträge zusammentreffen
 
 **Einzelauftrag vor Zugauftrag vor örtlicher Unterstützung vor freier
-Zielwahl.** Ein neuer Zugauftrag ersetzt den Auftrag des Offiziers.
+Zielwahl.** Ein neuer Zugauftrag ersetzt den Auftrag des Zugs.
 Persönliche Befehle an Untergebene bleiben bis zum Abschluss oder zur
-Freigabe erhalten. Fällt der Offizier, kann sein Nachfolger den letzten
-Zugauftrag fortsetzen.
+Freigabe erhalten. Nach Verlusten bleibt der Zugauftrag bestehen.
 
 | Situation | Was du tun kannst |
 | --- | --- |
 | Ein Trupp soll beim Zugrückzug seinen Posten halten. | Gib ihm vorher **V**. Mit **J** gibst du ihn wieder frei. |
-| Ein Zug soll nach dem gemeinsamen Rückzug wieder ausrücken. | Wähle seinen Offizier oder den ganzen Zug und klicke rechts auf das Ziel. Der Zug verlässt Graben und Bunker ohne vorheriges **J**. Persönliche Befehle bleiben bestehen. |
+| Ein Zug soll nach dem gemeinsamen Rückzug wieder ausrücken. | Wähle den ganzen Zug und klicke rechts auf das Ziel. Der Zug verlässt Graben und Bunker ohne vorheriges **J**. Persönliche Befehle bleiben bestehen. |
 | Ein Pionier bleibt bei einer Reparatur. | Eine automatische Reparatur gibt er beim Abmarsch auf. Einen gezielten Reparaturauftrag kannst du mit **S** beenden. Mit **J** gibst du ihn anschließend für den Zug frei. |
 | Ein Trupp soll ein Haus dauerhaft halten. | Besetze es per Rechtsklick. Bei **D**, einer Schutzreaktion oder der Gebietsverteidigung kann der Zug das Haus wieder räumen. |
-| Der Offizier soll einen Zugmarsch unterbrechen. | Gib ihm **S**. Mit **J** nimmt er den Marsch wieder auf. Die persönlichen Befehle seiner Leute bleiben bestehen. |
-| Der Zug soll den Marsch beenden und am Ort bleiben. | Gib dem Offizier **V**. Auch nach **J** bleibt diese Zugstellung bestehen. |
+| Der Zug soll einen Zugmarsch unterbrechen. | Gib ihm **S**. Mit **J** nimmt er den Marsch wieder auf. Die persönlichen Befehle seiner Leute bleiben bestehen. |
+| Der Zug soll den Marsch beenden und am Ort bleiben. | Gib dem Zug **V**. Auch nach **J** bleibt diese Zugstellung bestehen. |
 | Eine Patrouille soll enden. | Bei einem einzelnen Trupp beendet **S** die Patrouille. Bei einer Zugpatrouille ersetzt du den Auftrag etwa durch **Verteidigen**. |
 
 **F2** bestimmt das Verhalten freier Trupps. **1 · Manuell** lässt sie am
 Ort verteidigen und Platz machen. **2 · Schutz** ergänzt die Deckungssuche,
 **3 · Unterstützt** die Verteilung und örtliche Hilfe. **4 · Eigenständig**
 ergänzt die selbstständige Zielwahl. Beim Start gilt Stufe 3 als Vorgabe.
-Freie Offiziere und Sanitäter wählen keine eigenen Eroberungsziele.
+Freie Sanitäter wählen keine eigenen Eroberungsziele.
 **0** übernimmt wieder die Vorgabe. Ein Zug folgt auf jeder Stufe seinem
-Offizier. **G** stellt an der Kaserne die [Verteilung nach der Ausbildung](Spielhandbuch.md#automatische-verteilung)
+Auftrag. **G** stellt an der Kaserne die [Verteilung nach der Ausbildung](Spielhandbuch.md#automatische-verteilung)
 ab Stufe 3 ein. Für einen Rückzug gilt die Verteilung an der eigenen Linie.
 
 [Alle Befehle im Spielhandbuch](Spielhandbuch.md#gruppen-und-befehle) ·

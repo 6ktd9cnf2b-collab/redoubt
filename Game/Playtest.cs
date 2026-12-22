@@ -26,8 +26,7 @@ public partial class Main
             Cell? target = null, Cell? end = null)
         {
             var units=ids.ToArray();
-            int[]? leaders=variant==null ? null : session.View.Platoons
-                .Where(g=>g.Leader is int id && units.Contains(id)).Select(g=>g.Number).ToArray();
+            int[]? leaders=variant==null ? null : Battle.CompletePlatoons(session.View,units.ToHashSet()).Select(g=>g.Number).ToArray();
             inputs.Add(new(tick,action,units,feedback,target,end,leaders));
         }
 
@@ -104,7 +103,6 @@ public partial class Main
         if (session.Attempt is { } run)
         {
             run.Input(training,rejected ?? feedback!="OK");
-            if (run.Lesson.Start.Id==LessonBook.Leader) run.ObserveQueue(session.View);
         }
         playtest?.Record(tick,action,ids,feedback,target);
     }

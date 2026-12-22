@@ -19,9 +19,9 @@ public partial class Main
             Center(view.Own.Single(p=>p.Id==21).Cell);
         }
         int VisibleCount() => view.Own.Count(p=>p.Kind.GroundTroop() && OnMap(Marker(p)));
-        if (VisibleCount()!=39 || view.Platoons.Length!=3 || EntryCount!=6 || FirstBuilding!=3)
+        if (VisibleCount()!=36 || view.Platoons.Length!=3 || EntryCount!=6 || FirstBuilding!=3)
             throw new Exception($"Drei vollständige Züge bei Zoom {camera.Size}");
-        int minimum=39, maximum=0;
+        int minimum=36, maximum=0;
         var times=new double[120];
         ulong last=Time.GetTicksUsec();
         for (int i=-20;i<times.Length;i++)
@@ -39,7 +39,7 @@ public partial class Main
             last=now;
         }
         Array.Sort(times);
-        GD.Print($"GROSSGEFECHT {Player} {GetWindow().Size}, Zoom {camera.Size:F1}, sichtbar {minimum}–{maximum}/39 Trupps, "+
+        GD.Print($"GROSSGEFECHT {Player} {GetWindow().Size}, Zoom {camera.Size:F1}, sichtbar {minimum}–{maximum}/36 Trupps, "+
             $"{view.Own.Length+1} aktiv, Modellentscheidungen 0 · Median {times[60]:F2} ms · P95 {times[113]:F2} ms");
         if (view.Platoons.Any(g=>!view.Members(g.Number).Any(p=>OnMap(Marker(p)))))
             throw new Exception("Zug außerhalb des Bildes");
@@ -53,7 +53,7 @@ public partial class Lobby
         var session=active.Current;
         var original=session.View.Own;
         Require(active.Markers.Select(m=>m.Number).SequenceEqual([1,2,3]) &&
-            active.Markers.All(m=>m.Count==13 && m.Selected==0),"Zugnummern "+tag);
+            active.Markers.All(m=>m.Count==12 && m.Selected==0),"Zugnummern "+tag);
         Vector2 center=active.Marker(original.Single(p=>p.Id==4));
         var from=center-Vector2.One*8;
         var to=center+Vector2.One*8;
@@ -64,12 +64,12 @@ public partial class Lobby
             GetViewport().PushInput(input,true);
         }
         await Drawn();
-        Require(active.Markers[0].Selected is >0 and <13,"Teilauswahl per Rahmen");
+        Require(active.Markers[0].Selected is >0 and <12,"Teilauswahl per Rahmen");
         var selected=session.Selection.ToArray();
         Press(Key.Key1,meta:true);
         Click(active.SidebarRow(1).GetCenter());
         await Drawn();
-        Require(active.Markers[1].Selected==13,"Ganzer Zug");
+        Require(active.Markers[1].Selected==12,"Ganzer Zug");
         await Capture(tag+"-Zug",true);
         Click(active.DirectButton(Key.M).GetCenter());
         Require(active.Advancing,"Zug vorrücken");
@@ -99,17 +99,17 @@ public partial class Lobby
         Press(Key.M);
         Click(active.Screen(approach.Plan!.First));
         Platoon Group() => session.View.Platoons.Single();
-        for (int i=0;i<100 && Group().Decision?.Choice.Action!=MarchAction.Regroup;i++)
+        for (int i=0;i<100 && Group().Decision?.Choice.Action!=MarchAction.Bypass;i++)
             active._Process(Session.StepSeconds);
-        Require(Group() is { Returning:not null,Bound:null,Decision.Choice.Action:MarchAction.Regroup },
-            "Sicherung vor verteidigtem Ziel sammeln");
+        Require(Group() is { Contact.Bypass:true,Bound:null,Decision.Choice.Action:MarchAction.Bypass },
+            "Gefahr vor verteidigtem Ziel umgehen");
         Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
         var button=active.ManagementEntry(Main.Management.Tactic).GetCenter();
         using (var hover=new InputEventMouseMotion { Position=button,GlobalPosition=button })
             GetViewport().PushInput(hover,true);
         await Drawn();
-        Require(active.DeckText.Contains("wartet kurz auf die Sicherung"),"Sammeln im Zugmenü · "+active.DeckText);
-        await Capture(tag+"-Sammeln");
+        Require(active.DeckText.Contains("Umgehen"),"Umgehen im Zugmenü · "+active.DeckText);
+        await Capture(tag+"-Umgehen");
         for (int i=0;i<32 && Group().Bound==null;i++) active._Process(Session.StepSeconds);
         await Drawn();
         Require(Group() is { Tactic:MarchTactic.Flexible,Screen:null,Bound.Number:1 } &&
@@ -126,37 +126,23 @@ public partial class Lobby
         Require(game==null && book,"Übungsheft nach Lagewechsel");
     }
 
-    private async Task CheckReplacement(Lesson lesson,string tag)
+    private async Task CheckContinuation(Lesson lesson,string tag)
     {
         var exercise=LessonBook.Open(lesson.Start with { Mode=LessonMode.Independent,Source=RunSource.Check });
         Launch(exercise);
         await Frame();
-        var active=game ?? throw new Exception("Führungswechsel ohne freien Offizier");
+        var active=game ?? throw new Exception("Übung nach Verlusten");
         active.SetProcess(false);
         Press(Key.Enter);
-        var row=active.SidebarRow(0);
-        if (lesson.Start.Side==Side.Blue)
-        {
-            Click(row.GetCenter());
-            Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
-            Require(active.MenuFits(Main.OrderMenu.Platoon),"Zugmenü nach Führungsausfall");
-            await Capture(tag+"-Zugmenü");
-            Click(active.ManagementEntry(Main.Management.Reinforce).GetCenter());
-        }
-        else
-        {
-            Click(Main.PlatoonButton(row).GetCenter());
-            await Capture(tag+"-Ersatz");
-            Click(active.OrderLeadership.GetCenter());
-        }
-        Require(!active.PlannerOpen && active.Current.View.Pending(1,Kind.Officer)==1,
-            "Verluste ersetzen bei fehlendem Offizier");
+        Click(active.SidebarRow(0).GetCenter());
+        Click(active.Screen(exercise.Plan!.First),MouseButton.Right);
+        await Capture(tag+"-Weiterführen");
         active._Process(exercise.Limit*Session.StepSeconds);
         await Frame();
-        Require(active.Current.Result?.State==AttemptState.Solved,"Übergabe nach Ersatzbestellung");
+        Require(active.Current.Result?.State==AttemptState.Solved,"Weitermarsch nach Verlusten");
         Click(active.DialogButton("Zur Auswahl"));
         await Frame();
-        Require(game==null && book,"Übungsheft nach Ersatzbestellung");
+        Require(game==null && book,"Übungsheft nach Weitermarsch");
     }
 
     private async Task CheckExercises()
@@ -320,7 +306,7 @@ public partial class Lobby
                             await active.MeasureMass(true);
                             Check(active.Markers.Count==0,"Einzeldarstellung");
                             Click(active.SidebarRow(0).GetCenter());
-                            Check(session.Selection.Count==13,"Zugzeile");
+                            Check(session.Selection.Count==12,"Zugzeile");
                             await Capture(tag+"-Großgefecht");
                             Click(active.ZoneBadge(1),MouseButton.Right);
                             active._Process(62);
@@ -329,38 +315,11 @@ public partial class Lobby
                             Click(active.ZoneBadge(2),MouseButton.Right);
                             break;
                         case LessonBook.Leader:
-                            if (player==Side.Blue)
-                            {
-                                // The officer starts outside sight. A personal
-                                // march must finish before he can be offered.
-                                Unit(6);
-                                var origin=session.View.Own.Single(p=>p.Id==6).Cell;
-                                session.Command(origin with { X=origin.X+4 });
-                                for (int i=0;i<48 && session.View.Platoons.Single().Offer==null;i++)
-                                    active._Process(Session.StepSeconds);
-                                Check(session.View.Platoons.Single().Offer==new OfficerOffer(6,null),"Freie Führung in Sicht");
-                                // The situation can change between the once-per-second
-                                // checks. Opening a paused dialog must use the live orders.
-                                session.Match.Order(player,[6],OrderKind.Stop);
-                                Click(Main.PlatoonButton(active.SidebarRow(0)).GetCenter());
-                                Check(active.PlannerOpen && session.View.Platoons.Single().Offer==null,
-                                    "Gehaltenen Offizier vor dem Öffnen aus dem Vorschlag nehmen");
-                                Press(Key.Escape);
-                                session.Match.Release(player,[6]);
-                                Click(Main.PlatoonButton(active.SidebarRow(0)).GetCenter());
-                                Check(active.PlannerOpen && session.View.Platoons.Single().Offer==new OfficerOffer(6,null),
-                                    "Neuen Vorschlag nach Freigabe ohne weiteren Spielschritt öffnen");
-                                await Capture(tag+"-Übernahme");
-                                Click(active.AcceptLeadership.GetCenter());
-                            }
-                            else
-                            {
-                                Click(active.SidebarRow(0).GetCenter());
-                                Unit(6,true);
-                                Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
-                                Click(active.ManagementEntry(Main.Management.Commission).GetCenter());
-                            }
-                            Check(session.View.Platoons.Single().Replacement==6,"Zuweisung");
+                            Click(active.SidebarRow(0).GetCenter());
+                            Press(Key.M);
+                            Click(active.Screen(a));
+                            Check(session.View.Platoons.Single().Order?.Goal==a &&
+                                session.View.Members(1).Single(p=>p.Id==3).Halted,"Wache bleibt stehen");
                             break;
                         case LessonBook.Release:
                             Unit(2);
@@ -435,7 +394,7 @@ public partial class Lobby
                         Click(active.DialogButton("Ohne Züge"));
                         await Frame();
                         session=active.Current;
-                        Check(session.View.Platoons.Length==0 && session.View.Own.Count(p=>p.Kind.GroundTroop())==39,"Vergleich");
+                        Check(session.View.Platoons.Length==0 && session.View.Own.Count(p=>p.Kind.GroundTroop())==36,"Vergleich");
                         Press(Key.Enter);
                         await Drawn();
                         Check(active.Markers.Count==0,"Keine erfundenen Zugnummern");
@@ -499,7 +458,8 @@ public partial class Lobby
                         Click(active.Screen(a));
                         active._Process(Session.StepSeconds);
                         var first=session.View.Platoons.Single().Bound;
-                        Check(first is { Number:1,Moving.Length:4,Covering.Length:4 },"Erster Sprung");
+                        Check(first is { Number:1 } && first.Moving.Length+first.Covering.Length==7 &&
+                            Math.Abs(first.Moving.Length-first.Covering.Length)==1,"Erster Sprung");
                         Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
                         var button=active.ManagementEntry(Main.Management.Tactic).GetCenter();
                         using (var hover=new InputEventMouseMotion { Position=button,GlobalPosition=button })
@@ -515,7 +475,7 @@ public partial class Lobby
                         if (player==Side.Blue) await Capture(tag+"-Sprünge");
 
                         // The same flank post now protects the requested position.
-                        // Leave the officer on the default tactic throughout.
+                        // Leave the guide on the default tactic throughout.
                         Click(active.DialogButton("Neu starten"));
                         await Frame();
                         Press(Key.Enter);
@@ -537,7 +497,7 @@ public partial class Lobby
                         Check(active.DeckText.Contains("Sprung 1") &&
                             active.DeckText.Contains($"Überschlagend {automatic.Decision!.Choice.Cost}"),
                             "Automatische Entscheidung im Zugmenü · "+active.DeckText);
-                        await Capture(tag+"-Offizier");
+                        await Capture(tag+"-Zug");
                         Press(Key.Escape);
                         Press(Key.M);
                         Click(active.Screen(a));
@@ -549,7 +509,7 @@ public partial class Lobby
                     await Frame();
                     Check(game==null && book,"Übungsheft");
                     if (entry.Id==LessonBook.Passage) await CheckMarchReview(lesson,tag);
-                    if (entry.Id==LessonBook.Leader) await CheckReplacement(lesson,tag);
+                    if (entry.Id==LessonBook.Leader) await CheckContinuation(lesson,tag);
                     GD.Print($"ÜBUNG OK {tag}");
                 }
             }

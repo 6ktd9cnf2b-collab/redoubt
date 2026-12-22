@@ -40,7 +40,7 @@ public static partial class BattlePlanner
         }
         else
         {
-            if (view.Own.Any(p=>p.Kind==Kind.Officer) || view.Platoons.Length!=0)
+            if (view.Platoons.Length!=0)
                 view = CoordinatePlatoons(game,view,field);
             engaged = view.Map.TrenchVictory ? [] : TrenchOrders(game,view);
         }
@@ -79,18 +79,14 @@ public static partial class BattlePlanner
     {
         if (kind.PlatoonOnly())
         {
-            // Reserve the first squad with its officer, then reinforce through
-            // that officer. Keep several manageable columns for separate zones.
             var group=view.Platoons.Where(g=>g.Leader!=null && view.PlacesFor(g,kind)>0)
                 .MinBy(g=>(g.Strength.Length-view.Vacancies(g,kind),g.Number));
             if (group!=null && (group.Strength.Length-view.Vacancies(group,kind)<5 || !view.CanFormPlatoon))
-                return game.TrainForOfficer(view.Side,group.Leader!.Value,kind);
+                return game.TrainForPlatoon(view.Side,group.Number,kind);
             if (!view.CanFormPlatoon) return null;
-            var free=view.Own.FirstOrDefault(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null && p.Ready(view.Tick));
-            if (free!=null) return game.TrainForOfficer(view.Side,free.Id,kind);
             if (view.Training.Values.Any(t=>t.Batches.Any(b=>b.CanPlan))) return null;
             int school=view.Own.Single(p=>p.Kind==Kind.Barracks && p.Cell==cell).Id;
-            return game.PlanOfficer(view.Side,school,new([kind]));
+            return game.PlanPlatoon(view.Side,school,new([kind]));
         }
         if (kind==Kind.Nest && view.Options.Sectors)
         {
@@ -111,10 +107,6 @@ public static partial class BattlePlanner
     private static BattleView FixedSerre(Battle game,BattleView view)
     {
         var side=view.Side;
-        foreach (var group in view.Platoons.Where(p=>p.Leader==null && p.Replacement==null))
-            if (view.Pending(group.Number,Kind.Officer)==0 && view.Supply>=Kind.Officer.Info().Cost &&
-                !view.Own.Any(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null))
-                game.Reinforce(side,group.Number);
         foreach (var group in view.Platoons.Where(p=>p.Leader!=null && p.Order==null))
             game.DirectPlatoon(side,group.Number,Mission.Capture,zone:group.Number<=3 ? group.Number-1 : 1);
         return game.Observe(side);
@@ -124,19 +116,6 @@ public static partial class BattlePlanner
         Difficulty difficulty,HashSet<int> engaged)
     {
         var side=view.Side;
-        foreach (var group in view.Platoons.Where(g=>g.Leader==null && g.Replacement==null))
-        {
-            if (view.Pending(group.Number,Kind.Officer)>0) continue;
-            var nearest=view.Members(group.Number).Where(p=>!p.Underground(view.Tick))
-                .MinBy(p=>(p.Cell.Distance(group.Rally),p.Id));
-            var officer=nearest==null ? null : view.Own.Where(p=>p.Kind==Kind.Officer &&
-                p.PlatoonNumber==null && SerrePlanner.Available(p,view.Tick) && Battle.CanJoin(view,p,nearest))
-                .MinBy(p=>(p.Cell.Distance(nearest.Cell),p.Id));
-            if (officer!=null) game.ReplaceOfficer(side,group.Number,officer.Id);
-            else if (view.Supply>=Kind.Officer.Info().Cost) game.Reinforce(side,group.Number);
-            view=game.Observe(side);
-        }
-
         foreach (var unit in view.Own)
             if (unit.PlatoonNumber==null && unit.Kind.GroundTroop() && !SerrePlanner.Available(unit,view.Tick))
                 engaged.Add(unit.Id);
@@ -163,36 +142,21 @@ public static partial class BattlePlanner
     private static BattleView CoordinatePlatoons(Battle game, BattleView view,FieldPlan? field)
     {
         var side = view.Side;
-        foreach (var group in view.Platoons.Where(p=>p.Leader==null && p.Replacement==null))
-            if (view.Pending(group.Number,Kind.Officer)==0 && view.Supply>=Kind.Officer.Info().Cost &&
-                !view.Own.Any(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null) &&
-                game.Reinforce(side,group.Number)==null)
-                // An idle school charges the first recruit immediately.
-                // Later orders in this same pass need the new balance.
-                view=game.Observe(side);
-        var officer = view.Own.Where(p=>p.Kind==Kind.Officer && p.Ready(view.Tick) &&
-            (p.PlatoonNumber==null || view.Platoons.Any(g=>g.Leader==p.Id)))
-            .MinBy(p=>(p.PlatoonNumber!=null,p.Id));
-        if (officer==null) return game.Observe(side);
-        var existing = view.Platoons.FirstOrDefault(p=>p.Number==officer.PlatoonNumber);
-        if (existing==null && view.Platoons.FirstOrDefault(p=>p.Leader==null) is Platoon vacant)
-        {
-            game.ReplaceOfficer(side,vacant.Number,officer.Id);
-            return game.Observe(side);
-        }
+        var existing=view.Platoons.MinBy(g=>(view.Members(g.Number).Count(),g.Number));
+        if (existing==null) return view;
+        var guide=view.Own.Single(p=>p.Id==existing.Leader);
         bool Free(Piece p) => p.PlatoonNumber==null && p.Ready(view.Tick) && !p.Directed &&
             !p.CanRelease && !p.Garrisoned && p.Repairing==null && p.Response==null;
-        var members = existing==null ? Array.Empty<Piece>() : view.Members(existing.Number).ToArray();
+        var members = view.Members(existing.Number).ToArray();
         if (members.Length<5)
         {
             var recruits = view.Own.Where(p=>Free(p) && p.Kind.Captures() && !p.Kind.SupportRole() &&
-                p.Cell.Within(officer.Cell,Platoon.Radius) && !view.Map.Zones.Any(z=>z.Contains(p.Cell)))
-                .OrderBy(p=>p.Cell.Distance(officer.Cell)).ThenBy(p=>p.Id).Take(2).Select(p=>p.Id).ToList();
-            bool canLead = existing!=null || recruits.Count>0;
+                p.Cell.Within(guide.Cell,Platoon.Radius) && !view.Map.Zones.Any(z=>z.Contains(p.Cell)))
+                .OrderBy(p=>p.Cell.Distance(guide.Cell)).ThenBy(p=>p.Id).Take(2).Select(p=>p.Id).ToList();
             if (view.Own.FirstOrDefault(p=>Free(p) && p.Kind==Kind.Medic) is Piece medic)
                 recruits.Add(medic.Id);
-            if (recruits.Count>0 && canLead &&
-                game.Enlist(side,recruits.Prepend(officer.Id))==null)
+            if (recruits.Count>0 &&
+                game.Enlist(side,recruits.Prepend(guide.Id))==null)
                 view = game.Observe(side);
         }
         PlanningRoutes? routes=null;
@@ -376,9 +340,7 @@ public static partial class BattlePlanner
         int supportAt = (trenches ? 90 : 40)*Battle.TicksPerSecond;
         bool support = view.Tick>=supportAt && troops>=4 && !danger &&
             Count(Kind.Barracks)>0 && pending.Length==0;
-        if (support && Count(Kind.Officer)==0 && view.Platoons.Length==0 && view.Supply>=Kind.Officer.Info().Cost)
-            kind = Kind.Officer;
-        else if (support && Count(Kind.Officer)>0 && Count(Kind.Medic)==0 && view.Supply>=Kind.Medic.Info().Cost)
+        if (support && view.Platoons.Length>0 && Count(Kind.Medic)==0 && view.Supply>=Kind.Medic.Info().Cost)
             kind = Kind.Medic;
         else if (troops < 3 || advanced && Count(Kind.Barracks) == 0 ||
             trenches && level!=Difficulty.Leicht && troops<needed)

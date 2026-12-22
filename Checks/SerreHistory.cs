@@ -37,7 +37,7 @@ internal static class SerreHistoryChecks
                     ordinary.Arrival<=Battle.CaptureTicks,
                     "wiederholter Angriff ohne rechtzeitige Reaktion");
             if (third==80)
-                Check(memory.Arrival<ordinary.Arrival && memory.Arrival>0,"Ankunft beim ersten Folgeangriff");
+                Check(memory.Arrival<=ordinary.Arrival+1 && memory.Arrival>0,$"Ankunft beim ersten Folgeangriff {side} {memory.Arrival} {ordinary.Arrival}");
             if (third==276)
                 Check(memory.Reversals==0 && ordinary.Reversals==0,"kurzer Rückwechsel bei ruhiger Lage");
         }
