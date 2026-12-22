@@ -76,7 +76,7 @@ public partial class Main
         else Text("Verteidigung   ·   Halte B. Mit F3 wechselst du zur Batterie.",171,90,16,Ivory);
 
         var troops=view.Own.Where(p=>p.Kind.GroundTroop()).ToArray();
-        int slowed=troops.Count(p=>match.Pressure(p).Slowed);
+        int slowed=troops.Count(p=>p.UnderArtilleryFire(view.Tick) || match.Pressure(p).Slowed);
         var worst=troops.MaxBy(p=>match.Pressure(p).Level);
         var state=worst==null ? default : match.Pressure(worst);
         string info=state.Level==0 ? "Kein Druck" :

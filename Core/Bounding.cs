@@ -27,7 +27,7 @@ public sealed partial class Battle
     {
         if (threats.Any(t=>t.Threatens(guide.Cell) || t.Threatens(bound.Rear)) ||
             view.Incoming.Any(s=>members.Any(p=>(p.Id==guide.Id || bound.Includes(p.Id)) &&
-                (s.Impact.Contains(p.Cell) || p.Station is Cell post && s.Impact.Contains(post)))))
+                (s.Threatens(p.Cell) || p.Station is Cell post && s.Threatens(post)))))
             return group with { Bound=null, Decision=null, ResumeAt=Tick+3*TicksPerSecond };
         if (!bound.AtPosts(guide,members)) return group;
 
@@ -187,7 +187,7 @@ public sealed partial class Battle
 
     private static bool BoundStep(BattleView view,MarchBound bound,Cell at) =>
         at.Within(bound.Rear,Platoon.Radius) && !view.Board.Trenches.Contains(at) &&
-        !view.Incoming.Any(s=>s.Impact.Contains(at));
+        !view.Incoming.Any(s=>s.Threatens(at));
 
     private void FollowBound(MarchBound bound,Piece guide,Piece[] members,BattleView view,HashSet<Cell> reserved)
     {

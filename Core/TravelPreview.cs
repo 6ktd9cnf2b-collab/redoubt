@@ -12,6 +12,7 @@ public sealed partial class Battle
         for (int i=0;i<path.Length-1;i++)
         {
             Cell from=i==0 ? unit.Cell : path[i-1];
+            int delay=unit.ArtilleryDelay(view.Tick+ticks);
             if (view.Map.IsWinter)
             {
                 var step=WinterStep(unit,view.TravelTicks(from,path[i]),fatigue,view.Tick+ticks);
@@ -19,6 +20,7 @@ public sealed partial class Battle
                 fatigue=step.Fatigue;
             }
             else ticks+=view.TravelTicks(from,path[i]);
+            ticks+=delay;
         }
         return ticks;
     }

@@ -159,20 +159,23 @@ internal static class RollingChecks
         var plan=new RollingFire(side,1,false,false);
         var aim=new Cell(plan.Column(0),18);
         var near=new Cell(aim.X+2*dx,18);
+        var outside=new Cell(aim.X+3*dx,18);
         match.Add(side,Kind.Infantry,aim,0);
         match.Add(side,Kind.Infantry,near,0);
+        match.Add(side,Kind.Infantry,outside,0);
         Piece At(Cell c)=>match.Observe(side).Own.Single(p=>p.Cell==c);
-        Check(plan.AtRisk(At(aim),0) && !plan.AtRisk(At(near),0),"Gefahrenbereich");
+        Check(plan.AtRisk(At(aim),0) && plan.AtRisk(At(near),0) && !plan.AtRisk(At(outside),0),"Gefahrenbereich");
         var gun=match.Observe(side).Own.First(p=>p.Kind==Kind.Field);
         match.Order(side,[gun.Id],OrderKind.Barrage,point:aim);
         match.Advance();
         match.StopBarrage(side);
-        Check(match.Observe(side).OwnBlastRisk(At(aim)) && !match.Observe(side).OwnBlastRisk(At(near)),
+        Check(match.Observe(side).OwnBlastRisk(At(aim)) && match.Observe(side).OwnBlastRisk(At(near)) &&
+            !match.Observe(side).OwnBlastRisk(At(outside)),
             "Warnung bleibt nach dem Feuerstopp");
         for (int i=0;i<Battle.WarningTicks;i++) match.Advance();
         Check(At(aim).Health<At(aim).Stats.Health && match.Pressure(At(aim)).Hit,"eigener Treffer");
-        Check(At(near).Health==At(near).Stats.Health && match.Pressure(At(near)) is { Hit:false,Level:>0 },
-            "Druck neben dem Einschlag ohne Verwundung");
+        Check(At(near).Health==At(near).Stats.Health-7 && match.Pressure(At(near)).Hit &&
+            At(outside).Health==At(outside).Stats.Health,"Splitter bis zum zweiten Feld");
     }
 
     private static void Rate(Side side)

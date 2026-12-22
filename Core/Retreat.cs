@@ -203,6 +203,11 @@ public sealed partial class Battle
         bool stuck=queue.TryGetValue(unit.Id,out var wait) && Tick-wait.Since>=2*TicksPerSecond;
         var anchor=pieces.GetValueOrDefault(job.ReferenceId);
         bool valid=job is RetreatToPost ? !breaches.Contains(goal) : anchor!=null;
+        // A slower column can cross a reserved rally point for longer than
+        // the queue timeout. Let the moving squad finish passing through.
+        if (valid && job is not RetreatToPost && view.Own.Any(p=>p.Id!=unit.Id && p.Target!=goal &&
+            Leaving(p) && (p.Passage?.Reserves(goal)==true || p.Cell==goal && p.MoveAt>Tick)))
+            return;
         if (valid && unit.Waiting && job is RetreatToPost && KeepReservation(unit,goal,view))
             return;
         if (valid && !stuck && OnTheWay(unit,goal,view))
@@ -332,17 +337,17 @@ public sealed partial class Battle
     {
         var threats=Threats(view);
         return c=>!threats.Any(t=>t.Threatens(c)) &&
-            (!avoidShells || !view.Incoming.Any(s=>s.Impact.Contains(c)));
+            (!avoidShells || !view.Incoming.Any(s=>s.Threatens(c)));
     }
 
     // Off-map shells are private to the simulation. Never publish a warning
     // or replace the retreat assignment with a temporary cover order.
     private bool RandomImpact(Piece unit,Cell at) =>
         Options.Artillery!=Intensity.Off && Level(unit)>=Autonomy.Protection &&
-        external.Any(s=>s.Impact.Contains(at));
+        external.Any(s=>s.Threatens(at));
 
     private bool RetreatDanger(Piece unit,Cell at) =>
-        incoming.Count!=0 && incoming.Any(s=>s.Impact.Contains(at)) || RandomImpact(unit,at);
+        incoming.Count!=0 && incoming.Any(s=>s.Threatens(at)) || RandomImpact(unit,at);
 
     private Cell? LeaveImpact(Piece unit,Cell goal,HashSet<Cell> occupied,BattleView view)
     {

@@ -15,14 +15,14 @@ public sealed record RollingFire(Side Side,int Start,bool Reverse,bool Slow)
     public int Column(int step) => Target.X+(Side==Side.Blue ? -1 : 1)*(Reverse ? step : Steps-1-step);
     internal ImmutableArray<Cell> Line(int step) => Battle.FireLine(new(Column(step),Target.Y-1),new(Column(step),Target.Y+2));
 
-    // Union of all possible 3 x 3 blasts. Keep the previous line in the
+    // Union of all possible 5 x 5 blasts. Keep the previous line in the
     // warning while rounds are in flight. Never consult enemy positions.
     public bool AtRisk(Piece troop,int tick)
     {
         if (troop.Side!=Side || !troop.Kind.GroundTroop() || troop.Underground(tick) ||
-            troop.Cell.Y<Target.Y-2 || troop.Cell.Y>Target.Y+3) return false;
+            troop.Cell.Y<Target.Y-1-ArtilleryEffect.Radius || troop.Cell.Y>Target.Y+2+ArtilleryEffect.Radius) return false;
         for (int i=Math.Max(0,Phase(tick-Battle.WarningTicks));i<Steps;i++)
-            if (Math.Abs(troop.Cell.X-Column(i))<=1) return true;
+            if (Math.Abs(troop.Cell.X-Column(i))<=ArtilleryEffect.Radius) return true;
         return false;
     }
 }
@@ -142,5 +142,5 @@ public sealed partial class Battle
 public partial record BattleView
 {
     public bool OwnBlastRisk(Piece troop) => troop.Side==Side && troop.Kind.GroundTroop() &&
-        !troop.Underground(Tick) && Incoming.Any(s=>s.Side==Side && s.Impact.Contains(troop.Cell));
+        !troop.Underground(Tick) && Incoming.Any(s=>s.Side==Side && s.Threatens(troop.Cell));
 }

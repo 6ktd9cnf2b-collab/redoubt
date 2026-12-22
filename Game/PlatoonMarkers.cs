@@ -6,13 +6,16 @@ using Side = Redoubt.Side;
 
 public partial class Main
 {
-    internal readonly record struct PlatoonMarker(int Number, int Count, int Selected, int Total, int Strength,
+    internal readonly record struct PlatoonMarker(int Number, int Count, int Selected, int Total, string Caption,
         Vector2 Center, Rect2 Label);
     internal readonly List<PlatoonMarker> Markers=[];
     private readonly HashSet<int> clustered=[];
 
     internal static string PlatoonCount(int total,int selected,int strength) => selected>0 && selected<total ?
         $"{selected}/{total}" : $"{total}/{strength}";
+
+    internal static string PlatoonLabel(Platoon group,Piece[] members,int selected) =>
+        $"{group.Number}. Zug · {PlatoonCount(members.Length,selected,group.Strength.Length)} · {group.CombatPercent(members)} %";
 
     private int? HoveredPlatoon => !Stopped && blueprint==null && !Targeting &&
         drag==null && OnMap(cursor) ? Markers.Where(m=>m.Label.HasPoint(cursor))
@@ -47,12 +50,15 @@ public partial class Main
             var center=nearby.Aggregate(Vector2.Zero,(sum,p)=>sum+Marker(p))/nearby.Length;
             // Put the label outside the formation, away from objectives,
             // warnings and other labels, even at the edge of the viewport.
+            int selected=members.Count(p=>session.Selection.Contains(p.Id));
+            string caption=PlatoonLabel(platoon,members,selected);
+            float width=platoonFont.GetStringSize(caption,fontSize:12).X+14;
             Rect2? label=null;
             foreach (int row in new[]{0,-1,1,-2,2,-3,3})
             {
                 foreach (int sign in new[]{-1,1})
                 {
-                    var box=new Rect2(center+new Vector2(sign*101-51,row*30-12),new Vector2(102,24));
+                    var box=new Rect2(center+new Vector2(sign>0 ? 50 : -50-width,row*30-10),new Vector2(width,20));
                     if (!FieldBounds.Encloses(box.Grow(3)) || reserved.Any(r=>r.Intersects(box.Grow(2)))) continue;
                     label=box;
                     break;
@@ -62,8 +68,7 @@ public partial class Main
             if (label==null) continue;
             reserved.Add(label.Value);
             foreach (var p in nearby) clustered.Add(p.Id);
-            Markers.Add(new(platoon.Number,nearby.Length,members.Count(p=>session.Selection.Contains(p.Id)),
-                members.Length,platoon.Strength.Length,center,label.Value));
+            Markers.Add(new(platoon.Number,nearby.Length,selected,members.Length,caption,center,label.Value));
         }
     }
 
@@ -82,16 +87,14 @@ public partial class Main
         {
             bool full=mark.Selected==mark.Total;
             bool some=mark.Selected>0;
-            string label=$"{mark.Number}. Zug  ·  {PlatoonCount(mark.Total,mark.Selected,mark.Strength)}";
-            float width=platoonFont.GetStringSize(label,fontSize:12).X+14;
-            var box=new Rect2(mark.Label.GetCenter()-new Vector2(width*.5f,10),new(width,20));
+            var box=mark.Label;
             var edge=new Vector2(mark.Center.X>box.End.X ? box.End.X : box.Position.X,box.GetCenter().Y);
             Line(mark.Center,edge,new Color(Ink,.6f),2.5f);
             Line(mark.Center,edge,some ? Ivory : Mine);
             bool hot=highlighted==mark.Number;
             Fill(box,hot ? Brass : new Color(full ? Ivory : Ink,.86f));
             Frame(box,full ? Ink : some ? Ivory : Mine,some ? 1.5f : 1);
-            PlatoonText(label,box.GetCenter().X,box.GetCenter().Y+4,12,full || hot ? Ink : Ivory,true);
+            PlatoonText(mark.Caption,box.GetCenter().X,box.GetCenter().Y+4,12,full || hot ? Ink : Ivory,true);
         }
     }
 

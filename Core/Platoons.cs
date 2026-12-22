@@ -43,6 +43,15 @@ public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray
     public const int Limit = 12;
     public const int PerSide = 10;
     public const int Radius = 6;
+    // A partial selection never changes the strength of the whole platoon.
+    // Vacant and pending places count towards the nominal strength only.
+    public int CombatPercent(IEnumerable<Piece> members)
+    {
+        int maximum=Strength.Sum(kind=>kind.Info().Health);
+        int current=members.Where(p=>p.PlatoonNumber==Number).Sum(p=>p.Health);
+        return maximum==0 || current==0 ? 0 : Math.Clamp(100*current/maximum,1,100);
+    }
+
     internal bool AtPosition => Leader!=null && Order?.Task==Mission.Position && Rally==Order.Goal;
     public bool PausesWithPlatoon(Piece member) => member.PlatoonNumber==Number &&
         member.CanTakeMission;

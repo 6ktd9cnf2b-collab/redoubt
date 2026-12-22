@@ -28,7 +28,7 @@ public sealed partial class Battle
             .Concat(Board.Cardinal(unit.Cell).Where(c=>houses.GetValueOrDefault(c)>0 && !occupied.Contains(c))))
         {
             if (c==goal || reserved.Contains(c) || DistanceSquared(c,goal)>=DistanceSquared(unit.Cell,goal) ||
-                !Protected(c) || incoming.Any(s=>s.Impact.Contains(c)) ||
+                !Protected(c) || incoming.Any(s=>s.Threatens(c)) ||
                 keepFire && !CanEngage(unit with { Cell=c },threat)) continue;
             bool Joins(Cell at) => board.Adjacent(c,at) && board.CornerClear(c,at,occupied);
             int cost=TravelTicks(unit.Cell,c);

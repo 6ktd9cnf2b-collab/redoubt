@@ -120,12 +120,69 @@ internal static class ExplosionChecks
         Require(scatter.Observe(side).ShellCraters.SetEquals([at]),"Trichter am tatsächlichen Einschlagort");
     }
 
+    private static void InfantryEffect(Side side,Kind? gun)
+    {
+        var map=Field(false);
+        var options=new MatchOptions(Artillery:Intensity.Low);
+        int seed=gun!=null ? Centered : Enumerable.Range(0,100).First(s=>
+            new OffMapBattery(map,s,options).Next().At.Y is >=5 and <=12);
+        var shot=new OffMapBattery(map,seed,options).Next();
+        var at=gun==null ? shot.At : Center;
+        var game=new Battle(map,seed,true,map.Starts.Where(s=>s.Kind==Kind.HQ));
+        game.SetAutonomy(side,Autonomy.Manual);
+        Cell Offset(int x,int y) => new(at.X+x,at.Y+y);
+        Piece Squad(int id) => game.Observe(side).Own.Single(p=>p.Id==id);
+        int direct=Place(game,side,Kind.Infantry,at);
+        int near=Place(game,side,Kind.Infantry,Offset(1,1));
+        int march=Place(game,side,Kind.Infantry,Offset(2,2));
+        int rifle=Place(game,side,Kind.Infantry,Offset(2,-2));
+        int safe=Place(game,side,Kind.Infantry,Offset(3,3));
+        int sheltered=Place(game,side,Kind.Infantry,Offset(2,0));
+        Place(game,side,Kind.Sandbags,Offset(4,0));
+        if (gun is Kind kind)
+        {
+            int post=Place(game,side,kind,Offset(kind==Kind.Heavy ? -10 : -4,0));
+            Require(game.Command(side,[post],at)==null,"Einzelschuss");
+            game.Advance();
+            game.StopBarrage(side);
+            for (int i=0;i<Battle.WarningTicks;i++) game.Advance();
+        }
+        else
+        {
+            game.Configure(options);
+            while (game.Tick<shot.Tick) game.Advance();
+        }
+        string source=$"{side} {gun?.ToString() ?? "Zufall"}";
+        Require(game.Enlist(side,[direct,near])==null,"Testzug");
+        var hit=game.Observe(side);
+        Require(Squad(direct).Health==46 && Squad(near).Health==93 && Squad(march).Health==133 &&
+            Squad(rifle).Health==133 && Squad(safe).Health==140 && !Squad(safe).UnderArtilleryFire(game.Tick) &&
+            Squad(sheltered).Health==(gun==Kind.Heavy ? 135 : 140) &&
+            !Squad(sheltered).UnderArtilleryFire(game.Tick),"Trefferringe und Deckung "+source);
+        var group=hit.Platoons.Single();
+        Require(group.CombatPercent(hit.Own)==49 && group.CombatPercent([Squad(near)])==33,
+            "Kampfkraft mit Verwundungen und fehlendem Platz "+source);
+        var goal=Offset(5,2);
+        Require(Battle.PreviewWalk(hit,Squad(march),goal)?.Ticks==9 &&
+            game.Command(side,[march],goal)==null,"Verzögerter Marsch "+source);
+        Place(game,side.Other(),Kind.Nest,Offset(5,-2));
+        for (int t=1;t<=9;t++)
+        {
+            game.Advance();
+            Require(Squad(march).UnderArtilleryFire(game.Tick)==(t<=8) &&
+                (Squad(march).Cell==goal)==(t==9),"Dauer und Ankunft "+source);
+            Require(Squad(rifle).LastAttack==hit.Tick+(t==9 ? 9 : 1),"Schussabstand "+source);
+        }
+    }
+
     public static void Check()
     {
         foreach (var side in new[]{Blue,Gold})
         {
             Jet(side);
             PersistentCraters(side);
+            foreach (var gun in new Kind?[]{null,Kind.Light,Kind.Field,Kind.Heavy})
+                InfantryEffect(side,gun);
         }
         var map = Field();
         var variants = new HashSet<int>();
@@ -233,7 +290,7 @@ internal static class ExplosionChecks
             }
         }
         Require(bursts is >=75 and <=85,$"Auslösung {bursts}/100");
-        // Six overlapping splashes leave the second squad with 36 HP.
+        // Two overlapping splashes leave the second squad with 40 HP.
         // Only the first loss can trigger its death in this tick.
         bool cascade = false;
         for (int seed=0;seed<20;seed++)
@@ -242,7 +299,7 @@ internal static class ExplosionChecks
             Place(game,Gold,Kind.Flame,new(14,10));
             Place(game,Gold,Kind.Flame,new(15,10));
             Place(game,Blue,Kind.Balloon,new(11,6));
-            for (int y=7;y<=12;y++) game.Command(Blue,[Place(game,Blue,Kind.Field,new(10,y))],new(14,10));
+            for (int y=7;y<=8;y++) game.Command(Blue,[Place(game,Blue,Kind.Field,new(10,y))],new(14,10));
             Land(game);
             var view = game.Observe(Blue);
             var losses = view.Explosions.Where(e=>e.Kind==Kind.Flame).ToArray();

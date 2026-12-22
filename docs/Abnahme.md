@@ -1,3 +1,61 @@
+# Artillerie gegen Fußtrupps · 22. Dezember 2026
+
+## Drei Züge im Niemandsland
+
+Je 50 Startwerte von 1916 bis 1965 pro Seite in Beaumont-Hamel und Pozières,
+F2-Stufe 3, zufälliges Trommelfeuer. Drei Züge aus der freien Übung mit
+je zwölf Trupps und insgesamt 4.290 Lebenspunkten marschieren gleichzeitig
+zu drei Leitern der gegenüberliegenden Front. Die Gegenseite hat nur ihr HQ.
+Die Ziele liegen jeweils nahe der Mitte des oberen, mittleren und unteren
+Kartendrittels. Die Kampfkraft berücksichtigt die Versorgung durch Sanitäter.
+
+| Nach 60 Spielsekunden | Vorher (`b1307c9`) | Jetzt |
+| --- | ---: | ---: |
+| Mittlerer Verlust an Kampfkraft | 3,95 % | 8,50 % |
+| Läufe mit mindestens einem ausgefallenen Trupp | 0/200 | 21/200 |
+| Läufe, in denen alle drei Züge Schaden nahmen | 189/200 | 200/200 |
+| Zugführer, die ihr Ziel erreicht hatten | 599/600 | 561/600 |
+
+Jetzt fielen in 20 Läufen je ein Trupp und in einem Lauf zwei Trupps aus.
+In 162 Läufen erreichten alle drei Zugführer das Ziel binnen einer Minute,
+in 198 binnen 90 Sekunden und in allen 200 binnen 97,5 Sekunden.
+Die automatische Deckungssuche bezieht den äußeren Ring ein. Das mildert
+die Wirkung gegenüber dem ersten Entwurf ohne erweiterte Reaktion.
+
+## Vollständige Gefechte
+
+[ArtilleryComparison](../Checks/ArtilleryComparison.cs) mit
+`dotnet run -c Release --project Checks -- --artillerievergleich` startet
+zwei normale KIs auf beiden Karten mit HQ-Sieg oder Grabenherrschaft.
+Pro Zeile und Stand laufen 200 Partien mit denselben Startwerten wie beim
+Marsch. In der Standardaufstellung setzen die KIs selten Geschütze ein.
+Für die zweite Aufstellung erhält deshalb jede Seite ab Beginn je ein
+leichtes, ein Feld- und ein schweres Geschütz hinter der eigenen Front.
+Zielwahl, Munition, Produktion und Siegbedingungen bleiben im Spiel aktiv.
+
+| Aufstellung | Zufallsfeuer | Mittlere Dauer vorher → jetzt | Ausgefallene Fußtrupps je Partie vorher → jetzt | Direkter Artillerieschaden in Lebenspunkten je Partie vorher → jetzt |
+| --- | --- | ---: | ---: | ---: |
+| Standard | Aus | 162,9 → 162,9 s | 20,81 → 20,81 | 0 → 0 |
+| Standard | Trommelfeuer | 170,9 → 171,6 s | 21,10 → 20,24 | 133,5 → 212,6 |
+| Mit Batterien | Aus | 190,8 → 192,1 s | 23,93 → 23,66 | 340,1 → 454,9 |
+| Mit Batterien | Trommelfeuer | 196,7 → 198,1 s | 23,25 → 23,06 | 432,9 → 601,8 |
+
+Die Ausfälle zählen beide Seiten und alle Ursachen einschließlich der
+Verluste unter Verstärkungen. Für die letzte Spalte zählte eine separate
+Messung im gemeinsamen Trefferpfad den Schaden an Fußtrupps bis zur
+jeweiligen Reststärke. Bereits im selben Takt verbuchter Schaden zählt
+kein zweites Mal. Gebäudeeinstürze und Folgeexplosionen sind ausgenommen.
+Alle regulären CSV-Spalten stimmten mit den Läufen ohne Messung überein.
+
+Alle 1.600 Gefechte endeten vor dem Zeitlimit. Die 200 Kontrollpartien
+ohne Artillerie lieferten identische Ergebnisse. Mit Batterien und
+Trommelfeuer stieg der Artillerieschaden um 39 %, die mittlere Dauer um
+1,35 Sekunden. West gewann hier 96 und Ost 104 Partien. Diese Summe
+verdeckt Unterschiede zwischen den Karten. Im HQ-Gefecht in Beaumont-Hamel
+gewann West nur 13 von 50 Partien, zuvor 15 bei einem Unentschieden.
+Die Serie belegt die stärkere Wirkung auf Fußtrupps bei ähnlicher
+Gesamtdauer. Sie ersetzt keinen Spieltest mit menschlichen Spielern.
+
 # Aufschließen bei Feindkontakt · 22. Dezember 2026
 
 [`ReinforceFront`](../Checks/PlatoonCommands.cs) prüft mit `--zuege`

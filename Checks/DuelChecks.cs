@@ -17,7 +17,7 @@ internal static class DuelChecks
     internal static void Run()
     {
         var settings=new DuelSettings(1,DuelMode.Front,Side.Gold);
-        Require(settings.Encode().SequenceEqual(new byte[]{15,1,2,1,0,0,0}),"Format der Einladung");
+        Require(settings.Encode().SequenceEqual(new byte[]{16,1,2,1,0,0,0}),"Format der Einladung");
         Reject(()=>DuelSettings.Decode([3,1,2,1]));
         Reject(()=>DuelSettings.Decode([4,1,2,1,4,3,2,1]));
         Require(DuelSettings.Decode(settings.Encode())==settings,"Spielauswahl");
@@ -46,15 +46,15 @@ internal static class DuelChecks
         Require(Practice.Maps.SequenceEqual(sites),"Ortsnummern der Einladung");
         Reject(()=>new DuelSettings(-1,DuelMode.Front,Side.Blue).Encode());
         Reject(()=>new DuelSettings(256,DuelMode.Headquarters,Side.Blue).Encode());
-        Reject(()=>DuelSettings.Decode([15,6,0,0,0,0,0]));
+        Reject(()=>DuelSettings.Decode([16,6,0,0,0,0,0]));
         Reject(()=>DuelSettings.Decode([8,0,0,0,1,1,7]));
-        Require(DuelSettings.Decode([15,0,0,0,4,3,7]).Options==new MatchOptions(Intensity.Extreme,Intensity.High,true,true,true),
+        Require(DuelSettings.Decode([16,0,0,0,4,3,7]).Options==new MatchOptions(Intensity.Extreme,Intensity.High,true,true,true),
             "Extremer Beschuss und intensives Wetter");
-        Require(DuelSettings.Decode([15,0,0,0,5,1,7]).Options.Artillery==Intensity.Drumfire,"Trommelfeuer");
-        Reject(()=>DuelSettings.Decode([14,0,0,0,4,1,7]));
-        Reject(()=>DuelSettings.Decode([15,0,0,0,6,1,7]));
-        Reject(()=>DuelSettings.Decode([15,0,0,0,1,4,7]));
-        Reject(()=>DuelSettings.Decode([15,0,0,0,1,1,8]));
+        Require(DuelSettings.Decode([16,0,0,0,5,1,7]).Options.Artillery==Intensity.Drumfire,"Trommelfeuer");
+        Reject(()=>DuelSettings.Decode([15,0,0,0,4,1,7]));
+        Reject(()=>DuelSettings.Decode([16,0,0,0,6,1,7]));
+        Reject(()=>DuelSettings.Decode([16,0,0,0,1,4,7]));
+        Reject(()=>DuelSettings.Decode([16,0,0,0,1,1,8]));
         Reject(()=>DuelSettings.Decode([4,1,2,1]));
         for (int i=0;i<sites.Length;i++)
         foreach (var mode in Enum.GetValues<DuelMode>())
@@ -68,7 +68,7 @@ internal static class DuelChecks
             foreach (var host in Enum.GetValues<Side>())
             {
                 var offer=new DuelSettings(i,mode,host);
-                byte[] bytes=[15,(byte)i,(byte)mode,(byte)host,0,0,0];
+                byte[] bytes=[16,(byte)i,(byte)mode,(byte)host,0,0,0];
                 if (!valid)
                 {
                     Reject(()=>offer.Encode());
@@ -137,8 +137,8 @@ internal static class DuelChecks
         var first=DuelCommitment.Seed(offer,Side.Blue,blue);
         var second=DuelCommitment.Seed(offer,Side.Gold,gold);
         var game=DuelCommitment.Start(offer,Side.Blue,blue,gold,second);
-        Require(Convert.ToHexString(first)=="9819CC20E4AD7C826F4B6A95F5B608791FF12A08D813868857E5BFD444F75145" &&
-            Convert.ToHexString(game)=="98E32D2FAEA77FDB6C7086089F8F123D8DF8E774594058ED000ED2014914E1CA" &&
+        Require(Convert.ToHexString(first)=="D0914C4CF3D45A794EA1BFC4F42E02B648B5D782562238812EB9EBDD88216C68" &&
+            Convert.ToHexString(game)=="5FE24BDE5B186ABA202A0BFFC7F2511DF89567F242D46332C50B76F2D08A3D3F" &&
             game.SequenceEqual(DuelCommitment.Start(offer,Side.Gold,gold,blue,first)),"Gemeinsamer Start");
         Reject(()=>DuelCommitment.Start(offer,Side.Blue,blue,blue,first));
         Reject(()=>DuelCommitment.Start(offer,Side.Gold,gold,gold,first));
@@ -149,7 +149,7 @@ internal static class DuelChecks
         var salt=blue[..16];
         var idle=DuelFrame.Encode(1,0,[])[2..];
         var digest=DuelCommitment.Step(game,Side.Gold,salt,idle);
-        Require(Convert.ToHexString(digest)=="EC0AABF0C3C04BB3FBE6B6D5173A064F505C008CA291D9602191EDF8D8C69103",
+        Require(Convert.ToHexString(digest)=="A27239D2CDCC8C0DEE608D445620916D6146BD2A911EFD300D5E8277841CF5F1",
             "Verbindlicher Leerlauf");
         DuelCommitment.Verify(game,Side.Gold,salt,idle,digest);
         Reject(()=>DuelCommitment.Verify(game,Side.Blue,salt,idle,digest));
@@ -393,10 +393,10 @@ internal static class DuelChecks
         Require(left.Match.Tick==240 && right.View.Platoons.Any(),"Ausbildung im Gleichschritt");
         // The same reference states must hold across OS, language and CPU.
         ulong[][] reference=[
-            [0x4E0D98F8ED88B774,0x98F654382249D85B,0x939AE7240390FA0E],
-            [0xB156C1DAF1FEB450,0xFA19CDEE91756E94,0x528B2A1F6801C0EA],
-            [0xA4D3D93B5A856BE5], [0x8494F6BC7401F16D],
-            [0xD467D02DD4E9D7CB,0x85C4655A9A4FB5CA,0xC77ED9ADBB7A6855]
+            [0x20E79FFD9DDB78E5,0x678549DF7678152E,0xC61A723FD32445F1],
+            [0x6E02989BFDCB8E9C,0xCDB7E10A5B85910F,0x96360E7035197802],
+            [0x96E1D780BE8E5C7B], [0x87A2DC1E1962939E],
+            [0x0031A344AFDF480F,0xD2B74611AB6AB30D,0x83356F025EDF98E9]
         ];
         Console.WriteLine($"1 gegen 1 · {map.Name} {settings.Mode} · {left.Match.Checksum():X16}");
         Require(left.Match.Checksum()==reference[settings.Location][(int)settings.Mode],"Referenzzustand im Duell");

@@ -6,7 +6,10 @@ namespace Redoubt;
 // Only free squads can temporarily hand movement to a response.
 public sealed record CoverResponse(Cell? Destination, int Until, bool Shell, bool Maneuver = false, ShelterVisit? Visit = null);
 
-internal readonly record struct Shell(Side Side, Cell From, Cell Aim, Explosion Impact, bool House);
+internal readonly record struct Shell(Side Side, Cell From, Cell Aim, Explosion Impact, bool House)
+{
+    internal bool Threatens(Cell cell) => ArtilleryEffect.InRange(Impact.At,cell);
+}
 public readonly record struct ShotMark(Vector3 Position, Vector3 Direction);
 
 public partial record BattleView
@@ -108,8 +111,8 @@ public sealed partial class Battle
             // including friendly squads walking into it after launch.
             int until = 0;
             foreach (var shot in incoming)
-                if (shot.Aim==unit.Cell || shot.Impact.Contains(unit.Cell) ||
-                    response?.Destination is Cell goal && shot.Impact.Contains(goal))
+                if (shot.Aim==unit.Cell || shot.Threatens(unit.Cell) ||
+                    response?.Destination is Cell goal && shot.Threatens(goal))
                     until = Math.Max(until,shot.Impact.Born);
             // Warnings remain audible and visible even when the squad must
             // finish a command. Never use a response to suspend that command.
@@ -123,8 +126,8 @@ public sealed partial class Battle
             int warning=until;
             bool outside=false;
             foreach (var shot in external)
-                if (shot.Impact.Contains(unit.Cell) ||
-                    response?.Destination is Cell goal && shot.Impact.Contains(goal))
+                if (shot.Threatens(unit.Cell) ||
+                    response?.Destination is Cell goal && shot.Threatens(goal))
                 {
                     outside=true;
                     until=Math.Max(until,shot.Impact.Born);
@@ -162,7 +165,8 @@ public sealed partial class Battle
             return null;
         // Only a single side step is allowed in a firefight. In a warning
         // interval an unencumbered squad can reach a second tile.
-        int reach = opponent!=null || start+3>deadline ? 1 : 2;
+        int delay=unit.ArtilleryDelay(start);
+        int reach = opponent!=null || start+3+delay>deadline ? 1 : 2;
         var blocked = pieces.Values.Where(p=>p.Id!=unit.Id && p.Kind!=Kind.Biplane)
             .OccupiedCells();
         var reserved = Reserved(unit);
@@ -189,7 +193,7 @@ public sealed partial class Battle
             var path = board.NearestRoute(unit.Cell,goals,blocked,breaches,false,includeHouses:true);
             if (path is not {Length:>0} || path.Length>reach)
                 continue;
-            if (path.Length==1 || start+TravelTicks(unit.Cell,path[0])<=deadline)
+            if (path.Length==1 || start+TravelTicks(unit.Cell,path[0])+delay<=deadline)
                 return path[^1];
         }
         return null;

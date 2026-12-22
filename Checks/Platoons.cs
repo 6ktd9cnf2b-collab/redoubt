@@ -400,7 +400,7 @@ internal static partial class PlatoonChecks
                 var unit = game.Observe(side).Own.Single(p=>p.Id==id);
                 return unit.Stats.Health-unit.Health;
             }
-            Require(Loss(medic)>0 && Loss(medic)==Loss(soldier),"Flächenschaden");
+            Require(Loss(medic)==27 && Loss(soldier)==47,"Ein Drittel der jeweiligen Sollstärke");
         }
     }
 

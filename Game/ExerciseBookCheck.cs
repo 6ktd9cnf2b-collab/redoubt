@@ -53,7 +53,8 @@ public partial class Lobby
         var session=active.Current;
         var original=session.View.Own;
         Require(active.Markers.Select(m=>m.Number).SequenceEqual([1,2,3]) &&
-            active.Markers.All(m=>m.Count==12 && m.Selected==0),"Zugnummern "+tag);
+            active.Markers.All(m=>m.Count==12 && m.Selected==0 &&
+                m.Caption==$"{m.Number}. Zug · 12/12 · 100 %"),"Zugnummern und Kampfkraft "+tag);
         Vector2 center=active.Marker(original.Single(p=>p.Id==4));
         var from=center-Vector2.One*8;
         var to=center+Vector2.One*8;

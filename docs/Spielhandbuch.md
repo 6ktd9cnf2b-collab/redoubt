@@ -139,8 +139,9 @@ Bei **Trommelfeuer** lost das Spiel vor jedem Einschlag neu aus, ob
 
 Für jede Granate wählt das Spiel zufällig ein Feld im Niemandsland
 und die Herkunft aus Westen oder Osten. Am Uschok-Pass liegt die
-Trefferzone im mittleren Drittel der Karte. Wie ein Feldgeschütz kann
-die Granate auf 3 × 3 Feldern beide Seiten treffen. Du hörst und siehst
+Trefferzone im mittleren Drittel der Karte. Die Granate wirkt wie die
+eines Feldgeschützes. Sie trifft [Fußtrupps im Freien auf 5 × 5 Feldern](#flächenschaden-und-rauch)
+und Bauten auf 3 × 3 Feldern. Beide Seiten sind gefährdet. Du hörst und siehst
 keine Vorwarnung. Ab F2-Stufe 2 können freie Trupps in den letzten 1,5 s
 Schutz suchen. Auch beim Rückzug können sie kurz ausweichen.
 Ein persönlicher Marsch geht vor. Deine Munition und
@@ -877,8 +878,10 @@ bleibt. Ein Treffer kostet Stärke. Ein Verlust in der Nähe erhöht den
 Druck zusätzlich. Deckung und ein weiteres Zugmitglied im Umkreis von drei
 Feldern dämpfen ihn. Ab 8 von 20 Punkten verdoppelt sich unter anhaltendem
 Beschuss der Schussabstand. Nach einer Sekunde Ruhe sinkt der Druck um
-vier Punkte pro Sekunde. Unter 8 gilt wieder der normale Abstand.
-Der Trupp behält seinen Auftrag. Diese Regeln gelten nur in der Übung.
+vier Punkte pro Sekunde. Der Trupp behält seinen Auftrag.
+Die [Niederhaltung durch Artillerie](#flächenschaden-und-rauch) gilt auch
+außerhalb der Übung. Beide Effekte zusammen verdoppeln den Schussabstand
+höchstens einmal.
 
 #### La Boisselle am 1. Juli 1916
 
@@ -1009,7 +1012,12 @@ Nummer ihres Zugs. Schild und Seitenleiste zeigen Ist und Soll.
 drei im Feld sind.
 Bei einer Teilauswahl steht **3/12** für drei ausgewählte Trupps
 von zwölf. Ein hell hinterlegtes Schild kennzeichnet den ganzen
-ausgewählten Zug. Helle Rahmen markieren die Auswahl auf der Minikarte.
+ausgewählten Zug. Die **Kampfkraft** in Prozent bezieht sich immer auf den
+ganzen Zug. Sie vergleicht seine verbleibenden Lebenspunkte mit denen der
+vollständigen Sollbesetzung. **12/12 · 85 %** heißt, dass alle zwölf Trupps
+noch da sind, zusammen aber 15 % ihrer Stärke verloren haben. Fehlende
+und noch in Ausbildung befindliche Trupps tragen null bei.
+Helle Rahmen markieren die Auswahl auf der Minikarte.
 Beim Heranzoomen siehst du wieder die Einzeltrupps.
 
 ![Drei Zugschilder mit Nummer und Stärke in Beaumont-Hamel](screenshots/spiel/zugschilder.png)
@@ -1994,9 +2002,9 @@ Ausgang blockiert, steht dort der Grund für die Verzögerung.
 | 3 im Zug | Flammenwerfer | Flächenschaden auch an eigenen Truppen, Bonus gegen Gebäude |
 | 4 | Sandsäcke | Mindern Schaden an eigenen Trupps und Bauten im Umkreis |
 | 5 | MG-Nest | Verteidigt auch gegen Flugzeuge |
-| 6 | Leichte Artillerie | Schnelle Angriffsfolge, 2 × 2 Felder |
-| 7 | Feldartillerie | Flächenschaden auf 3 × 3 Feldern |
-| 8 | Schwere Artillerie | Hohe Reichweite, Gebäudebonus und 4 × 4 Felder |
+| 6 | Leichte Artillerie | Schnelle Angriffsfolge, trifft Bauten auf 2 × 2 Feldern |
+| 7 | Feldartillerie | Trifft Bauten auf 3 × 3 Feldern |
+| 8 | Schwere Artillerie | Hohe Reichweite, Gebäudebonus, trifft Bauten auf 4 × 4 Feldern |
 | 9 | Flugplatz | Ein fester Platz für einen Doppeldecker |
 | 0 | Doppeldecker | Fliegt zum Ziel und kehrt nach dem Auftrag zurück |
 | W | Stacheldraht | Sperrt eine Strecke für Bodentruppen beider Seiten |
@@ -2182,7 +2190,7 @@ eingeschalteter Regel **Häuser**.
 Der rote Innenring einer Artilleriestellung markiert den Mindestabstand.
 Der äußere Ring zeigt die maximale Reichweite. Beide Grenzen zählen mit.
 
-| Artillerie | Beaumont-Hamel | Pozières | Schadensfläche |
+| Artillerie | Beaumont-Hamel | Pozières | Fläche für Bauten und Trupps in Deckung |
 | --- | ---: | ---: | ---: |
 | Leichte Artillerie | 4 bis 15 Felder | 4 bis 17 Felder | 2 × 2 Felder |
 | Feldartillerie | 4 bis 25 Felder | 4 bis 27 Felder | 3 × 3 Felder |
@@ -2207,8 +2215,8 @@ der Einschlagort fest, auch wenn der anvisierte Trupp weiterläuft.
 Ein helles Fluglicht folgt dem Bogen bis zum tatsächlichen Einschlag.
 Bei gegnerischen Schüssen siehst du nur den Teil in deinem Sichtbereich.
 
-Ein Pfeifton und ein **!** warnen vor einem Einschlag. Alle sechs
-Bodentruppentypen beider Seiten können ab Stufe 2 reagieren, sofern
+Ein Pfeifton und ein **!** warnen vor regulärem Artilleriefeuer.
+Fußtrupps beider Seiten können ab Stufe 2 reagieren, sofern
 sie keinen direkten Auftrag haben. In den
 **1,5 Sekunden** bis zum Einschlag suchen sie einen freien Graben,
 einen Trichter oder ein Dorfgebäude, das sie noch erreichen können.
@@ -2232,9 +2240,28 @@ siehst du am Ziel den Einschlag. Bei Artillerietreffern fliegen Erdklumpen
 hoch, an Gräben und Gebäuden auch Holzsplitter. Diese Trümmer verursachen
 keinen zusätzlichen Schaden.
 
-Artillerieeinschläge treffen eigene und gegnerische Bodentruppen, Stellungen, Bauten
-und Dorfhäuser im Quadrat. Das direkte Ziel erhält seinen Treffer einmal,
-weitere Ziele die Hälfte des Grundschadens. Deckung gilt weiterhin.
+Zufallsartillerie und alle drei Geschützklassen treffen eigene und gegnerische
+**Fußtrupps im Freien** nach denselben Regeln. Entscheidend ist das tatsächliche
+Einschlagfeld. Die Ecken zählen mit. Jeder Treffer kostet einen aufgerundeten
+Anteil der vollen Lebenspunkte des Trupps.
+
+| Lage beim Einschlag | Anteil | Schaden bei Infanterie mit 140 Lebenspunkten |
+| --- | ---: | ---: |
+| Einschlagfeld | ⅔ | 94 |
+| Acht Nachbarfelder | ⅓ | 47 |
+| Äußerer Rand des Quadrats von 5 × 5 Feldern | 5 % | 7 |
+
+Ein getroffener Trupp im Freien ist **zwei Spielsekunden niedergehalten**.
+Jeder neu begonnene Schritt dauert 0,25 Sekunden länger. Der Schussabstand
+verdoppelt sich. Der Auftrag bleibt bestehen. Ein weiterer Treffer im Freien
+startet die zwei Sekunden erneut.
+
+Für **Trupps in Deckung, Stellungen und Gebäude** zählt die kleinere
+Schadensfläche der Geschützklasse. Das direkte Ziel erhält seinen Treffer
+einmal, weitere Ziele die Hälfte des Grundschadens. Auch am Rand eines
+schweren Einschlags ist ein Trupp in Deckung höchstens so stark gefährdet
+wie im Freien. Anschließend gilt der Deckungsabzug. Die kurze Niederhaltung
+entfällt. Ein frischer Trichter schützt erst vor späteren Salven.
 Bei gerader Kantenlänge liegt das zusätzliche Feld in Einschlagsrichtung,
 bei gleicher Koordinate in Richtung der höheren Feldnummer.
 

@@ -194,7 +194,7 @@ public sealed partial class Battle
         {
             w.Write(p.Id); w.Write((int)p.Side); w.Write((int)p.Kind); CellValue(p.Cell);
             w.Write(p.Health); w.Write(p.ReadyAt); CellValue(p.Target); w.Write(p.MoveAt); w.Write(p.FireAt);
-            w.Write(p.LastAttack); w.Write(p.PassingContact); w.Write(p.HoldingCover); w.Write(p.PlatoonNumber ?? -1); w.Write((int?)p.Assignment?.Kind ?? -1);
+            w.Write(p.ArtilleryUntil); w.Write(p.LastAttack); w.Write(p.PassingContact); w.Write(p.HoldingCover); w.Write(p.PlatoonNumber ?? -1); w.Write((int?)p.Assignment?.Kind ?? -1);
             w.Write(p.Assignment?.ReferenceId ?? -1); w.Write(p.Halted); w.Write((int)p.Preference);
             w.Write((int?)p.Override ?? -1); w.Write(p.ManualBayonet); w.Write(p.Garrisoned);
             w.Write((int?)p.Flight?.Phase ?? -1);

@@ -865,6 +865,7 @@ public partial class Main
                 string rest=unit.Garrisoned && Uschok.Shelter(unit.Cell) ? "warm · 12 %/s" : view.Whiteout ? "Rast · 1 %/s" : "Rast · 3 %/s";
                 extra=$"   ·   Erschöpfung {unit.Fatigue} %   ·   {(unit.Exhausted ? "Marsch & Feuer langsamer" : rest)}";
             }
+            if (unit.UnderArtilleryFire(view.Tick)) state="Niedergehalten · "+state;
             info = $"{(Location.IsWinter && !unit.Carrier ? Ordnance.Name(unit.Kind,unit.Side,true) : unit.Name)}   ·   {unit.Health} / {unit.Stats.Health}   ·   {state}{extra}" +
                 (unit.CanRelease ? "   ·   J   Freigeben" : "");
         }
