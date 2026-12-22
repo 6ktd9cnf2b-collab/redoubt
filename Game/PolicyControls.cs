@@ -20,9 +20,7 @@ internal sealed class PolicyControls
         this.path=path;
         if (pause)
         {
-            var background=new Panel { Position=new(-14,-10),Size=new(754,90) };
-            background.AddThemeStyleboxOverride("panel",Lobby.Box(new("182322")));
-            Root.AddChild(background);
+            Root.AddChild(new ColorRect { Color=new("95774c"),Position=new(0,-14),Size=new(726,1) });
             Root.AddChild(new Label { Text="F2 regelt die Autonomie. Nur freie eigene\nTrupps auf Stufe 4 nutzen die Zielwahl.",Position=new(318,-1) });
             Status.Size=new(726,24);
         }
@@ -133,8 +131,6 @@ public partial class Main
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
         root.OffsetLeft=-363;
         root.OffsetRight=363;
-        root.OffsetTop=Exercise!=null ? 229 : 189;
-        root.OffsetBottom=root.OffsetTop+67;
         actions.VisibilityChanged+=()=>root.Visible=Connection==null && Comparison==null && !Location.IsWinter && actions.Visible && !session.Ended;
     }
 }

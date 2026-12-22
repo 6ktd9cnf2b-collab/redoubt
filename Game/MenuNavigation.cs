@@ -180,15 +180,15 @@ public partial class Lobby
         return new(Motif.Meldeblock,rows,[BackItem,HomeItem],"Die Somme","Ein Sieg öffnet die nächste Mission");
     }
 
-    private static Motif Artwork(Scenario site)
+    internal static Motif Artwork(Scenario site)
     {
-        var map=Practice.Variants(site)[0];
-        if (map==Somme.Beaumont) return Motif.Somme;
-        if (map==Somme.Pozieres) return Motif.Pozieres;
-        if (map==Somme.LaBoisselle) return Motif.LaBoisselle;
-        if (map==Somme.Longueval) return Motif.Longueval;
-        if (map==Somme.Serre) return Motif.Serre;
-        if (map.IsWinter) return Motif.Karpaten;
+        // Exercises and the journal derive new scenarios from the same terrain.
+        if (site.IsWinter) return Motif.Karpaten;
+        if (site.IsSerre) return Motif.Serre;
+        if (site.IsPozieres) return Motif.Pozieres;
+        if (site.Sites==Somme.Beaumont.Sites) return Motif.Somme;
+        if (site.Sites==Somme.LaBoisselle.Sites) return Motif.LaBoisselle;
+        if (site.Sites==Somme.Longueval.Sites) return Motif.Longueval;
         throw new InvalidOperationException($"Menübild fehlt für {site.Name}");
     }
 

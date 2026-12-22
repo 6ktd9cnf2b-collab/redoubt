@@ -104,7 +104,6 @@ public partial class Lobby
 
     private void PaintCampaign()
     {
-        panel.DrawRect(new Rect2(0,0,610,638),paper);
         Label(winterCampaign ? "DREI MISSIONEN AM USCHOK-PASS" : "FÜNF SCHAUPLÄTZE",46,217,16,ink,true);
         Label($"{stars.Sum()} / {stars.Length*3} Sterne",435,217,17,ink,true);
         if (winterCampaign)

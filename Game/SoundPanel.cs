@@ -33,14 +33,20 @@ public partial class Lobby
         var sheet=new Panel();
         soundShade.AddChild(sheet);
         sheet.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
-        sheet.OffsetLeft=-405; sheet.OffsetRight=405;
+        sheet.OffsetLeft=-590; sheet.OffsetRight=590;
         const int firstRow=133, rowHeight=39, masterGap=18;
         int height=firstRow+switches.Length*rowHeight+masterGap+56;
         sheet.OffsetTop=-height/2f; sheet.OffsetBottom=height/2f;
-        sheet.AddThemeStyleboxOverride("panel",Box(ink,1));
+        sheet.AddThemeStyleboxOverride("panel",new StyleBoxEmpty());
+        sheet.Draw+=()=>
+        {
+            SelectDialogArt();
+            dialogArt.Portrait(sheet,new(Vector2.Zero,sheet.Size),370);
+        };
         void Caption(string value,int x,int y,int size,Color color)
         {
             var label=new Label { Text=value, Position=new(x,y) };
+            if (size>=28) label.AddThemeFontOverride("font",dialogArt.Heading);
             label.AddThemeFontSizeOverride("font_size",size);
             label.AddThemeColorOverride("font_color",color);
             sheet.AddChild(label);
@@ -49,9 +55,7 @@ public partial class Lobby
         Caption("Ton und Lautstärke",36,46,28,light);
         Caption("Einzeln abschalten oder die Lautstärke anpassen. Die Regler behalten ihren Wert.",38,95,16,paper);
         soundDone=new Button { Text="Fertig    Esc",Position=new(607,37),Size=new(161,44) };
-        soundDone.AddThemeStyleboxOverride("normal",Box(accent));
-        soundDone.AddThemeColorOverride("font_color",ink);
-        soundDone.AddThemeColorOverride("font_focus_color",ink);
+        DialogArt.Style(soundDone,true);
         soundDone.Pressed+=ToggleSound;
         sheet.AddChild(soundDone);
         Control previous=soundDone;
@@ -70,7 +74,7 @@ public partial class Lobby
             var slider=faders[i]=new HSlider { Position=new(309,y+6),Size=new(258,27),
                 MinValue=0,MaxValue=100,Step=1,Value=sounds.Levels[i],TooltipText=SoundBank.Names[i] };
             var value=new Label { Position=new(573,y+7),Size=new(70,24),HorizontalAlignment=HorizontalAlignment.Right };
-            var button=auditions[i]=new Button { Text="Anhören",Position=new(663,y+1),Size=new(106,37),Visible=i>0 };
+            var button=auditions[i]=new Button { Text="Anhören",Position=new(663,y+1),Size=new(106,34),Visible=i>0 };
             sheet.AddChild(check);
             sheet.AddChild(slider);
             sheet.AddChild(value);
@@ -79,7 +83,7 @@ public partial class Lobby
             Link(slider);
             if (i>0) Link(button);
             check.AddThemeColorOverride("font_color",i==0 ? accent : light);
-            button.AddThemeStyleboxOverride("normal",Box(new Color("405452")));
+            DialogArt.Style(button);
             void RefreshRow()
             {
                 value.Text=$"{sounds.Levels[i]} %";

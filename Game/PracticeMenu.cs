@@ -126,7 +126,6 @@ public partial class Lobby
 
     private void PaintPractice()
     {
-        panel.DrawRect(new Rect2(0,0,610,638),paper);
         panel.DrawRect(thumbnails[location].GetRect().Grow(1),accent,false,3);
         Label(duel ? "Direkte Verbindung   ·   Einladen oder beitreten" :
             !practice ? GameType(SelectedMode)+"   ·   Gegen den Computer" :

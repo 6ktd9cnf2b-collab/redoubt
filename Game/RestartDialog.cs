@@ -5,7 +5,9 @@ public partial class Main
 {
     internal bool ConfirmingRestart { get; private set; }
     private bool restartPaused, confirmSelected;
-    internal Rect2 RestartChoice(bool confirm) => new(Size*.5f+new Vector2(confirm ? 8 : -240,24),new(232,46));
+    private const float RestartPictureHeight=165;
+    private Vector2 RestartCenter => (Size+Vector2.Down*RestartPictureHeight)*.5f;
+    internal Rect2 RestartChoice(bool confirm) => new(RestartCenter+new Vector2(confirm ? 8 : -240,24),new(232,46));
 
     private void RequestRestart()
     {
@@ -64,12 +66,9 @@ public partial class Main
 
     private void DrawRestart()
     {
-        var c=Size*.5f;
-        Fill(new(Vector2.Zero,Size),new("07100fbf"));
-        var rect=new Rect2(c-new Vector2(307,104),new(614,208));
-        Fill(rect,Ink);
-        Frame(rect,Brass,2);
-        Text("Gefecht neu starten?",c.X,c.Y-51,26,Ivory,true);
+        var c=RestartCenter;
+        DrawReport(new(c-new Vector2(322,104),new(644,208)),RestartPictureHeight);
+        Title("Gefecht neu starten?",c.X,c.Y-51,33,Ivory,true);
         Text("Spielstand, Aufträge und Auswahlgruppen gehen verloren.",c.X,c.Y-14,17,Muted,true);
         foreach (bool confirm in new[]{false,true})
         {

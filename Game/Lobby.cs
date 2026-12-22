@@ -36,6 +36,7 @@ public partial class Lobby : Control
     private Autonomy defaultAutonomy = Autonomy.Support;
     private bool limitFrames;
     private const int DefaultFps = 30;
+    private Button keys = null!;
     private OptionButton frameRate = null!;
     private OptionButton resolution = null!;
     private bool cameraShake=true, saveDisplay;
@@ -92,7 +93,7 @@ public partial class Lobby : Control
             button.AddThemeFontSizeOverride("font_size",15);
             autonomy[i] = button;
         }
-        var keys = Choice("Tasten  F1",990,86,98,ToggleKeys);
+        keys = Choice("Tasten  F1",990,261,98,ToggleKeys);
         keys.AddThemeFontSizeOverride("font_size",15);
         keys.AddThemeStyleboxOverride("normal",Box(new Color("374746")));
         SetupKeys();
@@ -286,7 +287,7 @@ public partial class Lobby : Control
         saveDisplay=persist;
         // The network test exits setup before creating the display controls.
         frameRate = new OptionButton();
-        frameRate.Position = new(1096,86);
+        frameRate.Position = new(1096,261);
         frameRate.Size = new(94,45);
         frameRate.MouseDefaultCursorShape = CursorShape.PointingHand;
         frameRate.TooltipText = "Maximale Bildrate. Weniger Bilder sparen Rechenleistung. Das Spieltempo bleibt gleich.";
@@ -443,6 +444,18 @@ public partial class Lobby : Control
         var window = new AcceptDialog { Title = "Lizenzen", OkButtonText = "Schließen" };
         var content = new VBoxContainer { CustomMinimumSize = new Vector2(620, 420) };
         content.AddThemeConstantOverride("separation", 10);
+        var background=Box(DialogArt.Ink,1);
+        background.SetContentMarginAll(12);
+        window.AddThemeStyleboxOverride("panel",background);
+        DialogArt.Style(window.GetOkButton(),true);
+        var heading=new Control { CustomMinimumSize=new(0,100) };
+        heading.Draw+=()=>
+        {
+            SelectDialogArt();
+            dialogArt.Banner(heading,new(Vector2.Zero,heading.Size));
+            heading.DrawString(dialogArt.Heading,new(26,64),"Lizenzen",HorizontalAlignment.Left,-1,36,light);
+        };
+        content.AddChild(heading);
         var links = new HBoxContainer();
         links.AddThemeConstantOverride("separation", 18);
         links.AddChild(new Label { Text = "Quellcode (MPL 2.0)" });
@@ -607,7 +620,9 @@ public partial class Lobby : Control
         foreach (var level in Enum.GetValues<Autonomy>())
             autonomy[(int)level].TooltipText = level.Description(trenchRules,practice && !book && !ContestSetup,!book && Map.IsWinter);
         RefreshPractice();
-        variantButton.Position=book ? new(442,342) : new(1060,248);
+        variantButton.Position=book ? new(442,342) : new(682,261);
+        keys.Position=new(990,book ? 86 : 261);
+        if (frameRate!=null) frameRate.Position=new(1096,keys.Position.Y);
         variantButton.TooltipText=Summary(MatchRules);
         RefreshBook();
         RefreshIntro();
@@ -735,8 +750,8 @@ public partial class Lobby : Control
     private void MapTitle(Scenario map)
     {
         // Leave room for the help and frame-rate controls, also in the exercise book.
-        int size = bold.GetStringSize(map.Name,fontSize:38).X>296 ? 33 : 38;
-        Label(map.Name,682,111,size,light,true);
+        int size = dialogArt.Heading.GetStringSize(map.Name,fontSize:38).X>296 ? 33 : 38;
+        panel.DrawString(dialogArt.Heading,new(682,111),map.Name,HorizontalAlignment.Left,-1,size,light);
         Label(map.Date,682,143,18,paper);
     }
 
@@ -752,14 +767,29 @@ public partial class Lobby : Control
             HorizontalAlignment.Left, 510, size, -1, color);
     }
 
+    private Texture2D? desk;
+
     private void Paint()
     {
+        desk??=TitleScreen.Illustration(TitleScreen.Motif.Meldeblock,Side.Blue);
+        // Sample the blank paper of the desk behind the map pins and chapter lists.
+        panel.DrawTextureRectRegion(desk,new(0,0,610,638),new(870,115,510,584));
+        dialogArt.Select(book ? SelectedLesson.Map : Map,side);
+        panel.DrawRect(new(610,0,670,800),DialogArt.Ink);
+        dialogArt.Panorama(panel,new(610,0,670,346));
+        DialogArt.Fade(panel,new(610,0,365,346),.98f,.7f,true);
+        DialogArt.Fade(panel,new(975,0,115,346),.7f,0,true);
+        DialogArt.Fade(panel,new(610,210,670,136),0,1);
+        DialogArt.Fade(panel,new(610,0,670,90),.94f,0);
         if (campaign) PaintCampaign();
         else if (book) PaintBook();
         else if (UseTiles) PaintPractice();
         else MapArt();
-        Label(duel ? "1 gegen 1" : campaign ? Stage.CampaignName : book ? "Übungsheft" : practice ? "Freie Übung" : Map.IsWinter ? "Karpatenwinter 1915" : "Somme 1916", 58, 126, 28, ink);
-        panel.DrawRect(new Rect2(0,638,610,162),paper);
+        string heading=duel ? "1 gegen 1" : campaign ? Stage.CampaignName : book ? "Übungsheft" :
+            practice ? "Freie Übung" : Map.IsWinter ? "Karpatenwinter 1915" : "Somme 1916";
+        panel.DrawString(dialogArt.Heading,new(46,125),heading,HorizontalAlignment.Left,-1,30,ink);
+
+        panel.DrawTextureRectRegion(desk,new(0,638,610,162),new(870,699,510,148));
         panel.DrawLine(new(45,638),new(573,638),new Color("ac976f"),1.5f);
         if (moving)
         {
@@ -791,7 +821,11 @@ public partial class Lobby : Control
         if (!campaign) Label(repeatIntro ? "Zwei Abschnitte   ·   Ohne Gegner" : "Geführt   ·   Ohne Computergegner",308,155,15,ink);
         MapTitle(Map);
         if (Preview is Texture2D preview)
-            panel.DrawTextureRect(preview, new Rect2(682, 155, 508, 150), false);
+        {
+            var photo=new Rect2(682,161,293,87);
+            panel.DrawRect(photo.Grow(5),paper);
+            panel.DrawTextureRect(preview,photo,false);
+        }
         if (practice)
             Paragraph(PracticeDescription,682,329,16,light);
         else if (campaign)
@@ -829,7 +863,6 @@ public partial class Lobby : Control
 
     private void MapArt()
     {
-        panel.DrawRect(new Rect2(0, 0, 610, 800), paper);
         var contour = new Color("79593832");
         for (int x = 25; x < 610; x += 56)
             panel.DrawLine(new(x, 0), new(x, 800), new Color("6b6d5b29"));

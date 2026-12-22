@@ -119,7 +119,6 @@ public partial class Lobby
     {
         var lesson = SelectedLesson;
         var map = lesson.Map;
-        panel.DrawRect(new Rect2(0,0,610,638),paper);
         Label($"AUFGABE  {chapter+1:00}  /  {LessonBook.Entries.Length:00}",48,180,15,ink,true);
         Label(lesson.Title,46,221,31,ink,true);
         bool regularTrenches = Somme.TrenchMaps.Contains(map);

@@ -52,6 +52,23 @@ die Truppen Österreich-Ungarns oder Russlands.
 | :---: | :---: |
 | [![Deutscher Soldat im Graben bei Beaumont-Hamel](screenshots/startbilder/duell-somme.webp)](screenshots/startbilder/duell-somme.webp) | [![Österreichisch-ungarische Kolonne im Schnee](screenshots/startbilder/duell-uschok.webp)](screenshots/startbilder/duell-uschok.webp) |
 
+## Dialoge im Menü und im Gefecht
+
+Im Hauptmenü zeigen die Tastenhilfe, die Toneinstellungen und die Lizenzen
+das Gruppenfoto vom Kartentisch. In **Details** und im **Übungsheft**
+steht das Bild des Schauplatzes neben der Geländeaufnahme. Bei einer
+Netzwerkeinladung wechselt das Motiv vor der Bestätigung zur angebotenen
+Karte und deiner Spielseite.
+
+| Ton im Hauptmenü | Pause in Pozières |
+| :---: | :---: |
+| [![Tonregler neben dem Gruppenfoto auf der Karte](screenshots/startbilder/ton.png)](screenshots/startbilder/ton.png) | [![Pausenmenü mit deutschen Soldaten in der Dorfstraße](screenshots/startbilder/pause.png)](screenshots/startbilder/pause.png) |
+
+Im Gefecht erscheint das Motiv der aktuellen Seite über der Einweisung,
+in der Pause, beim Neustart und in der Auswertung. Nach einem Seitenwechsel
+mit **F3** siehst du die neue Perspektive auch in der Zugplanung, in der
+Tastenhilfe (**F1**), bei der Autonomie (**F2**) und beim Ton (**F4**).
+
 ## Motive und Herkunft
 
 Die zehn Somme-Gemälde orientieren sich an den Ortsbeschreibungen und

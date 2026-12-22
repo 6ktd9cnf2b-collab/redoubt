@@ -1045,17 +1045,12 @@ public partial class Main
 
     private void DrawDialog()
     {
+        var c=DrawReport();
         if (session.Attempt is { } run)
         {
-            DrawLessonDialog(run);
+            DrawLessonDialog(c,run);
             return;
         }
-        var c = Size / 2;
-        Fill(new(Vector2.Zero, Size), new("07100f70"));
-        var rect = new Rect2(c - new Vector2(363, 165), new(726, 330));
-        Fill(rect, new("182322fb"));
-        Frame(rect, Brass, 1.5f);
-        Frame(rect.Grow(-7), Hairline);
         Text($"{Location.Name}     /     {Location.Date}     /     {ModeName}", c.X, c.Y - 122, 15, Brass, true);
         if (disconnected!=null || resultCheck!=null || leaveMenu)
         {
@@ -1076,7 +1071,7 @@ public partial class Main
             FireDrill ? $"Feuerwalze   ·   {Location.Name}" : Practice ? "Du steuerst beide Seiten" :
             Location.TrenchVictory ? $"Grabenherrschaft   ·   {Battle.VictoryScore} Punkte" :
             "Zerstöre das gegnerische Hauptquartier" : view.Finished ? view.Outcome : "Pause";
-        Text(title, c.X, c.Y - 75, 26, Ivory, true);
+        Title(title, c.X, c.Y - 75, 33, Ivory, true);
         Line(c + new Vector2(-305, -54), c + new Vector2(305, -54), Hairline);
         if (view.Finished)
         {
