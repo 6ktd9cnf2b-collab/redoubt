@@ -41,7 +41,6 @@ public sealed partial class Battle
     }
 
     private bool BayonetActive(Piece unit) => unit.BayonetActive(board,breaches,FormationOf(unit));
-    private bool MissesShot(Piece unit) => BayonetActive(unit) && bayonetRoll.Next(10)==0;
 
     private bool CanMelee(Piece unit, Piece target) => BayonetActive(unit) &&
         !unit.Garrisoned && target.Kind.GroundTroop() && !target.Garrisoned;

@@ -107,14 +107,16 @@ eigenen Bestzeitschlüssel. Im selbstständigen Sanitätsdienst dienen
 die Startstufen 1 und 3 als Vergleich.
 
 Für [Feindkontakt auf dem Marsch](Spielhandbuch.md#zugvergleich-in-serre)
-verwendet das Heft Version 2. Version 1 bleibt mit ihren zehn bisherigen
+verwendet das Heft Version 3. Version 2 behält dieselben Startlagen und
+einen eigenen Bestzeitschlüssel. Version 1 bleibt mit ihren zehn bisherigen
 Aufstellungen und eigenem Bestzeitschlüssel abrufbar. Die 40 Startwerte
 der Herausforderung verteilen sich ab 10000 reihum auf Flankenposten,
 Pionier am Weg, MG-Stellung und verteidigtes Ziel. Je Gruppe gibt es
 fünf Marschbahnen mit je zwei Stellungen für den zweiten Kontakt.
 
 Die Übung [Überschlagendes Vorgehen](Spielhandbuch.md#sprungwechsel-in-serre)
-hat die Kennung `sprungwechsel` und Version 1. Je fünf aufeinanderfolgende
+hat die Kennung `sprungwechsel` und Version 2. Die alten Bestzeiten aus
+Version 1 bleiben getrennt. Je fünf aufeinanderfolgende
 Startwerte ab 10000 bilden eine Reihe aus früher Sicht, Doppelposten,
 freiem Weg, MG am Wegrand und spätem Kontakt. Vier Bahnen mit je zwei
 Flanken ergeben acht Reihen. `OtherBalloonSetup` verbindet die erste
@@ -375,6 +377,12 @@ Die Fälle stehen in [Traffic.cs](../Checks/Traffic.cs).
 `Target` oder `Station`. Vor der Wegsuche steht für alle Trupps in
 `FightingOnMarch` fest, wer zum Kampf anhält. Nachfolgende Trupps können
 um sie herumgehen. Beim Grabenangriff warten sie am zugeteilten Zugang.
+`PassingContact` begrenzt den gewöhnlichen Halt auf eine Salve. Der
+Zustand bleibt beim Zielwechsel unter Feuer erhalten und endet bei
+freiem Weg ohne Kontakt. `CoveredStep` in [MarchCover.cs](../Core/MarchCover.cs)
+prüft einen Schritt mit Anschluss an die ersten beiden Wegfelder.
+`--marschkontakt` schreibt die [120 Einzelversuche](../Checks/ContactCourse.cs)
+als CSV. Zeiten zählen Spielschritte, null bedeutet kein Ereignis.
 Das Gefecht läuft über `ResolveCombat`. Auftrag und Schusstakt bleiben
 erhalten. Prüfe Rückzug, Artillerie und den Übergang zum Nahkampf mit
 `--marsch` und dem Standardlauf.
@@ -942,7 +950,7 @@ Kampfhalt. Das Zugmenü zeigt die Wahl und die günstigste Alternative.
 | Gemeinsam kämpfen oder Deckung bevorzugen | 10 Grundpunkte plus gegnerische Feuerkraft, 3 für gegnerische Deckung, bis zu 4 Punkte Abzug für eigene Überlegenheit. Auftragsorientiert erhöht die Kosten des Kampfhalts um 6, eine dringende Einnahme um weitere 8. |
 | Umgehen | Ein Punkt je zusätzlichem Zeitschritt gegenüber dem direkten Weg. Beide Wege verwenden `ArrivalTicks` einschließlich Gelände und Diagonalen. |
 | Binden | Umwegkosten plus 3 je Trupp, 2 je fehlendem kampffähigen Trupp bis acht, 4 je unersetztem Ausfall, 1 je vier fehlenden Prozentpunkten mittlerer Gesundheit, 6 bei höchstens acht Wegschritten zum Ziel, 10 für gegnerische Deckung und die halbe längste Rückwegzeit in Schritten. Hinzu kommt das Risiko der gewählten Trupps, abzüglich 2 je gedecktem Standort. |
-| Überschlagend | 12 Grundpunkte plus halbe Wartezeit in Schritten, 4 je Ausfall, 1 je vier fehlenden Prozentpunkten Gesundheit, 2 je fehlendem Kampftrupp bis sechs. 10 zusätzlich, wenn der Zug bereits alle Gegner am Weg bekämpfen kann. Auftragsorientiert kommen 10 hinzu, bei einer eiligen Einnahme weitere 18. Abzüge von 2 je gedecktem Platz (höchstens 4), 6 für ein verteidigtes Ziel und 4 je weiterem Gegner auf der Route (höchstens 8). Mindestens 1 Punkt. |
+| Überschlagend | 12 Grundpunkte plus halbe Wartezeit in Schritten (beim Gruppenwechsel gegen mehrere Gegner zuvor bis zu vier Schritte abziehen), 4 je Ausfall, 1 je vier fehlenden Prozentpunkten Gesundheit, 2 je fehlendem Kampftrupp bis sechs. 10 zusätzlich, wenn der Zug bereits alle Gegner am Weg bekämpfen kann. Auftragsorientiert kommen 10 hinzu, bei einer eiligen Einnahme weitere 18. Abzüge von 2 je gedecktem Platz (höchstens 4), 6 für ein verteidigtes Ziel und 4 je weiterem Gegner auf der Route (höchstens 8). Mindestens 1 Punkt. |
 
 `BoundEstimate.Engaged` setzt für jeden sichtbaren Gegner, der die
 betrachtete Strecke bedroht, mindestens einen freien, einsatzbereiten
@@ -1507,6 +1515,7 @@ die ausführbare Datei der .NET-Ausgabe.
 ./pruefen.sh
 checks=Checks/bin/Release/net10.0/Checks.dll
 dotnet "$checks" --marsch
+dotnet "$checks" --marschkontakt > build/marschkontakt.csv
 dotnet "$checks" --zugtaktik > build/zugtaktik.csv
 dotnet "$checks" --zugtaktik --entscheidungen > build/zugentscheidungen.jsonl
 dotnet "$checks" --zugtaktik --sprungwechsel > build/sprungwechsel.csv

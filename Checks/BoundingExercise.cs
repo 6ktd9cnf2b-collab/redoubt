@@ -6,6 +6,9 @@ internal static partial class ExerciseChecks
     private static void BoundingExercise(Side side)
     {
         var lesson=OpenCase(Bounds,side);
+        var legacy=Open(lesson.Start with { Version=1 });
+        Check(lesson.Start.Version==2 && legacy.RecordKey!=lesson.RecordKey &&
+            legacy.Units.SequenceEqual(lesson.Units),"Sprungwechsel · getrennte Bestzeiten");
         var variants=Enumerable.Range(0,40).Select(n=>OpenCase(Bounds,side,LessonMode.Challenge,n)).ToArray();
         Check(lesson.RecordKey!=OpenCase(Passage,side).RecordKey &&
             variants.Select(l=>string.Join("|",l.Units)).Distinct().Count()==40 &&

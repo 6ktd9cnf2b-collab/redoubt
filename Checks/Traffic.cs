@@ -95,6 +95,7 @@ internal static partial class TrafficChecks
             foreach (var order in new[]{OrderKind.Stop,OrderKind.Hold,OrderKind.Cover})
                 Protected(side,order);
         }
+        ContactCourse(false);
         Console.WriteLine("Marsch · Leitern, Durchgang, Platzmachen, Feindkontakt und geschützte Ziele bestanden.");
     }
 

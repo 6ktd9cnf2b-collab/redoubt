@@ -76,6 +76,7 @@ public sealed partial class Battle
         incidents = new Random(seed);
         medicalRoll = new Random(seed ^ 0x741d);
         coverRoll = new Random(seed ^ 0xC0DE);
+        movingRoll = new Random(seed ^ 0x2851);
         bayonetRoll = new Random(seed ^ 0x4B19);
         ambushRoll = new Random(seed ^ 0x26B3);
         visualRoll = new Random(seed ^ 0x5E71);
@@ -150,7 +151,7 @@ public sealed partial class Battle
                 WindowOrder = false, MoveAt = 0, FireAt = 0, GrenadeAt = 0, Preference = Posture.Auto,
                 ManualBayonet = false, ContactBayonet = BayonetActive(p),
                 PlatoonNumber = null, PlatoonRetreat = false, Station = null, Joining = false, Waiting = false, WaitFor = null,
-                HoldingCover = false, DefenceHouse = false, FightingOnMarch = false,
+                HoldingCover = false, DefenceHouse = false, FightingOnMarch = false, PassingContact = false,
                 PatientOrder = null, Treating = null, AidBase = null, Passage = null,
                 Flight = p.Flight?.Contact(), RepairOrder = null, Repairing = null,
                 Mount=p.Mount?.Observed(), Lookout=false,
@@ -549,10 +550,14 @@ public sealed partial class Battle
         // A shot during a step is not sufficient to predict a stop.
         foreach (var unit in pieces.Values)
         {
-            bool fighting = unit.Kind.GroundTroop() && unit.MoveAt<=Tick && unit.Response==null &&
-                !unit.WindowOrder && (unit.Target ?? unit.Station) is Cell next && next!=unit.Cell && FightOnMarch(unit);
-            if (unit.FightingOnMarch!=fighting)
-                pieces[unit.Id]=unit with { FightingOnMarch=fighting };
+            if (!unit.Kind.GroundTroop()) continue;
+            bool fighting=false, passing=unit.PassingContact;
+            if ((unit.Target ?? unit.Station) is not Cell next || next==unit.Cell || unit.WindowOrder)
+                passing=false;
+            else if (unit.MoveAt<=Tick && unit.Response==null)
+                fighting=FightOnMarch(unit,next,out passing);
+            if (unit.FightingOnMarch!=fighting || unit.PassingContact!=passing)
+                pieces[unit.Id]=unit with { FightingOnMarch=fighting, PassingContact=passing };
         }
         foreach (int id in pieces.Keys.ToArray())
         {
@@ -685,7 +690,8 @@ public sealed partial class Battle
             {
                 if (piece.Assignment?.Kind==OrderKind.Retreat && PauseRetreat(piece,path[0]))
                     pieces[id]=piece with { MoveAt=Tick+1 };
-                else plans.Add(new(piece,path,piece.Entering && path[0]==goal));
+                else plans.Add(CoveredStep(piece,goal,path,corners) ??
+                    new(piece,path,piece.Entering && path[0]==goal));
             }
         }
         MoveColumn(plans,occupied);
@@ -782,32 +788,51 @@ public sealed partial class Battle
         other.Flight?.OnGround != true && (!other.Kind.Airborne() || actor.Kind.CanEngageAir() &&
             (other.Kind == Kind.Balloon || other.Ready(Tick)));
 
-    // Skip only the movement step, including while reloading. ResolveCombat
-    // still fires during a retreat. Neither a shell warning nor damage alone
-    // identifies a target, and a distant contact never changes the route.
-    private bool FightOnMarch(Piece unit)
+    // One volley per uninterrupted contact. Changing enemies or issuing
+    // another waypoint under fire cannot renew the stop. Actual obstructions
+    // and the range of an ordered attack are handled separately in Move.
+    private bool FightOnMarch(Piece unit,Cell goal,out bool passing)
     {
+        passing=false;
         if (unit.Assignment?.Kind==OrderKind.Retreat)
         {
             var group=FormationOf(unit);
             return unit.Treating!=null || group?.Order?.Task==Mission.Retreat &&
                 (group.Guard?.Holds(unit)==true || group.Regrouping.Contains(unit.Id));
         }
-        if (unit.Stats.Power==0 || unit.Assignment is PassageWork) return false;
+        if (unit.Stats.Power==0 || unit.Carrier || unit.Assignment is PassageWork ||
+            unit.Assignment?.Kind is OrderKind.Cover or OrderKind.Attack || unit.Entering) return false;
+        var formation=unit.Target==null ? FormationOf(unit) : null;
+        if (formation?.Order?.Task==Mission.Cover) return false;
+        int zone=unit.Assignment is { Kind:OrderKind.Capture } capture ? capture.ReferenceId :
+            formation?.Order is { Task:Mission.Capture } order ? order.Zone : -1;
+        bool ahead=false;
         foreach (var other in pieces.Values)
         {
-            if (other.Side==unit.Side) continue;
-            // Only M deliberately stops for every target, including obstacles.
-            if (unit.Assignment?.Kind!=OrderKind.Advance && !other.Kind.GroundTroop() &&
-                (other.Stats.Power==0 || other.Kind.Artillery())) continue;
-            if (!CanEngage(unit,other) || !unit.Sees(other.Nearest(unit.Cell),Tick)) continue;
-            if (PassContact(unit,other)) continue;
-            // A directed bayonet attack must still close to the adjacent tile.
-            if (unit.Target is Cell goal && other.Occupies(goal) && ApproachForMelee(unit,other)) continue;
-            return true;
+            if (other.Side==unit.Side || other.Stats.Power==0 || other.Kind.Artillery() ||
+                !CanEngage(unit,other) || !unit.Sees(other.Nearest(unit.Cell),Tick) || PassContact(unit,other)) continue;
+            if (other.Occupies(goal) && ApproachForMelee(unit,other)) continue;
+            // A defender holds its assigned area. A trench assault must
+            // deal with defenders within the section before sweeping on.
+            if (formation?.Order is { Task:Mission.Defend } defence && unit.Cell.Within(defence.Goal,Platoon.Radius) ||
+                zone>=0 && Map.Zones[zone].Contains(other.Cell) ||
+                unit.Assignment is TrenchOrder assault && assault.Section.Contains(other.Cell)) return true;
+            passing=true;
+            var at=other.Nearest(unit.Cell);
+            if ((goal.X-unit.Cell.X)*(at.X-unit.Cell.X)+(goal.Y-unit.Cell.Y)*(at.Y-unit.Cell.Y)>=0)
+                ahead=true;
         }
-        return false;
+        return ahead && !unit.PassingContact && ReadyToFire(unit);
     }
+
+    private readonly Random movingRoll;
+
+    private bool ReadyToFire(Piece unit) => unit.Ready(Tick) && unit.NextShot<=Tick &&
+        !(pressure!=null && Pressure(unit).Slowed && Tick-unit.LastAttack<2*unit.Stats.Cooldown);
+
+    private bool MissesShot(Piece unit) =>
+        BayonetActive(unit) && bayonetRoll.Next(10)==0 ||
+        unit.Kind.GroundTroop() && unit.MoveAt>Tick && !unit.Garrisoned && movingRoll.Next(10)==0;
 
     private void ResolveCombat()
     {
@@ -830,9 +855,7 @@ public sealed partial class Battle
         ObserveMedics(visible);
         foreach (var actor in units)
         {
-            if (pressure!=null && Pressure(actor).Slowed && Tick-actor.LastAttack<2*actor.Stats.Cooldown)
-                continue;
-            if (actor.Carrier || actor.Stats.Power == 0 || !actor.Ready(Tick) || actor.NextShot > Tick || actor.InTransit(Tick) ||
+            if (actor.Carrier || actor.Stats.Power == 0 || !ReadyToFire(actor) || actor.InTransit(Tick) ||
                 actor.Response is {Shell:true} || actor.Automatic?.Bunker!=null ||
                 actor.Assignment is PassageWork { Started:not null } || actor.Repairing != null || actor.Flight is { OnMission: false })
                 continue;

@@ -25,7 +25,7 @@ public sealed record MarchReport(string Tactic,int? OrderTicks,int AtGoal,int He
     // order from tick zero. Each trial owns its clock, formation and RNG.
     public static LessonResult Reference(Lesson lesson,MarchTactic tactic,Action<BattleView>? observe=null)
     {
-        if (lesson.Start is not ({ Id:LessonBook.Passage,Version:2 } or { Id:LessonBook.Bounds,Version:1 }) ||
+        if (lesson.Start is not ({ Id:LessonBook.Passage,Version:2 or 3 } or { Id:LessonBook.Bounds,Version:1 or 2 }) ||
             lesson.Plan==null)
             throw new ArgumentException("Der Zugvergleich benötigt die Marschübung.",nameof(lesson));
         var game=new Session(lesson with { Start=lesson.Start with { Source=RunSource.Check } });

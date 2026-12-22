@@ -79,6 +79,21 @@ public sealed partial class Battle
         houses.GetValueOrDefault(site)>0 && actor.Threatens(site) && actor.Mount?.TurningTo==null &&
         (!ClearLineRequired || actor.Sees(site,Tick) && ClearSight(actor.Cell,site));
 
+    // A marching squad sees only candidates already confirmed by its side.
+    // Prefer a blocked step, then weapons bearing on the squad or an ally.
+    private int MarchPriority(Piece actor,Piece enemy,Cell goal)
+    {
+        if (enemy.Stats.Power==0) return 4;
+        if (queue.TryGetValue(actor.Id,out var wait) && enemy.Occupies(wait.Next)) return 0;
+        var step=new Cell(actor.Cell.X+Math.Sign(goal.X-actor.Cell.X),actor.Cell.Y+Math.Sign(goal.Y-actor.Cell.Y));
+        if (enemy.Occupies(step)) return 0;
+        if (enemy.Threatens(actor.Cell) && ClearSight(enemy,actor)) return 1;
+        foreach (var ally in pieces.Values)
+            if (ally.Side==actor.Side && ally.Kind.GroundTroop() && !ally.Underground(Tick) &&
+                enemy.Threatens(ally.Cell) && ClearSight(enemy,ally)) return 2;
+        return 3;
+    }
+
     private Piece? ChooseTarget(Piece actor,IEnumerable<Piece> possible)
     {
         var formation=FormationOf(actor);
@@ -88,6 +103,8 @@ public sealed partial class Battle
         bool covering=guard?.Covering.Contains(actor.Id)==true;
         return possible.MinBy(p => (actor.Assignment is { Kind: OrderKind.Attack } attack
                 ? p.Id != attack.ReferenceId : !actor.Directed || actor.Target is not Cell mark || !p.Occupies(mark),
+            actor.Kind.GroundTroop() && !covering && priority==null &&
+                (actor.Target ?? actor.Station) is Cell goal && goal!=actor.Cell ? MarchPriority(actor,p,goal) : 0,
             p.Kind!=Kind.Flame, covering && !guard!.Threats.Contains(p.Id),
             !Melee(actor,p), priority!=null && p.Id!=priority, p.Stats.Power == 0,
             actor.Cell.Distance(p.Nearest(actor.Cell)), p.Health, p.Id));

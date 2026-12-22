@@ -1,5 +1,6 @@
 using Redoubt;
 
+if (args is ["--marschkontakt"]) { TrafficChecks.ContactCourse(true); return; }
 if (args is ["--befehlsfolgen"]) { PlatoonChecks.OrderPlans(); return; }
 
 if (args is ["--pozieres-vergleich"]) { PozieresComparison.Run(); return; }

@@ -13,10 +13,10 @@ public partial class Main
     private static readonly OrderButton[] Orders =
     [
         new(OrderKind.Attack,"Angreifen",Key.F,"Sichtbaren Gegner angreifen. Das gewählte Ziel hat Vorrang, solange es sichtbar bleibt."),
-        new(OrderKind.Advance,"Vorrücken",Key.M,"Ziel wählen. Unterwegs selbstständig kämpfen und danach weiterziehen."),
+        new(OrderKind.Advance,"Vorrücken",Key.M,"Ziel wählen. Unterwegs feuern und weiterziehen, ohne Gegner zu verfolgen."),
         new(OrderKind.Patrol,"Patrouille",Key.U,"Zwei Punkte wählen. Die Trupps laufen zwischen ihnen hin und her."),
         new(OrderKind.Hold,"Stellung",Key.V,"Hier verteidigen. Sanitäter versorgen am Platz. J gibt die Stellung frei."),
-        new(OrderKind.Cover,"Deckung",Key.D,"Deckung suchen. Zugmitglieder bleiben dort bis zum nächsten Zugauftrag oder J."),
+        new(OrderKind.Cover,"Deckung",Key.D,"Deckung beziehen und selbstständig feuern. Zugmitglieder bleiben bis zum nächsten Zugauftrag oder J."),
         new(OrderKind.Ambush,"Hinterhalt",Key.H,"Der nächste erreichbare Infanterietrupp wartet nach 3 s unbeobachtet im Haus oder Trichter."),
         new(OrderKind.Capture,"Einnehmen",Key.Z,"Nächstes freies oder gegnerisches Ziel einnehmen. Buchstaben wählen das Ziel direkt."),
         new(OrderKind.Retreat,"Rückzug",Key.T,"Eigene Gräben von vorne auffüllen. Flugzeuge kehren um. Umschalt + T ruft alle Fußtrupps zurück."),

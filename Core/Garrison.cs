@@ -54,12 +54,13 @@ public sealed partial class Battle
                 damage[p.Id] = damage.GetValueOrDefault(p.Id) + Buildings.CollapseDamage(p.Stats.Health);
                 // A squad may already have a confirmed march out of the
                 // house while its next movement step is still pending.
+                bool moving=Walk(p) || p.Assignment is MarchOrder or { Kind:OrderKind.Capture or OrderKind.Attack };
                 pieces[p.Id] = p with
                 {
                     Garrisoned = false, DefenceHouse = false, Entering = false, WindowOrder = false,
-                    Target = p.Assignment is MarchOrder ? p.Target : null,
+                    Target = moving ? p.Target : null,
                     Assignment = p.Assignment is AmbushOrder ? new Assignment(OrderKind.Hold) :
-                        p.Assignment is MarchOrder or RetreatToPost or { Kind: OrderKind.Hold } ? p.Assignment : null,
+                        moving || p.Assignment is RetreatToPost or { Kind: OrderKind.Hold } ? p.Assignment : null,
                     Repairing = null, RepairOrder = null
                 };
             }

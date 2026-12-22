@@ -22,7 +22,7 @@ internal static partial class TrafficChecks
                 unit.Health<unit.Stats.Health && Unit(game,side.Other(),enemy).Health<Kind.Nest.Info().Health,
                 $"Feuerwechsel vor dem ersten Schritt · {kind}");
             Step(game,side,2);
-            Check(Unit(game,side,id).Cell==start,"Beim Nachladen weitergelaufen");
+            Check(Unit(game,side,id).Cell!=start,"Nachladen blockiert Marsch");
             Check(game.Dismantle(side.Other(),enemy)==null,"MG abbauen");
             Step(game,side,32);
             Check(Unit(game,side,id).Cell==end,"Marsch nach Feuerwechsel · "+kind);
@@ -45,10 +45,55 @@ internal static partial class TrafficChecks
             "Schuss im laufenden Schritt sperrt den Weg");
         Step(approach,side,4);
         var fighting=Unit(approach,side,moving);
-        Check(fighting.Cell==new Cell(12,6) && fighting.Target==end && fighting.LastAttack==8 &&
-            fighting.Health==fighting.Stats.Health &&
-            Unit(approach,side.Other(),defender).Health==Kind.Pioneer.Info().Health-2*fighting.Stats.Power,
-            "Feuerwechsel an der Grenze der Waffenreichweite");
+        Check(fighting.Cell==new Cell(13,6) && fighting.Target==end && fighting.LastAttack==8 &&
+            (approach.Observe(side).Impacts.Any(i=>i.From==fighting.Cell && i.At==new Cell(15,6)) ||
+                approach.Observe(side).Throws.Any(t=>t.From==fighting.Cell)),
+            "Während des Nachladens vorgehen und weiterfeuern");
+
+        foreach (bool ordered in new[]{false,true})
+        {
+            var choice=Course(side);
+            int shooter=Place(choice,side,start,Kind.Sniper);
+            Cell obstacle=new(11,6), flank=new(10,8);
+            int blocker=Place(choice,side.Other(),obstacle,Kind.Pioneer);
+            int flame=Place(choice,side.Other(),flank,Kind.Flame);
+            choice.Order(side.Other(),[blocker,flame],OrderKind.Hold);
+            if (ordered) choice.Order(side,[shooter],OrderKind.Attack,point:flank);
+            else choice.Command(side,[shooter],end);
+            Step(choice,side);
+            Check(choice.Observe(side).Impacts.Any(i=>i.From==start && i.At==(ordered ? flank : obstacle)),
+                "Angriffsziel vor Wegsperre vor Flankenkontakt");
+        }
+
+        foreach (char terrain in new[]{'O','L','#','~'})
+        {
+            var sheltered=Course(side,rows=>rows[6][11]=terrain);
+            var target=new Cell(19,10);
+            int walkerId=Place(sheltered,side,start);
+            Place(sheltered,side.Other(),new(12,8),Kind.Nest);
+            sheltered.Command(side,[walkerId],target);
+            Step(sheltered,side,2);
+            var p=Unit(sheltered,side,walkerId);
+            Check(p.Target==target && p.Garrisoned==(terrain=='#') &&
+                (p.Cell==new Cell(11,6))==(terrain!='~'),$"Gedeckter Weg mit Ausgang · {terrain} · {p.Cell}");
+            Step(sheltered,side,50);
+            Check(Unit(sheltered,side,walkerId).Cell==target,"Deckung unterbricht Marsch");
+        }
+
+        // An issued D is still active when its trench collapses. A
+        // subsequent explicit V at the same place must instead stay put.
+        foreach (bool hold in new[]{false,true})
+        {
+            var collapse=Course(side,rows=>{ rows[6][10]='~'; rows[6][12]='O'; });
+            int owner=Place(collapse,side,start);
+            int battery=Place(collapse,side.Other(),new(5,6),Kind.Light);
+            collapse.Order(side,[owner],OrderKind.Cover);
+            if (hold) collapse.Order(side,[owner],OrderKind.Hold);
+            Check(collapse.Command(side.Other(),[battery],start)==null,"Graben beschießen");
+            Step(collapse,side,24);
+            Check(collapse.Observe(side).Breaches.Contains(start) &&
+                Unit(collapse,side,owner).Cell==(hold ? start : new Cell(12,6)),"Deckungsverlust und Gegenbefehl");
+        }
 
         var column=Course(side);
         Cell behind=new(9,6);
@@ -69,10 +114,11 @@ internal static partial class TrafficChecks
             game.Order(side,[id],order,zone:1,point:end,end:start);
             var before=Unit(game,side,id);
             Check(before.Assignment?.Kind==order && before.Target!=null,"Auftrag vor Sichtkontakt · "+order);
-            Step(game,side,5);
+            Step(game,side);
             var firing=Unit(game,side,id);
-            Check(firing.Cell==start && firing.Target==before.Target && firing.Assignment==before.Assignment &&
-                firing.LastAttack==5 && firing.Health==firing.Stats.Health,"Sichtkontakt ohne Beschuss · "+order);
+            Check(firing.Target==before.Target && firing.Assignment==before.Assignment &&
+                (order==OrderKind.Cover ? firing.Cell!=start : firing.LastAttack==1),
+                "Sichtkontakt ohne Beschuss · "+order);
             Step(game,side);
             Check(Unit(game,side,id).Cell!=start,"Kein Weitermarsch · "+order);
         }

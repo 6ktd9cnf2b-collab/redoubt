@@ -17,7 +17,7 @@ public sealed partial class Battle
         var guards=troops.Except(column).Where(p=>p.Kind!=Kind.Medic && busy?.Contains(p.Id)!=true).ToArray();
         var enemies=view.Contacts.Where(p=>p.Kind.GroundTroop()).ToArray();
         var claims=new HashSet<Cell>();
-        bool Free(Piece p) => !delegated || Level(p)==Autonomy.Independent && !p.Directed && !p.Garrisoned;
+        bool Free(Piece p) => !delegated || Level(p)==Autonomy.Independent && !p.Directed && !p.Garrisoned && !DefendingCover(p);
         void Approach(Piece p,Zone zone,int index,bool exact)
         {
             if (!Free(p)) return;

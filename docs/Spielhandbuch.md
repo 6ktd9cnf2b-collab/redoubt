@@ -609,7 +609,8 @@ die Deckung auf allen vier Stufen bis zum nächsten Zugauftrag.
 Nach einem Einzelbefehl **D** oder **Z** (Einnahme) sichern freie Trupps auf den
 Stufen 1 bis 3 die erreichte Position. Ab Stufe 2 dürfen sie bei Gefahr
 kurz Schutz suchen und kehren danach zurück. Auf Stufe 4 können sie nach
-Abschluss ein neues Ziel wählen. Zugmitglieder halten die erreichte
+Abschluss ein neues Ziel wählen. Wer aus befohlener Deckung kämpft,
+wartet damit bis zum Ende des Feuergefechts. Zugmitglieder halten die erreichte
 Position bis zum nächsten Zugauftrag oder zur Freigabe mit **J**.
 
 ### Computergegner
@@ -1826,15 +1827,29 @@ diagonale Schritt dauert wegen des längeren Wegs etwas länger. Die
 beiden Felder neben der durchquerten Ecke müssen frei sein. Hauseingänge,
 Grabenränder und Leitern behalten ihre bisherigen Zugänge.
 
-**Feindkontakt auf dem Marsch.** Infanterie, Scharfschützen, Flammenwerfer,
-und Pioniere halten an und kämpfen, sobald sie einen Gegner
-sehen und mit ihrer Waffe erreichen. Das gilt auch beim Rechtsklick
-auf ein Feld und auf Patrouille. Im Zug kann der Zug für einen
-bestimmten Kontakt [eine Ausnahme machen](#taktik-bei-feindkontakt).
-Ein Infanterietrupp sieht zum
-Beispiel fünf Felder weit, schießt aber erst auf drei Felder. Bis dahin
-folgt er seiner Route. Sobald er kein Ziel mehr bekämpfen kann, setzt
-er seinen Auftrag fort.
+**Feindkontakt auf dem Marsch.** Dein Befehl bestimmt das Ziel.
+Infanterie, Scharfschützen, Flammenwerfer und Pioniere bekämpfen sichtbare
+Gegner in Reichweite. Beim Rechtsklick auf ein Feld, beim Vorrücken und
+auf Patrouille dürfen sie für die erste Salve einen Spielschritt
+(0,25 Sekunden) halten. Beim Nachladen geht es weiter. Weitere Gegner
+im laufenden Gefecht verlängern den Halt nicht. Gegner im Rücken,
+unbewaffnete Einheiten und Hindernisse lösen keinen Kampfhalt aus.
+Ist der Weg tatsächlich versperrt, muss der Trupp ausweichen oder
+den Durchgang freikämpfen.
+
+Ein ausdrücklicher Angriff gilt dem gewählten Gegner. Auf dem Marsch
+haben Gegner am nächsten Schritt Vorrang vor anderen Bedrohungen
+für den eigenen Trupp und seine Kameraden. Im Zielgraben kämpfen
+die Trupps gegen die Besatzung. Der Zug kann weiterhin
+[umgehen, sichern und in Gruppen vorrücken](#taktik-bei-feindkontakt).
+
+Bei sichtbarer Gefahr können einzelne Trupps über einen geschützten
+Nachbarplatz vorgehen. Dafür kommen etwa Trichter, Gräben mit Ausgang,
+Häuser und Plätze hinter eigenen Sandsäcken infrage. Der Schritt muss
+näher zum Ziel führen. Ein Trupp mit mehr als der Hälfte seiner
+Lebenspunkte hält dabei nach Möglichkeit den Gegner in Schussweite.
+Bei direktem Feuer aus dem Laufen besteht eine zusätzliche
+Fehlschusschance von zehn Prozent.
 
 Artilleriebeschuss löst keinen solchen Halt aus. Beim **Rückzug mit T**
 feuern bewegte Trupps nach Möglichkeit weiter. Im Zug können einzelne
@@ -1869,8 +1884,8 @@ der Minikarte. Esc oder Rechtsklick bricht die Zielwahl ab. Bis zum
 letzten Klick bleibt der bisherige Auftrag bestehen. Mit S beendest du
 einen laufenden Auftrag.
 
-Beim Vorrücken zeigt ein orangefarbener Ring das Marschziel. Sobald kein
-angreifbarer Gegner mehr in Reichweite ist, geht der Trupp weiter.
+Beim Vorrücken zeigt ein orangefarbener Ring das Marschziel. Der Trupp
+zieht nach der ersten Salve weiter, auch wenn der Gegner noch lebt.
 Einzeln geschickte Zugmitglieder bleiben am Marschziel. Das gilt auch
 für Rechtsklicks und eine Auswahl mehrerer Trupps aus demselben Zug.
 Bei einer Patrouille kannst du beide Punkte frei setzen. Nach dem
@@ -1887,7 +1902,9 @@ unterbrechen automatische Reparaturen, solange sie ihren Platz gegen
 Bodenziele verteidigen. **Halt** beendet eine persönliche Stellung.
 Eine Zugstellung bleibt auch nach **S** und **J** erhalten.
 
-Bei **In Deckung gehen** verteilen sich die Trupps auf freie Plätze. Wer
+Bei **In Deckung gehen** laufen die Trupps ohne Kampfhalt zu freien Plätzen.
+Aus der Deckung beschießen sie sichtbare Gegner in Reichweite selbstständig.
+Verlässt ein Gegner die Reichweite, bleibt der Trupp am Platz. Wer
 schon geschützt steht, bleibt dort. Intakte und beschädigte Dorfhäuser
 kommen infrage, eingestürzte Grabenstücke und Ruinen scheiden als Ziele
 aus. Hellgrüne Ringe markieren die Deckungsziele.
@@ -1902,7 +1919,8 @@ aus benachbarte Verwundete. Laufende Einzelaufträge gelten weiter.
 
 **Einzelauftrag.** Ein einzeln beauftragtes Zugmitglied hält die
 erreichte Deckung bis zum nächsten Zugauftrag oder zur Freigabe. Freie Trupps sichern
-ihren Platz und können auf Stufe 4 eine neue Aufgabe übernehmen. Eine
+ihren Platz. Bei zerstörter Deckung suchen sie einen Ersatzplatz.
+Auf Stufe 4 können sie nach dem Feuergefecht eine neue Aufgabe übernehmen. Eine
 ausdrücklich befohlene Hausbesatzung bleibt im Haus.
 
 Mit **Kontrollzone einnehmen** bleibt die Gruppe zusammen. Vorrang hat

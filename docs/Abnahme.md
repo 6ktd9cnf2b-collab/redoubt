@@ -1,3 +1,58 @@
+# Feindkontakt auf dem Marsch · 22. Dezember 2026
+
+Verglichen wurden der Stand `0a3e3404` und die neuen Marschregeln mit
+gleichen Aufstellungen und Startwerten. Ein Spielschritt dauert 0,25 Sekunden.
+
+## Einzeltrupp
+
+[`--marschkontakt`](../Checks/ContactCourse.cs) prüft 15 Lagen auf beiden
+Seiten mit allen vier F2-Stufen. Alle 120 Prüfungen bestehen. Auf der
+freien Strecke von (10,6) nach (19,6) braucht die Infanterie unverändert
+6,25 Spielsekunden. Bei seitlichem Kontakt mit einem oder zwei Pionieren
+oder einer MG-Stellung feuert sie einmal und erreicht das Ziel, während
+noch ein Gegner lebt.
+
+| Lage | Messgröße | Vorher | Jetzt |
+| --- | --- | ---: | ---: |
+| Ein Pionier | Ankunft | 15,50 s | 6,50 s |
+| Zwei Pioniere | Ankunft | 25,50 s | 6,50 s |
+| MG-Stellung | Ankunft | 8 von 8 ausgefallen | 8 von 8 nach 6,50 s |
+| Sanitäter | Ankunft | 12,50 s | 6,25 s |
+| Sandsäcke bei Vorrücken mit M | Ankunft | 22,50 s | 6,25 s |
+| Gegenbefehl im fünften Schritt | Ankunft ab Beginn | 15,50 s | 8,00 s |
+| Angriff mit F bei Flankenfeuer | Erster Schritt zum Angriffsziel | 9,50 s | 0,25 s |
+| Deckung neben dem Start | Ankunft | 9,50 s | 0,25 s |
+| Deckung neben dem Start unter Beschuss | Ankunft | 9,00 s | 0,25 s |
+
+In allen 32 Stellungsversuchen mit bereits bezogener Deckung, Trichter,
+Graben oder Haus blieb der Trupp wie zuvor am Platz und feuerte in drei
+Spielsekunden dreimal selbstständig.
+
+## Zugvergleich in Serre
+
+`--zugtaktik` kombiniert 40 Startlagen, beide Seiten, vier F2-Stufen und
+vier Taktiken. In beiden Durchläufen wurden alle 1.280 Aufträge innerhalb
+von 90 Spielsekunden erfüllt. Die Tabelle zeigt je 320 Läufe pro Taktik,
+jeweils vorher → jetzt.
+
+| Taktik | Mittlere Dauer in s | Ausgefallene Trupps | Mittlere Kampfkraft bei Abschluss |
+| --- | ---: | ---: | ---: |
+| Geschlossen | 22,03 → 16,95 | 60 → 6 | 86,41 % → 85,12 % |
+| Flexibel | 21,15 → 19,49 | 14 → 5 | 90,20 % → 88,10 % |
+| Auftragsorientiert | 21,09 → 19,45 | 8 → 5 | 90,26 % → 88,19 % |
+| Überschlagend | 45,27 → 40,14 | 55 → 26 | 87,04 % → 85,19 % |
+| **Gesamt** | **27,39 → 24,01** | **137 → 42** | **88,48 % → 86,65 %** |
+
+Der Zug erfüllt den Auftrag im Mittel 12,3 % schneller und verliert
+69,3 % weniger ganze Trupps. Die Kampfkraft sinkt dabei um 1,83
+Prozentpunkte. Sie misst die Summe der verbleibenden Lebenspunkte aller
+acht ursprünglichen Trupps im Verhältnis zu 1.120 Startpunkten. Auch
+Verwundungen der überlebenden Trupps zählen mit.
+
+Beim zusätzlichen Lauf mit `--zugtaktik --sprungwechsel` wurden ebenfalls
+alle 1.280 Aufträge erfüllt. Bei einer Wiederholung aller drei Prüfungen
+mit den neuen Regeln waren die jeweiligen CSV-Dateien bytegleich.
+
 # Rückzug unter zufälligem Trommelfeuer
 
 [`--rueckzug-beschuss`](../Checks/RetreatFire.cs) prüft beide Seiten
