@@ -780,7 +780,7 @@ public partial class Main
         }
         else if (SelectedGuns() is { Length:>0 } battery && !ShowStances)
         {
-            string title = battery.Length==1 ? Ordnance.Name(battery[0].Kind,battery[0].Side,Location.IsWinter)+"   ·   " : "";
+            string title = battery.Length==1 ? Ordnance.Name(battery[0].Kind,battery[0].Side,Location.IsWinter,Location.IsVerdun)+"   ·   " : "";
             if (battery.Any(p=>p.Packed)) title+="Abbau / Transport / Aufbau   ·   ";
             info = messageTime>0 ? message : title+"Rechtsklick   Verlegen     Umschalt + F   Trommelfeuer auch ohne Sicht     I   Sperrfeuer     S   Halt";
         }
@@ -800,7 +800,7 @@ public partial class Main
                 (Location.IsWinter && Uschok.Shelter(house) ? "Wärmestube   ·   12 % Erholung/s   ·   " : "")+HouseHint(house,hp);
         }
         else if (view.WreckAt(hover) is Wreck wreck)
-            info = $"Trümmer   ·   {Ordnance.Name(wreck.Kind,wreck.Side)}   ·   20 % Deckung   ·   Neubau räumt die Trümmer";
+            info = $"Trümmer   ·   {Ordnance.Name(wreck.Kind,wreck.Side,verdun:Location.IsVerdun)}   ·   20 % Deckung   ·   Neubau räumt die Trümmer";
         else if (Location.Landmark is { } crater && crater.Contains(hover))
             info = crater.Basin(hover) ? "Lochnagar   ·   Kratermulde gesperrt" :
                 "Lochnagar   ·   Begehbarer Kreiderand   ·   Kein Bauplatz";
@@ -818,7 +818,7 @@ public partial class Main
         else if (Location.ObjectiveTrench(hover))
         {
             int zone = Enumerable.Range(0,Location.Zones.Count).First(i=>Location.Zones[i].Contains(hover));
-            info = $"{(Location.IsWinter ? "Ziel" : "Graben")} {Letter(zone)}   ·   {ZoneStatus(zone)}   ·   Rechtsklick auf die Raute zum Einnehmen";
+            info = $"{(Location.IsVerdun ? Verdun.Names[zone] : Location.IsWinter ? "Ziel" : "Graben")} {Letter(zone)}   ·   {ZoneStatus(zone)}   ·   Rechtsklick auf die Raute zum Einnehmen";
         }
         else if (Location.Board.Trenches.Contains(hover))
         {
@@ -833,7 +833,7 @@ public partial class Main
         else if (session.Selection.Count == 1 &&
             view.Own.FirstOrDefault(p => session.Selection.Contains(p.Id)) is Piece selected &&
             selected.Kind != Kind.HQ && (!selected.Kind.Mobile() || !selected.Ready(view.Tick)))
-            info = $"{Ordnance.Name(selected.Kind,selected.Side)}    {selected.Health} / {selected.Stats.Health}    ·    {selected.Stats.Hint}    ·    Löschtaste   Rückbau";
+            info = $"{Ordnance.Name(selected.Kind,selected.Side,verdun:Location.IsVerdun)}    {selected.Health} / {selected.Stats.Health}    ·    {selected.Stats.Hint}"+(Location.IsVerdun ? "" : "    ·    Löschtaste   Rückbau");
         else if (session.Selection.Count == 1 && ShowStances)
         {
             var unit = view.Own.Single(p => session.Selection.Contains(p.Id));
@@ -869,7 +869,7 @@ public partial class Main
                 extra=$"   ·   Erschöpfung {unit.Fatigue} %   ·   {(unit.Exhausted ? "Marsch & Feuer langsamer" : rest)}";
             }
             if (unit.UnderArtilleryFire(view.Tick)) state="Niedergehalten · "+state;
-            info = $"{(Location.IsWinter && !unit.Carrier ? Ordnance.Name(unit.Kind,unit.Side,true) : unit.Name)}   ·   {unit.Health} / {unit.Stats.Health}   ·   {state}{extra}" +
+            info = $"{((Location.IsWinter || Location.IsVerdun) && !unit.Carrier ? Ordnance.Name(unit.Kind,unit.Side,Location.IsWinter,Location.IsVerdun) : unit.Name)}   ·   {unit.Health} / {unit.Stats.Health}   ·   {state}{extra}" +
                 (unit.CanRelease ? $"   ·   J   {Caption(release)}" : "");
         }
         else if (view.Lines.FirstOrDefault() is ConstructionLine plan && session.Selection.Count==0)
@@ -879,7 +879,7 @@ public partial class Main
             info = p.Kind==Kind.HQ && PracticeObjectives ?
                 $"{p.Stats.Name}   ·   Geschützt   ·   {(WinterPractice ? "Feste Einsatzgruppe" : "Freie Übung ohne Wertung")}" :
                 p.Kind==Kind.HQ && Location.TrenchVictory ? $"{p.Stats.Name}   ·   {p.Stats.Hint}" :
-                $"{(p.Carrier ? p.Stats.Name : Ordnance.Name(p.Kind,p.Side,Location.IsWinter))}    {p.Health} / {p.Stats.Health}    ·    {p.Stats.Hint}";
+                $"{(p.Carrier ? p.Stats.Name : Ordnance.Name(p.Kind,p.Side,Location.IsWinter,Location.IsVerdun))}    {p.Health} / {p.Stats.Health}    ·    {p.Stats.Hint}";
         else if (session.Selection.Count > 0)
             info = $"{session.Selection.Count} ausgewählt     Rechtsklick   Auftrag      S   Halt      Q   Alle Trupps";
         else
@@ -1069,25 +1069,36 @@ public partial class Main
         }
         string title = briefing ? HollowDrill ? $"{Location.Name}   ·   Durch die Mulde" : LinkDrill ? $"{Location.Name}   ·   Verbindung zu B" :
             FireDrill ? $"Feuerwalze   ·   {Location.Name}" : Practice ? "Du steuerst beide Seiten" :
+            Location.IsVerdun ? "Verdun · 7 Uhr · Zermürbung" :
             Location.TrenchVictory ? $"Grabenherrschaft   ·   {Battle.VictoryScore} Punkte" :
             "Zerstöre das gegnerische Hauptquartier" : view.Finished ? view.Outcome : "Pause";
         Title(title, c.X, c.Y - 75, 33, Ivory, true);
         Line(c + new Vector2(-305, -54), c + new Vector2(305, -54), Hairline);
         if (view.Finished)
         {
-            string reason = Location.TrenchVictory ?
+            string reason = view.VerdunStatus?.Reason ?? (Location.TrenchVictory ?
                 $"Grabenherrschaft   ·   {view.Score} zu {view.RivalScore} Punkten   ·   Ziel {Battle.VictoryScore}" :
                 view.Outcome switch
             {
                 "Sieg" => "Das gegnerische Hauptquartier wurde zerstört.",
                 "Niederlage" => "Dein Hauptquartier wurde zerstört.",
                 _ => "Beide Hauptquartiere wurden gleichzeitig zerstört."
-            };
+            });
             Text(reason,c.X,c.Y-(Location.TrenchVictory ? 24 : 7),18,Ivory,true);
-            if (Location.TrenchVictory)
+            if (view.VerdunStatus is { } status)
+                Text($"Eigene Stellungen {view.Control.Count(s=>s==Player)}/7   ·   Verluste {status.Losses}   ·   Reserve {status.Reserves}",c.X,c.Y+15,17,Brass,true);
+            else if (Location.TrenchVictory)
                 DrawResultByTrench(c);
             Text($"{Location.Unit(Player)}   ·   Dauer {TimeSpan.FromSeconds(view.Tick * Session.StepSeconds):hh\\:mm\\:ss}",
                 c.X, c.Y + (Location.TrenchVictory ? 68 : 34), 16, Muted, true);
+        }
+        else if (Location.IsVerdun)
+        {
+            Text(Location.Unit(Player),c.X,c.Y-27,17,Brass,true);
+            Text("Halte alle sieben Orte oder erschöpfe die gegnerische Infanterie.",c.X,c.Y-3,16,Ivory,true);
+            Text("A Froideterre   ·   B Thiaumont   ·   C Fleury   ·   D Vaux-Chapitre",c.X,c.Y+21,16,Ivory,true);
+            Text("Verstärkung über E Douaumont und F Vaux bzw. G Souville",c.X,c.Y+44,16,Brass,true);
+            Text($"A–D 10 s allein halten   ·   E–G {Location.CaptureDuration(Verdun.Souville)/Battle.TicksPerSecond} s   ·   Ohne Zeitlimit",c.X,c.Y+69,14,Muted,true);
         }
         else if (HollowDrill || LinkDrill) DrawDrillBriefing(c);
         else if (FireDrill)

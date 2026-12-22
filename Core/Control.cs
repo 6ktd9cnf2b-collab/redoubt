@@ -31,14 +31,14 @@ public sealed partial class Battle
                 continue;
             }
 
-            // A challenge needs ten uninterrupted seconds. The owner keeps
+            // A challenge needs uninterrupted occupation. The owner keeps
             // income and points until a takeover is actually completed.
             if (alone == null || alone == control[i] || Tick == 0)
                 captures[i] = new(null, 0, blue && gold);
             else
             {
                 int ticks = captures[i].Claimant == alone ? captures[i].Ticks + 1 : 1;
-                if (ticks >= CaptureTicks)
+                if (ticks >= Map.CaptureDuration(i))
                 {
                     control[i] = alone;
                     captures[i] = default;
@@ -48,6 +48,7 @@ public sealed partial class Battle
             }
         }
 
+        if (Map.IsVerdun) { AttritionStep(); return; }
         if (front!=null && Tick>0)
         {
             front=front.Step(control[front.Active]);

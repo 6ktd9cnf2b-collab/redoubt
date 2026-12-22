@@ -47,8 +47,8 @@ läuft die Uhr weiter, solange der andere allein im Abschnitt bleibt.
 
 </details>
 
-In **Redoubt** führst du im Ersten Weltkrieg Trupps an der Somme oder
-in den Waldkarpaten. Mit einem Klick wählst du einen ganzen
+In **Redoubt** führst du im Ersten Weltkrieg Trupps an der Somme,
+vor Verdun oder in den Waldkarpaten. Mit einem Klick wählst du einen ganzen
 Zug in der Seitenleiste. Auf der Karte wählt ein Klick einen Trupp,
 ein Doppelklick seinen ganzen Zug. Gib der Auswahl mit einem **Doppelklick
 auf ein Feld** oder per **Rechtsklick** ein Ziel. Halte die rechte Maustaste
@@ -66,6 +66,20 @@ behält seinen Auftrag bis zum letzten Trupp. **[Automatisch zusammenlegen](docs
 prüft alle eigenen Züge und löst die kleinsten geeigneten Züge zuerst auf.
 In der Übung **Nach Verlusten weiterführen** übst du, den Zug zu bewegen,
 während eine einzelne Wache ihren Posten hält.
+
+## Verdun · 23. Juni 1916
+
+[![Fort Douaumont mit gestaffelten Kuppeln und dem Graben vor dem Eingang](docs/Verdun-Douaumont.jpg)](docs/Verdun-1916.md)
+
+Unter **Gefecht → Verdun 1916** wählst du Frankreich oder das Deutsche Reich.
+Auf 180 × 90 Feldern wird gleichzeitig um sieben Stellungen gekämpft.
+Halte deine rückwärtigen Forts, damit Verstärkungen eintreffen. Die Partie
+endet, sobald eine Seite alle sieben Orte hält oder keine Infanterie mehr
+einsetzen kann. Es gibt kein Zeitlimit. Plane für diese erste Fassung
+eine zusammenhängende Sitzung ein. Das Speichermenü folgt später.
+
+[Spielregeln](docs/Spielhandbuch.md#zermürbung-bei-verdun) ·
+[Historische Quellen, Karte und Spielproben](docs/Verdun-1916.md)
 
 ## Karpatenwinter 1915
 
@@ -122,8 +136,8 @@ alle sechs Orte sofort spielen. Probiere in **Beaumont-Hamel**, **Pozières**
 und **Serre** auch die Grabenabschnitte aus. Am **Uschok-Pass** stehen
 die Aufstellungen für Passangriff, Nachschub und Rückzug bereit.
 
-Unter [**Regeln**](docs/Spielhandbuch.md#freie-regeln) kannst du auf allen
-Karten und in jeder Spielweise Beschuss, Wetter, Häuser, MG-Sektoren und
+Unter [**Regeln**](docs/Spielhandbuch.md#freie-regeln) kannst du an der
+Somme und am Uschok-Pass Beschuss, Wetter, Häuser, MG-Sektoren und
 Durchgänge einzeln einschalten. Je nach Stufe schlägt alle 10, 7, 4 oder
 2 Spielsekunden eine Granate auf einem zufälligen Feld ein. Bei
 **Trommelfeuer** wechselt der Abstand zwischen 0,5 und 1 Spielsekunde.

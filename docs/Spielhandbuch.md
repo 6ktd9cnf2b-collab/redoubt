@@ -13,20 +13,21 @@ Unter **Details** findest du die ausführliche Spielauswahl.
 
 | Was möchtest du tun? | Kapitel |
 | --- | --- |
-| Eine Partie einrichten | [Spielweisen](#fünf-spielweisen) · [Freie Regeln](#freie-regeln) · [1 gegen 1](#1-gegen-1-im-netzwerk) · [Die Somme](#kampagne-die-somme) · [Karpatenwinter 1915](#kampagne-karpatenwinter-1915) · [Ton](#ton-und-lautstärke) · [Grabenherrschaft](#grabenherrschaft) · [Computergegner](#computergegner) |
+| Eine Partie einrichten | [Spielweisen](#sechs-spielweisen) · [Verdun](#zermürbung-bei-verdun) · [Freie Regeln](#freie-regeln) · [1 gegen 1](#1-gegen-1-im-netzwerk) · [Die Somme](#kampagne-die-somme) · [Karpatenwinter 1915](#kampagne-karpatenwinter-1915) · [Ton](#ton-und-lautstärke) · [Grabenherrschaft](#grabenherrschaft) · [Computergegner](#computergegner) |
 | Die Steuerung lernen | [Übungsheft](#übungsheft) · [Freie Übung](#freie-übung) · [Tastenbelegung](#tastenbelegung) · [Kamera und Pause](#kamera-und-pause) |
 | Trupps führen | [Taktikübersicht](Taktik.md) · [Gruppen und Befehle](#gruppen-und-befehle) · [Zugführung](#einen-zug-führen-lassen) · [Autonomie](#autonomie-der-eigenen-bodentrupps) · [Sanitätsdienst](#sanitätsdienst) |
 | Die Basis ausbauen | [Einheiten und Bauten](#einheiten-und-bauten) · [Ausbildung](#kaserne-und-warteschlange) · [Baubereiche](#baubereiche) · [Reparaturen](#befestigungen-und-reparaturen) |
 
-## Fünf Spielweisen
+## Sechs Spielweisen
 
 | Spielweise | Ziel | Wer kontrolliert die markierten Gebiete? |
 | --- | --- | --- |
 | HQ-Gefecht | Das gegnerische Hauptquartier zerstören und das eigene schützen. | A und B gehören der Seite, die dort allein steht. Leere und umkämpfte Zonen sind neutral. |
 | Grabenherrschaft | Mit drei Gräben um 300 Punkte spielen. Beide HQs bleiben unzerstörbar. | Zehn Sekunden ohne Gegner im Abschnitt sichern den Besitz bis zur Rückeroberung. |
+| [Zermürbung bei Verdun](#zermürbung-bei-verdun) | Halte alle sieben Orte oder erschöpfe die gegnerische Infanterie. | A–D brauchen 10 Sekunden, E–G zwei Minuten alleinige Besetzung. |
 | [Wechselnde Front](#wechselnde-front) | Zwei Runden gewinnen. | In jeder Runde zählt die Besitzzeit an einem anderen Graben. |
 | Kampagnen | Spiele die fünf Missionen an der [Somme](#kampagne-die-somme) oder drei am [Uschok-Pass](#kampagne-karpatenwinter-1915). | Die Einweisung nennt Ziel und Zeitlimit. |
-| Üben | Auf allen sechs Karten beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | Die freie Übung hat keine Siegbedingung. Im Heft steht das Regelwerk bei der Aufgabe. |
+| Üben | Auf den fünf Somme-Karten und am Uschok-Pass beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | Die freie Übung hat keine Siegbedingung. Im Heft steht das Regelwerk bei der Aufgabe. |
 
 Unter **Gefecht** kannst du auf jeder Somme-Karte alle drei Gefechtsarten
 spielen. Am **Uschok-Pass** wählst du zwischen **Grabenherrschaft** und
@@ -36,9 +37,38 @@ Einsatzgruppe bleibt fest und die Gefechtsstände sind geschützt.
 HQ-Gefecht, Grabenherrschaft und freie Übung haben kein Zeitlimit. Fallen im HQ-Gefecht beide Hauptquartiere im
 selben Schritt, endet die Partie unentschieden.
 
+### Zermürbung bei Verdun
+
+Wähle **Gefecht → Verdun 1916** und deine Seite. Der erste Angriff läuft
+am Morgen des 23. Juni. Vier Infanteriezüge und eine Batterie stehen auf
+jeder Seite bereit. Nach der Einweisung kannst du in der taktischen Pause
+deine Befehle planen. Spiele in einer Sitzung,
+bis die Partie entschieden ist. Das Speichermenü ist noch in Arbeit.
+
+![Französische Infanterie im Kampf um Fleury](Verdun-Front.jpg)
+
+Die vier vorderen Ziele Froideterre (A), Thiaumont (B), Fleury (C) und
+Vaux-Chapitre (D) gehören zunächst Frankreich. Die französische Reserve
+erreicht dich über Souville (G), die deutsche über Douaumont (E) oder
+Vaux (F). Halte mindestens einen eigenen Zugang. Jede Minute treffen
+bis zu sechs Trupps ein, solange du noch Reserven und freie Plätze hast.
+Rechts oben stehen die verbleibende Reserve und die Wartezeit.
+Bei Verlust des letzten Trupps wird die nächste Welle vorgezogen.
+
+Gib einem Zug den Auftrag, die markierte Stellung einzunehmen. Bei den
+Werken zählt der Graben am Eingang. Rückt der Gegner in den Graben nach,
+beginnt die Einnahme erst nach seinem Abzug wieder von vorn. Du darfst
+eine eroberte Stellung verlassen. Erst die abgeschlossene Rückeroberung
+wechselt den Besitzer. Die Forts blockieren den direkten Weg und die Sicht.
+
+Eine Führung bringt keine Punkte. Bei einer festgefahrenen Front kannst du
+ohne Zeitlimit weiterkämpfen. Sind beide Seiten im selben Schritt ohne
+einsetzbare Infanterie, endet das Gefecht unentschieden. Einzelheiten und
+Messungen stehen im [Dossier zu Verdun](Verdun-1916.md).
+
 ### 1 gegen 1 im Netzwerk
 
-Alle sechs Orte stehen euch sofort offen. Der Einladende bestimmt
+Die fünf Somme-Karten und der Uschok-Pass stehen euch sofort offen. Der Einladende bestimmt
 die Karte, die Spielart und seine Seite.
 
 | Ort | Spielarten im Duell |
@@ -109,7 +139,7 @@ keine unveränderte Software. Mehr über [Schutz und Datenmenge](Netzwerk.md).
 
 Wähle **Regeln** vor dem Start. Auf der Winterkarte findest du den Schalter
 unten, im Übungsheft im Kartenbild. Die fünf Optionen sind anfangs aus.
-Du kannst sie auf allen sechs Karten kombinieren. Die Auswahl gilt bis zur
+Du kannst sie auf den fünf Somme-Karten und am Uschok-Pass kombinieren. Die Auswahl gilt bis zur
 nächsten Änderung oder bis zum Beenden des Spiels. Sie gilt auch für beide
 Feldzüge, das Zugbuch, die Einführung, die Kartenübungen und die Aufgaben
 im Heft. Im Duell bestätigen beide die Auswahl des Gastgebers.
@@ -502,7 +532,7 @@ Du kannst bei jedem Zoom Trupps auswählen und Befehle erteilen.
 Die freie Fläche unter der Gebäudeliste gehört zum Spielfeld.
 Unten links bleibt die Minikarte sichtbar. Halte **Tab** für die taktische Karte.
 
-Grabenherrschaft gibt es gegen den Computer auf allen sechs Karten, im
+Grabenherrschaft gibt es gegen den Computer auf den fünf Somme-Karten und am Uschok-Pass, im
 Duell in Beaumont-Hamel, Pozières und Serre. Die zusätzlichen Abschnitte
 in La Boisselle, Longueval und am Uschok-Pass sind fiktive Spielvarianten.
 Drei Gräben im Mittelfeld ersetzen die bisherigen Zonen.
@@ -728,7 +758,7 @@ Bestzeit aus. Menschliche Versuche fließen nicht ins KI-Training ein.
 
 ### Freie Übung
 
-Unter **Üben** kannst du sofort an allen sechs Orten üben.
+Unter **Üben** kannst du sofort an der Somme und am Uschok-Pass üben.
 Wähle die Karte, gegebenenfalls die Variante, deine Startseite und
 **Übung starten**. Wenn du aus der Kampagnenauswahl, einem Duell oder
 einem Grabenmodus zu **Üben** wechselst, ist die passende Karte vorausgewählt.

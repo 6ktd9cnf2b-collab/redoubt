@@ -18,6 +18,7 @@ public static partial class BattlePlanner
         if (!game.Rules.Computer || game.Paused || game.Finished || decision%interval != 0)
             return;
         var view = game.Observe(side);
+        if (game.Map.IsVerdun) { VerdunOrders(game,view); return; }
         // Periodically reorganize depleted formations before issuing fresh orders.
         if (decision%(8*Battle.TicksPerSecond)==0 && !game.IsLesson && view.Platoons.Length>1 &&
             game.Campaign?.Duel!=true && game.Campaign?.Player!=side &&

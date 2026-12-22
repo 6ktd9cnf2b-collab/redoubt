@@ -20,7 +20,7 @@ internal sealed partial class FigureMesh
     private readonly record struct Ring(float Y, float Width, float Depth, float Z = 0, float X = 0);
     private readonly record struct Section(Vector3 At, float Width, float Depth);
     private readonly record struct FigureKey(Kind Type, Side Side, Quality Quality, Part Part,
-        int Grade, bool Bayonet, bool Winter, bool Carrier);
+        int Grade, bool Bayonet, bool Winter, bool Carrier, bool French);
     private readonly Dictionary<FigureKey, Mesh> cache = [];
     private readonly ShaderMaterial finish = new() { Shader = GD.Load<Shader>("res://Uniform.gdshader") };
     private readonly SurfaceTool tool = new();
@@ -40,17 +40,24 @@ internal sealed partial class FigureMesh
     }
 
     public Mesh Get(Kind type, Side side, Quality level, Part part = Part.Torso, int grade = 0,
-        bool bayonet = false, bool winter = false, bool carrier = false)
+        bool bayonet = false, bool winter = false, bool carrier = false, bool french = false)
     {
         bayonet &= !winter && type==Kind.Infantry && part==Part.Torso;
         carrier &= winter && part==Part.Torso;
         if (part != Part.Torso)
             type = Kind.Infantry;
-        var key = new FigureKey(type, side, level, part, 0, bayonet, winter, carrier);
+        var key = new FigureKey(type, side, level, part, 0, bayonet, winter, carrier, french);
         if (cache.TryGetValue(key, out var existing))
             return existing;
         quality = level;
-        Palette(!winter && side == Side.Blue);
+        Palette(!winter && !french && side == Side.Blue);
+        if (french)
+        {
+            wool=new("72899b");
+            seam=new("566e84");
+            trim=new("627c90");
+            coatEdge=new("889cac");
+        }
         if (winter)
         {
             wool = new(side == Side.Blue ? "637787" : "8a7057");
@@ -65,6 +72,17 @@ internal sealed partial class FigureMesh
         region = Region.Legs;
         switch (part)
         {
+            case Part.Torso when french:
+                region=Region.Coat;
+                Garment("Horizon");
+                region=Region.Head;
+                Head("Adrian");
+                region=Region.Upper;
+                Arms(false);
+                region=Region.Prop;
+                Garment("Lebel");
+                if (bayonet) Blade(78);
+                break;
             case Part.Torso when winter:
                 region = Region.Coat;
                 Garment($"Greatcoat{side}");

@@ -415,7 +415,7 @@ def shield(m, name):
     # Tall split upper plate on the British field gun, folding German
     # wings, lower cutaway for wheels, open central slot for elevation.
     top = {'LightBlue':.41,'LightGold':.354,'FieldBlue':.441,
-           'FieldGold':.393,'HeavyGold':.48}[name]
+           'FieldGold':.393,'HeavyGold':.48,'French75':.395}[name]
     slit = .081 if heavy else .054
     width = track+(.07 if blue else .058)
     z = -.127 if light else -.139

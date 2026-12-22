@@ -105,6 +105,9 @@ public partial class Main : Node3D
         {
             Battle CreateMatch()
             {
+                if (benchmark && args.Contains("--front") && (args.Contains("--grossversuch") || args.Contains("--vergleichsfeld")))
+                    return LargeTrial.Create(Location,args.Contains("--doppelt") ? 48 : 24);
+                if (Location.IsVerdun) return new Battle(Location,23061916);
                 if (Location.IsJournal) return Battle.JournalBattle(Checkpoint,Location);
                 if (args.Contains("--hangtest")) return Redoubt.Practice.SerreAscent();
                 if (Comparison!=null || Stage?.Training==true) return Stage!.Create(InitialSide,1916,Comparison=='A' || FixedPlan);
@@ -222,7 +225,7 @@ public partial class Main : Node3D
             child.QueueFree();
         }
         actions.Visible = Stopped;
-        PausePolicy.Root.Visible=Connection==null && Comparison==null && !Location.IsWinter && Stopped && !session.Ended;
+        PausePolicy.Root.Visible=Connection==null && Comparison==null && !Location.IsWinter && !Location.IsVerdun && Stopped && !session.Ended;
         float bottom=DialogOffset+ReportSize.Y*.5f;
         actions.OffsetTop = bottom-75;
         actions.OffsetBottom = actions.OffsetTop+45;
@@ -325,7 +328,7 @@ public partial class Main : Node3D
 
     private void ResetAttempt()
     {
-        if (!Location.IsWinter) Policy.Bind(session.Match);
+        if (!Location.IsWinter && !Location.IsVerdun) Policy.Bind(session.Match);
         slow = false;
         recordMessage = "";
         MarchTrials=null;
@@ -520,7 +523,7 @@ public partial class Main : Node3D
                 if (previousReason!=Policy.Reason && duel==null)
                 {
                     Notify(Policy.Status);
-                    if (!Location.IsWinter && !Policy.Active) Policy.Bind(session.Match);
+                    if (!Location.IsWinter && !Location.IsVerdun && !Policy.Active) Policy.Bind(session.Match);
                 }
                 var previous = view;
                 view = session.View;

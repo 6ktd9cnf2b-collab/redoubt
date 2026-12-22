@@ -55,7 +55,8 @@ public sealed partial class Battle
     {
         if (!practice)
         {
-            if (map.WinterExercise) DeployPlatoons();
+            if (map.IsVerdun) DeployVerdun();
+            else if (map.WinterExercise) DeployPlatoons();
             return;
         }
         if (map.IsWinter) PrepareWinter(CampaignMission.Winter[setup].Id);
@@ -65,8 +66,10 @@ public sealed partial class Battle
     internal Battle(Scenario map, int seed, bool practice, IEnumerable<Deployment> starts)
         : this(map,seed,practice ? BattleRules.FreePractice : BattleRules.Regular,starts) { }
 
-    internal Battle(Scenario map, int seed, BattleRules rules, IEnumerable<Deployment> starts)
+    internal Battle(Scenario map, int seed, BattleRules rules, IEnumerable<Deployment> starts,
+        int reserves=InitialReserves)
     {
+        replacements=[reserves,reserves];
         if (rules.Computer && rules.SwitchSides)
             throw new ArgumentException("Mit Computergegner ist kein Seitenwechsel möglich.");
         // A stable opening for both sides in a replay. Varying the plan
@@ -110,7 +113,7 @@ public sealed partial class Battle
             BatteryNumber = kind.Artillery() ? (batteryNumber>0 ? batteryNumber : FreeBatteryNumbers(side).FirstOrDefault(nextId+1)) : 0,
             Stats = Map.Info(kind), Weather=weather, InFog=conditions==Conditions.Fog,
             Mount=Options.Sectors && kind==Kind.Nest ? GunMount.Initial(side) : null,
-            SightGround=Map.IsHollow ? new(Map,board) : null,
+            SightGround=Map.GroundSight ? new(Map,board) : null,
             Opposite = kind==Kind.Factory ? Footprint.Site(kind,cell).Opposite :
                 kind==Kind.HQ && Map.Headquarters(side).Opposite!=cell
                 ? Map.Headquarters(side).Opposite : null,
@@ -167,6 +170,7 @@ public sealed partial class Battle
         return new BattleView(Map, side, Tick, supply[(int)side], Income(side), own, contacts,
             [.. control], effects, new HashSet<Cell>(breaches), Finished, result)
         {
+            VerdunStatus=Map.IsVerdun ? Status(side) : null,
             Whiteout=weather?.Storm(Tick)==true,
             Options=Options, Weather=conditions,
             Forecast=changeAt>Tick && changeAt-Tick<=5*TicksPerSecond ? nextConditions : null,
@@ -201,6 +205,7 @@ public sealed partial class Battle
 
     public static string? PlacementError(BattleView view, Kind kind, Cell cell)
     {
+        if (view.Map.IsVerdun) return FortReserves;
         if (view.Map.IsJournal) return "Im Zugbuch ist die Einsatzgruppe vorgegeben";
         if (view.Map.IsWinter) return FixedRoster;
         if (!kind.Trained() && !Roster.Menu.Contains(kind))
@@ -325,6 +330,7 @@ public sealed partial class Battle
 
     public string? Dismantle(Side side, int id)
     {
+        if (Map.IsVerdun) return "Feste Aufstellung bei Verdun";
         if (Map.IsJournal) return "Im Zugbuch ist die Einsatzgruppe vorgegeben";
         if (Map.IsWinter) return FixedRoster;
         if (Paused || Finished || !pieces.TryGetValue(id, out var piece) || piece.Side != side ||
@@ -684,7 +690,7 @@ public sealed partial class Battle
             if (piece.Assignment is RetreatToPost && queue.TryGetValue(id,out var delay) &&
                 Tick-delay.Since>=TicksPerSecond && delay.Next!=goal)
                 known.Add(delay.Next);
-            var corners=Map.IsHollow ? Blocked(piece,View(piece.Side)) :
+            var corners=Map.GroundSight ? Blocked(piece,View(piece.Side)) :
                 hidden.Length==0 ? occupied : new HashSet<Cell>(occupied);
             foreach (var guard in hidden)
                 if (guard.Side!=piece.Side) corners.Remove(guard.Cell);
@@ -1018,7 +1024,7 @@ public sealed partial class Battle
         if (collapsed != null)
         {
             board = board.WithoutWalls(collapsed);
-            if (Map.IsHollow)
+            if (Map.GroundSight)
                 foreach (var unit in pieces.Values)
                     pieces[unit.Id]=unit with { SightGround=new(Map,board) };
         }
@@ -1110,6 +1116,7 @@ public sealed partial class Battle
                 foreach (var group in groups.Values.Where(g=>g.Contact?.Enemy==victim.Id))
                     groups[group.Number]=Recall(group);
             }
+            if (Map.IsVerdun && victim.Kind.Captures()) fallen[(int)victim.Side]++;
             RemoveTraining(victim);
             pieces.Remove(victim.Id);
             LostMember(victim);

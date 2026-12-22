@@ -45,7 +45,7 @@ public sealed partial class Battle
         // Check every branch from inside, including bends obscured by smoke.
         var observers=view.Own.Where(p=>p.Kind.GroundTroop() && p.Observing(Tick) && line.Contains(p.Cell)).ToArray();
         var remaining=sweep.Remaining.RemoveAll(c=>!defenders.Any(t=>t.Cell==c) &&
-            observers.Any(p=>p.Cell.Within(c,2) && (!Map.IsHollow || p.Sees(c,Tick)) && ClearSight(p.Cell,c)));
+            observers.Any(p=>p.Cell.Within(c,2) && (!Map.GroundSight || p.Sees(c,Tick)) && ClearSight(p.Cell,c)));
         foreach (var target in defenders)
             if (!remaining.Contains(target.Cell)) remaining=remaining.Add(target.Cell);
         var nest=troops.Length==0 ? null : view.Contacts.Where(t=>t.Kind==Kind.Nest && t.Ready(Tick) &&

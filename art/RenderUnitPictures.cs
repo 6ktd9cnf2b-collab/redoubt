@@ -53,8 +53,8 @@ internal static class RenderUnitPictures
                 var (kind,flag)=Tiles[i];
                 bool winter=flag is Flag.AustriaHungary or Flag.Russia;
                 var side=flag is Flag.BlackWhiteRed or Flag.Russia ? Side.Gold : Side.Blue;
-                body.Mesh=kind.GroundTroop() ? soldiers.Get(kind,side,FigureMesh.Quality.Fine,winter:winter) :
-                    models.Get(kind,side,FigureMesh.Quality.Fine,kind.Barrier() ? 5 : 0,winter:winter);
+                body.Mesh=kind.GroundTroop() ? soldiers.Get(kind,side,FigureMesh.Quality.Fine,winter:winter,french:flag==Flag.France) :
+                    models.Get(kind,side,FigureMesh.Quality.Fine,kind.Barrier() ? 5 : 0,winter:winter,french:flag==Flag.France);
                 if (kind.GroundTroop())
                     Portrait(body,camera,kind);
                 else

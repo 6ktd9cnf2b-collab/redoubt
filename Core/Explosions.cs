@@ -77,10 +77,10 @@ public sealed partial class Battle
     {
         // A gun can fire at a reported coordinate. To discover the target
         // itself it needs the same line of sight as any ground observer.
-        if (Map.IsHollow && observer.Kind.Artillery() && !spotting) return true;
+        if (Map.GroundSight && observer.Kind.Artillery() && !spotting) return true;
         if (ClearLineRequired && !spotting && !observer.Kind.Artillery() &&
             !observer.Sees(target.Nearest(observer.Cell),Tick)) return false;
-        if (Map.IsHollow || Options.Weather!=0 || Options.Sectors || Options.Facilities) return ClearSight(observer.Nearest(target.Cell),target.Nearest(observer.Cell));
+        if (Map.GroundSight || Options.Weather!=0 || Options.Sectors || Options.Facilities) return ClearSight(observer.Nearest(target.Cell),target.Nearest(observer.Cell));
         if (haze.Count==0 || !target.Kind.GroundTroop() && !observer.Kind.GroundTroop())
             return true;
         var from = observer.Nearest(target.Cell);

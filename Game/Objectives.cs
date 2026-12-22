@@ -12,21 +12,22 @@ public partial class Main
     // the objective plate. Leave the entire countdown hit box clear of F3.
     internal Vector2 ZoneBadge(int i) =>
         new(Size.X*.5f - (PracticeObjectives ? 68 : 0) +
-            (i-(Location.Zones.Count-1)*.5f)*(Location.TrenchVictory ? 78 : 46),
+            (i-(Location.Zones.Count-1)*.5f)*(Location.IsVerdun ? 49 : Location.TrenchVictory ? 78 : 46),
             Location.TrenchVictory ? 24 : 30);
 
     // Keep progress arcs, the active front and contested badges clear of the frame.
     private int HeaderRadius => view.Front!=null ? 13 : Location.TrenchVictory ? 14 : 20;
     private static readonly Vector2 HeaderContestOffset=new(16,-8);
 
-    private static int Remaining(CaptureState capture) =>
-        Mathf.CeilToInt((Battle.CaptureTicks-capture.Ticks)*Session.StepSeconds);
+    private int Remaining(CaptureState capture,int zone) =>
+        Mathf.CeilToInt((Location.CaptureDuration(zone)-capture.Ticks)*Session.StepSeconds);
 
     internal string Countdown(int i)
     {
         if (!Location.TrenchVictory || view.Captures[i] is not { Contested:false, Claimant:Redoubt.Side taking } capture)
             return "";
-        return $"{(taking==Player ? "Du" : "Gegner")} {Remaining(capture)} s";
+        if (Location.IsVerdun) return $"{Remaining(capture,i)} s";
+        return $"{(taking==Player ? "Du" : "Gegner")} {Remaining(capture,i)} s";
     }
 
     private void HeaderObjective(int i)
@@ -82,6 +83,7 @@ public partial class Main
     internal Vector2 MiniBadge(int i)
     {
         var spot = MiniPoint(Location.Zones[i].Cell);
+        if (Location.IsVerdun) return spot.Clamp(MiniMap.Position+Vector2.One*9,MiniMap.End-Vector2.One*9);
         if (Location.IsWinter) return new(spot.X,Math.Max(MiniMap.Position.Y+10,spot.Y-12));
         // Keep the starting formation clear. Pin the labels to the far side
         // of the trenches so they never jump when selection or orders change.
@@ -100,7 +102,7 @@ public partial class Main
         for (int i=0; i<Location.Zones.Count; i++)
         {
             if (point.DistanceSquaredTo(ZoneBadge(i)) <= 22*22 ||
-                Location.TrenchVictory && new Rect2(ZoneBadge(i).X-38,38,76,21).HasPoint(point))
+                Location.TrenchVictory && new Rect2(ZoneBadge(i).X-(Location.IsVerdun ? 24 : 38),38,Location.IsVerdun ? 48 : 76,21).HasPoint(point))
                 return i;
             if (blueprint!=null || Targeting || expanded!=null) continue;
             if (MiniMap.HasPoint(point) && point.DistanceSquaredTo(MiniBadge(i)) <= 8*8) return i;
@@ -120,7 +122,7 @@ public partial class Main
         if (capture.Contested) return owner + "   ·   Umkämpft";
         if (capture.Claimant == null) return owner;
         string remaining = i==1 && session.Match.Campaign?.Serre!=null ?
-            Seconds(Battle.CaptureTicks-capture.Ticks) : $"{Remaining(capture)} s";
+            Seconds(Battle.CaptureTicks-capture.Ticks) : $"{Remaining(capture,i)} s";
         string who = capture.Claimant == Player ? "Eigene Einnahme" : "Gegner übernimmt";
         return $"{owner}   ·   {who} in {remaining}";
     }
@@ -150,7 +152,7 @@ public partial class Main
         }
         else if (capture.Claimant != null)
         {
-            float progress = (float)capture.Ticks/Battle.CaptureTicks;
+            float progress = (float)capture.Ticks/Location.CaptureDuration(i);
             canvas.DrawArc(center,size+2,-Mathf.Pi/2,Mathf.Tau*progress-Mathf.Pi/2,40,
                 capture.Claimant==Player ? Mine : Enemy,3,true);
         }
@@ -227,7 +229,7 @@ public partial class Main
             ZoneMarker(i,marker,17);
             if (Pixels < 32) continue;
             string detail = PozieresTrenchMatch && view.Control[i]==null && view.Captures[i] is { Contested:false, Claimant:not null } timer
-                ? $"{Remaining(timer)} s" : ZoneStatus(i);
+                ? $"{Remaining(timer,i)} s" : ZoneStatus(i);
             if (PozieresTrenchMatch && view.Captures[i].Claimant is Redoubt.Side taking)
                 tint = taking==Player ? Mine : Enemy;
             var label=ObjectiveLabel(marker,detail);

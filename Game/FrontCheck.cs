@@ -106,7 +106,21 @@ public partial class Main
         if (trenchC && (!PozieresTrenchMatch || platoons))
             throw new ArgumentException("Frontmessung an Graben C benötigt --pozieres ohne --zuege");
         int zone,force;
-        if (Exercise?.Start.Id==LessonBook.Mass)
+        if (Location.IsVerdun || args.Contains("--grossversuch") || args.Contains("--vergleichsfeld"))
+        {
+            zone=Location.IsVerdun ? 2 : Location.Zones.Count/2;
+            if (Location.IsVerdun)
+            {
+                troops.CheckForts(view);
+                foreach (var side in sides)
+                    if (battle.DirectPlatoon(side,3,Mission.Capture,zone:zone) is string failure)
+                        throw new Exception(failure);
+                for (int step=0;step<18;step++) session.Step();
+                view=session.View;
+            }
+            force=sides.Sum(s=>battle.Observe(s).Own.Count(p=>p.Kind.GroundTroop()));
+        }
+        else if (Exercise?.Start.Id==LessonBook.Mass)
         {
             zone=1;
             platoons=!Exercise.Start.Unbound;
@@ -178,8 +192,10 @@ public partial class Main
                 .ThenByDescending(i=>view.Own.Concat(view.Contacts).Count(p=>p.Cell.Within(Location.Zones[i].Cell,6)))
                 .First();
         }
-        camera.Size = 10;
+        float span=args.Contains("--uebersicht") ? overview : args.Contains("--nahsicht") ? 2 : 10;
         Center(Location.Zones[zone].Cell);
+        camera.Size = span;
+        Aim();
         briefing = false;
         hud.QueueRedraw();
         if (output!=null && OS.GetCmdlineUserArgs().Contains("--grabenfilm"))
@@ -234,7 +250,7 @@ public partial class Main
             if (fixedClock) _Process(1d/hz);
             await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
             checkOutput();
-            if ((!pan && camera.Transform!=pose) || camera.Size!=10)
+            if ((!pan && camera.Transform!=pose) || camera.Size!=span)
                 throw new Exception("Kamera während der Frontmessung verschoben");
         }
         for (int i=0; i<45; i++)
@@ -380,6 +396,29 @@ public partial class Main
             Aim();
             troops.Update(view,false,0,camera.Size);
             await SaveFigures(output,$"{Location.Name}-Front-Nah");
+            if (Location.IsVerdun)
+            {
+                foreach (var work in Verdun.Forts)
+                {
+                    Center(work.Center);
+                    yaw=.15f;
+                    camera.Size=6;
+                    Aim();
+                    troops.Update(view,false,0,camera.Size);
+                    await SaveFigures(output,$"Verdun-{Verdun.Names[work.Zone]}");
+                }
+                Center(Verdun.Forts.Single(f=>f.Zone==Verdun.Douaumont).Center);
+                yaw=-.62f;
+                camera.Size=3.65f;
+                Aim();
+                troops.Update(view,false,0,camera.Size);
+                await SaveFigures(output,"Verdun-Kasematten");
+                camera.Size=overview;
+                yaw=0;
+                Aim();
+                troops.Update(view,false,0,camera.Size);
+                await SaveFigures(output,"Verdun-Karte");
+            }
         }
         return $"{report}\nFRONTDATEN {data}";
     }
