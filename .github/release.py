@@ -76,8 +76,15 @@ def check_runtime(paths):
 
 def test_mac(app, test, success, *args):
     # The sandbox cannot write a log in the runner's checkout. Read stdout.
-    result = subprocess.run([app / "Contents/MacOS/Redoubt", "--headless", "--", test, *args],
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+    # The 17 network cases alone play 17 × 18 quarter-second turns in real
+    # time. Allow for scene changes and handshakes on the Intel runner too.
+    timeout = 240 if test == "--netzwerktest" else 120
+    try:
+        result = subprocess.run([app / "Contents/MacOS/Redoubt", "--headless", "--", test, *args],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+    except subprocess.TimeoutExpired as error:
+        print((error.stdout or b"").decode("utf-8", errors="replace"), flush=True)
+        raise
     report = result.stdout.decode("utf-8", errors="replace")
     print(report)
     if result.returncode or success not in report or "ERROR:" in report:
