@@ -38,6 +38,8 @@ public sealed record PlatoonOrder(Mission Task, Cell Goal, Cell? Return = null, 
 public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray<Kind> Strength,
     PlatoonOrder? Order = null, int? Replacement = null)
 {
+    // Stable across losses, reassignment of the formation anchor and changes of strength.
+    public int Identity { get; init; }
     public const int Limit = 12;
     public const int PerSide = 10;
     public const int Radius = 6;
@@ -64,10 +66,8 @@ public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray
     };
     public string Status(BattleView view)
     {
-        if (Leader==null)
-            return Replacement!=null && view.Members(Number).Any(p=>p.Waiting) ? "Ersatz wartet" :
-                Replacement!=null ? "Ersatz unterwegs" : view.Pending(Number,Kind.Officer)>0 ?
-                "Ersatz bestellt" : "Offizier gefallen";
+        if (!view.Members(Number).Any(p=>p.CanTakeMission))
+            return "Alle Trupps gebunden";
         var officer = view.Own.Single(p=>p.Id==Leader);
         if (Order?.Task==Mission.Retreat && officer.Withdrawing)
         {
@@ -133,8 +133,6 @@ public partial record BattleView
 
     public IEnumerable<Batch> Missing(Platoon group)
     {
-        if (group.Leader==null && group.Replacement==null && Pending(group.Number,Kind.Officer)==0)
-            yield return new(Kind.Officer,1,group.Number);
         foreach (var kind in group.Strength.Distinct())
         {
             int need = Vacancies(group,kind);
@@ -146,6 +144,7 @@ public partial record BattleView
 public sealed partial class Battle
 {
     private readonly Dictionary<int,Platoon>[] platoons = [[],[]];
+    private int nextPlatoonId;
     private const string AllPlatoonsTaken = "Höchstens zehn Züge pro Seite";
 
     // BattleView hides bunker routes and shortens reaction deadlines. Never
@@ -222,7 +221,7 @@ public sealed partial class Battle
     {
         if (officer.PlatoonNumber==null)
             pieces[officer.Id] = Attach(officer,group.Number);
-        platoons[(int)officer.Side][group.Number] = group;
+        platoons[(int)officer.Side][group.Number] = group.Identity==0 ? group with { Identity=++nextPlatoonId } : group;
     }
 
     public string? TrainForOfficer(Side side, int officerId, Kind kind, int count=1)
@@ -263,7 +262,8 @@ public sealed partial class Battle
             slots = slots.Remove(pieces[id].Kind);
             pieces[id] = Attach(pieces[id],null);
         }
-        groups[number] = group with { Strength=slots };
+        var remaining=PlatoonMembers(side,number).ToArray();
+        if (remaining.Length>0) groups[number] = WithAnchor(group with { Strength=slots },remaining);
         // Vacant roster positions cannot keep a leaderless platoon alive.
         // The same cancellation rules apply as after the last casualty.
         if (slots.IsEmpty || !pieces.Values.Any(p=>p.Side==side && p.PlatoonNumber==number))
@@ -348,13 +348,23 @@ public sealed partial class Battle
             RemovePlatoon(lost.Side,number);
             return;
         }
-        if (group.Replacement==lost.Id)
-            groups[number] = group with { Replacement=null };
-        if (group.Screen!=null || group.Bound!=null || group.Guard!=null) groups[number]=LeaveDetail(group,lost.Id);
-        if (group.Leader!=lost.Id) return;
-        groups[number] = group with { Leader=null, Rally=lost.Cell, Contact=null, Returning=null,
-            ReleasedEnemy=null, Decision=null, Bound=null, Guard=null, Regrouping=[] };
-        foreach (var member in pieces.Values.Where(p=>p.Side==lost.Side && p.PlatoonNumber==number))
-            pieces[member.Id] = member with { Station=null, Joining=false, Waiting=false, AidBase=member.Cell };
+        group=LeaveDetail(group,lost.Id);
+        groups[number]=WithAnchor(group,PlatoonMembers(lost.Side,number).ToArray());
+    }
+
+    // A real member supplies a reachable position, never a separate unit.
+    // Keep a stable reference during a manoeuvre. On loss or reassignment
+    // prefer the largest local cluster and avoid detached and returning troops.
+    private static Platoon WithAnchor(Platoon group,Piece[] members)
+    {
+        bool Main(Piece p) => p.CanTakeMission && !p.Joining && group.Screen?.Includes(p)!=true;
+        var current=members.FirstOrDefault(p=>p.Id==group.Leader);
+        if (current!=null && Main(current)) return group;
+        var free=members.Where(Main).ToArray();
+        if (free.Length==0) free=members.Where(p=>p.CanTakeMission).ToArray();
+        if (free.Length==0) free=members;
+        var anchor=free.MinBy(p=>(-free.Count(q=>q.Cell.Within(p.Cell,Platoon.Radius)),
+            p.Kind.SupportRole(),p.Cell.Distance(group.Rally),p.Id))!;
+        return current==anchor ? group : group with { Leader=anchor.Id,Rally=anchor.Cell };
     }
 }

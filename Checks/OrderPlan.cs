@@ -2,8 +2,46 @@ using Redoubt;
 
 internal static partial class PlatoonChecks
 {
+    private static void AnchorLoss()
+    {
+        foreach (var side in new[]{Blue,Gold})
+        foreach (var level in Enum.GetValues<Autonomy>())
+        foreach (var job in new[]{ Mission.Position,Mission.Capture,Mission.Retreat })
+        {
+            var game=Field();
+            game.SetAutonomy(side,level);
+            var session=new Session(()=>game,side,Difficulty.Normal);
+            int a=Add(game,Kind.Officer,new(11,4),side,1);
+            int b=Add(game,Kind.Infantry,new(11,1),side);
+            int c=Add(game,Kind.Infantry,new(12,1),side);
+            Require(game.Enlist(side,[a,b,c])==null,"Zug bilden");
+            game.Order(side,[c],OrderKind.Stop);
+            var identity=session.View.Platoons.Single().Identity;
+            Require(game.DirectPlatoon(side,1,job,new(16,3),zone:0)==null,"Auftrag vor Verlust");
+            session.Select([a,b,c],false);
+            session.Command(new(20,3),append:true);
+            Add(game,Kind.Nest,new(11,5),side.Other());
+            game.Advance();
+            var group=session.View.Platoons.Single();
+            Require(group.Identity==identity && group.Leader==b && group.Order?.Task==job &&
+                session.View.Own.Single(p=>p.Id==c).Halted && session.Waypoints.Any(),
+                $"Auftrag nach Verlust · {side} · {level} · {job}");
+            Require(game.DirectPlatoon(side,1,Mission.Hold)==null,"Sofort befehlsfähig");
+            session.Step();
+            Require(session.View.Platoons.Single().Order?.Goal==new Cell(20,3),"Folgeauftrag nach Verlust");
+            session.Command(new(21,3),append:true);
+            game.Disband(side,1);
+            int d=Add(game,Kind.Officer,new(14,1),side);
+            game.Enlist(side,[d,b,c]);
+            session.Step();
+            Require(session.View.Platoons.Single() is { Number:1, Order:null } next && next.Identity!=identity,
+                "Alte Folge nicht auf neue Zugnummer übertragen");
+        }
+    }
+
     internal static void OrderPlans()
     {
+        AnchorLoss();
         var trench=Field(terrain:rows=>rows[5][6]='L');
         var post=new Session(()=>trench,Blue,Difficulty.Normal);
         int soldier=Add(trench,Kind.Infantry,new(5,5));

@@ -61,7 +61,7 @@ public sealed partial class Battle
         // let the normal formation negotiate the bottleneck before retrying.
         // A rejected proposal must leave the existing decision and timers intact.
         Platoon Together() => automatic && bound==null ? group : EndBound() with { ResumeAt=Tick+3*TicksPerSecond };
-        bool Eligible(Piece p) => Fit(p) && p.Ready(Tick) && p.Cell.Within(officer.Cell,Platoon.Radius);
+        bool Eligible(Piece p) => p.Id!=officer.Id && Fit(p) && p.Ready(Tick) && p.Cell.Within(officer.Cell,Platoon.Radius);
         if (bound==null && members.Count(Eligible)<4) return group;
         if (bound!=null)
         {

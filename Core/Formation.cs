@@ -8,7 +8,7 @@ public sealed partial class Battle
     {
         if (ids.Count==0 || view.Platoons.Length==0) return null;
         return view.Platoons.FirstOrDefault(g=>g.Leader is int id && ids.Contains(id) &&
-            (ids.Count==1 || ids.SetEquals(view.Members(g.Number).Select(p=>p.Id))));
+            (ids.Count==1 && view.Own.Any(p=>p.Id==id && p.Kind==Kind.Officer) || ids.SetEquals(view.Members(g.Number).Select(p=>p.Id))));
     }
 
     // M, U, D, V, F, Z and T address the foot troops. An accompanying gun or
@@ -30,8 +30,11 @@ public sealed partial class Battle
     {
         if (Paused || Finished) return "Partie angehalten";
         var groups = platoons[(int)side];
-        if (!groups.TryGetValue(number,out var group) || group.Leader is not int id)
-            return "Einsatzbereiten Offizier wählen";
+        if (!groups.TryGetValue(number,out var group)) return "Zug nicht verfügbar";
+        var members=PlatoonMembers(side,number).ToArray();
+        group=WithAnchor(group,members);
+        int id=group.Leader!.Value;
+        if (!pieces[id].CanTakeMission) return "Alle Trupps gebunden";
         if (!pieces[id].CanLead(task)) return "Zuerst das Gebäude verlassen";
         if (!Enum.IsDefined(task)) return "Unbekannter Zugauftrag";
         // Validate the new mission with the old platoon orders lifted. Restore
@@ -39,9 +42,14 @@ public sealed partial class Battle
         var prior=PlatoonMembers(side,number).Where(p=>
             p.Assignment is PlatoonAttack or PlatoonPause || p.PlatoonRetreat).ToArray();
         foreach (var unit in prior) pieces[unit.Id]=EndManoeuvre(unit);
+        var previous=groups[number];
+        groups[number]=group;
         var error=IssueMission(Observe(side),group,pieces[id],task,point,end,zone);
         if (error!=null)
+        {
+            groups[number]=previous;
             foreach (var unit in prior) pieces[unit.Id]=unit;
+        }
         return error;
     }
 
@@ -100,27 +108,15 @@ public sealed partial class Battle
             foreach (var group in view.Platoons)
             {
                 var members = PlatoonMembers(side,group.Number).OrderBy(p=>p.Id).ToArray();
-                var current = group;
-                if (group.Leader==null)
+                var current=WithAnchor(group,members);
+                if (!pieces[current.Leader!.Value].CanTakeMission)
                 {
-                    if (group.Replacement is not int next || !Available(pieces[next])) continue;
-                    var replacement = pieces[next];
-                    var near = members.Where(p=>p.Id!=next && !p.Underground(Tick))
-                        .MinBy(p=>(p.Cell.Distance(group.Rally),p.Id));
-                    // Wait for sheltered members to return. A sole survivor
-                    // has nobody left to meet and can take command here.
-                    if (near==null && members.Length>1) continue;
-                    if (near!=null && !replacement.Cell.Within(near.Cell,HandoverRadius))
-                    {
-                        Assemble(replacement,near.Cell,view,reserved);
-                        continue;
-                    }
-                    current = group with { Leader=next, Replacement=null };
-                    if (current.Order?.Task==Mission.Retreat) Withdraw(replacement with { PlatoonRetreat=true },view);
+                    groups[group.Number]=current;
+                    continue;
                 }
                 var officer = pieces[current.Leader!.Value];
                 var order = current.Order;
-                if (order?.Task==Mission.Retreat && !officer.CanRelease && !officer.Directed)
+                if (order?.Task==Mission.Retreat && !members.Any(p=>p.PlatoonRetreat && p.Withdrawing))
                     order = null;
                 if (order is { Task:Mission.Patrol, Return:Cell back } && officer.Cell==order.Goal)
                     order = order with { Goal=back, Return=order.Goal };
@@ -206,7 +202,7 @@ public sealed partial class Battle
                 Zone? section = order?.Task==Mission.Capture ? Map.Zones[order.Zone] : null;
                 // Keep one non-support squad on the scoring area. Leave the
                 // officer in cover nearby once a guard can take over.
-                var guard = section==null || !section.Cell.Within(centre,Platoon.Radius) ? null : members.Where(p=>!p.Kind.SupportRole() &&
+                var guard = section==null || !section.Cell.Within(centre,Platoon.Radius) ? null : members.Where(p=>p.Id!=officer.Id && !p.Kind.SupportRole() &&
                     p.Cell.Within(centre,Platoon.Radius) && Available(p))
                     .MinBy(p=>(!section.Contains(p.Cell),p.Cell.Distance(section.Cell),p.Id));
                 // An escort takes the exposed place nearest a contact. The officer
@@ -225,14 +221,14 @@ public sealed partial class Battle
                     p.InSector(centre) && centre.Within(p.Cell,p.GroundRange+1) &&
                     (p.Cell.X-centre.X)*(aim.X-centre.X)+(p.Cell.Y-centre.Y)*(aim.Y-centre.Y)>0;
                 var contact=contacts.MinBy(p=>(!InFront(p),!GuardsGoal(p),p.Cell.Distance(centre),p.Id));
-                var escort = contact==null ? null : members.Where(p=>p.Id!=guard?.Id && !p.Kind.SupportRole() &&
+                var escort = contact==null ? null : members.Where(p=>p.Id!=officer.Id && p.Id!=guard?.Id && !p.Kind.SupportRole() &&
                     p.Cell.Within(centre,Platoon.Radius) && Available(p))
                     .MinBy(p=>(p.Cell.Distance(contact.Cell),p.Id));
                 bool threatened=contact!=null && InFront(contact);
                 // Keep one free squad close enough to support the escort.
                 // Both stay in formation and keep their usual combat stops.
                 var support=escort==null || contact==null || !threatened ? null :
-                    members.Where(p=>p.Id!=escort.Id && p.Id!=guard?.Id && Fit(p) && p.Ready(Tick) &&
+                    members.Where(p=>p.Id!=officer.Id && p.Id!=escort.Id && p.Id!=guard?.Id && Fit(p) && p.Ready(Tick) &&
                         p.Cell.Within(centre,Platoon.Radius) && !CanEngage(p,contact))
                     .MinBy(p=>(p.Cell.Distance(contact.Cell),p.Id));
                 if (destination is Cell target && centre.Within(target,3) && guard!=null)
@@ -254,7 +250,7 @@ public sealed partial class Battle
                 // officer. Larger formations need one more ring of cells.
                 int radius = members.Length>11 ? Platoon.Radius-1 : 4;
                 bool protect=current.Decision?.Choice.Action==MarchAction.Cover;
-                var assigned = new List<(Cell Cell,Kind Kind)> { (centre,Kind.Officer) };
+                var assigned = new List<(Cell Cell,Kind Kind)> { (centre,officer.Kind) };
                 foreach (var member in members.Where(p=>p.Id!=officer.Id)
                     .OrderBy(p=>p.Id==guard?.Id ? 0 : p.Id==support?.Id ? 1 : 2))
                 {
@@ -423,7 +419,7 @@ public sealed partial class Battle
         else if (area!=null)
             limit = c=>c.Within(area.Goal,Platoon.Radius);
         else if (leap!=null)
-            limit=c=>BoundStep(view,leap,c) && (unit.Kind!=Kind.Officer || Allowed(c));
+            limit=c=>BoundStep(view,leap,c) && (unit.Id!=group?.Leader || Allowed(c));
         else if (!unit.Joining && contact!=null && unit.Treating==null && unit.PatientOrder==null)
             limit=contact.Includes(unit) ? c=>c==goal && view.Board.Adjacent(unit.Cell,c) : contact.Clear;
         var first=Blocked(unit,view);

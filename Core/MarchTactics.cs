@@ -242,7 +242,7 @@ public sealed partial class Battle
                 return Stay("Gegner zu stark");
             if (direct.Take(Platoon.Radius).Any(c=>c.Within(enemy.Cell,1))) return Stay("Weg blockiert");
 
-            var ready=troops.Where(p=>p.Kind!=Kind.Flame && CanEngage(p,enemy) &&
+            var ready=troops.Where(p=>p.Id!=officer.Id && p.Kind!=Kind.Flame && CanEngage(p,enemy) &&
                 (p.Kind==Kind.Sniper || p.Cell.Within(enemy.Cell,enemy.Stats.Range+1))).ToArray();
             if (ready.Length==0) return Stay("Keine freie Sicherung");
             int needed=enemy.Kind==Kind.Infantry && enemy.Health*2>enemy.Stats.Health ? 2 : 1;

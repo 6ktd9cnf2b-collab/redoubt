@@ -143,7 +143,7 @@ public sealed partial class Battle
         using var buffer=new MemoryStream();
         using var w=new BinaryWriter(buffer);
         void CellValue(Cell? cell) { w.Write(cell?.X ?? -1); w.Write(cell?.Y ?? -1); }
-        w.Write(Seed); w.Write(Tick); w.Write(nextId); w.Write(Finished); w.Write((int?)winner ?? -1);
+        w.Write(Seed); w.Write(Tick); w.Write(nextId); w.Write(nextPlatoonId); w.Write(Finished); w.Write((int?)winner ?? -1);
         w.Write(Map.Board.Width); w.Write(Map.Board.Height);
         if (Options!=default)
         {
@@ -180,7 +180,7 @@ public sealed partial class Battle
             w.Write(front?.Held(side) ?? 0); w.Write(front?.Wins(side) ?? 0);
             foreach (var group in platoons[i].Values.OrderBy(g=>g.Number))
             {
-                w.Write(group.Number); w.Write(group.Leader ?? -1); w.Write(group.Replacement ?? -1);
+                w.Write(group.Number); w.Write(group.Identity); w.Write(group.Leader ?? -1); w.Write(group.Replacement ?? -1);
                 w.Write((int)group.Tactic); w.Write((int?)group.Order?.Task ?? -1); CellValue(group.Order?.Goal);
                 foreach (var kind in group.Strength) w.Write((byte)kind);
             }

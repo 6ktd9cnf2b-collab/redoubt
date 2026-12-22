@@ -76,7 +76,7 @@ public sealed partial class Battle
     {
         var view=Observe(side);
         var members=view.Own.Where(p=>ids.Contains(p.Id) && p.Commandable(Tick) &&
-            view.Platoons.Any(g=>g.Number==p.PlatoonNumber && g.Leader!=null && g.Leader!=p.Id)).ToArray();
+            view.Platoons.Any(g=>g.Number==p.PlatoonNumber && p.Kind!=Kind.Officer)).ToArray();
         if (members.Length==0 || members.Length!=ids.Length) return "Geführte Zugmitglieder wählen";
         if (members.Any(p=>p.BoundToHouse)) return "Zuerst das Gebäude verlassen";
         return ApplyCommand(side,ids,null);
