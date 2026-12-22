@@ -7,9 +7,9 @@ internal static partial class ExerciseChecks
     {
         var lesson=OpenCase(Passage,side);
         var old=Open(lesson.Start with { Version=1 });
-        var previous=Open(lesson.Start with { Version=2 });
-        Check(lesson.Start.Version==3 && previous.RecordKey!=lesson.RecordKey &&
-            previous.Units.SequenceEqual(lesson.Units) && old.RecordKey!=lesson.RecordKey &&
+        var previous=new[]{2,3}.Select(v=>Open(lesson.Start with { Version=v }));
+        Check(lesson.Start.Version==4 && previous.All(l=>l.RecordKey!=lesson.RecordKey &&
+            l.Units.SequenceEqual(lesson.Units)) && old.RecordKey!=lesson.RecordKey &&
             lesson.Units.SequenceEqual(old.Units) && Play(new(old),false).March==null,"Alter Marsch und Bestzeit");
         var layouts=Enumerable.Range(0,40).Select(n=>OpenCase(Passage,side,LessonMode.Challenge,n)).ToArray();
         Check(layouts.Select(l=>string.Join("|",l.Units)).Distinct().Count()==40 &&

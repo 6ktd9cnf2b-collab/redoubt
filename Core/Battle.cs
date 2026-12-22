@@ -678,7 +678,13 @@ public sealed partial class Battle
                 hidden.Length==0 ? occupied : new HashSet<Cell>(occupied);
             foreach (var guard in hidden)
                 if (guard.Side!=piece.Side) corners.Remove(guard.Cell);
-            var path = piece.Assignment is RetreatToPost
+            // In a platoon attack the first rank can already be firing.
+            // Find an open firing position before trying to pass through it.
+            Cell[]? path = piece.Assignment is PlatoonAttack && !close && !enemyHQ &&
+                piece.Cell.Within(goal,Platoon.Radius+piece.Stats.Range)
+                ? board.Route(piece.Cell,goal,Blocked(piece,View(piece.Side)),breaches,piece.Stats.Range,piece.Garrisoned)
+                : null;
+            path ??= piece.Assignment is RetreatToPost
                 ? RetreatPath(View(piece.Side),piece,goal,known)
                 : piece.Assignment is TrenchOrder
                 ? AssaultPath(View(piece.Side),piece,goal,known)

@@ -1,3 +1,33 @@
+# Aufschließen bei Feindkontakt · 22. Dezember 2026
+
+[`ReinforceFront`](../Checks/PlatoonCommands.cs) prüft mit `--zuege`
+sechs Infanterietrupps vor einer MG-Stellung. Zwei können sofort feuern,
+vier stehen zunächst außer Reichweite. Der Vergleich mit `5f7b562` umfasst
+beide Seiten, alle vier F2-Stufen und die Taktiken Geschlossen, Flexibel
+und Auftragsorientiert. Beim überschlagenden Vorgehen sichert eine Gruppe
+absichtlich und wird im Sprungwechsel gesondert geprüft.
+
+| Auftrag | Läufe | Trupps mit mindestens einem Schuss nach fünf Spielsekunden vorher → jetzt |
+| --- | ---: | ---: |
+| Position | 24 | 2 → 6 |
+| Einnahme | 24 | 3–4 → 5–6 |
+| Direkter Angriff | 24 | 3 → 5 |
+
+In allen 72 Läufen rücken die vier hinteren Trupps innerhalb von
+1,25 Spielsekunden vor. Das MG fällt nach 4,50 bis 4,75 Spielsekunden.
+Ein direkter Angriff geht danach in Stellung halten über. Die anderen
+beiden Aufträge bleiben bestehen.
+
+| Serie in Serre | Erfüllt | Mittlere Dauer vorher → jetzt | Ausfälle vorher → jetzt | Mittlere Kampfkraft vorher → jetzt |
+| --- | ---: | ---: | ---: | ---: |
+| Zugtaktik | 1.280 von 1.280 | 24,01 → 24,54 s | 42 → 28 | 86,65 → 87,23 % |
+| Sprungwechsel | 1.280 von 1.280 | 21,15 → 21,37 s | 60 → 52 | 90,09 → 89,68 % |
+
+Geschlossen und Überschlagend verloren weniger Trupps. Bei Flexibel und
+Auftragsorientiert stiegen die Ausfälle jeweils von 5 auf 9 im Zugvergleich
+und von 10 auf 16 beim Sprungwechsel. Die 120 Einzelversuche mit
+`--marschkontakt` lieferten gegenüber `5f7b562` eine bytegleiche CSV-Datei.
+
 # Feindkontakt auf dem Marsch · 22. Dezember 2026
 
 Verglichen wurden der Stand `0a3e3404` und die neuen Marschregeln mit

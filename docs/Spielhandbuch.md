@@ -1221,7 +1221,9 @@ Soll der Zug genau dort bleiben, drücke **V**. Jeder freie Trupp verteidigt sei
 einen neuen Auftrag gibst. **J** bringt den alten Marsch dann nicht zurück.
 
 **Angriff und Sicherung.** Bei **F** wählt jeder freie bewaffnete Trupp
-sein Ziel. Verliert er den Kontakt oder fällt das Ziel aus, hält er seinen
+sein Ziel. Versperrt die feuernde erste Reihe den direkten Weg, suchen
+die hinteren Trupps einen freien Platz in Waffenreichweite. Verliert ein
+Trupp den Kontakt oder fällt sein Ziel aus, hält er seinen
 erreichten Platz. Sobald die letzte Verfolgung endet, zeigt der Zug
 **Stellung halten**. Findet anfangs kein Trupp ein angreifbares Ziel,
 bleibt der bisherige Zugauftrag bestehen.
@@ -1435,6 +1437,13 @@ Verluste, Gegnerstärke und Deckung. Ein langer Rückweg oder ein nahes
 Auftragsziel sprechen gegen das Abstellen einer Sicherung. Bei Gleichstand bleibt der
 Zug zusammen. Unter starkem Druck bevorzugen freie Trupps ab F2-Stufe 2
 nahe Deckung in der Formation. Der Marschauftrag bleibt bestehen.
+
+**Aufschließen im Gefecht.** Kann die Spitze einen Gegner voraus oder
+am Ziel bekämpfen, rücken die freien Kampftrupps auf nahe Feuerstellungen
+innerhalb der Formation nach. Dabei zählen die Reichweite der eigenen
+Waffe und die Schusslinie. Ein Trupp bleibt für die Einnahme der Zone
+zuständig. Einzelbefehle, Sicherung und der Wechsel der Sprunggruppen
+haben weiterhin Vorrang.
 
 Bei einer eiligen Einnahme gewichtet der Zug den Zeitverlust durch
 einen Kampf stärker. In der Grabenherrschaft gilt das, wenn der Gegner

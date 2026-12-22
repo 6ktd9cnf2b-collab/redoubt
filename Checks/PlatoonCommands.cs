@@ -119,6 +119,38 @@ internal static partial class PlatoonChecks
             "J verfolgt einen nicht mehr sichtbaren Gegner");
     }
 
+    private static void ReinforceFront(Side side)
+    {
+        Cell goal=new(12,9), threat=new(14,9);
+        Cell[] line=[new(11,9),new(12,8),new(9,9),new(9,7),new(9,11),new(8,9)];
+        foreach (var mission in new[]{Mission.Position,Mission.Capture,Mission.Attack})
+        foreach (var tactic in new[]{MarchTactic.Closed,MarchTactic.Flexible,MarchTactic.Objective})
+        foreach (var level in Enum.GetValues<Autonomy>())
+        {
+            var game=Field(terrain:rows=>{ rows[1][11]='.'; rows[goal.Y][goal.X]='*'; });
+            game.SetAutonomy(side,level);
+            var ids=line.Select(at=>Add(game,Kind.Infantry,at,side)).ToArray();
+            int nest=Add(game,Kind.Nest,threat,side.Other());
+            string label=$"Aufschließen · {side} · {mission} · {tactic} · {level}";
+            int zone=Enumerable.Range(0,game.Map.Zones.Count).Single(i=>game.Map.Zones[i].Cell==goal);
+            Require(game.Enlist(side,ids)==null && game.SetTactic(side,1,tactic)==null &&
+                game.DirectPlatoon(side,1,mission,mission==Mission.Attack ? threat : goal,zone:zone)==null,label);
+            Step(game,1);
+            var first=game.Observe(side);
+            Require(first.Members(1).Count(p=>p.LastAttack==1)==2,label+" · vordere Reihe");
+            Step(game,4);
+            var advancing=game.Observe(side).Members(1).ToDictionary(p=>p.Id);
+            Require(Enumerable.Range(2,4).All(i=>advancing[ids[i]].Cell.X>line[i].X),
+                label+" · hintere Reihe bleibt stehen");
+            Step(game,15);
+            var view=game.Observe(side);
+            Require(view.Members(1).Count(p=>p.LastAttack>0)>=5 &&
+                !game.Observe(side.Other()).Own.Any(p=>p.Id==nest),label+" · gemeinsames Feuer");
+            Require(view.Platoons.Single().Order?.Task==(mission==Mission.Attack ? Mission.Hold : mission),
+                label+" · Zugauftrag");
+        }
+    }
+
     private static void AttackAndSecure(Side side)
     {
         var game=Field();
