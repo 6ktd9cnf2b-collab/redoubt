@@ -7,7 +7,7 @@ public enum PlayerAction
     Target, Order, Assist, Retreat, CeaseFire, Release, Dismantle,
     Build, Line, Posture, Bayonet, Autonomy, Train=13, Recruit,
     Cancel, Plan=17, Enlist=19, Detach, Defend, Tactic, Recall,
-    Reinforce=25, Disband, AimNest=28, OpenPassage, Rejoin, Consolidate
+    Reinforce=25, Disband, AimNest=28, OpenPassage, Rejoin, Consolidate, RefillBattery, MergeBatteries
 }
 
 public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=0,
@@ -44,7 +44,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             {
                 OrderKind.Capture => cells==0 && Option<=map.Zones.Count,
                 OrderKind.Patrol or OrderKind.FireLine => cells==2 && Option==0,
-                OrderKind.Advance or OrderKind.Barrage or OrderKind.Ambush => cells==1 && Option==0,
+                OrderKind.Advance or OrderKind.Barrage or OrderKind.Salvo or OrderKind.Ambush => cells==1 && Option==0,
                 OrderKind.Assault => cells<=1 && Option==0,
                 OrderKind.Attack or OrderKind.Retreat or OrderKind.Stop or OrderKind.Hold or OrderKind.Cover =>
                     cells==0 && Option==0,
@@ -73,6 +73,8 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             PlayerAction.Detach => group && count>0 && Option==0,
             PlayerAction.Tactic => group && count==0 && Enum.IsDefined((MarchTactic)Option),
             PlayerAction.Defend or PlayerAction.Recall or PlayerAction.Disband => group && count==0 && Option==0,
+            PlayerAction.RefillBattery => Value is >=1 and <=Battery.Limit && count==0 && Option==0,
+            PlayerAction.MergeBatteries => count>=2 && plain,
             PlayerAction.Reinforce => group && count==0 && Option==0,
             _ => false
         };
@@ -114,6 +116,8 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
                     actor.Defend(Value,actor.View.Own.Single(p=>p.Id==group.Leader));
             case PlayerAction.Tactic: return battle.SetTactic(side,Value,(MarchTactic)Option);
             case PlayerAction.Recall: return battle.RecallScreen(side,Value);
+            case PlayerAction.RefillBattery: return battle.RefillBattery(side,Value);
+            case PlayerAction.MergeBatteries: return actor.MergeBatteries(Ids);
             case PlayerAction.Reinforce: return battle.Reinforce(side,Value);
             case PlayerAction.Consolidate: return actor.Consolidate();
             case PlayerAction.Disband: return battle.Disband(side,Value);

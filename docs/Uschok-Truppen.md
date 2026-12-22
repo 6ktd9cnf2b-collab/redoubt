@@ -109,6 +109,14 @@ Truppen im Januar oder Februar 1915.
 | 40. Honvéd-Infanteriedivision am 23.1. | 10 Batterien, 40 Geschütze, Honvéd-Feldkanonenregiment Nr. 1. Die 75. Honvéd-Brigade ist separat mit acht Batterien und 32 Geschützen aufgeführt. [ÖULK II, Abschnitt 4 A, S. 145–146](https://www.scribd.com/document/481213991/Vol2). | Keine Zuweisung dieser Batterien an die Truppen auf der Passstraße. |
 | Russisches VII. Korps, 8. Armee, Ende Januar | Die aus der ungarischen Kriegsgeschichte übernommene Übersicht nennt u. a. die 34. und 65. Division. [ÖULK II, Abschnitt 4 D, S. 154, „8 Army“](https://www.scribd.com/document/481213991/Vol2). Snessarew bezeugt Artillerieunterstützung am 16./29.1. [R]. | Keine identifizierbare Batterie, Geschützvariante oder Transportart. Kein russisches Geschütz in den drei Lagen. |
 
+Die Gliederungen ergeben für die beiden Divisionen im Mittel 3,6 und
+4 Geschütze je Batterie. Daraus lässt sich keine Sollstärke für eine
+konkrete Passstellung ableiten. Im Spiel bleibt die feste Zahl der
+Geschütze am Pass erhalten. Eine einzelne Gebirgskanone erscheint als
+geschwächte leichte Batterie mit **1/4**. Die Vier ist ein einheitlicher
+[Spielwert](Somme-1916.md#batteriestärken-im-spiel). Am Pass gibt es
+keine Fabrik und keinen Ersatz.
+
 Schnellers Kaliberschätzung, Paps Angaben zum Geschütztransport und
 Snessarews Bericht identifizieren keine lokale Gebirgsgeschützvariante.
 Auch die [Wisconsin Historical Society, Bild 134538](https://legacy.wisconsinhistory.org/Records/Image/IM134538)

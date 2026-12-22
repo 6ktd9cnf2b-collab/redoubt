@@ -233,9 +233,9 @@ public partial class Main
         }
         else
             Text(school ? "Trupp und Anzahl wählen" : post.Kind==Kind.Factory ?
-                "Geschütz und Anzahl wählen" : plane==null ? "Ein Platz verfügbar" : "Ein Platz belegt",217,y+28,12,Muted);
+                "Batterietyp und Anzahl wählen" : plane==null ? "Ein Platz verfügbar" : "Ein Platz belegt",217,y+28,12,Muted);
         string hint = school ? "Infanterie, Scharfschützen und Flammenwerfer nur im Zug ausbilden." :
-            post.Kind==Kind.Factory ? "Automatische Aufstellung hinter dem Graben   ·   Rechtsklick verlegt ein Geschütz" :
+            post.Kind==Kind.Factory ? "Batterien sammeln sich hinter dem Graben   ·   Rechtsklick verlegt die ganze Batterie" :
             "Jeder Flugplatz hat einen festen Stellplatz. Der Doppeldecker kehrt nach dem Einsatz hierher zurück.";
         if (line != null)
         {
@@ -255,7 +255,12 @@ public partial class Main
                 Frame(rect,first ? Mine : Trim);
                 var c = rect.GetCenter();
                 Picture(job.Kind,c-Vector2.Right*28,26);
-                if (job.PlatoonNumber is int n && view.Platoons.Any(g=>g.Number==n))
+                if (job.BatteryNumber>0)
+                {
+                    Text($"B{job.BatteryNumber%10}",c.X+5,c.Y-2,11,Mine,true);
+                    Text($"×{job.Count}",c.X+5,c.Y+11,11,Ivory,true);
+                }
+                else if (job.PlatoonNumber is int n && view.Platoons.Any(g=>g.Number==n))
                 {
                     Text($"Zug {n}",c.X+5,c.Y-2,11,Mine,true);
                     Text($"×{job.Count}",c.X+5,c.Y+11,11,Ivory,true);
@@ -277,7 +282,7 @@ public partial class Main
         Frame(close,Hairline);
         Text("Zurück  Esc",close.GetCenter().X,close.GetCenter().Y+4,12,Ivory,true);
         if (line!=null)
-            Text(CancelHint,Rail+2,DeckTop+19,13,Brass);
+            Text(post.Kind==Kind.Factory ? "Rechtsklick oder × storniert den Rest der Bestellung · Abrechnung je Geschütz" : CancelHint,Rail+2,DeckTop+19,13,Brass);
         if (post.Kind==Kind.Airfield)
         {
             string status=plane==null ? "0   ·   Doppeldecker bauen" : plane.Ready(view.Tick) ? "0   ·   Flugzeug auswählen" :
@@ -315,7 +320,8 @@ public partial class Main
             Autonomy.Independent => "Sichert Ziele und das eigene HQ.",
             _ => "Wartet mit Abstand zur Kaserne."
         };
-        string title=kind.Artillery() ? $"{Ordnance.Role(kind)} · {Ordnance.Name(kind,post.Side)}" : stats.Name;
+        string title=kind.Artillery() ? $"{Battery.Name(kind)} · {Battery.Size(kind)} × {Ordnance.Name(kind,post.Side)}" : stats.Name;
+        if (kind.Artillery()) stats=stats with { Cost=stats.Cost*Battery.Size(kind),Seconds=stats.Seconds*Battery.Size(kind) };
         if (count==0) return $"{title}   ·   {destination}";
         string cost=view.UnlimitedSupply ? "Kostenlos" : $"{count*stats.Cost} Nachschub";
         return $"{count} × {title}   ·   {cost}   ·   {count*stats.Seconds} s Bauzeit   ·   {destination}";

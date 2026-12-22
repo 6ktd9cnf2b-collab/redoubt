@@ -66,6 +66,7 @@ public sealed partial class Battle
         foreach (var cell in map.Zones[1].Section.Skip(2).Take(3))
             Add(attacker.Other(),Kind.Infantry,cell);
         Add(attacker.Other(),Kind.Nest,Place(-1,0));
+        match.OrganizeGuns();
         match.UpdateControl();
         return match;
     }
@@ -105,7 +106,7 @@ public sealed partial class Battle
         {
             var gun=pieces[id];
             var order=(FireOrder)gun.Assignment!;
-            pieces[id]=gun with { Assignment=order with { Section=line,Scheduled=at } };
+            pieces[id]=gun with { Assignment=order with { Section=line,Requested=line,Scheduled=at,Rolling=true } };
             at+=gun.Stats.Cooldown/2;
         }
     }

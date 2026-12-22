@@ -874,7 +874,7 @@ public partial class Lobby
     {
         var match=active.Current;
         var gun=match.View.Own.Single(p=>p.Kind==Kind.Field);
-        Require(match.Selection.SetEquals([gun.Id]) && gun.Assignment is FireOrder,"Feldartillerie im Dauerfeuer");
+        Require(match.Selection.SetEquals([gun.Id]) && gun.Assignment is FireOrder,"Feldartillerie im Trommelfeuer");
         await Drawn();
         Require(active.ArtilleryStatus?.Contains("Munition für ca.")==true,"Reichdauer in der Befehlsleiste");
         // Isolate resupply from the opponent's next attack on the gun.
@@ -891,7 +891,7 @@ public partial class Lobby
         Require(active.DeckText.Contains("plus 1 je eigener Zone") && active.DeckText.Contains("Schwer 4"),
             $"Munitionshinweis · {active.DeckText}");
         Require(!empty.HasAmmunition(gun) &&
-            active.ArtilleryStatus==$"Dauerfeuer · Warte auf Munition · {empty.DeliverySeconds} s",
+            active.ArtilleryStatus==$"Trommelfeuer · Feld · Warte auf Munition · {empty.DeliverySeconds} s",
             $"Munitionspause · {active.ArtilleryStatus}");
         if (capture) await Capture($"{empty.Map.Name}-Feuerpause");
         int delivery=Battle.DeliveryTicks-empty.Tick%Battle.DeliveryTicks;
@@ -1143,7 +1143,7 @@ public partial class Lobby
             Press(Key.H);
             var trench = map.Board.Trenches.Where(c => !map.Board.Ladders.Contains(c) && !map.Bunkers.Contains(c))
                 .MinBy(c => c.Distance(home));
-            Cell FieldPost(Cell aim)
+            async Task<Cell> FieldPost(Cell aim)
             {
                 var current = match.View;
                 var factory = map.Board.Cells().Where(c=>Battle.PlacementError(current,Kind.Factory,c)==null &&
@@ -1163,6 +1163,8 @@ public partial class Lobby
                 var gun = match.View.Own.Single(p=>p.Kind==Kind.Field);
                 if (!gun.InTransit(match.View.Tick) || gun.RollFrom!=factory || !gun.Stats.Reaches(gun.Cell,aim))
                     throw new Exception($"Ausfahrt oder Reichweite {factory} {gun.Cell} → {aim}");
+                // Keep the ammunition test below at its original one-model strength.
+                Require(match.Match.CancelTraining(player,works.Id,0,true),"Ausstehende Verstärkung stornieren");
                 match.Match.Command(player,[gun.Id],null);
                 active._Process(2);
                 var parked = match.View;
@@ -1172,12 +1174,19 @@ public partial class Lobby
                 var ordered = match.View.Own.Single(p=>p.Id==gun.Id);
                 if (ordered.Assignment is not GunMove {Automatic:false} || ordered.Target!=next)
                     throw new Exception($"Rechtsklick verlegt das Geschütz nicht {gun.Cell} → {next}");
+                await Drawn();
+                Require(active.ArtilleryStatus?.Contains("Verlegung")==true,"Feuerbereitschaft während der Fahrt");
+                var mini=active.MiniMap;
+                Click(mini.Position+mini.Size*new Vector2((aim.X+.5f)/map.Board.Width,(aim.Y+.5f)/map.Board.Height),
+                    MouseButton.Right,alt:true,shift:true);
+                Require(match.Waypoints.SequenceEqual([aim]) && match.View.Own.Single(p=>p.Id==gun.Id)==ordered,
+                    "Umschalt + Alt + Rechtsklick hängt den Feuerauftrag an");
                 Press(Key.S);
                 if (match.View.Own.Single(p=>p.Id==gun.Id).InTransit(match.View.Tick))
                     throw new Exception("Fahrbefehl nach Halt noch aktiv");
                 return gun.Cell;
             }
-            var position = FieldPost(trench);
+            var position = await FieldPost(trench);
             Press(Key.W);
             var plan = match.View;
             var fence = plan.Board.Cells().Where(c=>Battle.SectionError(plan,Kind.Wire,c)==null &&
@@ -1209,7 +1218,7 @@ public partial class Lobby
             {
                 var house = match.View.Houses.Keys.MinBy(c => c.Distance(home));
                 int original = match.View.Houses[house];
-                var post = FieldPost(house);
+                var post = await FieldPost(house);
                 Click(active.Screen(post));
                 Press(Key.F,shift:true);
                 Click(active.Screen(house));

@@ -62,7 +62,7 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 16](../Core/Network/DuelSettings.cs) verwendet Little Endian.
+[Version 17](../Core/Network/DuelSettings.cs) verwendet Little Endian.
 Beide Seiten brauchen dieselbe Version. Zugaufträge beziehen sich auf die
 vollständige Auswahl. Die Prüfsumme umfasst die dauerhafte Zugkennung,
 den aktuellen Bezugstrupp und den Zähler für neue Züge.
@@ -80,6 +80,10 @@ den laufenden Feindkontakt und die bezogene Deckung. Ab Version 15
 schließen hintere Trupps zu freien Feuerstellungen auf. Version 16
 vereinheitlicht die Wirkung regulärer und zufälliger Artillerie auf
 Fußtrupps. Die Prüfsumme erfasst auch den letzten Takt der Niederhaltung.
+Version 17 führt Batterien, Ersatzbestellungen, Zusammenführen und
+Feuerstoß ein. Beide Seiten berücksichtigen beim Einheitenlimit jedes
+bestellte Geschütz. Die Prüfsumme erfasst Batterienummern, die Fahrt zur
+Batterie, Feueraufträge mit Schussterminen und reservierte Nummern.
 
 Das Angebot enthält sieben Bytes. Auf Version, Ort, Spielweise und Gastgeberseite
 folgen die Stufen für Beschuss (0 bis 5) und Wetter (0 bis 3) sowie ein Byte mit

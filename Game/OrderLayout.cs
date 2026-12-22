@@ -177,9 +177,9 @@ public partial class Main
         }
         if (current.Units.Length==0)
         {
-            string hint=Location.IsWinter && session.Selection.Count==0 ? "Trupps auf der Karte oder links eine Gruppe wählen" :
+            string hint=Location.IsWinter && session.Selection.Count==0 ? "Einheiten auf der Karte oder links wählen" :
                 Location.IsWinter && SelectedBuilding is {Kind:Kind.HQ} ? "HQ   ·   Feste Einsatzgruppe am Uschok-Pass" :
-                session.Selection.Count==0 ? "Trupps auf der Karte oder links eine Gruppe oder einen Zug wählen" :
+                session.Selection.Count==0 ? "Trupps, Züge oder Batterien wählen" :
                 SelectedBuilding is {Kind:Kind.HQ} ? BuildingMenu==null ? "HQ   ·   Zum Bauen das HQ erneut auswählen" :
                     "HQ   ·   Baukarte wählen und auf der Karte platzieren" :
                 "Keine taktischen Befehle für diese Auswahl";
@@ -233,15 +233,24 @@ public partial class Main
         string reserve=GunReserve(guns);
         ArtilleryStatus=reserve;
         bool firing=guns.Any(p=>p.Assignment is FireOrder);
-        int? next=guns.Where(p=>(!firing || p.Assignment is FireOrder) && view.HasAmmunition(p))
-            .Min(p=>(int?)p.NextShot);
+        int moving=guns.Count(p=>p.InTransit(view.Tick) || p.Packed || p.Assignment is GunMove);
+        int? next=guns.Where(p=>(!firing || p.Assignment is FireOrder) && view.HasAmmunition(p) &&
+            !p.Packed && p.Assignment is not GunMove && (firing || !p.InTransit(view.Tick))).Min(p=>(int?)Math.Max(p.MoveAt,p.NextShot));
         if (next is int at)
         {
             int secs=Mathf.CeilToInt((at-view.Tick)/(float)Battle.TicksPerSecond);
-            string status=secs>0 ? $"Nächster Schuss in {secs} s" : "Artillerie bereit";
+            string status=secs>0 ? (firing ? $"Nächster Schuss in {secs} s" : $"Nachladen · {secs} s") :
+                $"{guns.Count(p=>(!firing || p.Assignment is FireOrder) && view.GunReady(p))}/{guns.Length} Geschütze bereit";
             ArtilleryStatus=status+"   ·   "+reserve;
             if (SquadStrip) Title(status,x,y,17,Ivory);
             else Text(status,x,y,12,Brass,maxWidth:width);
+        }
+        else if (moving==guns.Length)
+        {
+            string status=guns.Any(p=>p.Packed && p.Target==null) ? "Aufbau" :
+                guns.Any(p=>p.InTransit(view.Tick)) ? "Verlegung" : "Wartet auf Fahrweg";
+            ArtilleryStatus=status+" · "+reserve;
+            Text(status,x,y,14,Brass,maxWidth:width);
         }
         else if (SquadStrip) Title(firing ? "Feuerpause" : "Nachschub nötig",x,y,17,Ivory);
         int size=SquadStrip && interfaceFont.GetStringSize(reserve,fontSize:12).X>width ? 11 : 12;

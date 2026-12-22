@@ -217,7 +217,7 @@ public partial class Main
                 Line(P(-11,11),P(11,-11),Ink,5);
                 Line(P(-11,11),P(11,-11),tint,2.5f);
                 break;
-            case OrderKind.Assault when order==drum:
+            case OrderKind.Barrage:
                 for (int i=-1;i<=1;i++)
                 {
                     float x=9*i;
@@ -295,10 +295,17 @@ public partial class Main
             title=$"{group.Group.Number}. Zug"+(mixed ? " + Artillerie" : "");
             detail=group.Anchor.HasHouseOrder ? "Im Gebäude" : $"{group.Following}/{group.Total} · {group.Group.TacticLabel}";
         }
+        else if (gun!=null && units.All(p=>p.BatteryNumber==gun.BatteryNumber))
+        {
+            var b=BatteryRows.Single(b=>b.Number==gun.BatteryNumber);
+            title=$"{b.Number}. {Battery.Name(b.Kind)}";
+            detail=$"{b.Key} · {b.Strength} Geschütze";
+        }
         else if (mixed)
         {
-            int n=units.Count(p=>p.Kind.Artillery());
-            detail=$"{units.Length-n} zu Fuß · {n} "+(n==1 ? "Geschütz" : "Geschütze");
+            int foot=units.Count(p=>!p.Kind.Artillery());
+            int count=units.Where(p=>p.Kind.Artillery()).Select(p=>p.BatteryNumber).Distinct().Count();
+            detail=$"{foot} zu Fuß · {count} "+(count==1 ? "Batterie" : "Batt.");
         }
         else if (units[0].PlatoonNumber is int number && units.All(p=>p.PlatoonNumber==number))
             detail=$"{number}. Zug";
@@ -346,6 +353,8 @@ public partial class Main
         var layout=OrderLayout;
         Plate(new(4,y+3,Rail-8,Size.Y-y-8));
         if (BarrageCount>0) DrawBarrageStop();
+        else if (current.Units.All(p=>p.Kind.Artillery()))
+            Text($"BATTERIEN    {current.Units.Select(p=>p.BatteryNumber).Distinct().Count()}",15,y+24,12,Brass);
         else Text($"AUSWAHL    {current.Units.Length}",15,y+24,12,Brass);
         var center=CenterButton;
         if (center.HasPoint(cursor)) Fill(center,Hover);
@@ -371,7 +380,7 @@ public partial class Main
                 var button=row.Buttons[i];
                 bool enabled=Disabled(order)==null;
                 bool lit=enabled && (Highlighted(order) || button.HasPoint(cursor));
-                bool danger=order.Kind is OrderKind.Attack or OrderKind.Assault or OrderKind.Barrage or OrderKind.FireLine;
+                bool danger=order.Kind is OrderKind.Attack or OrderKind.Assault or OrderKind.Barrage or OrderKind.Salvo or OrderKind.FireLine;
                 var tint=!enabled ? Patina : lit ? Mine : danger ? Enemy : Brass;
                 bool primary=section.Id==OrderMenu.General && i<5;
                 if (primary) Fill(button,new Color(Bronze,.046f));

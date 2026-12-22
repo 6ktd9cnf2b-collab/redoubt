@@ -66,12 +66,12 @@ internal static class FreePracticeChecks
         }
         else Check(before.Own.Length==37 && before.Platoons.Length==3,"drei Züge "+label);
         session.Select([unit.Id],false);
-        Check(session.StoreGroup(0) && session.SwitchSide() && session.Player==initial.Other() &&
-            session.Selection.Count==0 && !session.RecallGroup(0),"getrennte Auswahl "+label);
+        Check(session.SwitchSide() && session.Player==initial.Other() &&
+            session.Selection.Count==0,"getrennte Auswahl "+label);
         session.Step();
         Check(!session.Ended && session.View.Own.All(p=>p.Duty==null && p.Target==null),
             "kein Computergegner "+label);
-        Check(session.SwitchSide() && session.RecallGroup(0) && session.Selection.SetEquals([unit.Id]),
+        Check(session.SwitchSide() && session.Selection.Count==0,
             "zurück zur eigenen Seite "+label);
         if (map.IsWinter)
         {
@@ -90,7 +90,7 @@ internal static class FreePracticeChecks
         Check(!session.SwitchSide(),"F3 während Pause "+label);
         session.Restart();
         Check(session.Player==initial && session.Match!=match && session.Match.Tick==0 && session.Match.Map==map &&
-            session.Match.Campaign==null && session.Selection.Count==0 && !session.RecallGroup(0) &&
+            session.Match.Campaign==null && session.Selection.Count==0 &&
             session.View.Own.SequenceEqual(before.Own) && session.SwitchSide(),"Neustart "+label);
     }
 

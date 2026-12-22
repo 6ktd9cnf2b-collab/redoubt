@@ -50,7 +50,7 @@ vier F2-Stufen und je 40 Aufstellungen pro Taktik.
    dichtem Rauch erst nach dessen Abzug. Mit **Umschalt + F** das verdeckte
    Feld (35,14) beschießen. Im Export reichen die Geschütze von (25,27)
    bis zum Testziel (46,27). Auch **Alt + Rechtsklick** auf (45,28) löst
-   einen eigenen Dauerfeuerauftrag aus.
+   Trommelfeuer auf das Einzelfeld aus.
 5. Die beiden geraden Strecken mit freier Bahn prüfen. Über die Straße
    (28,15) bis (32,15) kosten vier Schritte bei beiden Wetterlagen 8 Takte.
    Auf offenem Boden von (30,12) bis (34,12) steigen die Kosten von 12 auf
@@ -187,7 +187,7 @@ mkdir -p "$bilder"
 Der [Metal-Test](../Game/PozieresCheck.cs) verwendet eine feste Aufstellung,
 wechselt per F3 die Seite und dreht die Kamera. Er prüft die Regeln,
 den Pionierauftrag, beide MG-Modelle, die beiden Flaggen, Wetterwechsel,
-Dauerfeuer und die Ruine. Er prüft beim Einschlag, ob das Spiel
+Trommelfeuer und die Ruine. Er prüft beim Einschlag, ob das Spiel
 den Ton abspielt. Der Dummy-Treiber erlaubt keine Aussage zur akustischen
 Mischung über Lautsprecher. Die Bildzeitmessung läuft im Regen bei 88
 Einheiten und Gebäuden, 16 Bildern Vorlauf und 64 Messbildern je Stufe.

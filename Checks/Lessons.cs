@@ -69,15 +69,15 @@ internal static class LessonChecks
                 session.View.Own.All(p=>p.Ready(0)) && !session.View.UnlimitedSupply,"Einweisung");
             var ids = session.View.Own.Where(p=>p.Kind==Kind.Infantry).Select(p=>p.Id).ToArray();
             session.Select(ids,false);
-            Check(session.StoreGroup(0) && session.SwitchSide() && session.Selection.Count==0 &&
-                session.Group(0).Count==0 && session.SwitchSide() && session.RecallGroup(0) &&
-                session.Selection.SetEquals(ids) && run.Assisted,"Seitenwechsel");
+            Check(session.SwitchSide() && session.Selection.Count==0 &&
+                session.SwitchSide() &&
+                session.Selection.Count==0 && run.Assisted,"Seitenwechsel");
             session.Match.Paused = true;
             session.Step();
             Check(session.Match.Tick==0 && !session.SwitchSide(),"Pause");
             session.Restart();
             Check(run.State==AttemptState.Restarted && session.Match.Tick==0 && !session.Attempt!.Assisted &&
-                session.Group(0).Count==0 && session.Match.Seed==guided.Start.Seed,"Wiederholung");
+                session.Selection.Count==0 && session.Match.Seed==guided.Start.Seed,"Wiederholung");
 
             var solo = new Session(Example(side,LessonMode.Independent));
             Check(solo.Attempt!.Hint(side)=="" && solo.View.Own.SequenceEqual(session.View.Own),"Start ohne Hilfen");

@@ -42,7 +42,6 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
         Player = Player.Other();
         Attempt?.Inspect(View);
         Selection.Clear();
-        PruneGroups(View);
         return true;
     }
 
@@ -69,25 +68,32 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
                 Match.SetAutonomy(Computer,previous.Observe(Computer).DefaultAutonomy);
         }
         Selection.Clear();
-        foreach (var group in sideGroups.SelectMany(slots=>slots))
-            group.Clear();
         InitialSelection();
+    }
+
+    public string? DismantleSelected()
+    {
+        if (Selection.Count != 1 || View.Own.Any(p=>Selection.Contains(p.Id) && p.Kind.Artillery()))
+            return "Einen Bau auswählen";
+        if (Network!=null) return Submit(new(PlayerAction.Dismantle,Units:[..Selection]));
+        var error = Match.Dismantle(Player, Selection.Single());
+        if (error==null) Selection.Clear();
+        return error;
     }
 
     public void Select(IEnumerable<int> ids, bool extend)
     {
-        var own = View.Own;
-        if (!extend)
-            Selection.Clear();
-        foreach (var id in ids.Distinct())
+        var view=View;
+        var own=view.Own;
+        var selected=view.CompleteBatteries(ids);
+        if (!extend) Selection.Clear();
+        foreach (var id in selected)
         {
-            var unit = own.FirstOrDefault(p => p.Id == id);
-            if (unit == null)
-                continue;
-            if (!unit.Commandable(Match.Tick) || own.Any(p => !p.Commandable(Match.Tick) && Selection.Contains(p.Id)))
+            var unit=own.FirstOrDefault(p=>p.Id==id);
+            if (unit==null) continue;
+            if (!unit.Commandable(Match.Tick) || own.Any(p=>!p.Commandable(Match.Tick) && Selection.Contains(p.Id)))
                 Selection.Clear();
-            if (!Selection.Add(id))
-                Selection.Remove(id);
+            if (!Selection.Add(id)) Selection.Remove(id);
         }
     }
 
@@ -111,12 +117,12 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
 
     public string Command(Cell? target, bool attackBuilding = false,bool append=false)
     {
+        if (attackBuilding && target is Cell aim &&
+            View.PlanCommand(Selection,aim,true) is { Action:TargetAction.Barrage } fire)
+            return Order(fire.Participants,OrderKind.Barrage,point:aim,append:append);
         if (Planning || append)
             return Schedule(new(PlayerAction.Target,attackBuilding ? 1 : 0,Units:[..Selection],Point:target),append)
                 ?? (append ? "Auftrag angehängt" : "Auftrag geplant");
-        if (attackBuilding && target is Cell aim &&
-            View.PlanCommand(Selection,aim,true) is { Action:TargetAction.Barrage } fire)
-            return Order(fire.Participants,OrderKind.Barrage,point:aim);
         if (Network!=null)
             return Submit(new(PlayerAction.Target,attackBuilding ? 1 : 0,Units:[..Selection],Point:target)) ?? "Auftrag vorgemerkt";
         if (Attempt==null && followups.Count==0 || Match.Paused) return ExecuteCommand(target,attackBuilding);
@@ -131,7 +137,8 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
 
     public string RetreatAll()
     {
-        if (!Match.Paused) followups.RemoveAll(s=>s.Side==Player);
+        if (!Match.Paused) ReplaceSteps(View.Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id),
+            View.Platoons.Select(g=>g.Identity));
         if (Network!=null || Planning) return Submit(new(PlayerAction.Retreat)) ?? "Rückzug vorgemerkt";
         if (Attempt==null || Match.Paused) return Match.RetreatAll(Player);
         var before=View;
@@ -209,6 +216,6 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
             if (run.Ended) Match.Paused = true;
         }
         Selection.RemoveWhere(id => !view.Own.Any(p => p.Id == id));
-        PruneGroups(view);
+        if (Selection.Count>0) Selection.UnionWith(view.CompleteBatteries(Selection));
     }
 }

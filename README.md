@@ -126,9 +126,13 @@ Unter [**Regeln**](docs/Spielhandbuch.md#freie-regeln) kannst du auf allen
 Karten und in jeder Spielweise Beschuss, Wetter, Häuser, MG-Sektoren und
 Durchgänge einzeln einschalten. Je nach Stufe schlägt alle 10, 7, 4 oder
 2 Spielsekunden eine Granate auf einem zufälligen Feld ein. Bei
-**Trommelfeuer** wechselt der Abstand zwischen 0,5 und 1 Spielsekunde. Für eigenes
-Dauerfeuer auf verdeckte Felder nutze **Umschalt + F** oder direkt
-**Alt + Rechtsklick**. Andere markierte Einheiten behalten ihren Auftrag.
+**Trommelfeuer** wechselt der Abstand zwischen 0,5 und 1 Spielsekunde.
+
+Die Waffenfabrik stellt [Batterien](docs/Spielhandbuch.md#waffenfabrik-und-mobile-artillerie)
+auf. Halte **B** gedrückt und tippe die Nummer, um eine Batterie zu wählen.
+**Trommelfeuer** beschießt ein Feld oder einen Grabenabschnitt fortlaufend.
+Mit **Umschalt + F** oder **Alt + Rechtsklick** wählst du ein einzelnes Feld
+auch im Sichtnebel. **Feuerstoß** lässt jedes Geschütz in Reichweite einmal feuern.
 
 Auf jeder Karte kannst du **B · adaptiv** und **B · fester Plan** vergleichen.
 Halte B mit drei Zügen 30 Sekunden lang gegen den Computer. In den Übungen

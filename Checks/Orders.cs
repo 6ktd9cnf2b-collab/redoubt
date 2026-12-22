@@ -45,7 +45,7 @@ internal static partial class Orders
         Diagonals();
         foreach (var side in Enum.GetValues<Side>())
         {
-            Groups(side);
+            Selection(side);
             Pursuit(side);
             AdvanceThroughContact(side);
             Patrol(side);
@@ -55,44 +55,21 @@ internal static partial class Orders
             LargeGroup(side);
             Aircraft(side);
         }
-        Console.WriteLine("Gruppen, Vorrücken, Patrouillen, Zielverfolgung, Rückzug und Halt bestanden.");
+        Console.WriteLine("Auswahl, Vorrücken, Patrouillen, Zielverfolgung, Rückzug und Halt bestanden.");
     }
 
-    private static void Groups(Side side)
+    private static void Selection(Side side)
     {
         var session = new Session(Field(side).Create,side,Difficulty.Leicht);
         var match = session.Match;
         var ids = session.View.Own.Where(p=>p.Kind.Mobile()).Select(p=>p.Id).ToArray();
         int other = match.Observe(side.Other()).Own.First(p=>p.Kind.Mobile()).Id;
         session.Select([ids[0],ids[1],other],false);
-        Check(session.StoreGroup(0) && session.Group(0).SetEquals(ids[..2]),"Fremde Einheit in Gruppe");
-        session.Select([ids[1],ids[2]],false);
-        Check(session.StoreGroup(1) && session.RecallGroup(0,true) && session.Selection.SetEquals(ids),
-            "Überlappende Gruppen");
-        session.Select([],false);
-        Check(!session.StoreGroup(0) && session.RecallGroup(0) && session.Selection.SetEquals(ids[..2]),
-            "Leere Gruppe überschreibt Auswahl");
-        Check(!session.RecallGroup(5) && session.Selection.SetEquals(ids[..2]),"Leerer Platz löscht Auswahl");
-        session.Select([ids[0]],false);
-        Check(session.StoreGroup(1) && session.Group(1).SetEquals([ids[0]]),"Ersetzen");
-        session.ClearGroup(1);
-        Check(session.Selection.SetEquals([ids[0]]) && session.Group(1).Count==0,"Auflösen");
-        Check(match.Build(side,Kind.Nest,new(4,4)) == null,"Testaufbau");
-        int post = session.View.Own.Single(p=>p.Kind==Kind.Nest).Id;
-        session.Select([post],false);
-        Check(!session.StoreGroup(1),"Baustelle zugeordnet");
-        Advance(match,Kind.Nest.Info().BuildTicks);
-        session.Select([post,ids[0]],false);
-        Check(session.StoreGroup(1) && session.Group(1).Count==2,"Stellung und Infanterie");
-        session.Command(new(15,3));
-        Check(session.View.Own.Single(p=>p.Id==ids[0]).Target==new Cell(15,3),"Stellung blockiert Marsch");
-        session.Select([post],false);
-        Check(session.DismantleSelected()==null && session.Group(1).SetEquals([ids[0]]),"Rückbau");
-        match.Paused = true;
-        session.ClearGroup(0);
-        Check(!session.RecallGroup(0) && session.Group(0).Count==2,"Pause");
+        Check(session.Selection.SetEquals(ids[..2]),"Fremde Einheit in Auswahl");
+        session.Select([ids[1],ids[2]],true);
+        Check(session.Selection.SetEquals([ids[0],ids[2]]),"Umschalt-Auswahl");
         session.Restart();
-        Check(session.Selection.Count==0 && !session.RecallGroup(0) && !session.RecallGroup(1),"Neustart");
+        Check(session.Selection.Count==0,"Neustart");
     }
 
     private static void Pursuit(Side side)
@@ -166,10 +143,9 @@ internal static partial class Orders
         var game = session.Match;
         int id = session.View.Own.Single(p=>p.Kind==Kind.Infantry).Id;
         session.Select([id],false);
-        Check(session.StoreGroup(0) && session.StoreGroup(5),"Doppelte Zuordnung");
         Advance(game,60);
         session.Step();
-        Check(session.Group(0).Count==0 && session.Group(5).Count==0 && session.Selection.Count==0,"Verluste");
+        Check(session.Selection.Count==0,"Verluste");
     }
 
     private static void LargeGroup(Side side)

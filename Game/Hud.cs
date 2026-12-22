@@ -779,7 +779,7 @@ public partial class Main
         {
             string title = battery.Length==1 ? Ordnance.Name(battery[0].Kind,battery[0].Side,Location.IsWinter)+"   ·   " : "";
             if (battery.Any(p=>p.Packed)) title+="Abbau / Transport / Aufbau   ·   ";
-            info = messageTime>0 ? message : title+"Rechtsklick   Verlegen     Umschalt + F   Dauerfeuer auch ohne Sicht     I   Sperrfeuer     S   Halt";
+            info = messageTime>0 ? message : title+"Rechtsklick   Verlegen     Umschalt + F   Trommelfeuer auch ohne Sicht     I   Sperrfeuer     S   Halt";
         }
         else if (CanOrderAssault && AtCursor(view.Own)==null)
         {
@@ -823,7 +823,7 @@ public partial class Main
                 Location.Board.Ladders.Contains(hover) ? "Leiter   ·   Ausstieg aus dem Graben" :
                 "Schützengraben   ·   Einstieg überall, Ausstieg an Leitern und Einbruchstellen";
             if (session.Selection.Any(id => view.Own.Any(p => p.Id == id && p.Kind.Artillery())) && !view.Breaches.Contains(hover))
-                info = "Geschütze können Gräben nicht überqueren   ·   Umschalt + F für Dauerfeuer";
+                info = "Geschütze können Gräben nicht überqueren   ·   Umschalt + F für Trommelfeuer";
         }
         else if (messageTime > 0)
             info = message;
@@ -982,6 +982,14 @@ public partial class Main
             var point = GroundPoint(new(x, y));
             return rect.Position + new Vector2(point.X + .5f, point.Z + .5f) * tile;
         }
+        if (plotting is OrderKind.Barrage or OrderKind.Salvo && board.Contains(PlotHover) &&
+            (OnMap(cursor) || MiniMap.HasPoint(cursor)))
+        {
+            var guns=SelectedGuns();
+            var fields=TrenchFire(PlotHover) ? Battle.TrenchSection(Location,Player,PlotHover) : [PlotHover];
+            foreach (var cell in fields)
+                canvas.DrawCircle(At(cell),3,!view.FriendlyHouse(cell) && guns.Any(g=>Battle.CanBombard(g,Location,cell)) ? Brass : Enemy);
+        }
         if (plotting==OrderKind.FireLine && plotStart is Cell start && board.Contains(PlotHover))
         {
             Line(At(start),At(PlotHover),Ink,4);
@@ -1117,7 +1125,7 @@ public partial class Main
         else
         {
             Text(Practice ? "Wähle links einen der drei Züge. Ein Doppelklick zeigt ihn auf der Karte." :
-                "Wähle Trupps per Klick oder Rahmen. Links speichert + eine Gruppe.", c.X, c.Y - 19, 17, Ivory, true);
+                "Wähle Einheiten per Klick, Rahmen oder über die Seitenleiste.", c.X, c.Y - 19, 17, Ivory, true);
             Text(Practice ? "F3 wechselt die Seite. Aufträge bleiben. Nachschub und Munition ohne Limit." :
                 "Halte A oder B mit Bodentruppen für Nachschub, Munition und Baufläche.", c.X, c.Y + 10, 17, Ivory, true);
             Text(Practice ? "Rechtsklick gibt ein Ziel vor. X schaltet das Bajonett der Infanterie um." :

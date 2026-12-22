@@ -96,8 +96,8 @@ public partial class Lobby
     private async Task CheckBuildings(Main active,bool capture)
     {
         var match=active.Current;
-        Vector2 Row(int index) => active.SidebarRow(index).GetCenter();
-        Vector2 Icon(int index) => active.SidebarRow(index).Position+new Vector2(21,19);
+        Vector2 Row(int index) => active.SidebarRow(match.View.Batteries.Length+index).GetCenter();
+        Vector2 Icon(int index) => active.SidebarRow(match.View.Batteries.Length+index).Position+new Vector2(21,19);
         void Move(Vector2 point)
         {
             using var motion=new InputEventMouseMotion { Position=point, GlobalPosition=point };
@@ -218,7 +218,9 @@ public partial class Lobby
         Click(active.BatchRect(0).GetCenter()+Vector2.Right*36);
         Require(active.Progress(barracks)==null,"Balken nach Storno");
         active._Process(3);
-        Require(active.Progress(factory)==null && match.View.Own.Any(p=>p.Kind==Kind.Light),"Geschütz ausgeliefert");
+        Require(active.Progress(factory)!=null && match.View.Batteries is [{ Kind:Kind.Light,Pending:3 }],
+            "Erste Ausfahrt der leichten Batterie");
+        Require(match.Match.CancelTraining(match.Player,factory.Id,0,true),"Rest der Batterie stornieren");
         int supply=match.View.Supply;
         Press(Key.Key1,ctrl:true);
         Press(Key.O,meta:true);
@@ -237,16 +239,17 @@ public partial class Lobby
         Click(Row(1),twice:true);
         for (int i=0;i<=active.BatchSlots;i++) Press(i%2==0 ? Key.P : Key.Y);
         Click(Row(2));
-        for (int i=0;i<=active.BatchSlots;i++) Press(i%2==0 ? Key.Key6 : Key.Key7);
+        int orders=Math.Min(Battery.Limit-match.View.Batteries.Length,active.BatchSlots+1);
+        for (int i=0;i<orders;i++) Press(i%2==0 ? Key.Key6 : Key.Key7);
         await Drawn();
         Require(match.View.Training[rebuilt.Id].Batches.Length==active.BatchSlots+1 &&
-            match.View.Training[factory.Id].Batches.Length==active.BatchSlots+1,"Zwei mehrseitige Warteschlangen");
+            match.View.Training[factory.Id].Batches.Length==orders,"Unabhängige Warteschlangen bis zum Batterielimit");
         Click(active.Marker(rebuilt));
         await Drawn();
         Require(match.Selection.SetEquals([rebuilt.Id]),"Kaserne auf der Karte nach Fabrikauswahl");
         Click(active.BatchRect(0).GetCenter(),MouseButton.Right);
         Require(match.View.Training[rebuilt.Id].Current==Kind.Medic &&
-            match.View.Training[factory.Id].Batches.Length==active.BatchSlots+1,
+            match.View.Training[factory.Id].Batches.Length==orders,
             "Storno am Anfang der neu gewählten Warteschlange");
         await CheckPlans(active,rebuilt,capture);
         GD.Print($"GEBÄUDE UND PRODUKTION OK {active.Location.Name} {match.Player}");

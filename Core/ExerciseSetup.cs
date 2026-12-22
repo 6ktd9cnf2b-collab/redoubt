@@ -25,7 +25,11 @@ public sealed partial class Battle
             case LessonBook.Drum:
                 if (s.Mode!=LessonMode.Guided) breaches.Add(plan.First);
                 if (variable)
+                {
+                    // The second understrength battery already has an independent mission.
+                    pieces[4]=pieces[4] with { BatteryNumber=2 };
                     Order(side,[4],OrderKind.Barrage,point:plan.First);
+                }
                 break;
             case LessonBook.Hide:
                 Order(side,[2],OrderKind.Hold);

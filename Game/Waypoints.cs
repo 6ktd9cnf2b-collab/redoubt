@@ -6,6 +6,9 @@ using System.Linq;
 public partial class Main
 {
     private OrderKind? plotting;
+    private bool fieldOnlyFire;
+    private bool TrenchFire(Cell point) => plotting==OrderKind.Barrage && !fieldOnlyFire &&
+        (!Location.IsWinter || Location.WinterExercise) && Battle.EnemyTrench(Location,Player,point);
     private Kind? assisting;
     private bool Targeting => plotting!=null || assisting!=null || special!=null;
     private UnitScope? plotList;
@@ -32,7 +35,7 @@ public partial class Main
         session.Selection.Contains(p.Id) && p.Commandable(view.Tick) && (list==null || Category(p)==list) &&
         (order switch
         {
-            OrderKind.Barrage or OrderKind.FireLine => p.Kind.Artillery(),
+            OrderKind.Barrage or OrderKind.Salvo or OrderKind.FireLine => p.Kind.Artillery(),
             OrderKind.Assault => list==UnitScope.Ground ? Commands.Assault.Count>0 : Battle.CanAssault(p.Kind),
             OrderKind.Ambush => p.Kind==Kind.Infantry,
             _ => p.Kind.GroundTroop()
@@ -52,6 +55,7 @@ public partial class Main
         special=null;
         newNest=null;
         plotting = null;
+        fieldOnlyFire=false;
         assisting = null;
         plotList = null;
         plotStart = null;
@@ -68,11 +72,19 @@ public partial class Main
         if (plotting==OrderKind.FireLine)
             return plotStart==null ? "Sperrfeuer   ·   Linie ziehen oder zwei Felder anklicken   ·   Esc bricht ab" :
                 "Sperrfeuer   ·   Endpunkt wählen   ·   Rot wird ausgelassen   ·   Esc bricht ab";
-        if (plotting==OrderKind.Barrage)
+        if (plotting is OrderKind.Barrage or OrderKind.Salvo)
         {
-            string range=GunRange(SelectedGuns()) is string reach ? $" ({reach})" : "";
-            string sight=view.Board.Contains(PlotHover) && !view.Visible(PlotHover) ? "verdeckt · " : "";
-            return $"Dauerfeuer · {sight}Zielfeld anklicken{range} · Esc bricht ab";
+            var guns=SelectedGuns();
+            var point=PlotHover;
+            bool trench=TrenchFire(point);
+            string mode=plotting==OrderKind.Salvo ? "Feuerstoß" : trench ? "Trommelfeuer · Grabenabschnitt" :
+                "Trommelfeuer · Einzelfeld";
+            if (!view.Board.Contains(point)) return $"{mode} · Zielfeld anklicken · Esc bricht ab";
+            if (PlotError(point) is string reason) return $"{mode} · {reason}";
+            var targets=trench ? Battle.TrenchSection(Location,Player,point) : [point];
+            var posts=guns.Where(p=>targets.Any(c=>Battle.CanBombard(p,Location,c))).ToArray();
+            string cost=plotting==OrderKind.Salvo ? $" · {posts.Length} Schuss · {posts.Sum(p=>p.Stats.AmmunitionCost)} Munition" : "";
+            return $"{mode} · {posts.Length}/{guns.Length} in Reichweite · {posts.Count(view.GunReady)} bereit{cost} · Zielfeld anklicken";
         }
         string action =
             plotting==OrderKind.Ambush ? "Hinterhalt   ·   Haus oder Trichter wählen" :
@@ -147,7 +159,10 @@ public partial class Main
         }
         if (plotting==OrderKind.Assault)
             return Battle.EnemyTrench(Location,Player,point) ? null : "Gegnerischen Graben wählen";
-        if (plotting==OrderKind.Barrage) return BarrageError(point);
+        if (TrenchFire(point))
+            return Battle.TrenchSection(Location,Player,point).Any(c=>SelectedGuns().Any(p=>Battle.CanBombard(p,Location,c)))
+                ? null : "Kein Grabenfeld in Reichweite";
+        if (plotting is OrderKind.Barrage or OrderKind.Salvo) return BarrageError(point);
         if (Battle.PointError(view,point) is string error)
             return error;
         if (point == plotStart)
@@ -201,6 +216,7 @@ public partial class Main
             messageTime = 0;
             return;
         }
+        if (TrenchFire(point)) kind=OrderKind.Assault;
         string result = IssueOrder(Participants(plotList),kind,
             point:plotStart ?? point,end:plotStart == null ? null : point,mini:miniStart && MiniMap.HasPoint(cursor),append:AppendOrder);
         CancelPlot();
@@ -278,17 +294,23 @@ public partial class Main
         {
             if (plotStart is Cell start)
                 Pin(start,"1",true);
-            if (!view.Board.Contains(hover))
-                return;
-            bool valid = PlotError(hover) == null;
+            var point=PlotHover;
+            if (!view.Board.Contains(point) || !OnMap(cursor) && !MiniMap.HasPoint(cursor)) return;
+            bool valid = PlotError(point) == null;
             var tint = !valid ? Enemy : plotting == OrderKind.Patrol ? PatrolTint : AdvanceTint;
-            if (plotting!=OrderKind.Assault || !valid)
-                Tile(hover,tint,true);
+            if (TrenchFire(point))
+            {
+                var guns=SelectedGuns();
+                foreach (var cell in Battle.TrenchSection(Location,Player,point))
+                    Tile(cell,guns.Any(p=>Battle.CanBombard(p,Location,cell)) ? Brass : Enemy,true);
+            }
+            else if (plotting!=OrderKind.Assault || !valid)
+                Tile(point,tint,true);
             if (plotting == OrderKind.Patrol && valid)
             {
                 if (plotStart is Cell first)
-                    Trail(first,hover,.8f);
-                Pin(hover,plotStart == null ? "1" : "2",true);
+                    Trail(first,point,.8f);
+                Pin(point,plotStart == null ? "1" : "2",true);
             }
             return;
         }

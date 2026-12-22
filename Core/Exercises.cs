@@ -59,9 +59,9 @@ public static partial class LessonBook
             }
             return Exercise(s,"Trommelfeuer",map,new("Bestätige die Grabenlinie. Beende den Auftrag erst beim Signal.",focus),units,
             [
-                ("Linie bestätigen","Artillerie wählen. Trommelfeuer in der Leiste anklicken. Die Umrandung zeigt die zusammenhängende Linie."),
+                ("Linie bestätigen","Batterie wählen. Trommelfeuer auf den Graben richten. Die Umrandung zeigt die zusammenhängende Linie."),
                 ("Signal abwarten","Die Befehlsleiste zeigt das Trommelfeuer. Warte auf das Signal im Aufgabenfeld."),
-                ("Auftrag beenden","Wähle das Geschütz und drücke jetzt S für Halt.")
+                ("Auftrag beenden","Wähle die Batterie und drücke jetzt S für Halt.")
             ]);
         }
         var a=new Cell(24+(variable ? 1+Layout(s)%3 : 0),30);

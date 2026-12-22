@@ -15,7 +15,7 @@ public partial class Lobby
         Click(active.Screen(works));
         active._Process(Kind.Factory.Info().Seconds);
         Click(active.Screen(works));
-        for (int i=0;i<3;i++) Press(Key.Key8);
+        Press(Key.Key8);
         await Frame();
         await Capture("Waffenfabrik");
         Press(Key.Escape);
@@ -23,11 +23,11 @@ public partial class Lobby
         await Capture("Ausfahrt");
         active._Process(2*Kind.Heavy.Info().Seconds+59);
         await Drawn();
-        if (match.View.Own.Count(p=>p.Kind==Kind.Heavy && !p.InTransit(match.View.Tick))!=3)
-            throw new Exception("Drei Geschütze nicht aufgestellt");
+        if (match.View.Own.Count(p=>p.Kind==Kind.Heavy && !p.InTransit(match.View.Tick))!=2)
+            throw new Exception("Zwei Geschütze nicht aufgestellt");
         var members = match.View.Own.Where(p=>p.Kind==Kind.Heavy).Concat(
             match.View.Members(1).Where(p=>Battle.CanAssault(p.Kind)).DistinctBy(p=>p.Kind)).ToArray();
-        foreach (var unit in members)
+        foreach (var unit in members.DistinctBy(p=>p.Kind))
             Click(active.Marker(unit),shift:true);
         if (!match.Selection.SetEquals(members.Select(p=>p.Id)))
             throw new Exception("Gemischte Auswahl für Grabenangriff");
@@ -42,12 +42,12 @@ public partial class Lobby
         }
         GD.Print($"BEFEHLSLEISTE OK · {(1<<groups.Length)-1} Auswahlen");
         active.CheckSection(Main.OrderMenu.General,"Vorrücken","Angreifen","Deckung","Halten","Rückzug");
-        active.CheckSection(Main.OrderMenu.Skills,"Dauerfeuer","Trommelfeuer","Sperrfeuer","Feuer einstellen");
+        active.CheckSection(Main.OrderMenu.Skills,"Trommelfeuer","Feuerstoß","Sperrfeuer","Feuer einstellen");
         Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
         Require(active.MenuFits(Main.OrderMenu.Platoon),"Zugaufträge bei zusätzlicher Artillerie");
         Press(Key.Escape);
         match.Select(members.Select(p=>p.Id),false);
-        active.CheckSection(Main.OrderMenu.Skills,"Dauerfeuer","Trommelfeuer","Sperrfeuer","Feuer einstellen");
+        active.CheckSection(Main.OrderMenu.Skills,"Trommelfeuer","Feuerstoß","Sperrfeuer","Feuer einstellen");
         Require(active.AttackOptions==3,"Gemeinsamer Angriff und Teilangriffe für Bodentrupps und Artillerie");
         var before=match.View.Own;
         Click(active.Special("Feuer einstellen").GetCenter());
@@ -65,16 +65,16 @@ public partial class Lobby
         Click(active.Screen(unseen));
         active._Process(.25);
         if (match.View.Visible(unseen) ||
-            match.View.Own.Count(p=>p.Assignment is FireOrder {Mode:OrderKind.Barrage} && p.Target==unseen)!=3 ||
+            match.View.Own.Count(p=>p.Assignment is FireOrder {Mode:OrderKind.Barrage} && p.Target==unseen)!=2 ||
             match.View.Own.Count(p=>p.LastAim==unseen)!=1 ||
             match.View.Own.Any(p=>p.Kind.GroundTroop() && p.Assignment!=null))
-            throw new Exception("Dauerfeuer über die Befehlsleiste");
+            throw new Exception("Trommelfeuer über die Befehlsleiste");
         var guns = match.View.Own.Where(p=>p.Kind==Kind.Heavy).ToArray();
         var fired=guns.Single(p=>p.LastAim==unseen);
         Require(active.PlayingAt(Sound.Distance,fired.Cell),"Abschuss bei nicht aufgeklärtem Ziel");
         int next=guns.Min(p=>p.NextShot);
-        if (next-match.View.Tick!=10*Battle.TicksPerSecond)
-            throw new Exception("Dauerfeuer nicht gestaffelt");
+        if (next-match.View.Tick!=15*Battle.TicksPerSecond)
+            throw new Exception("Trommelfeuer nicht gestaffelt");
         var last=unseen with { X=unseen.X+7, Y=11 };
         Press(Key.I);
         Click(active.Screen(unseen));
@@ -95,7 +95,7 @@ public partial class Lobby
         GetViewport().PushInput(up,true);
         var line=Battle.FireLine(unseen,last);
         if (match.View.Own.Count(p=>p.Assignment is FireOrder {Mode:OrderKind.FireLine} fire &&
-            fire.Section.SequenceEqual(line))!=3 || match.View.Own.Any(p=>p.Kind.GroundTroop() && p.Assignment!=null))
+            fire.Section.SequenceEqual(line))!=2 || match.View.Own.Any(p=>p.Kind.GroundTroop() && p.Assignment!=null))
             throw new Exception("Sperrfeuer durch Ziehen mit gemischter Auswahl");
         Vector2 Mini(Cell c) => active.MiniMap.Position+active.MiniMap.Size*
             new Vector2((c.X+.5f)/match.View.Board.Width,(c.Y+.5f)/match.View.Board.Height);
@@ -107,14 +107,14 @@ public partial class Lobby
         var landingCell=new Cell((int)landing.X,(int)landing.Z);
         active._Process(Session.StepSeconds);
         Require(!match.View.Visible(landingCell) && active.PlayingAt(Sound.Blast,landingCell),"Einschlag außerhalb der Sicht");
-        active._Process(10-Battle.WarningTicks*Session.StepSeconds);
-        if (match.View.Own.Count(p=>p.Assignment is FireOrder fire && fire.Section.SequenceEqual(line.Reverse()))!=3 ||
+        active._Process(15-Battle.WarningTicks*Session.StepSeconds);
+        if (match.View.Own.Count(p=>p.Assignment is FireOrder fire && fire.Section.SequenceEqual(line.Reverse()))!=2 ||
             !match.View.Own.Any(p=>p.Kind==Kind.Heavy && p.LastAttack==next && p.LastAim is Cell at && line.Contains(at)))
             throw new Exception("Sperrfeuer auf der Minikarte oder Folgetermin nach Zielwechsel");
-        active._Process(10);
+        active._Process(15);
         if (!match.View.Own.Where(p=>p.Kind==Kind.Heavy).Select(p=>p.LastAttack).Order()
-            .SequenceEqual([next-40,next,next+40]))
-            throw new Exception("Abstände bei drei schweren Geschützen");
+            .SequenceEqual([next,next+60]))
+            throw new Exception("Abstände bei zwei schweren Geschützen");
         await Frame();
         await Capture("Sperrfeuer-Aktiv");
         GD.Print("SPERRFEUER UND STAFFELUNG OK");
@@ -124,7 +124,7 @@ public partial class Lobby
         Require(releaseButton==active.DirectButton(Key.S) && fireButton==active.Special("Feuer einstellen"),
             "Stellung verschiebt die Befehle der gemischten Auswahl");
         if (match.View.Own.Count(p=>p.Assignment?.Kind==OrderKind.Hold)!=2 ||
-            match.View.Own.Count(p=>p.Assignment?.Kind==OrderKind.Barrage)!=3)
+            match.View.Own.Count(p=>p.Assignment?.Kind==OrderKind.Barrage)!=2)
             throw new Exception("Stellung bei gemischter Auswahl");
         var unchanged=match.View.Own.Where(p=>p.Kind.Artillery()).ToArray();
         Click(active.DirectButton(Key.D).GetCenter());
@@ -133,7 +133,7 @@ public partial class Lobby
         Require(unchanged.All(match.View.Own.Contains),"Gemischte Auswahl · Artillerie bei Stellung");
         Click(active.Special("Feuer einstellen").GetCenter());
         await Drawn();
-        Require(active.DeckText=="Feuer eingestellt   ·   3 Stellungen","Rückmeldung zum Teilstopp");
+        Require(active.DeckText=="Feuer eingestellt   ·   2 Stellungen","Rückmeldung zum Teilstopp");
         if (match.View.Own.Count(p=>p.Assignment?.Kind==OrderKind.Hold)!=2 ||
             match.View.Own.Any(p=>p.Assignment?.Kind==OrderKind.Barrage))
             throw new Exception("Feuer einstellen betrifft falsche Einheiten");
@@ -143,10 +143,10 @@ public partial class Lobby
         Click(active.OrderRect(OrderKind.Barrage).GetCenter());
         active._Process(1);
         Click(active.Screen(unseen));
-        if (match.Selection.Count!=3 || match.View.Own.Count(p=>p.Assignment?.Kind==OrderKind.Barrage)!=3)
+        if (match.Selection.Count!=2 || match.View.Own.Count(p=>p.Assignment?.Kind==OrderKind.Barrage)!=2)
             throw new Exception("Artillerie ohne Infanterie verliert die Zielwahl");
         Press(Key.V);
-        Require(match.View.Own.Count(p=>p.Assignment is FireOrder)==3,"Stellung V beendet Artilleriefeuer");
+        Require(match.View.Own.Count(p=>p.Assignment is FireOrder)==2,"Stellung V beendet Artilleriefeuer");
         var medic=match.View.Members(1).First(p=>p.Kind==Kind.Medic);
         match.Select([medic.Id],true);
         Require(match.Selection.Contains(medic.Id) && active.AttackOptions==1,
@@ -167,10 +167,10 @@ public partial class Lobby
         Click(point,MouseButton.Right);
         if (match.View.Own.Any(p=>p.Assignment is FireOrder))
             throw new Exception("Artillerie ohne Feuerbefehl");
-        Click(active.OrderRect(OrderKind.Assault).GetCenter());
+        Click(active.Special("Trommelfeuer").GetCenter());
         Click(point);
         if (match.View.Own.Count(p=>p.Assignment?.Kind==OrderKind.Assault)!=2 ||
-            match.View.Own.Count(p=>p.Assignment?.Kind==OrderKind.Barrage)!=3)
+            match.View.Own.Count(p=>p.Assignment?.Kind==OrderKind.Barrage)!=2)
             throw new Exception("Grabenangriff oder Trommelfeuer fehlt");
         var attacker = match.View.Own.Single(p=>p.Kind==Kind.Infantry && p.Assignment?.Kind==OrderKind.Assault);
         if (!match.View.BayonetActive(attacker) || attacker.ManualBayonet)
@@ -182,7 +182,7 @@ public partial class Lobby
         active.CheckSection(Main.OrderMenu.General,"Vorrücken","Angreifen","Deckung","Halten","Rückzug");
         Click(active.BarrageStop.GetCenter());
         await Drawn();
-        Require(active.DeckText=="Feuer eingestellt   ·   3 Stellungen","Rückmeldung zum Gesamtstopp");
+        Require(active.DeckText=="Feuer eingestellt   ·   2 Stellungen","Rückmeldung zum Gesamtstopp");
         if (match.View.Own.Any(p=>p.Assignment?.Kind==OrderKind.Barrage) ||
             match.View.Own.Count(p=>p.Assignment?.Kind==OrderKind.Assault)!=2)
             throw new Exception("Trommelfeuer Stop nach Auswahlwechsel");
@@ -194,7 +194,7 @@ public partial class Lobby
         Click(point);
         Click(active.DirectButton(Key.M).GetCenter());
         Click(Mini(goal));
-        Require(match.View.Own.Count(p=>p.Assignment is FireOrder {Mode:OrderKind.Assault})==3 &&
+        Require(match.View.Own.Count(p=>p.Assignment is FireOrder {Mode:OrderKind.Assault})==2 &&
             match.View.Own.Count(p=>p.Assignment is MarchOrder)==2,"Gleichzeitiges Trommelfeuer und Vorrücken");
         Click(active.Special("Feuer einstellen").GetCenter());
         Require(match.Selection.SetEquals(members.Select(p=>p.Id)) && match.View.Own.All(p=>p.Assignment is not FireOrder)
@@ -251,9 +251,9 @@ public partial class Lobby
         GD.Print("BUNKER OK");
     }
 
-    private void PickByNumber(Key digit,bool shift=false)
+    private void PickByNumber(Key digit,bool shift=false,Key prefix=Key.Z)
     {
-        using var z=new InputEventKey { Keycode=Key.Z, Pressed=true, ShiftPressed=shift };
+        using var z=new InputEventKey { Keycode=prefix, Pressed=true, ShiftPressed=shift };
         GetViewport().PushInput(z,true);
         Press(digit,shift:shift);
         z.Pressed=false;

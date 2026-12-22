@@ -357,7 +357,7 @@ public partial class Main : Node3D
     private void ResetSideView()
     {
         proposedWork=null;
-        zKey = ZKey.Up;
+        zKey = bKey = Chord.Up;
         expanded = null;
         ResetSounds();
         CancelPlot();
@@ -619,6 +619,7 @@ public partial class Main : Node3D
 
     private void Choose(Kind? kind)
     {
+        pendingMerge=null;
         hoveredBuilding = null;
         expanded = null;
         CancelPlot();
@@ -754,7 +755,7 @@ public partial class Main : Node3D
 
     internal void PrepareHelp()
     {
-        zKey = ZKey.Up;
+        zKey = bKey = Chord.Up;
         firstClick=null;
         heldOrder=null;
         hud.QueueRedraw();
@@ -812,20 +813,13 @@ public partial class Main : Node3D
             }
             return;
         }
-        if (PlatoonShortcut(input)) return;
+        if (FormationShortcut(input)) return;
         if (!leaveMenu && (!session.Match.Paused || session.Planning && input is InputEventKey { Keycode:Key.J }) && !session.Ended && AutonomyInput(input))
             return;
         if (input is InputEventKey { Pressed: true, Echo: false } key)
         {
-            // Only group shortcuts use these modifiers. In particular, a
-            // system shortcut must not also train a unit or dismantle a site.
-            if (HasCommandModifier(key))
-            {
-                int slot=(int)key.Keycode-(int)Key.Key1;
-                if (!Stopped && !key.CtrlPressed && key.MetaPressed!=key.AltPressed && slot>=0 && slot<Session.GroupCount)
-                    UseGroup(slot,key.MetaPressed,key.ShiftPressed,false);
-                return;
-            }
+            // System shortcuts must never fall through to construction or production.
+            if (HasCommandModifier(key)) return;
             hud.QueueRedraw();
             if (Inspecting && key.Keycode is Key.Escape or Key.Enter or Key.Space)
             {
@@ -889,8 +883,6 @@ public partial class Main : Node3D
             }
             if (key.Keycode == Key.N)
                 BuildCard(key.ShiftPressed ? Kind.Factory : Kind.Barracks);
-            if (key.Keycode == Key.B)
-                BuildCard(Kind.Balloon);
             if (key.Keycode==Key.Y)
                 BuildCard(Kind.Medic);
             if (key.Keycode == Key.P)
@@ -1065,8 +1057,8 @@ public partial class Main : Node3D
         }
         if (right && DirectBarrage)
         {
-            if (MiniMap.HasPoint(cursor)) GiveOrder(MiniCell(),true);
-            else if (OnMap(cursor)) GiveOrder(RightPoint(),true);
+            if (MiniMap.HasPoint(cursor)) GiveOrder(MiniCell(),true,AppendOrder);
+            else if (OnMap(cursor)) GiveOrder(RightPoint(),true,AppendOrder);
             return;
         }
         if (WinterClick(right,button.ShiftPressed)) return;
@@ -1118,7 +1110,9 @@ public partial class Main : Node3D
                 }
         if (!OnMap(cursor))
             return;
-        if (!right && !Targeting && HoveredPlatoon is int number)
+        if (!right && !Targeting && HoveredBattery is int batteryNumber)
+            PickBattery(batteryNumber,button.ShiftPressed,button.DoubleClick);
+        else if (!right && !Targeting && HoveredPlatoon is int number)
             PickPlatoon(number,button.ShiftPressed,button.DoubleClick);
         else if (Targeting)
             PlotPoint(PlotHover);
@@ -1135,7 +1129,7 @@ public partial class Main : Node3D
     }
 
     private System.Collections.Immutable.ImmutableArray<Cell> previewTrench = [];
-    private bool TrenchHover => !Stopped && blueprint==null && assisting==null && plotting is null or OrderKind.Assault && drag==null &&
+    private bool TrenchHover => !Stopped && blueprint==null && assisting==null && (plotting is null or OrderKind.Assault || TrenchFire(hover)) && drag==null &&
         Battle.EnemyTrench(Location,Player,hover);
     private bool SelectedAttacker(Piece p) => plotList==UnitScope.Artillery
         ? p.Kind.Artillery() && session.Selection.Contains(p.Id) && p.Commandable(view.Tick)

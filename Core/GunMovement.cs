@@ -1,6 +1,6 @@
 namespace Redoubt;
 
-public sealed record GunMove(bool Automatic) : Assignment(OrderKind.Advance);
+public sealed record GunMove(bool Automatic,bool Joining=false) : Assignment(OrderKind.Advance);
 
 public sealed partial class Battle
 {
@@ -24,16 +24,16 @@ public sealed partial class Battle
         return view.Own.Concat(view.Contacts).Any(p=>p.Kind!=Kind.Biplane && p.Occupies(goal)) ? OccupiedSite : null;
     }
 
-    private bool DeployGun(Piece post, Kind kind, HashSet<Cell> occupied)
+    private bool DeployGun(Piece post, Batch job, HashSet<Cell> occupied)
     {
         foreach (var door in Exits(post.Area))
         {
             if (!GunGround(board,Map,shellCraters,door) || occupied.Contains(door))
                 continue;
             int id = nextId;
-            Add(post.Side,kind,door,Tick);
+            Add(post.Side,job.Kind,door,Tick,batteryNumber:job.BatteryNumber);
             pieces[id] = pieces[id] with { RollFrom=post.Cell, MoveAt=Tick+RollTicks,
-                Assignment=new GunMove(true), Target=GunPosition(pieces[id]) };
+                Assignment=new GunMove(true,Joining:true), Target=GunPosition(pieces[id]) };
             return true;
         }
         return false;
@@ -70,6 +70,16 @@ public sealed partial class Battle
         var reserved = view.Own.Where(p=>p.Kind==Kind.Factory).SelectMany(p=>Exits(p.Area))
             .Concat(peers).ToHashSet();
         reserved.UnionWith(Reserved(gun));
+        var leader=view.Own.FirstOrDefault(p=>p.Id!=gun.Id && p.BatteryNumber==gun.BatteryNumber);
+        if (leader!=null)
+        {
+            var goal=leader.Assignment is GunMove ? leader.Target ?? leader.Cell : leader.Cell;
+            var near=Nearby(goal,2).Where(c=>GunGround(board,Map,shellCraters,c) && !blocked.Contains(c) &&
+                    !reserved.Contains(c)).OrderBy(c=>c.Distance(goal)).ThenBy(c=>c.Distance(gun.Cell))
+                .Where(c=>board.Route(gun.Cell,c,blocked,allowed:GunPath(Map,gun))!=null)
+                .Cast<Cell?>().FirstOrDefault();
+            if (near!=null) return near;
+        }
         // A continuous front can wall off the first row. Search the friendly
         // support line too, with exactly the same obstacles as the actual move.
         var sites = new Dictionary<Cell,int>();
@@ -93,13 +103,14 @@ public sealed partial class Battle
     {
         if (Paused || Finished) return "Partie angehalten";
         var view = Observe(side);
-        var selected = ids.ToHashSet();
+        var selected = view.CompleteBatteries(ids);
         var guns = view.Own.Where(p=>selected.Contains(p.Id) && p.Kind.Artillery() && p.Ready(Tick))
             .OrderBy(p=>p.Cell.Distance(goal)).ThenBy(p=>p.Id).ToArray();
         if (guns.Length==0 || guns.Length!=selected.Count) return "Einsatzbereite Geschütze wählen";
         if (GunDestinationError(view,selected,goal) is string error) return error;
         var blocked = GunObstacles(view);
         var reserved = new HashSet<Cell>();
+        var moves = new List<Piece>();
         var candidates = Nearby(goal,Math.Max(1,(int)Math.Ceiling(Math.Sqrt(guns.Length))))
             .OrderBy(c=>c.Distance(goal)).ToArray();
         foreach (var gun in guns)
@@ -108,19 +119,20 @@ public sealed partial class Battle
             var taken=Reserved(gun);
             foreach (var c in candidates)
             {
-                if (reserved.Count==0 && c!=goal || reserved.Contains(c) ||
+                if (!GunGround(board,Map,shellCraters,c) || reserved.Count==0 && c!=goal || reserved.Contains(c) ||
                     (blocked.Contains(c) || taken.Contains(c)) && c!=gun.Cell || board.Route(gun.Cell,c,lane,allowed:GunPath(Map,gun))==null)
                     continue;
                 reserved.Add(c);
-                pieces[gun.Id] = gun with { Target=c==gun.Cell ? null : c,
+                moves.Add(gun with { Target=c==gun.Cell ? null : c,
                     Packed=Map.IsWinter && (gun.Packed || c!=gun.Cell),
                     MoveAt=Map.IsWinter && !gun.Packed && c!=gun.Cell ? Tick+RollTicks : gun.MoveAt,
-                    Assignment=c==gun.Cell ? null : new GunMove(false), LastAim=null };
+                    Assignment=c==gun.Cell ? null : new GunMove(false), LastAim=null });
                 break;
             }
         }
-        return reserved.Count==0 ? "Kein freier Fahrweg" :
-            $"Geschütze verlegen   ·   {reserved.Count} von {guns.Length} bestätigt";
+        if (moves.Count!=guns.Length) return "Kein freier Fahrweg für die ganze Auswahl";
+        foreach (var move in moves) pieces[move.Id]=move;
+        return $"Geschütze verlegen   ·   {moves.Count} von {guns.Length} bestätigt";
     }
 
     private void PlanGun(Piece gun,HashSet<Cell> occupied,List<MovePlan> plans)
@@ -152,5 +164,6 @@ public sealed partial class Battle
         pieces[gun.Id]=gun with { Cell=next, MoveAt=Tick+2*Map.TravelTicks(gun.Cell,next,shellCraters)+
                 (Map.IsWinter && next==gun.Target ? RollTicks : 0),
             Target=next==gun.Target ? null : gun.Target, Assignment=next==gun.Target ? null : gun.Assignment };
+        if (next==gun.Target && gun.Assignment is GunMove { Joining:true }) ArriveAtBattery(pieces[gun.Id]);
     }
 }
