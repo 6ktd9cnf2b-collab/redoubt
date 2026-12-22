@@ -587,13 +587,13 @@ public sealed partial class Battle
                 }
                 continue;
             }
-            if (piece.Waiting && piece.Assignment is RetreatToPost) continue;
-            if (piece.Assignment?.Kind==OrderKind.Retreat && incoming.Count!=0 &&
-                LeaveImpact(piece,goal,occupied) is Cell escape)
+            if (piece.Assignment?.Kind==OrderKind.Retreat && RetreatDanger(piece,piece.Cell) &&
+                LeaveImpact(piece,goal,occupied,View(piece.Side)) is Cell escape)
             {
                 plans.Add(new(piece,[escape]));
                 continue;
             }
+            if (piece.Waiting && piece.Assignment is RetreatToPost) continue;
             // An in-range attack from cover must never become a move order
             // when the opponent leaves the cell or is removed.
             if (piece.WindowOrder)
@@ -682,7 +682,11 @@ public sealed partial class Battle
             if (path==null && piece.WaitFor==null && piece.Assignment is not RetreatToPost)
                 path=board.Route(piece.Cell,goal,null,breaches,reach,piece.Garrisoned,piece.Entering,limit);
             if (path is {Length:>0})
-                plans.Add(new(piece,path,piece.Entering && path[0]==goal));
+            {
+                if (piece.Assignment?.Kind==OrderKind.Retreat && PauseRetreat(piece,path[0]))
+                    pieces[id]=piece with { MoveAt=Tick+1 };
+                else plans.Add(new(piece,path,piece.Entering && path[0]==goal));
+            }
         }
         MoveColumn(plans,occupied);
     }
@@ -700,7 +704,7 @@ public sealed partial class Battle
         var moved = piece with
         {
             Cell = next, MoveAt = Tick + delay, Fatigue=fatigue, Repairing = null,
-            Waiting = false, HoldingCover = false,
+            Waiting = piece.Waiting && piece.Assignment is RetreatToPost && !arrived, HoldingCover = false,
             Garrisoned = entered, WindowOrder = false,
             // Seeking cover (D or a reaction) is temporary like a defensive
             // post. Only a specific doorway order or ambush binds a member.

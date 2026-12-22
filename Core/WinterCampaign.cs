@@ -95,12 +95,15 @@ public sealed partial class CampaignRun
         NextHint=Mission.Tip(Player);
     }
 
+    internal Zone? RetreatExit(int id) =>
+        Mission.Id==Chapter.Withdrawal && convoy.Contains(id) ? Mission.Exit : null;
+
     // Only the original start units are eligible. Once a squad has left the
     // map or was killed, an apparent replacement can never resume its route.
     public Zone? Waypoint(int id)
     {
         if (!convoy.Contains(id) || arrived.Contains(id) || lost.Contains(id)) return null;
-        if (Mission.Id==Chapter.Withdrawal) return Uschok.Ungtal;
+        if (Mission.Id==Chapter.Withdrawal) return Mission.Exit;
         return !passed.Contains(id) ? Mission.Map.Zones[0] :
             !crossed.Contains(id) ? Mission.Map.Zones[1] : Uschok.Sianki;
     }

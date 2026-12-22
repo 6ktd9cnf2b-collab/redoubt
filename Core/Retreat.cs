@@ -60,14 +60,14 @@ public sealed partial class Battle
         else
         {
             guide=guide with { PlatoonRetreat=true };
-            if (!WithdrawToLandmark(guide,view,null,out var anchor))
+            if (!Withdraw(guide,view,null,out var anchor))
             {
                 if (!all) return false;
                 AwaitRetreat(guide);
             }
             foreach (var p in members.Where(p=>p.Id!=guide.Id && (all || p.CanFollowPlatoon)))
                 WithdrawFoot(p with { PlatoonRetreat=true },view,anchor);
-            goal=anchor?.Cell ?? Map.Base(view.Side);
+            goal=anchor?.Cell ?? pieces[guide.Id].Target ?? Map.Base(view.Side);
         }
         platoons[(int)view.Side][group.Number]=group with
         {
@@ -89,11 +89,22 @@ public sealed partial class Battle
             AwaitRetreat(unit);
     }
 
-    // Both T and Shift+T lead the two marked squads down to the valley.
-    // A blocked exit uses the existing retry interval for unassigned retreats.
-    private bool WithdrawToExit(Piece unit,BattleView view)
+    private bool Withdraw(Piece unit,BattleView view,Piece? rendezvous=null) =>
+        Withdraw(unit,view,rendezvous,out _);
+
+    private bool Withdraw(Piece unit,BattleView view,Piece? rendezvous,out Piece? chosen)
     {
-        if (unit.Target is Cell current && Uschok.Ungtal.Contains(current) &&
+        chosen=null;
+        if (Campaign?.RetreatExit(unit.Id) is Zone exit) return WithdrawToExit(unit,view,exit);
+        return unit.Kind.GroundTroop() && WithdrawToPost(unit,view) ||
+            WithdrawToLandmark(unit,view,rendezvous,out chosen);
+    }
+
+    // Only the mission defines who must leave the field and where.
+    // A blocked exit uses the existing retry interval for unassigned retreats.
+    private bool WithdrawToExit(Piece unit,BattleView view,Zone exit)
+    {
+        if (unit.Target is Cell current && exit.Contains(current) &&
             unit.Assignment?.Kind==OrderKind.Retreat && !unit.Waiting)
         {
             pieces[unit.Id]=pieces[unit.Id] with { PlatoonRetreat=unit.PlatoonRetreat };
@@ -102,13 +113,111 @@ public sealed partial class Battle
         var blocked=Blocked(unit,view);
         var reserved=Reserved(unit);
         AllowPassage(unit,view,blocked,reserved);
-        var available=Uschok.Ungtal.Sites().Where(c=>!blocked.Contains(c) && !reserved.Contains(c)).ToHashSet();
+        var available=exit.Sites().Where(c=>!blocked.Contains(c) && !reserved.Contains(c)).ToHashSet();
         if (board.Closest(unit.Cell,available,blocked,breaches,unit.Garrisoned) is not Cell goal ||
             Command(unit.Side,[unit.Id],goal)!=null)
             AwaitRetreat(unit);
         else pieces[unit.Id]=pieces[unit.Id] with { Assignment=new(OrderKind.Retreat),
             PlatoonRetreat=unit.PlatoonRetreat };
         return true;
+    }
+
+    private bool WithdrawToLandmark(Piece unit, BattleView view, Piece? rendezvous,out Piece? chosen)
+    {
+        chosen=null;
+        if (unit.Flight != null)
+            return ApplyCommand(unit.Side,[unit.Id],null) == null;
+        if (!unit.Kind.GroundTroop())
+            return false;
+        var blocked = Blocked(unit,view);
+        var reserved = Reserved(unit);
+        AllowPassage(unit,view,blocked,reserved);
+
+        // A position is a landmark, never a destination inside a structure.
+        // Prefer a free, reachable cell at a completed post to the HQ fallback.
+        var posts = view.Own.Where(p => p.Ready(Tick) && (p.Kind.Outpost() || p.Kind == Kind.Sandbags)).ToArray();
+        Piece[] common = rendezvous==null ? [] : [rendezvous];
+        var headquarters=view.Own.Where(p=>p.Kind==Kind.HQ).ToArray();
+        const int retreatRadius=5;
+        foreach (var (anchors,limit) in new[] { (common,rendezvous?.Kind==Kind.HQ ? retreatRadius : OutpostRadius),
+            (posts,1), (headquarters,retreatRadius) })
+        {
+            if (anchors.Length == 0)
+                continue;
+            // Leave room for large groups. Reservations only block destinations,
+            // not other units' paths through the same area.
+            for (int radius=1; radius<=limit; radius++)
+            {
+                var destinations = new Dictionary<Cell,int>();
+                foreach (var anchor in anchors)
+                foreach (var center in anchor.Area.Cells())
+                    for (int x=-radius; x<=radius; x++)
+                    for (int y=-radius; y<=radius; y++)
+                    {
+                        if (Math.Max(Math.Abs(x),Math.Abs(y)) != radius)
+                            continue;
+                        var c = new Cell(center.X+x,center.Y+y);
+                        if (board.Open(c) && !blocked.Contains(c) && !reserved.Contains(c))
+                            destinations.TryAdd(c,anchor.Id);
+                    }
+                if (board.Closest(unit.Cell,destinations.Keys.ToHashSet(),blocked,breaches,unit.Garrisoned) is not Cell goal)
+                    continue;
+                chosen=anchors.First(p=>p.Id==destinations[goal]);
+                if (goal == unit.Cell)
+                    return FinishRetreat(unit);
+                if (Command(unit.Side,[unit.Id],goal) != null)
+                    continue;
+                pieces[unit.Id] = pieces[unit.Id] with { Assignment = new(OrderKind.Retreat,destinations[goal]),
+                    PlatoonRetreat=unit.PlatoonRetreat };
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void UpdateRetreat(Piece unit,BattleView view,Assignment job)
+    {
+        var side=view.Side;
+        if (job is RetreatToPost planned &&
+            (unit.Target==null && !unit.Garrisoned ||
+             planned.Post.Bunker is { } bunker && (bunker.Trail.Any(breaches.Contains) ||
+                FrontThreatened(side,bunker.Door))))
+        {
+            WithdrawToPost(unit,view);
+            return;
+        }
+        if (job is not RetreatToPost && job.ReferenceId<0)
+        {
+            if (unit.Id%TicksPerSecond==Tick%TicksPerSecond) Withdraw(unit,view);
+            return;
+        }
+        if (unit.Target is not Cell goal || unit.Cell == goal)
+        {
+            if (job is RetreatToPost arrival)
+                SetRetreatPost(unit,unit.Cell,arrival.Post);
+            else FinishRetreat(unit);
+            return;
+        }
+        // A free destination can be encircled by settled troops.
+        // Reconsider a queue that has made no progress for two seconds.
+        bool stuck=queue.TryGetValue(unit.Id,out var wait) && Tick-wait.Since>=2*TicksPerSecond;
+        var anchor=pieces.GetValueOrDefault(job.ReferenceId);
+        bool valid=job is RetreatToPost ? !breaches.Contains(goal) : anchor!=null;
+        if (valid && unit.Waiting && job is RetreatToPost && KeepReservation(unit,goal,view))
+            return;
+        if (valid && !stuck && OnTheWay(unit,goal,view))
+        {
+            // A casualty can release a reservation long before
+            // the next squad reaches its temporary destination.
+            if (job is RetreatToPost march && unit.Id%TicksPerSecond==Tick%TicksPerSecond &&
+                !Map.Lines[(int)side].Front.Contains(goal) &&
+                ChoosePost(unit,view,march.Post) is { } plan &&
+                (plan.At!=goal || plan.Post!=march.Post))
+                SetRetreatPost(unit,plan.At,plan.Post);
+            return;
+        }
+        if (!Withdraw(unit,view,FormationOf(unit)?.Order?.Task==Mission.Retreat ? anchor : null))
+            AwaitRetreat(unit);
     }
 
     private void ReturnToLine(BattleView view,Piece[] troops)
@@ -226,14 +335,31 @@ public sealed partial class Battle
             (!avoidShells || !view.Incoming.Any(s=>s.Impact.Contains(c)));
     }
 
-    private Cell? LeaveImpact(Piece unit,Cell goal,HashSet<Cell> occupied)
+    // Off-map shells are private to the simulation. Never publish a warning
+    // or replace the retreat assignment with a temporary cover order.
+    private bool RandomImpact(Piece unit,Cell at) =>
+        Options.Artillery!=Intensity.Off && Level(unit)>=Autonomy.Protection &&
+        external.Any(s=>s.Impact.Contains(at));
+
+    private bool RetreatDanger(Piece unit,Cell at) =>
+        incoming.Count!=0 && incoming.Any(s=>s.Impact.Contains(at)) || RandomImpact(unit,at);
+
+    private Cell? LeaveImpact(Piece unit,Cell goal,HashSet<Cell> occupied,BattleView view)
     {
-        if (!incoming.Any(s=>s.Impact.Contains(unit.Cell))) return null;
+        // PassingPlaces only offers reversible steps, so the squad can
+        // always resume the retreat via the cell it just left.
+        var reserved=Reserved(unit);
+        var threats=Threats(view).Where(t=>!t.Threatens(unit.Cell)).ToArray();
         return board.PassingPlaces(unit.Cell,occupied,breaches)
-            .Where(c=>!incoming.Any(s=>s.Impact.Contains(c)))
+            .Where(c=>!reserved.Contains(c) && !RetreatDanger(unit,c) && !threats.Any(t=>t.Threatens(c)))
             .OrderBy(c=>c.Distance(goal)).ThenBy(c=>TravelTicks(unit.Cell,c))
             .Cast<Cell?>().FirstOrDefault();
     }
+
+    // Stay clear until the next step is safe again. Recheck every tick so
+    // the column can move as soon as the shell lands or the route changes.
+    private bool PauseRetreat(Piece unit,Cell next) =>
+        RandomImpact(unit,next) && !RetreatDanger(unit,unit.Cell);
 
     private Cell[] PlatoonPositions(Piece unit,BattleView view,bool returning)
     {
@@ -282,7 +408,7 @@ public sealed partial class Battle
             return guard==null ? group : group with { Guard=null };
         var column=members.Where(p=>p.Assignment?.Kind==OrderKind.Retreat && p.Target!=null && !p.Waiting &&
             p.Cell.Within(guide.Cell,Platoon.Radius)).ToArray();
-        if (column.Length<2 || view.Incoming.Any(s=>column.Any(p=>s.Impact.Contains(p.Cell))))
+        if (column.Length<2 || column.Any(p=>RetreatDanger(p,p.Cell)))
             return group with { Guard=null, ResumeAt=0 };
         // Let the last watch catch up. Only the leading, sheltered part of
         // the column may pause, never a squad in the enemy's field of fire.

@@ -216,64 +216,6 @@ public sealed partial class Battle
         return true;
     }
 
-    private bool Withdraw(Piece unit, BattleView view, Piece? rendezvous=null) =>
-        Campaign is { Mission.Id:Chapter.Withdrawal } run && run.ConvoyIds.Contains(unit.Id) ?
-            WithdrawToExit(unit,view) :
-        unit.Kind.GroundTroop() && WithdrawToPost(unit,view) || WithdrawToLandmark(unit,view,rendezvous,out _);
-
-    private bool WithdrawToLandmark(Piece unit, BattleView view, Piece? rendezvous,out Piece? chosen)
-    {
-        chosen=null;
-        if (unit.Flight != null)
-            return ApplyCommand(unit.Side,[unit.Id],null) == null;
-        if (!unit.Kind.GroundTroop())
-            return false;
-        var blocked = Blocked(unit,view);
-        var reserved = Reserved(unit);
-        AllowPassage(unit,view,blocked,reserved);
-
-        // A position is a landmark, never a destination inside a structure.
-        // Prefer a free, reachable cell at a completed post to the HQ fallback.
-        var posts = view.Own.Where(p => p.Ready(Tick) && (p.Kind.Outpost() || p.Kind == Kind.Sandbags)).ToArray();
-        Piece[] common = rendezvous==null ? [] : [rendezvous];
-        var headquarters=view.Own.Where(p=>p.Kind==Kind.HQ).ToArray();
-        const int retreatRadius=5;
-        foreach (var (anchors,limit) in new[] { (common,rendezvous?.Kind==Kind.HQ ? retreatRadius : OutpostRadius),
-            (posts,1), (headquarters,retreatRadius) })
-        {
-            if (anchors.Length == 0)
-                continue;
-            // Leave room for large groups. Reservations only block destinations,
-            // not other units' paths through the same area.
-            for (int radius=1; radius<=limit; radius++)
-            {
-                var destinations = new Dictionary<Cell,int>();
-                foreach (var anchor in anchors)
-                foreach (var center in anchor.Area.Cells())
-                    for (int x=-radius; x<=radius; x++)
-                    for (int y=-radius; y<=radius; y++)
-                    {
-                        if (Math.Max(Math.Abs(x),Math.Abs(y)) != radius)
-                            continue;
-                        var c = new Cell(center.X+x,center.Y+y);
-                        if (board.Open(c) && !blocked.Contains(c) && !reserved.Contains(c))
-                            destinations.TryAdd(c,anchor.Id);
-                    }
-                if (board.Closest(unit.Cell,destinations.Keys.ToHashSet(),blocked,breaches,unit.Garrisoned) is not Cell goal)
-                    continue;
-                chosen=anchors.First(p=>p.Id==destinations[goal]);
-                if (goal == unit.Cell)
-                    return FinishRetreat(unit);
-                if (Command(unit.Side,[unit.Id],goal) != null)
-                    continue;
-                pieces[unit.Id] = pieces[unit.Id] with { Assignment = new(OrderKind.Retreat,destinations[goal]),
-                    PlatoonRetreat=unit.PlatoonRetreat };
-                return true;
-            }
-        }
-        return false;
-    }
-
     private void UpdateAssignments()
     {
         // March orders turn or finish when moving onto the waypoint.
@@ -312,46 +254,7 @@ public sealed partial class Battle
                 }
                 else if (job.Kind == OrderKind.Retreat)
                 {
-                    if (job is RetreatToPost planned &&
-                        (unit.Target==null && !unit.Garrisoned ||
-                         planned.Post.Bunker is { } bunker && (bunker.Trail.Any(breaches.Contains) ||
-                            FrontThreatened(side,bunker.Door))))
-                    {
-                        WithdrawToPost(unit,view);
-                        continue;
-                    }
-                    if (job is not RetreatToPost && job.ReferenceId<0)
-                    {
-                        if (unit.Id%TicksPerSecond==Tick%TicksPerSecond) Withdraw(unit,view);
-                        continue;
-                    }
-                    if (unit.Target is not Cell goal || unit.Cell == goal)
-                    {
-                        if (job is RetreatToPost arrival)
-                            SetRetreatPost(unit,unit.Cell,arrival.Post);
-                        else FinishRetreat(unit);
-                        continue;
-                    }
-                    // A free destination can be encircled by settled troops.
-                    // Reconsider a queue that has made no progress for two seconds.
-                    bool stuck=queue.TryGetValue(unit.Id,out var wait) && Tick-wait.Since>=2*TicksPerSecond;
-                    var anchor=pieces.GetValueOrDefault(job.ReferenceId);
-                    bool valid=job is RetreatToPost ? !breaches.Contains(goal) : anchor!=null;
-                    if (valid && unit.Waiting && job is RetreatToPost && KeepReservation(unit,goal,view))
-                        continue;
-                    if (valid && !stuck && OnTheWay(unit,goal,view))
-                    {
-                        // A casualty can release a reservation long before
-                        // the next squad reaches its temporary destination.
-                        if (job is RetreatToPost march && unit.Id%TicksPerSecond==Tick%TicksPerSecond &&
-                            !Map.Lines[(int)side].Front.Contains(goal) &&
-                            ChoosePost(unit,view,march.Post) is { } plan &&
-                            (plan.At!=goal || plan.Post!=march.Post))
-                            SetRetreatPost(unit,plan.At,plan.Post);
-                        continue;
-                    }
-                    if (!Withdraw(unit,view,FormationOf(unit)?.Order?.Task==Mission.Retreat ? anchor : null))
-                        AwaitRetreat(unit);
+                    UpdateRetreat(unit,view,job);
                     continue;
                 }
                 // A lost contact never turns into a move to its last known position.

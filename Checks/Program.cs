@@ -111,6 +111,12 @@ if (args.FirstOrDefault()=="--zugtaktik")
     return;
 }
 
+if (args.FirstOrDefault()=="--rueckzug-beschuss")
+{
+    TrafficChecks.RetreatFire(details:true);
+    return;
+}
+
 if (args.FirstOrDefault()=="--grabenangriff")
 {
     TrafficChecks.Assaults(details:true);
@@ -267,6 +273,7 @@ Orders.Check();
 PositionOrders.Check();
 TrafficChecks.Run();
 TrafficChecks.Assaults();
+TrafficChecks.RetreatFire();
 var first = Run(seed, difficulty, ai);
 Require(first == Run(seed, difficulty, ai), "Wiederholung weicht ab");
 Console.Write(first);
