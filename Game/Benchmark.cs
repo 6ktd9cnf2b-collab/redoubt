@@ -77,7 +77,7 @@ public partial class Main
             previous = Pose();
             Step();
         }
-        if (view.Captures[c].Claimant!=Player || Remaining(view.Captures[c])!=6)
+        if (view.Captures[c].Claimant!=Player || Remaining(view.Captures[c],c)!=6)
             throw new Exception("Graben C wurde nicht erreicht");
         var squad=view.Own.Single(p=>session.Selection.Contains(p.Id));
         var pose = Pose();

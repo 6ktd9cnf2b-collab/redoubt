@@ -220,6 +220,7 @@ public sealed partial class Battle
 
     public string? TrainForPlatoon(Side side,int number,Kind kind,int count=1)
     {
+        if (Map.IsVerdun) return FortReserves;
         if (Paused || Finished) return "Partie angehalten";
         if (!platoons[(int)side].TryGetValue(number,out var group) || group.Leader==null)
             return "Zug nicht verfügbar";
@@ -295,6 +296,7 @@ public sealed partial class Battle
 
     public string? Reinforce(Side side, int number)
     {
+        if (Map.IsVerdun) return FortReserves;
         if (Paused || Finished) return "Partie angehalten";
         if (!platoons[(int)side].TryGetValue(number,out var group) || group.Leader==null) return "Zug nicht verfügbar";
         var view = Observe(side);

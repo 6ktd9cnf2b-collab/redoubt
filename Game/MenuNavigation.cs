@@ -11,7 +11,7 @@ public partial class Lobby
 {
     // The full overview also hosts the exercise book. Both views use the
     // same scenario, progress, options and Launch path.
-    private enum Page { Overview, Home, Battle, Duel, Campaigns, Missions, Practice, Setup, Options, Intro, Quit, JournalSites, Journal, Variants }
+    private enum Page { Overview, Home, Battle, Duel, Campaigns, Missions, Practice, Setup, Options, Intro, Quit, JournalSites, Journal, Variants, VerdunSides }
     private Page page, optionsFrom;
     private bool duel;
     private int pendingSize;
@@ -39,6 +39,7 @@ public partial class Lobby
         switch (page)
         {
             case Page.Home: break;
+            case Page.VerdunSides: ShowPage(Page.Battle); break;
             case Page.Variants:
                 if (variantsFrom==Page.Overview) Overview();
                 else ShowPage(variantsFrom);
@@ -80,6 +81,10 @@ public partial class Lobby
                 new("Beenden",()=>ShowPage(Page.Quit))
             ],Tools),
             Page.Battle or Page.Duel or Page.Practice=>MapList(next),
+            Page.VerdunSides=>new(Motif.Meldeblock,[
+                new("Frankreich",()=>StartVerdun(Side.Blue),"Die Höhen vor Souville verteidigen"),
+                new("Deutsches Reich",()=>StartVerdun(Side.Gold),"Von Douaumont und Vaux vorstoßen")
+            ],[BackItem],"Verdun · 23. Juni 1916","Zermürbung · Ohne Zeitlimit · Noch ohne Speichermenü"),
             Page.Campaigns=>CampaignList(),
             Page.JournalSites=>JournalSites(),
             Page.Journal=>JournalList(),
@@ -122,6 +127,13 @@ public partial class Lobby
         Overview();
     }
 
+    private void StartVerdun(Side army)
+    {
+        SetMode(0);
+        SetSide(army);
+        Launch(null,verdun:true);
+    }
+
     private MenuPage MapList(Page list)
     {
         bool free=list==Page.Practice;
@@ -143,9 +155,10 @@ public partial class Lobby
             Photo:previews[i],Caption:map.Name+" · "+(map.IsWinter ? "Winter 1915" : map.Date),
             Tip:map.Introduction)).ToArray();
         return new(Motif.Meldeblock,rows,free ? [BackItem,new("Übungsheft",OpenBook)] :
+            list==Page.Battle ? [BackItem,new("Verdun 1916",()=>ShowPage(Page.VerdunSides)),new("Kampagnen",()=>ShowPage(Page.Campaigns))] :
             [BackItem,new("Kampagnen",()=>ShowPage(Page.Campaigns))],
             free ? "Freie Übung" : list==Page.Duel ? "1 gegen 1" : "Gefecht",
-            free ? "Beide Seiten führen oder B gegen die KI halten" : list==Page.Duel ? "Karte für die Einladung wählen" : "Somme und Karpaten · Karte wählen");
+            free ? "Beide Seiten führen oder B gegen die KI halten" : list==Page.Duel ? "Karte für die Einladung wählen" : "Somme, Verdun und Karpaten · Karte wählen");
     }
 
     private MenuPage CampaignList()

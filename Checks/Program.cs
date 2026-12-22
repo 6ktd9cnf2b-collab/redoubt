@@ -1,5 +1,10 @@
 using Redoubt;
 
+if (args is ["--spielstand"]) { RecordedChecks.Run(); return; }
+if (args is ["--verdun-partie",var startValue]) { VerdunChecks.Trial(int.Parse(startValue)); return; }
+if (args is ["--verdun"]) { VerdunChecks.Run(); return; }
+if (args is ["--grosskarte",var count]) { LargeChecks.Run(int.Parse(count)); return; }
+
 if (args is ["--batterien"]) { BatteryChecks.Run(); return; }
 if (args is ["--artillerievergleich"]) { ArtilleryComparison.Run(); return; }
 if (args is ["--marschkontakt"]) { TrafficChecks.ContactCourse(true); return; }
@@ -252,6 +257,8 @@ InitiativeChecks.Run();
 BunkerChecks.Run();
 ControlChecks.Check();
 SommeChecks.Run();
+VerdunChecks.Run();
+RecordedChecks.Run();
 SerreChecks.Run();
 FieldPlannerChecks.Run();
 FieldChecks.Run();

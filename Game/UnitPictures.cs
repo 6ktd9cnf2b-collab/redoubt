@@ -15,17 +15,20 @@ internal static class UnitPictures
     [
         ..Units.Select(k=>(k,Flag.UnionJack)),
         ..Units.Select(k=>(k,Flag.BlackWhiteRed)),
-        ..Enum.GetValues<Flag>().SelectMany(f=>new[] { (Kind.Barracks,f), (Kind.Factory,f), (Kind.Airfield,f) }),
+        ..Enum.GetValues<Flag>().Where(f=>f!=Flag.France).SelectMany(f=>new[] { (Kind.Barracks,f), (Kind.Factory,f), (Kind.Airfield,f) }),
         (Kind.Wire,Flag.UnionJack), (Kind.Sandbags,Flag.UnionJack),
-        ..Enum.GetValues<Flag>().Select(f=>(Kind.HQ,f)),
+        ..Enum.GetValues<Flag>().Where(f=>f!=Flag.France).Select(f=>(Kind.HQ,f)),
         (Kind.Nest,Flag.AustralianBlueEnsign),(Kind.Light,Flag.AustralianBlueEnsign),
         (Kind.Field,Flag.AustralianBlueEnsign),
-        (Kind.Infantry,Flag.AustriaHungary),(Kind.Infantry,Flag.Russia),(Kind.Light,Flag.AustriaHungary)
+        (Kind.Infantry,Flag.AustriaHungary),(Kind.Infantry,Flag.Russia),(Kind.Light,Flag.AustriaHungary),
+        (Kind.Infantry,Flag.France),(Kind.Field,Flag.France),(Kind.HQ,Flag.France)
     ];
 
     internal static Vector2I Origin(int index) => new(index%Columns*Tile,index/Columns*Tile);
     internal static Rect2 Region(Kind kind,Flag flag)
     {
+        if (flag==Flag.France && kind is not (Kind.HQ or Kind.Infantry or Kind.Field))
+            flag=Flag.UnionJack;
         if (flag is Flag.AustriaHungary or Flag.Russia &&
             kind is not (Kind.HQ or Kind.Barracks or Kind.Factory or Kind.Airfield or Kind.Infantry) &&
             (kind!=Kind.Light || flag==Flag.Russia))

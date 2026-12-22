@@ -168,7 +168,7 @@ public partial class Main
         string Progress(int i) => view.Captures[i] switch
         {
             { Contested:true } => $"{Letter(i)} umkämpft",
-            { Claimant:Redoubt.Side side } capture when side==Player => $"Einnahme {Letter(i)} · noch {Remaining(capture)} s",
+            { Claimant:Redoubt.Side side } capture when side==Player => $"Einnahme {Letter(i)} · noch {Remaining(capture,i)} s",
             _ => OnWay(i) ? $"Unterwegs zu {Letter(i)}" : ""
         };
 

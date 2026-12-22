@@ -2,7 +2,7 @@
 
 Dieser Leitfaden richtet sich an Entwickler und LLMs. Lies zuerst
 [AGENTS.md](../AGENTS.md), die [Spielregeln](Spielhandbuch.md) und die zum
-Auftrag gehörenden Issues. Das [Schlachtdossier](Somme-1916.md) enthält
+Auftrag gehörenden Issues. Die Dossiers zur [Somme](Somme-1916.md), zu [Verdun](Verdun-1916.md) und zum [Karpatenwinter](Karpatenwinter-1915.md) enthalten
 die historischen Belege und die Entscheidungen des Auftraggebers.
 Für die Bewegung gelten die Regeln zum [gemeinsamen Marsch](Somme-1916.md#gemeinsamer-marsch--17-dezember-2026)
 und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke--17-dezember-2026).
@@ -2236,3 +2236,44 @@ Geometrie durch ein einfaches Material. `--ohne=schatten`, `--ohne=ssao`
 und `--ohne=aa` schalten die jeweilige Funktion ab. Diese Schalter
 gelten ausschließlich für die Messszene. Wegen gemeinsamer Renderpässe
 und gegenseitiger Verdeckung sind die Zeitunterschiede nicht additiv.
+
+## Verdun und lokale Spielstände
+
+[Verdun 1916](Verdun-1916.md) beschreibt den Ausschnitt, die sieben Ziele,
+den historischen Hintergrund, die Abweichungen und die Messreihen. Der
+Einstieg über `Verdun.Map` bleibt getrennt von den freien Bauvarianten.
+Die Reihenfolge der Ziele ist Teil des Befehls- und Speicherformats.
+
+`RecordedBattle` kapselt eine neue lokale Einzelpartie ab Schritt null.
+Die Simulation akzeptiert auf diesem Pfad ausschließlich Eingaben über
+`Send`, Auswahl über `Select` und Zeitschritte über `Step`. Befehle
+tragen ihre Einheitenkennungen selbst. Für geplante Folgen zuerst
+`BeginPlan`, dann `Command` und ggf. `Append`, abschließend `Apply` oder
+`Discard` verwenden. Innerhalb desselben Schritts gilt die Aufrufreihenfolge.
+
+```csharp
+var game = new RecordedBattle(RecordedBattle.Site.Verdun, Side.Blue, Difficulty.Normal, 23061916);
+game.Step();
+byte[] data = game.SaveGame();
+var loaded = RecordedBattle.Load(data);
+loaded.Step();
+```
+
+Die ersten 32 Bytes sind eine SHA-256-Prüfsumme der nachfolgenden
+UTF-8-JSON-Daten. Sie dient dem Erkennen beschädigter Dateien.
+Format 1 enthält Regelversion, Karte, Seite, Gegnerstärke, Startwert,
+Schritt, Eingaben und aktuelle Auswahl. Laden spielt den Verlauf in einer
+neuen Sitzung bis zur Schrittgrenze nach. Damit werden auch die Zustände
+aller Zufallsfolgen, Kennungen, Befehlslisten, laufenden Arbeiten,
+Geschosse, Sichtwissen und der Computergegner rekonstruiert. Je länger die
+Partie, desto länger dauert das Laden. Der Aufrufer kann es mit einem
+`CancellationToken` abbrechen und die bisherige Sitzung behalten.
+
+Bei Änderungen am Ablauf, Zufallsverbrauch, Kartenaufbau oder der KI
+`Rules` erhöhen und `Checks/RecordedChecks.cs` um Vergleiche der neuen
+Zustände ergänzen. Schemaänderungen erfordern eine neue Formatversion.
+Unterstützt werden Verdun sowie die regulären Grabengefechte von
+Beaumont-Hamel, Pozières und Serre. Es gibt keine nachträgliche Übernahme
+einer beliebigen Sitzung, keine externe KI-Auswertung, Kampagnen- oder
+Übungsdaten und keine Netzwerkverbindung auf diesem Pfad. Die Einbindung
+des Eingabekanals samt Dateiauswahl in die Godot-Oberfläche folgt in #249.

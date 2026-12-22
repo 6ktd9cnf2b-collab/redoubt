@@ -231,6 +231,8 @@ internal sealed partial class Troops
         foreach (var structure in structures.Values)
             structure.Node.QueueFree();
         structures.Clear();
+        foreach (var fort in forts.Values) fort.QueueFree();
+        forts.Clear();
         foreach (var node in additions.Values) node.QueueFree();
         additions.Clear();
         foreach (var part in debris)
@@ -358,6 +360,7 @@ internal sealed partial class Troops
         }
         UpdateFires(view,zoom);
         UpdateBuildings(view, detail);
+        if (view.Map.IsVerdun) UpdateForts(view,detail);
         foreach (var piece in view.Own)
             Place(piece);
         foreach (var piece in view.Contacts)
@@ -397,17 +400,17 @@ internal sealed partial class Troops
                     if (p.Kind.GroundTroop())
                     {
                         body.Mesh = soldiers.Get(p.Kind, p.Side, detail, bayonet:bayonet,
-                            winter:winter, carrier:p.Carrier);
+                            winter:winter, carrier:p.Carrier, french:view.Map.IsVerdun && p.Side==Side.Blue);
                         body.SetInstanceShaderParameter(Portrait, (float)((i + p.Id) % 3));
                         model.Soldiers[i].SetMeshes(
-                            soldiers.Get(p.Kind, p.Side, detail, FigureMesh.Part.Thigh, winter:winter),
-                            soldiers.Get(p.Kind, p.Side, detail, FigureMesh.Part.Shin, winter:winter));
+                            soldiers.Get(p.Kind, p.Side, detail, FigureMesh.Part.Thigh, winter:winter,french:view.Map.IsVerdun && p.Side==Side.Blue),
+                            soldiers.Get(p.Kind, p.Side, detail, FigureMesh.Part.Shin, winter:winter,french:view.Map.IsVerdun && p.Side==Side.Blue));
                     }
                     else
                     {
                         body.Mesh = meshes.Get(p.Kind, p.Side, detail, links,
                             p.Kind is Kind.HQ or Kind.Airfield or Kind.Barracks or Kind.Factory ? state : Condition.Intact,
-                            winter:winter, packed:p.Packed);
+                            winter:winter, packed:p.Packed, french:view.Map.IsVerdun && p.Side==Side.Blue);
                         if (p.Kind.Outpost() || p.Kind is Kind.HQ or Kind.Airfield or Kind.Barracks or Kind.Factory)
                             body.SetInstanceShaderParameter("ensign",(int)view.Map.Ensign(p.Side));
                         if (!plane)
@@ -573,7 +576,7 @@ internal sealed partial class Troops
                 model.Bodies[0].SetInstanceShaderParameter(Drift, model.Sway);
             }
             if (p.Kind.Outpost())
-                Operate(model,p,view.Tick,running,rolling || walking,previous.DistanceTo(root.Position),delta,detail,winter);
+                Operate(model,p,view.Tick,running,rolling || walking,previous.DistanceTo(root.Position),delta,detail,winter,view.Map.IsVerdun && p.Side==Side.Blue);
             if (!p.Kind.GroundTroop())
                 return;
 

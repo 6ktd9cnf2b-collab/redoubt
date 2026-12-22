@@ -97,7 +97,7 @@ public partial class Main
     {
         get
         {
-            if (Location.IsWinter || Location.IsJournal) return null;
+            if (Location.IsWinter || Location.IsVerdun || Location.IsJournal) return null;
             var site=hoveredBuilding is int id && !folded && blueprint==null && !Targeting
                 ? Array.Find(view.Own,p=>p.Id==id && p.Ready(view.Tick)) : null;
             site??=SelectedBuilding;

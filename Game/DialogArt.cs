@@ -128,11 +128,27 @@ public partial class Main
 
     private void DrawReport(Rect2 body,float height)
     {
-        dialogArt.Select(Location,Player);
+        if (!Location.IsVerdun) dialogArt.Select(Location,Player);
         Fill(new(Vector2.Zero,Size),new("06090bb8"));
         Fill(body,DialogArt.Ink);
         var area=body.GrowSide(Godot.Side.Top,height);
-        dialogArt.Panorama(canvas,new(area.Position,new(area.Size.X,height+12)));
+        if (Location.IsVerdun)
+        {
+            // Schematic of the same seven control areas with current ownership.
+            Fill(new(area.Position,new(area.Size.X,height)),new("252e2c"));
+            var origin=area.Position+new Vector2(48,20);
+            Vector2 Point(Cell c) => origin+new Vector2(c.X*4.45f,c.Y*1.52f);
+            foreach (var c in Location.Board.Cells())
+                if (Location.Terrain(c)=='p') Fill(new(Point(c),new(4.5f,1.8f)),Burnish);
+            for (int i=0;i<Location.Zones.Count;i++)
+            {
+                var point=Point(Location.Zones[i].Cell);
+                Diamond(point,6,ZoneColor(i));
+                Text($"{Letter(i)}  {Verdun.Names[i]}",point.X+12,point.Y+5,15,Ivory);
+            }
+            Text("N ↑",area.Position.X+25,area.Position.Y+34,15,Brass);
+        }
+        else dialogArt.Panorama(canvas,new(area.Position,new(area.Size.X,height+12)));
         DialogArt.Frame(canvas,area);
     }
 }

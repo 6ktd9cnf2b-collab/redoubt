@@ -1,4 +1,5 @@
 using Godot;
+using Side = Redoubt.Side;
 using Redoubt;
 using System;
 using System.Linq;
@@ -69,6 +70,21 @@ public partial class Lobby
                 await Play(m.Map,false,m with { Unopposed=true });
                 Pick("Gegner");
                 Require(Stage.Opponent && difficulty==Difficulty.Leicht,"Gegner wieder aktiv");
+            }
+            foreach (var side in Enum.GetValues<Side>())
+            {
+                ShowPage(Page.Battle);
+                Pick("Verdun 1916");
+                Pick(side==Side.Blue ? "Frankreich" : "Deutsches Reich");
+                var active=game ?? throw new Exception("Verdun fehlt");
+                active.SetProcess(false);
+                await Frame();
+                Require(active.Location.IsVerdun && active.Current.Player==side && active.Current.View.Control.Length==7,"Verdun");
+                Press(Key.Enter);
+                for (int i=0;i<8;i++) active._Process(Session.StepSeconds);
+                Require(active.Current.View.Tick>0 && active.Current.View.VerdunStatus?.Reserves==Battle.InitialReserves,"Verdun läuft");
+                Return();
+                await Frame();
             }
             GD.Print("GEFECHTE OK");
             GetTree().Quit();

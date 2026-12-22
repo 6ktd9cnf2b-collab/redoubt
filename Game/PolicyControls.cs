@@ -124,13 +124,13 @@ public partial class Main
 
     private void SetupPolicy()
     {
-        if (Connection==null && !Location.IsWinter) Policy.Bind(session.Match);
+        if (Connection==null && !Location.IsWinter && !Location.IsVerdun) Policy.Bind(session.Match);
         PausePolicy=new(Policy,Preferences,true);
         var root=PausePolicy.Root;
         hud.AddChild(root);
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
         root.OffsetLeft=-363;
         root.OffsetRight=363;
-        actions.VisibilityChanged+=()=>root.Visible=Connection==null && Comparison==null && !Location.IsWinter && actions.Visible && !session.Ended;
+        actions.VisibilityChanged+=()=>root.Visible=Connection==null && Comparison==null && !Location.IsWinter && !Location.IsVerdun && actions.Visible && !session.Ended;
     }
 }

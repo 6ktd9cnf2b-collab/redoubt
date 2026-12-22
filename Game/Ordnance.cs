@@ -9,7 +9,7 @@ using Side = Redoubt.Side;
 internal readonly record struct Ordnance(string Title, string Model,
     float Radius=0, float Height=0, float Length=0, float Elevation=0)
 {
-    internal static Ordnance For(Kind kind, Side side, bool winter = false) => (kind,side) switch
+    internal static Ordnance For(Kind kind, Side side, bool winter = false,bool french=false) => (kind,side) switch
     {
         (Kind.Light,Side.Blue) when winter => new("7 cm Gebirgskanone M.99","M.99",.111f,.193f,.227f,.234f),
         (Kind.Nest,_) when winter => For(kind,side) with { Title="Übungs-MG" },
@@ -18,6 +18,7 @@ internal readonly record struct Ordnance(string Title, string Model,
         (Kind.Nest,Side.Gold) => new("MG-Nest · Maxim MG 08","Maxim MG 08"),
         (Kind.Light,Side.Blue) => new("QF 18-Pounder","QF 18-Pounder",.144f,.254f,.431f,.131f),
         (Kind.Light,Side.Gold) => new("7,7 cm FK 96 n.A.","FK 96 n.A.",.144f,.254f,.391f,.112f),
+        (Kind.Field,Side.Blue) when french => new("Canon de 75 modèle 1897","75 mm",.151f,.276f,.482f,.13f),
         (Kind.Field,Side.Blue) => new("QF 4.5-inch Howitzer Mk I","4.5-inch Mk I",.171f,.302f,.314f,.314f),
         (Kind.Field,Side.Gold) => new("10,5 cm lFH 98/09","lFH 98/09",.171f,.302f,.284f,.265f),
         (Kind.Heavy,Side.Blue) => new("BL 6-inch 26 cwt Howitzer","6-inch 26 cwt",.194f,.353f,.401f,.412f),
@@ -25,9 +26,10 @@ internal readonly record struct Ordnance(string Title, string Model,
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
-    internal static string Name(Kind kind,Side side,bool winter=false) =>
+    internal static string Name(Kind kind,Side side,bool winter=false,bool verdun=false) =>
+        verdun && kind==Kind.Infantry ? side==Side.Blue ? "Infanterie · Lebel" : "Infanterie · Gewehr 98" :
         winter && kind==Kind.Infantry ? side==Side.Blue ? "Mannlicher M.95" : "Mosin M1891" :
-        kind.Outpost() ? For(kind,side,winter).Title : kind.Info().Name;
+        kind.Outpost() ? For(kind,side,winter,verdun && side==Side.Blue).Title : kind.Info().Name;
 
     internal static string Role(Kind kind,bool winter=false) => kind switch
     {
@@ -45,7 +47,7 @@ internal sealed partial class Troops
     private readonly List<(MeshInstance3D Node,float Age)> gunWrecks = [];
 
     private void Operate(Model model, Piece p, int tick, bool running, bool moving,
-        float distance, float delta, FigureMesh.Quality detail, bool winter)
+        float distance, float delta, FigureMesh.Quality detail, bool winter,bool french)
     {
         var root = model.Root;
         var body = model.Bodies[0];
@@ -82,7 +84,7 @@ internal sealed partial class Troops
         }
         else
         {
-            var gun = Ordnance.For(p.Kind,p.Side,winter);
+            var gun = Ordnance.For(p.Kind,p.Side,winter,french);
             if (running && distance<.5f)
                 model.Step = (model.Step+distance/gun.Radius)%Mathf.Tau;
             body.SetInstanceShaderParameter(Drift,new Vector3(model.Step,gun.Radius,gun.Height));
@@ -111,7 +113,7 @@ internal sealed partial class Troops
         var node = new MeshInstance3D
         {
             Position=Point(view,hit.At), Rotation=new(0,side==Side.Blue ? -Mathf.Pi/2 : Mathf.Pi/2,0),
-            Mesh=meshes.Get(hit.Kind,side,detail,damage:Condition.Ruin)
+            Mesh=meshes.Get(hit.Kind,side,detail,damage:Condition.Ruin,french:view.Map.IsVerdun && side==Side.Blue)
         };
         holder.AddChild(node);
         node.SetInstanceShaderParameter(Damage,.83f);

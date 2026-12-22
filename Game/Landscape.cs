@@ -257,7 +257,7 @@ internal sealed partial class Landscape(Scenario map)
             var position = new Vector3(x, map.Elevation(cell), y);
             switch (map.Terrain(cell))
             {
-                case 'T' or 'O' or '~' or 'L': break;
+                case 'T' or 'O' or '~' or 'L' or 'f' or 'w': break;
                 case '=' or 'p' or 'r': Rubble(position, 3); break;
                 default:
                     Rubble(position, 5);
@@ -304,6 +304,12 @@ internal sealed partial class Landscape(Scenario map)
             Mathf.Sin(z * 8 + x * 5) * .011f) * (1-.76f*road) - (.032f+.018f*lane)*rut;
         height += lane*road*.012f*(1-rut);
         float mud = map.ValleyWeight(x, z), pool = 0;
+        if (map.IsVerdun)
+        {
+            float torn=Verdun.Scars(x,z);
+            growth*=.79f-.72f*torn;
+            mud=torn*(.34f+.12f*roughness)*(1-road);
+        }
         if (map.IsWinter)
         {
             // A narrow packed trail has no wheel ruts. The raised banks of
@@ -318,7 +324,7 @@ internal sealed partial class Landscape(Scenario map)
             growth = 0;
         }
         float spoil = 0;
-        height -= Scenario.ValleyDepth * mud;
+        if (!map.IsVerdun) height -= Scenario.ValleyDepth * mud;
         if (map.Landmark is { } crater)
         {
             float radius = crater.Radius(x,z)+.09f*roughness+.16f*(growth-.5f);
@@ -334,6 +340,14 @@ internal sealed partial class Landscape(Scenario map)
             if (!map.Board.Contains(c))
                 continue;
             char t = map.Terrain(c);
+            if (t=='w')
+            {
+                float wet=1-Mathf.SmoothStep(.43f,.78f,new Vector2(x-i,z-j).Length());
+                pool=Math.Max(pool,wet);
+                mud=Math.Max(mud,wet);
+                height=Mathf.Lerp(height,map.Grade(128,32)-.08f,wet);
+                continue;
+            }
             if (t=='T' && map.IsWinter)
                 growth = Math.Max(growth,1-Mathf.SmoothStep(.21f,1.05f,new Vector2(x-i,z-j).Length()));
             if (t is not ('O' or '#' or 'r') && !shells.Contains(c)) continue;
@@ -621,6 +635,7 @@ internal sealed partial class Landscape(Scenario map)
     private void Grass(Vector3 p, Cell cell)
     {
         int count = 12 + (int)(21*Growth(p.X,p.Z));
+        if (map.IsVerdun) count=(int)(count*(1-.92f*Verdun.Scars(p.X,p.Z)));
         for (int i = 0; i < count; i++)
         {
             float x = p.X + Random(-.5f, .5f), z = p.Z + Random(-.5f, .5f);

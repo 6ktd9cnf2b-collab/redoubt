@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace Redoubt;
 
-public enum Flag { UnionJack, AustralianBlueEnsign, BlackWhiteRed, AustriaHungary, Russia }
+public enum Flag { UnionJack, AustralianBlueEnsign, BlackWhiteRed, AustriaHungary, Russia, France }
 
 public record Deployment(Side Side, Cell Cell, Kind Kind);
 
@@ -31,8 +31,13 @@ public sealed class Scenario
     public Cell RunnerStart => new(Post.X+1,Post.Y-6);
     public Cell RunnerTurn => new(Post.X-6,Post.Y);
     public Cell RunnerGoal => new(Post.X+1,Post.Y+5);
-    internal bool TerrainSight => IsWinter || IsHollow;
-    public bool Allows(Side side,Kind kind) => !IsWinter || kind is Kind.Infantry or Kind.HQ || side==Side.Blue && kind==Kind.Light ||
+    public bool IsVerdun { get; }
+    public int CaptureDuration(int zone) => IsVerdun && zone>=Verdun.Douaumont ?
+        120*Battle.TicksPerSecond : Battle.CaptureTicks;
+    internal bool GroundSight => IsHollow || IsVerdun;
+    internal bool TerrainSight => IsWinter || GroundSight;
+    public bool Allows(Side side,Kind kind) => IsVerdun ?
+        kind is Kind.Infantry or Kind.Field or Kind.HQ : !IsWinter || kind is Kind.Infantry or Kind.HQ || side==Side.Blue && kind==Kind.Light ||
         WinterExercise && kind is Kind.Pioneer or Kind.Medic or Kind.Field or Kind.Nest or Kind.Sandbags;
     public Flag OpposingFlag { get; init; } = Flag.BlackWhiteRed;
     public Flag Ensign(Side side) => side==Side.Blue ? AlliedFlag : OpposingFlag;
@@ -45,6 +50,7 @@ public sealed class Scenario
     {
         Kind.Light when IsWinter => light with { Name="Gebirgskanone", Description="Zerlegbar   ·   Straße und Pfade", Range=12 },
         Kind.HQ when IsWinter => kind.Info() with { Description="Gefechtsstand   ·   feste Einsatzgruppe" },
+        Kind.HQ when IsVerdun => kind.Info() with { Name="Gefechtsstand", Description="Geschützt   ·   Verstärkung über die Forts" },
         Kind.HQ when TrenchVictory => kind.Info() with { Description = "Unzerstörbare Basis   ·   Gräben bringen Siegpunkte" },
         Kind.Light => light,
         Kind.Field => field,
@@ -69,12 +75,13 @@ public sealed class Scenario
 
     internal Scenario(string name, string date, string introduction, string allied, string german,
         string[] terrain, Zone[]? sections, Relief? winter=null, Relief? hollow=null,Cell? post=null,
-        Scenario? original=null)
+        Scenario? original=null, bool extended=false, Relief? verdun=null)
     {
         IsWinter=winter!=null;
         IsHollow=hollow!=null;
         Post=post ?? HollowRoute.Lookout;
-        Profile=winter ?? hollow;
+        IsVerdun=verdun!=null;
+        Profile=winter ?? hollow ?? verdun;
         if (terrain.Length == 0 || terrain.Any(row => row.Length != terrain[0].Length) ||
             string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(date) ||
             string.IsNullOrWhiteSpace(introduction) || string.IsNullOrWhiteSpace(allied) ||
@@ -128,7 +135,7 @@ public sealed class Scenario
                 case 'h': wings[(int)Side.Blue].Add(cell); break;
                 case 'q': wings[(int)Side.Gold].Add(cell); break;
                 case '*': zones.Add(new Zone(cell)); break;
-                case '#' or 'T': walls.Add(cell); break;
+                case '#' or 'T' or 'w' or 'f': walls.Add(cell); break;
                 case 'L': ladders.Add(cell); goto case '~';
                 case '~': trenches.Add(cell); break;
                 case 'C' when Landmark == null: Landmark = new(cell); break;
@@ -147,8 +154,8 @@ public sealed class Scenario
             }
         Board = new Board(rows[0].Length, rows.Length, walls, trenches, ladders,
             TerrainSight ? (from,to)=>TravelTicks(from,to) : null);
-        if (zones.Count != (TrenchVictory ? 3 : 2) || Enum.GetValues<Side>().Any(side =>
-            starts.Count(s => s.Side == side) != 4 ||
+        if (zones.Count != (extended ? 7 : TrenchVictory ? 3 : 2) || Enum.GetValues<Side>().Any(side =>
+            starts.Count(s => s.Side == side) != (IsVerdun ? 1 : 4) ||
             starts.Count(s => s.Side == side && s.Kind == Kind.HQ) != 1) ||
             starts.Any(s => zones.Any(z => Board.Route(s.Cell, z.Cell) == null)))
             throw new ArgumentException($"Startplätze oder erreichbare Zonen fehlen in {name}.");
@@ -172,6 +179,7 @@ public sealed class Scenario
             var stats = kind.Info();
             int range = 1 + (int)Math.Round(gap * fraction, MidpointRounding.AwayFromZero);
             // Small practice fixtures without two distinct fronts use the roster.
+            if (extended) return stats with { Range=kind==Kind.Field ? 25 : 15 };
             return range > stats.MinimumRange ? stats with { Range = range } : stats;
         }
         light = WithRange(Kind.Light, .30);
@@ -276,7 +284,7 @@ public sealed class Scenario
     public bool Crater(Cell cell) => Board.Contains(cell) && Terrain(cell) == 'O';
     public const float TrenchDepth = .35f;
     public const float ValleyDepth = .48f;
-    public float Grade(float x, float y) =>
+    public float Grade(float x, float y) => IsVerdun ? Verdun.Grade(x,y) :
         (Profile?.Height(x/(rows[0].Length-1), y/(rows.Length-1)) ?? 0) + (Landmark?.Height(x,y) ?? 0)
         + (IsHollow ? HollowRoute.Rim(x-Post.X+25,y-Post.Y+16) : 0);
 
@@ -320,7 +328,7 @@ public sealed class Scenario
         bool wet=rain && !trench && !entering && Terrain(to) is '.' or 'A' or 'D' or '*' &&
             shellCraters?.Contains(to)!=true;
         if (IsWinter) return WinterTicks(from,to)+(wet ? 1 : 0);
-        int slope=IsHollow ? HollowRoute.Climb(this,from,to) : 0;
+        int slope=GroundSight ? HollowRoute.Climb(this,from,to) : 0;
         if (trench && !entering)
             return 5+slope;
         int ticks = entering ? 4 : shellCraters?.Contains(to)==true ? 3 : Terrain(to) switch { '=' or 'p' => 2, '~' or 'L' or 'v' => 4, _ => 3 };

@@ -50,7 +50,7 @@ public partial class Main
         return $"{info} · Ist {members.Length} / Soll {group.Strength.Length} · {ordered} bestellt · {march} unterwegs";
     }
 
-    private bool CanReinforce(Platoon group) => !Location.IsWinter && view.Missing(group).Any();
+    private bool CanReinforce(Platoon group) => !Location.IsWinter && !Location.IsVerdun && view.Missing(group).Any();
 
     private void DrawPlatoon(Platoon group,Rect2 r)
     {
@@ -248,7 +248,7 @@ public partial class Main
             Text(group.Strength.Count(k=>k==kind).ToString(),x+201,y+22,14,Ivory,true);
             Text(view.Pending(group.Number,kind).ToString(),x+249,y+22,14,Patina,true);
         }
-        string losses=Location.IsWinter ? "Feste Aufstellung" : missing.Length>0 ? $"{ReplacementUnits(missing)}  ·  {ReplacementCost(missing)}" :
+        string losses=Location.IsVerdun ? "Verstärkung über die Forts" : Location.IsWinter ? "Feste Aufstellung" : missing.Length>0 ? $"{ReplacementUnits(missing)}  ·  {ReplacementCost(missing)}" :
             "Soll gedeckt";
         int moving=view.Members(group.Number).Count(p=>p.Joining);
         if (moving>0) losses+=$" · {moving} unterwegs";

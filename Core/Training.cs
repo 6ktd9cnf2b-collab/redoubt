@@ -84,7 +84,7 @@ public sealed partial class Battle
     public const string NeedsPlatoon = "Diesen Trupp bei einem Zug oder mit einer Zugvorlage bestellen";
 
     public string? Train(Side side, int building, Kind kind, int count = 1)
-        => Map.IsWinter ? FixedRoster : kind.Artillery() ? TrainBatteries(side,building,kind,count) :
+        => Map.IsVerdun ? FortReserves : Map.IsWinter ? FixedRoster : kind.Artillery() ? TrainBatteries(side,building,kind,count) :
             Enqueue(side,building,new(kind,count));
 
     // School has reserved room for the whole order.

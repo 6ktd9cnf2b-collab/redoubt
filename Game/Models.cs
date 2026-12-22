@@ -9,7 +9,7 @@ internal sealed partial class Models
     // Matches the centre of the envelope in art/works.py and Field.gdshader.
     internal const float Altitude = 2.37f;
     private readonly record struct ModelKey(Kind? Type, Side Team, FigureMesh.Quality Quality,
-        int Variant, Condition Damage, bool Occupied, bool Winter, bool Packed);
+        int Variant, Condition Damage, bool Occupied, bool Winter, bool Packed, bool French);
     private readonly Dictionary<ModelKey, Mesh> cache = [];
     private readonly ShaderMaterial finish = FieldMaterial();
     private readonly ShaderMaterial gold = FieldMaterial(german:true);
@@ -28,10 +28,10 @@ internal sealed partial class Models
     // A null kind selects an unowned village house. Variant is the facade
     // style for houses and the bit mask of connected edges for barriers.
     public Mesh Get(Kind? type, Side side, FigureMesh.Quality quality, int variant = 0,
-        Condition damage = Condition.Intact, bool occupied = false, bool winter = false, bool packed = false)
+        Condition damage = Condition.Intact, bool occupied = false, bool winter = false, bool packed = false, bool french = false)
     {
         var team = type?.Barrier() == true || type == null ? Side.Blue : side;
-        var key = new ModelKey(type,team,quality,variant,damage,occupied,winter,packed);
+        var key = new ModelKey(type,team,quality,variant,damage,occupied,winter,packed,french);
         if (cache.TryGetValue(key, out var existing))
             return existing;
         if (type==Kind.Barracks)
@@ -43,6 +43,7 @@ internal sealed partial class Models
         {
             null when winter => $"LogHut{variant}L{level}_{(int)damage}",
             null => $"House{variant}L{level}_{(int)damage}",
+            Kind.Field when french => (damage==Condition.Ruin ? "French75Ruin" : "French75")+level,
             Kind.Light when winter => (packed ? "GunSledge" : "MountainGun")+level,
             Kind.HQ => $"Staff{level}_{(int)damage}",
             Kind.Factory => $"Factory{level}_{(int)damage}",

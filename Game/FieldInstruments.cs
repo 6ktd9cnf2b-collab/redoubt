@@ -32,7 +32,7 @@ public partial class Main
     private Rect2 ObjectivePlate => new(Size.X*.5f-262,4,524,54);
     private Rect2 SupplyPlate => new(Size.X-405,6,260,51);
     private Rect2 MissionPlate => new(9,62,Size.X-18,Header-65);
-    private string LocationHint => Location.IsJournal ? $"Zugbuch   ·   {Location.AlliedUnit}   ·   {Location.Date}" :
+    private string LocationHint => Location.IsVerdun ? $"Verdun   ·   Zermürbung   ·   {Location.Unit(Player)}" : Location.IsJournal ? $"Zugbuch   ·   {Location.AlliedUnit}   ·   {Location.Date}" :
         Connection!=null && Stage!=null ? $"{Stage.Name}   ·   {ModeName}" :
         Stage?.Training==true ? $"Übung um B   ·   {(FixedPlan ? "Fester Plan" : "Adaptiv")}   ·   {ModeName}" :
         Stage!=null ? $"{Stage.CampaignName}   ·   Mission {Stage.Index+1} von {Stage.Chapters.Count}   ·   {ModeName}" :
@@ -99,7 +99,12 @@ public partial class Main
         float mid=ObjectivePlate.GetCenter().X;
         Plate(ObjectivePlate);
         for (int i=0;i<view.Control.Length;i++) HeaderObjective(i);
-        if (view.Front is { } front)
+        if (Location.IsVerdun)
+        {
+            Title($"{view.Control.Count(c=>c==Player)} / 7",mid-214,37,18,Mine,true);
+            Title($"{view.Control.Count(c=>c==Player.Other())} / 7",mid+214,37,18,Enemy,true);
+        }
+        else if (view.Front is { } front)
         {
             RoundScore(mid-246,Player,front);
             RoundScore(mid+122,Player.Other(),front);
@@ -160,7 +165,14 @@ public partial class Main
             return;
         }
         bool weather=Location.IsWinter && !LinkDrill;
-        if (weather)
+        if (view.VerdunStatus is { } status)
+        {
+            Title($"Reserve   {status.Reserves}",stock,30,16,Ivory);
+            string next=status.Reserves==0 ? "Erschöpft" : !status.Access ? "Zugang fehlt" :
+                status.NextWave<=view.Tick ? "Wartet" : $"In {(status.NextWave-view.Tick+3)/4} s";
+            Text(next,stock,47,12,Brass);
+        }
+        else if (weather)
         {
             int troops=view.Own.Count(p=>p.Kind.GroundTroop());
             Title(WinterConditions,stock,30,16,Ivory);
@@ -195,7 +207,7 @@ public partial class Main
                 return;
             }
         }
-        else if (!weather)
+        else if (!weather && !Location.IsVerdun)
         {
             Title(view.Supply.ToString(),stock+38,32,21,Ivory);
             Text($"+{view.Income} / s",stock+39,47,12,Brass);
@@ -288,7 +300,8 @@ public partial class Main
         var gun=units.FirstOrDefault(p=>p.Kind.Artillery());
         bool mixed=current.HasGround && gun!=null;
         var group=current.Platoon;
-        string title=same ? Ordnance.Role(kind,Location.IsWinter) : !current.HasGround ? "Artillerie" : mixed ? "Mischgruppe" : "Fußtrupps";
+        string title=same && Location.IsVerdun && kind==Kind.Field && Player==Redoubt.Side.Blue ? "Feldkanone" :
+            same ? Ordnance.Role(kind,Location.IsWinter) : !current.HasGround ? "Artillerie" : mixed ? "Mischgruppe" : "Fußtrupps";
         string detail="";
         if (group is { Direct:true })
         {

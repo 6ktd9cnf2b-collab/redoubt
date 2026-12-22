@@ -19,7 +19,7 @@ public partial class Main
     private int firstBatch;
     private Piece? TrainingAnchor()
     {
-        if (Location.IsWinter || Location.IsJournal || blueprint!=null || Targeting || session.Selection.Count==0) return null;
+        if (Location.IsWinter || Location.IsVerdun || Location.IsJournal || blueprint!=null || Targeting || session.Selection.Count==0) return null;
         var group=Battle.SelectedPlatoon(view,session.Selection);
         return group==null ? null : view.Own.Single(p=>p.Id==group.Leader);
     }
@@ -105,6 +105,11 @@ public partial class Main
 
     private void BuildCard(Kind kind)
     {
+        if (Location.IsVerdun)
+        {
+            Notify("Verstärkungen kommen über die Forts.");
+            return;
+        }
         if (Location.IsJournal)
         {
             Notify("Die Einsatzgruppe ist im Zugbuch festgelegt.");

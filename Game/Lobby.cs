@@ -177,10 +177,10 @@ public partial class Lobby : Control
             {
                 difficulty = Difficulty.Schwer;
                 if (!args.Contains("--grabenfilm"))
-                    frontDeadline = Time.GetTicksMsec()+60_000;
+                    frontDeadline = Time.GetTicksMsec()+(args.Contains("--verdun") ? 150_000UL : 60_000UL);
             }
             Choose(args.Contains("--pozieres") ? 1 : 0);
-            if (args.Contains("--kontextleiste") && args.Contains("--deutsch")) SetSide(Side.Gold);
+            if ((args.Contains("--kontextleiste") || args.Contains("--verdun")) && args.Contains("--deutsch")) SetSide(Side.Gold);
             if (front && args.Contains("--serre"))
             {
                 SetMode(2);
@@ -222,7 +222,7 @@ public partial class Lobby : Control
         // full-screen transition. The watchdog always measures wall time.
         if (frontDeadline!=0 && Time.GetTicksMsec()>=frontDeadline)
         {
-            GD.PrintErr("Fronttest nach 60 s ohne vollständige Bildausgabe abgebrochen.");
+            GD.PrintErr("Fronttest wegen Zeitüberschreitung ohne vollständige Bildausgabe abgebrochen.");
             GetTree().Quit(1);
             return;
         }
@@ -674,7 +674,7 @@ public partial class Lobby : Control
     }
 
     private void Launch(Lesson? lesson,bool intro=false,DuelLink? connection=null,char? comparison=null,
-        bool journalMode=false,JournalReport? checkpoint=null)
+        bool journalMode=false,JournalReport? checkpoint=null,bool verdun=false)
     {
         if (quitDeadline!=0 || start.Disabled || game != null || pairing.Visible)
         {
@@ -687,10 +687,16 @@ public partial class Lobby : Control
         Hide();
         introActive=intro;
         bool training=!journalMode && lesson==null && connection==null && comparison==null && ContestSetup;
-        game = new Main { CameraShake=cameraShake, Connection=connection, Comparison=comparison,
-            Variants=connection?.Settings.Options ?? lesson?.Options ??
+        var flags=OS.GetCmdlineUserArgs();
+        bool stress=flags.Contains("--benchmark") && flags.Contains("--front") &&
+            (flags.Contains("--grossversuch") || flags.Contains("--vergleichsfeld"));
+        bool verdunBenchmark=flags.Contains("--benchmark") && flags.Contains("--verdun");
+        verdun |= verdunBenchmark;
+        game = new Main { CameraShake=cameraShake && !stress && !verdunBenchmark, Connection=connection, Comparison=comparison,
+            Variants=verdun ? default : connection?.Settings.Options ?? lesson?.Options ??
                 (journalMode || comparison!=null ? StandardRules : MatchRules),
-            Location = journalMode ? checkpoint==null ? JournalExercises.Attack : JournalExercises.Defence :
+            Location = verdun ? Verdun.Map : stress && flags.Contains("--grossversuch") ? LargeTrial.Terrain() :
+                journalMode ? checkpoint==null ? JournalExercises.Attack : JournalExercises.Defence :
                 comparison!=null ? Somme.SerreSections : connection?.Settings.Map ?? lesson?.Map ?? Map,
             Checkpoint=checkpoint, InitialSide = journalMode ? Side.Blue : connection?.Player ?? side, Level = lesson?.Start.Opponent ?? difficulty,
             Practice = !journalMode && !training && practice && lesson==null, PracticeSetup=practiceSetup, Exercise = lesson,

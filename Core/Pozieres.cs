@@ -80,7 +80,7 @@ public sealed partial class Battle
 
     public Battle Configure(MatchOptions options)
     {
-        if (Tick!=0 || Options!=default || !options.Valid(Rules==BattleRules.FreePractice && Campaign==null && !IsLesson && !Map.IsHollow))
+        if (Tick!=0 || Options!=default || !options.Valid(Rules==BattleRules.FreePractice && Campaign==null && !IsLesson && !Map.GroundSight))
             throw new ArgumentException("Ungültige Spielregeln.");
         Options=options;
         if (options.Artillery!=Intensity.Off)
@@ -178,7 +178,7 @@ public sealed partial class Battle
             link.HasValue ? source.Trenches.Append(link.Value) : source.Trenches,
             link.HasValue ? source.Ladders.Append(link.Value) : source.Ladders,
             !Map.TerrainSight && Options.Weather==0 ? null : (from,to)=>Map.TravelTicks(from,to,craters,rain,link));
-        if (Map.IsHollow)
+        if (Map.GroundSight)
             foreach (var unit in pieces.Values)
                 pieces[unit.Id]=unit with { SightGround=new(Map,board) };
     }
