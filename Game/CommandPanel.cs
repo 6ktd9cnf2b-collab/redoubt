@@ -454,7 +454,6 @@ public partial class Main
             view=session.View;
             RecordInput(view.Tick,"Automatisch zusammenlegen",[],report ?? "Vorgemerkt",
                 rejected:report!=null && view.Platoons.Length==before);
-            routes.Clear();
             Notify(report ?? "Zusammenlegung vorgemerkt");
             return true;
         }

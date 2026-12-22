@@ -136,6 +136,9 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public bool CanFollowPlatoon => Kind.GroundTroop() && (!Directed || Assignment is PlatoonAttack) &&
         !CanRelease && !BoundToHouse;
     public bool CanTakeMission => CanFollowPlatoon || Assignment is PlatoonPause || PlatoonRetreat;
+    // A personal post blocks the current formation, but a new mission can replace it.
+    public bool CanStartMission => CanTakeMission ||
+        Kind.GroundTroop() && CanRelease && !BoundToHouse && Assignment is not TrenchWork;
     public int? RepairOrder { get; init; }
     public int? Repairing { get; init; }
     public bool Damaged(int tick) => Kind.Repairable() && Ready(tick) && Health < Stats.Health;

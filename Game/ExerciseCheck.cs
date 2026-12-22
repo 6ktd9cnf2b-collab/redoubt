@@ -349,7 +349,7 @@ public partial class Lobby
         Press(Key.V);
         Click(active.SidebarRow(0).GetCenter());
         active.CheckSection(Main.OrderMenu.General,"Vorrücken","Angreifen","Deckung","Halten","Rückzug");
-        active.CheckMissionButtons(members.Length-1);
+        active.CheckMissionButtons(members.Length);
         Press(Key.G);
         Require(match.View.Platoons[0].Order?.Task==Mission.Assault &&
             match.View.Platoons.Skip(1).All(g=>g.Order==null) && active.ActiveOrder(Key.G),
@@ -357,8 +357,8 @@ public partial class Lobby
         Press(Key.G,shift:true);
         Require(match.Selection.SetEquals(members.Select(p=>p.Id)) &&
             match.View.Platoons.All(g=>g.Order?.Task==Mission.Assault) &&
-            match.View.Members(1).Single(p=>p.Id==infantry.Id).CanRelease,
-            "Umschalt + G verändert Auswahl oder persönlichen Auftrag");
+            match.View.Members(1).Single(p=>p.Id==infantry.Id).CanFollowPlatoon,
+            "Grabenangriff übernimmt die Wache und erhält die Auswahl");
         Click(active.ListButton(Main.OrderMenu.General).GetCenter());
         Require(active.MenuFits(Main.OrderMenu.General),"Zielwahl unter Mehr");
         Click(active.ZoneButton(1).GetCenter());
@@ -370,8 +370,8 @@ public partial class Lobby
         Require(!active.ActiveOrder(Key.Z) && active.ActiveOrder(Key.S),"Halt und Zugmarsch zugleich aktiv");
         Require(releaseButton==active.DirectButton(Key.J),"Halt verschiebt die Freigabe des Zugs");
         Click(releaseButton.GetCenter());
-        Require(active.ActiveOrder(Key.Z) && match.View.Members(1).Single(p=>p.Id==infantry.Id).CanRelease,
-            "Freigabe beim Zug löst persönlichen Befehl");
+        Require(active.ActiveOrder(Key.Z) && match.View.Members(1).All(p=>p.CanFollowPlatoon),
+            "Freigabe setzt den Zugmarsch fort");
         Press(Key.T);
         Require(active.ActiveOrder(Key.T),"Rückzug des Zugs nicht markiert");
         Press(Key.S);

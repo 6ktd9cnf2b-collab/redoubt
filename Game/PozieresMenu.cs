@@ -12,7 +12,7 @@ public partial class Lobby
     private MatchOptions MatchRules => AllowsTrial ? variants : StandardRules;
     private MenuItem RulesItem(MatchOptions rules) => new("Regeln",()=>ShowPage(Page.Variants),
         rules==default ? "Auswählen  →" : "Anpassen  →",Tip:Summary(rules));
-    private static readonly string[] shellLevels=["Aus","Gering","Mäßig","Heftig","Extrem"];
+    private static readonly string[] shellLevels=["Aus","Gering","Mäßig","Heftig","Extrem","Trommelfeuer"];
     private static readonly string[] weatherLevels=["Aus","Gering","Normal","Intensiv"];
     private static string ShellLabel(MatchOptions rules) => rules.Trial ? "Probeschuss" : shellLevels[(int)rules.Artillery];
     private static string Toggle(bool enabled) => enabled ? "Ein" : "Aus";
@@ -42,7 +42,10 @@ public partial class Lobby
             "\nFehlende Sanitäter, MG-Nester oder Pioniere kommen je nach Regel am HQ dazu." : "";
         var rules=trial ? variants : StandardRules;
         int shell=rules.Trial ? shellLevels.Length : (int)rules.Artillery;
-        string interval=rules.Artillery==Intensity.Off ? "" : $" · alle {rules.ShellIntervalSeconds} s";
+        string interval=rules.FixedShellIntervalSeconds switch
+        {
+            0=>"", null=>" · alle 0,5–1 s", int seconds=>$" · alle {seconds} s"
+        };
         return new(map.IsWinter ? Motif.Meldeblock : Artwork(map),[
             new("Beschuss",Note:ShellLabel(rules)+interval,Change:d=>
             {

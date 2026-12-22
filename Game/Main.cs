@@ -365,7 +365,6 @@ public partial class Main : Node3D
         scrollDelta = 0;
         collapsedBuilding = hoveredBuilding = null;
         dismissedByClick = false;
-        routes.Clear();
         view = session.View;
         drag = null;
         blueprint = null;

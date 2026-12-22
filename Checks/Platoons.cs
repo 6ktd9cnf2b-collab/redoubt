@@ -50,6 +50,8 @@ internal static partial class PlatoonChecks
         SerreCover();
         foreach (var side in new[]{Blue,Gold})
         {
+            PersonalPosts(side);
+            SupportPosts(side);
             MixedOrders(side);
             LocalRepair(side);
             RetreatPriority(side);
@@ -85,10 +87,10 @@ internal static partial class PlatoonChecks
             before.Platoons.Length==0 && before.Own.All(p=>p.PlatoonNumber==null),"12 oder alte Ansicht");
         Require(g.Enlist(Blue,[guide,1])!=null && g.Enlist(Blue,[extra,ids[0]])!=null &&
             View().Platoons.Length==1 && View().Members(1).Count()==12,"Überbelegung oder Doppelmitglied");
-        g.Order(Blue,[ids[0]],OrderKind.Hold);
-        g.Command(Blue,[ids[1]],null);
         g.SetAutonomy(Blue,Autonomy.Independent);
         Require(g.DirectPlatoon(Blue,1,Mission.Position,new(21,8))==null,"Position");
+        g.Order(Blue,[ids[0]],OrderKind.Hold);
+        g.Command(Blue,[ids[1]],null);
         var job = View().Platoons[0].Order;
         Require(g.DirectPlatoon(Blue,1,Mission.Patrol,new(12,9),new(12,9))!=null &&
             View().Platoons[0].Order==job,"Ungültige Patrouille ersetzt Befehl");
@@ -241,7 +243,79 @@ internal static partial class PlatoonChecks
         game.DirectPlatoon(Blue,1,Mission.Position,new(12,9));
         game.Command(Blue,[soldier],new(3,14));
         Step(game,150);
-        Require(View().Members(1).All(p=>p.Cell.Within(new(12,9),Platoon.Radius)),"Ende eines Einzelauftrags");
+        Require(View().Members(1).Single(p=>p.Id==soldier) is { Cell:{ X:3,Y:14 }, Assignment.Kind:OrderKind.Hold },
+            "Persönliches Marschziel halten");
+        Require(game.DirectPlatoon(Blue,1,Mission.Position,new(22,9))==null,"Neuer Zugauftrag");
+        Step(game,150);
+        Require(View().Members(1).All(p=>p.Cell.Within(new(22,9),Platoon.Radius)),"Anschluss beim nächsten Zugauftrag");
+    }
+
+    private static void PersonalPosts(Side side)
+    {
+        foreach (var level in Enum.GetValues<Autonomy>())
+        {
+            var game=Field(terrain:rows=>rows[12][5]='O');
+            int guide=Add(game,Kind.Infantry,new(10,9),side);
+            int first=Add(game,Kind.Infantry,new(8,7),side);
+            int second=Add(game,Kind.Infantry,new(8,11),side);
+            int[] team=[guide,first,second];
+            var session=new Session(()=>game,side,Difficulty.Normal);
+            Piece Unit(int id)=>session.View.Own.Single(p=>p.Id==id);
+            bool Holding(int id)=>Unit(id) is { Assignment.Kind:OrderKind.Hold, Station:null, Target:null };
+            Require(game.Enlist(side,team)==null && game.DirectPlatoon(side,1,Mission.Position,new(24,9))==null,
+                "Zug für Einzelaufträge");
+            game.SetAutonomy(side,level);
+            session.Select([first],false);
+            session.Command(new(4,7));
+            session.Order([second],OrderKind.Advance,point:new(4,11));
+            Step(game,100);
+            Require(Holding(first) && Holding(second) && Unit(first).Cell==new Cell(4,7) &&
+                Unit(second).Cell==new Cell(4,11) && Unit(guide).Cell==new Cell(24,9),
+                $"Rechtsklick und M halten das Ziel · {side} {level}");
+            session.Order([first,second],OrderKind.Advance,point:new(9,8));
+            Step(game,70);
+            Require(Holding(first) && Holding(second) && Unit(first).Cell!=Unit(second).Cell &&
+                new[]{first,second}.All(id=>Unit(id).Cell.Within(new(9,8),2)),"Teilauswahl hält beide Plätze");
+            session.Order([second],OrderKind.Cover);
+            session.Order([first],OrderKind.Capture,zone:0);
+            Step(game,100);
+            Require(Holding(second) && Unit(second).Cell==new Cell(5,12) && Holding(first) &&
+                game.Map.Zones[0].Contains(Unit(first).Cell),"Deckung und Einnahme halten");
+            session.Order([guide],OrderKind.Advance,point:Unit(guide).Cell);
+            var prior=session.View;
+            Require(Holding(guide) && game.DirectPlatoon(side,1,Mission.Position,new(-1,2))!=null &&
+                prior.Own.SequenceEqual(session.View.Own),"Abgelehntes Zugziel löst persönliche Stellungen");
+            session.Select(team,false);
+            session.Command(new(16,8));
+            Step(game,120);
+            Require(session.View.Members(1).All(p=>p.CanFollowPlatoon && p.Cell.Within(new(16,8),Platoon.Radius)),
+                "Neuer Zugauftrag erreicht alle persönlich gebundenen Trupps");
+        }
+    }
+
+    private static void SupportPosts(Side side)
+    {
+        var game=Field();
+        int guide=Add(game,Kind.Infantry,new(10,9),side);
+        int medic=Add(game,Kind.Medic,new(9,7),side);
+        int crew=Add(game,Kind.Pioneer,new(9,11),side);
+        int patient=Add(game,Kind.Infantry,new(4,7),side,70);
+        int nest=Add(game,Kind.Nest,new(4,11),side,80);
+        Piece Unit(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
+        Require(game.Enlist(side,[guide,medic,crew])==null &&
+            game.DirectPlatoon(side,1,Mission.Position,new(24,9))==null &&
+            game.Command(side,[medic],Unit(patient).Cell)==null &&
+            game.Command(side,[crew],Unit(nest).Cell)==null,"Persönliche Hilfe beauftragen");
+        Step(game,140);
+        Require(Unit(medic) is { Assignment.Kind:OrderKind.Hold, PatientOrder:null } &&
+            Unit(medic).Cell.Within(Unit(patient).Cell,1) && Unit(patient).Health==Unit(patient).Stats.Health &&
+            Unit(crew) is { Assignment.Kind:OrderKind.Hold, RepairOrder:null } &&
+            Unit(crew).Cell.Within(Unit(nest).Cell,Battle.PioneerRadius) && Unit(nest).Health==Unit(nest).Stats.Health,
+            "Nach gezielter Behandlung und Reparatur am Ort bleiben");
+        Require(game.Release(side,[medic,crew])==2,"Gezielte Hilfe freigeben");
+        Step(game,120);
+        Require(game.Observe(side).Members(1).All(p=>p.Cell.Within(new(24,9),Platoon.Radius)),
+            "Freigegebene Helfer schließen sich wieder an");
     }
 
     private static void Planning()

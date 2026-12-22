@@ -277,12 +277,12 @@ public static partial class LessonBook
         int d=s.Side==Side.Blue ? 1 : -1;
         int x=41-11*d;
         return Exercise(s,"Nach Verlusten weiterführen",Somme.SerreSections,
-            new("Der Zug hat einen Trupp verloren. Schicke ihn zu Punkt 1 und lass die Wache zurück.",new(x+6*d,19)),
+            new("Der Zug hat einen Trupp verloren. Schicke ihn mit der Wache zu Punkt 1.",new(x+6*d,19)),
             [new(s.Side,new(x,19),Kind.Infantry),new(s.Side,new(x,20),Kind.Infantry),
              new(s.Side,new(x,18),Kind.Infantry),new(s.Side,new(x+d,19),Kind.Infantry)],
             [
                 ("Zug wählen","Wähle die Zugzeile. Ein Trupp hält mit persönlichem Halt die Ausgangsstellung."),
-                ("Weiter vorrücken","Schicke den Zug zu Punkt 1. Die Wache behält ihren Halt.")
+                ("Weiter vorrücken","Schicke den Zug zu Punkt 1. Der Zugauftrag löst den Halt der Wache.")
             ]);
     }
 

@@ -40,7 +40,8 @@ vier F2-Stufen und je 40 Aufstellungen pro Taktik.
    Die Probe traf 1.633 verschiedene Felder zwischen den Fronten.
    Der [Kartentest](../Checks/VariantChecks.cs) zählt die ersten vier
    Einschläge jeder aktiven Stufe im Spiel. Ab Spielbeginn liegen je nach
-   Stufe 40, 28, 16 oder 8 Takte zwischen den Einschlägen. Bei gleichem
+   Stufe 40, 28, 16 oder 8 Takte zwischen den Einschlägen. Bei Trommelfeuer
+   wechselt der Abstand zufällig zwischen 2, 3 und 4 Takten. Bei gleichem
    Startwert bleiben Ziel und Herkunft in derselben Reihenfolge.
    Nur der beim Aufschlag erzeugte Effekt enthält die Herkunft.
 4. Bei intensivem Wetter einen Scharfschützen bei (30,12) ohne weitere

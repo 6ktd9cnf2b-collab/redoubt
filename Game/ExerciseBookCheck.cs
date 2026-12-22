@@ -334,7 +334,7 @@ public partial class Lobby
                             Press(Key.M);
                             Click(active.Screen(a));
                             Check(session.View.Platoons.Single().Order?.Goal==a &&
-                                session.View.Members(1).Single(p=>p.Id==3).Halted,"Wache bleibt stehen");
+                                session.View.Members(1).Single(p=>p.Id==3).CanFollowPlatoon,"Wache folgt dem Zug");
                             break;
                         case LessonBook.Release:
                             Unit(2);

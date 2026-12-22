@@ -184,8 +184,8 @@ internal static partial class PlatoonChecks
         int nurse=Add(march,Kind.Medic,new(15,8),side);
         int wounded=Add(march,Kind.Infantry,new(15,9),side,100);
         Require(march.Enlist(side,[guide,nurse,wounded])==null,"Zwischenhalt vorbereiten");
-        march.Order(side,[wounded],OrderKind.Hold);
         march.Order(side,[guide,nurse,wounded],OrderKind.Retreat);
+        march.Order(side,[wounded],OrderKind.Hold);
         march.Advance();
         var stop=march.Observe(side).Own.Single(p=>p.Id==nurse);
         Require(stop.Treating==wounded && stop.Assignment?.Kind==OrderKind.Retreat &&

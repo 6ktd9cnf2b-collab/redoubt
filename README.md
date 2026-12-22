@@ -125,7 +125,8 @@ die Aufstellungen für Passangriff, Nachschub und Rückzug bereit.
 Unter [**Regeln**](docs/Spielhandbuch.md#freie-regeln) kannst du auf allen
 Karten und in jeder Spielweise Beschuss, Wetter, Häuser, MG-Sektoren und
 Durchgänge einzeln einschalten. Je nach Stufe schlägt alle 10, 7, 4 oder
-2 Spielsekunden eine Granate auf einem zufälligen Feld ein. Für eigenes
+2 Spielsekunden eine Granate auf einem zufälligen Feld ein. Bei
+**Trommelfeuer** wechselt der Abstand zwischen 0,5 und 1 Spielsekunde. Für eigenes
 Dauerfeuer auf verdeckte Felder nutze **Umschalt + F** oder direkt
 **Alt + Rechtsklick**. Andere markierte Einheiten behalten ihren Auftrag.
 
@@ -139,7 +140,7 @@ und einen eigenen Spielstand.
 | [La Boisselle · 1. Juli](docs/Somme-1916.md#la-boisselle--1-juli-1916-vormittag) | [Longueval · 15. Juli](docs/Somme-1916.md#longueval-und-delville-wood--15-juli-1916-morgens) |
 | :--- | :--- |
 | [![Der helle Kreiderand des Lochnagar-Kraters in der freien Übung.](docs/screenshots/spiel/la-boisselle.png)](docs/screenshots/spiel/la-boisselle.png) | [![Ein Sanitäter und drei verwundete Trupps an einer Kreuzung in Longueval.](docs/screenshots/spiel/longueval.png)](docs/screenshots/spiel/longueval.png) |
-| Setze ein Ziel jenseits des Lochnagar-Kraters. Die gestrichelte Linie zeigt den Umweg um die Mulde. | An der Kreuzung warten drei Verwundete. Wie schnell erreicht der Sanitäter sie, wenn du ihn selbst entscheiden lässt? |
+| Setze ein Ziel jenseits des Lochnagar-Kraters. Beobachte, wie der Trupp die Mulde umgeht. | An der Kreuzung warten drei Verwundete. Wie schnell erreicht der Sanitäter sie, wenn du ihn selbst entscheiden lässt? |
 
 ### [Serre · 1. Juli](docs/Somme-1916.md#serre-und-railway-hollow--1-juli-1916-morgens)
 

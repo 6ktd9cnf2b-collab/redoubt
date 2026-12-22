@@ -174,7 +174,6 @@ public partial class Main
         if (duel!=null)
         {
             Notify(error ?? $"{label} · vorgemerkt");
-            routes.Clear();
             return;
         }
         if (error==null && action==Management.Tactic)
@@ -188,7 +187,6 @@ public partial class Main
             RevealRow(Array.IndexOf(view.Platoons,formed));
         }
         Notify(error ?? $"{label} · bestätigt");
-        routes.Clear();
     }
 
     private string ReplacementCost(Batch[] missing) => view.UnlimitedSupply ? "kostenlos" :

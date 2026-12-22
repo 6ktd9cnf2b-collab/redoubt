@@ -593,11 +593,13 @@ Die Einstellungen der Standardpartie behalten ihren bisherigen Schlüssel.
 Bei aktivem Zufallsbeschuss enthält der Bestzeitschlüssel zusätzlich den
 Schussabstand. So bleiben Bestzeiten aus den alten Zeitfenstern getrennt.
 
-`MatchOptions.ShellIntervalSeconds` liefert die Abstände für Menü und
-Simulation. `OffMapBattery.Next` zählt ab Spielbeginn in festen Schritten
-und lost jeweils Ziel und Herkunft aus. `AdvanceConditions` stellt das
-Geschoss `Battle.WarningTicks` vor dem Einschlag für die Schutzreaktion
-bereit. Beim einmaligen Probeschuss bleibt die Batterie ausgeschaltet.
+`MatchOptions.FixedShellIntervalSeconds` liefert den festen Abstand für
+Menü und Simulation. Bei Trommelfeuer ist der Wert `null`.
+`OffMapBattery.Next` lost dann mit einem separaten Zufallsgenerator
+für jeden Einschlag zwei bis vier Takte aus. `AdvanceConditions` stellt
+alle Geschosse innerhalb der nächsten `Battle.WarningTicks` für die
+Schutzreaktion bereit. Das können schon im ersten Takt mehrere sein.
+Beim einmaligen Probeschuss bleibt die Batterie ausgeschaltet.
 
 Lege für jedes neue Gelände die Standorte in [RuleSites](../Core/RuleSites.cs)
 fest und ordne sie in `Scenario.Sites` dem Höhenprofil zu. Alle Ableitungen
@@ -778,8 +780,16 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Die [Zugtests](../Checks/PlatoonCommands.cs) laufen mit `--zuege`.
 - [Einzelauftrag vor Zugauftrag vor örtlicher Unterstützung vor freier
   Zielwahl](Taktik.md#wenn-zwei-aufträge-zusammentreffen). `CanFollowPlatoon`
-  prüft persönliche Bindungen. Beim Verteilen der Posten wartet `Available`
-  zusätzlich eine örtliche Reaktion ab. Der einmalige Rückzug muss diese
+  prüft, wer der bestehenden Formation folgt. `Battle.Advance` merkt sich
+  laufende Einzelaufträge vor Bewegung und Kampf. Wird ein Zugmitglied
+  dabei bis zum Ende von `UpdateAssignments` frei, hält es den erreichten
+  Platz. Auch ein sofort erledigtes M, D oder Z muss den Platz sichern.
+  `CanStartMission` zählt für einen neuen Zugauftrag auch persönliche
+  Posten einschließlich Halt und abgeschlossener Rückzüge. Laufende
+  Einzelaufträge und ausdrücklich angeordnete Hausbesatzungen bleiben
+  gebunden. Bei Ablehnung stellt `DirectPlatoon` die Posten und den
+  bisherigen Bezugstrupp wieder her. Beim Verteilen der Posten wartet
+  `Available` zusätzlich eine örtliche Reaktion ab. Der einmalige Rückzug muss diese
   Mitglieder sofort erreichen. Eine automatische Reparatur weicht dem
   Abmarsch und der Verteidigung des Postens. Prüfe beides mit
   [OrderPriority.cs](../Checks/OrderPriority.cs) und `--zuege`.
@@ -821,7 +831,10 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Einzelbefehle frei. Bei Verlusten bleiben Auftrag und Folgebefehle am Zug.
 - Beim Infanteriemassenangriff in Serre treten drei Züge zu je zwölf
   Trupps an. Der Vergleich ohne Zugbindung nutzt dieselbe Aufstellung.
-- Wiederanschluss und Vorschau verwenden `FormationRoute`. Die Suche
+- Die Ankunftszeit am Zeiger kommt aus `Battle.PreviewWalk`. Zeige vor
+  und nach dem Befehl keine gestrichelten Wege an. Die Markierungen der
+  Ziele bleiben sichtbar. Prüfe Karte und Minikarte mit `--la-boisselle`.
+- Der Wiederanschluss verwendet `FormationRoute`. Die Suche
   beschränkt jeden Schritt anhand der eigenen `BattleView`. Bei einem
   gesperrten Weg darf kein zweiter Versuch diese Beschränkung aufheben.
 - `PlanContact` bewertet die eigene Sicht vor dem Verteilen der Zugplätze.

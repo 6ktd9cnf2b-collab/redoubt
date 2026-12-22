@@ -106,6 +106,8 @@ public sealed partial class Battle
                         Assignment = new MarchOrder(start,turn),
                         Target = unit.Cell == start ? turn : start
                     };
+                else if (unit.PlatoonNumber!=null)
+                    Hold(pieces[unit.Id]);
                 taken.Add(start);
                 if (turn is Cell destination)
                     taken.Add(destination);

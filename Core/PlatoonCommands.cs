@@ -1,7 +1,7 @@
 namespace Redoubt;
 
-// A platoon can replace its own attack or pause without overriding a
-// subordinate's identical-looking personal F or S.
+// These orders belong to the formation so that S and J can pause and
+// resume it without interrupting an individual member's orders.
 internal sealed record PlatoonAttack(int Enemy) : Assignment(OrderKind.Attack,Enemy);
 internal sealed record PlatoonPause(int Enemy=-1) : Assignment(OrderKind.Stop,Enemy);
 
@@ -12,7 +12,7 @@ public sealed partial class Battle
     {
         PlatoonRetreat=false, Assignment=null, Target=null, Automatic=null, Entering=false,
         Station=null, Waiting=false, Treating=null, AidBase=null, FightingOnMarch=false,
-        WindowOrder=false, Halted=false
+        WindowOrder=false, Halted=false, HoldingCover=false
     };
 
     private string? SecureGround(BattleView view,Platoon group,Piece guide,Piece[] members,Mission task,Cell? point)

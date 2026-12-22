@@ -27,10 +27,11 @@ public sealed partial class Battle
     {
         if (unit.Flight != null || ApplyCommand(unit.Side,[unit.Id],null) != null)
             return false;
-        bool secure=unit.PlatoonNumber==null && Level(unit)!=Autonomy.Independent;
+        bool secure=Level(unit)!=Autonomy.Independent;
         pieces[unit.Id] = pieces[unit.Id] with
         {
-            Assignment = !completed ? new Assignment(OrderKind.Hold) : secure ? new SecuredPosition() : null,
+            Assignment = !completed || unit.PlatoonNumber!=null ? new Assignment(OrderKind.Hold) :
+                secure ? new SecuredPosition() : null,
             HoldingCover = completed && Shelter(unit.Cell)
         };
         return true;

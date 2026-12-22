@@ -30,20 +30,19 @@ public sealed partial class Battle
         if (Paused || Finished) return "Partie angehalten";
         var groups = platoons[(int)side];
         if (!groups.TryGetValue(number,out var group) || group.Leader==null) return "Zug nicht verfügbar";
-        var members=PlatoonMembers(side,number).ToArray();
-        group=WithAnchor(group,members);
-        int id=group.Leader!.Value;
-        if (!pieces[id].CanTakeMission) return "Alle Trupps gebunden";
-        if (!pieces[id].CanLead(task)) return "Zuerst das Gebäude verlassen";
         if (!Enum.IsDefined(task)) return "Unbekannter Zugauftrag";
-        // Validate the new mission with the old platoon orders lifted. Restore
-        // even bunker reservations on failure. Personal orders stay intact.
-        var prior=PlatoonMembers(side,number).Where(p=>
-            p.Assignment is PlatoonAttack or PlatoonPause || p.PlatoonRetreat).ToArray();
+        // Evaluate the new mission with completed posts and previous manoeuvres
+        // lifted, even if every member is holding. Restore them on rejection.
+        var prior=PlatoonMembers(side,number).Where(p=>p.CanStartMission &&
+            (p.CanRelease || p.Assignment is PlatoonAttack || p.PlatoonRetreat)).ToArray();
         foreach (var unit in prior) pieces[unit.Id]=EndManoeuvre(unit);
-        var previous=groups[number];
+        var previous=group;
+        group=WithAnchor(group,PlatoonMembers(side,number).ToArray());
+        var guide=pieces[group.Leader!.Value];
         groups[number]=group;
-        var error=IssueMission(Observe(side),group,pieces[id],task,point,end,zone);
+        var error=!guide.CanTakeMission ? "Alle Trupps gebunden" :
+            !guide.CanLead(task) ? "Zuerst das Gebäude verlassen" :
+            IssueMission(Observe(side),group,guide,task,point,end,zone);
         if (error!=null)
         {
             groups[number]=previous;
@@ -83,8 +82,7 @@ public sealed partial class Battle
             return "Kein begehbarer Hin- und Rückweg";
         if (board.Route(guide.Cell,goal,FixedSites(view),breaches,leaveHouse:guide.Garrisoned)==null)
             return "Ziel unerreichbar";
-        // Only the guide receives the explicit command. Orders given directly
-        // to individual members, including indefinite ones, are never cleared.
+        // The guide carries the destination. Followers receive their own stations.
         ApplyCommand(side,[id],null);
         groups[number] = groups[number] with { Order=new(task,goal,end,zone ?? -1), Decision=null };
         return null;

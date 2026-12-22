@@ -20,16 +20,16 @@ internal static partial class PlatoonChecks
         Require(Group().Order?.Task==Mission.Position && Unit(leader).Target==null,"Geschütz ändert Zugmarsch");
         int[] all=[leader,soldier,medic,gun,plane];
         game.Order(side,all,OrderKind.Patrol,point:goal,end:new(18,9));
-        Require(Group().Order?.Task==Mission.Patrol && Unit(soldier).CanRelease,"Patrouille löst Stellung");
+        Require(Group().Order?.Task==Mission.Patrol && Unit(soldier).CanFollowPlatoon,"Patrouille löst Stellung");
         game.Order(side,all,OrderKind.Capture,0);
         Require(Group().Order?.Task==Mission.Capture && Unit(plane).Target==goal,"Einnahme stört Flugauftrag");
         game.Order(side,all,OrderKind.Retreat);
         Require(Group().Order?.Task==Mission.Retreat && Unit(medic).Assignment?.Kind==OrderKind.Retreat &&
-            Unit(soldier).Assignment?.Kind==OrderKind.Hold && Unit(gun).Assignment is FireOrder &&
+            Unit(soldier).Withdrawing && Unit(gun).Assignment is FireOrder &&
             Unit(plane).Target==null,"Rückzug übergeht Zugbindung, Feuerauftrag oder Rückflug");
         game.Order(side,[leader,medic,gun],OrderKind.Advance,point:goal);
         Require(Unit(medic).Assignment is MarchOrder && Unit(leader).Assignment is MarchOrder &&
-            Unit(soldier).CanRelease,"Teilauswahl erteilt Zugauftrag");
+            Unit(soldier).Withdrawing,"Teilauswahl erteilt Zugauftrag");
     }
 
     private static void LocalRepair(Side side)
@@ -88,8 +88,8 @@ internal static partial class PlatoonChecks
         Require(Unit(pioneer) is { Repairing:null, Assignment.Kind:OrderKind.Retreat } &&
             Unit(warned) is { Response:null, Assignment.Kind:OrderKind.Retreat } &&
             Unit(warned).WarningUntil==warning,"Automatik verhindert Zugrückzug");
-        Require(Unit(repair).RepairOrder==manual && Unit(held).Assignment?.Kind==OrderKind.Hold &&
-            Unit(halted).Halted && Unit(patrol).Assignment?.Kind==OrderKind.Patrol,
+        Require(Unit(repair).RepairOrder==manual && Unit(held).Withdrawing &&
+            Unit(halted).Withdrawing && Unit(patrol).Assignment?.Kind==OrderKind.Patrol,
             "Rückzug verdrängt Einzelauftrag");
     }
 
@@ -178,7 +178,10 @@ internal static partial class PlatoonChecks
         game.Order(side,[patient],OrderKind.Hold);
         game.SetAutonomy(side,Autonomy.Support);
         var before=Unit(gun);
-        Require(game.Order(side,[..ids,gun],OrderKind.Cover)=="1. Zug · Deckung","Zug und Geschütz");
+        Require(game.Order(side,[..ids,gun],OrderKind.Cover)=="1. Zug · Deckung" &&
+            Unit(held).CanFollowPlatoon && Unit(halted).CanFollowPlatoon,"Zug und Geschütz");
+        game.Order(side,[held],OrderKind.Hold);
+        game.Order(side,[halted],OrderKind.Stop);
         Step(game,24);
         Require(Unit(held).CanRelease && Unit(halted).Halted && Unit(guard).BoundToHouse &&
             Unit(leader).Cell==new Cell(9,9) && Unit(medic).Cell==new Cell(15,9) && Unit(gun)==before,

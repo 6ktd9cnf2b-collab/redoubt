@@ -20,9 +20,9 @@ kannst du für einen Rechtsklick auch **Ctrl + Klick** verwenden.
 
 | Befehl | Wirkung bei einem einzelnen Trupp |
 | --- | --- |
-| Rechtsklick auf freies Gelände oder **M** | Zum Ziel laufen. Bewaffnete Trupps halten zum Kämpfen an und ziehen danach weiter. |
+| Rechtsklick auf freies Gelände oder **M** | Zum Ziel laufen und als Zugmitglied dort bleiben. Bewaffnete Trupps halten zum Kämpfen an und ziehen danach weiter. |
 | **U** Patrouille | Zwei Punkte anklicken. Der Trupp wechselt bis zum Gegenbefehl zwischen beiden. |
-| **D** Deckung | Einen erreichbaren Graben, Trichter oder ein freies Dorfhaus aufsuchen. Ein Zugmitglied kann sich danach wieder anschließen. |
+| **D** Deckung | Einen erreichbaren Graben, Trichter oder ein freies Dorfhaus aufsuchen. Ein Zugmitglied hält dort bis zum nächsten Zugauftrag oder zur Freigabe. |
 | Rechtsklick auf ein freies Haus, **E** zum Verlassen | Gezielt eine Besatzung einsetzen. Bei mehreren ausgewählten Trupps zieht einer mit dem kürzesten Weg ein. |
 | **V** Stellung | Den aktuellen Platz verteidigen. Sanitäter behandeln dort weiter. Pioniere können in Feuerpausen ab Stufe 3 reparieren. |
 | **S** Halt | Auftrag, Versorgung und Reparatur beenden und am Platz bleiben. Bewaffnete Trupps verteidigen sich weiter. Bei gemischter Auswahl gilt Halt auch für Geschütze und Flugzeuge. |
@@ -80,7 +80,7 @@ fort. Auch der letzte Trupp behält Zugnummer und Folgebefehle.
 | **V** Stellung halten | Den bisherigen Auftrag ersetzen und genau die aktuellen Plätze verteidigen. Erst ein neuer Zugauftrag löst die Stellung ab. |
 | **Z** Einnehmen | Eine Zone ansteuern und anschließend sichern. **Z** kurz antippen für die automatische Zielwahl oder unter **Zug** den Buchstaben anklicken. Bei Einzelaufträgen stehen die Buchstaben unter **Mehr**. |
 | **Verteidigen** | Im festen Umkreis von sechs Feldern um den bisherigen Standort des Zugs getrennte Posten und Deckung suchen. Bei Auswahl eines Untergebenen erreichst du denselben Zugauftrag über **Zug verwalten → Gebiet verteidigen**. |
-| **T** Rückzug | Die freien Mitglieder zurückrufen. Auch gerade ausweichende oder automatisch reparierende Trupps erhalten den Rückzug. Persönliche Aufträge der Untergebenen bleiben bestehen. |
+| **T** Rückzug | Die freien Mitglieder und persönliche Posten zurückrufen. Auch gerade ausweichende oder automatisch reparierende Trupps erhalten den Rückzug. |
 | **S** Halt | Den Zugauftrag unterbrechen. Mit **J** setzt der Zug ihn fort. Ein pausierter Angriff geht bei Sichtverlust in **Stellung halten** über. |
 
 Bei **M**, **U**, **D**, **F**, **V**, **Z** und **T** zählt die Auswahl der Bodentrupps.
@@ -94,9 +94,8 @@ die markierten Trupps Einzelbefehle.
 [Grabenangriff](Spielhandbuch.md#grabenangriff-und-trommelfeuer). Der
 Zug teilt gegen ein sichtbares MG bis zu zwei Trupps ein, bei
 **Auftragsorientiert** einen. Der Hauptteil stürmt weiter. Im Graben
-suchen freie Trupps die Enden und Abzweigungen ab. Persönliche Aufträge
-bleiben bestehen. An einer ausgewählten Kaserne schaltet **G** weiterhin
-das Verhalten der Rekruten um.
+suchen freie Trupps die Enden und Abzweigungen ab. An einer ausgewählten
+Kaserne schaltet **G** weiterhin das Verhalten der Rekruten um.
 
 **Umschalt + T** ruft alle einsatzbereiten Fußtrupps der eigenen Seite
 zurück, auch bei leerer Auswahl. Die Trupps reservieren ihre Plätze
@@ -150,13 +149,16 @@ Arbeit. Ein verdeckter Hinterhalt im Haus unterbricht dessen Vorteil.
 
 **Einzelauftrag vor Zugauftrag vor örtlicher Unterstützung vor freier
 Zielwahl.** Ein neuer Zugauftrag ersetzt den Auftrag des Zugs.
-Persönliche Befehle an Untergebene bleiben bis zum Abschluss oder zur
-Freigabe erhalten. Nach Verlusten bleibt der Zugauftrag bestehen.
+Nach einem Einzelauftrag bleibt der Trupp am erreichten Ort. Mit dem
+nächsten Zugauftrag oder nach der Freigabe mit **J** folgt er wieder dem
+Zug. Laufende Einzelaufträge und gezielte Hausbesetzungen bleiben bei
+einem neuen Zugauftrag bestehen. Nach Verlusten bleibt der Zugauftrag
+erhalten.
 
 | Situation | Was du tun kannst |
 | --- | --- |
-| Ein Trupp soll beim Zugrückzug seinen Posten halten. | Gib ihm vorher **V**. Mit **J** gibst du ihn wieder frei. |
-| Ein Zug soll nach dem gemeinsamen Rückzug wieder ausrücken. | Wähle den ganzen Zug und klicke rechts auf das Ziel. Der Zug verlässt Graben und Bunker ohne vorheriges **J**. Persönliche Befehle bleiben bestehen. |
+| Ein Trupp soll beim Zugrückzug seinen Posten halten. | Gib zuerst dem Zug **T** und gleich danach dem Trupp **V**. Mit **J** gibst du ihn wieder frei. |
+| Ein Zug soll nach dem gemeinsamen Rückzug wieder ausrücken. | Wähle den ganzen Zug und klicke rechts auf das Ziel. Der Zug verlässt Graben und Bunker ohne vorheriges **J**. |
 | Ein Pionier bleibt bei einer Reparatur. | Eine automatische Reparatur gibt er beim Abmarsch auf. Einen gezielten Reparaturauftrag kannst du mit **S** beenden. Mit **J** gibst du ihn anschließend für den Zug frei. |
 | Ein Trupp soll ein Haus dauerhaft halten. | Besetze es per Rechtsklick. Bei **D**, einer Schutzreaktion oder der Gebietsverteidigung kann der Zug das Haus wieder räumen. |
 | Der Zug soll einen Zugmarsch unterbrechen. | Gib ihm **S**. Mit **J** nimmt er den Marsch wieder auf. Die persönlichen Befehle seiner Leute bleiben bestehen. |

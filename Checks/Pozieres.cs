@@ -57,18 +57,26 @@ internal static class PozieresChecks
     {
         int west=0,total=0;
         var fields=new HashSet<Cell>();
+        var intervals=new HashSet<int>();
         for (int seed=0;seed<32;seed++)
         {
-            var stream=new OffMapBattery(Map,seed,All.ShellIntervalSeconds);
+            var stream=new OffMapBattery(Map,seed,All);
+            var drumfire=new OffMapBattery(Map,seed,new(Intensity.Drumfire));
+            int previous=0;
             for (int i=0;i<216;i++)
             {
                 var shot=stream.Next();
+                var rapid=drumfire.Next();
+                intervals.Add(rapid.Tick-previous);
+                previous=rapid.Tick;
+                Check(rapid.At==shot.At && rapid.Origin==shot.Origin,"Trommelfeuer · unveränderte Zielwahl");
                 Check(Map.Lines.All(l=>l.BeyondFront(shot.At)) && Map.Starts.All(s=>s.Cell!=shot.At),"Niemandsland");
                 fields.Add(shot.At);
                 if (shot.Origin==Blue) west++;
                 total++;
             }
         }
+        Check(intervals.SetEquals([2,3,4]),"Trommelfeuer · 0,5 bis 1 Sekunde");
         Check(Math.Abs(2*west-total)<total/20 && fields.Count>1400,"Verteilung");
         Console.WriteLine($"Außenfeuer · {total} Einschläge auf {fields.Count} Feldern · {west} von Westen");
         foreach (var level in Enum.GetValues<Autonomy>())
@@ -486,7 +494,7 @@ internal static class PozieresChecks
 
     private static void Network()
     {
-        var setup=new DuelSettings(1,DuelMode.Front,Gold) { Options=All };
+        var setup=new DuelSettings(1,DuelMode.Front,Gold) { Options=All with { Artillery=Intensity.Drumfire } };
         var client=DuelSettings.Decode(setup.Encode());
         Check(client==setup,"Stufen");
         var a=new Duel(setup,Blue,1916);

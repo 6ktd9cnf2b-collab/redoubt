@@ -1,14 +1,15 @@
 namespace Redoubt;
 
-public enum Intensity : byte { Off, Low, Medium, High, Extreme }
+public enum Intensity : byte { Off, Low, Medium, High, Extreme, Drumfire }
 public enum Conditions { Clear, Fog, Rain }
 
 public readonly record struct MatchOptions(Intensity Artillery=0, Intensity Weather=0,
     bool Facilities=false, bool Sectors=false, bool Passages=false, bool Trial=false)
 {
-    public int ShellIntervalSeconds => Artillery switch
+    public int? FixedShellIntervalSeconds => Artillery switch
     {
         Intensity.Off=>0, Intensity.Low=>10, Intensity.Medium=>7, Intensity.High=>4, Intensity.Extreme=>2,
+        Intensity.Drumfire=>null,
         _=>throw new ArgumentOutOfRangeException(nameof(Artillery))
     };
     internal byte Flags => (byte)((Facilities ? 1 : 0) | (Sectors ? 2 : 0) | (Passages ? 4 : 0));
@@ -22,16 +23,18 @@ public readonly record struct MatchOptions(Intensity Artillery=0, Intensity Weat
 
 internal readonly record struct ExternalShot(int Tick,Cell At,Side Origin);
 
-// One clock for both directions. Only the location and origin are random.
-internal sealed class OffMapBattery(Scenario map,int seed,int intervalSeconds)
+// Keep the target and origin sequence independent of the firing rate.
+internal sealed class OffMapBattery(Scenario map,int seed,MatchOptions options)
 {
     private readonly Random roll=new(seed ^ 0x206b);
+    private readonly Random timing=new(seed ^ 0x206c);
     private readonly Cell[] targets=Targets(map);
     private int tick;
 
     internal ExternalShot Next()
     {
-        tick+=intervalSeconds*Battle.TicksPerSecond;
+        tick+=options.FixedShellIntervalSeconds is int seconds ? seconds*Battle.TicksPerSecond :
+            timing.Next(Battle.TicksPerSecond/2,Battle.TicksPerSecond+1);
         return new(tick,targets[roll.Next(targets.Length)],(Side)roll.Next(2));
     }
 
@@ -82,7 +85,7 @@ public sealed partial class Battle
         Options=options;
         if (options.Artillery!=Intensity.Off)
         {
-            batteryOutside=new(Map,Seed,options.ShellIntervalSeconds);
+            batteryOutside=new(Map,Seed,options);
             nextExternal=batteryOutside.Next();
         }
         if (options.Trial)
@@ -139,7 +142,8 @@ public sealed partial class Battle
 
     private void AdvanceConditions()
     {
-        if (nextExternal is { } next && Tick==next.Tick-WarningTicks)
+        // Several drumfire shells can be in flight already on the first tick.
+        while (nextExternal is { } next && next.Tick<=Tick+WarningTicks)
         {
             nextExternal=batteryOutside?.Next();
             var from=new Cell(next.Origin==Side.Blue ? -1 : board.Width,next.At.Y);
