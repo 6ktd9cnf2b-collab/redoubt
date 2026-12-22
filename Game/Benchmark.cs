@@ -330,8 +330,8 @@ public partial class Main
     {
         var shapes = new FigureMesh();
         foreach (var side in Enum.GetValues<Redoubt.Side>())
-        foreach (var kind in Roster.Menu.Where(k => k.GroundTroop()).Concat(new[]{Kind.Medic,Kind.Officer}))
-        for (int grade=0;grade<(kind==Kind.Officer ? 3 : 1);grade++)
+        foreach (var kind in Roster.Menu.Where(k => k.GroundTroop()).Concat(new[]{Kind.Medic}))
+        for (int grade=0;grade<1;grade++)
         {
             int previous = 0;
             foreach (var level in Enum.GetValues<FigureMesh.Quality>())
@@ -557,9 +557,9 @@ public partial class Main
         {
             var post = session.View.Own.Single(p=>p.Kind == Kind.Barracks);
             var plan=new PlatoonPlan(stripTest ? PlatoonPlan.Types : [..Roster.Menu.Where(k=>k.Trained())]);
-            if (match.PlanOfficer(Player,post.Id,plan) is string failurePlan)
+            if (match.PlanPlatoon(Player,post.Id,plan) is string failurePlan)
                 throw new Exception(failurePlan);
-            duration=Math.Max(duration,Kind.Officer.Info().BuildTicks+plan.Roster.Sum(k=>k.Info().BuildTicks));
+            duration=Math.Max(duration,Batch.Preparation.BuildTicks+plan.Roster.Sum(k=>k.Info().BuildTicks));
         }
         for (int i=0;i<duration;i++)
             match.Advance();

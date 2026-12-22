@@ -14,7 +14,7 @@ public partial class Main
     };
     private static string SectionTitle(OrderMenu id) => id switch
     {
-        OrderMenu.General=>"ALLGEMEIN", OrderMenu.Skills=>"SPEZIALFÄHIGKEITEN", _=>"OFFIZIER"
+        OrderMenu.General=>"ALLGEMEIN", OrderMenu.Skills=>"SPEZIALFÄHIGKEITEN", _=>"ZUG"
     };
     private static string MenuLabel(OrderSection section) => section.Id switch
     {
@@ -33,7 +33,7 @@ public partial class Main
         get
         {
             var current=Commands;
-            // Targeting hides the officer's recruiting row between ticks.
+            // Targeting hides the guide's recruiting row between ticks.
             bool compact=CompactStrip;
             if (!ReferenceEquals(layoutContext,current) || layoutSize!=Size || layoutCompact!=compact)
             {
@@ -203,7 +203,7 @@ public partial class Main
                 title+=$"   ·   {p.Group.Number}. Zug";
                 if (p.Direct)
                 {
-                    string detail=title+(p.Officer.HasHouseOrder ? "   ·   Im Gebäude" :
+                    string detail=title+(p.Anchor.HasHouseOrder ? "   ·   Im Gebäude" :
                         $"   ·   {p.Following} von {p.Total}   ·   {p.Group.TacticLabel}");
                     if (interfaceFont.GetStringSize(detail,fontSize:12).X<=header.Size.X-10) title=detail;
                 }

@@ -4,7 +4,12 @@ namespace Redoubt;
 public sealed partial class Session
 {
     private sealed record StepOrder(Side Side,PlayerCommand Command,bool Append,bool Mini,
-        TargetAction? Intent,int? Contact,int[] Leaders);
+        TargetAction? Intent,int? Contact,int[] Formations)
+    {
+        public IEnumerable<int> Recipients(BattleView view) => Command.Ids.Concat(
+            view.Platoons.Where(g=>Formations.Contains(g.Identity))
+                .SelectMany(g=>view.Members(g.Number).Select(p=>p.Id)));
+    }
     private readonly List<StepOrder> drafts=[];
     private readonly List<StepOrder> followups=[];
     public bool Planning { get; private set; }
@@ -17,7 +22,7 @@ public sealed partial class Session
             foreach (var step in followups.Concat(drafts))
             {
                 var command=step.Command;
-                if (step.Side!=Player || !command.Ids.Any(Selection.Contains)) continue;
+                if (step.Side!=Player || !step.Recipients(View).Any(Selection.Contains)) continue;
                 if (command.Point is Cell point) yield return point;
                 if (command.End is Cell end) yield return end;
                 if (command.Action==PlayerAction.Order && (OrderKind)command.Value==OrderKind.Capture &&
@@ -69,9 +74,11 @@ public sealed partial class Session
             if (intent==TargetAction.Attack)
                 contact=view.Contacts.FirstOrDefault(p=>p.Occupies(point))?.Id;
         }
-        var leaders=Battle.CompletePlatoons(view,ids).Select(g=>g.Leader!.Value).ToArray();
+        var formations=Battle.CompletePlatoons(view,ids);
+        foreach (var group in formations) ids.ExceptWith(view.Members(group.Number).Select(p=>p.Id));
         if (intent is TargetAction.Invalid or TargetAction.Occupied) return "Kein gültiges Ziel";
-        var step=new StepOrder(Player,command with {Units=[..command.Ids]},append,mini,intent,contact,leaders);
+        var step=new StepOrder(Player,command with {Units=[..ids]},append,mini,intent,contact,
+            [..formations.Select(g=>g.Identity)]);
         (Planning ? drafts : followups).Add(step);
         return null;
     }
@@ -84,48 +91,42 @@ public sealed partial class Session
         var after=View;
         var changed=after.Own.Where(p=>units.Contains(p.Id) && !before.Own.Any(q=>ReferenceEquals(q,p)))
             .Select(p=>p.Id).ToHashSet();
-        foreach (var group in after.Platoons)
-            if (group.Leader is int id && units.Contains(id) && !before.Platoons.Any(g=>ReferenceEquals(g,group)))
-                changed.Add(id);
-        if (changed.Count>0) ReplaceSteps(changed);
+        var formations=Battle.CompletePlatoons(before,units).Where(g=>
+            !after.Platoons.Any(a=>ReferenceEquals(a,g)) || before.Members(g.Number).Any(p=>changed.Contains(p.Id)));
+        ReplaceSteps(changed,formations.Select(g=>g.Identity));
     }
 
-    private void ReplaceSteps(IEnumerable<int> units)
+    private void ReplaceSteps(IEnumerable<int> units,IEnumerable<int>? formations=null)
     {
         if (followups.Count==0) return;
         var replaced=units.ToHashSet();
+        var groups=formations?.ToHashSet() ?? [];
         for (int i=followups.Count-1;i>=0;i--)
         {
             var step=followups[i];
-            if (step.Side!=Player || !step.Command.Ids.Any(replaced.Contains)) continue;
-            var ids=step.Command.Ids.Except(replaced).ToHashSet();
-            // The leader owns a formation route. A separate order to one
-            // subordinate doesn't cancel it. ExecuteStep refreshes the roster.
-            var view=View;
-            foreach (var group in view.Platoons)
-                if (group.Leader is int id && step.Leaders.Contains(id) && replaced.Contains(id))
-                    ids.ExceptWith(view.Members(group.Number).Select(p=>p.Id));
-            if (ids.Count==0) followups.RemoveAt(i);
-            else followups[i]=step with { Command=step.Command with {Units=[..ids]},
-                Leaders=step.Leaders.Where(ids.Contains).ToArray() };
+            if (step.Side!=Player) continue;
+            var ids=step.Command.Ids.Except(replaced).ToArray();
+            var remaining=step.Formations.Except(groups).ToArray();
+            if (ids.Length==step.Command.Ids.Length && remaining.Length==step.Formations.Length) continue;
+            if (ids.Length==0 && remaining.Length==0) followups.RemoveAt(i);
+            else followups[i]=step with { Command=step.Command with {Units=ids}, Formations=remaining };
         }
     }
 
-    // A follow-up waits for the selected formations as a whole. A detached
-    // medic or a personal sentry must never stall the officer's itinerary.
+    // Only the platoon owns its route. Personal orders never cancel it.
     private static bool Busy(BattleView view,StepOrder step)
     {
         var ids=step.Command.Ids.ToHashSet();
         foreach (var group in view.Platoons)
         {
-            if (group.Leader is not int id || !ids.Contains(id)) continue;
+            if (!step.Formations.Contains(group.Identity)) continue;
+            int id=group.Leader!.Value;
             var members=view.Members(group.Number).ToArray();
-            if (!step.Leaders.Contains(id) && ids.Count!=1) continue;
-            ids.ExceptWith(members.Select(p=>p.Id));
-            var officer=members.Single(p=>p.Id==id);
-            if (officer.Halted || group.Order is { } job && job.Task switch
+            if (!members.Any(p=>p.CanTakeMission)) return true;
+            var guide=members.Single(p=>p.Id==id);
+            if (guide.Halted || group.Order is { } job && job.Task switch
             {
-                Mission.Position => officer.Cell!=job.Goal,
+                Mission.Position => guide.Cell!=job.Goal,
                 Mission.Capture => view.Control[job.Zone]!=view.Side || view.Captures[job.Zone].Contested,
                 Mission.Assault => job.Sweep?.Secured!=true,
                 Mission.Attack => members.Any(p=>p.Assignment is PlatoonAttack),
@@ -147,11 +148,12 @@ public sealed partial class Session
         var taken=new HashSet<int>();
         foreach (var step in followups.ToArray())
         {
-            bool waiting=step.Command.Ids.Any(taken.Contains);
-            taken.UnionWith(step.Command.Ids);
-            if (waiting) continue;
             var view=Match.Observe(step.Side);
-            if (step.Leaders.All(id=>view.Platoons.Any(g=>g.Leader==id)) && Busy(view,step)) continue;
+            var ids=step.Recipients(view).ToArray();
+            bool waiting=ids.Any(taken.Contains);
+            taken.UnionWith(ids);
+            if (waiting) continue;
+            if (step.Formations.All(id=>view.Platoons.Any(g=>g.Identity==id)) && Busy(view,step)) continue;
             followups.Remove(step);
             if (step.Side==Player) ExecuteStep(step);
             else
@@ -168,15 +170,13 @@ public sealed partial class Session
     {
         var view=View;
         var command=step.Command;
-        var ids=command.Ids.Where(id=>view.Own.Any(p=>p.Id==id)).ToHashSet();
-        if (step.Leaders.Any(id=>!view.Platoons.Any(g=>g.Leader==id)) ||
+        var ids=step.Recipients(view).Where(id=>view.Own.Any(p=>p.Id==id)).ToHashSet();
+        if (step.Formations.Any(id=>!view.Platoons.Any(g=>g.Identity==id)) ||
             command.Ids.Length>0 && ids.Count==0)
         {
-            PlanFeedback="Auftrag entfällt · Einheit oder Führung ausgefallen";
+            PlanFeedback="Auftrag entfällt · Einheit oder Zug ausgefallen";
             return;
         }
-        foreach (var group in view.Platoons.Where(g=>g.Leader is int id && step.Leaders.Contains(id)))
-            ids.UnionWith(view.Members(group.Number).Select(p=>p.Id));
         if (step.Intent!=null && command.Point is Cell at &&
             (view.PlanCommand(ids,at,command.Value==1).Action!=step.Intent ||
              step.Contact is int contact && !view.Contacts.Any(p=>p.Id==contact && p.Occupies(at))))
@@ -203,10 +203,10 @@ public sealed partial class Session
         }
     }
 
-    internal string? Defend(int number,Piece officer)
+    internal string? Defend(int number,Piece guide)
     {
-        var result=Match.DirectPlatoon(Player,number,Mission.Defend,officer.Cell);
-        if (result==null) ReplaceSteps([officer.Id]);
+        var result=Match.DirectPlatoon(Player,number,Mission.Defend,guide.Cell);
+        if (result==null) ReplaceSteps([], [View.Platoons.Single(g=>g.Number==number).Identity]);
         return result;
     }
 

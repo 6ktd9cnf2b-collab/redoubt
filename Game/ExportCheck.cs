@@ -288,7 +288,7 @@ public partial class Lobby
         active._Process(Kind.Barracks.Info().BuildTicks*Session.StepSeconds);
         var plan = new PlatoonPlan([..Enumerable.Repeat(Kind.Infantry,Platoon.Limit)]);
         foreach (var post in session.View.Own.Where(p=>p.Kind==Kind.Barracks))
-            Require(battle.PlanOfficer(player,post.Id,plan)==null, "Verstärkung für Großübung");
+            Require(battle.PlanPlatoon(player,post.Id,plan)==null, "Verstärkung für Großübung");
         for (int i=0; i<180 && session.View.Training.Count>0; i++)
         {
             active._Process(1);
@@ -296,7 +296,7 @@ public partial class Lobby
         }
         var force = session.View;
         int count = force.Own.Count(p=>p.Kind.GroundTroop());
-        Require(force.Platoons.Length==8 && count==104, $"Großübung mit {force.Platoons.Length} Zügen und {count} Trupps");
+        Require(force.Platoons.Length==8 && count==8*Platoon.Limit, $"Großübung mit {force.Platoons.Length} Zügen und {count} Trupps");
         Press(Key.G,shift:true);
         Require(session.View.Platoons.All(g=>g.Order?.Task==Mission.Assault), "Gemeinsamer Grabenangriff");
         Press(Key.F3);
@@ -491,7 +491,7 @@ public partial class Lobby
             else if (expected.IsConnection)
                 Require(view.DeliveryBlocked && SupplyLine.Preview(view)?.Sites.Length==3,"Verbindung · "+tag);
             else if (reference==null)
-                Require(view.Platoons.Length==3 && view.Own.Count(p=>p.Kind.GroundTroop())==39,
+                Require(view.Platoons.Length==3 && view.Own.Count(p=>p.Kind.GroundTroop())==36,
                     $"Drei volle Züge · {tag} · {army}");
             else
             {
@@ -1322,9 +1322,9 @@ public partial class Lobby
                 if (post==null && match.View.Supply>=Kind.Barracks.Info().Cost)
                     Build(Kind.Barracks,Site(Kind.Barracks,home with { Y=home.Y+1 }));
                 else if (post!=null && post.Ready(match.View.Tick) && match.View.CanFormPlatoon &&
-                    !match.View.Training.ContainsKey(post.Id) && match.View.Supply>=Kind.Officer.Info().Cost)
+                    !match.View.Training.ContainsKey(post.Id) && match.View.Supply>=Batch.Preparation.Cost)
                 {
-                    if (match.Match.PlanOfficer(player,post.Id,new([Kind.Infantry,Kind.Flame,Kind.Infantry])) is string error)
+                    if (match.Match.PlanPlatoon(player,post.Id,new([Kind.Infantry,Kind.Flame,Kind.Infantry])) is string error)
                         throw new Exception(error);
                 }
                 if (!match.Match.Finished)

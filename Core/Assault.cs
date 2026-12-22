@@ -37,7 +37,7 @@ public sealed partial class Battle
         return board.Closest(unit.Cell,goals,FixedSites(view),breaches,unit.Garrisoned);
     }
 
-    // Keep an officer selection (or his complete platoon) intact, even
+    // Keep a complete platoon intact, even
     // when several platoons and independent squads are ordered together.
     public static (Platoon[] Platoons,Piece[] Individual) AssaultSelection(BattleView view,Piece[] selection)
     {

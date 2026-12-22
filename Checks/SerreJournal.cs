@@ -16,8 +16,7 @@ internal static class JournalChecks
         void Send()
         {
             if (command==null || session.View.Platoons.Length==0) return;
-            int id=session.View.Platoons.Single().Leader!.Value;
-            session.Order([id],command.Value,zone:1);
+            session.Order(session.View.Members(1).Select(p=>p.Id),command.Value,zone:1);
         }
         Send();
         while (!session.Ended && game.Tick<=run.Limit*Battle.TicksPerSecond)
@@ -33,6 +32,9 @@ internal static class JournalChecks
 
     internal static void Run()
     {
+        var legacy=SerreJournal.Decode("""{"Version":1,"Attack":[0,0,140,140,140,140,140,140,140],"Defence":[1,85,140,140,140,140,140,140,140,140,140,140]}""");
+        Require(legacy?.Attack?.NeedsRelief==true && legacy.Defence?.Saved==11 &&
+            SerreJournal.Decode(legacy.Encode())?.Encode()==legacy.Encode(),"Zugbuch v1 übernehmen");
         var empty=new SerreJournal();
         var attack=Play(null,OrderKind.Capture);
         var retreat=Play(null,OrderKind.Retreat);
@@ -47,7 +49,7 @@ internal static class JournalChecks
         var reduced=SerreJournal.Finish(SerreJournal.Roster(null),false,false,i=>i switch { 1=>55, 2=>18, 3=>140, _=>0 });
         var next=Play(reduced,OrderKind.Capture);
         Require(next.Delayed && next.Report!.Won && next.Team.Count(p=>p.Relief)==3 &&
-            next.Team.Single(p=>p.Role==Kind.Officer).Number==9 && next.Team.Single(p=>p.Number==2).Tours==1 &&
+            next.Team.All(p=>p.Role==Kind.Infantry) && next.Team.Single(p=>p.Number==2).Tours==1 &&
             !next.Team.Any(p=>p.Number==3),"Ablösung, Rückkehrer und Führung");
         var total=SerreJournal.Finish(SerreJournal.Roster(null),false,false,_=>0);
         Require(Play(total,OrderKind.Capture).Report!.Won,"Lösbar nach Totalausfall");
@@ -62,7 +64,7 @@ internal static class JournalChecks
         Require(restart.Match.Tick==0 && restart.Match.Journal!.Team.SequenceEqual(next.Team) &&
             restart.Match.Journal.Report==null && after.Record(retreat).Defence==null,"Neustart ohne doppelte Anrechnung");
         Require(SerreJournal.Decode("{")==null && SerreJournal.Decode("{\"Version\":1,\"Attack\":[1,-1]}")==null &&
-            SerreJournal.Decode("{\"Version\":2}")==null,"Defekte Spielstände");
+            SerreJournal.Decode("{\"Version\":3}")==null,"Defekte Spielstände");
         Console.WriteLine("ZUGBUCH OK");
     }
 }

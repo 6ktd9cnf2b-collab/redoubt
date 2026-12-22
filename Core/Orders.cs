@@ -30,7 +30,7 @@ public sealed partial class Battle
                     var destination=point;
                     if (kind==OrderKind.Advance && point is Cell goal && PointError(view,goal)==null && !goals.Add(goal))
                     {
-                        // Each officer needs a separate rally point, also for
+                        // Each guide needs a separate rally point, also for
                         // the completion check of a queued move.
                         var leader=view.Own.Single(p=>p.Id==formation.Leader);
                         var sites=FixedSites(view);

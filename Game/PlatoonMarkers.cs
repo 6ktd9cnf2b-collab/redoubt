@@ -6,13 +6,13 @@ using Side = Redoubt.Side;
 
 public partial class Main
 {
-    internal readonly record struct PlatoonMarker(int Number, int Count, int Selected, int Total,
+    internal readonly record struct PlatoonMarker(int Number, int Count, int Selected, int Total, int Strength,
         Vector2 Center, Rect2 Label);
     internal readonly List<PlatoonMarker> Markers=[];
     private readonly HashSet<int> clustered=[];
 
-    internal static string PlatoonCount(int total,int selected) => selected>0 && selected<total ?
-        $"{selected}/{total}" : $"{total}/{Platoon.Limit+1}";
+    internal static string PlatoonCount(int total,int selected,int strength) => selected>0 && selected<total ?
+        $"{selected}/{total}" : $"{total}/{strength}";
 
     private int? HoveredPlatoon => !Stopped && blueprint==null && !Targeting &&
         drag==null && OnMap(cursor) ? Markers.Where(m=>m.Label.HasPoint(cursor))
@@ -63,7 +63,7 @@ public partial class Main
             reserved.Add(label.Value);
             foreach (var p in nearby) clustered.Add(p.Id);
             Markers.Add(new(platoon.Number,nearby.Length,members.Count(p=>session.Selection.Contains(p.Id)),
-                members.Length,center,label.Value));
+                members.Length,platoon.Strength.Length,center,label.Value));
         }
     }
 
@@ -82,7 +82,7 @@ public partial class Main
         {
             bool full=mark.Selected==mark.Total;
             bool some=mark.Selected>0;
-            string label=$"{mark.Number}. Zug  ·  {PlatoonCount(mark.Total,mark.Selected)}";
+            string label=$"{mark.Number}. Zug  ·  {PlatoonCount(mark.Total,mark.Selected,mark.Strength)}";
             float width=platoonFont.GetStringSize(label,fontSize:12).X+14;
             var box=new Rect2(mark.Label.GetCenter()-new Vector2(width*.5f,10),new(width,20));
             var edge=new Vector2(mark.Center.X>box.End.X ? box.End.X : box.Position.X,box.GetCenter().Y);
@@ -96,7 +96,7 @@ public partial class Main
     }
 
     // At tactical zoom leave the figures individually selectable. A short
-    // caption follows the officer. Unlike the overview tags it takes no clicks.
+    // caption follows the guide. Unlike the overview tags it takes no clicks.
     private readonly List<Rect2> occupiedLabels=[];
     private void DrawMarchLabels()
     {
@@ -122,9 +122,9 @@ public partial class Main
         foreach (var group in view.Platoons)
         {
             if (group.Order is not { } job || group.Leader is not int id) continue;
-            var officer=view.Own.First(p=>p.Id==id);
-            if (officer.Underground(view.Tick) || officer.Garrisoned) continue;
-            var anchor=Marker(officer);
+            var guide=view.Own.First(p=>p.Id==id);
+            if (guide.Underground(view.Tick) || guide.Garrisoned) continue;
+            var anchor=Marker(guide);
             if (!InField(anchor)) continue;
             bool blocked=false, moving=false;
             foreach (var unit in view.Members(group.Number))

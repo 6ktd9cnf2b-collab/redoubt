@@ -137,10 +137,10 @@ internal static class BunkerChecks
         var game=map.Create().Configure(new(Artillery:Intensity.Low));
         var door=new Cell(8,11);
         int squad=Place(game,side,Kind.Infantry,door);
-        int officer=Place(game,side,Kind.Officer,new(5,11));
+        int guide=Place(game,side,Kind.Infantry,new(5,11));
         int gun=Place(game,side.Other(),Kind.Field,new(15,11));
         Piece Soldier()=>game.Observe(side).Own.Single(p=>p.Id==squad);
-        Check(game.Enlist(side,[officer,squad])==null && game.Command(side.Other(),[gun],door)==null,
+        Check(game.Enlist(side,[guide,squad])==null && game.Command(side.Other(),[gun],door)==null,
             "Zug am beschossenen Bunker");
         Until(game,1);
         game.StopBarrage(side.Other());

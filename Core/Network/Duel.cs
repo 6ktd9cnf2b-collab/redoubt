@@ -106,7 +106,7 @@ public sealed partial class Battle
     internal TrainingLine? TrainingAt(int id) => training.GetValueOrDefault(id);
 
     // Include reservations, especially the follow-up orders placed when
-    // a planned officer graduates. A stalled queue must stay bounded too.
+    // the barracks finish preparation. A stalled queue must stay bounded too.
     internal string? CheckCapacity(Side side,PlayerCommand input)
     {
         if (input.Action==PlayerAction.Line || input.Action==PlayerAction.Build && (Kind)input.Value!=Kind.Biplane)
@@ -119,11 +119,11 @@ public sealed partial class Battle
         int added=input.Action switch
         {
             PlayerAction.Build => 1,
-            PlayerAction.Train or PlayerAction.Recruit => input.Option,
-            PlayerAction.Plan => (input.Value==0 ? 1 : 0)+input.Plan!.Roster.Length,
+            PlayerAction.Train => input.Option,
+            PlayerAction.Recruit => input.Option%16,
+            PlayerAction.Plan => input.Plan!.Roster.Length,
             PlayerAction.Reinforce => platoons[(int)side].TryGetValue(input.Value,out var group) ?
                 Observe(side).Missing(group).Sum(b=>b.Count) : 0,
-            PlayerAction.Form => input.Plan!.Roster.Length,
             _ => 0
         };
         if (added==0) return null;
@@ -143,7 +143,7 @@ public sealed partial class Battle
         using var buffer=new MemoryStream();
         using var w=new BinaryWriter(buffer);
         void CellValue(Cell? cell) { w.Write(cell?.X ?? -1); w.Write(cell?.Y ?? -1); }
-        w.Write(Seed); w.Write(Tick); w.Write(nextId); w.Write(Finished); w.Write((int?)winner ?? -1);
+        w.Write(Seed); w.Write(Tick); w.Write(nextId); w.Write(nextPlatoonId); w.Write(Finished); w.Write((int?)winner ?? -1);
         w.Write(Map.Board.Width); w.Write(Map.Board.Height);
         if (Options!=default)
         {
@@ -175,12 +175,12 @@ public sealed partial class Battle
         foreach (var side in new[]{Side.Blue,Side.Gold})
         {
             int i=(int)side;
-            w.Write(supply[i]); w.Write(ammunition[i]); w.Write((int)defaults[i]); w.Write((int)succession[i]);
+            w.Write(supply[i]); w.Write(ammunition[i]); w.Write((int)defaults[i]);
             foreach (int score in points[i]) w.Write(score);
             w.Write(front?.Held(side) ?? 0); w.Write(front?.Wins(side) ?? 0);
             foreach (var group in platoons[i].Values.OrderBy(g=>g.Number))
             {
-                w.Write(group.Number); w.Write(group.Leader ?? -1); w.Write(group.Replacement ?? -1);
+                w.Write(group.Number); w.Write(group.Identity); w.Write(group.Leader ?? -1);
                 w.Write((int)group.Tactic); w.Write((int?)group.Order?.Task ?? -1); CellValue(group.Order?.Goal);
                 foreach (var kind in group.Strength) w.Write((byte)kind);
             }

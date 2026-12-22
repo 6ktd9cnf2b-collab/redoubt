@@ -24,7 +24,7 @@ internal static class WinterRules
                 Check(own.All(p=>mission.Allows(side,p.Kind)),"Freigabe");
                 foreach(var kind in Roster.Menu)
                     Check(game.Build(side,kind,new(4,23))!=null && game.Train(side,hq.Id,kind)!=null,"fester Bestand");
-                Check(game.PlanOfficer(side,hq.Id,new PlatoonPlan([Kind.Flame]))!=null &&
+                Check(game.PlanPlatoon(side,hq.Id,new PlatoonPlan([Kind.Flame]))!=null &&
                     game.SetBayonet(side,[own.Last().Id],true)!=null,"Somme-Vorlage oder Bajonett");
                 var occupied=own.OccupiedCells();
                 foreach(var zone in Map.Zones.Append(Uschok.Ungtal).Append(Uschok.Sianki))

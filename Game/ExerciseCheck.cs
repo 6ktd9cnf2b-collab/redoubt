@@ -291,7 +291,7 @@ public partial class Lobby
                 match.View.Training.Count==0,"Umschalt + Z + 1 und freie Zugnummer ohne Folgebefehl");
             Click(active.SidebarRow(i).GetCenter(),twice:true);
             active._Process(.25);
-            if (match.Selection.Count!=13)
+            if (match.Selection.Count!=12)
                 throw new Exception($"Zugauswahl {side}");
             Click(BarKey(active,Key.X));
             var selected = match.View.Members(i+1).Where(p=>p.ManualBayonet).ToArray();
@@ -347,15 +347,15 @@ public partial class Lobby
         Press(Key.Escape);
         Click(active.Marker(infantry));
         Press(Key.V);
-        Click(active.Marker(members.Single(p=>p.Kind==Kind.Officer)));
+        Click(active.SidebarRow(0).GetCenter());
         active.CheckSection(Main.OrderMenu.General,"Vorrücken","Angreifen","Deckung","Halten","Rückzug");
         active.CheckMissionButtons(members.Length-1);
         Press(Key.G);
         Require(match.View.Platoons[0].Order?.Task==Mission.Assault &&
             match.View.Platoons.Skip(1).All(g=>g.Order==null) && active.ActiveOrder(Key.G),
-            "G beim Offizier");
+            "G beim Zug");
         Press(Key.G,shift:true);
-        Require(match.Selection.SetEquals([members.Single(p=>p.Kind==Kind.Officer).Id]) &&
+        Require(match.Selection.SetEquals(members.Select(p=>p.Id)) &&
             match.View.Platoons.All(g=>g.Order?.Task==Mission.Assault) &&
             match.View.Members(1).Single(p=>p.Id==infantry.Id).CanRelease,
             "Umschalt + G verändert Auswahl oder persönlichen Auftrag");
@@ -368,19 +368,19 @@ public partial class Lobby
         var releaseButton=active.DirectButton(Key.S);
         Press(Key.S);
         Require(!active.ActiveOrder(Key.Z) && active.ActiveOrder(Key.S),"Halt und Zugmarsch zugleich aktiv");
-        Require(releaseButton==active.DirectButton(Key.J),"Halt verschiebt die Freigabe des Offiziers");
+        Require(releaseButton==active.DirectButton(Key.J),"Halt verschiebt die Freigabe des Zugs");
         Click(releaseButton.GetCenter());
         Require(active.ActiveOrder(Key.Z) && match.View.Members(1).Single(p=>p.Id==infantry.Id).CanRelease,
-            "Freigabe beim Offizier löst persönlichen Befehl");
+            "Freigabe beim Zug löst persönlichen Befehl");
         Press(Key.T);
         Require(active.ActiveOrder(Key.T),"Rückzug des Zugs nicht markiert");
         Press(Key.S);
         Require(!active.ActiveOrder(Key.T) && match.View.Platoons[0].Status(match.View)=="Hält · J",
             "Rückzug bleibt nach Halt markiert");
         Press(Key.T,shift:true);
-        Require(match.Selection.SetEquals([members.Single(p=>p.Kind==Kind.Officer).Id]) &&
+        Require(match.Selection.SetEquals(members.Select(p=>p.Id)) &&
             match.View.Platoons.All(g=>g.Order?.Task==Mission.Retreat) &&
-            match.View.Own.Count(p=>p.Withdrawing)==39,"Umschalt + T bei Offiziersauswahl");
+            match.View.Own.Count(p=>p.Withdrawing)==36,"Umschalt + T bei Zugauswahl");
         RestartGame();
         Press(Key.G,shift:true);
         Require(match.Selection.Count==0 && match.View.Platoons.All(g=>g.Order?.Task==Mission.Assault),
@@ -389,20 +389,20 @@ public partial class Lobby
         Require(match.View.Platoons.All(g=>match.View.Members(g.Number).Any(p=>p.Station!=null)),
             "Keine Sturmziele nach Umschalt + G");
         Press(Key.T,shift:true);
-        Require(match.Selection.Count==0 && match.View.Own.Count(p=>p.Withdrawing)==39 &&
+        Require(match.Selection.Count==0 && match.View.Own.Count(p=>p.Withdrawing)==36 &&
             match.View.Platoons.All(g=>g.Order?.Task==Mission.Retreat && g.Screen==null),
             "Umschalt + T nach Grabenangriff ohne Auswahl");
         bool OwnTrench(Cell c)=>Battle.EnemyTrench(match.View.Map,match.Player.Other(),c);
-        int seats=Math.Min(39,match.View.Board.Trenches.Count(OwnTrench));
+        int seats=Math.Min(36,match.View.Board.Trenches.Count(OwnTrench));
         var goals=match.View.Own.Where(p=>p.Kind.GroundTroop())
             .Select(p=>p.Target ?? p.Cell).ToArray();
-        Require(goals.Distinct().Count()==39 && goals.Count(OwnTrench)==seats,
+        Require(goals.Distinct().Count()==36 && goals.Count(OwnTrench)==seats,
             "Grabenplätze sofort nach Umschalt + T");
         active._Process(90);
         var troops=match.View.Own.Where(p=>p.Kind.GroundTroop()).ToArray();
-        Require(troops.Select(p=>p.Cell).Distinct().Count()==39 && troops.All(p=>p.Target==null) &&
+        Require(troops.Select(p=>p.Cell).Distinct().Count()==36 && troops.All(p=>p.Target==null) &&
             troops.Count(p=>p.Automatic?.Trench==true && OwnTrench(p.Cell))==seats &&
-            troops.Count(p=>p.Underground(match.View.Tick))==39-seats,
+            troops.Count(p=>p.Underground(match.View.Tick))==36-seats,
             "Graben- und Bunkerbesetzung mit drei Zügen");
         Press(Key.Q);
         Press(Key.C);
@@ -414,12 +414,12 @@ public partial class Lobby
         Press(Key.G);
         Require(match.View.Platoons[0].Order?.Task==Mission.Assault &&
             match.View.Members(1).All(p=>!p.Withdrawing) &&
-            match.View.Own.Count(p=>p.Withdrawing)==26,"Nur Zug 1 rückt nach dem Gesamtrückzug aus");
+            match.View.Own.Count(p=>p.Withdrawing)==24,"Nur Zug 1 rückt nach dem Gesamtrückzug aus");
         RestartGame();
         Click(active.SidebarRow(0).GetCenter(),twice:true);
         Click(active.Marker(members.First(p=>p.Kind==Kind.Flame)));
         active.CheckSection(Main.OrderMenu.Skills,"Graben stürmen");
-        Click(active.Marker(medic));
+        match.Select([medic.Id],false);
         active.CheckSection(Main.OrderMenu.Skills,"Versorgen");
         Require(active.OrderRecipients(Key.F)==0 && !active.OrderRect(OrderKind.Capture).HasArea(),
             "Sanitäter kann nicht angreifen oder einnehmen");
@@ -525,6 +525,38 @@ public partial class Lobby
         RestartGame();
     }
 
+    private async Task CheckConsolidation(Main active)
+    {
+        var match=active.Current;
+        foreach (bool selected in new[]{false,true})
+        {
+            var before=match.View;
+            foreach (var (number,keep) in new[]{(1,2),(2,3),(3,7)})
+                Require(match.Match.Detach(match.Player,number,before.Members(number).Skip(keep)
+                    .Select(p=>p.Id))==null,"Verkleinerte Züge");
+            active._Process(Session.StepSeconds);
+            if (selected) Click(active.SidebarRow(0).GetCenter());
+            Require(match.Selection.Count==(selected ? 2 : 0),"Auswahl vor der Automatik");
+            await Drawn();
+            if (!selected) await Capture("Zusammenlegen");
+            Click(active.ConsolidateButton.GetCenter());
+            Require(match.View.Platoons is [{Number:3}] && match.View.Members(3).Count()==12 &&
+                match.View.Platoons[0].Identity==before.Platoons[2].Identity,
+                "Ein Klick auf Automatisch zusammenlegen");
+            await Drawn();
+            Require(active.DeckText.Contains("1+2 → 3 (Sammeln)") && active.DeckText.Contains("2 Plätze frei") &&
+                active.DeckText.Contains("0 Nachschub"),"Meldung nach der Zusammenlegung · "+active.DeckText);
+            if (!selected) await Capture("Zusammengelegt");
+            Click(active.ConsolidateButton.GetCenter());
+            await Drawn();
+            Require(active.DeckText.Contains("Mindestens zwei Züge"),"Ablehnung ohne weiteres Paar");
+            Require(match.View.Platoons is [{Number:3}] && match.View.Members(3).Count()==12,
+                "Weitere Zusammenlegung ohne passendes Paar");
+            RestartGame();
+        }
+        GD.Print("ZUSAMMENLEGEN OK");
+    }
+
     private async Task CheckExercise()
     {
         Press(Key.F1);
@@ -549,6 +581,7 @@ public partial class Lobby
         if (reference.Visible || !match.Match.Paused)
             throw new Exception("Tastenübersicht hat die Einweisung beendet");
         Press(Key.Enter);
+        await CheckConsolidation(active);
         await CheckSideSwitch(active);
         await CheckAmbush(active);
         await CheckAirfieldKey(active,false);
@@ -565,7 +598,7 @@ public partial class Lobby
         active._Process(5);
         Click(active.Screen(site));
         int School()=>match.View.Own.Single(p=>p.Kind==Kind.Barracks).Id;
-        Require(match.Match.PlanOfficer(match.Player,School(),new([Kind.Sniper]))==null,"Scharfschütze im Zug");
+        Require(match.Match.PlanPlatoon(match.Player,School(),new([Kind.Sniper]))==null,"Scharfschütze im Zug");
         active._Process(14);
         Require(match.Match.Disband(match.Player,4)==null,"Scharfschütze freigeben");
         active._Process(Session.StepSeconds);
@@ -600,7 +633,7 @@ public partial class Lobby
         Click(active.Screen(site));
         active._Process(8);
         Click(active.Screen(site));
-        Require(match.Match.PlanOfficer(match.Player,School(),
+        Require(match.Match.PlanPlatoon(match.Player,School(),
             new([..Enumerable.Repeat(Kind.Infantry,6),Kind.Sniper,Kind.Flame]))==null,"Gemischter Zug");
         Press(Key.P);
         Press(Key.Escape);
@@ -621,8 +654,7 @@ public partial class Lobby
         Press(Key.Q);
         for (int i=0;i<3;i++)
             Click(active.SidebarRow(i).GetCenter(),shift:true);
-        int leader=match.View.Own.Single(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null).Id;
-        if (!match.Selection.SetEquals(recruits.Select(p=>p.Id).Append(leader)))
+        if (!match.Selection.SetEquals(recruits.Select(p=>p.Id)))
             throw new Exception("Auswahl der neuen Trupps fehlgeschlagen");
         Press(Key.C);
         active._Process(1);
@@ -651,7 +683,7 @@ public partial class Lobby
         RestartGame();
         await CheckAssault(active);
         RestartGame();
-        if (!match.View.UnlimitedSupply || match.View.Own.Length!=40)
+        if (!match.View.UnlimitedSupply || match.View.Own.Length!=37)
             throw new Exception("Übungsneustart");
         await LeaveExercise();
 

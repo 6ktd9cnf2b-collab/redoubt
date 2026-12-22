@@ -45,7 +45,7 @@ internal static class SerreBalance
         game.SetAutonomy(player,Autonomy.Support);
         var view=session.View;
         var start=view.Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id).ToHashSet();
-        if (start.Count!=39 || view.Platoons.Length!=3 || view.DefaultAutonomy!=Autonomy.Support ||
+        if (start.Count!=36 || view.Platoons.Length!=3 || view.DefaultAutonomy!=Autonomy.Support ||
             view.Platoons.Any(p=>p.Tactic!=MarchTactic.Flexible || p.Leader==null))
             throw new InvalidOperationException($"Aufstellung · {trial}");
         List<string> orders=[],log=[],control=[];
@@ -56,8 +56,8 @@ internal static class SerreBalance
         void Send(int number,int zone)
         {
             var leader=view.Platoons.Single(p=>p.Number==number).Leader;
-            if (leader==null) throw new InvalidOperationException($"Offizier fehlt · {trial} · {number}");
-            session.Select([leader.Value],false);
+            if (leader==null) throw new InvalidOperationException($"Zug fehlt · {trial} · {number}");
+            session.Select(view.Members(number).Select(p=>p.Id),false);
             string feedback=session.Order(session.Selection,OrderKind.Capture,zone);
             var order=session.View.Platoons.Single(p=>p.Number==number).Order;
             if (order?.Zone!=zone || order.Task!=Mission.Capture || feedback!=$"{number}. Zug · {order.Label}")

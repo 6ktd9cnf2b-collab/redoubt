@@ -184,7 +184,7 @@ bleibt unabhängig.
 
 Nur der tatsächlich beschossene Bodentrupp erhält Druck, auch bei einem
 Fehlschuss. Der Balken reicht bis 20. Ab 8 verdoppelt sich sein Schussabstand.
-Deckung und ein naher Offizier mildern den Druck. Nach einer Sekunde Ruhe
+Deckung und ein nahes Zugmitglied mildern den Druck. Nach einer Sekunde Ruhe
 sinkt er um vier Punkte je Sekunde. Bewegung und Rückzug bleiben möglich.
 In der Übung **Feuerwalze** zählen weiterhin auch Gewehrfeuer, Einschläge,
 Treffer und nahe Verluste. Jeder gleichzeitige Feuerstoß zählt einmal.
@@ -276,16 +276,16 @@ Freischaltungen bleiben erhalten.
 2. **Die eigene Linie** liegt in Serre weiter westlich. An den anderen
    Orten verteidigst du den Abschnitt aus dem ersten Einsatz. Halte B
    innerhalb von 80 Sekunden für 30 Sekunden am Stück mit Besatzung.
-   Mit Führung und mindestens sechs einsatzfähigen Einheiten kannst du
+   Mit mindestens sechs einsatzfähigen Trupps kannst du
    sofort die Reserve einsetzen. Andernfalls beginnen drei Trupps im
    Graben. Dein Zug folgt nach zwölf Sekunden.
 
-F01 kennzeichnet die Führung, T02 bis T08 die ersten Trupps. Unter
+T01 bis T08 kennzeichnen die ersten acht Trupps. Unter
 halber Stärke zählen Überlebende als verwundet. Ab einem Viertel der
 vollen Stärke kehren sie mit bis zu einem Viertel zusätzlicher Stärke
-zurück. Fehlt die Führung, übernimmt F09. Ersatz ab T10 füllt den Zug
+zurück. Ersatz ab T10 füllt den Zug
 auf mindestens fünf Einheiten auf. T20 bis T22 bilden die Ablösung.
-Die Erfahrung zählt abgeschlossene Einsätze und gibt keinen Schadensbonus.
+Die Zahl der Einsätze dient nur dem Bericht.
 
 Das Spiel speichert jeden Gefechtsbericht automatisch. Abbrechen
 und Neustarten lassen den letzten Abschluss stehen. Ein neuer Abschluss
@@ -301,7 +301,7 @@ Zug mit Ersatz sammelt.*
 
 #### Serre · Bewegung am Hang
 
-Bei mittlerem Zoom steht neben der eigenen Führung, was der Zug
+Bei mittlerem Zoom steht neben dem Bezugstrupp, was der Zug
 gerade tut. Bei **Weg blockiert** lohnt sich ein Blick auf das Gelände
 vor ihm. **Deckung** bezeichnet den Auftrag. Wie viele den Schutz
 schon erreicht haben, steht links beim Zug. Die Beschriftung lässt
@@ -344,7 +344,7 @@ Besitz zuerst. Schicke in diesem Fall rechtzeitig einen Trupp nach B.
 
 Nach der Partie siehst du den letzten Besitzwechsel, deine längste
 Haltezeit und die verdienten Sterne. Unter **Starttrupps** zählen die
-Verluste unter den 39 Einheiten vom Beginn der Mission, auch wenn du
+Verluste unter den 36 Einheiten vom Beginn der Mission, auch wenn du
 die Züge später umstellst. **Ersatz** zählt Verluste unter den im
 Spiel ausgebildeten Trupps. Bestellungen in der Warteschlange zählen
 noch nicht. Prüfe für den Zug mit den meisten Verlusten, ob du seinen
@@ -562,8 +562,6 @@ oben auf **Autonomie** das Menü und hält die Zeit an. Sind Trupps markiert,
 und Vorgabe. Ein Klick oder **1 bis 4** bestätigt die neue Stufe.
 Oben zeigt **Eigene Stufe**, wie viele ausgewählte Trupps eine eigene Einstellung haben.
 **0** lässt die gewählten Trupps wieder der Vorgabe folgen.
-Unter **Wenn ein Offizier fällt** stellst du den
-[Führungswechsel](#wenn-der-offizier-fällt) für deine Seite ein.
 Diese Wahl gilt unabhängig von der Autonomiestufe.
 
 | Stufe | Verhalten freier Trupps |
@@ -602,13 +600,13 @@ Mit **J** kannst du die Rückzugsposten wieder freigeben.
 Für eine Hausbesatzung bleibt **E** der Auszug. Beim Neustart bleibt
 die Vorgabe erhalten, Ausnahmen für einzelne Trupps entfallen.
 
-Gibst du dem Offizier oder seinem ganzen Zug **D** (Deckung), hält der Zug
+Gibst du einem vollständigen Zug **D** (Deckung), hält der Zug
 die Deckung auf allen vier Stufen bis zum nächsten Zugauftrag.
 Nach einem Einzelbefehl **D** oder **Z** (Einnahme) sichern freie Trupps auf den
 Stufen 1 bis 3 die erreichte Position. Ab Stufe 2 dürfen sie bei Gefahr
 kurz Schutz suchen und kehren danach zurück. Auf Stufe 4 können sie nach
 Abschluss ein neues Ziel wählen. Zugmitglieder folgen nach einem solchen
-Einzelauftrag wieder dem Offizier. Mit **V** bindest du sie am Ort.
+Einzelauftrag wieder dem Zug. Mit **V** bindest du sie am Ort.
 
 ### Computergegner
 
@@ -668,14 +666,14 @@ Mit **R** wiederholst du die aktuelle Lage auf derselben Seite.
 | Trommelfeuer | La Boisselle | Prüfe den Feuerauftrag in der Befehlsleiste und beende ihn auf das Signal. |
 | Sperrfeuer | La Boisselle | Verbinde die [beiden Marken](screenshots/spiel/kontext-uebungsheft.png). Im selbstständigen Lauf bestätigst du auf der Minikarte und verwirfst eine zweite Vorschau mit **Esc** oder Rechtsklick. |
 | Hinterhalt | Longueval | Vergleiche deine Einschätzung mit der Gegensicht. Erst nach der Eingabe ist **F3** verfügbar. Mit Computergegner folgt der Vergleich im Ergebnis. |
-| Infanteriemassenangriff | Serre | Halte B 30 Sekunden und erreiche anschließend C. Wechsle im Heft oder nach dem Versuch zwischen drei Zügen und denselben 39 ungebundenen Einheiten. |
+| Infanteriemassenangriff | Serre | Halte B 30 Sekunden und erreiche anschließend C. Wechsle im Heft oder nach dem Versuch zwischen drei Zügen und denselben 36 ungebundenen Trupps. |
 | Wettlauf um 300 | Serre | Schätze den Ausgang bei unverändertem Besitz. Die spätere Partie kann anders ausgehen. |
 | Der längere Weg | Longueval | Vergleiche die Wegvorschauen vor dem Start. Die Auswertung nennt beide Wegzeiten in Spielschritten. |
-| Führungswechsel | Serre | Wähle Zug und freien Offizier gemeinsam oder nutze **!** in Sichtweite. Ohne freien Offizier kannst du Ersatz bestellen. Erst die Übergabe zählt. |
+| Nach Verlusten weiterführen | Serre | Wähle die Zugzeile und schicke den Zug zu Punkt 1. Die Wache mit persönlichem Halt bleibt stehen. |
 | Halt und Freigabe | La Boisselle | Prüfe nach **J**, welche Aufträge bestehen bleiben. Im F2-Menü wechselt **Tab** von der Auswahl zur Seitenvorgabe. |
 | Sanitätsdienst | Longueval | Vergleiche im selbstständigen Lauf Stufe 1 mit Stufe 3. Die Auswertung zeigt Wartezeit, Abschluss und Eingriffe. |
-| Feindkontakt auf dem Marsch | Serre | Führe Zug 1 mit dem Offizier und mindestens sechs der acht Trupps zu Punkt 1. Der [Zugvergleich](#zugvergleich-in-serre) zeigt Dauer, Verluste, Kampfkraft und Wiederanschluss. |
-| Überschlagendes Vorgehen | Serre | Lass den Offizier entscheiden, wann die Gruppen einander ablösen. Vergleiche beim [Sprungwechsel](#sprungwechsel-in-serre) alle vier Taktiken mit und ohne frühe Aufklärung. |
+| Feindkontakt auf dem Marsch | Serre | Führe Zug 1 mit mindestens sechs der acht Trupps zu Punkt 1. Der [Zugvergleich](#zugvergleich-in-serre) zeigt Dauer, Verluste, Kampfkraft und Wiederanschluss. |
+| Überschlagendes Vorgehen | Serre | Lass den Zug entscheiden, wann die Gruppen einander ablösen. Vergleiche beim [Sprungwechsel](#sprungwechsel-in-serre) alle vier Taktiken mit und ohne frühe Aufklärung. |
 
 Die Herausforderungen „Zwei Abschnitte“, „Hinterhalt“, „Infanteriemassenangriff“
 und „Wettlauf um 300“ bieten zusätzlich einen klassischen Computergegner.
@@ -765,7 +763,7 @@ eines Schneeschauers sieht. Trupps am Talausgang oder bei Sianki bleiben
 steuerbar. Es gibt keine Lieferwertung und keinen Eintrag im Kampagnenstand.
 
 In den regulären Varianten an der **Somme** hat jede Seite ein HQ und **drei vollständige Züge**.
-Zu jedem Zug gehören ein Offizier, sechs
+Zu jedem Zug gehören sechs
 Infanterietrupps, zwei Flammenwerfer, zwei Scharfschützen, ein Pionier
 und ein Sanitäter.
 
@@ -773,7 +771,7 @@ Zeige auf ein Zugschild, um die Mitglieder auf der Karte hervorzuheben.
 Klicke auf das Schild oder die Zugzeile links, um den Zug auszuwählen.
 **Umschalt + Klick** fügt ihn zur Auswahl hinzu. Ist der Zug schon vollständig
 ausgewählt, entfernt ihn derselbe Klick wieder. Ein Doppelklick zentriert
-die Kamera. Beide Anzeigen zählen den Offizier mit. Einzelne Trupps
+die Kamera. Die Zahl zeigt die aktuelle Stärke. Einzelne Trupps
 wählst du auf der Karte.
 In den **Übungen ohne Gegner** übernimmst du mit **F3** oder **Seite wechseln** die andere
 Seite. Die Kamera bleibt am Ort. **H** bringt dich zum aktiven HQ.
@@ -869,7 +867,7 @@ Befehlsgewalt. Die Feldhaubitzen bedienst du auf der Angriffsseite.
 zeigt den Druck. Die Leiste oben nennt den am stärksten betroffenen
 Trupp. Naher Beschuss kann den Balken füllen, obwohl die Stärke gleich
 bleibt. Ein Treffer kostet Stärke. Ein Verlust in der Nähe erhöht den
-Druck zusätzlich. Deckung und der eigene Offizier im Umkreis von drei
+Druck zusätzlich. Deckung und ein weiteres Zugmitglied im Umkreis von drei
 Feldern dämpfen ihn. Ab 8 von 20 Punkten verdoppelt sich unter anhaltendem
 Beschuss der Schussabstand. Nach einer Sekunde Ruhe sinkt der Druck um
 vier Punkte pro Sekunde. Unter 8 gilt wieder der normale Abstand.
@@ -938,7 +936,7 @@ nach dem Beenden gespeichert. Spieltempo, Auflösung und Effekte bleiben gleich.
 4. Drücke **N** und klicke ins markierte Gebiet, um eine Kaserne zu bauen.
    Umschalt hält die Baukarte aktiv. Rechtsklick oder Esc bricht die
    Vorschau kostenlos ab. Zeige nach acht Sekunden links auf das Bild
-   der fertigen Kaserne. Wähle **Offizier + Zug zusammenstellen** und
+   der fertigen Kaserne. Wähle **Zug zusammenstellen** und
    bestelle mit **Ausbilden** einen [Schützenzug](#zugvorlagen).
    Schließe die Planung mit **Esc**, damit die Ausbildung beginnt.
 5. Baue mit **Umschalt + N** eine Waffenfabrik. Klicke die fertige Fabrik
@@ -999,16 +997,18 @@ oder abwählen. Eine freie Nummer lässt deine Auswahl unverändert.
 Tippst du **Z** allein an, erteilst du beim Loslassen den Einnahmebefehl.
 
 In der Übersicht tragen dicht beieinander stehende eigene Trupps die
-Nummer ihres Zugs. Schild und Seitenleiste zeigen seine Stärke einschließlich
-Offizier. Bei einer Teilauswahl steht dort zum Beispiel **3/13** für drei
-ausgewählte Mitglieder von dreizehn. Ein hell hinterlegtes Schild kennzeichnet den ganzen
+Nummer ihres Zugs. Schild und Seitenleiste zeigen Ist und Soll.
+**3/4** heißt bei vollständig gewähltem Zug, dass von vier Trupps
+drei im Feld sind.
+Bei einer Teilauswahl steht **3/12** für drei ausgewählte Trupps
+von zwölf. Ein hell hinterlegtes Schild kennzeichnet den ganzen
 ausgewählten Zug. Helle Rahmen markieren die Auswahl auf der Minikarte.
 Beim Heranzoomen siehst du wieder die Einzeltrupps.
 
 ![Drei Zugschilder mit Nummer und Stärke in Beaumont-Hamel](screenshots/spiel/zugschilder.png)
 
 In der Zugzeile steht der laufende Auftrag. Für einen Marsch zeigt sie
-die geschätzte restliche Wegzeit des Offiziers an, sofern ein Weg feststeht.
+die geschätzte restliche Wegzeit des Zugs an, sofern ein Weg feststeht.
 Zeige auf die Zeile, um zu sehen, wie viele Trupps eigene Aufträge haben
 oder auf freie Plätze warten.
 
@@ -1018,7 +1018,7 @@ Auf den fünf Somme-Karten findest du bei gleicher Auswahl die Befehle an
 derselben Stelle. Das gilt auch im **1 gegen 1**, in der Kampagne und
 beim Üben. Das Porträt zeigt deine Seite, die Abzeichen kennzeichnen
 Fußtrupps und Geschütze. Der Balken zeigt die verbleibende Gesundheit
-der gesamten Auswahl. Wählst du den führenden Offizier oder seinen
+der gesamten Auswahl. Wählst du einen
 ganzen Zug, siehst du darunter, wie viele Mitglieder dem Zugauftrag
 folgen und welche Marschtaktik gilt. In der unteren Reihe kannst du
 Verstärkung bestellen.
@@ -1042,8 +1042,8 @@ Nach der Lieferung feuern die Geschütze selbstständig weiter.
 | **Zug** | Hier verwaltest du den Verband und änderst seine Marschtaktik. | Mit **Zurück zum Zug** beendest du den persönlichen Auftrag eines ausgewählten Untergebenen. Ein besetztes Haus verlässt du vorher mit **E**. |
 
 **Wer marschiert?** Drücke **M** und klicke mit links auf ein Feld. Bei
-einem Offizier oder ganzen Zug wird daraus ein Positionsauftrag. Mehrere
-vollständig ausgewählte Züge behalten ihre eigene Führung und verteilen
+einem ganzen Zug wird daraus ein Positionsauftrag. Mehrere
+vollständig ausgewählte Züge erhalten getrennte Ziele und verteilen
 sich auf benachbarte Ziele. Persönliche Aufträge der Untergebenen
 bleiben bestehen. **Esc** oder Rechtsklick bricht die Zielwahl ab.
 
@@ -1051,7 +1051,7 @@ bleiben bestehen. **Esc** oder Rechtsklick bricht die Zielwahl ab.
 Einheiten der Befehl anspricht. Bei wenig Platz findest du die Zahl im
 Hinweis, wenn du auf den Befehl zeigst. **Freigeben** zählt die Trupps, deren Halt,
 persönliche Stellung oder Verteilung nach einem Rückzug du aufheben kannst. Laufende
-Märsche bleiben erhalten. Im Offiziersbereich oder im Hinweis zum Zugauftrag
+Märsche bleiben erhalten. Im Zugmenü oder im Hinweis zum Zugauftrag
 bedeutet **12 von 13** zum Beispiel, dass ein Mitglied noch einen
 persönlichen Auftrag hat.
 
@@ -1100,7 +1100,7 @@ In gewerteten Übungen zählt die Planung als Hilfe.
 1. Gib ein Ziel vor. Für einen weiteren Wegpunkt halte beim Rechtsklick
    oder Doppelklick **Umschalt** oder schalte oben **Anhängen** ein.
    Die Nummern auf der Karte gehören zur aktuellen Auswahl. Auf einem
-   eigenen Offizier bleibt **Umschalt + Rechtsklick** dem Unterstellen vorbehalten.
+   eigenen Zug bleibt **Umschalt + Rechtsklick** dem Unterstellen vorbehalten.
 2. **Zurück** entfernt den letzten geplanten Befehl. **Verwerfen**
    verwirft den Entwurf und setzt das Spiel mit den bisherigen Aufträgen fort.
 3. **Weiter** oder die **Leertaste** übernimmt den Plan. Folgebefehle warten,
@@ -1134,7 +1134,7 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 | U | Patrouille | Zwei Punkte anklicken. Die Trupps laufen zum ersten Punkt und wechseln dann zwischen beiden Punkten hin und her. |
 | I | Sperrfeuer | Eine Linie ziehen oder zwei verschiedene Felder anklicken. Esc oder Rechtsklick verwirft die Vorschau. |
 | V | Stellung | Am aktuellen Platz bleiben, selbstständig verteidigen und bis zum nächsten Auftrag niemanden verfolgen. |
-| D | Deckung | Jeder Bodentrupp sucht einen freien Grabenplatz, Granattrichter oder ein Dorfgebäude. Beim Offizier oder ganzen Zug ersetzt **D** den bisherigen Zugauftrag. |
+| D | Deckung | Jeder Bodentrupp sucht einen freien Grabenplatz, Granattrichter oder ein Dorfgebäude. Beim ganzen Zug ersetzt **D** den bisherigen Zugauftrag. |
 | Umschalt + H | [Hinterhalt](#hinterhalt) | Einen Trichter oder ein Dorfgebäude wählen. Ein Infanterietrupp wartet dort verborgen auf den ersten Gegner im Nachbarfeld. |
 | Z | Einnehmen | Die Gruppe sucht die nächste erreichbare Zone, die der eigenen Seite noch nicht gehört. |
 | Z + Ziffer | Zug auswählen | Z halten und die Nummer drücken. Die 0 steht für Zug 10. |
@@ -1151,14 +1151,14 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 ### Einen Zug führen lassen
 
 Jede Seite kann **zehn Züge** gleichzeitig führen. Ein voller Zug
-besteht aus **zwölf Trupps und einem Offizier**. Nach der Auflösung
+besteht aus **zwölf Trupps**. Nach der Auflösung
 eines Zugs wird seine Nummer wieder frei. Die übrigen Züge behalten
 ihre Nummern.
 
 #### Zugvorlagen
 
-Wähle in der **Kaserne** unten im seitlichen Menü **Offizier + Zug
-zusammenstellen**. Ein Klick auf den Vorlagennamen öffnet die Liste.
+Wähle in der **Kaserne** unten im seitlichen Menü **Zug zusammenstellen**.
+Ein Klick auf den Vorlagennamen öffnet die Liste.
 Die zuletzt gewählte Vorlage ist beim nächsten Öffnen in dieser Partie
 wieder ausgewählt. Eine neue Partie beginnt mit dem Schützenzug.
 
@@ -1178,71 +1178,35 @@ oder entfernst. Schalte die Option für einen kleineren Zug aus.
 Namen auch für spätere Partien. Dort kannst du eigene Vorlagen ersetzen
 oder löschen. Laufende Aufträge behalten ihre bisherige Aufstellung.
 
-**Freie Infanterie übernehmen** prüft einmalig beim Verlassen der Kaserne,
-welche eigenen Infanterietrupps der Offizier sehen und erreichen kann.
-Trupps mit Einzelbefehl oder Zugbindung bleiben bei ihrer Aufgabe.
-Die Vorschau schätzt die Kosten anhand der jetzigen Lage. Der Offizier
-übernimmt die nächsten passenden Trupps und bestellt nur, was noch fehlt.
-Mit **Ohne Vorlage** entfällt die Nachbestellung. Ohne Häkchen kommt
-der Offizier allein.
+**Ausbilden** reserviert einen Zugplatz. Jeder Plan umfasst einen bis
+zwölf Trupps. Die Kaserne berechnet einmalig 100 Nachschub für acht
+Sekunden Vorbereitung. Dann bildet sie jeden fehlenden Trupp einzeln
+aus. Der Schützenzug kostet einschließlich Aufstellung 629 Nachschub
+und braucht bei freiem Ausgang und genug Nachschub 62 Sekunden.
+Mit dem ersten verfügbaren Trupp erscheint der Zug in der Seitenleiste.
 
-**Ausbilden** bestellt zuerst den Offizier. Das Fenster bleibt offen.
-Du kannst denselben Zug gleich mehrfach bestellen oder die Aufstellung
-für den nächsten Zug ändern. Die Pause endet mit **×** oder **Esc**.
-Im Netzwerk läuft die gemeinsame Spielzeit während der Planung weiter.
-
-Jeder Zugplan reserviert einen der zehn Zugplätze. Klicke in der Warteschlange auf **Planen**
-oder **Ändern**, um den Plan bis zur Fertigstellung anzupassen.
-Bei einer Serie gilt die Änderung für den nächsten Offizier.
-Die laufende Ausbildungszeit bleibt erhalten. Ein Storno entfernt auch
-den zugehörigen Plan. Nachschub wird wie bisher einzeln bei
-Ausbildungsbeginn fällig. Beim Sammeln hält der Zug die Ausgänge
-einer aktiven Kaserne frei, soweit Platz ist. Hast du den Offizier
-am Ausgang angehalten, gib ihn mit **J** wieder frei.
-
-Bei einem **freien Offizier** öffnet **Zug planen** die Vorlagen.
-Mit **Zug bilden** übernimmt er die gewählte freie Infanterie sofort
-und bestellt die übrigen Trupps. Wenn er nur freie Trupps übernimmt,
-heißt die Schaltfläche **Übernehmen**. Bei einem bestehenden Zug kannst
-du einzelne Trupps nachbestellen oder im Zugmenü [Verluste ersetzen](#verluste-ersetzen).
+**Freie Infanterie übernehmen** rechnet bei Abschluss der Vorbereitung
+freie, erreichbare Infanterie im Umkreis von sechs Feldern an. Die
+Vorschau berücksichtigt die aktuelle Lage. Mit einem Klick auf den
+Zugplan in der Warteschlange kannst du die Zusammensetzung ändern.
+Die laufende Vorbereitung behält ihren Endzeitpunkt.
 
 #### Trupps einzeln zuweisen und befehligen
 
-1. Bilde in der Kaserne einen **Offizier** aus und wähle ihn aus.
-   Bestelle unten mit **+1**, **+5** oder **+12** neue Trupps. Die letzte
-   Schaltfläche passt sich der Zahl freier Plätze an. **1**, **2**, **3**,
-   **P** und **Y** bestellen je einen Trupp. Die Kaserne mit der kürzesten
-   Warteschlange übernimmt die Ausbildung. Bei Gleichstand zählt die Nähe
-   zum Offizier. Die fertigen Trupps schließen sich selbstständig an.
-   Ist der ganze Zug markiert, erweitert sich die Auswahl um neue Mitglieder.
-   Für den Gebäudebau wählst du links das **HQ**. Klicke anschließend
-   auf die Zugzeile, um wieder direkt für den Zug zu bestellen.
-2. Für **vorhandene Trupps** genügt eine Auswahl und **Umschalt + Rechtsklick**
-   auf den Offizier oder seine Zugzeile links. Alternativ markierst du
-   Offizier und Trupps gemeinsam und wählst **Zug → Zug bilden / unterstellen**.
-   Pro Offizier kannst du **bis zu zwölf Trupps** aus Infanterie,
-   Scharfschützen, Flammenwerfern, Pionieren und Sanitätern kombinieren.
-   Die sechs Auswahlgruppen bleiben unabhängig davon verwendbar.
-3. Klicke links auf die Zugzeile oder wähle den Offizier allein. Mit **Z**
-   lässt du den Zug ein Gebiet einnehmen und sichern. Mit **Rechtsklick**
-   auf den Boden oder **M** bezieht er eine Position. **U** startet eine
-   Patrouille zwischen zwei Punkten. Mit **D** sucht und hält der Zug
-   Deckung. **Verteidigen** sichert
-   die Umgebung des Offiziers. **T** befiehlt den Rückzug.
-4. Ein Doppelklick auf die Zugzeile zentriert die Kamera.
-   Wähle einzelne Mitglieder auf der Karte für
-   eigene Befehle oder **Zug → Herauslösen**.
-
-Bei **M**, **U**, **D**, **F**, **V**, **Z** und **T** entscheidet die Auswahl der Fußtrupps.
-Der Offizier allein oder der vollständige Zug erhält einen Zugauftrag.
-Bei mehreren vollständigen Zügen erhält jeder Offizier den Auftrag für
-seine Leute. Markierst du den Offizier und nur einen Teil seiner Leute,
-erhalten die gewählten Trupps Einzelaufträge. **F** spricht auch
-mitgewählte Geschütze und Flugzeuge an. Die übrigen Zugaufträge lassen
-Feueraufträge bestehen. **T** ruft auch gewählte Flugzeuge zurück.
+1. Wähle freie Trupps und **Zug → Zug bilden / unterstellen**. Auch
+   ein einzelner Trupp kann einen Zug bilden.
+2. Weise weitere freie Trupps mit **Umschalt + Rechtsklick** auf eine
+   Zugzeile zu. Oder wähle sie zusammen mit einem Zugmitglied und nutze
+   das Zugmenü. Die Befehlsleiste des ganzen Zugs erlaubt Nachbestellungen.
+3. Wähle den gesamten Zug über sein Schild, die Zeile oder **Z + Ziffer**.
+   **M** erteilt einen Positionsauftrag, **Z** schickt den Zug zur nächsten
+   Zone, **T** befiehlt den Rückzug. Jeder vollständig ausgewählte Zug
+   erhält seinen eigenen Auftrag. Bei einer Teilauswahl erhalten die
+   markierten Trupps Einzelbefehle. **F** spricht auch mitgewählte Geschütze
+   und Flugzeuge an. **T** ruft auch gewählte Flugzeuge zurück.
 
 **Unterbrechen oder Stellung halten.** Soll der Zug später weitermarschieren,
-gib dem Offizier **S** und anschließend **J**. Das funktioniert schon
+gib dem Zug **S** und anschließend **J**. Das funktioniert schon
 beim Sammeln vor dem ersten Marsch. Gibst du stattdessen ein neues
 Zugziel vor, löst das den Zughalt. Seine Leute mit persönlichen
 Aufträgen führst du weiterhin einzeln. Soll der Zug genau dort bleiben,
@@ -1265,10 +1229,10 @@ oder kurz ausweichende Trupps folgen dem Zugrückzug.
 
 #### Geordneter Rückzug
 
-Wähle den Offizier oder seinen vollständigen Zug und drücke **T**. Der
-Offizier führt die freien Mitglieder direkt zur eigenen Grabenlinie.
+Wähle den vollständigen Zug und drücke **T**. Der
+Zug führt die freien Mitglieder direkt zur eigenen Grabenlinie.
 Infanterie, Scharfschützen und Flammenwerfer erhalten zuerst ihre Plätze.
-Danach beziehen auch **Offiziere, Pioniere und Sanitäter** freie Grabenfelder.
+Danach beziehen auch **Pioniere und Sanitäter** freie Grabenfelder.
 Die Trupps füllen zuerst den **vorderen Graben** auf. Sind dort alle
 erreichbaren Plätze besetzt oder vergeben, nutzen sie die hinteren Gräben.
 Wer schon im Graben steht, kann die Rückkehr der anderen decken. Auch
@@ -1287,11 +1251,11 @@ Fällt ein Trupp, wird sein Platz sofort frei, auch wenn er noch unterwegs
 war. Die Reserve prüft einmal pro Spielsekunde, ob sie nachrücken kann.
 Das gilt schon auf dem Weg zur Ersatzdeckung. Ein begonnener Durchgang
 durch einen anderen Trupp wird zuerst abgeschlossen. In der freien Übung
-in Pozières verteilen sich die 39 Fußtrupps jeder Seite bei freier Linie
-auf 32 Grabenplätze und sieben Bunkerplätze.
+in Pozières verteilen sich die 36 Fußtrupps jeder Seite bei freier Linie
+auf 32 Grabenplätze und vier Bunkerplätze.
 
 **Umschalt + T** erreicht alle eigenen Fußtrupps gleichzeitig. Jeder Zug
-nutzt seine eingestellte Taktik. Freie Trupps und Trupps ohne Offizier
+nutzt seine eingestellte Taktik. Freie Trupps
 ziehen sich selbstständig zurück. Alle Züge stimmen ihre Grabenplätze
 aufeinander ab. Auch Halt, Patrouillen, Hausbesetzungen
 und gezielte Reparaturen weichen diesem Befehl. Die Auswahl bleibt erhalten.
@@ -1301,8 +1265,8 @@ erneut nach einem freien Weg.
 Ohne Gefahr geht der Zug gemeinsam zurück. Sobald sichtbare Gegner die
 Kolonne beschießen können, zeigt das Zugmenü, wer sichert. Je nach
 [Taktik](Taktik.md) bleiben ein bis zwei Trupps als **Nachhut** zurück
-oder zwei Gruppen wechseln sich ab. Für den Wechsel braucht der Offizier
-mindestens vier geeignete Trupps im Umkreis von sechs Feldern. Offizier,
+oder zwei Gruppen wechseln sich ab. Für den Wechsel braucht der Zug
+mindestens vier geeignete Trupps im Umkreis von sechs Feldern.
 Sanitäter, Flammenwerfer und Trupps mit höchstens halber Gesundheit
 übernehmen keine Sicherung.
 
@@ -1319,11 +1283,11 @@ Beim **Sammeln** warten vorausgelaufene Trupps kurz außerhalb des Feuers.
 **Graben besetzen** nutzt die [automatische Verteilung](#automatische-verteilung)
 mit vorderer Linie, rückwärtigen Abschnitten und Reserve. Die Anzeige
 wechselt zu **Graben verteidigen**, sobald die zugewiesenen Plätze
-besetzt sind. Offiziere und Sanitäter bevorzugen Plätze nahe möglichst
+besetzt sind. Sanitäter bevorzugen Plätze nahe möglichst
 vielen ihrer Trupps. Mit **J** löst du die Verteilung.
 
 **Wieder ausrücken.** Wähle nach **T** für den Zug oder **Umschalt + T**
-den Offizier oder den ganzen Zug und klicke mit rechts auf freien Boden.
+den ganzen Zug und klicke mit rechts auf freien Boden.
 Alle am Zugrückzug beteiligten Trupps folgen, auch aus den Bunkern.
 Du brauchst vorher kein **J**. Der neue Zugauftrag gilt auch schon auf
 dem Rückweg. Die anderen Züge verteidigen die Linie weiter.
@@ -1344,64 +1308,36 @@ die Sicherung einer Kontrollzone erfordert. Wird später ein geeigneter
 Platz frei, kann er ihn beziehen. Beim ausgewählten Trupp siehst du unten
 **Im Trichter**, **Im Graben** und **Im Haus**.
 
-Der Offizier hat 85 Lebenspunkte und nur eine Pistole. Seine Leute
-schirmen ihn ab und suchen getrennte Plätze. Der Dienstgrad ist Zufall
-und verändert keine Fähigkeit. Wer mehr als sechs Felder vom Offizier
+Der Zug orientiert sich an einem Trupp des Hauptteils. Wer mehr als
+sechs Felder vom Zug
 getrennt ist, sucht selbst einen Weg zum aktuellen Standort. Dabei meidet
 er die Reichweite sichtbarer gegnerischer Fußtrupps und MG-Nester. Gibt
 es keinen solchen Weg, wartet er nach Möglichkeit in Deckung.
 Ändert sich die Lage, prüft er den Weg erneut.
 
-#### Wenn der Offizier fällt
+#### Nach Verlusten weiterführen
 
-Die Mitglieder bleiben zusammen auswählbar.
-Sie sichern ihre Positionen, versorgen Verwundete und behalten persönliche
-Aufträge. Wähle den Zug und mit Umschalt einen freien Offizier. Mit
-**Offizier zuweisen** übernimmt er, sobald er den Zug erreicht. Alternativ
-kannst du **Verluste ersetzen** oder den **Zug auflösen**.
-Der neue Offizier setzt den letzten Zugauftrag fort. Fallen alle übrigen
-Mitglieder, während er unterwegs ist, übernimmt er den Zug an seinem
-Standort. Du kannst dann bei ihm die fehlenden Trupps nachbestellen.
-
-Die Vorgabe **Anschluss vorschlagen** meldet einen möglichen Wechsel
-mit **!** in der Zugzeile. Öffne den Vorschlag und bestätige ihn,
-wenn du wechseln möchtest. Mit **×** oder **Esc** lässt du alles beim
-Alten. Über **…** in der Zugzeile erreichst du die Optionen auch ohne
-aktuellen Vorschlag.
-
-![Ein freier Offizier kann in Serre den bisherigen Positionsauftrag übernehmen.](screenshots/spiel/fuehrungswechsel.png)
-
-Ein erreichbarer freier Offizier in Sichtweite hat Vorrang. Er kommt
-zum Zug und übernimmt vor Ort dessen bisherigen Auftrag. Steht er
-bereits bei den Überlebenden, ist die Übergabe auch unter Beschuss
-möglich. Beim Öffnen des Vorschlags prüft das Spiel die Lage erneut.
-Die Zugnummer und persönliche Befehle bleiben erhalten.
-Führt der nächste geeignete Offizier selbst einen Zug, wechseln alle
-Überlebenden gemeinsam zu ihm.
-Dann gilt der Auftrag des aufnehmenden Zugs. Dieser Wechsel erfordert
-genug passende Plätze und einen erreichbaren Weg für alle. Persönliche
-Bindungen und offene Bestellungen im führungslosen Zug verhindern das
-Zusammenlegen. Bestellter oder unterwegs befindlicher Offiziersersatz
-hat immer Vorrang.
-
-Mit **F2** oder direkt im Führungswechsel schaltest du auf
-**Zug zusammenhalten** für die manuelle Entscheidung oder
-**Automatisch anschließen** für eine Übernahme ohne Rückfrage um.
-Die Einstellung bleibt für die nächste Partie gespeichert.
+Fällt der Bezugstrupp aus oder bekommt er einen persönlichen Auftrag,
+orientiert sich der Zug an einem anderen Mitglied. Zugnummer, Taktik,
+Ziel und Folgebefehle bleiben erhalten. Du kannst auch einen Zug mit
+nur einem Überlebenden weiterführen. Erst der letzte Verlust gibt den
+Zugplatz frei. Ein späterer Zug mit derselben Nummer beginnt ohne Altaufträge.
 
 #### Verluste ersetzen
 
+Zeige in der Zugliste auf **+**, um die Kosten zu sehen. Ein Klick
+bestellt den Ersatz für diesen Zug. Der Ersatz folgt dem aktuellen
+Zugstandort. Bei **Kein sicherer Weg** wartet er, sucht nach Möglichkeit
+Deckung und prüft den Weg erneut.
+
+![Der erste Zug rückt mit drei von vier Trupps vor. Rechts in seiner Zeile steht das Plus zum Nachbestellen.](screenshots/spiel/zug-ersatz.png)
+
 Im Zugmenü siehst du Bestand, Soll, laufende Bestellungen und die
 Gesamtkosten für den Ersatz. **Verluste ersetzen** bestellt mit einem
-Klick alle fehlenden Einheiten bis zum bisherigen Soll. Fehlt der
-Offizier, bildet die Kaserne ihn zuerst aus. Den gleichen Befehl findest
-du im Fenster **Führungswechsel**. Bereits bestellte oder unterwegs
-befindliche Einheiten zählen mit. Bei weiteren Verlusten kannst du den
-Befehl erneut geben.
-
-![Im Zugmenü in Serre fehlt nur der Offizier. Sein Ersatz kostet 100 Nachschub.](screenshots/spiel/verluste-ersetzen.png)
-
-Einzelbestellungen beim Offizier besetzen zuerst passende Ersatzplätze.
+Klick alle fehlenden Einheiten bis zum bisherigen Soll. Laufende Bestellungen
+und Trupps auf dem Weg zählen mit. Bei weiteren Verlusten kannst du den
+Befehl erneut geben. Für Ersatz entfällt die Aufstellungspauschale.
+Einzelbestellungen beim Zug besetzen zuerst passende Ersatzplätze.
 Sie belegen sofort einen Platz, auch während der Ausbildung.
 Die Kaserne zeigt die Zugnummer. Ein Storno gibt neu bestellte Plätze frei.
 Herausgelöste Trupps senken das Soll. Nachschub wird erst bei
@@ -1410,28 +1346,50 @@ Ausbildungsbeginn fällig.
 Löst du den Zug auf, bleiben bereits ausgebildete Trupps frei verfügbar.
 Offene Aufträge für Infanterie, Scharfschützen und Flammenwerfer entfallen.
 Für eine laufende Ausbildung erhältst du wie beim manuellen Storno die
-Hälfte der Kosten zurück. Pioniere, Sanitäter und Offiziere in der
+Hälfte der Kosten zurück. Pioniere und Sanitäter in der
 Warteschlange werden als freie Einheiten fertig ausgebildet.
+
+#### Automatisch zusammenlegen
+
+Klicke in der Zugliste auf **Automatisch zusammenlegen**. Die Auswahl
+spielt keine Rolle. Das Spiel prüft alle eigenen Züge, beginnend mit
+dem kleinsten. Die Überlebenden wechseln gemeinsam zum stärksten
+passenden Zug. Bei gleicher Stärke bleibt die niedrigere Nummer erhalten.
+Nach jeder Übernahme prüft das Spiel die Lage neu. Bei zwei, drei und
+sieben Trupps wächst der Siebenerzug zuerst auf neun, dann auf zwölf.
+
+Offene Bestellungen des abgebenden Zugs, persönliche Aufträge, fehlende
+sichere Wege oder zu wenig Platz verhindern die jeweilige Übernahme.
+Das Spiel prüft dann weitere Züge. Bestellte Trupps zählen für die
+Grenze von zwölf mit. Die Überlebenden füllen passende Lücken und
+erweitern bei Bedarf das Soll. Sie behalten ihre Verwundungen und gehen
+selbst zum Zug. Die Zusammenlegung kostet keinen Nachschub.
+
+Der aufnehmende Zug behält Nummer, Auftrag, Folgebefehle und Taktik.
+Die Meldung zeigt die beteiligten Zugnummern, den übernommenen Auftrag
+und die frei gewordenen Plätze oder den Grund für die Ablehnung.
+
+![Die Züge 1 und 2 sind in Zug 3 aufgegangen. Seine zwölf Trupps sammeln sich. Zwei Zugplätze sind wieder frei.](screenshots/spiel/zug-zusammengelegt.png)
 
 #### Taktik bei Feindkontakt
 
-Wähle den Offizier oder seinen Zug und öffne **Zug**. Jeder Klick auf
+Wähle den Zug und öffne **Zug**. Jeder Klick auf
 **Taktik** schaltet eine Stufe weiter. Die Wahl gilt für diesen Zug auf
 dem Weg zu einer Position, zur Einnahme und auf Patrouille. Sie bleibt
 beim nächsten Auftrag erhalten. Beim Wechsel der Taktik kehrt eine
-ausgesandte Sicherung zurück. Der Offizier beendet den alten Sprung
+ausgesandte Sicherung zurück. Der Zug beendet den alten Sprung
 oder Umweg und beurteilt den weiteren Marsch neu. Die Wahl bestimmt
 auch die Sicherung beim
 [Rückzug](#geordneter-rückzug). Die Gebietsverteidigung hat eigene Regeln.
 
-| Taktik | Entscheidung des Offiziers |
+| Taktik | Entscheidung des Zugs |
 | --- | --- |
 | Geschlossen | Es gelten die normalen Kampfhalte. Eine bereits eingesetzte Sicherung kehrt zurück. |
-| Flexibel | Der Offizier entscheidet selbst über Umgehen, Binden und überschlagendes Vorgehen. Das ist die Startvorgabe. |
-| Auftragsorientiert | Der Offizier hat dieselbe Wahl. Er nimmt auch längere Umwege in Kauf und gewichtet die Wartezeit beim überschlagenden Vorgehen stärker. |
+| Flexibel | Der Zug entscheidet selbst über Umgehen, Binden und überschlagendes Vorgehen. Das ist die Startvorgabe. |
+| Auftragsorientiert | Der Zug hat dieselbe Wahl. Er nimmt auch längere Umwege in Kauf und gewichtet die Wartezeit beim überschlagenden Vorgehen stärker. |
 | Überschlagend | Du gibst das abwechselnde Vorrücken und Sichern auch für freie Strecken vor. |
 
-**Warum hat der Offizier so entschieden?** Bei **Flexibel** und
+**Warum hat der Zug so entschieden?** Bei **Flexibel** und
 **Auftragsorientiert** steht der Grund bei Feindkontakt unten im
 Zugmenü. Zeige auf **Taktik**, um zwei zulässige
 Möglichkeiten zu vergleichen. Die kleinere Zahl bedeutet weniger Aufwand
@@ -1439,10 +1397,10 @@ für den Auftrag. Die Punkte fassen Zeit und Risiko zusammen und kosten
 keinen Nachschub. Gibt es nur eine zulässige Möglichkeit, entfällt der
 Vergleich.
 
-Der Offizier prüft die nächsten **zwölf Wegschritte**. Er nutzt die
+Der Zug prüft die nächsten **zwölf Wegschritte**. Er nutzt die
 Sicht deiner Seite. Ein Beobachter weiter vorn kann ihn also bereits
 vor einer Stellung warnen. Bleibt der Weg frei, marschiert der Zug
-weiter. Sonst vergleicht der Offizier den gemeinsamen
+weiter. Sonst vergleicht der Zug den gemeinsamen
 Kampf mit einem sicheren Umweg oder, unter Beschuss, mit einer Sicherung.
 Fällt die Wahl auf einen Kampfhalt, prüft er, ob die Trupps
 [überschlagend vorgehen](#überschlagendes-vorgehen) können.
@@ -1452,7 +1410,7 @@ Auftragsziel sprechen gegen das Abstellen einer Sicherung. Bei Gleichstand bleib
 Zug zusammen. Unter starkem Druck bevorzugen freie Trupps ab F2-Stufe 2
 nahe Deckung in der Formation. Der Marschauftrag bleibt bestehen.
 
-Bei einer eiligen Einnahme gewichtet der Offizier den Zeitverlust durch
+Bei einer eiligen Einnahme gewichtet der Zug den Zeitverlust durch
 einen Kampf stärker. In der Grabenherrschaft gilt das, wenn der Gegner
 bei unverändertem Besitz in höchstens 30 Sekunden siegen könnte. An der
 wechselnden Front gilt es in den letzten 15 Sekunden für das aktuelle
@@ -1461,17 +1419,17 @@ Ziel. Bereits eigene Abschnitte lösen diese Eile nicht aus.
 Ein **Umweg** führt außerhalb des beobachteten Feuerbereichs zum
 ursprünglichen Ziel. Bei eingeschalteten MG-Sektoren kann dabei ein
 Weg innerhalb der Reichweite frei sein. Schwenkt das MG sichtbar,
-prüft der Offizier den Weg neu. Bei einem schwachen Gegner an der Flanke
-oder einem MG mit begrenztem Sektor kann der Offizier bereits beteiligte
+prüft der Zug den Weg neu. Bei einem schwachen Gegner an der Flanke
+oder einem MG mit begrenztem Sektor kann der Zug bereits beteiligte
 Trupps zum **Binden** zurücklassen. Sie
 feuern von ihrem Standort oder aus naher Deckung. Die übrigen Trupps
 ziehen an diesem Kontakt vorbei. Andere Gegner können den Vormarsch
 weiterhin aufhalten. Am Ziel, im Kreuzfeuer oder bei versperrtem Weg
-stellt der Offizier keine Sicherung ab.
+stellt der Zug keine Sicherung ab.
 
-Für das **Binden** zählen die verfügbaren Kampftrupps im Führungsradius.
+Für das **Binden** zählen die verfügbaren Kampftrupps im Umkreis des Bezugstrupps.
 Unter sechs bleibt der Zug zusammen. Bei sechs oder sieben darf ein Trupp
-sichern, ab acht höchstens zwei. Offizier, Sanitäter, Flammenwerfer,
+sichern, ab acht höchstens zwei. Bezugstrupp, Sanitäter, Flammenwerfer,
 schwer Verwundete und Trupps mit Einzelbefehl übernehmen keine Sicherung.
 Im Zugmenü siehst du die Stärke von Hauptteil und Sicherung.
 
@@ -1489,10 +1447,10 @@ Nach spätestens zwölf Spielsekunden beginnt
 die Rückkehr. Mit **Zug → Sicherung zurückrufen** kannst du sie früher
 auslösen. Beim ausgewählten Trupp steht unten **Gegner binden**, **Schließt auf** oder
 **Rückweg blockiert**. Fehlt ein sicherer Weg, warten die Trupps möglichst
-in Deckung und prüfen ihn erneut. Bis zur Rückkehr darf der Offizier
+in Deckung und prüfen ihn erneut. Bis zur Rückkehr darf der Zug
 weiter ausweichen, aber keine zweite Sicherung einsetzen.
 
-**Sammeln.** Bedroht ein weiterer Gegner den Umweg, prüft der Offizier
+**Sammeln.** Bedroht ein weiterer Gegner den Umweg, prüft der Zug
 die Lage sofort neu. Vor einem verteidigten Ziel oder bei mehreren
 Gegnern kann er an einem sicheren Platz auf die Rückkehr der Sicherung
 warten. Dafür nimmt er sich bei **Flexibel** höchstens fünf und bei
@@ -1501,39 +1459,39 @@ Einnahme entfällt die Pause. Ist der Rückweg blockiert, setzt der
 Hauptteil nach Ablauf der Frist den Auftrag fort. Die Sicherung sucht
 weiter nach einem sicheren Weg zum Zug.
 
-![Der Offizier wartet vor dem verteidigten Ziel in Serre. Im Zugmenü steht „Sammeln · Sicherung schließt auf“.](screenshots/spiel/sammeln.png)
+![Der Zug wartet vor dem verteidigten Ziel in Serre. Im Zugmenü steht „Sammeln · Sicherung schließt auf“.](screenshots/spiel/sammeln.png)
 
-Die Rückkehr zum aktuellen Standort des Offiziers gilt auch auf F2-Stufe 1.
+Die Rückkehr zum aktuellen Standort des Zugs gilt auch auf F2-Stufe 1.
 Ab Stufe 2 darf die Sicherung in Deckung wechseln, ab Stufe 3 achtet sie
 bei der Platzwahl stärker auf Abstand. Stufe 4 bevorzugt zusätzlich
 gedeckte Rückwege. Ein persönlicher Befehl hat immer Vorrang.
 
 #### Überschlagendes Vorgehen
 
-**Den Offizier entscheiden lassen.** Lass **Flexibel** oder
+**Den Zug entscheiden lassen.** Lass **Flexibel** oder
 **Auftragsorientiert** eingestellt. Gib wie gewohnt eine Position,
 eine Patrouille oder eine Einnahme vor. Bedrohen sichtbare Gegner den
-Marschweg, kann der Offizier zwei Gruppen bilden. Mehrere Gegner auf
+Marschweg, kann der Zug zwei Gruppen bilden. Mehrere Gegner auf
 dem Weg, ein verteidigtes Ziel und erreichbare Deckung sprechen dafür.
 Verluste, Verwundungen, lange Wartezeiten und eine eilige Einnahme
 sprechen dagegen. Während eines Umwegs oder bis zur Rückkehr einer
-Sicherung beginnt der Offizier keinen Sprung.
+Sicherung beginnt der Zug keinen Sprung.
 
 Können die Trupps schon alle sichtbaren Gegner am Weg unter Feuer
 nehmen, bleibt der Zug eher zusammen. Auf dem Weg zu einem verteidigten
-Ziel wartet der Offizier bei unmittelbarer Gefahr von vorn. Ein freier
+Ziel wartet der Zug bei unmittelbarer Gefahr von vorn. Ein freier
 Kampftrupp kann die Eskorte aus der Formation unterstützen. Eine
 dringende Einnahme hat weiterhin Vorrang.
 
-![Zugmenü in Serre. Die Vorgabe bleibt Flexibel. Der Offizier wählt Überschlagend und nennt als Grund das verteidigte Ziel.](screenshots/spiel/automatischer-sprung.png)
+![Zugmenü in Serre. Die Vorgabe bleibt Flexibel. Der Zug wählt Überschlagend und nennt als Grund das verteidigte Ziel.](screenshots/spiel/automatischer-sprung.png)
 
 In diesem Beispiel schützt der Flankenposten in Serre eine befohlene
 Zwischenposition. Unten im Zugmenü steht **Überschlagend · Verteidigtes
 Ziel**. Der erste Sprung kostet in der Abwägung 11 Punkte, der gemeinsame
 Kampf 20. Deine Vorgabe bleibt **Flexibel**.
 
-**Nach jedem Sprung** prüft der Offizier, ob sich ein weiterer Sprung
-lohnt. Bis dahin behalten die Gruppen ihre Aufgaben. Droht dem Offizier
+**Nach jedem Sprung** prüft der Zug, ob sich ein weiterer Sprung
+lohnt. Bis dahin behalten die Gruppen ihre Aufgaben. Droht dem Zug
 an seinem Standort oder am nächsten Platz Gefahr, bricht er den Sprung
 sofort ab. Das gilt auch bei einer Einschlagwarnung für die Gruppen
 oder ihre Plätze. Deine Einzelbefehle gelten jederzeit sofort.
@@ -1543,32 +1501,32 @@ Plätze. Bleibt der Weg eine Spielsekunde lang frei, marschiert der Zug
 wieder gemeinsam. Kehrt die Gefahr vorher zurück, kann die bisherige
 Sicherungsgruppe den nächsten Sprung übernehmen.
 
-**Überschlagendes Vorgehen selbst vorgeben.** Wähle den Offizier oder
+**Überschlagendes Vorgehen selbst vorgeben.** Wähle
 den ganzen Zug. Klicke ausgehend von **Flexibel** zweimal auf
 **Zug → Taktik**. Du kannst auch während eines Marschs umschalten.
 Eine schon abgestellte Sicherung kehrt zuerst zum Zug zurück.
 
-![Erster Sprung in Serre. Links zeigt die Zugzeile „A vor · B sichert“. Im Zugmenü stehen vier vorrückende Trupps der Gruppe A und vier sichernde der Gruppe B.](screenshots/spiel/ueberschlagend.png)
+![Erster Sprung in Serre. Links zeigt die Zugzeile „A vor · B sichert“. Im Zugmenü stehen drei vorrückende Trupps der Gruppe A und vier sichernde der Gruppe B.](screenshots/spiel/ueberschlagend.png)
 
 **A rückt vor, B sichert.** A bezieht die nächsten Plätze. B bleibt
 stehen und schießt auf erreichbare Gegner. Sobald A bereit ist, rückt
-B an A vorbei und der Offizier folgt bis zur vorherigen Linie. Erst
-wenn auch der Offizier seinen Platz erreicht hat, beginnt der nächste
+B an A vorbei und der Bezugstrupp folgt bis zur vorherigen Linie.
+Erst wenn auch dieser Trupp seinen Platz erreicht hat, beginnt der nächste
 Wechsel. Zeige auf **Taktik**, um die Nummer des aktuellen Sprungs zu
 sehen. Beim ausgewählten Trupp steht unten **Rückt vor**, **Bereit**
 oder **Sichert**. Die Gruppen lösen sich selbst ab. Um den Zug wieder
 gemeinsam marschieren zu lassen, wähle **Geschlossen**. Der Auftrag
 bleibt erhalten.
 
-Für den ersten Sprung braucht der Offizier mindestens vier freie
+Für den ersten Sprung braucht der Zug mindestens vier freie
 Kampftrupps im Umkreis von sechs Feldern. Sanitäter, nachrückender
-Ersatz und Trupps mit Einzelbefehl zählen dabei nicht mit. Der Offizier
+Ersatz und Trupps mit Einzelbefehl zählen dabei nicht mit. Der Zug
 und die beteiligten Trupps brauchen jeweils mehr als die Hälfte ihrer
 Lebenspunkte. Ab F2-Stufe 2 bevorzugen die Trupps gedeckte Plätze.
 
 Bei zu wenigen Trupps, in Engstellen und kurz vor dem Ziel übernimmt
 die normale Formation. Bleibt ein Sprung acht Spielsekunden lang
-unvollständig, setzt der Zug seinen Auftrag gemeinsam fort. Der Offizier
+unvollständig, setzt der Zug seinen Auftrag gemeinsam fort. Der Zug
 prüft unterwegs erneut, ob er wieder in zwei Gruppen vorrücken kann.
 Das Warten auf die Ablösung kostet Zeit. An der MG-Stellung in Serre
 verlor der Zug [mit **Flexibel** weniger Trupps](Abnahme.md#überschlagendes-vorgehen--17-dezember-2026).
@@ -1577,7 +1535,7 @@ verlor der Zug [mit **Flexibel** weniger Trupps](Abnahme.md#überschlagendes-vor
 
 Wähle **Üben → Übungsheft → Feindkontakt auf dem Marsch**. Halte **Z**
 und tippe **1**. Wähle bei Bedarf **Zug → Taktik**, drücke **M** und
-klicke auf **Punkt 1**. Der Offizier muss innerhalb von 90 Spielsekunden
+klicke auf **Punkt 1**. Der Zug muss innerhalb von 90 Spielsekunden
 auf dem Punkt stehen. Mindestens sechs der acht ursprünglichen Trupps
 müssen zum Zug gehören und höchstens sechs Felder vom Ziel entfernt
 sein. Eine aktive oder noch zurückkehrende Sicherung hält die Aufgabe offen.
@@ -1590,7 +1548,7 @@ kannst du dieselbe Lage mit einer anderen Taktik wiederholen.
 
 Probiere in der **Herausforderung** den Startwert **10003** mit
 **Flexibel**. Gib nur den Befehl zu Punkt 1. Im Zugmenü kannst du
-verfolgen, wie der Offizier die Flanke sichert, einen Gegner umgeht,
+verfolgen, wie der Zug die Flanke sichert, einen Gegner umgeht,
 die Trupps sammelt und vor dem verteidigten Ziel einen Sprung befiehlt.
 Die Auswertung zeigt Umwege, Sicherungen und Sprünge im selben Marsch.
 
@@ -1604,7 +1562,7 @@ Deine Eingriffe wirken nur auf deinen eigenen Zug.
 | Anzeige | So liest du das Ergebnis |
 | --- | --- |
 | Dauer | Zeit vom ersten Marschbefehl zu Punkt 1 bis zum Ende des Versuchs. Ein erneuter Befehl setzt die Uhr nicht zurück. Für die Bestzeit zählt die gesamte Spielzeit. |
-| Verluste | Ausgefallene eigene Fußtrupps einschließlich des Offiziers. |
+| Verluste | Ausgefallene eigene Fußtrupps. |
 | Kampfkraft | Anteil der verbliebenen Lebenspunkte aller acht ursprünglichen Infanterietrupps an ihren 1.120 Startpunkten. Ein ausgefallener Trupp trägt null bei. |
 | Am Ziel | Wie viele der acht Trupps bei Versuchsende zum Zug gehören und im Zielradius stehen. |
 | Zurück / abgestellt | Wie viele der abgestellten Trupps wieder aufgeschlossen haben. Auch nach einem Rückruf zählt erst die Ankunft. Ein Strich bedeutet, dass es keine Sicherung gab. |
@@ -1623,7 +1581,7 @@ Der eigene Ballon zeigt schon beim Start zwei Posten vor dem Ziel.
 Öffne **Zug** und zeige auf **Taktik**. Mit **Zeitlupe** kannst du
 verfolgen, wie zuerst A und dann B vorrückt. Die Vorgabe bleibt
 **Flexibel**. Die Entscheidung für den einzelnen Sprung trifft der
-Offizier.
+Zug.
 
 ![Zweiter Sprung in Serre. B rückt mit vier Trupps vor, A sichert. Das Zugmenü zeigt den Aufwand beider Möglichkeiten.](screenshots/spiel/sprungwechsel.png)
 
@@ -1645,13 +1603,13 @@ Nach jedem Versuch siehst du deinen Zug und vier Vergleichszüge. Jeder
 erhält bei Spielbeginn nur den Befehl zu Punkt 1. Startseite, Startwert
 und F2-Startstufe entsprechen deinem Versuch.
 
-![Auswertung für die Alliierten mit F2-Stufe Unterstützt. Der Offizier erreicht Punkt 1 mit acht Trupps nach 37,25 Sekunden.](screenshots/spiel/sprungvergleich.png)
+![Auswertung für die Alliierten mit F2-Stufe Unterstützt. Der Zug erreicht Punkt 1 mit acht Trupps nach 37,25 Sekunden.](screenshots/spiel/sprungvergleich.png)
 
-**Sprünge 4/5** bedeutet, dass die vorrückende Gruppe und der Offizier
+**Sprünge 4/5** bedeutet, dass die vorrückende Gruppe und der Zug
 bei vier von fünf begonnenen Sprüngen ihre Plätze erreicht haben.
 **Wechsel 4** zählt die Ablösungen. Nach einer Unterbrechung kann eine
-neue Folge beginnen. Auch bei acht Trupps im Zielradius kann der Auftrag
-scheitern, wenn der Offizier ausfällt.
+neue Folge beginnen. Der Zug erreicht sein Ziel erst, wenn die Sicherung
+zurückgekehrt ist und der Bezugstrupp auf dem Ziel steht.
 
 ### Sanitätsdienst
 
@@ -1659,14 +1617,14 @@ Den unbewaffneten Sanitäter erkennst du an der hellen Armbinde mit einem
 dunklen **S** und der Tasche. Er hat 80 Lebenspunkte. In einem Feld
 Entfernung heilt er auf jeder Stufe einen eigenen verwundeten Fußtrupp
 um **sechs Lebenspunkte je Sekunde**. Zwei Sanitäter können gleichzeitig
-zwei verschiedene Trupps behandeln. Offiziere und andere Sanitäter zählen
+zwei verschiedene Trupps behandeln. Auch andere Sanitäter zählen
 dazu. Ein Rechtsklick mit einem einzelnen Sanitäter auf einen Verwundeten
 erteilt einen direkten Auftrag. Oder klicke auf **Versorgen** und dann
 auf einen der markierten Verwundeten. Dafür muss genau ein Sanitäter
 ausgewählt sein. Die übrigen Einheiten behalten ihre Aufträge.
 
 Ab Stufe 3 sucht er in einem Umkreis von vier Feldern um seinen Ausgangsort
-oder den Offizier nach Patienten. Bei der Auswahl zählt zuerst der niedrigste
+oder den Zug nach Patienten. Bei der Auswahl zählt zuerst der niedrigste
 verbliebene Anteil an Lebenspunkten. Er beendet eine laufende Behandlung
 und kehrt nach dem Einsatz zurück. **V** erlaubt Versorgung am Platz,
 **S** hält auch die Behandlung an.
@@ -1688,7 +1646,7 @@ ignoriert die Gegenseite den Sanitäter mit **50 Prozent Wahrscheinlichkeit**
 bei der direkten Zielwahl. Die Entscheidung gilt bis zum Sichtverlust.
 Ab dem ursprünglichen gegnerischen Frontgraben gilt die normale Zielwahl.
 Flächenschaden trifft ihn überall wie andere Fußtrupps. Das sind
-[Spielregeln für beide Schauplätze](Somme-1916.md#offiziere-und-sanitätsdienst).
+[Spielregeln für beide Schauplätze](Somme-1916.md#zugführung-und-sanitätsdienst).
 
 ### Bajonett
 
@@ -1770,17 +1728,17 @@ die Gegenseite übernehmen und die Wirkung aus beiden Perspektiven prüfen.
 
 ### Grabenangriff und Trommelfeuer
 
-Wähle einen **Offizier** oder seinen **ganzen Zug**. Zeige auf den
+Wähle einen **ganzen Zug**. Zeige auf den
 gegnerischen Graben und gib per Rechtsklick oder Doppelklick auf die rot
 umrandete Linie den Befehl. Mit **G** greifst du direkt den nächsten erreichbaren
 Graben an. **Umschalt + G** schickt alle geführten Züge mit freien
-Sturmtrupps los, auch bei leerer Auswahl. Jeder Offizier wählt dabei
+Sturmtrupps los, auch bei leerer Auswahl. Jeder Zug wählt dabei
 seine eigene Angriffslinie.
 
-Der Offizier schickt Infanterie und Flammenwerfer vor. Bedroht ein
+Der Zug schickt Infanterie und Flammenwerfer vor. Bedroht ein
 sichtbares MG den Anmarsch oder den Graben, greifen ein oder zwei
 Trupps die Stellung an. Die übrigen setzen den Sturm fort. Sobald die
-ersten Trupps im Graben sind, lässt der Offizier auch die Enden und
+ersten Trupps im Graben sind, lässt der Zug auch die Enden und
 Abzweigungen durchsuchen. Sichtbare Verteidiger haben Vorrang. Die
 Zugzeile meldet **Graben gesichert**, sobald die Linie überprüft ist
 und kein solcher Gegner mehr zu sehen ist. Tauchen wieder Verteidiger
@@ -1844,9 +1802,9 @@ beiden Felder neben der durchquerten Ecke müssen frei sein. Hauseingänge,
 Grabenränder und Leitern behalten ihre bisherigen Zugänge.
 
 **Feindkontakt auf dem Marsch.** Infanterie, Scharfschützen, Flammenwerfer,
-Pioniere und Offiziere halten an und kämpfen, sobald sie einen Gegner
+und Pioniere halten an und kämpfen, sobald sie einen Gegner
 sehen und mit ihrer Waffe erreichen. Das gilt auch beim Rechtsklick
-auf ein Feld und auf Patrouille. Im Zug kann der Offizier für einen
+auf ein Feld und auf Patrouille. Im Zug kann der Zug für einen
 bestimmten Kontakt [eine Ausnahme machen](#taktik-bei-feindkontakt).
 Ein Infanterietrupp sieht zum
 Beispiel fünf Felder weit, schießt aber erst auf drei Felder. Bis dahin
@@ -1907,7 +1865,7 @@ schon geschützt steht, bleibt dort. Intakte und beschädigte Dorfhäuser
 kommen infrage, eingestürzte Grabenstücke und Ruinen scheiden als Ziele
 aus. Die Wege zur Deckung sind hellgrün.
 
-**Offizier oder ganzer Zug.** **D** ersetzt den bisherigen Zugauftrag. Die
+**Ganzer Zug.** **D** ersetzt den bisherigen Zugauftrag. Die
 Trupps halten ihre Plätze, bis du dem Zug einen neuen Auftrag gibst. Die
 Anzeige **Deckung · 10/12** bedeutet, dass zehn von zwölf Einheiten mit
 diesem Auftrag geschützt stehen. Wer keinen Platz bekommt oder seine
@@ -1964,8 +1922,8 @@ Gebäude. Ein Doppelklick auf seine Zeile zentriert die Kamera.
 Mit **× oben im Menü** gibst du die Sicht auf die Karte frei. Das Gebäude
 bleibt ausgewählt und die Warteschlange unten bedienbar. Klicke erneut
 auf das Gebäude, um das Menü zu öffnen. **Esc** verlässt die Gebäudeauswahl.
-Flugplätze wählst du direkt auf der Karte. Beim Offizier kannst du
-Trupps direkt für seinen Zug bestellen.
+Flugplätze wählst du direkt auf der Karte. Wähle einen ganzen Zug, um
+Trupps gezielt nachzubestellen.
 
 Jede Kaserne und Waffenfabrik hat eine eigene Zeile. Der Balken und die
 Sekunden zeigen zunächst den Gebäudebau und danach die jeweils laufende
@@ -1990,7 +1948,7 @@ Ausgang blockiert, steht dort der Grund für die Verzögerung.
 | W | Stacheldraht | Sperrt eine Strecke für Bodentruppen beider Seiten |
 | P | Pionier | Ermöglicht den Bau vor Ort und repariert eigene Stellungen und Ballone |
 | B | Beobachtungsballon | Erweitert die Sicht auf 12 Felder um den Standort, kostet 100 Nachschub und dauert 8 Sekunden |
-| O | Offizier | Führt bis zu zwölf Trupps, kostet 100 Nachschub und dauert 8 Sekunden |
+| Zug zusammenstellen | Zugvorlage | Einmalig 100 Nachschub und 8 Sekunden zuzüglich der Trupps |
 | Y | Sanitäter | Versorgt je einen verwundeten Fußtrupp, kostet 70 Nachschub und dauert 5 Sekunden |
 | N | Kaserne | Bildet Züge und einzelne Unterstützungstrupps aus, kostet 120 Nachschub und dauert 8 Sekunden |
 | Umschalt + N | Waffenfabrik | Baut alle drei Geschützklassen, kostet 180 Nachschub und dauert 12 Sekunden |
@@ -2009,7 +1967,7 @@ auf der Karte aus. Bei einem Gebäudewechsel siehst du die Warteschlange
 ab dem laufenden Auftrag. Mit den Pfeilen kannst du weitere Aufträge ansehen.
 
 Mehrere Kasernen arbeiten parallel. Einen Zugplan führt dieselbe Kaserne
-vom Offizier bis zum letzten bestellten Trupp aus. Die gerade laufende
+von der Aufstellung bis zum letzten bestellten Trupp aus. Die gerade laufende
 Einheit wird immer fertig. Danach gilt folgende Reihenfolge.
 
 1. Direkt bestellte **Pioniere und Sanitäter ohne Zugbindung** kommen
@@ -2019,17 +1977,14 @@ Einheit wird immer fertig. Danach gilt folgende Reihenfolge.
 4. Erst dann beginnt sie den **nächsten Zugplan**.
 
 **Infanterie, Scharfschützen und Flammenwerfer** erhältst du nur im Zug.
-Wähle eine [Zugvorlage](#zugvorlagen) oder bestelle beim Offizier mit
+Wähle eine [Zugvorlage](#zugvorlagen) oder bestelle beim Zug mit
 **1**, **2** oder **3** gezielt Trupps für seinen Zug nach.
 
-**Pioniere (P)**, **Offiziere (O)** und **Sanitäter (Y)** kannst du direkt
-in der Kaserne bestellen. Für das Beispiel unten klicke auf **+10** beim
-Pionier, je **+5** beim Offizier und Sanitäter und zweimal auf **+1** beim
-Pionier. Die fünf Offiziere rücken hinter die freien Spezialisten.
+**Pioniere (P)** und **Sanitäter (Y)** kannst du direkt in der
+Kaserne bestellen.
 Aufeinanderfolgende gleiche Einzelaufträge fasst die Kaserne zusammen.
 Mit **Esc** oder **Zurück** verlässt du die Leiste.
 
-![Die Kaserne bietet drei Einzelaufträge und die Zugplanung an. Unten warten 22 Einheiten in vier Aufträgen.](screenshots/spiel/kaserne.png)
 
 - Nachschub wird für jeden Trupp erst bei Ausbildungsbeginn abgebucht.
   Fehlt er, wartet die Kaserne und setzt die Reihe automatisch fort.
@@ -2044,7 +1999,7 @@ Mit **Esc** oder **Zurück** verlässt du die Leiste.
 
 ### Automatische Verteilung
 
-Zugmitglieder folgen nach der Ausbildung ihrem Offizier. Freie Pioniere
+Zugmitglieder folgen nach der Ausbildung ihrem Zug. Freie Pioniere
 sammeln sich ab Stufe 3 meist drei bis vier Felder von der Kaserne entfernt
 und halten die Ausgänge frei. Dort können sie bauen und reparieren.
 Bei Stufe 4 können freie Trupps selbstständig andere Ziele wählen.
@@ -2068,8 +2023,8 @@ Angreifer. Verschüttete Grabenfelder bieten keinen Schutz.
 
 Es gibt pro Angriff höchstens eine solche Prüfung. Der bisherige
 Schadensabzug durch das Gelände bleibt bei Treffern erhalten.
-Flächenschaden bleibt unverändert. Die Regel gilt auch für Trupps ohne
-Offizier. Knien allein gewährt keinen zusätzlichen Schutz.
+Flächenschaden bleibt unverändert. Die Regel gilt auch für freie Trupps.
+Knien allein gewährt keinen zusätzlichen Schutz.
 
 ### MG und Geschütze erkennen
 
@@ -2496,7 +2451,7 @@ Beide Seiten können dort bis zum Ende der Partie herausklettern.
 Wähle einen Bodentrupp und zeige auf ein freies Feld oder einen
 Zielbuchstaben. Die gestrichelte Vorschau zeigt den Weg. Gold markiert
 langsame Abschnitte. Bei mehreren Einheiten siehst du die Schätzung für
-den Offizier oder einen vorderen Trupp. Ein Warteplatz liegt außerhalb
+den Bezugstrupp oder einen vorderen Trupp. Ein Warteplatz liegt außerhalb
 des besetzten Ziels. Die Zeit bezieht sich auf den Weg und enthält keine
 Einnahmezeit. Andere Trupps und neue Hindernisse können die Ankunft
 verzögern. Erst der Rechtsklick oder Ctrl-Klick gibt den Auftrag.

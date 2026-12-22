@@ -18,7 +18,7 @@ public sealed partial class Battle
         {
             case LessonBook.Passage:
             case LessonBook.Bounds:
-                Check(Enlist(side,Enumerable.Range(2,1+MarchReport.Squads)));
+                Check(Enlist(side,Enumerable.Range(2,MarchReport.Squads)));
                 Order(side.Other(),pieces.Values.Where(p=>p.Side!=side && p.Kind.GroundTroop())
                     .Select(p=>p.Id),OrderKind.Hold);
                 break;
@@ -32,7 +32,7 @@ public sealed partial class Battle
                 Order(side.Other(),[3],OrderKind.Hold);
                 break;
             case LessonBook.Mass when !s.Unbound:
-                int size=1+LessonBook.MassStrength(s);
+                int size=LessonBook.MassStrength(s);
                 for (int i=0;i<3;i++)
                     Check(Enlist(side,Enumerable.Range(2+i*size,size)));
                 break;
@@ -41,7 +41,6 @@ public sealed partial class Battle
                 break;
             case LessonBook.Leader:
                 Check(Enlist(side,[2,3,4,5]));
-                Check(DirectPlatoon(side,1,Mission.Position,plan.First));
                 Order(side,[3],OrderKind.Stop);
                 pieces.Remove(2,out var leader);
                 LostMember(leader!);

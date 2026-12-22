@@ -7,7 +7,7 @@ internal sealed record SecuredPosition() : Assignment(OrderKind.Hold);
 public sealed partial class Battle
 {
     // Aim at the chosen shelter rather than searching from the departure
-    // point (D). A formation keeps its officer at the requested position.
+    // point (D). A formation keeps its guide at the requested position.
     internal string TakePost(Side side,int[] ids,Cell at)
     {
         if (Paused || Finished) return "Partie angehalten";
@@ -98,18 +98,18 @@ public sealed partial class Battle
         return true;
     }
 
-    private string? CoverPlatoon(BattleView view,Platoon group,Piece officer,Piece[] members)
+    private string? CoverPlatoon(BattleView view,Platoon group,Piece guide,Piece[] members)
     {
         var reserved=new HashSet<Cell>();
-        foreach (var unit in view.Own.Where(p=>p.Id!=officer.Id))
+        foreach (var unit in view.Own.Where(p=>p.Id!=guide.Id))
             ReservePlaces(unit,reserved,station:unit.PlatoonNumber!=group.Number);
-        // Check the whole selection before cancelling the officer's previous order.
-        var posts=CoverPosts(view,members,reserved,officer.Id);
+        // Check the whole selection before cancelling the guide's previous order.
+        var posts=CoverPosts(view,members,reserved,guide.Id);
         if (posts.Count==0) return "Keine freie Deckung erreichbar";
-        if (ApplyCommand(view.Side,[officer.Id],null) is string error) return error;
+        if (ApplyCommand(view.Side,[guide.Id],null) is string error) return error;
         platoons[(int)view.Side][group.Number]=group with
         {
-            Order=new(Mission.Cover,officer.Cell), Contact=null, Returning=null, Bound=null,
+            Order=new(Mission.Cover,guide.Cell), Contact=null, Returning=null, Bound=null,
             Guard=null, Decision=null, ReleasedEnemy=null, ResumeAt=0, Regrouping=[]
         };
         ArrangeCover(members,posts);

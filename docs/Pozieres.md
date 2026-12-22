@@ -116,7 +116,7 @@ Ein Kampfhalt im geschlossenen Zug kann das Zeitlimit kosten. Ein
 erzwungener Sprungwechsel kostet auf freier Strecke Zeit. Flexibel und
 auftragsorientiert dürfen auf einen Sprung verzichten. Beim Wechsel
 wird die alte Entscheidung verworfen, die Sicherung kehrt zurück und
-der Offizier kann den Gegner nach der neuen Vorgabe erneut beurteilen.
+der Zug kann den Gegner nach der neuen Vorgabe erneut beurteilen.
 Ein persönlicher Befehl, etwa das Öffnen des Drahts, behält Vorrang.
 
 ### Feuerbereich vor C
@@ -127,7 +127,7 @@ liegt zu weit entfernt. Bei **Richtung halten** bleibt die Flanke frei.
 Nach Freigabe und ohne weiteres Ziel schwenkt das MG in acht Takten.
 Die Gegenprobe spiegelt den Versuch für die andere Seite.
 
-Für den Frontalversuch marschieren ein Offizier und sieben Trupps bei
+Für den Frontalversuch marschieren acht Trupps bei
 Startwert 1916 nach (39,25). Gezählt wird bis zum ersten Trupp auf dem
 Zielfeld oder bis 40 s. Druckzeit ist die Summe der Truppsekunden ab
 8 Punkten. Bei der Flankenprobe bindet ein zusätzlicher Trupp auf der

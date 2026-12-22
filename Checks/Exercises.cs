@@ -96,7 +96,7 @@ internal static partial class ExerciseChecks
         foreach (var group in grouped.Platoons)
         {
             var members=grouped.Members(group.Number).ToArray();
-            Check(members.Length==13 && members.Count(p=>p.Kind==Kind.Infantry)==12 &&
+            Check(members.Length==12 && members.Count(p=>p.Kind==Kind.Infantry)==12 &&
                 members.All(p=>grouped.Map.Zones.All(z=>grouped.Board.Route(p.Cell,z.Cell,fixedSites)!=null)),"Zug und Wege");
         }
         Check(Play(new(free),false).Counts.Single==2,"Freie Einzelbefehle");
@@ -119,7 +119,7 @@ internal static partial class ExerciseChecks
         turnover.Step();
         Check(turnover.Attempt.Completed==2,"Haltezeit nach Wiederholung");
         var control=new Session(mass);
-        control.Order([2],OrderKind.Capture,1);
+        control.Order(control.View.Members(1).Select(p=>p.Id),OrderKind.Capture,1);
         control.Order([3,4],OrderKind.Hold);
         control.Order([5],OrderKind.Stop);
         control.Order([],OrderKind.Hold);
@@ -213,9 +213,9 @@ internal static partial class ExerciseChecks
                     }
                     if (pending!=null && group?.Leader is int leader)
                     {
-                        var officer=view.Own.Single(p=>p.Id==leader);
+                        var guide=view.Own.Single(p=>p.Id==leader);
                         foreach (var p in view.Members(group.Number).Where(pending.Includes))
-                            Check(group.Screen?.Includes(p)==true || p.Cell.Within(officer.Cell,Platoon.Radius),
+                            Check(group.Screen?.Includes(p)==true || p.Cell.Within(guide.Cell,Platoon.Radius),
                                 "Sicherung zu früh zur Formation gezählt");
                         Check(group.Screen==null || group.Screen.Started==pending.Started,"Zweite Sicherung vor der Rückkehr");
                     }
@@ -285,7 +285,7 @@ internal static partial class ExerciseChecks
         {
             case Passage:
             case Bounds:
-                game.Order([2],OrderKind.Advance,point:mistake ? new(a.X,a.Y+1) : a);
+                game.Order(game.View.Members(1).Select(p=>p.Id),OrderKind.Advance,point:mistake ? new(a.X,a.Y+1) : a);
                 break;
             case Drum:
                 Require(game.View.Breaches.Contains(a)==!guided,"Linie");
@@ -344,19 +344,7 @@ internal static partial class ExerciseChecks
                 break;
             case Leader:
                 if (mistake) { match.Disband(side,1); break; }
-                if (guided)
-                    Require(match.ReplaceOfficer(side,1,6)==null && game.View.Platoons.Single().Leader==null,"Zuweisung");
-                else
-                {
-                    Require(match.Reinforce(side,1)==null && match.Reinforce(side,1)!=null,"Bestellung");
-                    game.Step();
-                    if (challenge)
-                    {
-                        Require(match.CancelTraining(side,6,0,true),"Storno");
-                        game.Step();
-                        Require(match.Reinforce(side,1)==null,"Erneut bestellen");
-                    }
-                }
+                game.Order(game.View.Members(1).Select(p=>p.Id),OrderKind.Advance,point:lesson.Plan!.First);
                 break;
             case Release:
                 if (!challenge)

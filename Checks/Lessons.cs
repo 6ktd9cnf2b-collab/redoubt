@@ -194,7 +194,7 @@ internal static class LessonChecks
         var before = simulation.Choices(own);
         Check(before.SequenceEqual(simulation.Choices(new Session(simulation).View)),"Verborgener Auftrag");
         var free = own.Own.First(p=>p.Kind==Kind.Infantry);
-        foreach (var bound in new[]{free with {PlatoonNumber=1},free with {Kind=Kind.Officer},
+        foreach (var bound in new[]{free with {PlatoonNumber=1},
             free with {Kind=Kind.Medic},free with {RepairOrder=5},free with {Assignment=new(OrderKind.Hold)}})
         {
             var view = own with {Own=own.Own.Select(p=>p.Id==free.Id ? bound : p).ToArray()};

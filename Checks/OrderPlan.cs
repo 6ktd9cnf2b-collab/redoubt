@@ -2,8 +2,47 @@ using Redoubt;
 
 internal static partial class PlatoonChecks
 {
+    private static void AnchorLoss()
+    {
+        foreach (var side in new[]{Blue,Gold})
+        foreach (var level in Enum.GetValues<Autonomy>())
+        foreach (var job in new[]{ Mission.Position,Mission.Capture,Mission.Retreat })
+        {
+            var game=Field();
+            game.SetAutonomy(side,level);
+            var session=new Session(()=>game,side,Difficulty.Normal);
+            int a=Add(game,Kind.Infantry,new(11,4),side,1);
+            int b=Add(game,Kind.Infantry,new(11,1),side,60);
+            int c=Add(game,Kind.Infantry,new(12,1),side,60);
+            Require(game.Enlist(side,[a,b,c])==null,"Zug bilden");
+            game.Order(side,[c],OrderKind.Stop);
+            Require(session.View.Platoons.Single().Leader==a,"Bezugstrupp vor dem Ausfall");
+            var identity=session.View.Platoons.Single().Identity;
+            Require(game.DirectPlatoon(side,1,job,new(16,3),zone:0)==null,"Auftrag vor Verlust");
+            session.Select([a,b,c],false);
+            session.Command(new(20,3),append:true);
+            Add(game,Kind.Nest,new(11,5),side.Other());
+            game.Advance();
+            var group=session.View.Platoons.Single();
+            Require(group.Identity==identity && group.Leader==b && group.Order?.Task==job &&
+                session.View.Own.Single(p=>p.Id==c).Halted && session.Waypoints.Any(),
+                $"Auftrag nach Verlust · {side} · {level} · {job}");
+            Require(game.DirectPlatoon(side,1,Mission.Hold)==null,"Sofort befehlsfähig");
+            session.Step();
+            Require(session.View.Platoons.Single().Order?.Goal==new Cell(20,3),"Folgeauftrag nach Verlust");
+            session.Command(new(21,3),append:true);
+            game.Disband(side,1);
+            int d=Add(game,Kind.Infantry,new(14,1),side);
+            game.Enlist(side,[d,b,c]);
+            session.Step();
+            Require(session.View.Platoons.Single() is { Number:1, Order:null } next && next.Identity!=identity,
+                "Alte Folge nicht auf neue Zugnummer übertragen");
+        }
+    }
+
     internal static void OrderPlans()
     {
+        AnchorLoss();
         var trench=Field(terrain:rows=>rows[5][6]='L');
         var post=new Session(()=>trench,Blue,Difficulty.Normal);
         int soldier=Add(trench,Kind.Infantry,new(5,5));
@@ -21,7 +60,7 @@ internal static partial class PlatoonChecks
 
         var battle=Field(terrain:rows=>rows[7][9]='O');
         var session=new Session(()=>battle,Blue,Difficulty.Normal);
-        int a=Add(battle,Kind.Officer,new(4,4)),b=Add(battle,Kind.Officer,new(4,10));
+        int a=Add(battle,Kind.Infantry,new(4,4)),b=Add(battle,Kind.Infantry,new(4,10));
         int i=Add(battle,Kind.Infantry,new(5,4)),j=Add(battle,Kind.Infantry,new(5,10));
         int free=Add(battle,Kind.Infantry,new(5,7));
         Require(battle.Enlist(Blue,[a,i])==null && battle.Enlist(Blue,[b,j])==null,"Zugaufstellung");
@@ -36,14 +75,14 @@ internal static partial class PlatoonChecks
         Require(session.Waypoints.SequenceEqual([new Cell(17,7)]),"Einzelauftrag löscht den Zugweg");
         session.Order(all,OrderKind.Stop);
         Require(!session.Waypoints.Any(),"Halt beider Züge löscht Folgeziel");
-        Require(session.View.Members(1).Concat(session.View.Members(2)).All(p=>p.Halted) &&
-            session.Release()==4,"Zwei Züge halten und freigeben");
+        Require(session.View.Members(1).Concat(session.View.Members(2)).All(p=>p.Id==i ? p.CanRelease && !p.Halted : p.Halted) &&
+            session.Release()==3 && session.View.Own.Single(p=>p.Id==i).CanRelease,"Zwei Züge halten und freigeben");
         session.Order([i],OrderKind.Patrol,point:new(6,5),end:new(7,6));
         session.Order(all,OrderKind.Cover);
         Require(session.View.Own.Single(p=>p.Id==i).Assignment is MarchOrder &&
             session.Submit(new(PlayerAction.Rejoin,Units:[i]))==null &&
             session.View.Own.Single(p=>p.Id==i).CanFollowPlatoon,"Persönlichen Auftrag ausdrücklich aufheben");
-        Require(session.Submit(new(PlayerAction.Rejoin,Units:[a]))!=null,"Offizier lässt sich nicht zurückrufen");
+        Require(session.Submit(new(PlayerAction.Rejoin,Units:[a]))==null,"Bezugstrupp zurückrufen");
 
         session.Order(all,OrderKind.Hold);
         session.Select([free],false);
@@ -53,7 +92,7 @@ internal static partial class PlatoonChecks
         session.Command(new(11,7),append:true);
         session.Order([free],OrderKind.Hold,append:true);
         session.UndoDraft();
-        session.Select([a],false);
+        session.Select([a,i],false);
         session.Command(new(12,5));
         session.Step();
         Require(session.DraftCount==3 && session.View.Tick==before.Tick &&
@@ -61,7 +100,7 @@ internal static partial class PlatoonChecks
             "Plan verändert laufende Partie");
         session.FinishPlan(true);
         Piece Squad() => session.View.Own.Single(p=>p.Id==free);
-        Require(session.Selection.SetEquals([a]) && session.View.Platoons[0].Order?.Goal==new Cell(12,5) &&
+        Require(session.Selection.SetEquals([a,i]) && session.View.Platoons[0].Order?.Goal==new Cell(12,5) &&
             Squad().Target==new Cell(9,7) && Squad().Assignment?.Kind==OrderKind.Cover,$"Empfänger und Deckung · {session.PlanFeedback} · {session.View.Platoons[0].Order} · {Squad().Target} · {Squad().Assignment}");
         bool reached=false;
         for (int tick=0;tick<100 && Squad().Cell!=new Cell(11,7);tick++)
@@ -70,7 +109,7 @@ internal static partial class PlatoonChecks
             reached|=Squad().Cell==new Cell(9,7);
             Require(reached || Squad().Target!=new Cell(11,7),"Zweiten Wegpunkt vorgezogen");
         }
-        Require(reached && Squad().Cell==new Cell(11,7) && session.Selection.SetEquals([a]),"Wegpunktfolge");
+        Require(reached && Squad().Cell==new Cell(11,7) && session.Selection.SetEquals([a,i]),"Wegpunktfolge");
         session.Select([free],false);
         session.BeginPlan();
         session.Command(new(20,7));

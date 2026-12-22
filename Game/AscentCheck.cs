@@ -78,7 +78,7 @@ public partial class Main
                 var seen=session.Match.Observe(army);
                 foreach (var unit in seen.Platoons.Where(p=>p.Leader!=null))
                 {
-                    string result=session.Match.Order(army,[unit.Leader!.Value],kind,unit.Number-1);
+                    string result=session.Match.Order(army,seen.Members(unit.Number).Select(p=>p.Id),kind,unit.Number-1);
                     if (session.Match.Observe(army).Platoons.Single(p=>p.Number==unit.Number).Order?.Task!=
                         PlatoonOrder.MissionFor(kind)) throw new Exception(result);
                 }
@@ -116,10 +116,10 @@ public partial class Main
             Restart();
             if (Player!=army) SwitchSide();
             if (Player!=army || Location!=Somme.SerreSections || sides.Any(s=>
-                session.Match.Observe(s).Own.Count(p=>p.Kind.GroundTroop())!=39))
+                session.Match.Observe(s).Own.Count(p=>p.Kind.GroundTroop())!=36))
                 throw new Exception("Aufstellung am Hang");
             if (selected) PickPlatoon(2,false,false);
-            if (session.Selection.Count!=(selected ? 13 : 0)) throw new Exception("Auswahl des ganzen Zugs");
+            if (session.Selection.Count!=(selected ? 12 : 0)) throw new Exception("Auswahl des ganzen Zugs");
             string label=$"{army}-{zoom}-{(selected ? "Zug" : "frei")}";
             void Look(Cell at)
             {

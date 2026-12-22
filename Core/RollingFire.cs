@@ -51,7 +51,7 @@ public sealed partial class Battle
         Cell Place(int offset,int row) => match.ExerciseSite(new(b.X+sign*offset,b.Y+row));
         void Add(Side side,Kind kind,Cell at) => match.Add(side,kind,at,0);
         int first=match.nextId;
-        for (int y=-2;y<=3;y++) Add(attacker,y==0 ? Kind.Officer : Kind.Infantry,Place(11,y));
+        for (int y=-2;y<=3;y++) Add(attacker,Kind.Infantry,Place(11,y));
         foreach (int y in new[]{-1,1}) Add(attacker,Kind.Infantry,Place(10,y));
         if (match.Enlist(attacker,Enumerable.Range(first,8)) is string error)
             throw new InvalidOperationException(error);

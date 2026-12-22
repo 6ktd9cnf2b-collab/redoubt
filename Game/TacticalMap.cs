@@ -121,8 +121,7 @@ public partial class Main
             Fill(box,Ink);
             Frame(box,tint,2);
         }
-        if (unit.Kind==Kind.Officer) canvas.DrawCircle(at,4,Brass);
-        else if (unit.Kind.GroundTroop()) canvas.DrawCircle(at,2.7f,tint);
+        if (unit.Kind.GroundTroop()) canvas.DrawCircle(at,2.7f,tint);
         else Line(at-Vector2.Right*4,at+Vector2.Right*4,tint,3);
     }
 }

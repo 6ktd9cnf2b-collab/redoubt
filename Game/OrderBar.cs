@@ -24,7 +24,7 @@ public partial class Main
         new(null,"Zentrieren",Key.C,"Kamera auf die ausgewählten Einheiten richten.")
     ];
     private bool SquadStrip => Commands.Strip;
-    private bool CompactStrip => SquadStrip && TrainingOfficer()!=null;
+    private bool CompactStrip => SquadStrip && TrainingAnchor()!=null;
     private Rect2 OrderBar => new(0,BottomEdge,Size.X,SquadStrip && !CompactStrip ? 80 : Bar+OrderHeading);
     private bool OnOrderBar(Vector2 point) => OrderBar.HasPoint(point) && !MiniMap.HasPoint(point);
     private void OrderIcon(OrderKind? kind, Vector2 center, Color color)
@@ -160,7 +160,7 @@ public partial class Main
     private static readonly OrderButton blade = new(null,"Bajonett",Key.X,
         "Automatisch im Graben, beim Sturm und im Hinterhalt. Mit Bajonett verfehlen 10 % der Gewehrschüsse.");
     private static readonly OrderButton rejoin = new(null,"Zurück zum Zug",Key.None,
-        "Persönlichen Auftrag beenden und wieder dem Offizier folgen.");
+        "Persönlichen Auftrag beenden und wieder dem Zug folgen.");
     private static readonly OrderButton release = new(null,"Freigeben",Key.J,
         "Pausierten Zugauftrag fortsetzen oder persönliche Stellung, Halt und Rückzugsposten freigeben.",Scope:UnitScope.Ground);
     private static OrderButton ButtonFor(OrderKind? kind) => Orders.Single(o=>o.Kind==kind);
@@ -457,7 +457,7 @@ public partial class Main
         if (key.Keycode==assault.Key)
         {
             Choose(null);
-            var ids=key.ShiftPressed ? view.Platoons.Where(g=>g.Leader!=null).Select(g=>g.Leader!.Value).ToArray()
+            var ids=key.ShiftPressed ? view.Own.Where(p=>p.PlatoonNumber!=null).Select(p=>p.Id).ToArray()
                 : Participants(UnitScope.Ground);
             Notify(ids.Length>0 ? IssueOrder(ids,OrderKind.Assault) :
                 key.ShiftPressed ? "Keine geführten Züge" : "Infanterie, Flammenwerfer oder Zug wählen");
@@ -557,7 +557,7 @@ public partial class Main
         if (AutonomyButton.HasPoint(cursor))
             return "F2   Autonomie für die Auswahl oder als Vorgabe ändern   ·   J   Fortsetzen oder freigeben";
         if (Location.IsJournal && SupplyPlate.HasPoint(cursor))
-            return "Einsatzstärke   ·   Trupps und Führung im Feld von allen für diesen Einsatz vorgesehenen Einheiten";
+            return "Einsatzstärke   ·   Trupps im Feld von allen für diesen Einsatz vorgesehenen Einheiten";
         if (Location.IsWinter && !LinkDrill && SupplyPlate.HasPoint(cursor))
         {
             if (AmmunitionArea.HasPoint(cursor))
@@ -585,12 +585,12 @@ public partial class Main
                     return platoon.Tactic switch
                     {
                         MarchTactic.Closed => "Der Zug bleibt zusammen. Bei Beschuss sichert eine kleine Nachhut.",
-                        MarchTactic.Flexible => "Bei Beschuss wählt der Offizier eine Nachhut oder wechselt die Sicherung ab.",
+                        MarchTactic.Flexible => "Bei Beschuss wählt der Zug eine Nachhut oder wechselt die Sicherung ab.",
                         MarchTactic.Objective => "Ein Trupp sichert kurz. Der schnelle Rückzug hat Vorrang.",
                         _ => "Unter Beschuss wechseln sich zwei Gruppen mit der Sicherung ab."
                     };
                 if (platoon.Decision?.Choice.Action==MarchAction.Regroup)
-                    return "Der Offizier wartet kurz auf die Sicherung, bevor er den bedrohten Weg weitergeht.";
+                    return "Der Zug wartet kurz auf die Sicherung, bevor er den bedrohten Weg weitergeht.";
                 if (platoon.Bound is { CheckingRoute:true } checking)
                     return $"Sprung {checking.Number} beendet. Bleibt der Weg eine Sekunde frei, marschiert der Zug gemeinsam weiter.";
                 if (platoon.Decision is { Choice:var chosen, Alternative:MarchOption other })
@@ -603,8 +603,8 @@ public partial class Main
                 return platoon.Tactic switch
                 {
                     MarchTactic.Closed => "Der Zug bleibt zusammen. Klick wechselt zu Flexibel.",
-                    MarchTactic.Flexible => "Offizier wählt Umgehen, Binden oder Sprünge. Klick wechselt zu Auftragsorientiert.",
-                    MarchTactic.Objective => "Der Offizier gewichtet das Tempo stärker. Klick wechselt zu Überschlagend.",
+                    MarchTactic.Flexible => "Zug wählt Umgehen, Binden oder Sprünge. Klick wechselt zu Auftragsorientiert.",
+                    MarchTactic.Objective => "Der Zug gewichtet das Tempo stärker. Klick wechselt zu Überschlagend.",
                     _ => "Ab vier freien Kampftrupps sichern zwei Gruppen abwechselnd. Klick wechselt zu Geschlossen."
                 };
             }
@@ -654,6 +654,8 @@ public partial class Main
                 return $"Gruppe {i+1} auflösen   ·   Die Einheiten bleiben erhalten";
             return $"Gruppe {i+1}   ·   Alt + {i+1} auswählen   ·   Doppelklick zentriert   ·   Rechtsklick neu belegen";
         }
+        if (CanConsolidate && ConsolidateButton.HasPoint(cursor))
+            return "Alle eigenen Züge automatisch zusammenlegen · kleinste zuerst · Auftrag des Zielzugs bleibt · 0 Nachschub";
         if (AllButton.HasPoint(cursor))
             return "Alle einsatzbereiten mobilen Einheiten auswählen";
         int row=RowAtCursor();
@@ -661,10 +663,13 @@ public partial class Main
         if (row<FirstBuilding)
         {
             var group=view.Platoons[row];
-            if (group.Leader==null && PlatoonButton(SidebarRow(row-firstRow)).HasPoint(cursor))
-                return "Führungswechsel   ·   Anschluss prüfen oder Verluste ersetzen";
+            if (ReinforceButton(SidebarRow(row-firstRow)).HasPoint(cursor) && view.Missing(group).Any())
+            {
+                var missing=view.Missing(group).ToArray();
+                return $"Zug {group.Number} auffüllen · {ReplacementUnits(missing)} · {ReplacementCost(missing)} · {group.Order?.Label ?? "Sammeln"}";
+            }
             if (group.Leader!=null && CanEnlist)
-                return "Umschalt + Rechtsklick   ·   Gewählte Trupps diesem Offizier unterstellen";
+                return "Umschalt + Rechtsklick   ·   Gewählte Trupps diesem Zug unterstellen";
             return PlatoonDetail(group);
         }
         var entry=BuildingRows[row-FirstBuilding];

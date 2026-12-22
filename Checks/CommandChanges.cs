@@ -41,7 +41,7 @@ internal static class CommandChanges
             var before = session.View;
             var school = before.Own.FirstOrDefault(p=>p.Kind==Kind.Barracks && p.Ready(before.Tick));
             if (school!=null && before.Training.Count==0 && before.CanFormPlatoon)
-                Require(game.PlanOfficer(side,school.Id,new([..Enumerable.Repeat(Kind.Infantry,4),
+                Require(game.PlanPlatoon(side,school.Id,new([..Enumerable.Repeat(Kind.Infantry,4),
                     Kind.Sniper,Kind.Pioneer,Kind.Flame]))==null,"Ausbildung");
             var troops = before.Own.Where(p=>p.Kind.GroundTroop()).ToArray();
             if (game.Tick%5==1 && troops.Length>0)

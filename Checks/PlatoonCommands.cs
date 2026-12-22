@@ -5,7 +5,7 @@ internal static partial class PlatoonChecks
     private static void HoldAndResume(Side side)
     {
         var game=Field();
-        int leader=Add(game,Kind.Officer,new(7,9),side);
+        int leader=Add(game,Kind.Infantry,new(7,9),side);
         int soldier=Add(game,Kind.Infantry,new(7,7),side);
         int medic=Add(game,Kind.Medic,new(5,9),side);
         int bound=Add(game,Kind.Infantry,new(6,12),side);
@@ -20,10 +20,10 @@ internal static partial class PlatoonChecks
         Step(game,8);
         var here=Places();
         var march=Group().Order;
-        game.Order(side,[leader],OrderKind.Stop);
+        game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Stop);
         Step(game,16);
         Require(Places().SequenceEqual(here) && Group().Order==march && Unit(leader).Halted &&
-            game.Release(side,[leader])==3 && Unit(bound).CanRelease,"Halt oder Freigabe über den Offizier");
+            game.Release(side,team)==3 && Unit(bound).CanRelease,"Halt oder Freigabe über den Zug");
         Step(game,16);
         Require(Unit(leader).Cell.X>here[0].X,"J setzt Marsch nicht fort");
         game.SetAutonomy(side,Autonomy.Independent);
@@ -34,7 +34,7 @@ internal static partial class PlatoonChecks
             game.Release(side,team)==1 && !Unit(bound).CanRelease,"V verdrängt persönlichen Befehl oder J löst Zugstellung");
         Step(game,40);
         Require(Places().SequenceEqual(here) && Group().Order?.Task==Mission.Hold,"V ruft den alten Marsch zurück");
-        game.Order(side,[leader],OrderKind.Advance,point:goal);
+        game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Advance,point:goal);
         Step(game,100);
         Require(Unit(leader).Cell==goal && Unit(soldier).Cell.Within(goal,Platoon.Radius),
             "Zugstellung lässt sich nicht ablösen");
@@ -48,7 +48,7 @@ internal static partial class PlatoonChecks
         Step(game,160);
         Require(game.Observe(side).Members(1).All(p=>p.Automatic?.AfterRetreat==true),
             "Rückzug nach S und J verloren");
-        game.Order(side,[leader],OrderKind.Advance,point:goal);
+        game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Advance,point:goal);
         Require(game.Observe(side).Members(1).All(p=>!p.Withdrawing),
             "Fortgesetzter Zugrückzug blockiert den nächsten Auftrag");
     }
@@ -60,14 +60,14 @@ internal static partial class PlatoonChecks
         {
             for (int y=0;y<rows.Length;y++) rows[y][X(8)]=y%4==0 ? 'L' : '~';
         });
-        int leader=Add(game,Kind.Officer,new(X(17),8),side);
+        int leader=Add(game,Kind.Infantry,new(X(17),8),side);
         int follower=Add(game,Kind.Infantry,new(X(18),7),side);
         int separate=Add(game,Kind.Infantry,new(X(18),9),side);
         int held=Add(game,Kind.Infantry,new(X(17),10),side);
         int halted=Add(game,Kind.Infantry,new(X(17),6),side);
         Piece Unit(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
         Require(game.Enlist(side,[leader,follower,separate,held,halted])==null,"Zug zum Absetzen aufstellen");
-        game.Order(side,[leader],OrderKind.Retreat);
+        game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Retreat);
         Step(game,4);
         Require(game.Observe(side).Members(1).All(p=>p.Withdrawing && p.CanTakeMission),
             "Laufender Zugrückzug bindet die Trupps persönlich");
@@ -79,7 +79,7 @@ internal static partial class PlatoonChecks
             game.DirectPlatoon(side,1,Mission.Attack)!=null &&
             game.Observe(side).Own.SequenceEqual(before.Own),"Abgelehnter Angriff ändert die Rückzugsaufträge");
         var goal=new Cell(X(23),8);
-        game.Order(side,[leader],OrderKind.Advance,point:goal);
+        game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Advance,point:goal);
         Require(Unit(follower) is { Withdrawing:false, Target:null } && Unit(separate).Withdrawing,
             "Zugmarsch unterscheidet gemeinsamen und persönlichen Rückzug nicht");
         Step(game,120);
@@ -92,23 +92,23 @@ internal static partial class PlatoonChecks
     private static void MixedAttack(Side side)
     {
         var game=Field();
-        int leader=Add(game,Kind.Officer,new(7,8),side);
+        int leader=Add(game,Kind.Infantry,new(7,8),side);
         int troop=Add(game,Kind.Infantry,new(7,10),side);
         int gun=Add(game,Kind.Field,new(5,6),side);
         int enemy=Add(game,Kind.Infantry,new(12,8),side.Other());
         Piece Unit(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
         Require(game.Enlist(side,[leader,troop])==null,"Zug für gemischten Angriff");
-        game.Order(side,[leader,gun],OrderKind.Attack);
+        game.Order(side,[leader,troop,gun],OrderKind.Attack);
         Require(game.Observe(side).Platoons.Single().Order?.Task==Mission.Attack &&
             Unit(troop).Assignment?.ReferenceId==enemy && Unit(gun).Assignment is FireOrder,
             "F mit Geschütz erreicht den Zug oder das Geschütz nicht");
-        game.Order(side,[leader],OrderKind.Stop);
-        Require(Unit(gun).Assignment is FireOrder,"Halt beim Offizier stoppt das Geschütz");
+        game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Stop);
+        Require(Unit(gun).Assignment is FireOrder,"Halt beim Zug stoppt das Geschütz");
         game.Order(side,[gun],OrderKind.Stop);
         Require(game.Command(side.Other(),[enemy],new(20,8))==null,"Gegner abziehen");
         Step(game,12);
         Require(game.Observe(side.Other()).Own.Any(p=>p.Id==enemy) &&
-            !game.Observe(side).Contacts.Any(p=>p.Id==enemy) && game.Release(side,[leader])==2,
+            !game.Observe(side).Contacts.Any(p=>p.Id==enemy) && game.Release(side,game.Observe(side).Members(1).Where(p=>p.Assignment is PlatoonPause).Select(p=>p.Id))==2,
             "Sichtkontakt beim Halt nicht verloren oder J fehlt");
         Step(game,12);
         Require(game.Observe(side).Platoons.Single().Order?.Task==Mission.Hold &&
@@ -119,7 +119,7 @@ internal static partial class PlatoonChecks
     private static void AttackAndSecure(Side side)
     {
         var game=Field();
-        int leader=Add(game,Kind.Officer,new(8,9),side);
+        int leader=Add(game,Kind.Infantry,new(8,9),side);
         int troop=Add(game,Kind.Infantry,new(8,7),side);
         int post=Add(game,Kind.Infantry,new(10,11),side);
         int[] team=[leader,troop,post];
@@ -133,11 +133,11 @@ internal static partial class PlatoonChecks
             before.Own.SequenceEqual(game.Observe(side).Own) && before.Platoons.Single()==Group(),
             "F ohne Feindkontakt ersetzt Auftrag");
         int enemy=Add(game,Kind.Sandbags,new(13,9),side.Other(),20);
-        Require(game.Order(side,[leader],OrderKind.Attack)=="1. Zug · Angriff" &&
-            Unit(troop).Assignment?.ReferenceId==enemy && Unit(post).CanRelease,"Angriff des Offiziers");
-        game.Order(side,[leader],OrderKind.Stop);
+        Require(game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Attack)=="1. Zug · Angriff" &&
+            Unit(troop).Assignment?.ReferenceId==enemy && Unit(post).CanRelease,"Angriff des Zugs");
+        game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Stop);
         Step(game,12);
-        Require(game.Release(side,[leader])==2 && Unit(troop).Assignment?.ReferenceId==enemy &&
+        Require(game.Release(side,game.Observe(side).Members(1).Where(p=>p.Assignment is PlatoonPause).Select(p=>p.Id))==2 && Unit(troop).Assignment?.ReferenceId==enemy &&
             Unit(post).CanRelease,"Angriff nach S und J fehlt");
         Step(game,50);
         var reached=Unit(leader).Cell;
@@ -151,7 +151,7 @@ internal static partial class PlatoonChecks
         game.Order(side,team,OrderKind.Attack);
         Require(Group().Order?.Task==Mission.Attack && game.DirectPlatoon(side,1,Mission.Patrol,contact,contact)!=null &&
             Unit(leader).Assignment?.ReferenceId==target,"Abgelehnter Auftrag beendet Angriff");
-        game.Order(side,[leader],OrderKind.Hold);
+        game.Order(side,game.Observe(side).Members(1).Select(p=>p.Id),OrderKind.Hold);
         Require(game.Observe(side).Members(1).All(p=>p.Target==null && p.Assignment?.Kind!=OrderKind.Attack),
             "Zugstellung lässt Angreifer weiterlaufen");
         game.Order(side,[troop],OrderKind.Attack);

@@ -9,7 +9,7 @@ internal static class UnitPictures
 {
     internal const int Tile = 128, Columns = 6, Padding = 8;
     private static readonly Kind[] Units =
-        [Kind.Infantry,Kind.Sniper,Kind.Flame,Kind.Pioneer,Kind.Officer,Kind.Medic,
+        [Kind.Infantry,Kind.Sniper,Kind.Flame,Kind.Pioneer,Kind.Medic,
          Kind.Light,Kind.Field,Kind.Heavy,Kind.Nest,Kind.Biplane,Kind.Balloon];
     internal static readonly (Kind Kind, Flag Flag)[] Tiles =
     [

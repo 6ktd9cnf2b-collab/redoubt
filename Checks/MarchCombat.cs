@@ -78,10 +78,10 @@ internal static partial class TrafficChecks
         }
 
         var platoon=Course(side);
-        int officer=Place(platoon,side,new(12,6),Kind.Officer);
+        int guide=Place(platoon,side,new(12,6),Kind.Infantry);
         int squad=Place(platoon,side,start);
         Place(platoon,side.Other(),new(10,9),Kind.Pioneer);
-        Check(platoon.Enlist(side,[officer,squad])==null &&
+        Check(platoon.Enlist(side,[guide,squad])==null &&
             platoon.DirectPlatoon(side,1,Mission.Position,end)==null,"Zugauftrag");
         Step(platoon,side);
         var member=Unit(platoon,side,squad);

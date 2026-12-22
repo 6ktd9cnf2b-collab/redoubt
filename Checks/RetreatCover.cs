@@ -25,7 +25,7 @@ internal static partial class PlatoonChecks
             rows[8][X(8)]='O';
         });
         foreach (var c in game.Map.Board.Trenches) Add(game,Kind.Infantry,c,side);
-        Kind[] roles=[Kind.Officer,Kind.Pioneer,Kind.Medic,Kind.Infantry,Kind.Sniper,Kind.Pioneer];
+        Kind[] roles=[Kind.Infantry,Kind.Pioneer,Kind.Medic,Kind.Infantry,Kind.Sniper,Kind.Pioneer];
         int[] group=[..roles.Select((kind,i)=>Add(game,kind,At(3,4+i),side)),
             Add(game,Kind.Infantry,At(14,11),side)];
         Piece Soldier(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
@@ -137,10 +137,10 @@ internal static partial class PlatoonChecks
         });
         int sentry=Add(village,Kind.Infantry,At(10,7),side);
         village.Order(side,[sentry],OrderKind.Hold);
-        int officer=Add(village,Kind.Officer,At(14,7),side);
-        village.Order(side,[officer],OrderKind.Retreat);
+        int guide=Add(village,Kind.Infantry,At(14,7),side);
+        village.Order(side,[guide],OrderKind.Retreat);
         Step(village,60);
-        var tenant=village.Observe(side).Own.Single(p=>p.Id==officer);
+        var tenant=village.Observe(side).Own.Single(p=>p.Id==guide);
         Require(tenant.Garrisoned && tenant.Cell==At(9,7) && tenant.CanRelease,
             $"Durch die bewachte Leiter ins Haus · {side} · {tenant.Cell}>{tenant.Target}");
         int engineer=Add(village,Kind.Pioneer,At(3,10),side);

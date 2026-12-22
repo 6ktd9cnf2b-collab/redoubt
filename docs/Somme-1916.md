@@ -164,7 +164,7 @@ beiden Karten ermöglichen die üblichen Regeln der freien Übung. Für
 die Aufgaben auf Serre kommen drei getrennte, frei entworfene
 Wertungsabschnitte mit sieben Feldern hinzu. Ihre Mittelpunkte A
 (37,8), B (41,19) und C (45,32) sind Spielziele. Ausgangsbesitz,
-Punkte, Offiziersersatz und die Aufstellung der drei Züge im Heft
+Punkte, der Auftrag nach Verlusten und die Aufstellung der drei Züge im Heft
 liegen in den [Aufgabendefinitionen](../Core/Exercises.cs). In der
 Kampagne startet jede Seite mit der regulären Aufstellung der freien Übung.
 
@@ -591,7 +591,7 @@ Die vier Bodentruppentypen suchen ab der Stufe „Schutz“ bei Gefahr erreichba
 
 **Entscheidung des Auftraggebers.** Neue Infanterie, Scharfschützen und Flammenwerfer besetzen zuerst die vorderste eigene Grabenlinie und erst danach rückwärtige Abschnitte. Ohne erreichbaren Platz warten sie in Kasernennähe und besetzen freie Plätze später selbstständig. Pioniere bleiben nach der Ausbildung in Kasernennähe. Ein gültiger Spielerbefehl beendet die automatische Verteilung.
 
-**Rückzug und Durchgang.** Beim Rückzug nutzen auf Wunsch des Auftraggebers auch Offiziere, Pioniere und Sanitäter die freien Plätze im vorderen und in den rückwärtigen Gräben. Eigene Fußtrupps dürfen beim Durchqueren gleichzeitig dasselbe Feld belegen. So bleibt eine bewachte Leiter benutzbar. Am Ziel braucht jeder Trupp einen eigenen Platz.
+**Rückzug und Durchgang.** Beim Rückzug nutzen auch Pioniere und Sanitäter die freien Plätze im vorderen und in den rückwärtigen Gräben. Eigene Fußtrupps dürfen beim Durchqueren gleichzeitig dasselbe Feld belegen. So bleibt eine bewachte Leiter benutzbar. Am Ziel braucht jeder Trupp einen eigenen Platz.
 
 Bei voller Linie sucht die Reserve auf Wunsch des Auftraggebers zuerst Deckung in Grabennähe. Bunker liegen direkt an der Linie. Bei Trichtern und stehenden Häusern entscheidet die Entfernung zum nächsten eigenen Graben. Erst wenn keine dieser Deckungen erreichbar ist, halten die Trupps ihre Stellung im Liegen. Fällt ein Trupp auf dem Rückweg, kann ein anderer schon unterwegs seinen Platz übernehmen. Die Reserve im Bunker bleibt bis zum Nachrücken, zur Räumung oder zu einem neuen Befehl dort. Die Frist von zehn Sekunden gilt für den Schutz bei Artilleriewarnung.
 
@@ -607,7 +607,7 @@ Bei voller Linie sucht die Reserve auf Wunsch des Auftraggebers zuerst Deckung i
 
 ### Geführter Grabenangriff · 18. Dezember 2026
 
-Auf Wunsch des Auftraggebers lässt der Offizier die verbundene Linie
+Auf Wunsch des Auftraggebers lässt der Zug die verbundene Linie
 nach dem Einbruch absuchen und teilt gegen sichtbare MG-Stellungen
 einzelne Trupps ab. Die Prüfung aus höchstens zwei Feldern Entfernung
 und die Größe der Sicherung sind Spielwerte für beide Seiten. Sie
@@ -782,15 +782,16 @@ leichte und die Feldartillerie in Beaumont-Hamel, 17 und 27 in Pozières.
 Die vier Felder eines HQ teilen Lebenspunkte und Schadensstufe. Jedes
 Ereignis zählt am Gebäude höchstens einmal.
 
-## Offiziere und Sanitätsdienst
+## Zugführung und Sanitätsdienst
 
 **Beaumont-Hamel, 1. Juli.** Das [Regimentsmuseum von Neufundland](https://rnfldrmuseum.ca/history/regimental-history/first-world-war-1914-1918/beaumont-hamel-july-1-1916/)
 beschreibt den Vormarsch und nennt im Abschnitt zum Appell am 2. Juli
 14 gefallene oder an ihren Verwundungen gestorbene und zwölf verwundete
-Offiziere. Der mögliche Verlust der Führung gehört deshalb zum Spiel.
-Ein Zug behält seine Mitglieder und der Spieler kann einen Nachfolger
-bestimmen. Diese vereinfachte Übergabe und die Grenze von zwölf
-unterstellten Spieleinheiten sind Entscheidungen für die Bedienbarkeit.
+Offiziere. Redoubt abstrahiert die Führung auf Ebene des Zugs. Im
+Spieltest blieben geschwächte Verbände häufig bis zum letzten Trupp im
+Feld. Die Nachbesetzung der Führung entfällt deshalb. Auftrag und Taktik
+bleiben beim Zug, dessen Bezugstrupp bei Bedarf wechselt. Bis zu zwölf
+Trupps je Zug und der Zusammenhalt gegen Niederhaltung sind Spielregeln.
 
 **Pozières, 23. Juli.** Der [Bericht von Roger Morgan, 2nd Battalion](https://www.awm.gov.au/visit/exhibitions/anzac-voices/medical-evacuation)
 beim Australian War Memorial (AWM) veranschaulicht die große Zahl an
@@ -838,8 +839,8 @@ lassen sich solche Grenzen nicht ableiten.
 
 ### Gebietsverteidigung und Ausbildung · 14. Dezember 2026
 
-Der Auftraggeber hat die direkte Ausbildung für einen Offizier und die
-Zuweisung vorhandener Trupps gewählt. Die Kasernen bleiben für Kosten,
+Die Kaserne stellt Züge direkt auf. Spieler können auch freie Trupps
+im Feld zusammenfassen. Die Kasernen bleiben für Kosten,
 Ausbildungszeit und Ausgänge zuständig. Bei der Verteidigung darf ein
 Trupp je freiem Dorfhaus einziehen. Diese Belegung endet mit dem nächsten
 Zugauftrag. Eine manuelle Besetzung bleibt bestehen.
@@ -856,7 +857,7 @@ Schauplätze. Die [Bedienung](Spielhandbuch.md#einen-zug-führen-lassen) und
 
 Auf Wunsch des Auftraggebers führt der Spieler in der Übung auch die
 Gegenseite. Die drei Züge je Seite waren für beide Schauplätze gleich
-zusammengestellt. Anfangs führte jeder Offizier vier Infanterietrupps, zwei
+zusammengestellt. Anfangs führte jeder Zug vier Infanterietrupps, zwei
 Flammenwerfer, zwei Scharfschützen, einen Pionier und einen Sanitäter.
 Diese symmetrische Aufstellung hinter den Linien dient dem Üben der
 Zugführung. Sie ist keine historische Gefechtsaufstellung.
@@ -960,22 +961,22 @@ Im Zug kann ein Teil der Trupps die Rückkehr der anderen sichern.
 [Regeln zum Absetzen](Spielhandbuch.md#geordneter-rückzug). Die Nachhut,
 der Wechsel der Gruppen und die kurzen Fristen für das Sammeln sollen
 Gegenfeuer ermöglichen und verhindern, dass Trupps dauerhaft zurückbleiben.
-Die Grabenverteilung bleibt bestehen. Offizier und Sanitäter orientieren
+Die Grabenverteilung bleibt bestehen. Sanitäter orientieren
 sich an ihren Trupps. Die bevorzugte Versorgung des eigenen Zuges und die
 Sichtgrenze für weitere Verwundete begrenzen den Einsatz der Sanitäter
 im Spiel. Diese Vorgaben sind spielerische Abstraktionen.
 
-Jede Seite führt bis zu zehn Züge mit je einem Offizier und höchstens
+Jede Seite führt bis zu zehn Züge mit höchstens
 zwölf Trupps. Die Nummern entsprechen den Zifferntasten bei gehaltenem
 Z, die 0 steht für Zug 10. Die freie Übung und die Kampagne in Serre
 erhalten je zwei zusätzliche Infanterietrupps pro Zug. Im Übungsheft
-treten in Serre mit und ohne Zugbindung dieselben 39 Einheiten an.
+treten in Serre mit und ohne Zugbindung dieselben 36 Trupps an.
 Die Aufstellung dient dem Vergleich der Bedienung und bildet keine
 historische Sollstärke ab.
 
 ## Zugtaktik bei Feindkontakt · 17. Dezember 2026
 
-Auf Wunsch des Auftraggebers kann der Offizier auf dem Marsch Gegner
+Auf Wunsch des Auftraggebers kann der Zug auf dem Marsch Gegner
 umgehen oder durch einen Teil des Zugs binden. Der Auftrag bleibt
 maßgeblich. Eine Sicherung verfolgt keinen abziehenden Gegner und
 schließt selbstständig wieder auf. Die [Bedienung und Grenzen](Spielhandbuch.md#taktik-bei-feindkontakt)
@@ -983,13 +984,13 @@ gelten für beide Seiten. Dienstgrad und Uniform spielen für die
 Entscheidung keine Rolle.
 
 Das Übungsheft verwendet dafür das bereits rekonstruierte Gelände von
-Serre. Die acht Infanterietrupps, der Offizier, die gegnerischen
+Serre. Die acht Infanterietrupps, die gegnerischen
 Posten und Punkt 1 bilden frei gewählte Vergleichslagen. Damit der
 Zug zusammenbleibt, darf nur eine Sicherung mit ein oder zwei Trupps
 für höchstens zwölf Spielsekunden zurückbleiben. Diese Werte beschreiben keine
 historische Dienstvorschrift oder konkrete Begegnung am 1. Juli.
 
-Im zweiten Schritt der Zugführung wägt der Offizier die zulässigen
+Im zweiten Schritt der Zugführung wägt der Zug die zulässigen
 Möglichkeiten nach Zeitaufwand und Risiko ab. Die [Kostenpunkte](Erweiterungen.md#entscheidung-bei-feindkontakt)
 sind Spielwerte. Sie machen die Folgen von Verlusten, Deckung, Umwegen
 und dem Zeitdruck einer Einnahme für beide Seiten nachvollziehbar.
@@ -1009,7 +1010,7 @@ Gruppen A und B bezeichnen ihre Rollen im Spiel und lassen keinen
 Rückschluss auf die Gliederung eines bestimmten historischen Zugs zu.
 
 Für die [automatische Entscheidung](Erweiterungen.md#entscheidung-bei-feindkontakt)
-prüft der Offizier, ob sichtbare Gegner den Weg bedrohen. Im Spieltest
+prüft der Zug, ob sichtbare Gegner den Weg bedrohen. Im Spieltest
 bei Serre dient ein Zwischenziel hinter dem Flankenposten dazu, dieselbe
 Aufstellung mit einem anderen Auftrag zu prüfen. Die Aufstellung und die
 historische Karte bleiben unverändert.
@@ -1155,7 +1156,7 @@ dienen der Spielbalance. Die Zahlen sind Spielwerte.
   Die Kasernenwahl „Ausrücken“ und G an der Kaserne entfallen. Beim
   Auflösen bleiben fertige Trupps frei. Für offene Aufträge dieser drei
   Typen gilt der manuelle Storno einschließlich Rückerstattung. Pioniere,
-  Sanitäter und Offiziere bleiben einzeln bestellbar.
+  und Sanitäter bleiben einzeln bestellbar.
 - Beim Überfahren der ganzen Zeile von HQ, Kaserne oder Waffenfabrik
   öffnet sich das jeweilige Menü. Die Zugplanung bleibt nach dem Bestellen
   offen und pausiert das Einzelspiel. Die Auswahl der letzten Vorlage gilt
@@ -1177,8 +1178,5 @@ bestellte Pioniere und Sanitäter ohne Zugbindung rücken hinter die
 laufende einzelne Einheit. Danach setzt die Kaserne den angefangenen
 Zug fort. Bestellter Ersatz folgt vor dem nächsten neuen Zug.
 
-Im Zugmenü und im Führungswechsel bestellt **Verluste ersetzen** alle
-noch fehlenden Mitglieder, zuerst den Offizier. Das Plus an der Zugzeile
-und die Karte zum Auffüllen beim führenden Offizier entfallen.
-Einzelbestellungen beim Offizier, die Zuweisung eines freien Offiziers
-und Vorlagen für neue Züge bleiben verfügbar.
+Im Zugmenü bestellt **Verluste ersetzen** alle noch fehlenden Mitglieder.
+Einzelbestellungen für den Zug und Vorlagen für neue Züge bleiben verfügbar.

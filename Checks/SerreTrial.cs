@@ -101,7 +101,7 @@ internal static class SerreTrial
                 Until(lost ? 1200 : 734);
                 Require(game.Finished && run.Stars==(lost ? 0 : 1),"Entscheidung "+test);
             }
-            Require(ledger.InitialCount==39 && ledger.Losses(game.Observe(player)).Lost==0,
+            Require(ledger.InitialCount==36 && ledger.Losses(game.Observe(player)).Lost==0,
                 "Zugauflösung ist kein Verlust");
         }
     }
@@ -113,7 +113,7 @@ internal static class SerreTrial
         var free=session.View.Members(group.Number).Last(p=>p.Kind==Kind.Infantry);
         Require(session.Match.Detach(session.Player,group.Number,[free.Id])==null,"eigener freier Trupp");
         Require(session.Match.Command(session.Player,[unit.Id],null)==null,"Einzelhalt");
-        session.Select([group.Leader!.Value],false);
+        session.Select(session.View.Members(group.Number).Select(p=>p.Id),false);
         session.Order(session.Selection,OrderKind.Capture,1);
         for (int i=0;i<16;i++) session.Step();
         var current=session.View;
@@ -130,7 +130,7 @@ internal static class SerreTrial
         var player=session.Player;
         var ledger=battle.Campaign!.Serre!;
         var start=session.View.Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id).ToHashSet();
-        Require(battle.Tick==0 && battle.Seed==1916 && start.Count==39 && ledger.InitialCount==39 &&
+        Require(battle.Tick==0 && battle.Seed==1916 && start.Count==36 && ledger.InitialCount==36 &&
             ledger.ChangedAt==null && ledger.Longest==0 && ledger.Recruited==0,"Start oder Neustart");
         List<string> commands=[],control=[],orders=[];
         Dictionary<int,PlatoonOrder> last=[];
@@ -139,7 +139,7 @@ internal static class SerreTrial
         {
             foreach (var group in session.View.Platoons.OrderBy(p=>p.Number))
             {
-                session.Select([group.Leader!.Value],false);
+                session.Select(session.View.Members(group.Number).Select(p=>p.Id),false);
                 if (click==null) session.Order(session.Selection,OrderKind.Capture,1);
                 else click(1);
                 Require(session.View.Platoons.Single(p=>p.Number==group.Number).Order is
@@ -168,7 +168,7 @@ internal static class SerreTrial
         }
         var end=session.View;
         var losses=ledger.Losses(end);
-        Require(end.Finished && orders.Count>0 && losses.Lost==39-end.Own.Count(p=>start.Contains(p.Id)) &&
+        Require(end.Finished && orders.Count>0 && losses.Lost==36-end.Own.Count(p=>start.Contains(p.Id)) &&
             ledger.Recruited-losses.LostRecruits==end.Own.Count(p=>p.Kind.GroundTroop() && !start.Contains(p.Id)),
             "Ergebnis und Verlustkonten");
         return $"SERRE-LAUF {player},{session.Difficulty},{end.DefaultAutonomy},{string.Join(' ',commands)},"+

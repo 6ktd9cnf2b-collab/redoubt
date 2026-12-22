@@ -121,7 +121,7 @@ Flanken ergeben acht Reihen. `OtherBalloonSetup` verbindet die erste
 mit der letzten Lage jeder Reihe. Die geführte Übung verwendet die
 Aufstellung von 10000. Der Ballon steht am Ende der Einheitenliste,
 damit die IDs der Trupps und der beiden Posten gleich bleiben.
-Der Offizier erhält ausschließlich die regulären Beobachtungen.
+Der Zug erhält ausschließlich die regulären Beobachtungen.
 
 [`MarchReport.Reference`](../Core/MarchExercise.cs) startet für jede
 Taktik eine eigene Sitzung mit der Aufstellung, Startseite, Startstufe
@@ -134,13 +134,12 @@ Sie setzen keine Bestzeiten und liefern keine Trainingsdaten.
 
 `Battle.RecordMarch` vergleicht die Sicherung vor und nach dem Aufstellen
 der Formation innerhalb desselben Schritts. Verlässt ein Trupp dabei
-die Sicherung, ist er zum Offizier zurückgekehrt.
+die Sicherung, ist er zum Zug zurückgekehrt.
 Einzelbefehle zwischen den Schritten und Verluste im anschließenden
 Gefecht zählen dabei nicht als Rückkehr. `OrderTicks` läuft ab dem
 ersten Positionsauftrag für Punkt 1 und bleibt ohne Auftrag leer.
 `Health` summiert die Lebenspunkte der ursprünglichen acht Trupps,
-`Strength` teilt sie durch ihre gemeinsame Anfangsstärke. Der Offizier
-ist zum Erfüllen des Auftrags erforderlich und zählt bei den Verlusten.
+`Strength` teilt sie durch ihre gemeinsame Anfangsstärke. Alle acht Trupps zählen gleich.
 
 Die [Vergleichsserie](../Checks/Exercises.cs) mit `--zugtaktik` nutzt
 dieselben Referenzen sowie auftragsorientiertes und überschlagendes
@@ -158,15 +157,14 @@ Mit `--zugtaktik --sprungwechsel` entstehen weitere 1.280 Läufe. Die
 CSV enthält zusätzlich die Zahl automatischer und abgeschlossener
 Sprünge, die Spielschritte in der Sprungformation und den Grund für
 den ersten automatischen Sprung. `MarchBound.AtPosts` prüft nach der
-Bewegung die Plätze der vorrückenden Gruppe und des Offiziers.
+Bewegung die Plätze der vorrückenden Gruppe und des Bezugstrupps.
 `MarchPast` zählt jede Ankunft nur einmal, auch beim Warten auf die
 Lageprüfung. Die abschließende Ankunft kann ohne Ablösung bleiben.
 
 [ExerciseProgress.cs](../Core/ExerciseProgress.cs) prüft den Zustand
 unmittelbar vor und nach einem Befehl sowie nach jedem Spielschritt.
 Abbruch der Vorschau, angenommener Modus und tatsächlich übernommene
-Felder bleiben getrennt. Für Führungswechsel erfasst `ObserveQueue`
-Bestellung und Storno auch zwischen zwei Schritten. Der Vergleich in
+Felder bleiben getrennt. Der Vergleich in
 `InputCounts` folgt dem [Spieltest](Spieltest.md#vergleich-mit-und-ohne-zugführung-für-41).
 Ein automatischer Durchlauf misst keine menschliche Entlastung.
 
@@ -217,7 +215,7 @@ die Startseite gebunden.
 - Für #23 und #24 liefert `lesson.Choices(view, busy)` erreichbare
   Zonen je freiem Trupp in fester Reihenfolge. Übergib nur die
   `BattleView` der handelnden Seite und bereits gebundene IDs. Auf der
-  Spielerseite gilt Stufe 4. Direkte Aufträge, Zugmitglieder, Offiziere
+  Spielerseite gilt Stufe 4. Direkte Aufträge, Zugmitglieder
   und Sanitäter bleiben ausgenommen. Hinweise, nächste Ereignisse und
   `LessonResult` gehören weder in die Eingabe noch in die Zielbewertung.
 - `Player` gehört immer zu `Human`. `Check` setzt `Regression` voraus.
@@ -291,7 +289,7 @@ die Startseite gebunden.
    der Auswahl. Die Liste `Orders` in [OrderBar.cs](../Game/OrderBar.cs)
    verknüpft Beschriftung, Kürzel und Hinweis. [ContextOrders.cs](../Game/ContextOrders.cs)
    ordnet die direkten Befehle und Menüeinträge je Auswahl den Bereichen
-   **Allgemein**, **Spezialfähigkeiten** und **Offizier** zu. Ordne M, U,
+   **Allgemein**, **Spezialfähigkeiten** und **Zug** zu. Ordne M, U,
    D, F, V, Z und T nach `Battle.SelectedGroundPlatoon` ein. Die Zielbuchstaben
    gehören in das Menü des jeweiligen Einnahmebefehls.
    [OrderLayout.cs](../Game/OrderLayout.cs) berechnet die Flächen für
@@ -366,7 +364,7 @@ bleibt stehen. Prüfe mit `--marsch` auch Gegenverkehr und geschützte Ziele.
 
 Bei `FormationRoute` darf ein Verwundeter den Platz seines mitlaufenden
 Sanitäters passieren. Sonst können beide einander bei jedem Schritt
-ausweichen. Sobald der Offizier seine **Position** erreicht hat,
+ausweichen. Sobald der Zug seine **Position** erreicht hat,
 gewichtet die Wegsuche für Nachzügler den Abstand zu Kameraden
 geringer. Die Prüfung auf bekannte Gefahren und die Abstände am Ziel
 bleiben erhalten. Die Posten müssen innerhalb des Zugradius erreichbar
@@ -383,26 +381,26 @@ erhalten. Prüfe Rückzug, Artillerie und den Übergang zum Nahkampf mit
 
 ## Grabenangriff
 
-`AssaultSelection` trennt je Zug die Offiziersauswahl oder den ganzen
+`AssaultSelection` trennt je Zug den vollständigen
 Zug von Einzelaufträgen. Rechtsklick oder Doppelklick übergibt das Grabenfeld.
 Nach ausdrücklicher Zielwahl übernimmt der Linksklick diese Aufgabe. Ohne
 Ziel wählt `G` die nächste erreichbare Linie. `Umschalt + G` übergibt
 alle Zugführer. Die Feueraufträge der Artillerie bleiben getrennt.
 
 Einzelne Sturmtrupps erhalten einen `TrenchOrder`. Bei `Mission.Assault`
-weist der Offizier den freien Mitgliedern über `Station` die Einstiege,
+weist der Zug den freien Mitgliedern über `Station` die Einstiege,
 Suchziele und Feuerstellungen zu. Beide Wege nutzen `AssaultPlace`,
 `MatchTrenchPositions` und `AssaultPath`. Gegen ein sichtbares MG
-setzt der Offizier eine Sicherung über `MarchContact` ein. Damit greifen
+setzt der Zug eine Sicherung über `MarchContact` ein. Damit greifen
 die Zielpriorität aus `ResolveCombat` und die Ausnahme für den Hauptteil
 aus `PassContact`.
 
 `TrenchSweep` speichert am Zugauftrag die verbundene Linie und die noch
 zu prüfenden Felder. Für die Suche zählen eigene Beobachter im Graben
 und die sichtbaren Kontakte der Seite. Ein neuer Verteidiger öffnet
-sein Feld wieder. Ein Ersatzoffizier übernimmt die Suche. Der Rückzug
+sein Feld wieder. Nach Verlusten setzt der übrige Zug die Suche fort. Der Rückzug
 ersetzt sie und beendet auch den Einsatz am MG. Der Gesamtrückzug
-löscht den Suchauftrag auch ohne Offizier.
+löscht den Suchauftrag auch ohne Zug.
 
 ## Hinterhalt
 
@@ -495,7 +493,7 @@ Der Schließknopf lässt die Auswahl und die Warteschlange bestehen.
 Die Baukarten kommen aus `Roster.Construction`. Die Gebäudeauswahl
 begrenzt Karten und Kurztasten. Der Spielkern prüft
 Gebäudetyp, Besitz und Fertigstellung zusätzlich. Die direkte Bestellung
-beim Offizier nutzt weiterhin die Kasernen. Für jedes Geschütz prüft
+beim Zug nutzt weiterhin die Kasernen. Für jedes Geschütz prüft
 `DeployGun` die freien Felder vor dem Tor. Die Fahrwege schließen
 `Scenario.RoughGround` auch an diagonalen Ecken aus. Ein Rechtsklick in
 `Session.Command` verlegt die Geschütze. Nur ein `FireOrder` kann im Stand
@@ -704,60 +702,39 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
 
 ## Züge und Sanitätsdienst
 
-- `Kind.PlatoonOnly()` gilt für Infanterie, Scharfschützen und Flammenwerfer.
-  Direkte Einzelaufträge scheitern in der Platzierung, in `Enqueue` und im
-  Netzwerkprotokoll. Die KI verwendet ebenfalls `PlanOfficer` und
-  `TrainForOfficer`. Die Kaserne erlaubt Pioniere, Sanitäter und Offiziere
-  weiterhin einzeln. Nach **Ausbilden** bleibt der aktuelle Entwurf im
-  Fenster. Die lokale Pause endet erst beim Schließen. `lastPreset` gehört
-  zur Partie. Nur ausdrücklich gespeicherte Vorlagen gehören in die Datei.
-- [Zugvorlagen](../Core/PlatoonPlans.cs) speichern das Soll für bis zu
-  zwölf Trupps. Die Kaserne hält pro geplantem Offizier einen eigenen
-  Auftrag. `UpdateTraining` entfernt die Reservierung und lässt
-  `FormPlatoon` die Trupps an derselben Kaserne einreihen, bevor der
-  nächste Auftrag Nachschub verbraucht. `PreviewPlatoon` prüft bei der
-  Übernahme freier Infanterie Sicht und Erreichbarkeit erneut.
-  Vorlagen gelten für neue Züge in der Kaserne oder bei freien Offizieren.
-- `TrainingLine.ActivePlatoon` hält den angefangenen Zug auch bei
-  Nachschubmangel oder eingeschobenen freien Pionieren und Sanitätern
-  fest. Nur die erste Einheit einer bezahlten Serie behält ihren Termin.
-  `Insert` trennt den Rest bei Bedarf ab und erhält die neuen Plätze
-  am Ende der Serie. `Start` zieht weitere Einzelbestellungen desselben
-  Zugs beim Ausbildungsbeginn vor. Nach freien Spezialisten und dem laufenden Zug
-  folgen Ersatzbestellungen und dann neue Züge. Kasernen arbeiten parallel.
-- [Führungswechsel](../Core/Succession.cs) prüft einmal pro Spielsekunde
-  führungslose Züge ohne Ersatz. `RefreshOffers` aktualisiert die
-  Vorschläge beim Öffnen des Dialogs auch ohne Spielschritt.
-  `AcceptOffer` prüft die Wahl erneut und aktualisiert konkurrierende
-  Vorschläge. Automatische Wechsel erfolgen nur im Spielschritt.
-  Ein freier Offizier im Übergaberadius braucht auch unter Beschuss
-  einen örtlichen Weg zu den Überlebenden. Für einen Anmarsch gilt
-  weiterhin die Prüfung auf bekannte Gefahren.
-  Beim Zusammenlegen zählt die gleiche Platzprüfung wie beim manuellen
-  Unterstellen. Nach jeder automatischen Übernahme muss der folgende
-  Zug die aktualisierte Lage sehen.
-- Der [Planer](../Game/PlatoonPlanner.cs) hält die Spielzeit während der
-  Eingabe an. Eigene Vorlagen und die Vorgabe für den Führungswechsel
-  liegen in `user://zugvorlagen.cfg`. Prüfläufe verwenden eigene Daten.
-  `--zuege` prüft den Spielkern, `--abnahme` den Planer und `--spiele`
-  die Übergabe im Übungsheft.
-- `Battle.Enlist` prüft die komplette Auswahl. Ein Zug besteht aus einem
-  Offizier und bis zu zwölf weiteren Einheiten. `GroupFor` vergibt für
-  alle Wege der Zugbildung die kleinste freie Nummer von 1 bis 10 je Seite.
-  Auch führungslose Züge behalten ihre Nummer. Vor der Wiedervergabe
-  storniert `RemovePlatoon` alle noch laufenden und wartenden Aufträge
-  der drei zuggebundenen Typen. `RefundTraining` erstattet wie beim
-  manuellen Storno die Hälfte der bezahlten Einheit. Sonstige Aufträge
-  verlieren die Zugbindung und behalten ihre Frist. Die Ziffer 0 wählt mit Z den zehnten Zug.
-  Erst das Loslassen eines einzeln gedrückten Z löst die Einnahme aus.
-- `Reinforce` bestellt alle von `BattleView.Missing` ermittelten Verluste
-  in einer Kaserne. Der Offizier steht an erster Stelle, sofern er fehlt
-  und weder bestellt noch unterwegs ist. Zugmenü und Führungswechsel
-  verwenden dafür denselben Befehl und dieselbe Kostenberechnung.
-  `TrainForOfficer` erlaubt weiterhin Einzelbestellungen.
+- [Platoons.cs](../Core/Platoons.cs) trennt die fortlaufende `Identity`
+  von der wiederverwendbaren Zugnummer. Nur `Identity` verbindet Folgebefehle
+  mit ihrer Formation. `Leader` verweist auf einen realen Bezugstrupp.
+  `WithAnchor` bevorzugt den Hauptteil und wechselt bei Ausfall oder
+  persönlicher Bindung. Der Bezugstrupp erhält keine zusätzlichen Spielwerte.
+- [PlatoonPlans.cs](../Core/PlatoonPlans.cs) prüft Vorlagen mit einem bis
+  zwölf Trupps. `PlanPlatoon` reserviert einen der zehn Plätze.
+  `Batch.Preparation` dauert acht Sekunden und kostet 100 Nachschub.
+  Nach der Vorbereitung ersetzt `StartPlatoon` den Plan durch seine
+  Truppaufträge. Erreichbare freie Infanterie kann sofort beitreten.
+  Bis zum ersten Mitglied zählt `Forming` den reservierten Platz mit,
+  die Formation bleibt aus der sichtbaren Liste ausgeblendet.
+- [Training.cs](../Core/Training.cs) lässt jede Kaserne unabhängig
+  arbeiten. Freie Pioniere und Sanitäter folgen der laufenden Einheit,
+  dann der angefangene Zug, Ersatz und neue Züge. `TrainForPlatoon`
+  bestellt einzelne Trupps. `Reinforce` bestellt nur noch offene Stellen.
+  `Missing` berücksichtigt ausgebildete und vorgemerkte Mitglieder.
   `Batch.NewSlots` zählt den Teil am Ende der Bestellung, der das Soll
   erhöht. Zuerst wird Ersatz ausgeliefert. Ein Storno beginnt am Ende.
   Beim Verlust der Kaserne entfallen nur die noch offenen neuen Plätze.
+- [Consolidation.cs](../Core/Consolidation.cs) prüft alle eigenen Züge
+  bei `PlayerAction.Consolidate`. Die kleinste zulässige Quelle wechselt
+  geschlossen zum größten passenden Ziel. Bei Gleichstand bleibt die
+  niedrigere Nummer bestehen. Die abgebende `Identity` entfällt auch in
+  gemeinsamen Folgebefehlen. Der Zielzug behält seine eigenen Befehle.
+  `WithRecruits` füllt passende Lücken. Nur wenn das Soll sonst über zwölf
+  läge, werden unreservierte Lücken anderer Trupptypen umgewidmet.
+  `CanJoin` beachtet die eigene Sicht einschließlich angekündigter
+  Einschläge. `Assemble` prüft den sicheren Wiederanschluss erneut.
+  Die Gegnerplanung prüft alle acht Spielsekunden die Zusammenlegung,
+  wenn ein Zug mit höchstens sechs Trupps offene Sollstellen hat.
+  `--zuege` prüft Auswahl, Bindungen, Reservierungen und Kosten beider
+  Seiten. `--abnahme` prüft die Aktion in der Zugliste.
 - `ArrangeDefence` plant innerhalb des festen Kreises um `Order.Goal`.
   Es gelten die bekannten Hindernisse aus der eigenen `BattleView`.
   `DefenceHouse` kennzeichnet bei Zugmitgliedern einen vorübergehenden
@@ -779,7 +756,7 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   im HUD `BattleView.BayonetActive`. Für Schüsse gibt es einen getrennten
   Zufallsstrom. Nahkampfverluste gehen vor der Granatenprüfung in dieselbe
   Schadensliste wie alle anderen Verluste des Schritts.
-- `SelectedPlatoon` erkennt den Offizier allein oder genau den ganzen Zug.
+- `SelectedPlatoon` erkennt genau den ganzen Zug, auch mit einem letzten Mitglied.
   Für M, U, D, F, V, Z und T verwenden Befehlsleiste, Spielkern und Übungsauswertung
   `PlatoonOrder.MissionFor` und `SelectedGroundPlatoon`. Bei T erhalten auch
   ausgewählte Flugzeuge ihren Rückflug. Der Rechtsklick bleibt kontextabhängig
@@ -788,8 +765,8 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   `TargetAction.Position` läuft wie **M** über `Battle.Order`.
 - Bei `Mission.Cover` reserviert `ArrangeCover` einzelne Plätze über
   `Piece.Station`. Der Zug hält diese Plätze ohne erneutes Sammeln beim
-  Offizier. Nur ein einzelnes D endet über `UpdatePositionOrder`. Prüfe
-  in `--zuege` die 13 Einheiten vor dem deutschen HQ auf Serre und mit
+  Zug. Nur ein einzelnes D endet über `UpdatePositionOrder`. Prüfe
+  in `--zuege` die zwölf Trupps vor dem deutschen HQ auf Serre und mit
   `--headless -- --walzentest` die Schaltfläche und das Tastenkürzel.
 - [PlatoonCommands.cs](../Core/PlatoonCommands.cs) trennt `PlatoonAttack`
   und `PlatoonPause` von persönlichen Befehlen. F nutzt die reguläre
@@ -822,7 +799,7 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Regeln fest. `RetreatToPost` reserviert das Ziel während des Marsches.
   `RetreatPath` gilt für Bewegung und Vorschau. `ReturnToLine` vergibt
   Grabenplätze zuerst an Infanterie, Scharfschützen und Flammenwerfer,
-  danach an Offiziere, Sanitäter und Pioniere. Alle nutzen auch die
+  danach an Sanitäter und Pioniere. Alle nutzen auch die
   hinteren Gräben. Erst danach sucht [ReservePosition](../Core/RetreatCover.cs)
   freie Bunker, Trichter und stehende Häuser nach Abstand zum eigenen
   Graben. Fehlt jede Deckung, hält der Trupp die Stellung im Liegen.
@@ -841,15 +818,12 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Sicherung, Einschläge und Zugsicht mit [Retreat.cs](../Checks/Retreat.cs).
   Der Zug besitzt einen Auftrag, jedes Mitglied ein
   eigenes Feld in `Station`. Das lässt `Target` und `Assignment` für
-  Einzelbefehle frei. Bei Führungsverlust entfallen die Zugziele der
-  Mitglieder. Der Zug selbst behält seinen letzten Auftrag für die Übergabe.
-- Beim Infanteriemassenangriff in Serre zählen ab Version 3 je zwölf
-  Trupps und ein Offizier zum Zug. Die früheren Aufstellungen für
-  Version 1 und die Trainingsvarianten der Version 2 behalten ihre Größe.
+  Einzelbefehle frei. Bei Verlusten bleiben Auftrag und Folgebefehle am Zug.
+- Beim Infanteriemassenangriff in Serre treten drei Züge zu je zwölf
+  Trupps an. Der Vergleich ohne Zugbindung nutzt dieselbe Aufstellung.
 - Wiederanschluss und Vorschau verwenden `FormationRoute`. Die Suche
   beschränkt jeden Schritt anhand der eigenen `BattleView`. Bei einem
   gesperrten Weg darf kein zweiter Versuch diese Beschränkung aufheben.
-  Ein Ersatzoffizier schließt zu einem überlebenden Mitglied auf.
 - `PlanContact` bewertet die eigene Sicht vor dem Verteilen der Zugplätze.
   `Platoon.Contact` enthält den Gegner eines Umwegs oder einer Sicherung.
   Eine leere Mitgliederliste steht für den Umweg. `Returning` bleibt bis
@@ -870,15 +844,15 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   mit mehr schussbereiten Trupps sichert zuerst.
 - Die vorgehende Gruppe erhält erst dann neue `Station`-Felder, wenn
   für alle verschiedene erreichbare Plätze gefunden sind. Die Mitte
-  bleibt für den Offizier frei. `BoundStep` begrenzt Wegsuche und
+  bleibt für den Zug frei. `BoundStep` begrenzt Wegsuche und
   Vorschau auf sechs Felder um den hinteren Bezugspunkt und schließt
   Gräben und angekündigte Einschläge aus. Die stehende Gruppe behält
   ihre Plätze und die normale Zielwahl. `PassContact` gilt hier nicht.
-- Erst nach Ankunft der vorgehenden Gruppe und des Offiziers tauscht
+- Erst nach Ankunft der vorgehenden Gruppe und des Bezugstrupps tauscht
   `ArrangeBound` die Rollen. Bleibt ein Sprung acht Sekunden lang
   unvollständig, fällt der Zug auf die normale Formation zurück und
   prüft frühestens drei Sekunden später einen neuen Sprung. Einzelbefehle,
-  Führungsverlust und Herauslösen beenden einen betroffenen Sprung sofort.
+  der Ausfall des Bezugstrupps und Herauslösen beenden einen betroffenen Sprung sofort.
   Bei Annäherung an eine Kontrollzone übernimmt wieder die Zielwache.
 - `PrepareAid` reserviert Patienten vor der Bewegung. `Heal` kontrolliert
   die tatsächliche Entfernung danach. Die Entscheidung je Sichtkontakt
@@ -902,18 +876,18 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
 `AssessContact` ermittelt aus der eigenen Sicht, welche Handlungen
 zulässig sind. Ein freier Weg erlaubt den Weitermarsch. Bei Gefahr
 für die Route kommt ein Umweg infrage. Liegen bereits Zugmitglieder
-in gegnerischer Reichweite, prüft der Offizier stattdessen eine
+in gegnerischer Reichweite, prüft der Zug stattdessen eine
 Sicherung. Die Obergrenzen von drei bzw. sieben zusätzlichen Schritten,
 die Mindeststärke, die freie Rückroute und die Sperre einer zweiten
 Sicherung gelten vor der Bewertung. Bei mehreren Gegnern, unmittelbar
-am Ziel oder bei einem gefährdeten Offizier entfällt die Sicherung.
+am Ziel oder bei einem gefährdeten Zug entfällt die Sicherung.
 
 [`MarchDecision.Compare`](../Core/MarchDecision.cs) vergleicht den
 gemeinsamen Kampf mit der zulässigen Alternative. Die kleinere Punktzahl
 gewinnt. Bei Gleichstand darf der gesamte Zug ausweichen, eine Aufteilung
 unterbleibt. Die Werte dienen dem Spielabgleich.
 
-Für `Flexible` und `Objective` prüft der Offizier bei einem vorgesehenen
+Für `Flexible` und `Objective` prüft der Zug bei einem vorgesehenen
 Kampfhalt mit oder ohne Deckung zusätzlich einen ersten Sprung. Solange
 ein Umweg, eine Sicherung oder deren Rückkehr läuft, entfällt der Sprung.
 Die direkte Route muss noch mindestens fünf Schritte lang sein. Bei
@@ -929,7 +903,7 @@ länger als acht Sekunden gehen, entfällt der Vorschlag. `BoundEstimate`
 enthält die Zahl der Gegner am Weg, die Gefährdung des Ziels, gedeckte
 Plätze und die Wartezeit. Letztere ist die zusätzliche Zeit bis zur
 Ankunft des langsamsten Trupps gegenüber zwei direkten Schritten des
-Offiziers. `CompareBound` verlangt einen kleineren Aufwand als beim
+Bezugstrupps. `CompareBound` verlangt einen kleineren Aufwand als beim
 Kampfhalt. Das Zugmenü zeigt die Wahl und die günstigste Alternative.
 
 | Möglichkeit | Aufwand |
@@ -947,33 +921,33 @@ Die Vorgaben **Geschlossen** und **Überschlagend** umgehen diese Wertung.
 
 Bei **Flexibel** und **Auftragsorientiert** prüft `PlanContact` auch
 laufende Umwege und Sicherungen. Für einen zweiten Gegner zählt der
-tatsächliche Weg des Offiziers aus `FormationRoute`. Bei blockierter
+tatsächliche Weg des Zugs aus `FormationRoute`. Bei blockierter
 Bewegung dient die geplante Route um den ersten Kontakt als Ersatz.
 Bedroht der zweite Gegner den Weg, endet der Umweg oder die Sicherung
 kehrt zurück. `AssessContact` berücksichtigt dabei beide Wege. Bei
 mehreren Kontakten hat der Gegner am Ziel für die Eskorte Vorrang,
 außer bei unmittelbarer Gefahr von vorn. Beim gemeinsamen Kampf vor
-einem verteidigten Ziel wartet der Offizier auch bei schrägem Anmarsch.
+einem verteidigten Ziel wartet der Zug auch bei schrägem Anmarsch.
 Nach der Zielwache darf ein weiterer freier, kampffähiger Trupp zuerst
 einen Platz in der Formation wählen. Plätze außerhalb der Reichweite
 zum Posten kosten ihn 24 zusätzliche Punkte. Diese Hilfe bei der
 Platzwahl entfällt bei einer eiligen Einnahme und während einer Sicherung.
 
-Bei zurückkehrender Sicherung kann `Regroup` den Offizier vor einer
+Bei zurückkehrender Sicherung kann `Regroup` den Zug vor einer
 bedrohten Strecke warten lassen. Voraussetzung sind mehr als vier
 Wegschritte, ein sicherer Standort und mehrere Gegner oder ein
 verteidigtes Ziel. Eine dringende Einnahme hat Vorrang. `WaitUntil`
 gehört zur zurückkehrenden Sicherung. Die Frist beginnt pro Sicherung
 nur einmal. Sie beträgt fünf Sekunden bei **Flexibel** und drei bei
-**Auftragsorientiert**. Während der Rückkehr darf der Offizier keine
+**Auftragsorientiert**. Während der Rückkehr darf der Zug keine
 zweite Sicherung abstellen.
 
 Während des Sprungs hält `ReviewBound` die Rollen fest. Eine unmittelbare
-Gefahr für den Offizier oder seinen Platz sowie ein angekündigter
+Gefahr für den Zug oder seinen Platz sowie ein angekündigter
 Einschlag auf die Gruppe oder ihre Plätze brechen den automatischen
-Sprung ab. Bei Ankunft prüft der Offizier erneut alle Möglichkeiten.
+Sprung ab. Bei Ankunft prüft der Zug erneut alle Möglichkeiten.
 Für die Ablösung berechnet `ArrangeBound` Plätze, Wege, Verzögerung
-und Aufwand neu. Hier zählt der Weg des Offiziers bis zur bisherigen
+und Aufwand neu. Hier zählt der Weg des Zugs bis zur bisherigen
 vorderen Linie. Erst nach der Entscheidung tauschen die Gruppen ihre
 Rollen. Bei freiem Weg sichert der Zug noch eine Sekunde ab
 (`MarchBound.ClearSince`). Ein neuer Kontakt beendet diese Wartezeit.
@@ -985,13 +959,13 @@ sinkt der Aufwand für den Kampf pro weiterem vollen Infanterietrupp um
 einen Punkt. Die Reserve umfasst einsatzfähige Kampftrupps im
 Führungsradius. Neue Ausbildungsplätze zählen nicht als Ausfälle.
 `ScreenCandidates` prüft den Weg zum ersten sicheren Wegpunkt des
-Offiziers. Je zehn fehlende Prozentpunkte Gesundheit erhöhen das Risiko
+Bezugstrupps. Je zehn fehlende Prozentpunkte Gesundheit erhöhen das Risiko
 um einen Punkt. Pioniere erhalten sieben Zusatzpunkte, Scharfschützen
 ohne Deckung oder in gegnerischer Reichweite fünf. Die Auswahl bewertet
 je Trupp das Risiko, die halbe Rückwegzeit und den Deckungsabzug.
 Bei gleichem Wert hat Infanterie Vorrang, danach die kleinere ID.
 Eine begonnene Sicherung behält ihre Besetzung. Neue Gefahr kann sie
-beenden. Der tatsächliche Rückweg richtet sich immer nach dem Offizier.
+beenden. Der tatsächliche Rückweg richtet sich immer nach dem Zug.
 
 `Platoon.Decision` speichert die Bewertung zum Entscheidungszeitpunkt.
 Sie ist nur der eigenen Seite zugänglich. Die unveränderliche
@@ -1009,7 +983,7 @@ Modellübergabe der freien Trupps bleibt unverändert.
   Neuzugänge. `SetAutonomy` ohne Auswahl ändert die Vorgabe. Bei einer
   Auswahl entfernt die Stufe `null` nur deren Ausnahmen. `Session.Restart`
   übernimmt die Vorgabe und löst die Bindung an alte Trupp-IDs.
-- `Deploy` übergibt die bestellten Zugmitglieder ihrem Offizier.
+- `Deploy` übergibt die bestellten Zugmitglieder ihrem Zug.
   Die Verteilung freier Spezialisten und der Rückzug über `Posting`
   bleiben davon unabhängig.
 - Nur freie eigene Bodentrupps der höchsten Stufe dürfen delegierte Ziele
@@ -1035,7 +1009,7 @@ Modellübergabe der freien Trupps bleibt unverändert.
 
 [SerreJournal](../Core/SerreJournal.cs) trennt den dauerhaften Bericht
 vom laufenden Gefecht. `JournalUnit.Number` bezeichnet einen fiktiven
-Trupp oder die Führung. Die interne `Piece.Id` gilt immer nur für einen
+Trupp. Die interne `Piece.Id` gilt immer nur für einen
 Einsatz. `Roster` leitet Rückkehrer, Ersatz und Ablösung in fester
 Reihenfolge aus dem ersten Abschluss ab. Diese Reihenfolge und die
 Schwellenwerte gehören zum Speicherformat. Bei Änderungen Version
@@ -1151,14 +1125,12 @@ die spezielle [Zugplanung](../Core/SerrePlanner.cs). Sie erhält die eigene Sich
 die öffentliche Haltezeit und die verbleibenden Missionstakte. Die
 Planungstermine von `BattlePlanner.Play` bleiben erhalten.
 
-- B hat Vorrang. Die KI prüft den Weg des Offiziers bis zur Grabenmitte.
+- B hat Vorrang. Die KI prüft den Weg des Zugs bis zur Grabenmitte.
   Für die Ankunft zählt das erste wertende Feld auf dieser Route.
   `Battle.ArrivalTicks` berücksichtigt die nächste mögliche Bewegung und
   das Gelände. Sichtbare feste Hindernisse sperren Wege. Gefechte und
   Gedränge können die tatsächliche Ankunft verzögern.
-- Ein Zug braucht einen einsatzfähigen Offizier. Ein Ersatzoffizier
-  übernimmt die Führung erst bei der Übergabe vor Ort. Die normale
-  Bestellung bei der Kaserne gilt weiterhin. Die Kampfkraft berücksichtigt
+- Ein Zug bleibt bis zum letzten Trupp handlungsfähig. Die Kampfkraft berücksichtigt
   Gesundheit und Waffentyp. Nachrückende Zugmitglieder zählen zur Hälfte.
   Rekruten zählen erst nach Abschluss ihrer Ausbildung.
 - Vorrang haben Züge, die eine laufende Einnahme noch stören können.
@@ -1406,7 +1378,7 @@ nimmt die Schussposition nur aus den eigenen und den aufgeklärten Einheiten.
 Bei verdecktem MG bleibt der unbestimmte Trefferklang am sichtbaren Ziel.
 
 Die nächste betroffene Einheit bestätigt einen geänderten Befehl. Bei
-einem Zugauftrag spricht der Offizier. Bewegungsziele, Vorrücken,
+einem Zugauftrag spricht der Zug. Bewegungsziele, Vorrücken,
 Patrouille, Rückzug und der Weg zur Deckung oder zur Zone nutzen die
 sechs Bewegungsrufe. Die übrigen Befehle nutzen fünf Bestätigungen.
 Beide Spuren teilen sich die Sprechpause, damit sie sich nicht überlagern.
@@ -1596,7 +1568,7 @@ noch in einem eigenen Vollbildbereich anzeigt.
 `--kasernen` setzt im isolierten Aufbau `Drill` mit drei freien Starttrupps
 und unbegrenztem Nachschub fertige Kasernen jeweils ein oder zwei Felder
 vor die eigene Linie sowie in die Baubereiche der Kartenziele. Der Test
-bildet an jedem Standort je einen Offizier mit fünf und mit zehn
+bildet an jedem Standort je einen Zug mit fünf und mit zehn
 Infanterietrupps aus. Er prüft die abgeschlossene Ausbildung, Zugbindung
 und getrennte Halteplätze.
 
@@ -1611,7 +1583,7 @@ als kleine, gezielte Tests in die Standardprüfung.
 der Alliierten. `--autonomie` spielt jedes Gegnerprofil gegen eine
 fest vorgegebene Spielereröffnung auf beiden Seiten. Die Bilanz bezieht
 sich dabei auf den Computergegner. Der Spielertest bestellt in einer
-Kaserne zwei Offiziere mit je acht Trupps und löst die Züge nach
+Kaserne zwei Züge mit je acht Trupps und löst die Züge nach
 der Ausbildung für die Bewegung auf Stufe 4 auf. Die Zahl gibt
 jeweils die Anzahl der Startwerte ab 1916 an. Die gezeigten Aufrufe
 `--liga 10`, `--spiegel 40` und `--autonomie 20` spielen je 240 Partien.
@@ -1734,10 +1706,9 @@ Flaggenfarben, Schatten und Bewegung anschließend in Godot.
 
 [service.py](../art/service.py) erzeugt für `Service.glb` in drei
 Detailstufen die sechs Uniformvarianten, Tasche, Armbinde und die
-Requisite des Offiziers. `--benchmark --ausstattung` zeigt die Varianten
+Requisite des Bezugstrupps. `--benchmark --ausstattung` zeigt die Varianten
 beider Seiten. `--front --vergleich --zuege` ersetzt bei unverändert
-46 Bodeneinheiten je zwei Rekruten beider Seiten durch einen Offizier
-und einen Sanitäter und erteilt zwei vollen Zügen einen Auftrag.
+Bodeneinheiten durch Sanitäter und erteilt zwei vollen Zügen einen Auftrag.
 
 In `Effects.glb` folgen die drei Bajonettmodelle der Animation der
 getragenen Requisite. Der Schlüssel für den Oberkörper enthält den

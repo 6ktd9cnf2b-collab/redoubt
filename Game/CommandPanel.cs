@@ -21,7 +21,10 @@ public partial class Main
     internal Rect2 FoldButton => new(folded ? 0 : Rail-38,Header+5,30,25);
     internal Rect2 GroupButton(int i) => new(8+i%2*(GroupWidth+4),Header+35+i/2*GroupStep,GroupWidth,GroupStep-4);
     internal Rect2 ClearButton(int i) => new(GroupButton(i).End.X-18,GroupButton(i).Position.Y,18,18);
-    private float ListTop => GroupButton(Session.GroupCount-1).End.Y+60;
+    private float ListHeader => GroupButton(Session.GroupCount-1).End.Y+60;
+    private bool CanConsolidate => FirstBuilding>0 && !Location.IsJournal;
+    private float ListTop => ListHeader+(CanConsolidate ? 28 : 0);
+    internal Rect2 ConsolidateButton => new(8,ListHeader,Rail-17,24);
     private const float BuildingHeading = 25;
     private int FirstBuilding => view.Platoons.Length;
     private int EntryCount => FirstBuilding+BuildingRows.Count;
@@ -31,8 +34,8 @@ public partial class Main
         return new(8,ListTop+RowStep*row+gap,Rail-17,RowStep-3);
     }
     internal int RowCount => Math.Max(1,(int)((BottomEdge-ListTop-4-(FirstBuilding>0 ? BuildingHeading : 0))/RowStep));
-    private Rect2 AllButton => new(Rail-66,ListTop-55,58,21);
-    private Rect2 PageButton(int i) => new(Rail-66+i*31,ListTop-27,27,22);
+    private Rect2 AllButton => new(Rail-66,ListHeader-55,58,21);
+    private Rect2 PageButton(int i) => new(Rail-66+i*31,ListHeader-27,27,22);
     private readonly record struct BuildingRow(Kind Kind, Piece? Site, int Number)
     {
         internal string Action => Kind switch
@@ -286,19 +289,26 @@ public partial class Main
                 Line(c-new Vector2(4,-4),c+new Vector2(4,-4),cross,1.6f);
                 Strip(new(x+5,y+32),rect.Size.X-10,members.Sum(p=>p.Health),members.Sum(p=>p.Stats.Health));
             }
-            Text("Mit + speichern",9,ListTop-40,12,Muted);
+            Text("Mit + speichern",9,ListHeader-40,12,Muted);
             Fill(AllButton,AllButton.HasPoint(cursor) ? Hover : Slate);
             Frame(AllButton,Trim);
-            Text("Mobil  Q",AllButton.GetCenter().X,ListTop-40,12,Ivory,true);
-            Line(new(8,ListTop-31),new(Rail-8,ListTop-31),Trim);
+            Text("Mobil  Q",AllButton.GetCenter().X,ListHeader-40,12,Ivory,true);
+            Line(new(8,ListHeader-31),new(Rail-8,ListHeader-31),Trim);
             if (Location.IsWinter && FirstBuilding==0 && !Location.IsJournal)
             {
-                Text("MARSCHZUSTAND",9,ListTop-12,12,Brass);
+                Text("MARSCHZUSTAND",9,ListHeader-12,12,Brass);
                 int tired=view.Own.Count(p=>p.Exhausted);
                 Text($"Erschöpft   {tired}",9,ListTop+9,13,tired>0 ? Brass : Ivory);
                 Text("Gold · Wärmestube",9,ListTop+28,12,Muted);
             }
-            else Text(firstRow<FirstBuilding ? "ZÜGE" : Location.IsJournal ? "ABLÖSUNG" : "GEBÄUDE",9,ListTop-12,12,Brass);
+            else Text(firstRow<FirstBuilding ? "ZÜGE" : Location.IsJournal ? "ABLÖSUNG" : "GEBÄUDE",9,ListHeader-12,12,Brass);
+            if (CanConsolidate)
+            {
+                var button=ConsolidateButton;
+                Fill(button,button.HasPoint(cursor) ? Hover : Slate);
+                Frame(button,Trim);
+                PlatoonText("Automatisch zusammenlegen",button.GetCenter().X,button.End.Y-8,11,Ivory,true);
+            }
             if (entries > RowCount)
             {
                 for (int i=0; i<2; i++)
@@ -436,6 +446,18 @@ public partial class Main
         }
         if (right && !click.ShiftPressed)
             return true;
+        if (!right && CanConsolidate && ConsolidateButton.HasPoint(cursor))
+        {
+            Choose(null);
+            int before=view.Platoons.Length;
+            var report=session.Submit(new(PlayerAction.Consolidate));
+            view=session.View;
+            RecordInput(view.Tick,"Automatisch zusammenlegen",[],report ?? "Vorgemerkt",
+                rejected:report!=null && view.Platoons.Length==before);
+            routes.Clear();
+            Notify(report ?? "Zusammenlegung vorgemerkt");
+            return true;
+        }
         if (!right && AllButton.HasPoint(cursor))
             SelectMobile();
         if (!right && EntryCount>RowCount)
@@ -453,9 +475,16 @@ public partial class Main
         {
             Choose(null);
             var group=view.Platoons[index];
-            bool succession=group.Leader==null && !click.ShiftPressed && PlatoonButton(SidebarRow(index-firstRow)).HasPoint(cursor);
-            PickPlatoon(group.Number,click.ShiftPressed,!succession && click.DoubleClick);
-            if (succession) OpenSuccession(group);
+            if (ReinforceButton(SidebarRow(index-firstRow)).HasPoint(cursor) && view.Missing(group).Any())
+            {
+                var cost=ReplacementCost(view.Missing(group).ToArray());
+                var error=session.Submit(new(PlayerAction.Reinforce,group.Number));
+                RecordInput(view.Tick,"Verluste ersetzen",view.Members(group.Number).Select(p=>p.Id),error ?? "OK",training:true);
+                view=session.View;
+                Notify(error ?? $"Zug {group.Number} · Ersatz {(duel==null ? "bestellt" : "vorgemerkt")} · {cost}");
+                return true;
+            }
+            PickPlatoon(group.Number,click.ShiftPressed,click.DoubleClick);
         }
         else
         {

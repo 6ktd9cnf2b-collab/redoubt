@@ -272,14 +272,14 @@ internal static class PozieresChecks
             Step(game,16);
             var cells=Map.Board.Cells().Where(c=>Map.Board.Open(c) && !Map.Board.Trenches.Contains(c) &&
                 (22-c.Y)*sign>=2 && (22-c.Y)*sign<=5 && Math.Abs(c.X-39)<=3)
-                .OrderBy(c=>c.Distance(new(39,22-2*sign))).Take(13).ToArray();
-            var ids=cells.Select((c,i)=>Add(game,side,i==0 ? Kind.Officer : Kind.Infantry,c).Id).ToArray();
+                .OrderBy(c=>c.Distance(new(39,22-2*sign))).Take(12).ToArray();
+            var ids=cells.Select((c,i)=>Add(game,side,Kind.Infantry,c).Id).ToArray();
             var target=new Cell(39,22+3*sign);
             Check(game.Enlist(side,ids)==null && game.DirectPlatoon(side,1,Mission.Position,target)==null,"Gartenmarsch");
             Step(game,180);
             var end=game.Observe(side).Members(1).ToArray();
-            Check(end.Length==13 && end.All(p=>p.Cell.Within(target,Platoon.Radius)) &&
-                end.Single(p=>p.Kind==Kind.Officer).Cell==target,$"Zug durch Garten {side} {count}");
+            Check(end.Length==12 && end.All(p=>p.Cell.Within(target,Platoon.Radius)) &&
+                end.Any(p=>p.Cell==target),$"Zug durch Garten {side} {count}");
         }
     }
 
@@ -379,7 +379,7 @@ internal static class PozieresChecks
             int dx=side==Blue ? 1 : -1;
             var at=cover ? new Cell(34,27) : new Cell(36,27);
             var victim=Add(game,side.Other(),Kind.Infantry,at);
-            if (led) Add(game,victim.Side,Kind.Officer,new(at.X,at.Y+2));
+            if (led) game.Enlist(victim.Side,[victim.Id,Add(game,victim.Side,Kind.Infantry,new(at.X,at.Y+2)).Id]);
             Add(game,side,Kind.Nest,new(at.X-3*dx,at.Y));
             if (second) Add(game,side,Kind.Nest,new(at.X-4*dx,at.Y));
             Step(game,1);

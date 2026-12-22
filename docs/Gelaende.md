@@ -328,7 +328,10 @@ bei 1024 × 640 Pixeln. Sie stehen unter der MIT-Lizenz dieses Projekts.
 | [Feldartillerie wartet auf Munition](screenshots/spiel/feuerpause.png) | 17. Dezember 2026 | `--abnahme` | `Pozières-Feuerpause.png` |
 | [Mauszeiger beim Versorgen](screenshots/spiel/versorgen.png) | 20. Dezember 2026 | `--spiele` | `sanitaetsdienst-Blue-Versorgen.png` |
 | [Zugauswahl in Serre](Serre-Auswahl.png) | 20. Dezember 2026 | `--spiele` | `infanteriemassenangriff-Blue-Zug.png` |
-| [Sprungwechsel in Serre](screenshots/spiel/ueberschlagend.png) | 20. Dezember 2026 | `--spiele` | `sprungwechsel-Blue-Beginn.png` |
+| [Zugvorlage in der Kaserne](screenshots/spiel/zugvorlage.png) | 22. Dezember 2026 | `--abnahme` | `Beaumont-Hamel-Zugvorlage.png` |
+| [Zusammengelegter Zug](screenshots/spiel/zug-zusammengelegt.png) | 22. Dezember 2026 | `--abnahme` | `Zusammengelegt.png` |
+| [Ersatz in der Zugzeile](screenshots/spiel/zug-ersatz.png) | 22. Dezember 2026 | `--spiele` | `fuehrungswechsel-Blue-Weiterführen.png` |
+| [Sprungwechsel in Serre](screenshots/spiel/ueberschlagend.png) | 22. Dezember 2026 | `--spiele` | `sprungwechsel-Blue-Beginn.png` |
 | [Spielauswahl](screenshots/spiel/spielauswahl.png) | 16. Dezember 2026 | `--sommetest` | `Start.png` |
 | [Tonregler](screenshots/spiel/ton.png) | 16. Dezember 2026 | `--sommetest` | `Ton.png` |
 | [Taktische Karte](screenshots/spiel/taktische-karte.png) | 17. Dezember 2026 | `--sommetest` | `Karte.png` |

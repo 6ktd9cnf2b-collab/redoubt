@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Redoubt;
 
-// A number belongs to a fictional squad (or its officer), never to a battle's
+// A number belongs to a fictional squad, never to a battle's
 // transient Piece.Id. Store only completed results. Rebuild the next roster
 // from that immutable checkpoint, even on a restart or after loading a save.
 public sealed record JournalUnit(int Number,Kind Role,int Health,int Tours=0)
@@ -13,14 +13,16 @@ public sealed record JournalUnit(int Number,Kind Role,int Health,int Tours=0)
     public bool Available => Health*4>=Role.Info().Health;
     public bool Relief => Number>=20;
     public bool Replacement => Number>8;
-    public string Mark => (Role==Kind.Officer ? "F" : "T")+Number.ToString("00");
+    public string Mark => "T"+Number.ToString("00");
 }
 
 public sealed record JournalReport(bool Won,bool Withdrawn,ImmutableArray<JournalUnit> Units)
 {
     public int Saved => Units.Count(p=>!p.Lost);
     public int Lost => Units.Length-Saved;
-    public bool NeedsRelief => Units.Count(p=>p.Available)<6 || !Units.Single(p=>p.Role==Kind.Officer).Available;
+    // A completed v1 attack must still reconstruct its original defence roster.
+    internal bool LegacyRelief { get; init; }
+    public bool NeedsRelief => LegacyRelief || Units.Count(p=>p.Available)<6;
     public string Result => Won ? "Auftrag erfüllt" : Withdrawn ? "Zurückgezogen" : "Auftrag verfehlt";
 }
 
@@ -32,10 +34,10 @@ public sealed record SerreJournal(JournalReport? Attack=null,JournalReport? Defe
     public static ImmutableArray<JournalUnit> Roster(JournalReport? previous)
     {
         JournalUnit Fresh(int number,Kind kind=Kind.Infantry) => new(number,kind,kind.Info().Health);
-        if (previous==null) return [Fresh(1,Kind.Officer),..Enumerable.Range(2,7).Select(i=>Fresh(i))];
+        if (previous==null) return [..Enumerable.Range(1,8).Select(i=>Fresh(i))];
         var team=previous.Units.Where(p=>p.Available).Select(p=>p with
             { Health=Math.Min(p.Role.Info().Health,p.Health+p.Role.Info().Health/4) }).ToList();
-        if (team.All(p=>p.Role!=Kind.Officer)) team.Insert(0,Fresh(9,Kind.Officer));
+        if (previous.LegacyRelief) team.Insert(0,Fresh(9));
         for (int n=10;team.Count<5;n++) team.Add(Fresh(n));
         if (previous.NeedsRelief) team.AddRange([Fresh(20),Fresh(21),Fresh(22)]);
         return [..team];
@@ -50,8 +52,8 @@ public sealed record SerreJournal(JournalReport? Attack=null,JournalReport? Defe
         return run.Previous==Attack ? this with { Defence=report } : this;
     }
 
-    public string Encode() => JsonSerializer.Serialize(new Save(1,Pack(Attack),Pack(Defence)));
-    private sealed record Save(int Version,int[]? Attack,int[]? Defence);
+    public string Encode() => JsonSerializer.Serialize(new Save(2,Pack(Attack),Pack(Defence),Attack?.LegacyRelief==true));
+    private sealed record Save(int Version,int[]? Attack,int[]? Defence,bool LegacyRelief=false);
     private static int[]? Pack(JournalReport? result) => result==null ? null :
         [result.Won ? 1 : result.Withdrawn ? 2 : 0,..result.Units.Select(p=>p.Health)];
 
@@ -60,19 +62,31 @@ public sealed record SerreJournal(JournalReport? Attack=null,JournalReport? Defe
         if (text.Length>2048) return null;
         try
         {
-            if (JsonSerializer.Deserialize<Save>(text) is not { Version:1 } data) return null;
+            if (JsonSerializer.Deserialize<Save>(text) is not { Version:1 or 2 } data) return null;
             if (data.Attack==null) return data.Defence==null ? new() : null;
-            var first=Read(data.Attack,null);
+            var first=Read(data.Attack,null,data.Version==1);
             if (first==null) return null;
+            if (data.Version==1 ? !first.Units[0].Available : data.LegacyRelief)
+            {
+                if (first.Units[0].Available) return null;
+                first=first with { LegacyRelief=true };
+            }
             if (data.Defence==null) return new(first);
-            return Read(data.Defence,first) is { } second ? new(first,second) : null;
+            return Read(data.Defence,first,data.Version==1) is { } second ? new(first,second) : null;
         }
         catch (JsonException) { return null; }
     }
 
-    private static JournalReport? Read(int[] data,JournalReport? previous)
+    private static JournalReport? Read(int[] data,JournalReport? previous,bool legacy)
     {
         var roster=Roster(previous);
+        // F01/F09 used a maximum of 85. Preserve the fraction of health
+        // and the old threshold for availability in both saved reports.
+        if (legacy && data.Length>1)
+        {
+            if (data[1] is <0 or >85) return null;
+            data[1]=Math.Min(roster[0].Health,data[1]*Kind.Infantry.Info().Health/85);
+        }
         if (data.Length!=roster.Length+1 || data[0] is <0 or >2 || previous!=null && data[0]==2 ||
             roster.Where((p,i)=>data[i+1]<0 || data[i+1]>p.Health).Any()) return null;
         return Finish(roster,data[0]==1,data[0]==2,i=>data[i+1]);

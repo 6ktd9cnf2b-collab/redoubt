@@ -207,19 +207,19 @@ public partial class Lobby
             Hit(places[4]);
             var map=await Open();
             var markers=map.Markers.ToArray();
-            Require(markers.Length==3 && Main.PlatoonCount(13,3)=="3/13" &&
-                Main.PlatoonCount(13,13)=="13/13" && Main.PlatoonCount(9,0)=="9/13","Serre und Teilwahl");
+            Require(markers.Length==3 && Main.PlatoonCount(12,3,12)=="3/12" &&
+                Main.PlatoonCount(12,12,12)=="12/12" && Main.PlatoonCount(9,0,10)=="9/10","Serre und Teilwahl");
             var box=markers[0].Label.GetCenter();
             Motion(box);
             await Capture("Zug");
             Click(box);
-            Require(map.Current.Selection.Count==13,"Schild wählt Zug");
+            Require(map.Current.Selection.Count==12,"Schild wählt Zug");
             Click(markers[1].Label.GetCenter(),shift:true);
-            Require(map.Current.Selection.Count==26,"Zug hinzufügen");
+            Require(map.Current.Selection.Count==24,"Zug hinzufügen");
             Click(markers[1].Label.GetCenter(),shift:true);
-            Require(map.Current.Selection.Count==13,"Zug abwählen");
+            Require(map.Current.Selection.Count==12,"Zug abwählen");
             Click(box,twice:true);
-            Require(map.Current.Selection.Count==13 && map.CameraState.Item2<20,"Zug zentrieren");
+            Require(map.Current.Selection.Count==12 && map.CameraState.Item2<20,"Zug zentrieren");
             var camera=map.CameraState;
             var chosen=map.Current.Selection.ToArray();
             Tab(true);

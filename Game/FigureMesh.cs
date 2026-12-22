@@ -46,7 +46,7 @@ internal sealed partial class FigureMesh
         carrier &= winter && part==Part.Torso;
         if (part != Part.Torso)
             type = Kind.Infantry;
-        var key = new FigureKey(type, side, level, part, type==Kind.Officer ? grade : 0, bayonet, winter, carrier);
+        var key = new FigureKey(type, side, level, part, 0, bayonet, winter, carrier);
         if (cache.TryGetValue(key, out var existing))
             return existing;
         quality = level;
@@ -90,14 +90,12 @@ internal sealed partial class FigureMesh
                 Head();
                 region = Region.Upper;
                 if (type.SupportRole())
-                    Garment(type==Kind.Medic ? "Satchel" : $"Officer{side}G{grade}L");
+                    Garment("Satchel");
                 else
                     Equipment(type);
                 Arms(type==Kind.Medic);
                 region = Region.Prop;
-                if (type==Kind.Officer)
-                    Garment("Sidearm");
-                else if (type!=Kind.Medic)
+                if (type!=Kind.Medic)
                     CarriedProp(type,bayonet);
                 break;
             case Part.Thigh: Trousers(); break;

@@ -68,11 +68,11 @@ internal static class PostingChecks
         var game = map.Drill(side);
         int id = Place(game,side,Kind.Barracks,site);
         string location = $"{map.Name} Grabenherrschaft={map.TrenchVictory} {side} {site} ×{count}";
-        Check(game.PlanOfficer(side,id,new([..Enumerable.Repeat(Kind.Infantry,count)]))==null,"Bestellung "+location);
-        Step(game,Kind.Officer.Info().BuildTicks+count*Kind.Infantry.Info().BuildTicks+17*Battle.TicksPerSecond);
+        Check(game.PlanPlatoon(side,id,new([..Enumerable.Repeat(Kind.Infantry,count)]))==null,"Bestellung "+location);
+        Step(game,Batch.Preparation.BuildTicks+count*Kind.Infantry.Info().BuildTicks+17*Battle.TicksPerSecond);
         var view=game.Observe(side);
         var recruits=view.Members(1).ToArray();
-        Check(!view.Training.ContainsKey(id) && recruits.Length==count+1 &&
+        Check(!view.Training.ContainsKey(id) && recruits.Length==count &&
             recruits.Count(p=>p.Kind==Kind.Infantry)==count && recruits.All(p=>p.Automatic==null) &&
             TrafficChecks.SeparateStops(recruits,view.Tick),"Ausgang blockiert "+location);
     }
@@ -88,10 +88,10 @@ internal static class PostingChecks
         int id=Place(game,side,Kind.Barracks,school);
         var plan=new PlatoonPlan([..Enumerable.Repeat(Kind.Infantry,5),
             Kind.Sniper,Kind.Sniper,Kind.Sniper,Kind.Flame,Kind.Flame,Kind.Flame]);
-        Check(game.PlanOfficer(side,id,plan)==null && game.Train(side,id,Kind.Pioneer,2)==null,"Ausbildung");
+        Check(game.PlanPlatoon(side,id,plan)==null && game.Train(side,id,Kind.Pioneer,2)==null,"Ausbildung");
         Step(game,550);
         var view=View();
-        Check(view.Training.Count==0 && view.Members(1).Count()==12 &&
+        Check(view.Training.Count==0 && view.Members(1).Count()==11 &&
             view.Members(1).All(p=>p.Automatic==null) && view.Own.Count(p=>p.Kind==Kind.Pioneer &&
             p.PlatoonNumber==null && p.Automatic?.BarracksId==id)==2,"Zugbindung und Pioniere "+map.Name);
         var fighters=view.Members(1).Where(p=>p.Kind.PlatoonOnly()).Select(p=>p.Id).ToArray();

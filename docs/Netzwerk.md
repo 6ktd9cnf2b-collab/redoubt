@@ -62,9 +62,10 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 9](../Core/Network/DuelSettings.cs) verwendet Little Endian. Sie ergänzt
-`Rejoin` für die Rückkehr zum eigenen Zug und wertet Zielbefehle auf
-Gräben und sichtbare Gegner sowie mehrere vollständige Züge gemeinsam aus.
+[Version 10](../Core/Network/DuelSettings.cs) verwendet Little Endian.
+Beide Seiten brauchen dieselbe Version. Zugaufträge beziehen sich auf die
+vollständige Auswahl. Die Prüfsumme umfasst die dauerhafte Zugkennung,
+den aktuellen Bezugstrupp und den Zähler für neue Züge.
 Taktische Pause und Befehlsfolgen bleiben dem lokalen Spiel vorbehalten. Ein
 neuer Zugauftrag löst den gemeinsamen Rückzug auch für die Trupps im
 Graben und im Bunker ab. Version 7 ließ diese Trupps am Posten.
@@ -83,16 +84,19 @@ frei. `OpenPassage` prüft die ausgewählten Pioniere und den Abschnitt erneut
 beim Ausführen. Die Spielstände vergleichen auch Wetter, Einschläge,
 Besetzungsfortschritt, MG-Richtungen und laufende Arbeiten.
 
-Die Version berücksichtigt
-die Prioritäten der Kasernen, den laufenden Zug und seine reservierten
-Plätze. `Form` gilt nur für freie Offiziere. `Reinforce` bestellt alle
-Verluste einschließlich des fehlenden Offiziers. Die frühere Option für
-eine getrennte Bestellung ist ungültig. Auch mit gültiger Einladung
-gilt die Gegenstelle als unvertrauenswürdig.
+Mit `Plan` bestellt oder ändert der Spieler eine Aufstellung von einem bis
+zwölf Trupps. `Recruit` enthält die Zugnummer und kodiert Trupptyp und Anzahl
+als `16 × Typindex + Anzahl`. `Reinforce` bestellt die offenen Sollstellen.
+`Enlist` verbindet freie Trupps mit höchstens einem bestehenden Zug.
+`Consolidate` übermittelt nur die Aktion. Der Befehl enthält weder
+Einheiten noch Zugnummern oder Ziel. Beide Seiten berechnen nach jeder
+Übernahme die möglichen Paare neu. Die Truppzahl bestimmt die Reihenfolge,
+bei Gleichstand bleibt die niedrigere Nummer erhalten.
+Entfallene Befehlsnummern bleiben frei. Beide Seiten prüfen die Form aller
+Befehle und die Berechtigung bei der Ausführung.
 
 Die Ortsnummern 0 bis 5 folgen der Reihenfolge von
-[`Practice.Maps`](../Core/Practice.cs). Die bisherigen sechs Kombinationen
-behalten ihre Paketbytes und Referenzverläufe. Vor dem Öffnen und beim
+[`Practice.Maps`](../Core/Practice.cs). Vor dem Öffnen und beim
 Empfang prüft `DuelSettings` jede Kombination aus Ort, Spielart und Seite.
 Frühere Ausgaben mit nur zwei Orten verwerfen die zusätzlichen Angebote.
 
@@ -229,7 +233,7 @@ ein bearbeiteter Auftrag, schließt die Ansicht. Auch eine bereits
 vorgemerkte Stornierung oder Planänderung verfällt, wenn die Liste
 inzwischen gewechselt hat. So trifft sie keinen nachgerückten Auftrag.
 Zum Verteidigen ermittelt der Empfänger die aktuelle Position des
-eigenen Offiziers selbst.
+eigenen Zugs selbst.
 
 ## Prüfungen wiederholen
 

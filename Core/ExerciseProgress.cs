@@ -39,7 +39,7 @@ public sealed partial class Attempt
             case LessonBook.Mass: Occupation(view); break;
             case LessonBook.Race: Standings(view); break;
             case LessonBook.Route: Arrival(view); break;
-            case LessonBook.Leader: Replacement(view); break;
+            case LessonBook.Leader: ContinueMarch(view); break;
             case LessonBook.Release: Bindings(view); break;
             case LessonBook.Aid: Patients(view); break;
             case LessonBook.Passage:
@@ -182,12 +182,9 @@ public sealed partial class Attempt
     }
 
     private int held=-1, lost;
-    private readonly HashSet<int> fallenLeaders=[];
     private HashSet<int>? waiting;
     private void Occupation(BattleView v)
     {
-        foreach (var group in v.Platoons)
-            if (group.Leader==null) fallenLeaders.Add(group.Number);
         bool owns=v.Control[1]==v.Side;
         if (stage<2)
         {
@@ -212,42 +209,26 @@ public sealed partial class Attempt
         Status=stage>=2 ? "30 s gehalten · Weiter nach C" :
             owns ? $"B seit {Time(v.Tick-held)} · verloren {lost}×" : $"B offen · verloren {lost}×";
         var c=Counts;
-        Report=$"Führungsverluste {fallenLeaders.Count} · B verloren {lost}× · 30 s {(stage>=2 ? "erreicht" : "offen")} · C {(stage==3 ? "erreicht" : "offen")}"+
+        Report=$"B verloren {lost}× · 30 s {(stage>=2 ? "erreicht" : "offen")} · C {(stage==3 ? "erreicht" : "offen")}"+
             $"\nEinzeln {c.Single} · Gruppen {c.Group} · Züge {c.Platoon} · Verwaltung {c.Management} · Ausbildung {c.Training} · Fehlversuche {c.Rejected}";
     }
 
-    private int bookings, pending, cancellations;
-    public void ObserveQueue(BattleView view)
+    private void ContinueMarch(BattleView v)
     {
-        if (Ended || Start.Id!=LessonBook.Leader || view.Side!=Start.Side) return;
-        int count=view.Pending(1,Kind.Officer);
-        bookings+=Math.Max(0,count-pending);
-        if (pending>count && view.Platoons.Any(g=>g.Number==1 && g.Leader==null && g.Replacement==null))
-            cancellations++;
-        pending=count;
-    }
-
-    private void Replacement(BattleView v)
-    {
-        if (v.Platoons.FirstOrDefault(g=>g.Number==1) is not Platoon g)
+        if (v.Platoons.FirstOrDefault(g=>g.Number==1) is not Platoon group)
         {
-            Fail("Zug aufgelöst · Zuweisung aufgehoben");
+            Fail("Zug aufgelöst");
             return;
         }
-        ObserveQueue(v);
-        int available=v.Own.Count(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null);
-        bool halt=v.Members(1).Any(p=>p.Id==3 && p.Halted);
-        bool saved=g.Order is { Task:Mission.Position } && g.Order.Goal==Plan.First;
-        stage=g.Replacement!=null || pending>0 || g.Leader!=null ? 1 : 0;
-        Status=g.Leader!=null ? "Übernommen" : g.Replacement!=null ? "Zugewiesen · unterwegs" :
-            $"Bestellt {pending} · frei {available}";
-        Report=$"{Status} · Bestellungen {bookings} · storniert {cancellations} · {Time(v.Tick)}"+
-            $"\nPersönlicher Halt {(halt ? "erhalten" : "geändert")} · Zugauftrag {(saved ? "erhalten" : "geändert")}";
-        if (g.Leader==null) return;
-        if (!halt || !saved) Fail("Persönlicher Halt oder Zugauftrag geändert");
-        else if (Challenge && (bookings<2 || cancellations==0)) Fail("Stornierung und Neubestellung fehlen");
-        else if (Start.Mode!=LessonMode.Guided && bookings==0) Fail("Ersatzbestellung fehlt");
-        else stage=2;
+        if (!v.Members(1).Any(p=>p.Id==3 && p.Halted))
+        {
+            Fail("Die Wache hat ihren persönlichen Halt verloren");
+            return;
+        }
+        bool ordered=group.Order is { Task:Mission.Position } && group.Order.Goal==Plan.First;
+        stage=!ordered ? 0 : v.Members(1).Any(p=>p.Cell==Plan.First) ? 2 : 1;
+        Status=stage==0 ? "Zug zu Punkt 1 schicken" : group.Status(v);
+        Report=$"{Status} · Persönlicher Halt erhalten · {Time(v.Tick)}";
     }
 
     private static bool Moving(Piece p) => p.Directed && p.Target!=null &&

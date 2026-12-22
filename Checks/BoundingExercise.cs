@@ -70,7 +70,7 @@ internal static partial class ExerciseChecks
         }
 
         var game=new Session(lesson);
-        game.Order([2],OrderKind.Advance,point:lesson.Plan!.First);
+        game.Order(game.View.Members(1).Select(p=>p.Id),OrderKind.Advance,point:lesson.Plan!.First);
         game.Step();
         var bound=game.View.Platoons.Single().Bound!;
         game.Order([bound.Moving[0]],OrderKind.Stop);

@@ -396,7 +396,7 @@ internal sealed partial class Troops
                     var body = model.Bodies[i];
                     if (p.Kind.GroundTroop())
                     {
-                        body.Mesh = soldiers.Get(p.Kind, p.Side, detail, grade:p.Grade, bayonet:bayonet,
+                        body.Mesh = soldiers.Get(p.Kind, p.Side, detail, bayonet:bayonet,
                             winter:winter, carrier:p.Carrier);
                         body.SetInstanceShaderParameter(Portrait, (float)((i + p.Id) % 3));
                         model.Soldiers[i].SetMeshes(

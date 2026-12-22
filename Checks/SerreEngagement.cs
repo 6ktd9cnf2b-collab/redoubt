@@ -15,7 +15,7 @@ internal static class SerreEngagement
             if (Arrival!=null) return;
             bool Arrived(Piece p) => p.Kind.Captures() && p.Ready(view.Tick) && !p.Underground(view.Tick) &&
                 (order.Task==Mission.Capture ? view.Map.Zones[order.Zone].Contains(p.Cell) :
-                    p.Kind==Kind.Officer && p.Cell==order.Goal);
+                    p.Cell==order.Goal);
             if (view.Own.Any(p=>(order.Squad!=null ? p.Id==order.Squad : p.PlatoonNumber==order.Number) &&
                 Arrived(p))) Arrival=view.Tick;
         }
@@ -37,11 +37,11 @@ internal static class SerreEngagement
         var session=new Session(()=>mission.Create(player,seed),player,Difficulty.Schwer);
         var game=session.Match;
         var view=game.Observe(computer);
-        var officers=view.Platoons.ToDictionary(g=>g.Number,g=>g.Leader!.Value);
+        var guides=view.Platoons.ToDictionary(g=>g.Number,g=>g.Leader!.Value);
         if (test==Case.Sperre)
         {
             // Isolate the middle column with visible, fixed obstacles in this fixture only.
-            var at=view.Own.Single(p=>p.Id==officers[2]).Cell;
+            var at=view.Own.Single(p=>p.Id==guides[2]).Cell;
             foreach (var c in view.Board.Cells().Where(c=>view.Board.Open(c) &&
                 Math.Max(Math.Abs(c.X-at.X),Math.Abs(c.Y-at.Y))==5))
             {
@@ -62,7 +62,7 @@ internal static class SerreEngagement
         int? leader=null, lost=null;
         game.Campaign!.RecordSerreOrder=order=>
         {
-            if (leader==null && order.Zone==1 && order.Squad==null) leader=officers[order.Number];
+            if (leader==null && order.Zone==1 && order.Squad==null) leader=guides[order.Number];
             var move=new Move(order);
             move.Observe(view);
             active[(order.Number,order.Squad)]=move;
@@ -75,7 +75,7 @@ internal static class SerreEngagement
             {
                 if (view.Tick!=tick) continue;
                 var platoon=session.View.Platoons.Single(p=>p.Number==number);
-                string result=session.Order([platoon.Leader!.Value],OrderKind.Capture,zone);
+                string result=session.Order(session.View.Members(platoon.Number).Select(p=>p.Id),OrderKind.Capture,zone);
                 if (session.View.Platoons.Single(p=>p.Number==number).Order?.Zone!=zone)
                     throw new InvalidOperationException($"{test} · {player} · {tick} · {result}");
             }

@@ -15,7 +15,7 @@ internal static partial class TrafficChecks
             Kind kind=Kind.Infantry,Action<char[][]>? terrain=null,int? hp=null)
         {
             var game=Course(side,terrain);
-            var ids=column.Take(count+1).Select((c,i)=>Place(game,side,c,i==0 ? Kind.Officer : Kind.Infantry)).ToArray();
+            var ids=column.Take(count).Select((c,i)=>Place(game,side,c,Kind.Infantry)).ToArray();
             game.Add(side.Other(),kind,enemy,0,hp);
             game.Order(side.Other(),[game.Observe(side.Other()).Own.Single(p=>p.Cell==enemy).Id],OrderKind.Hold);
             Check(game.Enlist(side,ids)==null && game.SetTactic(side,1,tactic)==null &&
@@ -35,7 +35,7 @@ internal static partial class TrafficChecks
             var contact=group.Contact!;
             Check(!contact.Bypass && contact.Detail.All(id=>
                 Unit(g,side,id) is {LastAttack:1} p && p.Station==p.Cell && p.Cell==column[id-2]) &&
-                Leader(g).Cell.X>10 && group.Order?.Goal==end,"Sicherung schießt, Offizier marschiert");
+                Leader(g).Cell.X>10 && group.Order?.Goal==end,"Sicherung schießt, Zug marschiert");
             Check(g.Observe(side.Other()).Platoons.Length==0 &&
                 g.Observe(side.Other()).Contacts.All(p=>p.Station==null && p.PlatoonNumber==null),
                 "Sicherung der Gegenseite verraten");
@@ -111,9 +111,9 @@ internal static partial class TrafficChecks
                 "Deckung der Sicherung · "+level);
         }
         var bound=Start(6,flank);
-        bound.Order(side,[8],OrderKind.Stop);
+        bound.Order(side,[7],OrderKind.Stop);
         Step(bound,side);
-        Check(Group(bound).Contact==null && Unit(bound,side,8).Halted,"Persönlichen Halt als freie Stärke gezählt");
+        Check(Group(bound).Contact==null && Unit(bound,side,7).Halted,"Persönlichen Halt als freie Stärke gezählt");
 
         foreach (var task in new[]{Mission.Capture,Mission.Patrol})
         {
@@ -223,9 +223,9 @@ internal static partial class TrafficChecks
         var reduced=Start(8,flank);
         Step(reduced,side);
         var detail=Group(reduced).Contact!.Detail;
-        reduced.Order(side,[10],OrderKind.Stop);
+        reduced.Order(side,[9],OrderKind.Stop);
         Step(reduced,side);
-        Check(Group(reduced).Contact==null && detail.Length==2 && Unit(reduced,side,10).Halted,
+        Check(Group(reduced).Contact==null && detail.Length==2 && Unit(reduced,side,9).Halted,
             "Zwei Trupps sichern trotz gesunkener verfügbarer Stärke");
 
         var orders=Start(8,flank);
@@ -244,10 +244,10 @@ internal static partial class TrafficChecks
         var lost=Start(8,flank);
         Step(lost,side);
         int attacker=Place(lost,side.Other(),Leader(lost).Cell with { X=12 });
-        Check(lost.SetBayonet(side.Other(),[attacker],true)==null,"Bajonett im Führungswechsel");
+        Check(lost.SetBayonet(side.Other(),[attacker],true)==null,"Bajonett gegen den Bezugstrupp");
         Step(lost,side);
-        Check(Group(lost) is { Leader:null, Screen:null, Contact:null, Decision:null, Order.Task:Mission.Position } &&
-            lost.Observe(side).Members(1).All(p=>!p.Joining && p.Station==null),
-            "Sicherung sucht gefallenen Offizier");
+        Check(Group(lost) is { Leader:int next,Order.Task:Mission.Position } && next!=2 &&
+            lost.Observe(side).Members(1).All(p=>p.Id!=2) && Group(lost).Screen?.Detail.Contains(next)!=true,
+            "Sicherung nach Verlust des Bezugstrupps");
     }
 }

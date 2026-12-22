@@ -134,7 +134,7 @@ public partial class Main
             {
                 var school = battle.Observe(side).Own.Single(p=>p.Kind==Kind.Barracks);
                 foreach (var extra in new[]{Kind.Sniper,platoons ? Kind.Medic : Kind.Infantry})
-                    if (battle.PlanOfficer(side,school.Id,new([..Enumerable.Repeat(Kind.Infantry,6),
+                    if (battle.PlanPlatoon(side,school.Id,new([..Enumerable.Repeat(Kind.Infantry,6),
                         Kind.Sniper,Kind.Sniper,extra])) is string error)
                         throw new Exception(error);
             }

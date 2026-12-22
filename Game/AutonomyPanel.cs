@@ -42,7 +42,6 @@ public partial class Main
         new(PanelOrigin + new Vector2(30,139 + 64*(int)level),new(634,58));
     internal Rect2 InheritButton => new(PanelOrigin+new Vector2(30,410),new(309,40));
     internal Rect2 ReleaseButton => new(PanelOrigin+new Vector2(355,410),new(309,40));
-    internal Rect2 SuccessionButton => new(PanelOrigin+new Vector2(291,459),new(373,32));
     private Rect2 CloseAutonomy => new(PanelOrigin+new Vector2(549,23),new(115,34));
     private Piece[] SelectedTroops() => view.Own.Where(p => p.Kind.GroundTroop() && p.Ready(view.Tick) &&
         session.Selection.Contains(p.Id)).ToArray();
@@ -117,9 +116,7 @@ public partial class Main
                 Stage?.Task(Player) ?? Location.Unit(Player),o.X+30,o.Y+515,14,Muted);
             return;
         }
-        Text("Wenn ein Offizier fällt",o.X+30,o.Y+480,15,Brass);
-        Button(SuccessionButton,SuccessionLabel+"   ›",true);
-        Text("Einzelbefehle gehen vor. Der Offizier führt den Zug auf jeder F2-Stufe.",o.X+30,o.Y+515,14,Muted);
+        Text("Einzelbefehle gehen vor. Zugaufträge gelten auf jeder F2-Stufe.",o.X+30,o.Y+515,14,Muted);
     }
 
     private void ToggleAutonomy()
@@ -214,7 +211,6 @@ public partial class Main
                 else if (ScopeButton(true).HasPoint(cursor)) forSelection = SelectedTroops().Length>0;
                 else if (InheritButton.HasPoint(cursor)) ApplyLevel(null);
                 else if (ReleaseButton.HasPoint(cursor)) ReleaseSelection();
-                else if (!Location.IsWinter && SuccessionButton.HasPoint(cursor)) CycleSuccession();
                 else
                     foreach (var level in Enum.GetValues<Autonomy>())
                         if (LevelButton(level).HasPoint(cursor))

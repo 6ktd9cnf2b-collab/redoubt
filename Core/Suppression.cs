@@ -40,9 +40,9 @@ public sealed partial class Battle
             var previous=Pressure(unit);
             if (!exposed && !hit && !loss && previous.Level==0) continue;
             bool covered=Shelter(unit.Cell) || NearSandbags(unit,units);
-            bool led=(Options.Sectors || unit.PlatoonNumber!=null) && units.Any(p=>p.Kind==Kind.Officer && p.Id!=unit.Id &&
-                p.Side==unit.Side && (Options.Sectors || p.PlatoonNumber==unit.PlatoonNumber) && p.Ready(Tick) &&
-                !p.Underground(Tick) && p.Cell.Within(unit.Cell,3) && damage.GetValueOrDefault(p.Id)<p.Health);
+            bool led=unit.PlatoonNumber!=null && units.Any(p=>p.Id!=unit.Id && p.Side==unit.Side &&
+                p.PlatoonNumber==unit.PlatoonNumber && p.Ready(Tick) && !p.Underground(Tick) &&
+                p.Cell.Within(unit.Cell,3) && damage.GetValueOrDefault(p.Id)<p.Health);
             pressure![unit.Id]=previous.Step(Tick,exposed,hit,loss,covered,led);
         }
     }

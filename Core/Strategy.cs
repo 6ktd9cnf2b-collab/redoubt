@@ -31,15 +31,15 @@ internal sealed class PlanningRoutes
             ? previous : new(view,sites);
     }
 
-    // Follow the officer's legal route to the centre, counting the
+    // Follow the guide's legal route to the centre, counting the
     // first scoring tile. A waiting place outside the zone cannot stop a claim.
-    internal int? EntryTicks(BattleView view,Piece officer,int index)
+    internal int? EntryTicks(BattleView view,Piece guide,int index)
     {
         var zone=view.Map.Zones[index];
-        if (Sites.Contains(zone.Cell) || Route(officer,zone.Cell) is not { } path) return null;
-        if (zone.Contains(officer.Cell)) return 0;
+        if (Sites.Contains(zone.Cell) || Route(guide,zone.Cell) is not { } path) return null;
+        if (zone.Contains(guide.Cell)) return 0;
         int entry=Array.FindIndex(path,zone.Contains);
-        return Battle.ArrivalTicks(view,officer,entry<0 || entry==path.Length-1 ? path : path[..(entry+1)]);
+        return Battle.ArrivalTicks(view,guide,entry<0 || entry==path.Length-1 ? path : path[..(entry+1)]);
     }
 
     internal Cell[]? Route(Piece unit, Cell target, int reach = 0)

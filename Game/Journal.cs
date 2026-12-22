@@ -138,8 +138,7 @@ public partial class Main
         Row("Halte B mit Besatzung 30 s am Stück. Du hast 80 s.",-40,Ivory,18);
         Row($"{last.Result}   ·   {last.Lost} Ausfälle   ·   "+(run.Delayed ? "Ablösung vor Ort, Zug folgt nach 12 s." :
             "Reserve sofort verfügbar."),-15,Brass);
-        var leader=run.Team.Single(p=>p.Role==Kind.Officer);
-        Row($"Führung {leader.Mark}   ·   Erfahren    {Marks(run.Team.Where(p=>p.Tours>0))}",10,Ivory);
+        Row($"Rückkehrer    {Marks(run.Team.Where(p=>p.Tours>0))}",10,Ivory);
         Row($"Verwundet zurück    {Marks(last.Units.Where(p=>p.Wounded && p.Available))}    ·    Ersatz    "+
             Marks(run.Team.Where(p=>p.Replacement && !p.Relief)),35,Ivory);
         Row(Location.IsSerre ? "1. Juli 1916, später am Tag   ·   Fiktive Verteidigung bei Railway Hollow" :

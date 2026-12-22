@@ -32,7 +32,7 @@ public partial class Main
         // Bound pathfinding to one representative even for a mass attack.
         int? leader=null;
         if (Commands.Platoon is { Direct:true } group)
-            leader=zone!=null ? group.Officer.Id : view.PlanCommand(session.Selection,target,altDown).Group?.Leader;
+            leader=zone!=null ? group.Anchor.Id : view.PlanCommand(session.Selection,target,altDown).Group?.Leader;
         var unit=selected.FirstOrDefault(p=>p.Id==leader) ?? selected.MinBy(p=>p.Cell.Distance(target))!;
         if (walkKey is not { } last || !ReferenceEquals(last.View,view) || last.Id!=unit.Id ||
             last.Destination!=target || last.Zone!=zone)
@@ -65,7 +65,7 @@ public partial class Main
                 canvas.DrawDashedLine(a,b,slowStep ? Brass : Mine,1.6f,Math.Min(6,a.DistanceTo(b)*.6f));
                 from=cell;
             }
-            string who=selected.Length==1 ? "" : unit.Id==leader ? "Offizier   ·   " : "Vorderer Trupp   ·   ";
+            string who=selected.Length==1 ? "" : unit.Id==leader ? "Zugspitze   ·   " : "Vorderer Trupp   ·   ";
             string goal=walk.Waiting ? "Warteplatz" : zone is int z ? Letter(z) : "Ankunft";
             text=$"{who}{goal} in ca. {Math.Ceiling(walk.Ticks*Session.StepSeconds)} s";
         }

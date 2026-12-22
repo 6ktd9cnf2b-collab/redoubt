@@ -7,7 +7,7 @@ public partial class Main
 {
     // One snapshot drives drawing, help and hit testing, including a menu that
     // stays open across simulation ticks. Selection can change between ticks.
-    private sealed record PlatoonContext(Platoon Group, Piece Officer, int Following, int Total, bool Direct);
+    private sealed record PlatoonContext(Platoon Group, Piece Anchor, int Following, int Total, bool Direct);
     private sealed record OrderSection(OrderMenu Id, OrderButton[] Buttons, OrderButton[] Entries);
     private sealed record OrderContext(Piece[] Units, bool HasGround, bool Strip, OrderSection[] Sections,
         HashSet<int> Assault,int Releases,int AdditionalStops,PlatoonContext? Platoon=null)
@@ -100,7 +100,7 @@ public partial class Main
             if (!resume) more.Add(release);
             if (formation!=null)
                 more.Add(administration.Single(o=>o.Action==Management.Defend));
-            if (units.All(p=>p.Kind!=Kind.Officer && view.Platoons.Any(g=>g.Number==p.PlatoonNumber && g.Leader!=null)) &&
+            if (units.All(p=>view.Platoons.Any(g=>g.Number==p.PlatoonNumber && g.Leader!=null)) &&
                 units.Any(p=>!p.CanTakeMission))
                 skills.Insert(0,rejoin);
         }
@@ -140,18 +140,17 @@ public partial class Main
         if (focus?.Leader is int leader)
         {
             var members=view.Members(focus.Number).ToArray();
-            var officer=members.Single(p=>p.Id==leader);
-            int following=members.Count(p=>p.Id==leader || p.CanTakeMission);
-            target=new(focus,officer,following,members.Length,formation!=null);
+            var guide=members.Single(p=>p.Id==leader);
+            int following=members.Count(p=>p.CanTakeMission);
+            target=new(focus,guide,following,members.Length,formation!=null);
         }
         management.AddRange(administration.Where(o=>o.Action switch
         {
-            Management.Enlist => troops==units.Length && units.Count(p=>p.Kind==Kind.Officer)==1 && CanEnlist,
-            Management.Detach => focus!=null && units.Any(p=>p.Kind!=Kind.Officer) &&
-                units.All(p=>p.Kind==Kind.Officer || p.PlatoonNumber==focus.Number),
+            Management.Enlist => troops==units.Length && CanEnlist &&
+                units.Where(p=>p.PlatoonNumber!=null).Select(p=>p.PlatoonNumber).Distinct().Count()<=1,
+            Management.Detach => focus!=null && units.All(p=>p.PlatoonNumber==focus.Number),
             Management.Defend => formation==null && focus?.Leader!=null,
             Management.Tactic or Management.Recall => focus?.Leader!=null,
-            Management.Commission => focus is { Leader:null, Replacement:null } && view.Pending(focus.Number,Kind.Officer)==0,
             Management.Reinforce => focus!=null && view.Missing(focus).Any(),
             _ => focus!=null
         }).Select(o=>o.Action==Management.Tactic ? o with { Caption="Taktik · "+focus!.TacticLabel } : o));
@@ -166,7 +165,7 @@ public partial class Main
             new(OrderMenu.Skills,skills.Take(slots).ToArray(),skills.Skip(slots).ToArray()),
             new(OrderMenu.Platoon,[],management.ToArray())
         ],attackers,view.ReleaseTargets(contextIds).Count(),
-            formation==null ? 0 : view.Own.Count(p=>!contextIds.Contains(p.Id) && formation.PausesWithOfficer(p)),target);
+            formation==null ? 0 : view.Own.Count(p=>!contextIds.Contains(p.Id) && formation.PausesWithPlatoon(p)),target);
     }
 
     private PlatoonContext? CommandedPlatoon(OrderButton order) => order.Action==Management.Defend ? Commands.Platoon :
@@ -191,7 +190,7 @@ public partial class Main
         if (order.Kind==OrderKind.Ambush) return 1;
         if (order==assault) return Commands.Assault.Count;
         if (CommandedPlatoon(order) is { } target)
-            return target.Officer.CanLead(CommandMission(order)) ? target.Following+AdditionalUnits(order) : 0;
+            return target.Anchor.CanLead(CommandMission(order)) ? target.Following+AdditionalUnits(order) : 0;
         if (order.Kind==OrderKind.Stop && order.Scope is null or UnitScope.Ground)
             return Commands.AdditionalStops+Commands.Units.Count(p=>order.Scope==null || p.Kind.GroundTroop());
         return Commands.Units.Count(p=>(order.Scope==null || Category(p)==order.Scope) && (order switch
@@ -209,22 +208,20 @@ public partial class Main
 
     private string? Disabled(OrderButton order)
     {
-        if (CommandedPlatoon(order) is { } target && !target.Officer.CanLead(CommandMission(order)))
-            return "Der Offizier muss zuerst das Gebäude verlassen.";
+        if (CommandedPlatoon(order) is { } target && !target.Anchor.CanLead(CommandMission(order)))
+            return "Kein freier Trupp für diesen Auftrag.";
         if (order.Action==Management.Recall && FocusedPlatoon()?.Contact is not { Bypass:false })
             return "Keine Sicherung im Einsatz.";
         if (order==rejoin && Commands.Units.Any(p=>p.BoundToHouse)) return "Zuerst das Gebäude verlassen.";
         if (order.Kind==OrderKind.Attack && Recipients(order)==0) return "Keine bewaffneten Einheiten ausgewählt.";
         if (order==release && Recipients(order)==0) return "Kein markierter Bodentrupp kann freigegeben werden.";
-        if (order==assault && Recipients(order)==0) return "Kein freier Sturmtrupp mit einsatzbereitem Offizier.";
+        if (order==assault && Recipients(order)==0) return "Kein freier Sturmtrupp.";
         if (order==cease && Recipients(order)==0) return "Kein markiertes Geschütz hat einen Feuerauftrag.";
         if (order==repair && !SupportTargets(Kind.Pioneer).Any()) return "Keine beschädigten eigenen Stellungen oder Ballone.";
         if (order==aid && Recipients(order)!=1) return "Für einen Behandlungsauftrag genau einen Sanitäter auswählen.";
         if (order==aid && Commands.Units.Any(p=>p.Kind==Kind.Medic && p.BoundToHouse))
             return "Der Sanitäter muss zuerst das Gebäude verlassen.";
         if (order==aid && !SupportTargets(Kind.Medic).Any()) return "Kein verwundeter eigener Trupp verfügbar.";
-        if (order.Action==Management.Commission && !Commands.Units.Any(p=>p.Kind==Kind.Officer && p.PlatoonNumber==null))
-            return "Einen freien Offizier hinzuwählen.";
         return null;
     }
 
@@ -238,14 +235,14 @@ public partial class Main
         if (order.Helper!=null && assisting==order.Helper) return true;
         if (order.Kind!=null && plotting==order.Kind && plotList==order.Scope) return true;
         if (order==assault && Commands.Platoon is { Direct:true } command)
-            return command.Group.Order?.Task==Mission.Assault && command.Officer.CanFollowPlatoon;
+            return command.Group.Order?.Task==Mission.Assault && command.Anchor.CanFollowPlatoon;
         if (CommandedPlatoon(order) is { } target)
         {
             var task=CommandMission(order);
             if (target.Group.Order?.Task!=task) return false;
-            var officer=target.Officer;
-            return task==Mission.Retreat ? officer.Assignment?.Kind==OrderKind.Retreat ||
-                officer.Automatic?.AfterRetreat==true : officer.CanFollowPlatoon;
+            var guide=target.Anchor;
+            return task==Mission.Retreat ? guide.Assignment?.Kind==OrderKind.Retreat ||
+                guide.Automatic?.AfterRetreat==true : guide.CanFollowPlatoon;
         }
         return Commands.Units.Any(p=>(order.Scope==null || Category(p)==order.Scope) && (order switch
         {

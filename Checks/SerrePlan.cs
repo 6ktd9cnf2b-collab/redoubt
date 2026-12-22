@@ -14,7 +14,7 @@ internal static class SerrePlanChecks
         Allocation(view);
         Substitutes(view);
         LastTick(side);
-        Console.WriteLine($"SERRE {side} · Reserve, Flanke, Ablösung, Führungswechsel und letzte Takte bestanden");
+        Console.WriteLine($"SERRE {side} · Reserve, Flanke, Ablösung, Verluste und letzte Takte bestanden");
     }
 
     private static IReadOnlyList<SerreOrder> Plan(BattleView view,SerrePlanner? planner=null,int held=0,int remaining=1200)
@@ -97,7 +97,7 @@ internal static class SerrePlanChecks
         var leader=current.Platoons.Single(g=>g.Number==guard).Leader;
         var without=current with
         {
-            Platoons=current.Platoons.Select(g=>g.Number==guard ? g with { Leader=null, Replacement=leader } : g).ToArray()
+            Platoons=current.Platoons.Select(g=>g.Number==guard ? g with { Leader=null } : g).ToArray()
         };
         var relief=Plan(without);
         Check(relief.Any(o=>o.Zone==1) && relief.All(o=>o.Number!=guard),"Ersatz auf dem Weg führt noch nicht");
@@ -128,7 +128,7 @@ internal static class SerrePlanChecks
         game.Order(side,[member],OrderKind.Hold);
         Check(game.Detach(side,guard,[view.Members(guard).Last(p=>p.Kind==Kind.Infantry).Id])==null,
             "freien Trupp abstellen");
-        Check(game.TrainForOfficer(side,leader!.Value,Kind.Infantry)==null,"Nachbestellung");
+        Check(game.TrainForPlatoon(side,guard,Kind.Infantry)==null,"Nachbestellung");
         BattlePlanner.Play(game,side,Difficulty.Schwer);
         var after=game.Observe(side);
         Check(after.Pending(guard,Kind.Infantry)==1 && after.Own.Single(p=>p.Id==member).CanRelease &&

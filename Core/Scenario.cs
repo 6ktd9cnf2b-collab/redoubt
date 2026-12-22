@@ -33,7 +33,7 @@ public sealed class Scenario
     public Cell RunnerGoal => new(Post.X+1,Post.Y+5);
     internal bool TerrainSight => IsWinter || IsHollow;
     public bool Allows(Side side,Kind kind) => !IsWinter || kind is Kind.Infantry or Kind.HQ || side==Side.Blue && kind==Kind.Light ||
-        WinterExercise && kind is Kind.Officer or Kind.Pioneer or Kind.Medic or Kind.Field or Kind.Nest or Kind.Sandbags;
+        WinterExercise && kind is Kind.Pioneer or Kind.Medic or Kind.Field or Kind.Nest or Kind.Sandbags;
     public Flag OpposingFlag { get; init; } = Flag.BlackWhiteRed;
     public Flag Ensign(Side side) => side==Side.Blue ? AlliedFlag : OpposingFlag;
     public Board Board { get; }
