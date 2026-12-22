@@ -146,7 +146,8 @@ public sealed partial class Battle
 
     // Both the first retreat order and later automatic postings use the same
     // ranking. Planning a destination must not end the march or its rear guard.
-    private (Cell At,Posting Post)? ChoosePost(Piece unit,BattleView view,Posting order,IReadOnlySet<int>? departing=null)
+    private (Cell At,Posting Post)? ChoosePost(Piece unit,BattleView view,Posting order,
+        IReadOnlySet<int>? departing=null,bool reserveBlocked=false)
     {
         var line = Map.Lines[(int)unit.Side];
         var home = Map.Base(unit.Side);
@@ -172,11 +173,14 @@ public sealed partial class Battle
         }
         if (order.AfterRetreat) AllowPassage(unit,view,blocked,claimed,departing);
 
+        // An enemy squad can temporarily seal the only exit. Ignore it only
+        // for the approach to a future post, never for the post itself.
+        var obstacles=reserveBlocked ? WithoutEnemyTroops(view,blocked) : blocked;
         bool Free(Cell c) => !blocked.Contains(c) && !claimed.Contains(c) && !breaches.Contains(c);
         bool Clear(Cell c) => !stationed.Any(p=>(p.Kind==Kind.Flame || unit.Kind==Kind.Flame) &&
             Math.Abs(c.X-p.Cell.X)<=1 && Math.Abs(c.Y-p.Cell.Y)<=1);
         bool Reachable(Cell c) => c==unit.Cell ||
-            board.Route(unit.Cell,c,blocked,breaches,leaveHouse:unit.Garrisoned,allowed:limit)!=null;
+            board.Route(unit.Cell,c,obstacles,breaches,leaveHouse:unit.Garrisoned,allowed:limit)!=null;
 
         bool specialist=unit.Kind==Kind.Pioneer || unit.Kind.SupportRole();
         if (order.AfterRetreat || !specialist)
@@ -219,6 +223,7 @@ public sealed partial class Battle
             }
         }
 
+        if (reserveBlocked) return null;
         if (order.AfterRetreat && line.Front.Count>0)
             return ReservePosition(unit,view,line,blocked,claimed,limit);
         if (unit.SupportingRetreat) return null;

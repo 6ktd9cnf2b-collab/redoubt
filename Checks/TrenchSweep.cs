@@ -52,19 +52,23 @@ internal static partial class TrafficChecks
             string.Join(" ",seats.GroupBy(c=>c).Where(g=>g.Count()>1).Select(g=>g.Key))+" · "+
             string.Join(" ",returning.Where(p=>home.Contains(p.Cell) || p.Passage!=null)
                 .Select(p=>$"{p.Kind} {p.Id} {p.Cell}>{p.Target} / {p.StopCell}")));
-        // A medic can still be treating a returning casualty after reaching
-        // his own post. Wait for the patient and the return to the reserved seat.
+        // A medic can leave again just after everyone appears to be home.
+        // Require an uninterrupted stay, including the return after treatment.
         bool Home(Piece p)=>p.Automatic is {AfterRetreat:true,MedicPost:null} && p.Passage==null && p.Target==null &&
             p.Treating==null && (home.Contains(p.Cell) || p.Underground(game.Tick));
-        int limit=game.Tick+960;
-        while (!game.Finished && game.Tick<limit && !View().Own.Where(p=>p.Kind.GroundTroop()).All(Home))
-            Step(game,side,Battle.TicksPerSecond);
-        Step(game,side,16);
+        const int quietTicks=4*Battle.TicksPerSecond;
+        int limit=game.Tick+240*Battle.TicksPerSecond+quietTicks;
+        int stable=0;
+        while (!game.Finished && game.Tick<limit && stable<quietTicks)
+        {
+            Step(game,side);
+            stable=game.OwnState(side).Own.Where(p=>p.Kind.GroundTroop()).All(Home) ? stable+1 : 0;
+        }
         var settled=View().Own.Where(p=>p.Kind.GroundTroop()).ToArray();
-        Check(settled.Length>0 && settled.All(Home) &&
+        Check(stable==quietTicks && settled.Length>0 && settled.All(Home) &&
             settled.Count(p=>home.Contains(p.Cell))==Math.Min(settled.Length,home.Count) &&
             settled.Count(p=>p.Underground(game.Tick))==Math.Max(0,settled.Length-home.Count),
-            title+$" · {settled.Length} übrig · {settled.Count(p=>home.Contains(p.Cell))} im Graben · "+string.Join(" ",settled.Where(p=>!Home(p))
+            title+$" · {settled.Length} übrig · {settled.Count(p=>home.Contains(p.Cell))} im Graben · {stable}/{quietTicks} Takte stabil · "+string.Join(" ",settled.Where(p=>!Home(p))
                 .Select(p=>$"{p.Id} {p.Cell}>{p.Target} {p.Station} {p.Treating} {p.Waiting}")));
         return settled.Length;
     }

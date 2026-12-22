@@ -17,6 +17,12 @@ internal static partial class TrafficChecks
         }
         variants.AsParallel().WithDegreeOfParallelism(4).ForAll(c=>SmallPatrol(c.map,c.side));
         var practice=from entry in variants from step in times select (entry.map,entry.side,step);
+        // Cover the late medic visit and both blocked trench exits in the short run too.
+        if (!details) practice=practice.Concat([
+            (Somme.Longueval,Side.Blue,160),
+            (Somme.Serre,Side.Blue,205),
+            (Somme.TrenchMaps[0],Side.Blue,205)
+        ]);
         practice.AsParallel().WithDegreeOfParallelism(4).ForAll(c=>PracticeRetreat(c.map,c.side,c.step));
         var combined=from map in Somme.Maps
                      from side in Enum.GetValues<Side>()

@@ -587,6 +587,7 @@ public sealed partial class Battle
                 }
                 continue;
             }
+            if (piece.Waiting && piece.Assignment is RetreatToPost) continue;
             if (piece.Assignment?.Kind==OrderKind.Retreat && incoming.Count!=0 &&
                 LeaveImpact(piece,goal,occupied) is Cell escape)
             {
