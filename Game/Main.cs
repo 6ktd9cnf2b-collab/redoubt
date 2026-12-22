@@ -346,8 +346,11 @@ public partial class Main : Node3D
         else Resume();
     }
 
+    private const string SideLocked="Seitenwechsel erst nach „Weiter“ oder „Verwerfen“";
+
     private void SwitchSide()
     {
+        if (session.Planning) { Notify(SideLocked); return; }
         if (!session.SwitchSide()) return;
         StopCamera();
         ResetSideView();

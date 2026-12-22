@@ -170,6 +170,9 @@ public partial class Main
         _ => Array.IndexOf(NumberKeys,kind).ToString()
     };
 
+    internal string MenuKey(Piece site,Kind kind) =>
+        site.Kind==Kind.HQ || TrainingPost?.Id==site.Id ? BuildKey(kind) : "";
+
     private void DrawBuildingMenu()
     {
         if (BuildingMenu is not BuildMenuLayout menu) return;
@@ -210,7 +213,7 @@ public partial class Main
             bool ammo=kind.Artillery() && !view.UnlimitedAmmunition;
             string model = kind.Artillery() ? $"{Battery.Size(kind)} × {Ordnance.For(kind,site.Side).Model}" : Ordnance.Name(kind,site.Side);
             Text(model,x+23,y-(ammo ? 9 : 3),13,Ivory,maxWidth:row.End.X-x-48);
-            Text(BuildKey(kind),row.End.X-16,y-(ammo ? 9 : 3),12,Muted,true);
+            Text(MenuKey(site,kind),row.End.X-16,y-(ammo ? 9 : 3),12,Muted,true);
             string cost=view.UnlimitedSupply ? "Kostenlos" : $"{stats.Cost} Nachschub";
             Text($"{cost}  ·  {stats.Seconds} s",x+23,y+(ammo ? 5 : 14),12,affordable ? Brass : Enemy);
             if (ammo) Text($"{stats.AmmunitionCost} Munition pro Schuss",x+23,y+18,11,Muted);

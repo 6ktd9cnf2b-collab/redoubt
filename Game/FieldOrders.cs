@@ -51,6 +51,13 @@ public partial class Main
         return (Mathf.RoundToInt(offset.Angle()*4/Mathf.Pi)+8)%8;
     }
 
+    private int? WheelZone(Cell at)
+    {
+        for (int i=0;i<Location.Zones.Count;i++)
+            if (Location.Zones[i].Contains(at)) return i;
+        return null;
+    }
+
     // Clockwise from the right. Keep the same directions for a whole
     // platoon and one squad. The first patrol point is the pressed field.
     private OrderButton?[] WheelChoices(Cell at)
@@ -67,6 +74,7 @@ public partial class Main
             TargetAction.Treat => aid,
             TargetAction.Occupy => new OrderButton(null,"Besetzen",Key.None,""),
             TargetAction.Storm => Find(Key.G),
+            _ when WheelZone(at)!=null && Find(Key.Z) is { } capture => capture,
             _ => Commands.All.FirstOrDefault(b=>b==rejoin) ?? Find(Key.Z)
         };
         var defend=Commands.Platoon is { Direct:true } ?
@@ -98,7 +106,7 @@ public partial class Main
             if (Targeting) PlotPoint(point);
             lineDrag=null;
         }
-        else Issue(choice,append:press.Append);
+        else Issue(choice,choice.Kind==OrderKind.Capture ? WheelZone(point) : null,press.Append);
     }
 
     private static readonly Vector2[][] Sectors=Enumerable.Range(0,8).Select(i=>
@@ -106,6 +114,17 @@ public partial class Main
         var arc=Enumerable.Range(0,13).Select(j=>Vector2.FromAngle((i-.5f+j/12f)*Mathf.Pi/4)).ToArray();
         return arc.Select(v=>v*108).Concat(arc.Reverse().Select(v=>v*29)).ToArray();
     }).ToArray();
+
+    private string WheelLabel(OrderButton order,Cell at) =>
+        order==assault ? "Sturm" : order==cease ? "Stopp" :
+        order==rejoin ? "Zum Zug" : order.Action==Management.Defend ? "Hier sichern" :
+        order==salvo ? "Feuerstoß" : order==bombard ? "Trommel" : order==fireLine ? "Sperre" :
+        order==repair ? "Reparatur" : order==aid ? "Hilfe" : order.Kind switch
+        {
+            OrderKind.Attack => "Angriff",
+            OrderKind.Capture => WheelZone(at) is int z ? $"Ziel {Letter(z)}" : "Nächstes",
+            OrderKind.Advance => "Vorrücken", _ => Caption(order)
+        };
 
     private void DrawWheel()
     {
@@ -127,14 +146,7 @@ public partial class Main
             if (i%2==1) at=new(Mathf.Sign(at.X)*54,Mathf.Sign(at.Y)*47);
             var tint=!available ? Muted : hot ? Ink : Ivory;
             CommandIcon(order,at-Vector2.Down*7,hot || !available ? tint : Brass);
-            string label=order==assault ? "Sturm" : order==cease ? "Stopp" :
-                order==rejoin ? "Zum Zug" : order.Action==Management.Defend ? "Sichern" :
-                order==salvo ? "Feuerstoß" : order==bombard ? "Trommel" : order==fireLine ? "Sperre" :
-                order==repair ? "Reparatur" : order==aid ? "Hilfe" : order.Kind switch
-                {
-                    OrderKind.Attack => "Angriff", OrderKind.Capture => "Ziel",
-                    OrderKind.Advance => "Vorrücken", _ => Caption(order)
-                };
+            string label=WheelLabel(order,heldOrder.Target);
             int size=interfaceFont.GetStringSize(label,fontSize:12).X>(i%2==1 ? 51 : 63) ? 11 : 12;
             Text(label,at.X,at.Y+14,size,tint,true);
         }
@@ -200,14 +212,16 @@ public partial class Main
     private void DrawRouteNumbers()
     {
         int n=0;
-        foreach (var cell in session.Waypoints)
+        foreach (var (cell,append) in session.RoutePreview)
         {
             n++;
             var at=Screen(cell);
             if (!OnMap(at)) continue;
             canvas.DrawCircle(at,10,new Color(Ink,.76f));
-            canvas.DrawCircle(at,10,Brass,false,1,true);
-            Text(n.ToString(),at.X,at.Y+4,12,Brass,true);
+            var color=append ? Brass : Mine;
+            canvas.DrawCircle(at,10,color,false,1,true);
+            Text(n.ToString(),at.X,at.Y+4,12,color,true);
+            if (append) Text("+",at.X+12,at.Y+4,14,color);
         }
     }
 }

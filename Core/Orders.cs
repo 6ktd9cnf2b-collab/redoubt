@@ -17,10 +17,11 @@ public sealed partial class Battle
         var group = view.Own.Where(p => selected.Contains(p.Id) && p.Commandable(Tick)).OrderBy(p => p.Id).ToArray();
         if (group.Length == 0 || group.Length != selected.Count)
             return "Einsatzbereite Einheiten wählen";
-        if (PlatoonOrder.MissionFor(kind)!=null || kind==OrderKind.Stop)
+        if (PlatoonOrder.MissionFor(kind)!=null)
         {
             var formations=CompletePlatoons(view,selected);
-            if (formations.Length>1)
+            if (formations.Length>1 || formations.Length==1 &&
+                group.Any(p=>p.Kind.GroundTroop() && p.PlatoonNumber!=formations[0].Number))
             {
                 var reports=new List<string>();
                 var goals=new HashSet<Cell>();
@@ -44,7 +45,13 @@ public sealed partial class Battle
                     reports.Add(Order(side,members,kind,zone,destination,end));
                     selected.ExceptWith(members);
                 }
-                if (selected.Count>0) reports.Add(Order(side,selected,kind,zone,point,end));
+                if (selected.Count>0)
+                {
+                    var foot=group.Where(p=>selected.Contains(p.Id) && p.Kind.GroundTroop()).ToArray();
+                    if (kind==OrderKind.Advance && point is Cell at && foot.Length>0)
+                        reports.Add(March(foot,Observe(side),at,null,goals));
+                    else reports.Add(Order(side,selected,kind,zone,point,end));
+                }
                 return string.Join(" · ",reports);
             }
         }
@@ -114,14 +121,17 @@ public sealed partial class Battle
             return guns==0 ? "Kein Feld der Linie in Reichweite" :
                 $"Sperrfeuer   ·   {guns} von {group.Length} in Reichweite";
         }
-        if (Map.IsWinter && !Map.WinterExercise && kind==OrderKind.Assault) return "Keine Schützengräben am Pass";
+        if (kind==OrderKind.Assault && !HasEnemyTrenches(Map,side)) return "Keine gegnerischen Gräben verfügbar";
         if (kind == OrderKind.Assault)
             return Assault(group,view,point);
         if (kind == OrderKind.Stop)
         {
             if (Command(side,selected,null) is string failure) return failure;
-            return SelectedGroundPlatoon(view,group) is Platoon stopped ?
-                $"{stopped.Number}. Zug · Halt · J setzt fort" : "Halt   ·   Laufende Aufträge beendet";
+            var stopped=view.StopTargets(selected).ToArray();
+            int personal=group.Length-stopped.Length;
+            string detail=stopped.Any(p=>pieces[p.Id].PausedByPlatoon) ? "J setzt den Zug fort" : "Einzelaufträge beendet";
+            return $"Halt · {stopped.Length} von {group.Length} · {detail}"+
+                (personal>0 ? $" · {personal} mit Einzelauftrag unverändert" : "");
         }
 
         if (kind is OrderKind.Capture or OrderKind.Cover or OrderKind.Advance or OrderKind.Patrol &&

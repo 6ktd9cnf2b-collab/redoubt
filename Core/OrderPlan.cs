@@ -15,18 +15,53 @@ public sealed partial class Session
     public bool Planning { get; private set; }
     public int DraftCount => drafts.Count;
     public string? PlanFeedback { get; private set; }
-    public IEnumerable<Cell> Waypoints
+    public bool ManualBayonet(Piece unit)
+    {
+        for (int i=drafts.Count-1;i>=0;i--)
+        {
+            var command=drafts[i].Command;
+            if (command.Action==PlayerAction.Bayonet && command.Ids.Contains(unit.Id)) return command.Value==1;
+        }
+        return unit.ManualBayonet;
+    }
+
+    // Keep the edit history for Undo. Project route changes onto a copy of
+    // the queue, preserving other owners of shared waypoints.
+    private IEnumerable<StepOrder> PreviewSteps(BattleView view)
+    {
+        if (drafts.Count==0) return followups;
+        var route=new List<StepOrder>(followups);
+        foreach (var step in drafts)
+        {
+            var command=step.Command;
+            if (command.Action==PlayerAction.Retreat)
+                TrimSteps(route,view,RetreatTargets(view),RetreatFormations(view));
+            else if (command.Action==PlayerAction.Defend)
+                TrimSteps(route,view,[],view.Platoons.Where(g=>g.Number==command.Value).Select(g=>g.Identity));
+            else if (command.Action is PlayerAction.Target or PlayerAction.Order or PlayerAction.Assist or PlayerAction.Rejoin)
+            {
+                if (!step.Append) TrimSteps(route,view,command.Ids,step.Formations);
+                route.Add(step);
+            }
+        }
+        return route;
+    }
+
+    public IEnumerable<Cell> Waypoints => RoutePreview.Select(w=>w.Cell);
+    public IEnumerable<(Cell Cell,bool Append)> RoutePreview
     {
         get
         {
-            foreach (var step in followups.Concat(drafts))
+            if (followups.Count==0 && drafts.Count==0) yield break;
+            var view=View;
+            foreach (var step in PreviewSteps(view))
             {
                 var command=step.Command;
-                if (step.Side!=Player || !step.Recipients(View).Any(Selection.Contains)) continue;
-                if (command.Point is Cell point) yield return point;
-                if (command.End is Cell end) yield return end;
+                if (step.Side!=Player || !step.Recipients(view).Any(Selection.Contains)) continue;
+                if (command.Point is Cell point) yield return (point,step.Append);
+                if (command.End is Cell end) yield return (end,step.Append);
                 if (command.Action==PlayerAction.Order && (OrderKind)command.Value==OrderKind.Capture &&
-                    command.Option>0) yield return Match.Map.Zones[command.Option-1].Cell;
+                    command.Option>0) yield return (Match.Map.Zones[command.Option-1].Cell,step.Append);
             }
         }
     }
@@ -70,11 +105,18 @@ public sealed partial class Session
         int? contact=null;
         if (command.Action==PlayerAction.Target && command.Point is Cell point)
         {
-            intent=view.PlanCommand(ids,point,command.Value==1).Action;
+            var plan=view.PlanCommand(ids,point,command.Value==1);
+            intent=plan.Action;
+            ids.IntersectWith(plan.Participants.Concat(plan.Guns));
             if (intent==TargetAction.Attack)
                 contact=view.Contacts.FirstOrDefault(p=>p.Occupies(point))?.Id;
         }
-        var formations=Battle.CompletePlatoons(view,ids);
+        // Preferences and support tasks belong to individuals, even if the
+        // selection happens to include an entire platoon.
+        if (command.Action==PlayerAction.Assist)
+            ids.IntersectWith(view.Own.Where(p=>p.Kind==(Kind)command.Value).Select(p=>p.Id));
+        var formations=command.Action is PlayerAction.Target or PlayerAction.Order ?
+            Battle.CompletePlatoons(view,ids) : [];
         foreach (var group in formations) ids.ExceptWith(view.Members(group.Number).Select(p=>p.Id));
         if (intent is TargetAction.Invalid or TargetAction.Occupied) return "Kein gültiges Ziel";
         var step=new StepOrder(Player,command with {Units=[..ids]},append,mini,intent,contact,
@@ -99,17 +141,27 @@ public sealed partial class Session
     private void ReplaceSteps(IEnumerable<int> units,IEnumerable<int>? formations=null)
     {
         if (followups.Count==0) return;
+        TrimSteps(followups,View,units,formations ?? []);
+    }
+
+    private static void TrimSteps(List<StepOrder> route,BattleView view,IEnumerable<int> units,IEnumerable<int> formations)
+    {
         var replaced=units.ToHashSet();
-        var groups=formations?.ToHashSet() ?? [];
-        for (int i=followups.Count-1;i>=0;i--)
+        var groups=formations.ToHashSet();
+        for (int i=route.Count-1;i>=0;i--)
         {
-            var step=followups[i];
-            if (step.Side!=Player) continue;
+            var step=route[i];
+            if (step.Side!=view.Side) continue;
             var ids=step.Command.Ids.Except(replaced).ToArray();
             var remaining=step.Formations.Except(groups).ToArray();
             if (ids.Length==step.Command.Ids.Length && remaining.Length==step.Formations.Length) continue;
-            if (ids.Length==0 && remaining.Length==0) followups.RemoveAt(i);
-            else followups[i]=step with { Command=step.Command with {Units=ids}, Formations=remaining };
+            if (ids.Length==0 && remaining.Length==0) { route.RemoveAt(i); continue; }
+            // Removing the foot troops changes a combined move to a gun
+            // relocation. Keep the intent check against later changes on the map.
+            var intent=step.Intent;
+            if (intent!=null && remaining.Length==0 && ids.All(id=>view.Own.Any(p=>p.Id==id && p.Kind.Artillery())))
+                intent=TargetAction.Relocate;
+            route[i]=step with { Command=step.Command with {Units=ids}, Formations=remaining, Intent=intent };
         }
     }
 

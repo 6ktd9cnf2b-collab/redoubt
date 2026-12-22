@@ -159,10 +159,9 @@ public partial class Main
         }
         if (unit.Assignment?.Kind==OrderKind.Assault) return "Grabenangriff";
         if (unit.Response is {Maneuver:true}) return "Weicht aus";
+        if (unit.Advancing) return unit.Firing(tick) ? "Im Gefecht" : "Rückt vor";
         if (unit.Assignment is MarchOrder route)
         {
-            if (route.Second == null)
-                return unit.Firing(tick) ? "Im Gefecht" : "Rückt vor";
             return unit.Target == route.First ? "Patrouille → 1" : "Patrouille → 2";
         }
         if (unit.Treating!=null && unit.Station==null) return "Versorgt";
@@ -408,7 +407,7 @@ public partial class Main
         {
             Choose(null);
             var group=view.Platoons[index];
-            if (ReinforceButton(SidebarRow(index-firstRow)).HasPoint(cursor) && view.Missing(group).Any())
+            if (ReinforceButton(SidebarRow(index-firstRow)).HasPoint(cursor) && CanReinforce(group))
             {
                 var cost=ReplacementCost(view.Missing(group).ToArray());
                 var error=session.Submit(new(PlayerAction.Reinforce,group.Number));

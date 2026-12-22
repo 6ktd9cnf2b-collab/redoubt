@@ -136,16 +136,16 @@ public partial class Lobby
             Row(236,"Rechtsklick oder Ctrl-Klick","Auch per Doppelklick aufs Feld. Rechts halten öffnet das Kreismenü.");
             Row(280,game is { Location.Zones.Count:2 } ? "Rauten A und B" : "Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");
             if (game is { Practice:true, Location.TrenchVictory:true })
-                Row(324,"F3   ·   Seite wechseln","Übernimm die andere Seite. Bereits erteilte Aufträge bleiben bestehen.");
+                Row(324,"F3   ·   Seite wechseln","In der Planung erst „Weiter“ oder „Verwerfen“ wählen.");
             else Row(324,"Zielbuchstaben","Klicke die Raute an. Die Buchstaben sind keine Befehlstasten.");
             Heading(393,"02     Orientieren und korrigieren");
             Row(448,"Trackpad","Mit zwei Fingern wischen verschiebt die Karte. Spreizen zoomt.");
             Row(492,"C   /   H   /   Tab","C zeigt die Auswahl, H das HQ. Halte Tab für die ganze Karte.");
-            Row(536,"Esc   /   S   /   J","Esc bricht ab oder hebt die Auswahl auf. S hält an, J gibt frei.");
+            Row(536,"Esc   /   S   /   J","Esc bricht ab. S pausiert den Zug, J setzt ihn fort oder gibt Trupps frei.");
             Row(580,"Leertaste   /   F4",online ? "Menü öffnen. Die Zeit läuft weiter. F4 öffnet die Tonregler." :
                 "In der Pause „Befehle planen“ wählen. F4 öffnet die Tonregler.");
             if (online) Row(624,"Zur Auswahl","Trennt die Verbindung für beide. Zum Neustart erneut einladen.");
-            else Row(624,"Umschalt + Rechtsklick","Wegpunkt anhängen. Auf einer Zugzeile unterstellst du freie Trupps.");
+            else Row(624,"Umschalt + Rechtsklick","Ein Plus markiert Folgeziele. Auf Zugzeilen unterstellst du freie Trupps.");
         }
         else for (int col=0;col<3;col++)
         {

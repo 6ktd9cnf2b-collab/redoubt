@@ -36,7 +36,8 @@ public partial class Main
         (order switch
         {
             OrderKind.Barrage or OrderKind.Salvo or OrderKind.FireLine => p.Kind.Artillery(),
-            OrderKind.Assault => list==UnitScope.Ground ? Commands.Assault.Count>0 : Battle.CanAssault(p.Kind),
+            OrderKind.Assault => Battle.HasEnemyTrenches(Location,Player) &&
+                (list==UnitScope.Ground ? Commands.Assault.Count>0 : Battle.CanAssault(p.Kind)),
             OrderKind.Ambush => p.Kind==Kind.Infantry,
             _ => p.Kind.GroundTroop()
         }));
@@ -62,6 +63,10 @@ public partial class Main
         lineDrag = null;
         ambushView = null;
     }
+
+    private string PositionLabel => Commands.Individuals==0 ? "Position" :
+        $"Position · {Commands.Formations} {(Commands.Formations==1 ? "Zug" : "Züge")} · "+
+        $"{Commands.Individuals} {(Commands.Individuals==1 ? "Einzelmarsch" : "Einzelmärsche")}";
 
     private string PlotHint()
     {
@@ -89,10 +94,11 @@ public partial class Main
         string action =
             plotting==OrderKind.Ambush ? "Hinterhalt   ·   Haus oder Trichter wählen" :
             plotting==OrderKind.Assault ? "Gegnerischen Graben wählen" :
-            plotting==OrderKind.Advance && Commands.Platoon is { Direct:true } ? "Position   ·   Zugziel anklicken" :
+            plotting==OrderKind.Advance && Commands.Formations>0 ? PositionLabel+"   ·   Ziel anklicken" :
             plotting==OrderKind.Advance ? "Vorrücken   ·   Ziel anklicken" :
             plotStart == null ? "Patrouille   ·   Ersten Punkt anklicken" : "Patrouille   ·   Zweiten Punkt anklicken";
-        return action + "     ·     Esc oder Rechtsklick zum Abbrechen";
+        string route=AppendOrder ? "Anhängen" : "Ersetzen";
+        return $"{action}   ·   {route}   ·   Esc oder Rechtsklick zum Abbrechen";
     }
 
     private BattleView? drawnView;

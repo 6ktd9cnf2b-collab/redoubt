@@ -82,3 +82,167 @@ public partial class Lobby
         GD.Print($"AUSWAHL OK {active.Location.Name} {match.Player}");
     }
 }
+
+public partial class Main
+{
+    internal string OrderMessage => message;
+    internal string ReleaseLabel => Caption(release);
+    internal string BladeLabel => BayonetLabel();
+    internal string? PointerOrder => CursorOrder(out _,out _,out _);
+    internal string? BatteryStatus => GunStatus(SelectedGuns());
+    internal string SelectedActivity => Activity(Commands.Units.Single(),view.Tick);
+    internal bool OffersAssault => Commands.All.Contains(assault) || CanPlot(OrderKind.Assault,UnitScope.Ground);
+    internal bool OffersRecruits => TrainingAnchor()!=null || Commands.All.Any(o=>o.Action==Management.Reinforce);
+    internal string OrderPrompt => PlotHint();
+    internal string WheelCaption(int index) => WheelLabel(WheelChoices(heldOrder!.Target)[index]!,heldOrder.Target);
+    internal Vector2 WheelPoint(int index) => WheelCenter+Vector2.FromAngle(index*Mathf.Pi/4)*70;
+}
+
+public partial class Lobby
+{
+    private void PointOrder(Vector2 at,bool alt=false,bool shift=false)
+    {
+        using var motion=new InputEventMouseMotion { Position=at,GlobalPosition=at,AltPressed=alt,ShiftPressed=shift };
+        GetViewport().PushInput(motion,true);
+    }
+
+    private static Cell[] ClearFields(Main active,Piece troop)
+    {
+        var view=active.Current.View;
+        return view.Board.Cells().Where(c=>view.Board.Open(c) && !view.Shelter(c) &&
+            active.FieldArea.Grow(-36).HasPoint(active.Screen(c)) && view.Own.All(p=>p.Cell.Distance(c)>2) &&
+            view.Map.Zones.All(z=>z.Cell.Distance(c)>3) && view.Board.Route(troop.Cell,c)!=null)
+            .OrderBy(c=>c.Distance(troop.Cell)).Take(3).ToArray();
+    }
+
+    private async Task CheckOrderInputs()
+    {
+        foreach (var army in Enum.GetValues<Redoubt.Side>())
+        foreach (var map in new[]{Somme.Beaumont,Somme.Pozieres,Uschok.Map})
+        {
+            SetMode(map.IsWinter ? 2 : map==Somme.Beaumont ? 0 : 1);
+            Choose(Practice.Maps.ToList().IndexOf(map));
+            if (map.IsWinter) practiceSetup=Layouts;
+            SetSide(army);
+            Start();
+            var active=game ?? throw new Exception("Befehlsprüfung nicht gestartet");
+            active.SetProcess(false);
+            await Frame();
+            var session=active.Current;
+            Require(session.Player==army,"Spielseite");
+            if (session.Match.Paused) Press(Key.Enter);
+            if (map.IsWinter)
+            {
+                Require(RollingSetup && active.Location.WinterExercise,"Feuerwalze am Pass");
+                PickByNumber(Key.Key1);
+                Require(session.Selection.Count==8 && !active.OffersAssault && !active.OffersRecruits,
+                    "Keine Sturmziele oder Nachbestellungen am Pass");
+                Press(Key.G);
+                Require(active.OrderMessage.Contains("nicht verfügbar") && session.View.Platoons.Single().Order==null,
+                    "Grabenangriff am Pass");
+                Press(Key.Key1);
+                Require(active.OrderMessage.Contains("fest vorgegeben") && session.View.Training.Count==0,
+                    "Feste Aufstellung am Pass");
+            }
+            else
+            {
+                Require(active.Location==(map==Somme.Beaumont ? map : Somme.TrenchMaps[1]),"Gefechtskarte");
+                CheckMixedOrders(active);
+                if (map==Somme.Beaumont) CheckBarracksPreview(active);
+            }
+            GD.Print($"BEFEHLE OK · {active.Location.Name} · {army}");
+            Return();
+            await Frame();
+        }
+    }
+
+    private void CheckMixedOrders(Main active)
+    {
+        var session=active.Current;
+        var units=session.View.Own.Where(p=>p.Kind.GroundTroop()).ToArray();
+        var troop=units[2];
+        Piece Single() => session.View.Own.Single(p=>p.Id==troop.Id);
+        session.Select([troop.Id],false);
+        var goal=ClearFields(active,troop).First();
+        var point=active.Screen(goal);
+        CheckPointer(active,point,"Vorrücken");
+        Click(point,MouseButton.Right);
+        Require(Single().Target==goal && active.ActiveOrder(Key.M) && active.SelectedActivity=="Rückt vor",
+            "Rechtsklick zeigt Vorrücken");
+        Press(Key.M);
+        Click(point);
+        Require(Single().Target==goal && Single().Assignment is MarchOrder && active.ActiveOrder(Key.M) &&
+            active.SelectedActivity=="Rückt vor","M zeigt Vorrücken");
+        foreach (bool mouse in new[]{false,true})
+        {
+            if (mouse) { Press(Key.M); Click(point); }
+            Press(Key.S);
+            Require(Single().Halted && active.ReleaseLabel=="Freigeben","Einzelhalt beendet das Ziel");
+            if (mouse) Click(active.DirectButton(Key.J).GetCenter());
+            else Press(Key.J);
+            Require(!Single().Halted && Single().Target==null && active.OrderMessage.Contains("Freigegeben"),
+                "Einzelhalt freigeben");
+        }
+
+        session.Select(units.Take(2).Select(p=>p.Id),false);
+        Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
+        Click(active.ManagementEntry(Main.Management.Enlist).GetCenter());
+        PickByNumber(Key.Key1);
+        Click(active.ZoneBadge(0),MouseButton.Right);
+        Require(session.View.Platoons.Single().Order?.Zone==0,"Zugauftrag A");
+        session.Select([troop.Id],true);
+        Press(Key.M);
+        Require(active.OrderPrompt.Contains("1 Zug") && active.OrderPrompt.Contains("1 Einzelmarsch"),
+            "Zug und Einzelmarsch vor dem Klick");
+        Click(point);
+        Require(session.View.Platoons.Single().Order is {Task:Mission.Position} job && job.Goal==goal &&
+            session.View.Members(1).All(p=>!p.Directed) && Single().Assignment is MarchOrder march &&
+            march.First!=goal && march.First.Within(goal,2) && active.OrderMessage.Contains("1. Zug") && active.OrderMessage.Contains("1 von 1"),
+            $"Zug und freier Trupp · {active.OrderMessage}");
+        active.BeginPlan();
+        Press(Key.Key1,meta:true);
+        Press(Key.Key1,alt:true);
+        Require(session.Selection.Count==3 && session.DraftCount==0 && active.SelectedBlueprint==null,
+            "Entfallene Gruppenkürzel in der Planung");
+        PickByNumber(Key.Key1);
+        Require(session.Selection.Count==2,"Zugwahl in der Planung");
+        Click(active.PlanControl(2));
+        foreach (bool mouse in new[]{true,false})
+        {
+            Press(Key.S);
+            Require(active.ReleaseLabel=="Fortsetzen" && session.View.Members(1).All(p=>p.Halted),
+                "Zughalt mit gespeichertem Ziel");
+            if (mouse) Click(active.DirectButton(Key.J).GetCenter());
+            else Press(Key.J);
+            Require(session.View.Members(1).All(p=>!p.Halted) && session.View.Platoons.Single().Order?.Goal==goal &&
+                active.OrderMessage.Contains("fortgesetzt"),"Zug setzt Marsch fort");
+        }
+    }
+
+    private void CheckBarracksPreview(Main active)
+    {
+        var session=active.Current;
+        var match=session.Match;
+        for (int i=0;i<2;i++)
+        {
+            var view=session.View;
+            var at=view.Board.Cells().Where(c=>Battle.PlacementError(view,Kind.Barracks,c)==null)
+                .MinBy(c=>c.Distance(view.Map.Base(view.Side)));
+            Require(match.Build(view.Side,Kind.Barracks,at)==null,"Kasernen errichten");
+        }
+        active._Process(Kind.Barracks.Info().Seconds);
+        var posts=session.View.Own.Where(p=>p.Kind==Kind.Barracks).OrderBy(p=>p.Id).ToArray();
+        int first=session.View.Platoons.Length+session.View.Batteries.Length+1;
+        Click(active.SidebarRow(first).GetCenter());
+        Require(active.MenuKey(posts[0],Kind.Pioneer)=="P","Kürzel an ausgewählter Kaserne");
+        PointOrder(active.SidebarRow(first+1).GetCenter());
+        var menu=active.CheckBuildMenu(Kind.Barracks);
+        Require(menu.Site.Id==posts[1].Id && active.MenuKey(menu.Site,Kind.Pioneer)=="","Vorschau ohne fremdes P");
+        Press(Key.P);
+        Require(session.View.Training[posts[0].Id].Current==Kind.Pioneer &&
+            !session.View.Training.ContainsKey(posts[1].Id),"P bestellt in der Auswahl");
+        PointOrder(active.SidebarRow(first+1).GetCenter());
+        Click(active.CheckBuildMenu(Kind.Barracks).Button(0,0).GetCenter());
+        Require(session.View.Training[posts[1].Id].Current==Kind.Pioneer,"+1 bestellt in der Vorschau");
+    }
+}

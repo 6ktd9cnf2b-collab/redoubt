@@ -663,12 +663,15 @@ public partial class Main
 
     private void ToggleBayonet()
     {
-        bool enabled = SelectedTroops().Any(p=>p.Kind==Kind.Infantry && !p.ManualBayonet);
-        var error = session.Submit(new(PlayerAction.Bayonet,enabled ? 1 : 0,Units:[..session.Selection]));
+        var infantry=SelectedTroops().Where(p=>p.Kind==Kind.Infantry && !p.Carrier).ToArray();
+        if (infantry.Length==0) { Notify("Infanterie wählen"); return; }
+        bool enabled=infantry.Any(p=>!session.ManualBayonet(p));
+        var error=session.Submit(new(PlayerAction.Bayonet,enabled ? 1 : 0,Units:[..infantry.Select(p=>p.Id)]));
         RecordInput(view.Tick,$"Bayonet {enabled}",session.Selection,error ?? "OK");
         view = session.View;
         expanded = null;
-        Notify(error ?? (enabled ? "Bajonett manuell aktiviert" : "Bajonett automatisch im Graben, beim Sturm und im Hinterhalt"));
+        Notify(error ?? (session.Planning ? $"Geplant · Bajonett manuell {(enabled ? "an" : "aus")}" :
+            enabled ? "Bajonett manuell aktiviert" : "Bajonett automatisch im Graben, beim Sturm und im Hinterhalt"));
     }
 
     private void DrawStances()
@@ -836,7 +839,7 @@ public partial class Main
             var unit = view.Own.Single(p => session.Selection.Contains(p.Id));
             var state = unit.Shelter!=null ? Activity(unit,view.Tick) :
                 unit.Response is {Shell:true} ? "Artillerie! Deckung suchen" :
-                unit.Halted || unit.Assignment != null || unit.Duty != null || unit.Station!=null || unit.Treating!=null ? Activity(unit,view.Tick) :
+                unit.Halted || unit.Advancing || unit.Assignment != null || unit.Duty != null || unit.Station!=null || unit.Treating!=null ? Activity(unit,view.Tick) :
                 unit.Entering ? "Besetzt Gebäude" : unit.Garrisoned ?
                 $"Im Haus   ·   {Buildings.Protection(view.Houses[unit.Cell])} % Schutz" :
                 unit.Automatic != null ? $"Automatisch   ·   {Activity(unit,view.Tick)}" :
@@ -867,7 +870,7 @@ public partial class Main
             }
             if (unit.UnderArtilleryFire(view.Tick)) state="Niedergehalten · "+state;
             info = $"{(Location.IsWinter && !unit.Carrier ? Ordnance.Name(unit.Kind,unit.Side,true) : unit.Name)}   ·   {unit.Health} / {unit.Stats.Health}   ·   {state}{extra}" +
-                (unit.CanRelease ? "   ·   J   Freigeben" : "");
+                (unit.CanRelease ? $"   ·   J   {Caption(release)}" : "");
         }
         else if (view.Lines.FirstOrDefault() is ConstructionLine plan && session.Selection.Count==0)
             info = $"{plan.Kind.Info().Name}   ·   {plan.Cells.Length-plan.Next} Abschnitte offen" +

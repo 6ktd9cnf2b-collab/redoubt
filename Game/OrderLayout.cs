@@ -228,10 +228,8 @@ public partial class Main
             DrawArtilleryStatus(guns,end+14,BottomEdge+19,Size.X-end-18);
     }
 
-    private void DrawArtilleryStatus(Piece[] guns,float x,float y,float width)
+    private string? GunStatus(Piece[] guns)
     {
-        string reserve=GunReserve(guns);
-        ArtilleryStatus=reserve;
         bool firing=guns.Any(p=>p.Assignment is FireOrder);
         int moving=guns.Count(p=>p.InTransit(view.Tick) || p.Packed || p.Assignment is GunMove);
         int? next=guns.Where(p=>(!firing || p.Assignment is FireOrder) && view.HasAmmunition(p) &&
@@ -239,21 +237,30 @@ public partial class Main
         if (next is int at)
         {
             int secs=Mathf.CeilToInt((at-view.Tick)/(float)Battle.TicksPerSecond);
-            string status=secs>0 ? (firing ? $"Nächster Schuss in {secs} s" : $"Nachladen · {secs} s") :
+            return secs>0 ? (firing ? $"Nächster Schuss in {secs} s" : $"Nachladen · {secs} s") :
                 $"{guns.Count(p=>(!firing || p.Assignment is FireOrder) && view.GunReady(p))}/{guns.Length} Geschütze bereit";
-            ArtilleryStatus=status+"   ·   "+reserve;
-            if (SquadStrip) Title(status,x,y,17,Ivory);
+        }
+        if (moving!=guns.Length) return null;
+        if (guns.Any(p=>p.Assignment is GunMove && p.Target!=null)) return "Verlegung";
+        if (guns.All(p=>p.Assignment is GunMove)) return "Wartet auf Fahrweg";
+        int earliest=guns.Where(p=>p.Assignment is not GunMove).Min(p=>Math.Max(p.MoveAt,p.NextShot));
+        int seconds=Mathf.CeilToInt((earliest-view.Tick)/(float)Battle.TicksPerSecond);
+        string phase=guns.Any(p=>p.Packed) ? "Aufbau" : "Verlegung";
+        return seconds>0 ? $"{phase} · frühestens in {seconds} s" : phase;
+    }
+
+    private void DrawArtilleryStatus(Piece[] guns,float x,float y,float width)
+    {
+        string reserve=GunReserve(guns);
+        var status=GunStatus(guns);
+        ArtilleryStatus=status==null ? reserve : status+"   ·   "+reserve;
+        if (status!=null)
+        {
+            if (SquadStrip && displayType.GetStringSize(status,fontSize:17).X<=width) Title(status,x,y,17,Ivory);
             else Text(status,x,y,12,Brass,maxWidth:width);
         }
-        else if (moving==guns.Length)
-        {
-            string status=guns.Any(p=>p.Packed && p.Target==null) ? "Aufbau" :
-                guns.Any(p=>p.InTransit(view.Tick)) ? "Verlegung" : "Wartet auf Fahrweg";
-            ArtilleryStatus=status+" · "+reserve;
-            Text(status,x,y,14,Brass,maxWidth:width);
-        }
-        else if (SquadStrip) Title(firing ? "Feuerpause" : "Nachschub nötig",x,y,17,Ivory);
+        else if (SquadStrip) Title(guns.Any(p=>p.Assignment is FireOrder) ? "Feuerpause" : "Nachschub nötig",x,y,17,Ivory);
         int size=SquadStrip && interfaceFont.GetStringSize(reserve,fontSize:12).X>width ? 11 : 12;
-        Text(reserve,x,y+18,size,next==null ? Enemy : Brass,maxWidth:width);
+        Text(reserve,x,y+18,size,status==null ? Enemy : Brass,maxWidth:width);
     }
 }

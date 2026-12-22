@@ -114,6 +114,10 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public Autonomy? Override { get; init; }
     public Duty? Duty { get; init; }
     public bool Halted { get; init; }
+    public bool PausedByPlatoon => Assignment is PlatoonPause;
+    public bool Advancing => Assignment is MarchOrder { Second:null } ||
+        Kind.GroundTroop() && Assignment==null && Target!=null && Automatic==null && Duty==null &&
+        WaitFor==null && !Entering && RepairOrder==null && PatientOrder==null && !WindowOrder && !Joining;
     public bool CanRelease => Halted || Assignment?.Kind == OrderKind.Hold || Automatic is { AfterRetreat:true };
     public bool Withdrawing => Assignment?.Kind==OrderKind.Retreat || Automatic is {AfterRetreat:true};
     // Both the march and the subsequent posting can belong to the guide.

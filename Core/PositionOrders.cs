@@ -13,7 +13,7 @@ public sealed partial class Battle
         if (Paused || Finished) return "Partie angehalten";
         var view=Observe(side);
         var selected=ids.ToHashSet();
-        if (SelectedPlatoon(view,selected)!=null || CompletePlatoons(view,selected).Length>1)
+        if (CompletePlatoons(view,selected).Length>0)
             return Order(side,ids,OrderKind.Advance,point:at);
         if (Command(side,ids,at) is string failure) return failure;
         foreach (var id in ids)

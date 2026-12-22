@@ -28,6 +28,7 @@ public partial class Lobby
                 await Drawn();
                 await Capture($"Walze-{side}-{name}");
             }
+            await CheckOrderInputs();
             SetMode(2);
             Choose(Practice.Maps.ToList().IndexOf(Somme.Serre));
             void Pick(Button b) => Click(b.GetGlobalRect().GetCenter());
@@ -78,9 +79,10 @@ public partial class Lobby
                 void Button(int i) => Click(active.FireButton(i).GetCenter());
                 Button(0); Button(1); Button(2); Button(3);
                 Require(match.Rolling is { Start:40,Slow:true,Reverse:true },"Vorplanung");
-                Require(session.BeginPlan(),"Planung während des Countdowns");
+                active.BeginPlan();
                 Button(3);
-                session.FinishPlan(false);
+                Require(active.OrderMessage.Contains("nach der Planung") && session.DraftCount==0,"Abbruch gesperrt");
+                Click(active.PlanControl(2));
                 Require(match.Rolling!=null && session.View.Batteries.Single().Guns.All(p=>p.Assignment is FireOrder),
                     "Verwerfen erhält Feuerwalze");
                 Button(3);
@@ -175,6 +177,8 @@ public partial class Lobby
                 Click(InfantryOrder(active,OrderKind.Hold));
                 Require(active.ActiveOrder(Key.V) && !active.ActiveOrder(Key.F) &&
                     session.View.Members(1).All(p=>p.Target==null),"Stellung ersetzt laufenden Angriff");
+                RestartGame();
+                CheckDrillOrders(active);
                 Return();
                 await Frame();
                 Pick(practiceSetups[1]);
@@ -281,5 +285,117 @@ public partial class Lobby
             if (planning) session.FinishPlan(false);
         }
         GD.Print("BATTERIEN OK · B1, B2, B0, Planung, Fabrik, Zusammenführung, Ballon");
+    }
+}
+
+public partial class Lobby
+{
+    private void CheckDrillOrders(Main active)
+    {
+        var session=active.Current;
+        var army=session.Player;
+        var soldier=session.View.Members(1).Last();
+        Piece Squad() => session.View.Own.Single(p=>p.Id==soldier.Id);
+        session.Select([soldier.Id],false);
+        var cells=ClearFields(active,soldier);
+        void Plan(int index) => Click(active.PlanControl(index));
+        active.BeginPlan();
+        Press(Key.F3);
+        Require(session.Player==army && active.OrderMessage.Contains("Weiter"),"F3 in der Planung");
+        Press(Key.X);
+        Require(active.BladeLabel=="Bajonett An" && !Squad().ManualBayonet &&
+            active.OrderMessage.Contains("Geplant"),"Bajonett im Entwurf einschalten");
+        Press(Key.X);
+        Require(active.BladeLabel=="Bajonett Aus" && !active.ActiveOrder(Key.X),"Bajonett im Entwurf ausschalten");
+        Click(active.SideButton.GetCenter());
+        Require(session.Player==army && active.OrderMessage.Contains("Verwerfen"),"Seitenwechsel in der Planung");
+        void Move(int index,bool shift=false) => Click(active.Screen(cells[index]),MouseButton.Right,shift:shift);
+        Move(0);
+        Move(1);
+        Require(session.RoutePreview.SequenceEqual([(cells[1],false)]),"Nur wirksames Ersatzziel");
+        Plan(1);
+        Require(session.Waypoints.SequenceEqual([cells[0]]),"Zurück stellt das frühere Ziel wieder her");
+        Move(1);
+        Move(2,true);
+        Require(session.RoutePreview.SequenceEqual([(cells[1],false),(cells[2],true)]),"Ersatz und Folge");
+        Plan(3);
+        Require(!Squad().ManualBayonet && Squad().Target==cells[1] && session.Waypoints.SequenceEqual([cells[2]]),
+            $"Weiter übernimmt Bajonett und Marschfolge · {active.OrderMessage}");
+        active.BeginPlan();
+        Move(0);
+        Require(session.Waypoints.SequenceEqual([cells[0]]),"Entwurf ersetzt alte Folge in der Vorschau");
+        Plan(2);
+        Require(Squad().Target==cells[1] && session.Waypoints.SequenceEqual([cells[2]]),"Verwerfen erhält Marschfolge");
+
+        Press(Key.U);
+        Click(active.Screen(cells[0]));
+        Click(active.Screen(cells[1]));
+        PickByNumber(Key.Key1);
+        Require(active.OrderRecipients(Key.S)==7,"Sieben Empfänger vor Zughalt");
+        Press(Key.S);
+        Require(session.View.Members(1).Count(p=>p.Halted)==7 && Squad().Assignment is MarchOrder { Second:not null } &&
+            active.OrderMessage.Contains("7 von 8") && active.OrderMessage.Contains("Einzelauftrag"),"Patrouille beim Zughalt");
+        Press(Key.J);
+
+        Click(active.ZoneBadge(2));
+        var target=active.Screen(Map.Zones[2].Cell);
+        void Wheel(int sector)
+        {
+            void Hold(bool pressed,Vector2 point)
+            {
+                using var input=new InputEventMouseButton { ButtonIndex=MouseButton.Right,
+                    Position=point,GlobalPosition=point,Pressed=pressed };
+                GetViewport().PushInput(input,true);
+            }
+            Hold(true,target);
+            active._Process(.4);
+            Require(active.ShowingWheel && active.WheelCaption(sector)==(sector==7 ? "Ziel C" : "Hier sichern"),
+                "Beschriftung des Kreismenüs auf C");
+            Hold(false,active.WheelPoint(sector));
+        }
+        session.Select([soldier.Id],false);
+        Wheel(7);
+        Require(Squad().Assignment is { Kind:OrderKind.Capture,ReferenceId:2 } &&
+            active.OrderMessage.Contains("C"),$"Kreismenü auf C · {active.OrderMessage}");
+        PickByNumber(Key.Key1);
+        Wheel(2);
+        var group=session.View.Platoons.Single();
+        Require(group.Order is {Task:Mission.Defend} defend && defend.Goal==session.View.Own.Single(p=>p.Id==group.Leader).Cell,
+            "Hier sichern am Zugstandort");
+
+        RestartGame();
+        PickByNumber(Key.Key1,prefix:Key.B);
+        Piece[] Battery() => session.View.Batteries.Single().Guns;
+        var guns=Battery();
+        var view=session.View;
+        var sites=view.Board.Cells().Where(c=>Battle.GunDestinationError(view,session.Selection,c)==null &&
+            guns.All(g=>g.Cell.Distance(c)>2 && Battle.GunRoute(view,g.Cell,c)!=null) &&
+            active.FieldArea.Grow(-32).HasPoint(active.Screen(c)) && view.Map.Zones.All(z=>z.Cell.Distance(c)>3))
+            .OrderBy(c=>c.Distance(guns[0].Cell)).Take(2).ToArray();
+        Click(active.Screen(sites[0]),MouseButton.Right);
+        Require(Battery().All(g=>g.Assignment is GunMove) && active.BatteryStatus=="Verlegung",
+            $"Fahrende Feldhaubitzen · {active.OrderMessage} · {active.BatteryStatus}");
+        Click(active.Screen(sites[1]),MouseButton.Right,shift:true);
+        Press(Key.T,shift:true);
+        Require(session.Waypoints.SequenceEqual([sites[1]]) && Battery().All(g=>g.Assignment is GunMove),
+            "Gesamtrückzug bewahrt zweite Verlegung");
+        var aim=active.Screen(Map.Zones[1].Cell);
+        foreach (bool plan in new[]{false,true})
+        {
+            if (plan) { active.BeginPlan(); Plan(0); }
+            PointOrder(aim,alt:true,shift:!plan);
+            Require(active.PointerOrder?.StartsWith("+ Trommelfeuer")==true,$"Angehängtes Feuer · {active.PointerOrder}");
+            Click(aim,MouseButton.Right,alt:true,shift:!plan);
+            if (plan) Plan(3);
+            Require(Battery().All(g=>g.Assignment is GunMove) && session.Waypoints.Last()==Map.Zones[1].Cell,
+                "Trommelfeuer nach der Fahrt");
+            Click(active.Screen(sites[0]),MouseButton.Right);
+            Require(!session.Waypoints.Any(),"Direkte Verlegung ersetzt Folgen");
+        }
+        PointOrder(aim,alt:true);
+        Require(active.PointerOrder?.Contains("Sofort")==true,"Sofortbefehl am Zeiger");
+        Click(aim,MouseButton.Right,alt:true);
+        Require(Battery().All(g=>g.Assignment is FireOrder {Mode:OrderKind.Barrage}) &&
+            active.BatteryStatus?.StartsWith("Nächster Schuss")==true,"Trommelfeuer ersetzt Fahrt und zeigt Schusstermin");
     }
 }

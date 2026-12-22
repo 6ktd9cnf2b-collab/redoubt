@@ -40,9 +40,51 @@ internal static partial class PlatoonChecks
         }
     }
 
+    private static void MixedRoutes()
+    {
+        var battle=Field();
+        var session=new Session(()=>battle,Blue,Difficulty.Normal);
+        int foot=Add(battle,Kind.Infantry,new(5,5));
+        int gun=Add(battle,Kind.Field,new(5,9));
+        Add(battle,Kind.Airfield,new(4,13));
+        int plane=Add(battle,Kind.Biplane,new(4,13));
+        Cell first=new(7,9),second=new(9,9),flight=new(20,12);
+        session.Select([gun],false);
+        session.Command(first);
+        session.Select([foot,gun],false);
+        session.Command(second,append:true);
+        session.Select([foot,plane],false);
+        session.Command(flight,append:true);
+        session.BeginPlan();
+        session.RetreatAll();
+        session.Select([foot],false);
+        Require(!session.Waypoints.Any(),"Rückzugsentwurf löst Fußwege ab");
+        session.UndoDraft();
+        Require(session.Waypoints.SequenceEqual([second,flight]),"Zurück erhält die gemischten Folgen");
+        session.RetreatAll();
+        session.FinishPlan(true);
+        session.Select([gun,plane],false);
+        Require(session.Waypoints.SequenceEqual([second,flight]),"Verlegung und Flugziel bleiben erhalten");
+        session.Step();
+        Require(session.View.Own.Single(p=>p.Id==plane).Target==flight,"Flugziel nach Gesamtrückzug");
+        for (int tick=0;tick<80 && session.View.Own.Single(p=>p.Id==gun).Cell!=second;tick++) session.Step();
+        Require(session.View.Own.Single(p=>p.Id==gun).Cell==second,"Zweite Verlegung nach Gesamtrückzug");
+
+        int extra=Add(battle,Kind.Infantry,new(12,14));
+        session.Select([foot,extra],false);
+        session.BeginPlan();
+        session.Order(session.Selection,OrderKind.Advance,point:first);
+        session.Order([extra],OrderKind.Advance,point:second);
+        Require(session.Waypoints.SequenceEqual([first,second]),"Teilweiser Ersatz erhält den ersten Empfänger");
+        session.Select([extra],false);
+        Require(session.Waypoints.SequenceEqual([second]),"Teilweiser Ersatz zeigt nur das neue Ziel");
+        session.FinishPlan(false);
+    }
+
     internal static void OrderPlans()
     {
         AnchorLoss();
+        MixedRoutes();
         var trench=Field(terrain:rows=>rows[5][6]='L');
         var post=new Session(()=>trench,Blue,Difficulty.Normal);
         int soldier=Add(trench,Kind.Infantry,new(5,5));

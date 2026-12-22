@@ -64,7 +64,7 @@ public partial record BattleView
             }
             if (!wait && Shelter(at) && (Crater(at) || Battle.EnemyTrench(Map,Side.Other(),at)))
                 return new(Crater(at) ? TargetAction.Shelter : TargetAction.Entrench,foot,[],group);
-            if (group!=null || Battle.CompletePlatoons(this,selection).Length>1)
+            if (Battle.CompletePlatoons(this,selection).Length>0)
                 return new(TargetAction.Position,foot,guns,group);
         }
         if (wait) return new(TargetAction.Wait,ids,guns);

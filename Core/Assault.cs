@@ -8,6 +8,12 @@ public sealed partial class Battle
 {
     // Use the same ownership as automatic posting. Breaches remain part of
     // the original earthwork, even when they no longer give protection.
+    public static bool HasEnemyTrenches(Scenario map,Side side)
+    {
+        var line=map.Lines[(int)side.Other()];
+        return line.Front.Count>0 || line.Rear.Count>0;
+    }
+
     public static bool EnemyTrench(Scenario map, Side side, Cell at)
     {
         var line = map.Lines[(int)side.Other()];
