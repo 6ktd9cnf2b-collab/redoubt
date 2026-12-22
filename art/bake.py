@@ -46,6 +46,14 @@ def relief(name, size):
              .16*np.sin(rings) - .45*np.maximum(0, noise(6, 185, u, y)-.4) -
              knots + .092*noise(62, 303))
         scale = .00135
+    elif name == "FortStone":
+        # Cast concrete. Pits collect in larger, weathered patches.
+        aggregate = noise(129,118)+.49*noise(320,312)
+        flake = np.clip(.46+.36*noise(14,11),0,1)
+        crack = noise(8,7)+.21*noise(28,36)+.08*aggregate
+        h = (.19*noise(8,9)+.16*aggregate+.14*noise(44,55)
+             -.54*flake*np.maximum(aggregate-.38,0)-.69*np.exp(-56*crack**2))
+        scale = .0023
     elif name == "Planks":
         # Split, water-stained timber. Deflect the fibres near knots and
         # break up the longitudinal cracks with short eroded lips.

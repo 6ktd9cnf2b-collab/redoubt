@@ -13,7 +13,7 @@ internal static class RecordedChecks
             var y=b.Inspect(side);
             static string Snapshot(BattleView v) => System.Text.Json.JsonSerializer.Serialize(new
             {
-                v.Tick,v.Supply,v.Ammunition,v.Control,v.Captures,v.VerdunStatus,v.Outcome,
+                v.Tick,v.Supply,v.Ammunition,v.Control,v.Captures,v.VerdunStatus,v.FrontReport,v.Assessment,v.Breaches,v.Board.RuinedWorks,v.Outcome,
                 v.Own,v.Contacts,v.Platoons,v.Impacts,v.Incoming,v.Explosions,
                 v.Training,v.Lines,houses=v.Houses.ToArray(),wrecks=v.Wrecks.ToArray(),
                 craters=v.ShellCraters.OrderBy(c=>c.Y).ThenBy(c=>c.X)
@@ -38,6 +38,9 @@ internal static class RecordedChecks
             var view=original.View;
             var ids=view.Members(3).Select(p=>p.Id).ToArray();
             original.Send(Edit.BeginPlan);
+            original.Send(Edit.Command,new(PlayerAction.SupportSector,3));
+            if (side==Side.Blue) original.Send(Edit.Command,new(PlayerAction.Divert,3));
+            original.Send(Edit.Command,new(PlayerAction.Relieve,4,3));
             original.Send(Edit.Command,new(PlayerAction.Order,(int)OrderKind.Capture,3,ids));
             original.Send(Edit.Append,new(PlayerAction.Order,(int)OrderKind.Capture,2,ids));
             var copy=RecordedBattle.Load(original.SaveGame());
@@ -48,6 +51,8 @@ internal static class RecordedChecks
                 run.Send(Edit.Command,new(PlayerAction.Order,(int)OrderKind.Barrage,
                     Units:view.Batteries.Single().Guns.Select(p=>p.Id).ToArray(),Point:view.Map.Zones[2].Cell));
             }
+            if (original.View.FrontReport is not {Focus:3,Dispatch:3,Relief:not null} front ||
+                front.Line.Detour!=(side==Side.Blue)) throw new Exception("Nachschubauftrag fehlt");
             bool flight=false;
             for (int i=0;i<400 && !original.View.Finished;i++)
             {
@@ -68,10 +73,20 @@ internal static class RecordedChecks
                 if (i%37==0) Equal(original,copy);
             }
             if (!flight) throw new Exception("Kein Geschoss im Flug");
+            if (side==Side.Gold)
+            {
+                original.Send(Edit.Command,new(PlayerAction.Order,(int)OrderKind.Barrage,
+                    Units:original.View.Batteries.Single().Guns.Select(p=>p.Id).ToArray(),Point:Verdun.Forts[1].Center));
+                for (int i=0;i<500 && original.View.FrontReport!.Sectors[1].Damage!=Condition.Ruin;i++)
+                    original.Step();
+                if (original.View.FrontReport!.Sectors[1].Damage!=Condition.Ruin)
+                    throw new Exception("Thiaumont steht noch");
+                copy=RecordedBattle.Load(original.SaveGame());
+            }
             Equal(original,copy);
             byte[] data=original.SaveGame();
             var payload=System.Text.Json.Nodes.JsonNode.Parse(data.AsSpan(32))!;
-            payload["Rules"]=2;
+            payload["Rules"]=999;
             var other=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(payload);
             Invalid([..System.Security.Cryptography.SHA256.HashData(other),..other]);
             Invalid(data[..^1]);

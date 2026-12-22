@@ -15,8 +15,9 @@ public partial class Main
         get
         {
             var cells=new Vector2(view.Board.Width,view.Board.Height);
-            var extent=cells*Mathf.Min((Size.X-64)/cells.X,(Size.Y-144)/cells.Y);
-            return new((Size-extent)*.5f,extent);
+            var space=Size-Vector2.Right*(Location.IsVerdun ? FrontWidth : 0);
+            var extent=cells*Mathf.Min((space.X-64)/cells.X,(Size.Y-144)/cells.Y);
+            return new((space-extent)*.5f,extent);
         }
     }
 
@@ -24,6 +25,7 @@ public partial class Main
     {
         tabSeconds=null;
         tripTarget=null;
+        supplyNote="";
         StopCamera();
         hud.QueueRedraw();
     }
@@ -70,10 +72,13 @@ public partial class Main
         if (input is InputEventKey { Pressed:true, Keycode:Key.Escape })
             CancelTactical();
         else if (input is InputEventMouseButton { Pressed:true, ButtonIndex:MouseButton.Left } click &&
-            TacticalRect.HasPoint(click.Position))
+            Location.IsVerdun && Tactical && FrontClick(click.Position))
+            hud.QueueRedraw();
+        else if (input is InputEventMouseButton { Pressed:true, ButtonIndex:MouseButton.Left } jump &&
+            TacticalRect.HasPoint(jump.Position))
         {
             tabSeconds=.22;
-            var point=(click.Position-TacticalRect.Position)/TacticalRect.Size;
+            var point=(jump.Position-TacticalRect.Position)/TacticalRect.Size;
             tripTarget=new(Math.Min(view.Board.Width-1,(int)(point.X*view.Board.Width)),
                 Math.Min(view.Board.Height-1,(int)(point.Y*view.Board.Height)));
             hud.QueueRedraw();
@@ -99,6 +104,12 @@ public partial class Main
 
     private void DrawTacticalKey()
     {
+        if (view.FrontReport is FrontReport report)
+        {
+            DrawFrontPanel(report);
+            Text("Abschnitt oder Zug anklicken    ·    Tab loslassen zum Springen    ·    Esc zurück",32,Size.Y-23,15,Ivory);
+            return;
+        }
         Text(tripTarget==null ? "Klick wählt den Ausschnitt   ·   Tab loslassen zum Zurückkehren" :
             "Tab loslassen zum Springen   ·   Esc verwirft die Auswahl",Size.X/2,Size.Y-29,17,Ivory,true);
         Text("■  Eigene",32,Size.Y-29,16,Mine);

@@ -16,6 +16,13 @@ public sealed partial class Battle
         foreach (var side in Enum.GetValues<Side>())
         {
             int i = (int)side;
+            if (fronts!=null)
+            {
+                var front=fronts[i];
+                if (front.Report.Arrival is not int at || Tick<at) continue;
+                front.Sent=Tick;
+                RefreshFront(side);
+            }
             if (connections!=null)
             {
                 var line=connections[i];
@@ -25,10 +32,10 @@ public sealed partial class Battle
             }
             ammunition[i] = Math.Min(MaxAmmunition,ammunition[i]+AmmunitionDelivery(side,control)+
                 (Controls(Facility.Depot,side) ? 2 : 0));
-            if (connections!=null) RegroupFireOrders(afterDelivery:true,supplied:side);
+            if (connections!=null || fronts!=null) RegroupFireOrders(afterDelivery:true,supplied:side);
         }
 
-        if (connections==null) RegroupFireOrders(afterDelivery:true);
+        if (connections==null && fronts==null) RegroupFireOrders(afterDelivery:true);
     }
 
     private bool SpendAmmunition(Piece gun)
@@ -47,8 +54,8 @@ public partial record BattleView
     public int AmmunitionDelivery => Battle.AmmunitionDelivery(Side,Control)+
         (Facilities.Any(p=>p.Function==Facility.Depot && p.Side==Side && p.Active) ? 2 : 0);
     public SupplyLine? Connection { get; init; }
-    public bool DeliveryBlocked => Connection is { Arrival:null };
-    public int DeliverySeconds => DeliveryBlocked ? 0 : (Math.Max(0,Connection?.Arrival-Tick ?? Battle.DeliveryTicks-Tick%Battle.DeliveryTicks)
+    public bool DeliveryBlocked => Connection is { Arrival:null } || FrontReport is { Arrival:null };
+    public int DeliverySeconds => DeliveryBlocked ? 0 : (Math.Max(0,FrontReport?.Arrival-Tick ?? Connection?.Arrival-Tick ?? Battle.DeliveryTicks-Tick%Battle.DeliveryTicks)
         +Battle.TicksPerSecond-1)/Battle.TicksPerSecond;
     public bool HasAmmunition(Piece gun) => UnlimitedAmmunition || Ammunition>=gun.Stats.AmmunitionCost;
 

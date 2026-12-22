@@ -173,11 +173,11 @@ internal sealed partial class Landscape
                 continue;
             }
             var random = new Random(cell.X*761+cell.Y*373);
-            int style = map.IsVerdun || map.HasTracks && random.Next(4)!=0 ? 4 : random.Next(village ? 4 : 3);
+            int style = map.IsVerdun ? 7+random.Next(2) : map.HasTracks && random.Next(4)!=0 ? 4 : random.Next(village ? 4 : 3);
             float width = .81f+random.NextSingle()*.29f;
             float height = .79f+random.NextSingle()*.34f;
             // The canopy stays inside one tile and below the unit badges.
-            if (map.HasTracks && style!=4) { height *= .49f; width *= .55f; }
+            if (map.HasTracks && style<4) { height *= .49f; width *= .55f; }
             var basis = new Basis(Vector3.Up,random.NextSingle()*Mathf.Tau)
                 .ScaledLocal(new(width,height,width));
             float tint = .75f+.41f*random.NextSingle();

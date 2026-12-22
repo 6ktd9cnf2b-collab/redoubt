@@ -135,8 +135,8 @@ steht der Zielbuchstabe am Graben, die Gebäudemitte liegt weiter nördlich.
 Mauern versperren den Durchgang und die direkte Beobachtung. Die fünf
 Felder am Zugang sind als Graben nutzbar. Deren Besitz steuert die
 gemeinsame Flagge wie am Gefechtsstand. Beschädigung bei Spielbeginn
-und flaggenlose Ruinen sind in drei Detailstufen darstellbar. Eigene
-Besatzungsräume und fortschreitende Gebäudeschäden folgen in #243 und #245.
+und flaggenlose Ruinen sind in drei Detailstufen darstellbar. Die Stufen
+und die Besetzung am Zugang sind unten beschrieben.
 Im Wald ersetzen abgebrochene Stämme die Kronen. Die Gürtel dichter
 Trichter, die Feuerbuchten und die erhaltenen Grasinseln helfen dabei,
 einen Flankenwechsel aus der Übersicht zu planen.
@@ -177,15 +177,15 @@ lesbarer Ziele und kurzer Feuerwege angepasst.
 Wie in [Serre](Somme-1916.md) muss ein Hang die Sicht tatsächlich verdecken
 (#194). Die Wege aus den Gründen bieten Schutz gegen Beobachtung, können
 aber durch Feuer gesperrt werden (#195). Ein Gegner soll auf die beobachtete
-Flanke reagieren können (#183). Die detaillierte Versorgung und die
-adaptive Planung sind eigene Schritte #244 und #247.
+Flanke reagieren können (#183). Für die Lagebeurteilung zählen nur
+eigene Kräfte, sichtbare Gegner und frühere Sichtmeldungen.
 
 **Rechte.** Karten, Fotografien, Buchabbildungen und Transkriptionen dienen
 nur der Recherche. Keine Dateien oder fremden Texturen daraus übernehmen.
 Raster, Höhendaten und Modellgeometrie sind eigene schematische Arbeiten.
 Die Verfügbarkeit eines Digitalisats ist keine Lizenz zur Weitergabe.
 
-## Zermürbung im ersten Versuch
+## Zermürbung
 
 - A bis D und G beginnen französisch, E und F deutsch. Ein Ort fällt nach
   zehn Sekunden alleiniger Anwesenheit, die drei rückwärtigen Forts nach 120 Sekunden. Leerstand erhält den Besitz,
@@ -216,12 +216,121 @@ Ein blockierter Eintritt bei eigenem Zugang wird im nächsten Schritt
 erneut geprüft. Volle Züge, Zusammenlegen und Rückzug lösen keine Gutschrift
 aus. Sind alle zehn Zugnummern belegt, treffen Trupps einzeln ein.
 
+## Werke, Schäden und Nachschub ab #243
+
+Die Umrisse in [Verdun.cs](../Core/Verdun.cs) folgen den oben belegten
+Silhouetten. Die Tabelle gibt die Breite der massiven Reihen vom Eingang
+nach Norden in Feldern an. Trefferzahlen, Schutz und Transportzeiten sind
+Spielwerte. Sie beschreiben keine gemessene Stärke von Beton oder Besatzung.
+
+| Werk | Breiten | Zustand zu Beginn | Zusätzlicher Schutz | Rolle |
+| --- | --- | --- | ---: | --- |
+| A Froideterre | 5, 5, 3 | beschädigt | 20 Punkte | Westflügel |
+| B Thiaumont | 3, 3, 3 | ausgebrannt | 10 Punkte | Verbindung zwischen A und C |
+| E Douaumont | 7, 7, 7, 5, 1 | beschädigt | 20 Punkte | nördlicher Zugang |
+| F Vaux | 5, 5, 5, 3 | schwer beschädigt | 15 Punkte | östlicher Zugang |
+| G Souville | 5, 7, 7, 5 | schwer beschädigt | 15 Punkte | südlicher Zugang |
+
+Auf Wunsch des Auftraggebers besetzen die Trupps die fünf markierten
+Grabenfelder automatisch. Sie bleiben sichtbar, schießen und beobachten
+mit ihren eigenen Werten und können sofort abmarschieren. Daher gibt es
+keinen zweiten Innenraum mit der Ein- und Austrittslogik von Haus oder
+Bunker. Ein leeres Werk meldet keine Feinde. Die Kontrolle folgt den
+normalen Einnahmeregeln. Die Flagge zeigt die Seite des Besitzers,
+der Status in der Lagekarte die eigene Besatzung und den
+möglichen Zuschlag auf die 25 Prozent Grabenschutz. Ohne Verbindung zum
+Hinterland entfällt der Zuschlag. Ein eingebrochener Platz behält
+seine Funktion für die Einnahme und dient als zusätzlicher Ausstieg.
+
+Nach jeweils vier direkten Granattreffern auf Tor oder Mauern sinkt der Schutz um
+eine Stufe. Die Reihenfolge entspricht den Tabellenwerten 20, 15, 10 und
+schließlich 0. Die **Ruine bleibt eroberbar**. Sie hat keine Flagge,
+schützt nicht zusätzlich und verzögert den Transport pro durchlaufenem
+zerstörten Werk um zehn Sekunden. Das Mauerfeld bleibt unpassierbar.
+Der niedrigere Schutt lässt Sicht über die ehemalige Mauer zu, sofern das
+Relief sie erlaubt. Für den Abzug bleiben die Zugänge offen. Die historischen
+Trichter der Karte bleiben vom neu beschossenen Boden getrennt. Einschläge
+verteuern Märsche im offenen Gelände, schaffen Deckung oder brechen einen
+Graben auf. In dieser Aufstellung fehlen Pioniere und Neubauten.
+Trichter, Einbrüche und Werksschäden bleiben bis zum Ende erhalten.
+
+### Wege für beide Seiten
+
+Die Anbindung der Front an E, F und G abstrahiert die im Dossier
+beschriebenen rückwärtigen Räume. Die Zwischenstationen und Zeiten sind
+Entscheidungen für das Spiel. Der markierte Weg folgt begehbaren Feldern
+zwischen den Stationen. In jeder Spalte steht zuerst der Hauptweg,
+danach die Ausweichroute.
+
+| Ziel | Frankreich | Deutsches Reich |
+| --- | --- | --- |
+| A | G–C–A / G–B–A | E–B–A / F–C–A |
+| B | G–C–B / G–A–B | E–B / F–C–B |
+| C | G–C / G–D–C | E–C / F–D–C |
+| D | G–D / G–C–D | F–D / E–C–D |
+| E | G–C–E / G–B–E | E / F–C–E |
+| F | G–D–F / G–C–F | F / E–C–F |
+| G | G | E–C–G / F–D–G |
+
+- Ausgangs- und Zwischenorte müssen in eigener Hand und frei von
+  Gegenwehr oder laufender Übernahme sein. Die letzte Station darf unter
+  Angriff stehen. Am eigenen rückwärtigen Zugang genügt dessen Besitz für
+  den Eintritt. Ein Straßentreffer sperrt alle betroffenen Wege für
+  30 Sekunden ab dem letzten Treffer. Entsatz oder Zeitablauf öffnen
+  den Weg wieder. Die Lagekarte zeigt ausschließlich eigene Verbindungen.
+- Die Batterie beginnt mit 24 von 32 Einheiten. Alle 30 Sekunden kommen
+  acht plus eine pro eigenem Ort ins gemeinsame Lager. Sein Schwerpunkt
+  liegt zuerst bei C und lässt sich zwischen A und D verlegen.
+  Die Umleitung kostet wie in der Verbindungsübung zehn Sekunden
+  ab dem späteren Zeitpunkt von Fälligkeit und Umleitung. Bei einer
+  Sperre wartet eine einzelne Lieferung. Nach Ankunft beginnt ein
+  neuer Takt. Ein wartender Feuerauftrag setzt mit Munition wieder ein.
+- Eine Ablösung schickt den alten Zug an den Ausgangsort. Der nächste
+  Ersatz marschiert zum gewählten Abschnitt. Zurückgekehrte Züge erhalten
+  zuerst Ersatz für offene Plätze. Die stabilen Zugkennungen verhindern,
+  dass eine neu vergebene Zugnummer den Auftrag erbt. Bei einer Sperre
+  kann der Spieler umleiten oder den Nachschubauftrag stoppen. Der bereits
+  erteilte Marschbefehl bleibt bestehen. Eine vorgezogene letzte Welle
+  behält den Zeitaufschlag des zerstörten Eingangs.
+
+### Computer und Lagekarte
+
+[VerdunPlanner.cs](../Core/VerdunPlanner.cs) verwendet die persönliche
+Sicht einer Seite. Beobachtungen verlieren nach 16 Sekunden Gewicht und
+verfallen nach 40 Sekunden. Ein drohender Verlust, eine abgeschnittene
+Verbindung, die Sicherung der rückwärtigen Forts und ein Gegenangriff
+erhalten eigene Prioritäten. Der Stab vergleicht Marschzeiten bis zum
+ersten Feld des Ziels. Er hält erreichbare, versorgte Marschziele
+mindestens 24 Sekunden bei. Geht ein zugeteilter Zug beim Angriff
+verloren, sinkt der Wert des Ziels für 60 Sekunden. Der Gegner prüft
+die Lage je nach Schwierigkeitsgrad alle 16, 10 oder 6 Sekunden.
+Die Autonomie eigener Züge bleibt davon unabhängig.
+
+[Entscheidungsprotokoll](Verdun-247-Taktik.csv) für Startwert 247 und
+zwei normale Gegner über fünf Spielminuten. Jede Zeile enthält Seite,
+kumulierte Zahl der Züge ohne erreichbares Ziel bei den Planungen,
+erkannte verlustreiche Angriffe, gespeicherte Sichtmeldungen und die
+Zuweisungen mit Grund und geschätzter Marschzeit in Viertelsekunden.
+Der Zähler für Angriffe erfasst den vollständigen Ausfall einer Formation
+vor einer Einnahme. Er misst keine individuellen Wartezeiten an Engstellen.
+Die festen Prüfungen ergänzen konzentrierten Angriff, Täuschung,
+Flankenwechsel, unterbrochene Versorgung und einen späten Verlust von C.
+
+[Dauerbeschuss](Verdun-245-Beschuss.csv) umfasst drei simulierte Stunden
+mit je einem Treffer pro Schritt, abwechselnd auf Straße, Zugang und
+Mauer von A. Die sechs Abschnitte erfassen lebende verwaltete Bytes nach
+der Speicherbereinigung, Prozessspeicher, P95 und Maximum der Schrittzeit
+in Millisekunden. Die Messung isoliert die Schadenslogik bei zwei
+Infanterietrupps, ohne Echtzeitdarstellung oder KI. Pro Feld bleibt
+ein einziger Trichter oder Einbruch gespeichert. Der Trefferzähler
+endet mit der Zerstörung des Werks.
+
 ## Spielen und nachprüfen
 
 Im Hauptmenü **Gefecht → Verdun 1916 → Frankreich oder Deutsches Reich**
 wählen. Die Rauten A–G zeigen Besitz, Gegenwehr und Restzeit an. Die
 Reserveanzeige rechts nennt die nächste Ablösung oder den fehlenden Zugang.
-Der erste Gegner schickt seine Züge an die vier vorderen Abschnitte und
+Der Computer schickt seine Züge an die vier vorderen Abschnitte und
 sichert anschließend die Nachschubwege. Zeit und Verluste stehen im
 Schlussbericht. Das Speichermenü folgt mit #249.
 
@@ -326,13 +435,15 @@ Die Messung ist keine Zusage für 60 Bilder/s oder andere Macs.
 Die fünf Werke aus Blender und ihre flaggenlosen Ruinen werden mit
 `blender -b --factory-startup --python-exit-code 1 --python art/forts.py`
 erzeugt, die französische Ausrüstung entsprechend mit `art/verdun.py`.
+Für die drei Dorftrümmer, zwei Baumstümpfe und die 1024 × 1024 Pixel große
+Betontextur die gleiche Befehlszeile mit `art/fleury.py` ausführen.
 Die Modellübersichten rendert
-`blender -b --factory-startup --python-exit-code 1 --python art/render.py -- Forts Verdun`.
+`blender -b --factory-startup --python-exit-code 1 --python art/render.py -- Forts Verdun Fleury`.
 Die GLB-Dateien enthalten selbst erstellte Geometrie und Farbwerte. Godot
 kombiniert sie mit den vorhandenen Projektmaterialien und der gemeinsamen
 Flagge. Es wurden keine fremden Bilder oder Modelle importiert.
 
-## Spielproben auf der fertigen Karte
+## Vergleichswerte vor der Erweiterung um Nachschub und neue KI
 
 [Verläufe der KI-Partien](Verdun-241-Partien.csv) mit zwei normalen
 Computergegnern. Die CSV erfasst den ersten Kontakt, Wechsel der
@@ -376,3 +487,39 @@ Die einzelnen Stützpunkte haben in allen drei Detailstufen die Flagge der
 aktuellen Seite. Der Exporttest wechselt die Zuordnung für jedes Werk und
 prüft das separate Ruinenmodell. Die Vorschau aus Blender zeigt neutrales
 Leinen, erst Godot setzt die Farben.
+
+## Messung nach #243–248
+
+[Die Lagekarte](Verdun-Lage.png) zeigt die französische Sicht bei
+1024 × 640 Pixeln. Im Befehlsversuch wechseln beide Seiten bei gedrehter
+Kamera zwischen A und D. Die Ablösung ersetzt den Folgeauftrag von Zug 4.
+Zug 1 behält seinen Wegpunkt bis zum Rückzug. Die Batterie feuert auf C.
+
+Im fünfminütigen Test mit Startwert 247 blieb kein Zug ohne erreichbares
+Ziel. Der Stab wertete auf französischer Seite einen und auf deutscher Seite
+zwei Angriffe als gescheitert. Im separaten Beschusstest blieb der
+Prozessspeicher ab Minute 60 bei 73,7 MB. Das Maximum von 68,87 ms liegt
+im ersten Messintervall. Die P95-Zeit blieb in allen sechs Intervallen
+unter 0,04 ms.
+
+Die Metal-Messung lief auf einem M2 Pro mit Forward+, 48 Trupps und
+30 Bildern/s als Obergrenze. Je Einstellung wurden 240 Bilder am ersten
+Kampf um Fleury ausgewertet. Für die kleinen Fenster kam zusätzlich
+`--klein` zum Einsatz. Die Messung der 3D-Szene erfolgt bei geschlossener
+Tabelle. Der Exporttest wechselt bei allen fünf Werken durch beide
+Besitzer, alle Schadensstufen und die drei Modellstufen. Die gesonderten
+Aufnahmen zeigen das Spiel mit den Startschäden, die gedrehte
+Kasemattenansicht, das zerstörte Douaumont und die Lagekarte.
+
+| Seite | Pixel | Ansicht | Bilder/s | P95 in ms | GPU in ms |
+| --- | --- | --- | ---: | ---: | ---: |
+| Frankreich | 1024 × 640 | Spielzoom | 30,01 | 36,89 | 6,87 |
+| Deutsches Reich | 1024 × 640 | Spielzoom | 30,00 | 36,73 | 7,09 |
+| Frankreich | 3456 × 2168 | Nah | 30,02 | 33,74 | 19,00 |
+| Deutsches Reich | 3456 × 2168 | Nah | 30,01 | 37,69 | 13,71 |
+| Frankreich | 3456 × 2168 | Spielzoom | 30,01 | 34,66 | 14,29 |
+| Deutsches Reich | 3456 × 2168 | Spielzoom | 30,01 | 33,44 | 14,44 |
+| Frankreich | 3456 × 2168 | Übersicht | 28,75 | 35,74 | 34,45 |
+| Deutsches Reich | 3456 × 2168 | Übersicht | 28,49 | 36,09 | 34,75 |
+
+Die Übersicht bleibt auf diesem Gerät knapp unter 30 Bildern/s.

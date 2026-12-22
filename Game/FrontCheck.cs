@@ -418,6 +418,19 @@ public partial class Main
                 Aim();
                 troops.Update(view,false,0,camera.Size);
                 await SaveFigures(output,"Verdun-Karte");
+                camera.Size=6;
+                Center(Verdun.Forts.Single(f=>f.Zone==Verdun.Douaumont).Center);
+                yaw=.52f;
+                Aim();
+                var front=view.FrontReport!;
+                troops.Update(view with {FrontReport=front with {
+                    Sectors=[..front.Sectors.Select(s=>s with {Damage=Condition.Ruin})] }},false,0,camera.Size);
+                await SaveFigures(output,"Verdun-Ruine");
+                hud.Show();
+                tabSeconds=.3;
+                hud.QueueRedraw();
+                await SaveFigures(output,"Verdun-Lage");
+                CancelTactical();
             }
         }
         return $"{report}\nFRONTDATEN {data}";

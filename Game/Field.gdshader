@@ -5,6 +5,8 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 // Per-instance motion leaves the earthwork, timber and ground winch stationary.
 uniform sampler2D wood_map : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D cloth_map : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform bool concrete;
+uniform sampler2D stone_map : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool gold_team;
 uniform bool open_windows;
 #include "res://Ensign.gdshaderinc"
@@ -284,7 +286,14 @@ void fragment() {
         metal *= 1.-snow;
         rough = mix(rough,.88,snow);
     }
-    if (damage > .0) {
+    if (concrete && (m == 15 || m == 16 || m == 0)) {
+        float pits = texture(stone_map,local.xz*.87+local.y*vec2(.73,.41)).b-.5;
+        float scar = smoothstep(.72-damage*.51,.98-damage*.48,broad+.4*pits);
+        base = mix(base,vec3(.049,.039,.028),.85*scar);
+        fade *= 1.+.87*pits;
+        relief += pits-.62*scar;
+    }
+    if (damage > .0 && (!concrete || m != 23)) {
         float falloff = distance(local,vec3(.244,.419,.146)) - .19 * broad - .058 * grit;
         float scorch = 1. - smoothstep(.07 + .24 * damage, .25 + .53 * damage, falloff);
         float carbon = clamp(scorch * (.28 + damage) + damage * (.22 - .28 * grit), 0., 1.);

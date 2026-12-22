@@ -83,6 +83,9 @@ public partial class Lobby
                 Press(Key.Enter);
                 for (int i=0;i<8;i++) active._Process(Session.StepSeconds);
                 Require(active.Current.View.Tick>0 && active.Current.View.VerdunStatus?.Reserves==Battle.InitialReserves,"Verdun läuft");
+                GetWindow().Size=new(1024,640);
+                await Frame();
+                active.CheckVerdunPanel();
                 Return();
                 await Frame();
             }
@@ -90,5 +93,49 @@ public partial class Lobby
             GetTree().Quit();
         }
         catch (Exception e) { GD.PrintErr(e); GetTree().Quit(1); }
+    }
+}
+
+public partial class Main
+{
+    internal void CheckVerdunPanel()
+    {
+        void Require(bool ok,string reason)
+        {
+            if (!ok) throw new Exception("Lagekarte · "+reason);
+        }
+        yaw=.42f;
+        Aim();
+        tabSeconds=.3;
+        for (int i=0;i<7;i++)
+        {
+            Require(SectorRow(i).End.X<=Size.X && !SectorRow(i).Intersects(TacticalRect) &&
+                FrontClick(SectorRow(i).GetCenter()) && tripTarget==Location.Zones[i].Cell,"Sprung "+i);
+            Require(Enumerable.Range(0,i).All(j=>MiniBadge(j).DistanceTo(MiniBadge(i))>=16),"Mini "+i);
+        }
+        Require(FrontButton(3).End.Y<Size.Y-32 && session.BeginPlan(),"Pause");
+        foreach (int i in new[]{0,3})
+        {
+            FrontClick(SectorRow(i).GetCenter());
+            FrontClick(FrontButton(0).GetCenter());
+            var selected=Battle.SelectedPlatoon(view,session.Selection);
+            Require(selected?.Number==i+1,"Zug "+i);
+            session.Order(session.Selection,OrderKind.Capture,i);
+            session.Order(session.Selection,OrderKind.Capture,2,append:true);
+            Require(session.Waypoints.SequenceEqual([Location.Zones[i].Cell,Location.Zones[2].Cell]),"Wegpunkte");
+        }
+        session.Order(view.Batteries.Single().Guns.Select(p=>p.Id),OrderKind.Barrage,point:Location.Zones[2].Cell);
+        FrontClick(FrontButton(1).GetCenter());
+        Require(session.DraftCount==6 && !session.Waypoints.Any(),"Ablösung");
+        session.FinishPlan(true);
+        view=session.View;
+        Require(view.FrontReport?.Dispatch==3 && view.Platoons.Single(g=>g.Number==4).Order?.Task==Mission.Position &&
+            view.Platoons.Single(g=>g.Number==1).Order?.Zone==0 && view.Batteries.Single().Fire!=null,"Auftrag");
+        PickPlatoon(1,false,false);
+        Require(session.Waypoints.Count()==1,"Folgeauftrag am anderen Flügel");
+        session.RetreatAll();
+        Require(!session.Waypoints.Any(),"Rückzug");
+        CancelTactical();
+        GD.Print($"VERDUN LAGE {Player} {GetWindow().Size} · Canvas {Size}");
     }
 }

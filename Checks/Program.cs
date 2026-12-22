@@ -1,5 +1,8 @@
 using Redoubt;
 
+if (args is ["--verdun-beschuss"]) { FrontChecks.Stress(); return; }
+if (args is ["--verdun-taktik"]) { FrontChecks.Trial(); return; }
+if (args is ["--verdun-front"]) { FrontChecks.Run(); return; }
 if (args is ["--spielstand"]) { RecordedChecks.Run(); return; }
 if (args is ["--verdun-partie",var startValue]) { VerdunChecks.Trial(int.Parse(startValue)); return; }
 if (args is ["--verdun"]) { VerdunChecks.Run(); return; }
@@ -258,6 +261,7 @@ BunkerChecks.Run();
 ControlChecks.Check();
 SommeChecks.Run();
 VerdunChecks.Run();
+FrontChecks.Run();
 RecordedChecks.Run();
 SerreChecks.Run();
 FieldPlannerChecks.Run();
