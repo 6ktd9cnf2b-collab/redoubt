@@ -243,10 +243,10 @@ public sealed partial class Battle
                     .MinBy(p=>(p.Cell.Distance(contact.Cell),p.Id));
                 if (destination is Cell target && centre.Within(target,3) && guard!=null)
                     destination = centre;
-                if (destination is Cell forward && contact!=null && (escort!=null || guard!=null) &&
-                    (threatened || forward.Distance(contact.Cell)<centre.Distance(contact.Cell)) &&
-                    contact.InSector(centre) && centre.Within(contact.Cell,contact.GroundRange+1))
-                    destination = centre;
+                // Let the escort engage defenders of the capture zone.
+                // A passing flank contact must not pin the guide.
+                if (section!=null && contact!=null && section.Contains(contact.Cell) && escort!=null &&
+                    contact.Threatens(centre)) destination=centre;
                 if (guide.DefenceHouse && destination==centre) destination = order?.Goal;
                 if (destination is Cell march && march!=centre && !march.Within(centre,1))
                 {
@@ -254,6 +254,10 @@ public sealed partial class Battle
                         allowed:passing==null ? null : passing.Clear);
                     if (route is { Length:>0 }) centre = route[Math.Min(1,route.Length-1)];
                 }
+                // Support the scoring squad from the objective when an
+                // enemy approaches. Keep the guide's assigned post.
+                if (section!=null && guard!=null && section.Contains(guard.Cell) && contact!=null &&
+                    contact.Cell.Within(section.Cell,Platoon.Radius)) centre=section.Cell;
                 SetStation(guide,destination,false);
                 reserved.Add(destination ?? guide.Cell);
                 // Keep the existing spacing for up to ten squads plus the

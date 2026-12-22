@@ -950,10 +950,12 @@ gelten weiter.
 
 ## Feindkontakt und Zugstärke · 17. Dezember 2026
 
-Auf Wunsch des Auftraggebers halten bewaffnete Fußtrupps auch unterwegs
-zum Kampf an. Bei Sichtkontakt außerhalb der eigenen Waffenreichweite
-bleiben sie auf der befohlenen Route. Sie setzen den Marsch fort, sobald
-das Gefecht endet. Artilleriebeschuss löst keinen solchen Halt aus.
+**Aktualisierung vom 22. Dezember 2026.** Auf Wunsch des Auftraggebers
+bestimmt der Spielerbefehl das Ziel. Bewaffnete Fußtrupps bekämpfen
+Gegner unterwegs, lösen sich nach einer Salve und nutzen Deckung entlang
+der Route. Die frühere Wartezeit bis zum Gefechtsende entfällt.
+Aus Deckung feuern sie selbstständig. Die Dauer des Halts und die
+Trefferchancen sind [Spielwerte](Spielhandbuch.md#bewegung-und-stellung). Artilleriebeschuss löst keinen solchen Halt aus.
 Bei einem ausdrücklichen Rückzug mit T feuern sie aus der Bewegung.
 Im Zug kann ein Teil der Trupps die Rückkehr der anderen sichern.
 

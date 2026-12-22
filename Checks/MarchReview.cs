@@ -131,7 +131,10 @@ internal static partial class TrafficChecks
                     "Sammelpunkt oder Wartefrist verschoben");
                 Step(wait,side);
             }
-            Check(wait.Tick==until && Group(wait).Decision?.Choice.Action!=MarchAction.Regroup && Group(wait).Order?.Goal==goal,
+            // The returning detail may now disengage before the deadline.
+            Check(wait.Tick<=until && (wait.Tick==until || detail.Detail.All(id=>
+                    Unit(wait,side,id).Cell.Within(at,4))) &&
+                Group(wait).Decision?.Choice.Action!=MarchAction.Regroup && Group(wait).Order?.Goal==goal,
                 $"Wartefrist {until} · Schritt {wait.Tick} · {Group(wait).Decision}");
             Step(wait,side);
             Check(Group(wait).Decision?.Choice.Action!=MarchAction.Regroup,"Wartefrist erneut begonnen");

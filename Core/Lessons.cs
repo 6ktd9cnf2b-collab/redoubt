@@ -141,7 +141,7 @@ public static partial class LessonBook
         new(Drum,1,Fire,false), new(Line,1,Fire,false), new(Hide,1,Ambush),
         new(Mass,3,Platoons), new(Race,1,Score), new(Route,1,Detour,false),
         new(Leader,2,Relief,false), new(Release,1,Orders,false), new(Aid,1,Medics,false),
-        new(Passage,2,MarchPast,false), new(Bounds,1,Leapfrog,false)
+        new(Passage,3,MarchPast,false), new(Bounds,2,Leapfrog,false)
     ];
 
     public static Lesson Open(LessonStart start)
@@ -155,7 +155,8 @@ public static partial class LessonBook
             return start.Id switch { Mass=>Platoons(start), Race=>Score(start), _=>Detour(start) };
         // Retain the original Serre deployments for recorded runs and training.
         var entry = start is { Id:Mass, Version:1 } ? new LessonEntry(Mass,1,Platoons) :
-            start is { Id:Passage, Version:1 } ? new LessonEntry(Passage,1,MarchPast,false) :
+            start is { Id:Passage, Version:1 or 2 } ? new LessonEntry(Passage,start.Version,MarchPast,false) :
+            start is { Id:Bounds, Version:1 } ? new LessonEntry(Bounds,1,Leapfrog,false) :
             Entries.SingleOrDefault(e=>e.Id==start.Id && e.Version==start.Version)
             ?? throw new ArgumentException($"Unbekannte Übung {start.Id} in Version {start.Version}.");
         bool variable = start.Mode==LessonMode.Challenge;

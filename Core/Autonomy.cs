@@ -30,7 +30,12 @@ public sealed partial class Battle
                 Level(p) == Autonomy.Independent && !p.Directed))
                 continue;
             if (Campaign?.Mission.IsWinter==true) WinterPlan(Observe(side),Difficulty.Schwer,true);
-            else PlanTargets(Observe(side),Difficulty.Schwer,true);
+            else
+            {
+                var view=Observe(side);
+                var defending=view.Own.Where(DefendingCover).Select(p=>p.Id).ToHashSet();
+                PlanTargets(view,Difficulty.Schwer,true,defending);
+            }
         }
     }
 

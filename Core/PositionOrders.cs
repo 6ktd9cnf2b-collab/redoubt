@@ -23,7 +23,7 @@ public sealed partial class Battle
 
     private sealed record ShelterOrder(Cell Goal) : Assignment(OrderKind.Cover);
 
-    private bool Hold(Piece unit, bool completed = false)
+    private bool Hold(Piece unit, bool completed = false, bool cover = false)
     {
         if (unit.Flight != null || ApplyCommand(unit.Side,[unit.Id],null) != null)
             return false;
@@ -32,7 +32,7 @@ public sealed partial class Battle
         {
             Assignment = !completed || unit.PlatoonNumber!=null ? new Assignment(OrderKind.Hold) :
                 secure ? new SecuredPosition() : null,
-            HoldingCover = completed && Shelter(unit.Cell)
+            HoldingCover = cover && Shelter(unit.Cell)
         };
         return true;
     }
@@ -90,7 +90,7 @@ public sealed partial class Battle
         if (!unit.Kind.GroundTroop())
             return false;
         if (Shelter(unit.Cell))
-            return Hold(unit,completed:true);
+            return Hold(unit,completed:true,cover:true);
         if (NearestShelter(unit,view,Reserved(unit)) is not Cell goal)
             return false;
         if (Command(unit.Side,[unit.Id],goal,occupy:view.StandingHouse(goal)) != null)
@@ -256,7 +256,7 @@ public sealed partial class Battle
         {
             bool entrench=order is ShelterOrder chosen && unit.Cell==chosen.Goal &&
                 !view.Crater(unit.Cell) && EnemyTrench(Map,unit.Side.Other(),unit.Cell);
-            Hold(unit,completed:!entrench);
+            Hold(unit,completed:!entrench,cover:!entrench);
             return;
         }
         if (order.Kind == OrderKind.Capture && Map.Zones[order.ReferenceId].Contains(unit.Cell))

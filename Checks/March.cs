@@ -48,12 +48,12 @@ internal static partial class Orders
         var goal = new Cell(19,3);
         int id = Troop().Id;
         game.Order(side,[id],OrderKind.Advance,point:goal);
-        Advance(game,12);
-        var halted = Troop();
-        Check(halted.Cell == new Cell(12,3) && halted.Firing(game.Tick) && halted.Target == goal &&
-            halted.Assignment?.Kind == OrderKind.Advance,"Marschziel oder Zwischenhalt fehlt");
+        Advance(game,8);
+        var moving = Troop();
+        Check(moving.Cell.X>12 && moving.LastAttack==game.Tick && moving.Target==goal &&
+            moving.Assignment?.Kind==OrderKind.Advance,"Feuer aus der Bewegung oder Marschziel fehlt");
         var seen = game.Observe(side.Other()).Contacts.Single(p=>p.Id==id);
-        Check(seen.Target == null && seen.Assignment == null,"Marschroute verraten");
+        Check(seen.Target == null && seen.Assignment == null && !seen.PassingContact,"Marschroute verraten");
         Advance(game,80);
         Check(Troop().Cell==goal && Troop().Target==null && Troop().Assignment==null,
             "Marsch nach Kontakt nicht beendet");
@@ -64,7 +64,7 @@ internal static partial class Orders
         var away = new Cell(6,3);
         game.Order(side,[id],OrderKind.Advance,point:away);
         game.Advance();
-        Check(Troop().Cell==start && Troop().Firing(game.Tick),"Erster Schritt trotz Kontakt");
+        Check(Troop().Cell.X<start.X && Troop().Target==away,"Gegner im Rücken blockiert Absetzen");
         game.Order(side.Other(),[other],OrderKind.Retreat);
         Advance(game,20);
         Check(Troop().Cell==away,"Gegner abseits des Marschziels verfolgt");

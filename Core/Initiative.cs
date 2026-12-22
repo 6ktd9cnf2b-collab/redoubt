@@ -7,7 +7,7 @@ public sealed partial class Battle
     private CoverResponse? Initiative(Piece unit)
     {
         if (unit.MoveAt>Tick+1 || unit.Garrisoned || unit.RepairOrder!=null || unit.Repairing!=null ||
-            unit.Assignment?.Kind==OrderKind.Hold)
+            unit.Assignment?.Kind==OrderKind.Hold || DefendingCover(unit))
             return null;
         var formation=FormationOf(unit);
         if (formation?.Screen?.Includes(unit)==true || formation?.Bound?.Covering.Contains(unit.Id)==true) return null;

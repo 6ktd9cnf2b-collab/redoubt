@@ -99,6 +99,7 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public bool Joining { get; init; }
     public bool Waiting { get; init; }
     public bool FightingOnMarch { get; init; }
+    internal bool PassingContact { get; init; }
     // While approaching a waiting place Target is the free tile, not the
     // protected destination. Keep the order even after reaching that tile.
     public Cell? WaitFor { get; init; }

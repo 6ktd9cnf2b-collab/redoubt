@@ -7,7 +7,9 @@ internal static partial class ExerciseChecks
     {
         var lesson=OpenCase(Passage,side);
         var old=Open(lesson.Start with { Version=1 });
-        Check(lesson.Start.Version==2 && old.RecordKey!=lesson.RecordKey &&
+        var previous=Open(lesson.Start with { Version=2 });
+        Check(lesson.Start.Version==3 && previous.RecordKey!=lesson.RecordKey &&
+            previous.Units.SequenceEqual(lesson.Units) && old.RecordKey!=lesson.RecordKey &&
             lesson.Units.SequenceEqual(old.Units) && Play(new(old),false).March==null,"Alter Marsch und Bestzeit");
         var layouts=Enumerable.Range(0,40).Select(n=>OpenCase(Passage,side,LessonMode.Challenge,n)).ToArray();
         Check(layouts.Select(l=>string.Join("|",l.Units)).Distinct().Count()==40 &&
@@ -31,7 +33,7 @@ internal static partial class ExerciseChecks
         Check(approach is { State:AttemptState.Solved,Inputs:1,March: { Sent:1,Returned:1,Bounds:>0 } } &&
             actions.IndexOf(MarchAction.Screen)>=0 && actions.IndexOf(MarchAction.Bypass)>actions.IndexOf(MarchAction.Screen) &&
             actions.IndexOf(MarchAction.Bounding)>actions.IndexOf(MarchAction.Bypass) &&
-            actions.Contains(MarchAction.Fight) && actions.Contains(MarchAction.Cover),
+            actions.IndexOf(MarchAction.Cover)>actions.IndexOf(MarchAction.Bounding),
             $"Neubewertung {approach.State} {approach.March?.Sent} {approach.March?.Returned} · "+string.Join(", ",actions));
 
         var player=lesson with { Start=lesson.Start with { Source=RunSource.Player } };

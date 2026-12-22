@@ -165,6 +165,9 @@ public sealed partial class Battle
                 view.Breaches,allowed:c=>BoundStep(view,next,c) && !Exposed(c));
             if (approach==null) return Together();
             int delay=Math.Max(0,arrival-ArrivalTicks(view,guide,approach));
+            // The groups are already in position for the handoff. Allow
+            // one second of overlap under fire from multiple directions.
+            if (bound!=null && blockers>1) delay=Math.Max(0,delay-TicksPerSecond);
             var decision=baseline.CompareBound(new(blockers,guarded,posts.Values.Count(view.Cover),delay,
                 blockers==engaged));
             group=group with { Decision=decision };

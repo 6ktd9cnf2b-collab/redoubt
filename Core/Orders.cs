@@ -219,9 +219,9 @@ public sealed partial class Battle
     private void UpdateAssignments()
     {
         // March orders turn or finish when moving onto the waypoint.
-        static bool NeedsUpdate(Piece p) => !p.Halted && p.Response == null && p.Passage == null &&
-            p.Assignment is { Kind: not OrderKind.Hold }
-            and not PassageWork and not GunMove and not MarchOrder and not TrenchOrder and not FireOrder and not AmbushOrder;
+        bool NeedsUpdate(Piece p) => !p.Halted && p.Response == null && p.Passage == null &&
+            (p.HoldingCover && !Shelter(p.Cell) || p.Assignment is { Kind: not OrderKind.Hold }
+            and not PassageWork and not GunMove and not MarchOrder and not TrenchOrder and not FireOrder and not AmbushOrder);
         if (!pieces.Values.Any(NeedsUpdate))
             return;
         foreach (var side in Enum.GetValues<Side>())
@@ -232,6 +232,11 @@ public sealed partial class Battle
             var view = Observe(side);
             foreach (var unit in ordered)
             {
+                if (unit.HoldingCover && !Shelter(unit.Cell))
+                {
+                    if (!SeekCover(unit,view)) Hold(unit,completed:true);
+                    continue;
+                }
                 var job = unit.Assignment!;
                 if (job.Kind is OrderKind.Cover or OrderKind.Capture)
                 {
