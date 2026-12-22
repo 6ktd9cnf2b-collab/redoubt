@@ -43,14 +43,16 @@ internal sealed class TrenchLine
     public bool BeyondFront(Cell site) => frontAt.Length>0 &&
         (Axis(site)-frontAt[Math.Clamp(Lane(site),0,frontAt.Length-1)])*direction>0;
 
-    public TrenchLine(Scenario map, Side side)
+    public TrenchLine(Scenario map, Side side, Scenario? original)
     {
         var home = map.Base(side);
         var other = map.Base(side.Other());
         horizontal = Math.Abs(home.X-other.X)>=Math.Abs(home.Y-other.Y);
         direction = Math.Sign(Axis(other)-Axis(home));
         int Depth(Cell c) => (Axis(c)-Axis(home))*direction;
-        var own = map.Board.Trenches.Where(c=>!map.ObjectiveTrench(c) && 2*Depth(c)<Depth(other)).ToArray();
+        var prior=original?.Lines[(int)side];
+        var own=map.Board.Trenches.Where(c=>!map.ObjectiveTrench(c) &&
+            (prior==null ? 2*Depth(c)<Depth(other) : prior.Front.Contains(c) || prior.Rear.Contains(c))).ToArray();
         Front = own.GroupBy(Lane).Select(row=>row.MaxBy(Depth)).ToHashSet();
         Rear = own.Except(Front).ToHashSet();
         // Precompute the small set of possible contributors for each site.

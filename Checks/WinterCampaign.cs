@@ -213,6 +213,15 @@ internal static class WinterCampaignChecks
             Console.WriteLine($"Rückzug {(all ? "aller" : "einzeln")} · {run.Result}");
         }
 
+        var column=Isolated(Withdrawal);
+        run=column.Campaign!;
+        Check(column.Enlist(Side.Blue,run.ConvoyIds)==null,"Rückzugszug bilden");
+        column.Order(Side.Blue,run.ConvoyIds,OrderKind.Retreat);
+        Check(column.Observe(Side.Blue).Members(1).All(p=>p.Target is Cell goal && Withdrawal.Exit!.Contains(goal)),
+            "Auch der Zugführer nutzt den Ausgang der Mission");
+        while (!column.Finished) column.Advance();
+        Check(run.Arrivals==2,"Geschlossener Rückzug ins Tal");
+
         var blocked=Isolated(Withdrawal);
         run=blocked.Campaign!;
         foreach (var cell in Uschok.Ungtal.Sites()) blocked.Add(Side.Blue,Kind.Infantry,cell,0);

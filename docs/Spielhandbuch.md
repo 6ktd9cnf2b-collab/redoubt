@@ -142,7 +142,8 @@ und die Herkunft aus Westen oder Osten. Am Uschok-Pass liegt die
 Trefferzone im mittleren Drittel der Karte. Wie ein Feldgeschütz kann
 die Granate auf 3 × 3 Feldern beide Seiten treffen. Du hörst und siehst
 keine Vorwarnung. Ab F2-Stufe 2 können freie Trupps in den letzten 1,5 s
-Schutz suchen. Ein persönlicher Marsch geht vor. Deine Munition und
+Schutz suchen. Auch beim Rückzug können sie kurz ausweichen.
+Ein persönlicher Marsch geht vor. Deine Munition und
 **Feuer aus** betreffen nur eigene Geschütze.
 In den regulären Aufstellungen der freien Übung kannst du **Probeschuss**
 wählen. Zwei Trupps stehen nebeneinander. Nach 20 s trifft eine einzelne
@@ -754,7 +755,9 @@ Die Übungssterne zählen nur für diesen Versuch. **F3** ist hier gesperrt.
 
 Die Gräben, Sichtposten und Batterien dieser Übungen sind fiktiv.
 Der Abschnitt B für **Verbindung** kann an einer anderen Stelle liegen,
-damit der Graben frei von Häusern und Kratern bleibt. Am Pass dienen
+damit der Graben frei von Häusern und Kratern bleibt. Der alte Abschnitt
+und die Verbindungsgänge bieten Deckung. Beim Rückzug bleiben die eigenen
+Linien der Ausgangskarte maßgeblich. Am Pass dienen
 die Haubitzen und das MG als Übungsgerät. Schnee, Sicht und Erschöpfung
 wirken sich weiter aus.
 
@@ -1269,6 +1272,13 @@ nutzt seine eingestellte Taktik. Freie Trupps
 ziehen sich selbstständig zurück. Alle Züge stimmen ihre Grabenplätze
 aufeinander ab. Auch Halt, Patrouillen, Hausbesetzungen
 und gezielte Reparaturen weichen diesem Befehl. Die Auswahl bleibt erhalten.
+
+**Rückzug unter Zufallsbeschuss.** Auf F2-Stufe 1 folgt der Trupp weiter
+seinem Rückzugsbefehl. Ab Stufe 2 weicht er nach Möglichkeit einen Schritt
+auf ein freies, sicheres Nachbarfeld aus. Droht der Einschlag auf dem
+nächsten Feld, wartet er an einer sicheren Stelle. Sobald der Weg frei
+ist, setzt er den Rückzug zum reservierten Ziel fort. Das gilt auch
+für die Nachhut. Du erhältst weiterhin keine Vorwarnung.
 
 **Rückweg blockiert.** Sperren sichtbare gegnerische Fußtrupps alle Wege
 zu einem freien Grabenplatz, reserviert der Trupp seinen Platz sofort.

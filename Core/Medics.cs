@@ -76,7 +76,8 @@ public sealed partial class Battle
             // During a bound only treat beside a protected halt. Never
             // send a moving medic back through the column to chase a patient.
             if (marching && (!medic.Cell.Within(origin,Platoon.Radius) ||
-                !view.Cover(medic.Cell) && !NearSandbags(medic,view.Own) || !safe(medic.Cell))) continue;
+                !view.Cover(medic.Cell) && !NearSandbags(medic,view.Own) || !safe(medic.Cell) ||
+                RandomImpact(medic,medic.Cell))) continue;
             Cell[]? Approach(Piece patient)
             {
                 if (retreat && (!safe(patient.Cell) || patient.PlatoonNumber!=medic.PlatoonNumber &&

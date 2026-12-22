@@ -814,6 +814,17 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   `Waiting` hält den Trupp bis zur nächsten erfolgreichen Wegprüfung
   durch `KeepReservation` zurück. Die Reserve darf den Platz erst nach
   Freigabe übernehmen. Prüfe beide Seiten mit `--zuege`.
+  [Retreat.cs](../Core/Retreat.cs) bündelt Zielwahl, Wegprüfung und
+  Ausweichen für Einzelauftrag, Zug und Gesamtrückzug. Nutze die
+  vorhandenen Linien, Stellungen und das HQ. Nur die Mission kann
+  einzelnen Trupps über `RetreatExit` einen Ausgang vorgeben.
+  `RetreatDanger` berücksichtigt Zufallstreffer ab F2-Stufe 2, auch bei
+  der Nachhut. Ein Ausweichschritt darf weder Auftrag noch Reservierung
+  ersetzen. Die Schüsse bleiben außerhalb von `BattleView.Incoming`.
+  Bei verlegten Zielen und zusätzlichen Verbindungsgängen übernimmt
+  `TrenchLine` die eigenen Gräben von der Ausgangskarte und schließt
+  aktuelle Ziele aus. Ein früheres Ziel bleibt als Deckung erhalten.
+  Prüfe alle Karten und beide Seiten mit `--rueckzug-beschuss`.
   `RetreatPath` gilt für Bewegung und Vorschau. `ReturnToLine` vergibt
   Grabenplätze zuerst an Infanterie, Scharfschützen und Flammenwerfer,
   danach an Sanitäter und Pioniere. Alle nutzen auch die

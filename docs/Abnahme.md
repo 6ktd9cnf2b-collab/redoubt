@@ -1,3 +1,28 @@
+# Rückzug unter zufälligem Trommelfeuer
+
+[`--rueckzug-beschuss`](../Checks/RetreatFire.cs) prüft beide Seiten
+in Beaumont-Hamel, Pozières, La Boisselle, Longueval, Serre und am
+Uschok-Pass. Die Batterie feuert fortlaufend alle zwei bis vier Takte.
+Alle Prüfungen laufen ohne Fenster mit festen Startwerten.
+
+| Prüfung | Umfang | Erfolgskriterium |
+| --- | ---: | --- |
+| Einzelner Trupp | 288 | Am Rand des Einschlags entspricht der Schritt auf Stufe 1 dem Vergleichslauf ohne Beschuss. Ab Stufe 2 weicht der Trupp aus. Er erreicht sein ursprüngliches Ziel ohne sichtbare Vorwarnung. |
+| Zug mit zwölf Trupps | 288 | Eigene Plätze für alle Trupps, keine Doppelbelegung auf dem Weg, stabile Rückkehr der Überlebenden. |
+| Gesamtrückzug im freien Üben | 88 | Rückruf nach 40, 65, 160 und 205 Takten, einschließlich aller drei Aufstellungen am Pass. |
+| Gesamtrückzug in „Verbindung zu B“ | 12 | Die Trupps erreichen die eigene Linie oder den zugewiesenen Sammelpunkt. |
+| Sonderfälle | 8 | Sicher warten, nach dem Einschlag weitergehen, bei gesperrter Leiter ausweichen und die Nachhut nach F2-Stufe prüfen. |
+
+Einzel- und Zugtests nutzen pro Ort sechs Geländevarianten und alle vier
+F2-Stufen. Die Übung mit verlegtem Ziel B prüft zusätzlich, dass der frühere
+Zielgraben und die Verbindungsgänge keine eigenen Rückzugsplätze werden.
+
+Die Rückkehr gilt nach 16 aufeinanderfolgenden Takten in Stellung als
+stabil. Neue Verwundete können Sanitäter erneut binden. Unter anhaltendem
+Beschuss bleiben dafür bis zu acht Spielminuten zuzüglich der vier
+Sekunden für die Schlussprüfung. Ein vollständiger Verlust zählt als
+Fehlschlag.
+
 # Zugführung nach Verlusten · #220 und #221
 
 `--zugtaktik` vergleicht 40 Lagen in Serre, beide Seiten, vier F2-Stufen

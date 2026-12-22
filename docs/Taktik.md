@@ -173,6 +173,8 @@ Freie Sanitäter wählen keine eigenen Eroberungsziele.
 **0** übernimmt wieder die Vorgabe. Ein Zug folgt auf jeder Stufe seinem
 Auftrag. **G** stellt an der Kaserne die [Verteilung nach der Ausbildung](Spielhandbuch.md#automatische-verteilung)
 ab Stufe 3 ein. Für einen Rückzug gilt die Verteilung an der eigenen Linie.
+Ab Stufe 2 können Trupps auf dem Rückweg auch zufälligen Einschlägen
+ausweichen. Ihr Platz bleibt dabei reserviert.
 
 [Alle Befehle im Spielhandbuch](Spielhandbuch.md#gruppen-und-befehle) ·
 [Vergleich der vier Taktiken](Abnahme.md#befehlsvorrang-und-marschtaktiken)

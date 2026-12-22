@@ -62,7 +62,7 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 12](../Core/Network/DuelSettings.cs) verwendet Little Endian.
+[Version 13](../Core/Network/DuelSettings.cs) verwendet Little Endian.
 Beide Seiten brauchen dieselbe Version. Zugaufträge beziehen sich auf die
 vollständige Auswahl. Die Prüfsumme umfasst die dauerhafte Zugkennung,
 den aktuellen Bezugstrupp und den Zähler für neue Züge.
@@ -72,6 +72,9 @@ Graben und im Bunker ab. Ab Version 11 halten Zugmitglieder nach einem
 Einzelauftrag ihre Position bis zur Freigabe oder zum nächsten Zugauftrag.
 Version 12 reserviert beim Rückzug einen freien Grabenplatz auch dann,
 wenn gegnerische Fußtrupps den Rückweg vorübergehend versperren.
+Ab Version 13 berücksichtigen beide Rechner beim Rückzug ab F2-Stufe 2
+auch die bevorstehenden Zufallstreffer. Die Spielansicht zeigt sie erst
+beim Einschlag. Eine Gegenstelle mit Version 12 wird abgewiesen.
 
 Das Angebot enthält sieben Bytes. Auf Version, Ort, Spielweise und Gastgeberseite
 folgen die Stufen für Beschuss (0 bis 5) und Wetter (0 bis 3) sowie ein Byte mit

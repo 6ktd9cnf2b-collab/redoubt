@@ -68,7 +68,8 @@ public sealed class Scenario
         : this(name, date, introduction, allied, german, terrain, null) { }
 
     internal Scenario(string name, string date, string introduction, string allied, string german,
-        string[] terrain, Zone[]? sections, Relief? winter=null, Relief? hollow=null,Cell? post=null)
+        string[] terrain, Zone[]? sections, Relief? winter=null, Relief? hollow=null,Cell? post=null,
+        Scenario? original=null)
     {
         IsWinter=winter!=null;
         IsHollow=hollow!=null;
@@ -157,7 +158,9 @@ public sealed class Scenario
         Zones = zones.AsReadOnly();
         rough.UnionWith(Board.Cells().Where(c=>Terrain(c) is '~' or 'L' or 'O' or 'v'));
         RoughGround = rough;
-        Lines = [new(this,Side.Blue),new(this,Side.Gold)];
+        // An exercise can move a neutral objective or add supply trenches.
+        // Neither the old objective nor the new links become a home line.
+        Lines = [new(this,Side.Blue,original),new(this,Side.Gold,original)];
         // Measure the open cells between the two front lines in matching
         // lanes. Use one fixed radius per map, including the step from the
         // reference emplacement immediately behind the friendly trench.
@@ -224,7 +227,7 @@ public sealed class Scenario
             objectives[1]=new(line[3]) { Section=[..line] };
         }
         return new(Name,Date,Introduction,IsSerre ? "11th East Lancashire" : AlliedUnit,GermanUnit,
-            rows,objectives,IsWinter ? Profile : null)
+            rows,objectives,IsWinter ? Profile : null,original:this)
             { Profile=Profile, IsJournal=true, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag };
     }
 
@@ -260,7 +263,7 @@ public sealed class Scenario
         }
         copy[front.Y]=new(row);
         // The short supply trench adds no new shelters.
-        return new(Name,Date,Introduction,AlliedUnit,GermanUnit,copy,objectives,IsWinter ? Profile : null)
+        return new(Name,Date,Introduction,AlliedUnit,GermanUnit,copy,objectives,IsWinter ? Profile : null,original:this)
             { Profile=Profile, Bunkers=Bunkers, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag, IsConnection=true };
     }
 
