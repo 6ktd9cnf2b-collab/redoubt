@@ -65,6 +65,7 @@ internal static partial class PlatoonChecks
             HoldAndResume(side);
             ReplaceRetreat(side);
             AttackAndSecure(side);
+            ReinforceFront(side);
             MixedAttack(side);
         }
         Planning();

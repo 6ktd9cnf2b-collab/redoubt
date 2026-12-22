@@ -107,16 +107,16 @@ eigenen Bestzeitschlüssel. Im selbstständigen Sanitätsdienst dienen
 die Startstufen 1 und 3 als Vergleich.
 
 Für [Feindkontakt auf dem Marsch](Spielhandbuch.md#zugvergleich-in-serre)
-verwendet das Heft Version 3. Version 2 behält dieselben Startlagen und
-einen eigenen Bestzeitschlüssel. Version 1 bleibt mit ihren zehn bisherigen
+verwendet das Heft Version 4. Die Versionen 2 und 3 behalten dieselben
+Startlagen und getrennte Bestzeiten. Version 1 bleibt mit ihren zehn bisherigen
 Aufstellungen und eigenem Bestzeitschlüssel abrufbar. Die 40 Startwerte
 der Herausforderung verteilen sich ab 10000 reihum auf Flankenposten,
 Pionier am Weg, MG-Stellung und verteidigtes Ziel. Je Gruppe gibt es
 fünf Marschbahnen mit je zwei Stellungen für den zweiten Kontakt.
 
 Die Übung [Überschlagendes Vorgehen](Spielhandbuch.md#sprungwechsel-in-serre)
-hat die Kennung `sprungwechsel` und Version 2. Die alten Bestzeiten aus
-Version 1 bleiben getrennt. Je fünf aufeinanderfolgende
+hat die Kennung `sprungwechsel` und Version 3. Die alten Bestzeiten aus
+den Versionen 1 und 2 bleiben getrennt. Je fünf aufeinanderfolgende
 Startwerte ab 10000 bilden eine Reihe aus früher Sicht, Doppelposten,
 freiem Weg, MG am Wegrand und spätem Kontakt. Vier Bahnen mit je zwei
 Flanken ergeben acht Reihen. `OtherBalloonSetup` verbindet die erste

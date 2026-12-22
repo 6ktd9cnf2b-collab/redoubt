@@ -227,10 +227,17 @@ public sealed partial class Battle
                 bool approach=current.Screen==null &&
                     current.Decision is { Choice.Action:MarchAction.Fight or MarchAction.Cover,Situation.Urgent:false } &&
                     contacts.Any(p=>p.Ready(Tick) && GuardsGoal(p));
-                bool InFront(Piece p) => approach && p.Ready(Tick) && destination is Cell aim &&
-                    p.InSector(centre) && centre.Within(p.Cell,p.GroundRange+1) &&
+                bool Ahead(Piece p,Cell aim) =>
                     (p.Cell.X-centre.X)*(aim.X-centre.X)+(p.Cell.Y-centre.Y)*(aim.Y-centre.Y)>0;
+                bool InFront(Piece p) => approach && p.Ready(Tick) && destination is Cell aim &&
+                    p.InSector(centre) && centre.Within(p.Cell,p.GroundRange+1) && Ahead(p,aim);
                 var contact=contacts.MinBy(p=>(!InFront(p),!GuardsGoal(p),p.Cell.Distance(centre),p.Id));
+                // Reinforce a fight on the approach or at the objective.
+                // Do not turn a screen, regroup or flank contact into pursuit.
+                bool reinforce=order is { Task:Mission.Position or Mission.Capture or Mission.Patrol } &&
+                    !gathering && passing==null && current.Screen==null && contact!=null && contact.Ready(Tick) &&
+                    (centre==order.Goal || section?.Contains(centre)==true || Ahead(contact,order.Goal)) &&
+                    members.Any(p=>Available(p) && p.Stats.Power>0 && CanEngage(p,contact));
                 var escort = contact==null ? null : members.Where(p=>p.Id!=guide.Id && p.Id!=guard?.Id && !p.Kind.SupportRole() &&
                     p.Cell.Within(centre,Platoon.Radius) && Available(p))
                     .MinBy(p=>(p.Cell.Distance(contact.Cell),p.Id));
@@ -302,14 +309,22 @@ public sealed partial class Battle
                         (!board.Trenches.Contains(c) || board.Trenches.Contains(member.Cell) ||
                             board.Route(c,guide.Cell,FixedSites(view),breaches)!=null);
                     var free=places.Where(Free);
-                    var ranked=protect && !scoring && view.Level(member)>=Autonomy.Protection
-                        ? free.OrderByDescending(Shelter).ThenBy(Cost) : free.OrderBy(Cost);
+                    bool help=reinforce && !scoring && !member.Kind.SupportRole() && !member.Carrier;
+                    bool cover=protect && !scoring && view.Level(member)>=Autonomy.Protection;
+                    bool FireFrom(Cell c) => member.Stats.Reaches(c,contact!.Cell) &&
+                        !view.Incoming.Any(s=>s.Impact.Contains(c)) && CanEngage(member with { Cell=c },contact);
+                    var ranked=cover ? free.OrderByDescending(Shelter).ThenBy(Cost) : free.OrderBy(Cost);
                     // Once the guide has arrived, a post requiring a trip
                     // outside the formation would trigger another reunion.
                     bool Reachable(Cell c) => c==member.Cell || board.Route(member.Cell,c,occupied,breaches,
                         leaveHouse:member.Garrisoned,allowed:p=>p.Within(centre,Platoon.Radius))!=null;
-                    var best=ranked.FirstOrDefault(member.Cell);
-                    if (current.AtPosition && !Reachable(best))
+                    // A long route around the enemy can outlast the fight.
+                    // Prefer the nearest firing place within the formation.
+                    var post=help ? free.Where(FireFrom).OrderByDescending(c=>cover && Shelter(c))
+                        .ThenBy(c=>DistanceSquared(member.Cell,c)).ThenBy(Cost)
+                        .Where(Reachable).Select(c=>(Cell?)c).FirstOrDefault() : null;
+                    var best=post ?? ranked.FirstOrDefault(member.Cell);
+                    if (post==null && current.AtPosition && !Reachable(best))
                         best=ranked.FirstOrDefault(Reachable,member.Cell);
                     reserved.Add(best);
                     assigned.Add((best,member.Kind));
