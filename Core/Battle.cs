@@ -155,7 +155,7 @@ public sealed partial class Battle
                 PatientOrder = null, Treating = null, AidBase = null, Passage = null,
                 Flight = p.Flight?.Contact(), RepairOrder = null, Repairing = null,
                 Mount=p.Mount?.Observed(), Lookout=false,
-                WarningUntil = 0, Override = null, Duty = null, Halted = false }).ToArray();
+                WarningUntil = 0, ArtilleryUntil = 0, Override = null, Duty = null, Halted = false }).ToArray();
         bool OriginVisible(Cell from, Kind kind) => kind.GroundTroop()
             ? own.Any(p=>p.Cell==from && p.Kind==kind) || contacts.Any(p=>p.Cell==from && p.Kind==kind)
             : Visible(from);
@@ -186,7 +186,8 @@ public sealed partial class Battle
             Incoming = [..incoming],
             Throws = throws.Where(t=>OriginVisible(t.From,Kind.Infantry)).ToArray(),
             Explosions = explosions.Where(e => Visible(e.At) ||
-                own.Any(p=>p.Cell.Within(e.At,e.Width))).ToArray(),
+                own.Any(p=>p.Cell.Within(e.At,e.Width) || e.Kind.Artillery() &&
+                    p.Kind.GroundTroop() && ArtilleryEffect.InRange(e.At,p.Cell))).ToArray(),
             Lines = [..lines[(int)side]],
             Training = training.Where(t=>pieces[t.Key].Side==side).ToDictionary(),
             Houses = new Dictionary<Cell, int>(houses),
@@ -715,7 +716,7 @@ public sealed partial class Battle
         if (Map.IsWinter && !entered) Footsteps(piece.Cell,next);
         var moved = piece with
         {
-            Cell = next, MoveAt = Tick + delay, Fatigue=fatigue, Repairing = null,
+            Cell = next, MoveAt = Tick + delay + piece.ArtilleryDelay(Tick), Fatigue=fatigue, Repairing = null,
             Waiting = piece.Waiting && piece.Assignment is RetreatToPost && !arrived, HoldingCover = false,
             Garrisoned = entered, WindowOrder = false,
             // Seeking cover (D or a reaction) is temporary like a defensive
@@ -834,7 +835,8 @@ public sealed partial class Battle
     private readonly Random movingRoll;
 
     private bool ReadyToFire(Piece unit) => unit.Ready(Tick) && unit.NextShot<=Tick &&
-        !(pressure!=null && Pressure(unit).Slowed && Tick-unit.LastAttack<2*unit.Stats.Cooldown);
+        !((unit.UnderArtilleryFire(Tick) || pressure!=null && Pressure(unit).Slowed) &&
+          Tick-unit.LastAttack<2*unit.Stats.Cooldown);
 
     private bool MissesShot(Piece unit) =>
         BayonetActive(unit) && bayonetRoll.Next(10)==0 ||
@@ -844,6 +846,7 @@ public sealed partial class Battle
     {
         // Both sides act on the same snapshot. A simultaneous loss of both HQs is a draw.
         var damage = new Dictionary<int, int>();
+        HashSet<Cell>? breachedNow=null;
         var masonry = new Dictionary<Cell, int>();
         RegroupFireOrders();
         foreach (var unit in pieces.Values)
@@ -943,6 +946,7 @@ public sealed partial class Battle
             if (blast.Origin!=null) blast=blast with { Id=++explosionId };
             if (Options.Passages) DestroyObstacle(at);
             bool breach = BreakTrench(at);
+            if (breach) (breachedNow ??= []).Add(at);
             if (OpenGround(at)) terrainAfterImpact=terrainAfterImpact.Add(at);
             int power = blast.Kind.Info().Power;
             bool house = houses.GetValueOrDefault(at)>0;
@@ -954,7 +958,8 @@ public sealed partial class Battle
             }
             else if (target!=null)
             {
-                Hit(target,power * (!target.Kind.Mobile() && blast.Kind==Kind.Heavy ? 2 : 1));
+                if (!target.Kind.GroundTroop())
+                    Hit(target,power * (!target.Kind.Mobile() && blast.Kind==Kind.Heavy ? 2 : 1));
                 if (target.Garrisoned)
                     masonry[at] = masonry.GetValueOrDefault(at)+Math.Max(1,power/3);
             }
@@ -1044,32 +1049,45 @@ public sealed partial class Battle
             explosions.Add(blast with { Variant = visualRoll.Next(Explosion.Variants) });
             int splash = blast.Kind is Kind.Flame or Kind.Infantry ? power : power/2;
             foreach (var other in units)
-                if (other.Id != primary && !other.Kind.Airborne() && blast.Intersects(other))
+            {
+                if (blast.Kind.Artillery() && other.Kind.GroundTroop())
+                {
+                    if (ArtilleryEffect.InRange(blast.At,other.Cell))
+                        Hit(other,other.Id==primary ? power : splash,blast);
+                }
+                else if (other.Id!=primary && !other.Kind.Airborne() && blast.Intersects(other))
                     Hit(other,splash);
+            }
             foreach (var (cell,hp) in houses)
                 if (hp>0 && blast.Contains(cell) && (!houseTarget || cell!=blast.At))
                     masonry[cell] = masonry.GetValueOrDefault(cell)+splash;
         }
 
-        void Hit(Piece victim, int amount)
+        void Hit(Piece victim,int amount,Explosion? shell=null)
         {
-            if (victim.Underground(Tick) || Map.TrenchVictory && victim.Kind == Kind.HQ)
+            if (victim.Underground(Tick) || Map.TrenchVictory && victim.Kind==Kind.HQ)
                 return;
+            bool bags=victim.Kind!=Kind.Sandbags && !victim.Kind.Airborne() && NearSandbags(victim,units);
             if (victim.Kind.GroundTroop())
             {
-                if (victim.Garrisoned)
+                var cell=victim.Cell;
+                int protection=victim.Garrisoned ? Buildings.Protection(houses[cell]) :
+                    Crater(cell) || houses.GetValueOrDefault(cell,-1)==0 || WreckAnchor(cell)!=null ? 20 :
+                    board.Trenches.Contains(cell) && !breaches.Contains(cell) ? 25 : 0;
+                if (shell is { } blast)
                 {
-                    int protection = Buildings.Protection(houses[victim.Cell]);
-                    amount = (amount * (100-protection) + 99) / 100;
+                    // A collapsing trench loses its percentage bonus immediately,
+                    // but the occupants were sheltered when this salvo arrived.
+                    bool covered=protection>0 || bags || breachedNow?.Contains(cell)==true;
+                    var effect=ArtilleryEffect.Resolve(blast,victim,covered,amount);
+                    if (effect.Damage==0) return;
+                    amount=effect.Damage;
+                    if (effect.Suppresses)
+                        pieces[victim.Id]=pieces[victim.Id] with { ArtilleryUntil=Tick+ArtilleryEffect.Duration };
                 }
-                else if (Crater(victim.Cell) || houses.GetValueOrDefault(victim.Cell, -1) == 0 || WreckAnchor(victim.Cell)!=null)
-                    amount = (amount * 4 + 4) / 5;
-                else if (board.Trenches.Contains(victim.Cell) && !breaches.Contains(victim.Cell))
-                    amount = (amount * 3 + 3) / 4;
+                amount=(amount*(100-protection)+99)/100;
             }
-            if (victim.Kind != Kind.Sandbags && !victim.Kind.Airborne() &&
-                NearSandbags(victim,units))
-                amount = (amount * 2 + 2) / 3;
+            if (bags) amount=(amount*2+2)/3;
             damage[victim.Id] = damage.GetValueOrDefault(victim.Id) + amount;
         }
 

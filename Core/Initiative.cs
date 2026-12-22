@@ -53,7 +53,7 @@ public sealed partial class Battle
             var c = new Cell(unit.Cell.X+dx,unit.Cell.Y+dy);
             bool house = houses.GetValueOrDefault(c)>0;
             if (unit.Cell.Distance(c)>range || !board.Open(c) && !house || blocked.Contains(c) ||
-                reserved.Contains(c) || incoming.Any(s=>s.Impact.Contains(c)) ||
+                reserved.Contains(c) || incoming.Any(s=>s.Threatens(c)) ||
                 Map.Zones.Any(z=>z.Contains(unit.Cell) && !z.Contains(c)) ||
                 engaged && (!unit.Stats.Reaches(c,enemy!.Cell) || !ClearSight(unit with { Cell=c },enemy)) ||
                 sniper && !engaged && !Protected(c) || quiet && Protected(c))

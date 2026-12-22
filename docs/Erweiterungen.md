@@ -537,6 +537,16 @@ Spielkern verwenden dieselbe Rasterlinie einschließlich der Endpunkte.
 Alle drei teilen sich den Stoppbefehl. Die zufällige Feldwahl beim
 Sperrfeuer hat einen eigenen, aus dem Startwert abgeleiteten Zufallsstrom.
 
+Eigene, gegnerische und zufällige Granaten durchlaufen beim Einschlag
+denselben Pfad in [Battle.cs](../Core/Battle.cs). Für Fußtrupps bestimmt
+[ArtilleryEffect](../Core/ArtilleryEffect.cs) den Schaden und die Dauer der
+Niederhaltung. Nutze für Gefahrenprüfungen `Shell.Threatens` und für die
+klassenabhängige Fläche bei Bauten und Deckung `Explosion.Contains`.
+Die Zielwahl der Zufallsbatterie bleibt unabhängig vom Truppstandort.
+[ExplosionChecks](../Checks/Explosions.cs) prüft beide Seiten, alle drei
+Geschützklassen und die Zufallsbatterie. Mit `--artillerievergleich` laufen
+[800 vollständige KI-Gefechte](../Checks/ArtilleryComparison.cs) als CSV.
+
 `Scheduled` setzt den Beginn des Auftrags. Erst ein tatsächlicher Schuss
 ändert `FireAt`. Bei einem Zielwechsel mit denselben Teilnehmern bleiben
 die Termine erhalten. Bei Verlust oder Teilstopp berechnet der Kern die

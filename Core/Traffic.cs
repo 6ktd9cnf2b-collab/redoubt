@@ -253,7 +253,7 @@ public sealed partial class Battle
                 reserved.Add(plan.Next);
                 if (plan.Path.Length>1) reserved.Add(plan.Path[1]);
             }
-        bool Safe(Cell c) => !incoming.Any(s=>s.Impact.Contains(c)) &&
+        bool Safe(Cell c) => !incoming.Any(s=>s.Threatens(c)) &&
             !Map.Zones.Any(z=>z.Contains(from) && !z.Contains(c)) &&
             (!board.Trenches.Contains(from) || board.Trenches.Contains(c) && !breaches.Contains(c));
         int Crowd(Cell c) => pieces.Values.Where(p=>p.Side==guard.Side && p.Id!=guard.Id &&
@@ -286,7 +286,7 @@ public sealed partial class Battle
             foreach (var next in board.TrenchLinks(current.Cell))
             {
                 if (next==guard.Cell || previous.ContainsKey(next) || !order.Section.Contains(next) ||
-                    passages.Contains(next) || breaches.Contains(next) || incoming.Any(s=>s.Impact.Contains(next)) ||
+                    passages.Contains(next) || breaches.Contains(next) || incoming.Any(s=>s.Threatens(next)) ||
                     reserved.Contains(next) && next!=mover.Target) continue;
                 previous.Add(next,current);
                 if (occupied.Contains(next))

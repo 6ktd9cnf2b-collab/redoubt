@@ -90,7 +90,9 @@ internal static partial class TrafficChecks
             collapse.Order(side,[owner],OrderKind.Cover);
             if (hold) collapse.Order(side,[owner],OrderKind.Hold);
             Check(collapse.Command(side.Other(),[battery],start)==null,"Graben beschießen");
-            Step(collapse,side,24);
+            Step(collapse,side);
+            collapse.StopBarrage(side.Other());
+            Step(collapse,side,23);
             Check(collapse.Observe(side).Breaches.Contains(start) &&
                 Unit(collapse,side,owner).Cell==(hold ? start : new Cell(12,6)),"Deckungsverlust und Gegenbefehl");
         }

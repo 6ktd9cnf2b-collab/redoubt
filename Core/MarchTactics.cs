@@ -330,7 +330,7 @@ public sealed partial class Battle
                 var cover=board.PassingPlaces(unit.Cell,occupied,breaches).Where(c=>
                     view.Cover(c) && !reserved.Contains(c) &&
                     DistanceSquared(c,target.Cell)>=DistanceSquared(unit.Cell,target.Cell) &&
-                    CanEngage(unit with { Cell=c },target) && !view.Incoming.Any(s=>s.Impact.Contains(c)) && WayBack(c));
+                    CanEngage(unit with { Cell=c },target) && !view.Incoming.Any(s=>s.Threatens(c)) && WayBack(c));
                 int Crowd(Cell c) => Level(unit)<Autonomy.Support ? 0 :
                     members.Where(p=>p.Id!=unit.Id).Sum(p=>Crowding(unit.Kind,c,p.Kind,p.Cell));
                 station=cover.OrderBy(Crowd).ThenBy(c=>c.Distance(guide.Cell)).FirstOrDefault(unit.Cell);

@@ -42,7 +42,7 @@ public partial class Main
         var members=view.Members(group.Number).ToArray();
         int detached=members.Count(p=>!p.CanTakeMission);
         int waiting=members.Count(p=>p.Waiting || p.WaitFor!=null);
-        string info=$"{group.Number}. Zug · {MissionProgress(group)}";
+        string info=$"{group.Number}. Zug · Kampfkraft {group.CombatPercent(members)} % · {MissionProgress(group)}";
         if (detached>0) info+=$" · {detached} mit Einzelauftrag";
         if (waiting>0) info+=$" · {waiting} warten auf freien Platz";
         int march=members.Count(p=>p.Joining);
@@ -58,8 +58,11 @@ public partial class Main
         Fill(r,r.HasPoint(cursor) ? Hover : Active);
         Frame(r,selected==members.Length ? Mine : Trim);
         if (selected>0) Fill(new(pos,new Vector2(3,r.Size.Y)),Mine);
-        PlatoonText($"{group.Number}. Zug   {PlatoonCount(members.Length,selected,group.Strength.Length)}",pos.X+10,pos.Y+15,11,Brass);
         bool missing=view.Missing(group).Any();
+        string label=missing ?
+            $"{group.Number}. {PlatoonCount(members.Length,selected,group.Strength.Length)} · {group.CombatPercent(members)} %" :
+            PlatoonLabel(group,members,selected);
+        PlatoonText(label,pos.X+7,pos.Y+15,11,Brass,maxWidth:r.Size.X-(missing ? 40 : 14));
         if (missing)
         {
             var button=ReinforceButton(r);

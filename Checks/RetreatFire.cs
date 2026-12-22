@@ -66,7 +66,7 @@ internal static partial class TrafficChecks
         {
             var battery=new OffMapBattery(map,seed,Drumfire);
             var shot=battery.Next();
-            var start=shot.At with { X=shot.At.X+away };
+            var start=shot.At with { X=shot.At.X+2*away };
             var escape=start with { X=start.X+away };
             if (!map.Board.Open(start) || !map.Board.Open(escape) || !map.Board.Open(shot.At) ||
                 map.Board.Trenches.Contains(start) || map.Board.Trenches.Contains(escape) ||
@@ -79,7 +79,7 @@ internal static partial class TrafficChecks
             control.Order(side,[walker],OrderKind.Retreat);
             Step(control,side);
             var normal=Unit(control,side,walker).Cell;
-            if (normal==start || !Explosion.Create(shot.At,start,Kind.Field,shot.Tick,0).Contains(normal)) continue;
+            if (normal==start || !ArtilleryEffect.InRange(shot.At,normal)) continue;
             foreach (var level in Enum.GetValues<Autonomy>())
             {
                 var game=UnderFire(map,seed);
@@ -92,8 +92,11 @@ internal static partial class TrafficChecks
                 Check(before.Target!=null && before.WarningUntil==0 && game.Observe(side).Incoming.Length==0,title);
                 Step(game,side);
                 var after=Unit(game,side,id);
-                var blast=game.Observe(side).Explosions.Single(e=>e.At==shot.At && e.Born==shot.Tick);
-                Check((level==Autonomy.Manual ? after.Cell==normal : !blast.Contains(after.Cell)) &&
+                // A successful diagonal escape can put the smoke out of sight.
+                if (level==Autonomy.Manual)
+                    Check(game.Observe(side).Explosions.Any(e=>e.At==shot.At && e.Born==shot.Tick),title);
+                Check((level==Autonomy.Manual ? after.Cell==normal :
+                    !ArtilleryEffect.InRange(shot.At,after.Cell) && after.Health==before.Health) &&
                     after.Target==before.Target &&
                     after.Assignment==before.Assignment && after.Response==null && after.WarningUntil==0,
                     title+$" · Schritt nach {after.Cell} > {after.Target}");
@@ -125,14 +128,14 @@ internal static partial class TrafficChecks
     {
         Cell At(int x)=>new(side==Side.Blue ? x : 30-x,6);
         var game=FirstImpact(Course(side).Map,side,At(15));
-        int id=Place(game,side,At(17));
+        int id=Place(game,side,At(18));
         game.Order(side,[id],OrderKind.Retreat);
         var goal=Unit(game,side,id).Target;
         Step(game,side);
-        Check(Unit(game,side,id).Cell==At(17) && Unit(game,side,id).Target==goal && goal!=null,
+        Check(Unit(game,side,id).Cell==At(18) && Unit(game,side,id).Target==goal && goal!=null,
             "Schritt in unmittelbar bevorstehenden Einschlag");
         Step(game,side);
-        Check(Unit(game,side,id).Cell!=At(17) && Unit(game,side,id).Target==goal,
+        Check(Unit(game,side,id).Cell!=At(18) && Unit(game,side,id).Target==goal,
             "Marsch nach Einschlag fortsetzen");
     }
 
@@ -144,7 +147,7 @@ internal static partial class TrafficChecks
             rows[7][X(9)]=rows[5][X(21)]='L';
             rows[6][X(21)]=rows[7][X(21)]=rows[7][X(22)]='~';
         }).Map;
-        var game=FirstImpact(map,side,new(X(20),7));
+        var game=FirstImpact(map,side,new(X(19),7));
         int trapped=Place(game,side,new(X(21),7));
         int opponent=Place(game,side.Other(),new(X(21),5),Kind.Medic);
         game.Order(side.Other(),[opponent],OrderKind.Hold);

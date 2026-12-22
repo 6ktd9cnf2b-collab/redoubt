@@ -195,7 +195,7 @@ public sealed partial class Battle
                         var threats=Threats(view);
                         destination=board.PassingPlaces(centre,occupied,breaches)
                             .Where(c=>!exits.Contains(c) && !reserved.Contains(c) &&
-                                !threats.Any(t=>t.Threatens(c)) && !view.Incoming.Any(s=>s.Impact.Contains(c)))
+                                !threats.Any(t=>t.Threatens(c)) && !view.Incoming.Any(s=>s.Threatens(c)))
                             .Select(c=>(Cell?)c).FirstOrDefault();
                     }
                 }
@@ -305,14 +305,14 @@ public sealed partial class Battle
                     // Keep the mission, scoring guard and ordinary combat stops.
                     // Under pressure prefer a nearby sheltered place in formation.
                     bool Shelter(Cell c) => (c==member.Cell || board.Adjacent(member.Cell,c)) && view.Cover(c) &&
-                        !view.Incoming.Any(s=>s.Impact.Contains(c)) &&
+                        !view.Incoming.Any(s=>s.Threatens(c)) &&
                         (!board.Trenches.Contains(c) || board.Trenches.Contains(member.Cell) ||
                             board.Route(c,guide.Cell,FixedSites(view),breaches)!=null);
                     var free=places.Where(Free);
                     bool help=reinforce && !scoring && !member.Kind.SupportRole() && !member.Carrier;
                     bool cover=protect && !scoring && view.Level(member)>=Autonomy.Protection;
                     bool FireFrom(Cell c) => member.Stats.Reaches(c,contact!.Cell) &&
-                        !view.Incoming.Any(s=>s.Impact.Contains(c)) && CanEngage(member with { Cell=c },contact);
+                        !view.Incoming.Any(s=>s.Threatens(c)) && CanEngage(member with { Cell=c },contact);
                     var ranked=cover ? free.OrderByDescending(Shelter).ThenBy(Cost) : free.OrderBy(Cost);
                     // Once the guide has arrived, a post requiring a trip
                     // outside the formation would trigger another reunion.
@@ -358,7 +358,7 @@ public sealed partial class Battle
         var blocked = Blocked(unit,view);
         var allies = view.Own.Where(p=>p.Kind.GroundTroop() && p.Id!=unit.Id).ToArray();
         var threats = Threats(view);
-        bool Clear(Cell c) => !threats.Any(t=>t.Threatens(c)) && !view.Incoming.Any(s=>s.Impact.Contains(c));
+        bool Clear(Cell c) => !threats.Any(t=>t.Threatens(c)) && !view.Incoming.Any(s=>s.Threatens(c));
         var goals = Nearby(centre,3).Where(c=>board.Open(c) && !reserved.Contains(c) &&
             !blocked.Contains(c) && Clear(c)).ToHashSet();
         var spaced = goals.Where(c=>!allies.Any(p=>Crowding(unit.Kind,c,p.Kind,p.Cell)>=3) &&
@@ -418,7 +418,7 @@ public sealed partial class Battle
         var friends = view.Own.Where(p=>p.Id!=unit.Id && p.Kind.GroundTroop() &&
             (area==null ? p.Cell.Within(unit.Cell,7) : p.Cell.Within(area.Goal,Platoon.Radius+3))).ToArray();
         bool Allowed(Cell c) => !threats.Any(p=>p.Threatens(c)) &&
-            (!unit.Joining || !view.Incoming.Any(s=>s.Impact.Contains(c)));
+            (!unit.Joining || !view.Incoming.Any(s=>s.Threatens(c)));
         int Cost(Cell c)
         {
             int cost = 0;
