@@ -126,7 +126,7 @@ public sealed partial class Battle
         foreach (var p in troops.Where(p=>!p.Kind.SupportRole() && p.Kind!=Kind.Pioneer)) Send(p);
 
         var line=Map.Lines[(int)view.Side];
-        var marching=troops.Select(p=>pieces[p.Id]).Where(p=>p.Assignment is RetreatToPost { Post.Trench:true });
+        var marching=troops.Select(p=>pieces[p.Id]).Where(p=>!p.Waiting && p.Assignment is RetreatToPost { Post.Trench:true });
         // The last reservations can put a flamethrower next to a squad
         // assigned earlier. Resolve spacing before anyone starts walking.
         foreach (var p in marching)
@@ -153,9 +153,39 @@ public sealed partial class Battle
         // a ladder already manned by an automatic defender.
         var mover=unit with { Target=null, Automatic=null, Assignment=new RetreatToPost(order) };
         if (ChoosePost(mover,view,order,departing) is not { } plan) return false;
+        bool waiting=false;
+        if (!plan.Post.Trench && view.Contacts.Any(p=>p.Kind.GroundTroop()) &&
+            ChoosePost(mover,view,order,departing,reserveBlocked:true) is { } reserved)
+        {
+            plan=reserved;
+            waiting=true;
+        }
         if (departing==null) ApplyCommand(unit.Side,[unit.Id],null);
-        SetRetreatPost(pieces[unit.Id] with { PlatoonRetreat=unit.PlatoonRetreat },plan.At,plan.Post);
+        SetRetreatPost(pieces[unit.Id] with { PlatoonRetreat=unit.PlatoonRetreat, Waiting=waiting },plan.At,plan.Post);
         return true;
+    }
+
+    private static HashSet<Cell> WithoutEnemyTroops(BattleView view,HashSet<Cell> blocked)
+    {
+        var obstacles=new HashSet<Cell>(blocked);
+        foreach (var enemy in view.Contacts)
+            if (enemy.Kind.GroundTroop()) obstacles.Remove(enemy.Cell);
+        return obstacles;
+    }
+
+    // Keep the reservation through a temporary blockade. If the post is lost
+    // or a permanent obstacle cuts the route, let the caller find a new one.
+    private bool KeepReservation(Piece unit,Cell goal,BattleView view)
+    {
+        if (unit.Id%TicksPerSecond!=Tick%TicksPerSecond) return true;
+        var blocked=TravelObstacles(view,unit);
+        if (blocked.Contains(goal)) return false;
+        if (RetreatPath(view,unit,goal,blocked)!=null)
+        {
+            pieces[unit.Id]=unit with { Waiting=false };
+            return true;
+        }
+        return board.Route(unit.Cell,goal,WithoutEnemyTroops(view,blocked),breaches,leaveHouse:unit.Garrisoned)!=null;
     }
 
     private void SetRetreatPost(Piece unit,Cell goal,Posting post)
@@ -250,7 +280,7 @@ public sealed partial class Battle
         if (!group.Regrouping.IsEmpty) group=group with { Regrouping=[] };
         if (!guide.Withdrawing || guide.Health*2<=guide.Stats.Health)
             return guard==null ? group : group with { Guard=null };
-        var column=members.Where(p=>p.Assignment?.Kind==OrderKind.Retreat && p.Target!=null &&
+        var column=members.Where(p=>p.Assignment?.Kind==OrderKind.Retreat && p.Target!=null && !p.Waiting &&
             p.Cell.Within(guide.Cell,Platoon.Radius)).ToArray();
         if (column.Length<2 || view.Incoming.Any(s=>column.Any(p=>s.Impact.Contains(p.Cell))))
             return group with { Guard=null, ResumeAt=0 };

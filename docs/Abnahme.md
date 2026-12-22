@@ -1934,6 +1934,14 @@ Der nächste Zugrückzug nimmt auch die zuvor einzeln angehaltenen Trupps mit.
 Der Test prüft die Reservierungen sofort beim Befehl und die getrennten
 Halteplätze in jedem Schritt. Nach der Versorgung kehren die überlebenden
 Trupps in die eigenen Gräben oder bei voller Linie in die Bunker zurück.
+Die reguläre Prüfung enthält auch die drei Fälle aus dem Belastungstest.
+In Serre und Beaumont-Hamel mit Grabenherrschaft blockieren bei
+Schritt 205 sichtbare Gegner den Ausstieg. Der eingeschlossene Trupp
+reserviert sofort einen eigenen Platz. In Longueval beginnt der Rückzug
+bei Schritt 160. Ein Sanitäter verlässt seinen Posten noch einmal, um
+einen Verwundeten zu versorgen. Erst wenn alle Überlebenden 16 Takte
+in Folge ihre Posten halten, gilt die Rückkehr als abgeschlossen.
+
 Die 32 bisherigen Angriffe mit 32 bis 64 einzeln befehligten Trupps
 bestanden ebenfalls. Die beiden Vergleichsserien mit `--zugtaktik`
 und `--zugtaktik --sprungwechsel` lieferten in allen 2.560 Fällen

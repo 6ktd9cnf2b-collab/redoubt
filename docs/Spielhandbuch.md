@@ -1269,8 +1269,13 @@ nutzt seine eingestellte Taktik. Freie Trupps
 ziehen sich selbstständig zurück. Alle Züge stimmen ihre Grabenplätze
 aufeinander ab. Auch Halt, Patrouillen, Hausbesetzungen
 und gezielte Reparaturen weichen diesem Befehl. Die Auswahl bleibt erhalten.
-Ist der Rückweg blockiert, suchen die betroffenen Trupps jede Spielsekunde
-erneut nach einem freien Weg.
+
+**Rückweg blockiert.** Sperren sichtbare gegnerische Fußtrupps alle Wege
+zu einem freien Grabenplatz, reserviert der Trupp seinen Platz sofort.
+Er wartet und prüft den Weg jede Spielsekunde. Die Reserve hält ihm
+den Platz frei. Fällt der Trupp oder erhält er einen anderen Auftrag,
+kann die Reserve nachrücken. Ein eingestürzter oder inzwischen vom
+Gegner besetzter Platz erfordert ein neues Ziel.
 
 Ohne Gefahr geht der Zug gemeinsam zurück. Sobald sichtbare Gegner die
 Kolonne beschießen können, zeigt das Zugmenü, wer sichert. Je nach

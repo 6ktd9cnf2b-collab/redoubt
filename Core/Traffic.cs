@@ -26,6 +26,7 @@ public sealed partial class Battle
     // Planning ignores a temporary obstruction. Execution always checks
     // physical occupancy, including hidden enemies and both diagonal corners.
     private static bool Leaving(Piece unit) => unit.Passage!=null ||
+        !(unit.Waiting && unit.Assignment is RetreatToPost) &&
         (unit.Kind.GroundTroop() || unit.Assignment is GunMove) && !unit.WindowOrder && !unit.Halted &&
         (unit.Response!=null ? unit.Response.Destination : unit.Target ?? unit.Station) is Cell goal && goal!=unit.Cell &&
         (unit.RepairOrder==null || !unit.Cell.Within(goal,PioneerRadius));

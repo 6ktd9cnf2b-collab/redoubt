@@ -337,6 +337,8 @@ public sealed partial class Battle
                     bool stuck=queue.TryGetValue(unit.Id,out var wait) && Tick-wait.Since>=2*TicksPerSecond;
                     var anchor=pieces.GetValueOrDefault(job.ReferenceId);
                     bool valid=job is RetreatToPost ? !breaches.Contains(goal) : anchor!=null;
+                    if (valid && unit.Waiting && job is RetreatToPost && KeepReservation(unit,goal,view))
+                        continue;
                     if (valid && !stuck && OnTheWay(unit,goal,view))
                     {
                         // A casualty can release a reservation long before

@@ -195,9 +195,59 @@ internal static partial class PlatoonChecks
             "Sanitäter bleibt beim Absetzen zurück");
     }
 
+    private static void BlockedTrenchExit(Side side)
+    {
+        Cell At(int x,int y)=>new(side==Blue ? x : 31-x,y);
+        foreach (bool cancel in new[]{false,true})
+        {
+            var map=Field(terrain:rows=>
+            {
+                rows[7][At(10,7).X]='L';
+                rows[7][At(21,7).X]='L';
+                rows[8][At(21,8).X]=rows[9][At(21,9).X]='~';
+            }).Map;
+            var game=new Battle(map,1916,true,map.Starts.Where(p=>p.Kind==Kind.HQ));
+            int trapped=Add(game,Kind.Infantry,At(21,9),side);
+            int reserve=Add(game,Kind.Pioneer,At(6,7),side);
+            int enemy=Add(game,Kind.Medic,At(21,7),side.Other());
+            Piece Unit(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
+            Require(game.Enlist(side,[trapped,reserve])==null,"Zug vor besetzter Leiter");
+            game.RetreatAll(side);
+            var post=At(10,7);
+            for (int tick=0;tick<=2*Battle.TicksPerSecond;tick++)
+            {
+                var view=game.Observe(side);
+                Require(Unit(trapped) is { Waiting:true,Assignment:RetreatToPost { Post.Trench:true } } &&
+                    Unit(trapped).Target==post && Unit(trapped).Cell==At(21,9) &&
+                    view.Platoons.Single().Status(view)=="Rückweg blockiert" &&
+                    (Unit(reserve).Target ?? Unit(reserve).Cell)!=post,
+                    $"Reservierung bei besetzter Leiter · {side} · {tick}");
+                game.Advance();
+            }
+            if (cancel)
+            {
+                game.Order(side,[trapped],OrderKind.Hold);
+                Step(game,80);
+                Require(Unit(trapped).Target==null && !Unit(trapped).Waiting &&
+                    Unit(reserve).Cell==post && Unit(reserve).Automatic?.Trench==true,
+                    "Neuer Befehl gibt den reservierten Platz frei");
+            }
+            else
+            {
+                Require(game.Command(side.Other(),[enemy],At(26,7))==null,"Leiter räumen");
+                Step(game,Battle.TicksPerSecond+1);
+                Require(!Unit(trapped).Waiting && Unit(trapped).Target==post,"Abmarsch nach freiem Ausstieg");
+                Step(game,90);
+                Require(Unit(trapped).Cell==post && Unit(trapped).Automatic?.Trench==true &&
+                    Unit(reserve).Cell!=post,"Rückkehr auf den reservierten Platz");
+            }
+        }
+    }
+
     private static void ReturnToLine(Side side)
     {
         ReserveCover(side);
+        BlockedTrenchExit(side);
         int X(int x)=>side==Blue ? x : 31-x;
         // Same initial cells, same entry order. The platoon must choose the
         // very same seats as the ordinary automatic distribution.

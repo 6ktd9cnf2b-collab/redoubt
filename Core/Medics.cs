@@ -107,7 +107,7 @@ public sealed partial class Battle
                 if (medic.SupportingRetreat && post is { Trench:true, MedicPost:null })
                     post=post with { MedicPost=medic.Target ?? medic.Cell };
                 updated = updated with { Treating=choice.Patient.Id,
-                    Station=choice.Path.Length>0 ? choice.Path[^1] : null, Waiting=false,
+                    Station=choice.Path.Length>0 ? choice.Path[^1] : null, Waiting=marching && medic.Waiting,
                     Target=medic.SupportingRetreat ? null : medic.Target,
                     AidBase=direct || retreat ? null : origin, Automatic=post };
             }

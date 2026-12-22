@@ -807,6 +807,13 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   damit die Rückzugsziele reserviert bleiben. `ChoosePost` legt beim
   Rückzugsbefehl und beim späteren Nachrücken die Plätze nach denselben
   Regeln fest. `RetreatToPost` reserviert das Ziel während des Marsches.
+  Sind alle Wege zu freien Grabenplätzen durch sichtbare gegnerische
+  Fußtrupps gesperrt, reserviert `WithdrawToPost` trotzdem sofort einen
+  freien Platz. Nur für diese Suche darf `ChoosePost` die gegnerischen
+  Trupps auf dem Weg ausblenden. Der Zielplatz selbst muss frei sein.
+  `Waiting` hält den Trupp bis zur nächsten erfolgreichen Wegprüfung
+  durch `KeepReservation` zurück. Die Reserve darf den Platz erst nach
+  Freigabe übernehmen. Prüfe beide Seiten mit `--zuege`.
   `RetreatPath` gilt für Bewegung und Vorschau. `ReturnToLine` vergibt
   Grabenplätze zuerst an Infanterie, Scharfschützen und Flammenwerfer,
   danach an Sanitäter und Pioniere. Alle nutzen auch die
