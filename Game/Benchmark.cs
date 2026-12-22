@@ -586,6 +586,16 @@ public partial class Main
             // Check the physical render target after switching from the menu
             // canvas to the game. Logical control sizes are scaled separately.
             var window = GetWindow();
+            if (Location.IsVerdun && OS.GetCmdlineUserArgs().Contains("--klein"))
+            {
+                window.Mode=Window.ModeEnum.Windowed;
+                for (int i=0;i<60;i++)
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                window.Size=new(1024,640);
+                await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                if (window.Size!=new Vector2I(1024,640) || Lobby.IsFullscreen(window))
+                    throw new Exception("Kleines Verdun-Fenster fehlt");
+            }
             var sizeAtStart = window.Size;
             var modeAtStart = window.Mode;
             bool idle = Practice || OS.GetCmdlineUserArgs().Contains("--leerlauf");

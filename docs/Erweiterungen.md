@@ -2244,6 +2244,29 @@ den historischen Hintergrund, die Abweichungen und die Messreihen. Der
 Einstieg über `Verdun.Map` bleibt getrennt von den freien Bauvarianten.
 Die Reihenfolge der Ziele ist Teil des Befehls- und Speicherformats.
 
+`BattleView.FrontReport` liefert die sieben Abschnitte mit den eigenen
+Versorgungswegen. Die Tab-Karte verwendet dieselben Wege und Fristen wie
+der Spielkern. `SupportSector` und `Divert` übergeben den nullbasierten
+Abschnitt in `Value`. `Relieve` trägt die Zugnummer in `Value` und den
+Abschnitt in `Option`. `CancelRelief` beendet die Anforderung. Alle vier
+Befehle laufen über `Session.Submit` und werden außerhalb Verduns abgewiesen.
+Die Spielstände für Verdun benötigen Regelversion 2. Die übrigen Karten
+behalten Version 1.
+
+Mit `dotnet run -c Release --project Checks --` und jeweils einem Argument
+die folgenden Prüfungen starten.
+
+| Argument | Umfang |
+| --- | --- |
+| `--verdun-front` | Zugang, Gegenangriff, Nachschub, Ablösung, Sicht und KI |
+| `--spielstand` | Wiedergabe einschließlich Trichtern, Fortschäden und KI-Gedächtnis |
+| `--verdun-beschuss` | Drei Stunden auf drei Feldern, CSV-Ausgabe |
+| `--verdun-taktik` | Fünf Minuten Entscheidungen beider Seiten, CSV-Ausgabe |
+
+Der Godot-Test `--gefechtstest` prüft zusätzlich die Befehlsfolgen in der
+Lagekarte. Den Metal-Fronttest für Verdun mit `--klein` ergänzen, um die
+physische Ausgabe von 1024 × 640 Pixeln zu erzwingen.
+
 `RecordedBattle` kapselt eine neue lokale Einzelpartie ab Schritt null.
 Die Simulation akzeptiert auf diesem Pfad ausschließlich Eingaben über
 `Send`, Auswahl über `Select` und Zeitschritte über `Step`. Befehle

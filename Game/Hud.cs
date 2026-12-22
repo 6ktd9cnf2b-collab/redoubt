@@ -941,6 +941,12 @@ public partial class Main
         var rect = large ? TacticalRect : MiniMap;
         var tile = rect.Size / new Vector2(board.Width, board.Height);
         Vector2 At(Cell c) => rect.Position + new Vector2(c.X + .5f, c.Y + .5f) * tile;
+        if (large && view.FrontReport is FrontReport report)
+        {
+            var route=report.Sectors[sectorIndex];
+            for (int k=1;k<route.Route.Trail.Length;k++)
+                Line(At(route.Route.Trail[k-1]),At(route.Route.Trail[k]),route.Open ? Brass : Enemy,3);
+        }
         Cell? observation = blueprint == Kind.Balloon && board.Contains(hover) ? hover :
             view.Own.FirstOrDefault(p => p.Kind == Kind.Balloon && session.Selection.Contains(p.Id))?.Cell;
         if (observation is Cell center)
@@ -1023,7 +1029,7 @@ public partial class Main
             var spot = At(Location.Zones[i].Cell);
             if (large)
             {
-                var place=spot-Vector2.Down*34;
+                var place=SectorMarker(i,spot);
                 Line(spot,place,ZoneColor(i),2);
                 ZoneMarker(i,place,17);
                 continue;
@@ -1097,7 +1103,7 @@ public partial class Main
             Text(Location.Unit(Player),c.X,c.Y-27,17,Brass,true);
             Text("Halte alle sieben Orte oder erschöpfe die gegnerische Infanterie.",c.X,c.Y-3,16,Ivory,true);
             Text("A Froideterre   ·   B Thiaumont   ·   C Fleury   ·   D Vaux-Chapitre",c.X,c.Y+21,16,Ivory,true);
-            Text("Verstärkung über E Douaumont und F Vaux bzw. G Souville",c.X,c.Y+44,16,Brass,true);
+            Text("Tab halten für Wege und Ablösung   ·   Ersatz über E und F bzw. G",c.X,c.Y+44,16,Brass,true);
             Text($"A–D 10 s allein halten   ·   E–G {Location.CaptureDuration(Verdun.Souville)/Battle.TicksPerSecond} s   ·   Ohne Zeitlimit",c.X,c.Y+69,14,Muted,true);
         }
         else if (HollowDrill || LinkDrill) DrawDrillBriefing(c);

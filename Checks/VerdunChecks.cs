@@ -70,8 +70,13 @@ internal static class VerdunChecks
             var north=gate.Cell with { Y=Math.Max(0,gate.Cell.Y-work.Widths.Length-1) };
             Check(!new HollowSight(map,board).Clear(north,gate.Cell),"Keine Sicht durch das Werk");
             foreach (var side in Enum.GetValues<Side>())
-                Check(board.Route(map.Base(side),gate.Section[0],new HashSet<Cell>{gate.Cell})!=null,
-                    "Ausweichzugang");
+            {
+                foreach (var cell in gate.Section)
+                    Check(board.Route(map.Base(side),cell)!=null,"Zugang "+cell);
+                var blockedExit=new HashSet<Cell>{gate.Cell};
+                Check(board.Route(map.Base(side),gate.Section[0],blockedExit)!=null &&
+                    board.Route(gate.Section[1],map.Base(side),blockedExit)!=null,"Ausweichzugang");
+            }
         }
         Check(!board.Open(new(128,32)) && board.Route(new(0,0),new(179,89))!=null,"Teich und Kartenrand");
         Check(!new HollowSight(map,board).Clear(new(26,58),new(60,58)),"Höhenrücken");

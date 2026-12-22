@@ -288,6 +288,7 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
 
     public bool CanPlace(Kind type, Cell cell)
     {
+        if (Map.IsVerdun) return false;
         if (type.Artillery())
             return Own.Any(p => p.Kind == Kind.Factory && p.Ready(Tick) && p.Occupies(cell));
         if (type.Trained())

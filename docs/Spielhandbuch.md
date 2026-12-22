@@ -59,7 +59,32 @@ Gib einem Zug den Auftrag, die markierte Stellung einzunehmen. Bei den
 Werken zählt der Graben am Eingang. Rückt der Gegner in den Graben nach,
 beginnt die Einnahme erst nach seinem Abzug wieder von vorn. Du darfst
 eine eroberte Stellung verlassen. Erst die abgeschlossene Rückeroberung
-wechselt den Besitzer. Die Forts blockieren den direkten Weg und die Sicht.
+wechselt den Besitzer. Die massiven Mauern versperren den Weg und die
+Sicht. Eine Ruine bleibt eroberbar. Ihre Flagge und der zusätzliche Schutz
+entfallen, der Nachschub braucht zehn Sekunden länger.
+
+**Halte Tab gedrückt**, um die Lagekarte zu öffnen. Klicke rechts auf
+eine Meldung oder links auf die Raute. Die farbige Linie zeigt deinen
+Nachschubweg. Mit **Zug wählen** springst du zum zugeteilten oder
+nächstgelegenen Zug. Du kannst einen eigenen Trupp auch direkt auf der
+Karte anklicken, um seinen Zug zu wählen. Lass Tab zum Springen los.
+Esc schließt die Karte ohne Kamerafahrt.
+
+![Französische Lagekarte mit gesperrtem Weg nach Fleury](Verdun-Lage.png)
+
+- **Depot wählen** legt in A bis D fest, über welchen Weg deine Batterie
+  Munition erhält. Bei einem Straßentreffer wartet die Lieferung bis
+  30 Sekunden nach dem letzten Treffer. Geht ein Zwischenort verloren,
+  musst du ihn zurückerobern oder einen anderen Weg wählen.
+- **Umleiten** wechselt zum freien zweiten Weg. Der Umweg kostet zehn
+  Sekunden. Ohne Munition wartet ein Feuerauftrag auf die Lieferung.
+- **Ablösen** schickt den ausgewählten Zug zurück zum Fort. Der nächste
+  Ersatz rückt zum angezeigten Abschnitt vor. Fehlende Trupps werden
+  nach der Rückkehr aus deiner Reserve ergänzt. **Ablösung stoppen** hebt
+  die Anforderung auf. Gib dem abziehenden Zug bei Bedarf ein neues Ziel.
+
+Du kannst diese Befehle auch in der taktischen Pause planen. Kontrolliere
+vor dem Bestätigen Zugnummer und Zielbuchstaben.
 
 Eine Führung bringt keine Punkte. Bei einer festgefahrenen Front kannst du
 ohne Zeitlimit weiterkämpfen. Sind beide Seiten im selben Schritt ohne

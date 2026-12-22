@@ -58,7 +58,8 @@ public partial class Main
                     from state in new[] {"","Ruin"}
                     select $"{kind}{side}{state}{{0}}")
             .Concat(Enumerable.Range(0,16).SelectMany(i=>new[]{"Wire"+i+"L{0}","Sandbags"+i+"L{0}"}))
-            .Concat(Enumerable.Range(0,7).Select(i=>"Tree"+i+"L{0}"))
+            .Concat(Enumerable.Range(0,9).Select(i=>"Tree"+i+"L{0}"))
+            .Concat(Enumerable.Range(0,3).Select(i=>"Fleury"+i+"L{0}"))
             .Concat(Enumerable.Range(0,5).Select(i=>"Rim"+i+"L{0}"))
             .Append("ScrubL{0}")
             .Concat(["FirL{0}","BeechL{0}","ScreeL{0}","BootsL{0}","PostL{0}","LogsL{0}"])
@@ -96,7 +97,7 @@ public partial class Main
             }
         }
         Check("Snowflake");
-        foreach (string name in new[]{"Loam","Timber","Linen","Sward","Bark","Planks","Drift","Slate"})
+        foreach (string name in new[]{"FortStone","Loam","Timber","Linen","Sward","Bark","Planks","Drift","Slate"})
         {
             using var image = Workshop.Bake(name).GetImage();
             int width = name=="Linen" ? 512 : 1024;

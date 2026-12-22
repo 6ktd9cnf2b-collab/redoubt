@@ -7,7 +7,8 @@ public enum PlayerAction
     Target, Order, Assist, Retreat, CeaseFire, Release, Dismantle,
     Build, Line, Posture, Bayonet, Autonomy, Train=13, Recruit,
     Cancel, Plan=17, Enlist=19, Detach, Defend, Tactic, Recall,
-    Reinforce=25, Disband, AimNest=28, OpenPassage, Rejoin, Consolidate, RefillBattery, MergeBatteries
+    Reinforce=25, Disband, AimNest=28, OpenPassage, Rejoin, Consolidate, RefillBattery, MergeBatteries,
+    SupportSector, Divert, Relieve, CancelRelief
 }
 
 public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=0,
@@ -39,6 +40,10 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             or PlayerAction.Build or PlayerAction.Line or PlayerAction.AimNest or PlayerAction.OpenPassage) && cells!=0) return false;
         return Action switch
         {
+            PlayerAction.SupportSector => map.IsVerdun && count==0 && Value<4 && Option==0,
+            PlayerAction.Divert => map.IsVerdun && count==0 && Value<7 && Option==0,
+            PlayerAction.CancelRelief => map.IsVerdun && count==0 && plain,
+            PlayerAction.Relieve => map.IsVerdun && count==0 && group && Option<7,
             PlayerAction.Target => count>0 && Value<=1 && Option==0 && cells<=1 && (Value==0 || cells==1),
             PlayerAction.Order => count>0 && (OrderKind)Value switch
             {
@@ -86,6 +91,10 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
         var side=actor.Player;
         switch (Action)
         {
+            case PlayerAction.SupportSector: case PlayerAction.Divert:
+                return battle.SupportSector(side,Value,Action==PlayerAction.Divert);
+            case PlayerAction.CancelRelief: return battle.CancelRelief(side);
+            case PlayerAction.Relieve: return actor.RequestRelief(Option,Value);
             case PlayerAction.Target: return actor.Command(Point,Value==1);
             case PlayerAction.Order: return actor.Order(Ids,(OrderKind)Value,Option==0 ? null : Option-1,Point,End);
             case PlayerAction.Assist: return actor.Assist((Kind)Value,Point!.Value);
@@ -129,6 +138,14 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
 public sealed partial class Session
 {
     internal Duel? Network { get; init; }
+    internal string? RequestRelief(int zone,int number)
+    {
+        var before=View;
+        string? error=Match.Relieve(Player,zone,number);
+        if (error==null) ReplaceChanged(before,before.Members(number).Select(p=>p.Id).ToHashSet());
+        return error;
+    }
+
     public string? Submit(PlayerCommand input)
     {
         if (Network!=null) return Network.Queue(input);
@@ -136,7 +153,8 @@ public sealed partial class Session
             return input.Action is PlayerAction.Target or PlayerAction.Order or PlayerAction.Assist or
                 PlayerAction.Retreat or PlayerAction.CeaseFire or PlayerAction.Release or PlayerAction.Posture or
                 PlayerAction.Bayonet or PlayerAction.Defend or PlayerAction.Rejoin or PlayerAction.AimNest or
-                PlayerAction.OpenPassage ? Schedule(input) : "Erst die taktische Pause beenden";
+                PlayerAction.OpenPassage or PlayerAction.Relieve or PlayerAction.SupportSector or
+                PlayerAction.Divert or PlayerAction.CancelRelief ? Schedule(input) : "Erst die taktische Pause beenden";
         return input.Execute(this);
     }
 }

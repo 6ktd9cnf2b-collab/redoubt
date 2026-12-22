@@ -200,16 +200,20 @@ internal static class DuelChecks
             new(PlayerAction.Rejoin,Units:[2]), new(PlayerAction.Consolidate),
             new(PlayerAction.RefillBattery,2), new(PlayerAction.MergeBatteries,Units:[2,3])
         ];
-        Require(actions.Select(c=>c.Action).SequenceEqual(Enum.GetValues<PlayerAction>()),"Befehl fehlt");
+        PlayerCommand[] verdun=[new(PlayerAction.SupportSector,2),new(PlayerAction.Divert,3),
+            new(PlayerAction.Relieve,1,6),new(PlayerAction.CancelRelief)];
+        Require(actions.Concat(verdun).Select(c=>c.Action).SequenceEqual(Enum.GetValues<PlayerAction>()),"Befehl fehlt");
         byte[] reference=[13,0,1,0,0,0,64,0,0,2,1,150,1,5,6];
         Require(DuelFrame.Encode(1,0,[actions[0]]).SequenceEqual(reference),"Plattformunabhängiges Befehlsformat");
-        foreach (var c in actions)
+        foreach (var c in actions.Concat(verdun))
         {
             var frame=DuelFrame.Encode(0,123,[c]);
-            var copy=DuelFrame.Decode(frame[2..],0,123,map);
+            var scenario=verdun.Contains(c) ? Verdun.Map : map;
+            if (scenario.IsVerdun) Reject(()=>DuelFrame.Decode(frame[2..],0,123,map));
+            var copy=DuelFrame.Decode(frame[2..],0,123,scenario);
             Require(DuelFrame.Encode(0,123,copy).SequenceEqual(frame),"Befehl "+c.Action);
             for (int i=2;i<frame.Length;i++)
-                if (i!=14) Reject(()=>DuelFrame.Decode(frame[2..i],0,123,map));
+                if (i!=14) Reject(()=>DuelFrame.Decode(frame[2..i],0,123,scenario));
         }
         Reject(()=>DuelFrame.Decode(reference[2..],2,0,map));
         Reject(()=>DuelFrame.Decode(new byte[DuelFrame.MaxBytes+1],0,0,map));

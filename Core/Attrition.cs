@@ -27,7 +27,7 @@ public sealed partial class Battle
     }
 
     private Attrition Status(Side side) =>
-        new(replacements[(int)side],fallen[(int)side],due[(int)side],Entrances(side).Any(),decision);
+        new(replacements[(int)side],fallen[(int)side],WaveAt(side),Entrances(side).Any(),decision);
 
     private void DeployVerdun()
     {
@@ -47,6 +47,7 @@ public sealed partial class Battle
             foreach (var cell in DeploymentSites(battery,3).Take(2))
                 Add(side,Kind.Field,cell,0,batteryNumber:1);
         }
+        UpdateFronts();
     }
 
     private IEnumerable<Cell> DeploymentSites(Cell center,int radius)
@@ -65,24 +66,97 @@ public sealed partial class Battle
             throw new InvalidOperationException(error);
     }
 
+    private int WaveAt(Side side)
+    {
+        var front=fronts![(int)side];
+        int delay=front.Dispatch is int zone ? front.Report.Sectors[zone].Delay :
+            Entrances(side).Any(i=>DamageAt(i)!=Condition.Ruin) ? 0 : Extra;
+        return due[(int)side]+delay;
+    }
+
+    public string? Relieve(Side side,int zone,int number)
+    {
+        if (fronts==null || zone is <0 or >=7 || Paused || Finished) return "Keine Ablösung möglich";
+        var front=fronts[(int)side];
+        if (front.Dispatch!=null || front.Relief!=null) return "Ablösung schon unterwegs";
+        if (replacements[(int)side]==0) return "Reserve erschöpft";
+        var line=front.Report.Sectors[zone];
+        if (!line.Open) return "Weg gesperrt";
+        if (!platoons[(int)side].TryGetValue(number,out var group)) return "Zug fehlt";
+        var home=Map.Zones[line.Route.Via[0]].Cell;
+        if (DirectPlatoon(side,number,Mission.Position,home) is string error) return error;
+        front.Dispatch=zone;
+        front.Relief=group.Identity;
+        front.Home=home;
+        RefreshFront(side);
+        return null;
+    }
+
+    public string? CancelRelief(Side side)
+    {
+        if (fronts==null || Paused || Finished) return "Keine laufende Ablösung";
+        var front=fronts[(int)side];
+        if (front.Dispatch==null && front.Relief==null) return "Keine laufende Ablösung";
+        front.Dispatch=front.Relief=null;
+        RefreshFront(side);
+        return null;
+    }
+
     private bool Exhausted(Side side)
     {
         int index=(int)side;
         int strength=pieces.Values.Count(p=>p.Side==side && p.Kind.Captures());
         if (replacements[index]==0 || !Entrances(side).Any()) return strength==0;
-        if (strength>=48 || strength>0 && Tick<due[index]) return false;
+        var front=fronts![index];
+        if (strength==0)
+        {
+            due[index]=Math.Min(due[index],Tick);
+            front.Dispatch=null;
+        }
+        if (strength>=48 || Tick<WaveAt(side)) return false;
         int count=Math.Min(6,Math.Min(replacements[index],48-strength));
-        var sites=Entrances(side).SelectMany(i=>DeploymentSites(Map.Zones[i].Cell,4))
-            .Take(count).ToArray();
+        var target=front.Dispatch is int z ? front.Report.Sectors[z] : null;
+        if (target is { Open:false }) return false;
+        IEnumerable<int> gates=target==null ? Entrances(side).OrderByDescending(i=>front.Relief!=null && Map.Zones[i].Cell==front.Home) :
+            [target.Route.Via[0]];
+        // A formation must be able to assemble at a single entrance.
+        var sites=gates.Where(i=>DamageAt(i)!=Condition.Ruin || Tick>=due[index]+Extra)
+            .Select(i=>DeploymentSites(Map.Zones[i].Cell,4).Take(count).ToArray())
+            .FirstOrDefault(c=>c.Length>0) ?? [];
         if (sites.Length==0) return false;
-        SendInfantry(side,sites);
+        int first=nextId;
+        // Top up a relieved formation only after its return. A reused
+        // platoon number must never inherit the old replacement request.
+        var old=platoons[index].Values.FirstOrDefault(g=>g.Identity==front.Relief);
+        int fill=0;
+        if (old?.Leader is int leader && pieces[leader].Cell.Within(front.Home,5) && sites[0].Within(front.Home,4))
+        {
+            fill=Math.Min(sites.Length,Observe(side).Vacancies(old,Kind.Infantry));
+            for (int k=0;k<fill;k++) Add(side,Kind.Infantry,sites[k],Tick);
+            if (fill>0 && Enlist(side,Enumerable.Range(first,fill).Prepend(leader)) is string error)
+                throw new InvalidOperationException(error);
+            if (PlatoonMembers(side,old.Number).Count()>=old.Strength.Length) front.Relief=null;
+        }
+        else if (old==null) front.Relief=null;
+        if (fill<sites.Length)
+        {
+            SendInfantry(side,sites[fill..]);
+            if (target!=null)
+            {
+                Order(side,Enumerable.Range(first+fill,sites.Length-fill),OrderKind.Capture,target.Zone);
+                front.Dispatch=null;
+            }
+        }
         replacements[index]-=sites.Length;
+        if (replacements[index]==0) front.Dispatch=front.Relief=null;
         due[index]=Tick+WaveInterval;
+        RefreshFront(side);
         return false;
     }
 
     private void AttritionStep()
     {
+        UpdateFronts();
         if (Tick==0) return;
         if (control[0] is Side owner && control.All(s=>s==owner))
         {
@@ -97,61 +171,5 @@ public sealed partial class Battle
         winner=france==germany ? null : france ? Side.Gold : Side.Blue;
         decision=winner==null ? "Beide Seiten ohne einsetzbare Infanterie" :
             (france ? "Frankreich" : "Deutsches Reich")+" ohne einsetzbare Infanterie";
-    }
-}
-
-public static partial class BattlePlanner
-{
-    // A basic opponent for the first playable map. Only public ownership
-    // and the side's own formations enter the choice of destination.
-    private static void VerdunOrders(Battle game,BattleView view)
-    {
-        var targets=Enumerable.Range(0,view.Control.Length)
-            .Where(i=>view.Control[i]!=view.Side).ToArray();
-        if (targets.Length==0) return;
-        var assigned=new int[view.Control.Length];
-        // Guard each entrance with a nearby formation that can still fight.
-        // On the first move contest the four forward positions immediately.
-        var mobile=view.Platoons.ToList();
-        if (view.Tick>=30*Battle.TicksPerSecond)
-        {
-            int[] rear=view.Side==Side.Blue ? [Verdun.Souville] : [Verdun.Douaumont,Verdun.Vaux];
-            foreach (int i in rear.OrderByDescending(i=>view.Captures[i].Claimant==view.Side.Other())
-                .ThenByDescending(i=>view.Control[i]==view.Side))
-            {
-                // Keep the last formation at the gate until relief arrives.
-                // With no further wave it must remain free to counterattack.
-                if (mobile.Count==0 || mobile.Count==1 &&
-                    (view.VerdunStatus is not { Access:true,Reserves:>0 } || view.Control[i]!=view.Side)) break;
-                var group=mobile.MinBy(g=>g.Rally.Distance(view.Map.Zones[i].Cell)-
-                    3*view.Members(g.Number).Count())!;
-                mobile.Remove(group);
-                if (group.Order?.Zone!=i)
-                    game.DirectPlatoon(view.Side,group.Number,Mission.Capture,zone:i);
-            }
-        }
-        foreach (var group in mobile)
-        {
-            if (view.Tick<30*Battle.TicksPerSecond && group.Number is >=1 and <=4)
-            {
-                int i=group.Number-1;
-                if (group.Order?.Zone!=i)
-                    game.DirectPlatoon(view.Side,group.Number,Mission.Capture,zone:i);
-                continue;
-            }
-            if (group.Order is { Task:Mission.Capture,Zone:>=0 } order && view.Control[order.Zone]!=view.Side)
-            {
-                assigned[order.Zone]++;
-                continue;
-            }
-            int target=targets.MinBy(i=>group.Rally.Distance(view.Map.Zones[i].Cell)+assigned[i]*30);
-            game.DirectPlatoon(view.Side,group.Number,Mission.Capture,zone:target);
-            assigned[target]++;
-        }
-        foreach (var unit in view.Own.Where(p=>p.Kind.Captures() && p.PlatoonNumber==null && p.Assignment==null))
-            game.Order(view.Side,[unit.Id],OrderKind.Capture,targets.MinBy(i=>unit.Cell.Distance(view.Map.Zones[i].Cell)));
-        foreach (var battery in view.Batteries)
-            if (battery.Fire==null && game.HasArtilleryTarget(view,battery.Guns))
-                game.Order(view.Side,battery.Guns.Select(p=>p.Id),OrderKind.Attack);
     }
 }

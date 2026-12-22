@@ -140,15 +140,20 @@ public sealed partial class Battle
         return forecastRoll!.Next(min,max+1)*TicksPerSecond;
     }
 
+    internal void ScheduleImpact(Side origin,Cell at,int tick)
+    {
+        var from=new Cell(origin==Side.Blue ? -1 : board.Width,at.Y);
+        var impact=Explosion.Create(at,from,Kind.Field,tick,0) with { Origin=origin };
+        external.Add(new(origin,from,at,impact,houses.GetValueOrDefault(at)>0));
+    }
+
     private void AdvanceConditions()
     {
         // Several drumfire shells can be in flight already on the first tick.
         while (nextExternal is { } next && next.Tick<=Tick+WarningTicks)
         {
             nextExternal=batteryOutside?.Next();
-            var from=new Cell(next.Origin==Side.Blue ? -1 : board.Width,next.At.Y);
-            var impact=Explosion.Create(next.At,from,Kind.Field,next.Tick,0) with { Origin=next.Origin };
-            external.Add(new(next.Origin,from,next.At,impact,houses.GetValueOrDefault(next.At)>0));
+            ScheduleImpact(next.Origin,next.At,next.Tick);
         }
         if (Tick!=changeAt) return;
         var previous=conditions;

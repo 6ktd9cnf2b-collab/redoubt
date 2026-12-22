@@ -98,6 +98,7 @@ public sealed partial class Battle
         control = new Side?[map.Zones.Count];
         captures = new CaptureState[map.Zones.Count];
         points = [new int[map.Zones.Count],new int[map.Zones.Count]];
+        if (Map.IsVerdun) fronts=[new(Side.Blue),new(Side.Gold)];
         foreach (var start in starts)
             Add(start.Side, start.Kind, start.Cell, 0);
         OrganizeGuns();
@@ -171,6 +172,8 @@ public sealed partial class Battle
             [.. control], effects, new HashSet<Cell>(breaches), Finished, result)
         {
             VerdunStatus=Map.IsVerdun ? Status(side) : null,
+            FrontReport=fronts?[(int)side].Report,
+            Assessment=fronts?[(int)side].Plan.Last,
             Whiteout=weather?.Storm(Tick)==true,
             Options=Options, Weather=conditions,
             Forecast=changeAt>Tick && changeAt-Tick<=5*TicksPerSecond ? nextConditions : null,
@@ -544,7 +547,7 @@ public sealed partial class Battle
             foreach (var side in Enum.GetValues<Side>())
                 supply[(int)side] = Math.Min(9999, supply[(int)side] + Income(side));
         }
-        if (!Finished && (!Rules.UnlimitedSupply || Options.Facilities) && (Tick%DeliveryTicks==0 || connections!=null))
+        if (!Finished && (!Rules.UnlimitedSupply || Options.Facilities) && (Tick%DeliveryTicks==0 || connections!=null || Map.IsVerdun))
             DeliverAmmunition();
         if (!Finished)
         {
@@ -960,6 +963,7 @@ public sealed partial class Battle
             var at = blast.At;
             if (blast.Origin!=null) blast=blast with { Id=++explosionId };
             if (Options.Passages) DestroyObstacle(at);
+            if (Map.IsVerdun) RegisterImpact(at);
             bool breach = BreakTrench(at);
             if (breach) (breachedNow ??= []).Add(at);
             if (OpenGround(at)) terrainAfterImpact=terrainAfterImpact.Add(at);
@@ -1019,6 +1023,7 @@ public sealed partial class Battle
         if (pressure!=null) UpdatePressure(units,damage);
         machineGunFire.Clear();
         bool reprice=Options.Weather!=0 && shellCraters!=terrainAfterImpact;
+        if (Map.IsVerdun) ApplyVerdunDamage(terrainAfterImpact);
         shellCraters=terrainAfterImpact;
         if (reprice) RefreshBoard();
         if (collapsed != null)
@@ -1089,6 +1094,7 @@ public sealed partial class Battle
                 int protection=victim.Garrisoned ? Buildings.Protection(houses[cell]) :
                     Crater(cell) || houses.GetValueOrDefault(cell,-1)==0 || WreckAnchor(cell)!=null ? 20 :
                     board.Trenches.Contains(cell) && !breaches.Contains(cell) ? 25 : 0;
+                if (Map.IsVerdun) protection+=WorkProtection(victim.Side,cell);
                 if (shell is { } blast)
                 {
                     // A collapsing trench loses its percentage bonus immediately,

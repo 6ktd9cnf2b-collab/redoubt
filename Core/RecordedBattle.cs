@@ -15,7 +15,8 @@ public sealed class RecordedBattle
     private sealed record Input(int Tick,Edit Edit,PlayerCommand? Command);
     private sealed record Save(int Format,int Rules,Site Site,Side Side,Difficulty Level,int Seed,
         int Tick,Input[] Inputs,int[] Selection);
-    private const int Format=1,Rules=1;
+    private const int Format=1;
+    private static int Rules(Site map) => map==Site.Verdun ? 2 : 1;
     private static readonly JsonSerializerOptions options=new()
     {
         UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,
@@ -80,7 +81,7 @@ public sealed class RecordedBattle
 
     public byte[] SaveGame()
     {
-        var save=new Save(Format,Rules,site,session.Player,session.Difficulty,session.Match.Seed,
+        var save=new Save(Format,Rules(site),site,session.Player,session.Difficulty,session.Match.Seed,
             session.Match.Tick,[..history],[..session.Selection]);
         var payload=JsonSerializer.SerializeToUtf8Bytes(save,options);
         return [..SHA256.HashData(payload),..payload];
@@ -94,7 +95,7 @@ public sealed class RecordedBattle
         Save? save;
         try { save=JsonSerializer.Deserialize<Save>(data[prefix..],options); }
         catch (JsonException ex) { throw new InvalidDataException("Ungültiges Speicherformat",ex); }
-        if (save==null || save.Format!=Format || save.Rules!=Rules ||
+        if (save==null || save.Format!=Format || save.Rules!=Rules(save.Site) ||
             !Enum.IsDefined(save.Site) || !Enum.IsDefined(save.Side) || !Enum.IsDefined(save.Level) ||
             save.Inputs==null || save.Selection==null || save.Tick<0)
             throw new InvalidDataException("Unpassender Spielstand");

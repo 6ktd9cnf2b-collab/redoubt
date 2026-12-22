@@ -16,7 +16,7 @@ internal readonly record struct HollowSight(Scenario Map,Board Board)
                 (int)Math.Round((from.Y*n+dy*i)/(double)n));
             int obstacle=Map.Terrain(c) switch
             {
-                'T'=>75, 'f'=>65, '#' when !Board.Open(c)=>100,
+                'T'=>75, 'f'=>Board.RuinedWorks.Contains(c) ? 6 : 65, '#' when !Board.Open(c)=>100,
                 '.' when Map.IsHollow && !Board.Open(c) && (c==Map.Sites.Lookout || c==Map.Sites.Depot || c==Map.Sites.Hospital)=>100,
                 _=>0
             };

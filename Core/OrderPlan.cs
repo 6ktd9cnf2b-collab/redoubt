@@ -36,7 +36,7 @@ public sealed partial class Session
             var command=step.Command;
             if (command.Action==PlayerAction.Retreat)
                 TrimSteps(route,view,RetreatTargets(view),RetreatFormations(view));
-            else if (command.Action==PlayerAction.Defend)
+            else if (command.Action is PlayerAction.Defend or PlayerAction.Relieve)
                 TrimSteps(route,view,[],view.Platoons.Where(g=>g.Number==command.Value).Select(g=>g.Identity));
             else if (command.Action is PlayerAction.Target or PlayerAction.Order or PlayerAction.Assist or PlayerAction.Rejoin)
             {

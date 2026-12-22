@@ -100,7 +100,11 @@ public static class Verdun
             for (int i=0;i<length;i++)
             {
                 if (i%5==4) y+=i%10==4 ? slope : -Math.Sign(slope);
-                if (grid[y][x+i]!='p') grid[y][x+i]=i%3==0 || i==length-1 ? 'L' : '~';
+                if (grid[y][x+i]=='p') continue;
+                // A road or traverse may split off a single firing bay.
+                // Give every new stretch its own way back out.
+                bool entry=i%5 is 0 or 4 || grid[y][x+i-1]=='p';
+                grid[y][x+i]=entry || i%3==0 || i==length-1 ? 'L' : '~';
             }
         }
         Traverse(14,47,29,-2);
