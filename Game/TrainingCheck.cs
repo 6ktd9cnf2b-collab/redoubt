@@ -475,8 +475,9 @@ public partial class Lobby
         Click(active.Screen(officer.Cell),MouseButton.Right,shift:true);
         if (match.View.Members(group.Number).Count()!=3)
             throw new Exception("Zuweisung auf der Karte");
-        active.CheckSection(Main.OrderMenu.Platoon,"Position","Verteidigen","Patrouille","Einnehmen","Rückzug");
-        Click(active.Special("Gebiet verteidigen").GetCenter());
+        active.CheckSection(Main.OrderMenu.General,"Vorrücken","Angreifen","Deckung","Halten","Rückzug");
+        Click(active.ListButton(Main.OrderMenu.General).GetCenter());
+        Click(active.ManagementEntry(Main.Management.Defend).GetCenter());
         active._Process(32);
         if (match.View.Platoons.Last().Order?.Task!=Mission.Defend ||
             match.View.Members(group.Number).Count()!=9 || !match.Selection.SetEquals(match.View.Members(group.Number).Select(p=>p.Id)))
@@ -490,7 +491,8 @@ public partial class Lobby
         var zone = active.Location.Zones[0].Cell;
         match.Command(zone);
         active._Process(110);
-        Click(active.Special("Gebiet verteidigen").GetCenter());
+        Click(active.ListButton(Main.OrderMenu.General).GetCenter());
+        Click(active.ManagementEntry(Main.Management.Defend).GetCenter());
         active._Process(30);
         var defenders = match.View.Members(group.Number).ToArray();
         int craters = defenders.Count(p=>active.Location.Crater(p.Cell));

@@ -90,7 +90,7 @@ public partial class Main
         GD.Print($"GRABEN C · Schritt {view.Tick} · Trupp {squad.Cell} · Ziel {goal}");
         CheckOrderLayout();
         if (!Commands.Section(OrderMenu.General).Buttons.Take(5).Select(o=>o.Key)
-            .SequenceEqual(new[]{Key.M,Key.D,Key.V,Key.S,Key.J}))
+            .SequenceEqual(new[]{Key.M,Key.F,Key.D,Key.S,Key.T}))
             throw new Exception("Reihenfolge der Infanteriebefehle");
         ResetSounds();
         // Compare the same patch of open ground in the frozen scene. Allow for

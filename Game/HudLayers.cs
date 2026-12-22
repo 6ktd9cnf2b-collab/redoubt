@@ -136,7 +136,7 @@ public partial class Main
         bool showDeck = normal && TrainingPost==null;
         Refresh(deck,showDeck);
         Refresh(cards,normal && !PlannerOpen && BuildingMenu!=null);
-        Refresh(dialogs,!normal || actions.Visible || AutonomyOpen || ConfirmingRestart || PlannerOpen);
+        Refresh(dialogs,!normal || WheelOpen || actions.Visible || AutonomyOpen || ConfirmingRestart || PlannerOpen);
     }
 
     // Panning does not change the command bar or the roster. A pointer
@@ -203,6 +203,7 @@ public partial class Main
             Text("Zur Auswertung    Esc", Size.X*.5f, Size.Y-43, 16, Ivory, true);
             return;
         }
+        if (WheelOpen) DrawWheel();
         if (actions.Visible) DrawDialog();
         if (PlannerOpen) DrawPlanner();
         if (AutonomyOpen) DrawAutonomy();

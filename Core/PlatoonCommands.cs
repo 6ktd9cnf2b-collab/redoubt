@@ -15,7 +15,7 @@ public sealed partial class Battle
         WindowOrder=false, Halted=false
     };
 
-    private string? SecureGround(BattleView view,Platoon group,Piece officer,Piece[] members,Mission task)
+    private string? SecureGround(BattleView view,Platoon group,Piece officer,Piece[] members,Mission task,Cell? point)
     {
         if (task==Mission.Attack)
         {
@@ -23,7 +23,8 @@ public sealed partial class Battle
             // reachable targets and preference for nearby flamethrowers.
             bool accepted=false;
             foreach (var unit in members.Where(p=>p.Id==officer.Id || p.CanFollowPlatoon))
-                if (AttackNearest(unit,view,platoon:true)) accepted=true;
+                if (AttackTarget(unit,view,point,platoon:true))
+                    accepted=true;
             if (!accepted) return "Kein sichtbarer Gegner erreichbar";
         }
         if (pieces[officer.Id].Assignment is not PlatoonAttack)
@@ -67,6 +68,18 @@ public sealed partial class Battle
             pieces[unit.Id]=pieces[unit.Id] with { Assignment=pause };
         }
         return null;
+    }
+
+    // Explicitly abandon a personal order, including a running patrol. J
+    // remains safe to use on mixed selections without cancelling marches.
+    internal string? Rejoin(Side side,int[] ids)
+    {
+        var view=Observe(side);
+        var members=view.Own.Where(p=>ids.Contains(p.Id) && p.Commandable(Tick) &&
+            view.Platoons.Any(g=>g.Number==p.PlatoonNumber && g.Leader!=null && g.Leader!=p.Id)).ToArray();
+        if (members.Length==0 || members.Length!=ids.Length) return "Geführte Zugmitglieder wählen";
+        if (members.Any(p=>p.BoundToHouse)) return "Zuerst das Gebäude verlassen";
+        return ApplyCommand(side,ids,null);
     }
 
     private void ResumeMission(Piece unit,PlatoonPause pause)

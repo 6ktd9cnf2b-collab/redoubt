@@ -23,9 +23,11 @@ Q|Alle mobilen Einheiten
 Z + Ziffer|Zug auswählen (0 für Zug 10)
 Zugmenü|Taktik und Rückruf der Sicherung
 Klick / Rahmen|Einheiten auswählen
+Doppelklick|Feld wie Rechtsklick, Trupp wählt Zug
 Umschalt + Klick|Auswahl ändern
 Shift + Rechtsklick|Trupps dem Offizier unterstellen
-Rechtsklick|Ziel wählen, Geschütze verlegen
+Rechtsklick|Ziel wählen, halten für Kreismenü
+Umschalt + Ziel|Im Einzelspiel Auftrag anhängen
 
 Kaserne und Zugausbildung
 N|Kaserne bauen
@@ -71,7 +73,7 @@ F2|Autonomie ändern (1 bis 4, 0 erbt)
 F3|Übung – Seite wechseln
 F4|Ton und Lautstärke
 F11|Vollbild umschalten
-Leertaste|Pause oder fortsetzen
+Leertaste|Pause, Befehle planen, fortsetzen
 Esc|Abbrechen, abwählen oder Pause
 R|Partie neu starten
 Eingabe|Markierten Knopf auswählen

@@ -126,6 +126,20 @@ public partial class Lobby
         }
     }
 
+    // Offscreen Metal provides real frames but no macOS window transitions.
+    // Keep --bedienung and --anzeigetest on the native display.
+    private bool OffscreenTest()
+    {
+        if (DisplayServer.GetName()!="headless") return false;
+        if (RenderingServer.GetRenderingDevice()==null)
+            throw new InvalidOperationException("Für Bildprüfungen ist die fensterlose Metal-Vorlage mit --rendering-driver metal erforderlich.");
+        // The native fullscreen camera polls the physical pointer above the
+        // window. The offscreen display only supplies viewport input.
+        GetWindow().Mode=Window.ModeEnum.Windowed;
+        GD.Print($"BILDPRÜFUNG headless · {GetWindow().Size}");
+        return true;
+    }
+
     private async Task BenchmarkWindow()
     {
         try
@@ -136,11 +150,15 @@ public partial class Lobby
             GD.Print($"DISPLAY {screen}, sichere Fläche {safe}, Start {window.Mode} {window.Size}");
             // Do not load a large 3D scene in the middle of the macOS
             // transition. The full-screen surface excludes the camera notch.
-            await InitialFullscreen();
-            if (OS.GetCmdlineUserArgs().Contains("--macbook"))
-                await TestWindow(macbook:true);
-            else if (OS.GetCmdlineUserArgs().Contains("--klein"))
-                await TestWindow();
+            if (OffscreenTest()) await Frame();
+            else
+            {
+                await InitialFullscreen();
+                if (OS.GetCmdlineUserArgs().Contains("--macbook"))
+                    await TestWindow(macbook:true);
+                else if (OS.GetCmdlineUserArgs().Contains("--klein"))
+                    await TestWindow();
+            }
             if (OS.GetCmdlineUserArgs().Contains("--kontextleiste"))
             {
                 await CheckContextMaps();
@@ -691,10 +709,14 @@ public partial class Lobby
     {
         try
         {
-            bool macbook = OS.GetCmdlineUserArgs().Contains("--macbook");
-            await CheckStartSize();
-            if (macbook || OS.GetCmdlineUserArgs().Contains("--klein"))
-                await TestWindow(macbook);
+            if (OffscreenTest()) await Frame();
+            else
+            {
+                bool macbook = OS.GetCmdlineUserArgs().Contains("--macbook");
+                await CheckStartSize();
+                if (macbook || OS.GetCmdlineUserArgs().Contains("--klein"))
+                    await TestWindow(macbook);
+            }
             await CheckLicenses();
             await Frame();
             await Capture("Menü");
@@ -714,6 +736,9 @@ public partial class Lobby
             foreach (var player in Enum.GetValues<Side>())
             foreach (var level in Enum.GetValues<Difficulty>())
                 await CheckTrenchMatch(mapIndex,player,level);
+            // The offscreen audio mixer releases its last streams asynchronously.
+            if (DisplayServer.GetName()=="headless")
+                await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);
             GD.Print("ABNAHME OK");
             GetTree().Quit();
         }
@@ -987,7 +1012,7 @@ public partial class Lobby
             var nest=Site(Kind.Nest,home);
             Build(Kind.Nest,nest);
             Click(active.Screen(nest));
-            active.CheckSection(Main.OrderMenu.General,"Halt","Angreifen");
+            active.CheckSection(Main.OrderMenu.General,"Halten","Angreifen");
             Require(!active.OrderRect(OrderKind.Retreat).HasArea() && !active.OrderRect(OrderKind.Advance).HasArea(),
                 "Unbewegliches MG-Nest mit Marschbefehl");
             RestartGame();
@@ -1106,7 +1131,7 @@ public partial class Lobby
             Click(active.Marker(Plane()));
             if (Plane().Flight?.Phase != FlightPhase.Parked || !match.Selection.SetEquals([Plane().Id]))
                 throw new Exception($"Gelandeter Doppeldecker nicht auswählbar {Plane()}");
-            active.CheckSection(Main.OrderMenu.General,"Halt","Angreifen","Rückflug");
+            active.CheckSection(Main.OrderMenu.General,"Halten","Angreifen","Rückflug");
             if (capture)
                 await Capture($"{map.Name}-Landung");
             var goal = Site(Kind.Wire,home);

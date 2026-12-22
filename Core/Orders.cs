@@ -17,6 +17,37 @@ public sealed partial class Battle
         var group = view.Own.Where(p => selected.Contains(p.Id) && p.Commandable(Tick)).OrderBy(p => p.Id).ToArray();
         if (group.Length == 0 || group.Length != selected.Count)
             return "Einsatzbereite Einheiten wählen";
+        if (PlatoonOrder.MissionFor(kind)!=null || kind==OrderKind.Stop)
+        {
+            var formations=CompletePlatoons(view,selected);
+            if (formations.Length>1)
+            {
+                var reports=new List<string>();
+                var goals=new HashSet<Cell>();
+                foreach (var formation in formations)
+                {
+                    var members=view.Members(formation.Number).Select(p=>p.Id).ToArray();
+                    var destination=point;
+                    if (kind==OrderKind.Advance && point is Cell goal && PointError(view,goal)==null && !goals.Add(goal))
+                    {
+                        // Each officer needs a separate rally point, also for
+                        // the completion check of a queued move.
+                        var leader=view.Own.Single(p=>p.Id==formation.Leader);
+                        var sites=FixedSites(view);
+                        destination=Nearby(goal,Platoon.Radius).Where(c=>!goals.Contains(c) &&
+                            PointError(view,c)==null && !view.Own.Any(p=>HoldsPlace(p,c)))
+                            .OrderBy(c=>c.Distance(goal)).ThenBy(c=>leader.Cell.Distance(c))
+                            .Where(c=>board.Route(leader.Cell,c,sites,breaches,leaveHouse:leader.Garrisoned)!=null)
+                            .Cast<Cell?>().FirstOrDefault();
+                        if (destination is Cell next) goals.Add(next);
+                    }
+                    reports.Add(Order(side,members,kind,zone,destination,end));
+                    selected.ExceptWith(members);
+                }
+                if (selected.Count>0) reports.Add(Order(side,selected,kind,zone,point,end));
+                return string.Join(" · ",reports);
+            }
+        }
         if (kind==OrderKind.Ambush)
             return Ambush(view,group,point);
         if (PlatoonOrder.MissionFor(kind) is Mission mission && SelectedGroundPlatoon(view,group) is Platoon platoon)
@@ -26,7 +57,7 @@ public sealed partial class Battle
             int supporting=0;
             if (mission==Mission.Attack)
                 foreach (var unit in group.Where(p=>!p.Kind.GroundTroop()))
-                    if (AttackNearest(unit,view)) supporting++;
+                    if (AttackTarget(unit,view,point)) supporting++;
             if (error!=null)
             {
                 if (supporting>0) return $"Angriff   ·   {supporting} von {group.Length} bestätigt   ·   Zug unverändert";
@@ -100,7 +131,7 @@ public sealed partial class Battle
         {
             bool accepted = kind switch
             {
-                OrderKind.Attack => AttackNearest(unit, view),
+                OrderKind.Attack => AttackTarget(unit,view,point),
                 OrderKind.Retreat => Withdraw(unit with { PlatoonRetreat=false }, view),
                 OrderKind.Hold => Hold(unit),
                 OrderKind.Cover => SeekCover(unit, view),
@@ -157,6 +188,10 @@ public sealed partial class Battle
         (!enemy.Kind.Airborne() || unit.Kind.CanEngageAir() &&
             (enemy.Kind == Kind.Balloon || enemy.Ready(view.Tick))) &&
         InAttackRange(unit,enemy,view);
+
+    private bool AttackTarget(Piece unit,BattleView view,Cell? point,bool platoon=false) =>
+        point is not Cell at ? AttackNearest(unit,view,platoon) :
+        view.Contacts.Any(enemy=>enemy.Occupies(at) && CanAttack(unit,enemy,view) && AttackEnemy(unit,enemy,platoon));
 
     private bool AttackNearest(Piece unit, BattleView view,bool platoon=false)
     {

@@ -6,6 +6,23 @@ internal sealed record SecuredPosition() : Assignment(OrderKind.Hold);
 
 public sealed partial class Battle
 {
+    // Aim at the chosen shelter rather than searching from the departure
+    // point (D). A formation keeps its officer at the requested position.
+    internal string TakePost(Side side,int[] ids,Cell at)
+    {
+        if (Paused || Finished) return "Partie angehalten";
+        var view=Observe(side);
+        var selected=ids.ToHashSet();
+        if (SelectedPlatoon(view,selected)!=null || CompletePlatoons(view,selected).Length>1)
+            return Order(side,ids,OrderKind.Advance,point:at);
+        if (Command(side,ids,at) is string failure) return failure;
+        foreach (var id in ids)
+            pieces[id]=pieces[id] with { Assignment=new ShelterOrder(at) };
+        return view.Crater(at) ? "In Deckung gehen" : "Stellung beziehen";
+    }
+
+    private sealed record ShelterOrder(Cell Goal) : Assignment(OrderKind.Cover);
+
     private bool Hold(Piece unit, bool completed = false)
     {
         if (unit.Flight != null || ApplyCommand(unit.Side,[unit.Id],null) != null)
@@ -232,9 +249,13 @@ public sealed partial class Battle
 
     private void UpdatePositionOrder(Piece unit, BattleView view, Assignment order)
     {
+        if (order is ShelterOrder post && unit.Cell!=post.Goal && unit.Target==post.Goal &&
+            Shelter(post.Goal) && OnTheWay(unit,post.Goal,view)) return;
         if (order.Kind == OrderKind.Cover && Shelter(unit.Cell))
         {
-            Hold(unit,completed:true);
+            bool entrench=order is ShelterOrder chosen && unit.Cell==chosen.Goal &&
+                !view.Crater(unit.Cell) && EnemyTrench(Map,unit.Side.Other(),unit.Cell);
+            Hold(unit,completed:!entrench);
             return;
         }
         if (order.Kind == OrderKind.Capture && Map.Zones[order.ReferenceId].Contains(unit.Cell))

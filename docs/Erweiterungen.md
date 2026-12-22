@@ -310,6 +310,35 @@ die Startseite gebunden.
    erzeuge die Druckfassung mit `python3 docs/tasten.py` und ReportLab.
    Prüfe Mindestgröße, F1, F2, Neustart und einen ungültigen Gegenbefehl.
 
+## Zieleingabe und Befehlsfolgen
+
+[FieldOrders.cs](../Game/FieldOrders.cs) unterscheidet den kurzen Rechtsklick
+vom gehaltenen Kreismenü. Beim Doppelklick auf ein Feld liefert Godot zuerst
+einen vollständigen Einzelklick. Er kann die Auswahl leeren oder die Kamera
+auf eine Zielraute richten. Bewahre die Empfänger für den zweiten Klick.
+Ein Doppelklick auf einen eigenen Trupp wählt seinen Zug.
+
+[OrderPlan.cs](../Core/OrderPlan.cs) hält Entwürfe und Folgeaufträge lokal
+in der Sitzung. Nur das Einzelspiel unterstützt diese Planung. Prüfe bei
+neuen Auftragsarten die Abschlussbedingung in `Busy` und die erneute
+Zielprüfung. Führe `dotnet run --project Checks -- --befehlsfolgen` sowie
+`--headless -- --walzentest` für die Klickfolge beider Seiten aus.
+`--bedienung --klein` testet Kreismenü und Planungsleiste einschließlich
+Vollbildwechsel.
+
+Mit der [fensterlosen Metal-Testvorlage](Abnahme.md#messung-wiederholen)
+laufen auch die Abnahme und der Vergleich der Kontextleisten ohne
+sichtbares Fenster. `testapp` bezeichnet die ausführbare Datei der Testkopie.
+Die Bildgröße kommt in diesem Modus direkt von `--resolution`.
+Die normale Godot-Vorlage liefert headless keine Metal-Bilder.
+
+```sh
+set -- --headless --rendering-method forward_plus --rendering-driver metal --windowed --resolution 1024x640
+"$testapp" "$@" -- --abnahme
+"$testapp" "$@" -- --benchmark --kontextleiste --alle-karten
+"$testapp" "$@" -- --benchmark --kontextleiste --alle-karten --deutsch
+```
+
 ## Gemeinsame Wege
 
 `ReservePlaces` erfasst Ziele eigener Trupps, auch die beiden Enden
@@ -355,7 +384,8 @@ erhalten. Prüfe Rückzug, Artillerie und den Übergang zum Nahkampf mit
 ## Grabenangriff
 
 `AssaultSelection` trennt je Zug die Offiziersauswahl oder den ganzen
-Zug von Einzelaufträgen. Der Linksklick übergibt das Grabenfeld. Ohne
+Zug von Einzelaufträgen. Rechtsklick oder Doppelklick übergibt das Grabenfeld.
+Nach ausdrücklicher Zielwahl übernimmt der Linksklick diese Aufgabe. Ohne
 Ziel wählt `G` die nächste erreichbare Linie. `Umschalt + G` übergibt
 alle Zugführer. Die Feueraufträge der Artillerie bleiben getrennt.
 
@@ -2007,8 +2037,8 @@ Bildpunkten auf dem Feld (37,28). Die Toleranz von 0,18 gegenüber Zoom 9
 auf der Skala von 0 bis 1 lässt Änderungen durch die Grasmodelle zu und
 erkennt das Aufhellen des Bodens durch die frühere Papierkarte.
 Bei einer einzeln gewählten Infanteriegruppe außerhalb eines Zuges prüft
-er auch die Reihenfolge der Befehle in der unteren Leiste. Auf Vorrücken,
-Deckung, Stellung und Halt folgt Freigeben. Der zweite
+er auch die Reihenfolge der Befehle in der unteren Leiste. Auf Vorrücken
+folgen Angreifen, Deckung, Halten und Rückzug. Der zweite
 Aufruf führt beide Seiten mit insgesamt 46 Bodentrupps auf C zu und
 wartet auf sichtbaren Feindkontakt im Umkreis von sechs Feldern.
 Nach 55 Bildern Vorlauf beginnt die Messung.

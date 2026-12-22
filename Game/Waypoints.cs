@@ -203,7 +203,7 @@ public partial class Main
             return;
         }
         string result = IssueOrder(Participants(plotList),kind,
-            point:plotStart ?? point,end:plotStart == null ? null : point,mini:miniStart && MiniMap.HasPoint(cursor));
+            point:plotStart ?? point,end:plotStart == null ? null : point,mini:miniStart && MiniMap.HasPoint(cursor),append:AppendOrder);
         CancelPlot();
         view = session.View;
         routes.Clear();

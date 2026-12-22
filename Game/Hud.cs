@@ -36,6 +36,13 @@ public partial class Main
     private Rect2 DeckButton(float x,float width) => new(x-(SquadStrip ? 9 : 0),
         CardDeckTop+(TrainingOfficer()!=null ? 3 : SquadStrip ? 38 : 28),width,22);
 
+    private readonly FontVariation platoonFont = new() { VariationEmbolden = -.32f };
+    private void PlatoonText(string text,float x,float y,int size,Color color,bool center=false,float maxWidth=-1)
+    {
+        if (center) x-=platoonFont.GetStringSize(text,fontSize:size).X/2;
+        canvas.DrawString(platoonFont,new(Mathf.Round(x),Mathf.Round(y)),text,HorizontalAlignment.Left,maxWidth,size,color);
+    }
+
     private void Text(string text, float x, float y, int size, Color color, bool center = false, float maxWidth = -1)
     {
         var font = interfaceFont;
@@ -385,7 +392,8 @@ public partial class Main
             }
         DrawVariants();
         DrawWaypoints();
-        DrawCommandCursor();
+        DrawRouteNumbers();
+        if (heldOrder==null) DrawCommandCursor();
         if (drag is Vector2 start && start.DistanceTo(cursor) > 6)
         {
             var box = new Rect2(start, cursor - start).Abs();
@@ -548,10 +556,10 @@ public partial class Main
         }
         if (own && zoom>=20 && p.PlatoonNumber is int number)
         {
-            var badge=new Rect2(at.X-10,at.Y-11,20,20);
-            Fill(badge,selected ? Ivory : Ink);
-            Frame(badge,selected ? Ink : Mine,selected ? 3 : 1);
-            Text(number.ToString(),at.X,at.Y+4,14,selected ? Ink : Mine,true);
+            var badge=new Rect2(at.X-9,at.Y-9,18,18);
+            Fill(badge,new Color(selected ? Ivory : Ink,.84f));
+            Frame(badge,selected ? Ink : Mine,selected ? 1.5f : 1);
+            PlatoonText(number.ToString(),at.X,at.Y+4,12,selected ? Ink : Mine,true);
             return;
         }
         if (selected) DrawSelection(at,9);
@@ -825,7 +833,7 @@ public partial class Main
             var participants = view.Own.Where(SelectedAttacker).Where(InTrenchRange).ToArray();
             int posts = participants.Count(p=>p.Kind.Artillery());
             info = messageTime>0 ? message : participants.Length==0 ? "Graben außerhalb der Reichweite" :
-                $"Linksklick auf die Grabenlinie   ·   {participants.Length-posts} Trupps   ·   {posts} im Trommelfeuer";
+                $"{(Targeting ? "Linksklick" : "Rechtsklick")} auf die Grabenlinie   ·   {participants.Length-posts} Trupps   ·   {posts} im Trommelfeuer";
             color = Enemy;
         }
         else if (HouseAtCursor() is Cell house)
@@ -918,7 +926,7 @@ public partial class Main
         else if (session.Selection.Count > 0)
             info = $"{session.Selection.Count} ausgewählt     Rechtsklick   Auftrag      S   Halt      Q   Alle Trupps";
         else
-            info = "Klick oder Rahmen   Auswahl      Rechtsklick   Ziel      Q   Alle Trupps      H   Hauptquartier";
+            info = "Klick oder Rahmen   Auswahl      Rechtsklick oder Doppelklick   Ziel      Q   Alle Trupps      H   Hauptquartier";
         if (officer!=null)
         {
             info = DrawPlatoonRecruits(officer,info);

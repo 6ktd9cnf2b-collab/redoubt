@@ -31,8 +31,8 @@ public partial class Main
         else
         {
             session.Match.Paused=restartPaused;
-            actions.Visible=restartPaused;
-            if (restartPaused) actions.GetChild<Button>(0).GrabFocus();
+            actions.Visible=restartPaused && !session.Planning;
+            if (actions.Visible) actions.GetChild<Button>(0).GrabFocus();
         }
         hud.QueueRedraw();
     }

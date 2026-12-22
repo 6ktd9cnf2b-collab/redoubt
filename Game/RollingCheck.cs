@@ -48,6 +48,7 @@ public partial class Lobby
                 Press(Key.Enter);
                 Require(match.DrillAttacker==army && !match.Paused && !match.Rules.UnlimitedSupply &&
                     match.Campaign==null && session.View.Platoons.Length==1,"Aufstellung");
+                CheckDoubleTarget(active);
                 void Button(int i) => Click(active.FireButton(i).GetCenter());
                 Button(0); Button(1); Button(2); Button(3);
                 Require(match.Rolling is { Start:40,Slow:true,Reverse:true },"Vorplanung");
@@ -118,7 +119,7 @@ public partial class Lobby
                 Require(active.ActiveOrder(Key.V) && session.View.Platoons.Single().Order?.Task==Mission.Hold &&
                     !active.ActiveOrder(Key.D),"J darf die Zugstellung nicht öffnen");
                 Click(active.ZoneBadge(1),MouseButton.Right);
-                var release=active.DirectButton(Key.J);
+                var release=active.DirectButton(Key.S);
                 Require(active.OrderRecipients(Key.S)==troops.Length,"Empfänger beim Zughalt");
                 Press(Key.S);
                 active._Process(Session.StepSeconds);
@@ -140,7 +141,7 @@ public partial class Lobby
                 Press(Key.F);
                 Require(active.ActiveOrder(Key.F) && session.View.Platoons.Single().Order?.Task==Mission.Attack,
                     "Angriff bei Sichtkontakt");
-                Click(active.DirectButton(Key.V).GetCenter());
+                Click(InfantryOrder(active,OrderKind.Hold));
                 Require(active.ActiveOrder(Key.V) && !active.ActiveOrder(Key.F) &&
                     session.View.Members(1).All(p=>p.Target==null),"Stellung ersetzt laufenden Angriff");
                 Return();

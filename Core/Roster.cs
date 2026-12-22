@@ -104,7 +104,7 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     public Cell? Station { get; init; }
     public bool Joining { get; init; }
     public bool Waiting { get; init; }
-    internal bool FightingOnMarch { get; init; }
+    public bool FightingOnMarch { get; init; }
     // While approaching a waiting place Target is the free tile, not the
     // protected destination. Keep the order even after reaching that tile.
     public Cell? WaitFor { get; init; }

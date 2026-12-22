@@ -366,7 +366,7 @@ public partial class Lobby
                             Unit(2);
                             Press(Key.S);
                             Unit(3);
-                            if (player==Side.Blue) Click(active.DirectButton(Key.V).GetCenter());
+                            if (player==Side.Blue) Click(InfantryOrder(active,OrderKind.Hold));
                             else Press(Key.V);
                             Unit(4);
                             Click(active.Screen(new(a.X+(side==Side.Blue ? 6 : -6),22)),MouseButton.Right);
@@ -378,7 +378,7 @@ public partial class Lobby
                             var moving=session.View.Own.Single(p=>p.Id==4);
                             Check(session.View.Own.Count(p=>p.CanRelease)==2,"Zwei gebundene Trupps");
                             await Capture(tag+"-Freigeben");
-                            if (player==Side.Blue) Click(active.DirectButton(Key.J).GetCenter());
+                            if (player==Side.Blue) Click(BarKey(active,Key.J));
                             else Press(Key.J);
                             Check(session.View.Own.All(p=>!p.CanRelease) && session.View.Own.Contains(moving),"Marsch nach Freigabe");
                             break;

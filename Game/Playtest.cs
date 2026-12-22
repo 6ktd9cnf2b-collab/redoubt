@@ -110,9 +110,9 @@ public partial class Main
     }
 
     private string IssueOrder(int[] participants, OrderKind kind, int? zone = null,
-        Cell? point = null, Cell? end = null,bool mini=false)
+        Cell? point = null, Cell? end = null,bool mini=false,bool append=false)
     {
-        var result = session.Order(participants,kind,zone,point,end,mini);
+        var result = session.Order(participants,kind,zone,point,end,mini,append);
         ConfirmOrder(session.View);
         if (zone is int target && kind==OrderKind.Capture)
         {

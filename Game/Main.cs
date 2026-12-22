@@ -40,7 +40,7 @@ public partial class Main : Node3D
     private Vector2 cursor = new(-1, -1);
     private Vector2? drag;
     private Cell hover = new(-1, -1);
-    private bool Stopped => leaveMenu || session.Match.Paused || session.Ended || AutonomyOpen || PlannerOpen;
+    private bool Stopped => leaveMenu || session.Match.Paused && !session.Planning || session.Ended || AutonomyOpen || PlannerOpen;
     internal event Action? Motion;
     private double skippedTime;
     private Vector2 Size => GetViewport().GetVisibleRect().Size;
@@ -187,6 +187,7 @@ public partial class Main : Node3D
         if (Location.IsWinter) landscape.WinterLight(atmosphere.Environment);
         troops = new Troops(this, landscape, camera);
         interfaceFont.BaseFont = ThemeDB.FallbackFont;
+        platoonFont.BaseFont = ThemeDB.FallbackFont;
         SetupField(args);
         AddChild(hud);
         hud.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -217,6 +218,7 @@ public partial class Main : Node3D
 
     private void ShowActions()
     {
+        heldOrder=null;
         CancelTactical();
         foreach (Node child in actions.GetChildren())
         {
@@ -261,6 +263,8 @@ public partial class Main : Node3D
         if (session.Attempt is { AwaitingPrediction:false } run && !briefing)
             LessonActions(run);
         ActionButton(Comparison!=null ? "Test beenden" : "Zur Auswahl", () => Back?.Invoke());
+        if (!briefing && Connection==null && !session.Ended && session.Attempt?.AwaitingPrediction!=true)
+            ActionButton("Befehle planen",BeginPlan);
         if (view.Finished && Exercise==null)
             ActionButton("Schlachtfeld", InspectRuins);
         if (!session.Ended && !briefing) ActionButton("Ton   F4",()=>OpenSound?.Invoke());
@@ -467,6 +471,11 @@ public partial class Main : Node3D
     public override void _Process(double delta)
     {
         CheckResult();
+        if (heldOrder!=null && !WheelOpen)
+        {
+            heldSeconds+=delta;
+            if (WheelOpen) { Motion?.Invoke(); hud.QueueRedraw(); }
+        }
         AdvanceTab(delta);
         if (tabSeconds==null && (!Stopped || Inspecting))
         {
@@ -489,7 +498,8 @@ public partial class Main : Node3D
             PreviewProduction();
             updateHud=true;
         }
-        if (!Stopped || duel!=null && !session.Ended && disconnected==null)
+        if (session.Planning) messageTime-=delta;
+        if (!Stopped && !session.Planning || duel!=null && !session.Ended && disconnected==null)
         {
             elapsed += slow ? delta*.5 : delta;
             // The current step is still due while both network phases run.
@@ -502,7 +512,7 @@ public partial class Main : Node3D
                 // A delivery must not turn a selected platoon into a manual
                 // subset. Keep an individual selection (including its leader)
                 // and the six saved selection slots unchanged.
-                var selected = session.Selection.Count>1 ? Battle.SelectedPlatoon(view,session.Selection) : null;
+                var selected = session.Selection.Count>1 ? Battle.CompletePlatoons(view,session.Selection) : [];
                 string previousReason=Policy.Reason;
                 if (duel==null) session.Step();
                 else if (!AdvanceNetwork()) break;
@@ -517,8 +527,9 @@ public partial class Main : Node3D
                 view = session.View;
                 updateHud |= HudChanged(previous);
                 if (expanded is OrderMenu menu && !ShowList(menu)) expanded=null;
-                if (selected!=null)
-                    session.Selection.UnionWith(view.Members(selected.Number).Select(p=>p.Id));
+                foreach (var group in selected)
+                    session.Selection.UnionWith(view.Members(group.Number).Select(p=>p.Id));
+                if (session.PlanFeedback is string feedback) Notify(feedback);
                 LeadershipChanges(previous);
                 if (duel!=null) RefreshNetworkPanels(previous);
                 if (Location.TrenchVictory)
@@ -586,7 +597,7 @@ public partial class Main : Node3D
             }
             RenderingServer.RenderLoopEnabled = true;
         }
-        troops.Update(view, !Stopped, (float)delta, camera.Size, skippedTime);
+        troops.Update(view, !Stopped && !session.Planning, (float)delta, camera.Size, skippedTime);
         skippedTime = 0;
         UpdateRings();
         bool action = drag != null || lineDrag != null || troops.VisibleMotion || troops.ShownShots > 0 ||
@@ -702,7 +713,7 @@ public partial class Main : Node3D
         else hud.QueueRedraw();
     }
 
-    private void GiveOrder(Cell target, bool attackBuilding = false)
+    private void GiveOrder(Cell target, bool attackBuilding = false,bool append=false)
     {
         CancelPlot();
         if (AimRequired(target))
@@ -713,7 +724,7 @@ public partial class Main : Node3D
         }
         bool barrage=attackBuilding && Commands.Units.Any(p=>p.Kind.Artillery());
         if (barrage && BarrageError(target) is string reason) { Notify(reason); return; }
-        string result=session.Command(target,attackBuilding);
+        string result=session.Command(target,attackBuilding,append);
         var after=session.View;
         ConfirmOrder(after);
         view = after;
@@ -750,6 +761,9 @@ public partial class Main : Node3D
     internal void PrepareHelp()
     {
         zKey = ZKey.Up;
+        firstClick=null;
+        heldOrder=null;
+        hud.QueueRedraw();
         CancelTactical();
         drag = null;
         lineDrag = null;
@@ -783,8 +797,29 @@ public partial class Main : Node3D
                 markers.QueueRedraw();
             }
         }
+        if (input is InputEventKey { Pressed:true }) firstClick=null;
+        if (heldOrder!=null)
+        {
+            if (input is InputEventMouseMotion motionEvent)
+            {
+                cursor=motionEvent.Position;
+                hud.QueueRedraw();
+            }
+            else if (input is InputEventMouseButton { Pressed:false } up && up.ButtonIndex==heldOrder.Button)
+            {
+                cursor=up.Position;
+                EndFieldOrder();
+                UpdateCursor();
+            }
+            else if (input is InputEventKey { Pressed:true, Keycode:Key.Escape })
+            {
+                heldOrder=null;
+                hud.QueueRedraw();
+            }
+            return;
+        }
         if (PlatoonShortcut(input)) return;
-        if (!leaveMenu && !session.Match.Paused && !session.Ended && AutonomyInput(input))
+        if (!leaveMenu && (!session.Match.Paused || session.Planning && input is InputEventKey { Keycode:Key.J }) && !session.Ended && AutonomyInput(input))
             return;
         if (input is InputEventKey { Pressed: true, Echo: false } key)
         {
@@ -827,7 +862,9 @@ public partial class Main : Node3D
             }
             if (key.Keycode is Key.Space or Key.Escape && !session.Ended)
             {
-                if (session.Match.Paused || leaveMenu)
+                if (session.Planning)
+                    EndPlan(key.Keycode==Key.Space);
+                else if (session.Match.Paused || leaveMenu)
                     Resume();
                 else
                     Pause();
@@ -957,15 +994,10 @@ public partial class Main : Node3D
                 }
                 else if (OnMap(cursor))
                 {
-                    var selected = AtCursor(view.Own);
-                    if (selected==null && !button.ShiftPressed && CanOrderAssault)
-                    {
-                        Notify(IssueOrder(Participants(UnitScope.Ground),OrderKind.Assault,point:hover));
-                        view = session.View;
-                        routes.Clear();
-                    }
-                    else
-                        SelectPiece(selected,button.ShiftPressed);
+                    var piece=AtCursor(view.Own);
+                    if (piece==null && Commands.Units.Length>0)
+                        firstClick=new(cursor,[..session.Selection]);
+                    SelectPiece(piece,button.ShiftPressed);
                 }
             }
             // Releasing the minimap click alone is not a request to pan.
@@ -977,6 +1009,8 @@ public partial class Main : Node3D
 
     private void MouseDown(InputEventMouseButton button)
     {
+        var first=firstClick!=null && firstClick.At.DistanceTo(cursor)<=12 ? firstClick : null;
+        firstClick=null;
         if (button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
         {
             if (!Inspecting && !OnMap(cursor))
@@ -999,9 +1033,15 @@ public partial class Main : Node3D
                 EndInspection();
             return;
         }
-        bool right = button.ButtonIndex == MouseButton.Right || button.ButtonIndex == MouseButton.Left && button.CtrlPressed;
+        bool doubleTarget=DoubleTarget(button,first);
+        bool right = doubleTarget || button.ButtonIndex == MouseButton.Right || button.ButtonIndex == MouseButton.Left && button.CtrlPressed;
         if (!right && button.ButtonIndex != MouseButton.Left)
             return;
+        if (session.Planning && PlanBar.HasPoint(cursor))
+        {
+            if (!right) PlanClick();
+            return;
+        }
         if (!right && FireDrill && RollingClick()) return;
         if (!right && (HollowDrill || LinkDrill) && DrillClick()) return;
         if (right && (blueprint != null || Targeting))
@@ -1041,10 +1081,12 @@ public partial class Main : Node3D
             return;
         }
         if (WinterClick(right,button.ShiftPressed)) return;
-        if (ZoneAt(cursor) is int zone && !Targeting)
+        int? clickedZone=doubleTarget ? first?.Zone ?? ZoneAt(cursor) : ZoneAt(cursor);
+        if (clickedZone is int zone && !Targeting)
         {
+            if (!right && Commands.Units.Length>0) firstClick=new(cursor,[..session.Selection],zone);
             if (right)
-                Issue(ButtonFor(OrderKind.Capture) with { Scope=UnitScope.Ground },zone);
+                Issue(ButtonFor(OrderKind.Capture) with { Scope=UnitScope.Ground },zone,AppendOrder);
             else if (MiniMap.HasPoint(cursor))
                 MapTrip(Location.Zones[zone].Cell);
             else
@@ -1058,7 +1100,8 @@ public partial class Main : Node3D
         }
         if (PauseButton.HasPoint(cursor))
         {
-            Pause();
+            if (session.Planning) EndPlan(true);
+            else Pause();
             return;
         }
         if (MiniMap.HasPoint(cursor))
@@ -1067,7 +1110,7 @@ public partial class Main : Node3D
             if (Targeting)
                 PlotPoint(cell);
             else if (right)
-                GiveOrder(cell,button.AltPressed);
+                GiveOrder(cell,button.AltPressed,AppendOrder);
             else
                 MapTrip(cell);
             return;
@@ -1092,8 +1135,12 @@ public partial class Main : Node3D
             PlotPoint(PlotHover);
         else if (blueprint is Kind type)
             PlaceBuilding(type,hover,button.ShiftPressed);
+        else if (doubleTarget)
+            GiveOrder(RightPoint(),button.AltPressed,AppendOrder);
         else if (right)
-            GiveOrder(RightPoint(),button.AltPressed);
+            StartFieldOrder(button);
+        else if (button.DoubleClick && AtCursor(view.Own) is { PlatoonNumber:int memberOf })
+            PickPlatoon(memberOf,button.ShiftPressed,false);
         else
             drag = cursor;
     }

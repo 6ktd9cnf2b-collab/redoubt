@@ -1,3 +1,29 @@
+# Einheitensteuerung und Zugschilder · 22. Dezember 2026
+
+**Eingabe.** Der [Walzentest](../Game/RollingCheck.cs) prüft für beide Seiten
+einen Trupp und einen vollständigen Zug. Auf dem freien Feld ergeben
+Rechtsklick und die beiden Klicks eines Doppelklicks jeweils genau einen
+identischen Wegpunkt. Die Auswahl bleibt erhalten. Der Bedienungstest
+prüft das [Kreismenü](screenshots/spiel/kreismenue.png), den Abbruch mit
+Esc, Halten und Fortsetzen sowie die [Planung](screenshots/spiel/taktische-pause.png)
+mit Rücknahme und Folgeauftrag. Der Wechsel vom Fenster mit 1024 × 640
+ins Vollbild mit 3456 × 2168 und zurück gelang am Mac.
+
+**Darstellung.** Die [Zugschilder](screenshots/spiel/zugschilder.png) zeigen
+Nummer und Stärke. Der Vergleich der Befehlsleisten umfasste 104 Starts
+über beide Seiten mit bis zu 511 Auswahlen pro Aufbau. Bei der Kamerafahrt
+über Graben C in Pozières starteten 46 Trupps. Bei Zoom 10 waren bis zu 23
+gleichzeitig sichtbar. Auf dem M2 Pro mit Metal und 1920 × 1200 erreichte
+der fensterlose Test bei einem Limit von 60 Bildern pro Sekunde über 480
+Bilder einen Median von 16,70 ms und ein 95. Perzentil von 18,33 ms.
+
+**Wiederholung.** In einem Lauf der [fensterlosen Abnahme](Erweiterungen.md#zieleingabe-und-befehlsfolgen)
+erschien einmal `Handle is not initialized` in der Godot-Brücke. Die
+Meldung trat bei zwei Wiederholungen und im abschließenden Lauf nicht
+wieder auf. Der Test lässt dem virtuellen Tonkanal vor dem Beenden
+150 ms zum Freigeben der letzten Audiostreams. Die abschließende Abnahme
+endete ohne Warnungen und Fehler.
+
 # Gefechtsbild auf dem Mac
 
 Die exportierte App hat mit `--benchmark --effekte` für beide Spielseiten

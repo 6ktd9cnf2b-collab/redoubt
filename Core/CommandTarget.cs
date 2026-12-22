@@ -1,6 +1,6 @@
 namespace Redoubt;
 
-public enum TargetAction { Move, Position, Occupy, Occupied, Attack, Treat, Repair, Recall, Relocate, Invalid, Wait, Barrage }
+public enum TargetAction { Move, Position, Occupy, Occupied, Attack, Treat, Repair, Recall, Relocate, Invalid, Wait, Barrage, Storm, Shelter, Entrench }
 
 public sealed record CommandTarget(TargetAction Action, int[] Participants, int[] Guns, Platoon? Group=null);
 
@@ -31,13 +31,12 @@ public partial record BattleView
             members=members.Where(p=>p.Kind.Mobile() || p.Stats.Reaches(p.Cell,at) && (house || enemy!=null)).ToArray();
             ids=members.Select(p=>p.Id).ToArray();
         }
-        // Ignore non-participating emplacements before deciding whether the
-        // order goes to a platoon or to individual squads.
-        if (!occupy && !attackBuilding && Battle.SelectedPlatoon(this,ids.ToHashSet()) is Platoon group)
-            return new(TargetAction.Position,ids,guns,group);
-        if (members is [{Kind:Kind.Medic} medic] &&
+        var group=Battle.SelectedGroundPlatoon(this,members);
+        var foot=members.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id).ToArray();
+        var medics=members.Where(p=>p.Kind==Kind.Medic).ToArray();
+        if (medics is [var medic] &&
             Own.FirstOrDefault(p=>p.Cell==at && p.PatientOf(medic,Tick)) is Piece patient)
-            return new(CanTreat(medic,patient) ? TargetAction.Treat : TargetAction.Invalid,ids,guns);
+            return new(CanTreat(medic,patient) ? TargetAction.Treat : TargetAction.Invalid,[medic.Id],[]);
         bool wait=members.Any(p=>p.Kind.GroundTroop()) &&
             Own.Any(p=>!selection.Contains(p.Id) && Battle.HoldsPlace(p,at));
         if (occupy)
@@ -49,12 +48,25 @@ public partial record BattleView
             enemy?.Kind==Kind.Balloon && !members.Any(p=>p.Kind.CanEngageAir()))
             return new(TargetAction.Invalid,ids,guns);
         if (members.Any(p=>p.Kind==Kind.Pioneer) && Own.Any(p=>p.Cell==at && p.Damaged(Tick)))
-            return new(TargetAction.Repair,ids,guns);
+            return new(TargetAction.Repair,members.Where(p=>p.Kind==Kind.Pioneer).Select(p=>p.Id).ToArray(),[]);
         if (members.Any(p=>p.Flight!=null) && Own.Any(p=>p.Kind==Kind.Airfield && p.Cell==at && p.Ready(Tick)))
             return new(TargetAction.Recall,ids,guns);
         if ((house || enemy!=null && (enemy.Kind!=Kind.HQ || SeesAnyTile(enemy))) &&
             members.Any(p=>p.Stats.Power>0 && (p.Kind.Mobile() || p.Stats.Reaches(p.Cell,at))))
-            return new(TargetAction.Attack,ids,guns);
+            return new(TargetAction.Attack,ids,[],group);
+        if (!attackBuilding && foot.Length>0)
+        {
+            if (Battle.EnemyTrench(Map,Side,at))
+            {
+                var (led,squads)=Battle.AssaultSelection(this,members);
+                if (squads.Length>0 || led.Any(g=>Members(g.Number).Any(p=>p.CanTakeMission && Battle.CanAssault(p.Kind))))
+                    return new(TargetAction.Storm,foot,[],group);
+            }
+            if (!wait && Shelter(at) && (Crater(at) || Battle.EnemyTrench(Map,Side.Other(),at)))
+                return new(Crater(at) ? TargetAction.Shelter : TargetAction.Entrench,foot,[],group);
+            if (group!=null || Battle.CompletePlatoons(this,selection).Length>1)
+                return new(TargetAction.Position,foot,guns,group);
+        }
         if (wait) return new(TargetAction.Wait,ids,guns);
         return new(members.Any(p=>p.Kind.Mobile()) ? TargetAction.Move : TargetAction.Invalid,ids,guns);
     }
@@ -70,7 +82,7 @@ public sealed partial class Session
     // if the patient recovered or the damaged position disappeared.
     public string? Assist(Kind role, Cell target)
     {
-        if (Network!=null) return Submit(new(PlayerAction.Assist,(int)role,Units:[..Selection],Point:target));
+        if (Network!=null || Planning) return Submit(new(PlayerAction.Assist,(int)role,Units:[..Selection],Point:target));
         var before=View;
         var helpers=before.Own.Where(p=>Selection.Contains(p.Id) && p.Kind==role && p.Commandable(before.Tick))
             .Select(p=>p.Id).ToHashSet();
@@ -81,7 +93,11 @@ public sealed partial class Session
             return "Eine beschädigte eigene Stellung oder einen Ballon wählen";
         if (role is not (Kind.Medic or Kind.Pioneer)) return "Sanitäter oder Pioniere wählen";
         var error=Match.Command(Player,helpers,target);
-        if (error==null) Attempt?.Issued(before,View,helpers,null,target,null,false);
+        if (error==null)
+        {
+            ReplaceSteps(helpers);
+            Attempt?.Issued(before,View,helpers,null,target,null,false);
+        }
         return error;
     }
 }

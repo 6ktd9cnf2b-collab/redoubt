@@ -8,7 +8,7 @@ public partial class Main
     private bool shiftDown,altDown;
     private bool DirectBarrage => altDown && Commands.Units.Any(p=>p.Kind.Artillery());
     private Piece? SingleMedic => Commands.Units.FirstOrDefault(p=>p.Kind==Kind.Medic) is Piece medic &&
-        Commands.Units.All(p=>p==medic || p.Kind.Artillery()) ? medic : null;
+        Commands.Units.Count(p=>p.Kind==Kind.Medic)==1 ? medic : null;
 
     private IEnumerable<Piece> SupportTargets(Kind role)
     {
@@ -26,15 +26,16 @@ public partial class Main
         if (DirectBarrage) return AtCursor(view.Contacts)?.Nearest(hover) ?? HouseAtCursor() ?? hover;
         Piece? friendly=null;
         if (SingleMedic is Piece medic) friendly=AtCursor(view.Own.Where(p=>p.PatientOf(medic,view.Tick)));
-        else if (Commands.Units.Any(p=>p.Kind==Kind.Pioneer)) friendly=AtCursor(SupportTargets(Kind.Pioneer));
+        if (friendly==null && Commands.Units.Any(p=>p.Kind==Kind.Pioneer)) friendly=AtCursor(SupportTargets(Kind.Pioneer));
         if (friendly==null && Commands.Units.Any(p=>p.Flight!=null))
             friendly=AtCursor(view.Own.Where(p=>p.Kind==Kind.Airfield && p.Ready(view.Tick)));
         return friendly?.Cell ?? AtCursor(view.Contacts)?.Nearest(hover) ??
             (CanAttackHouses || Commands.HasGround ? HouseAtCursor() : null) ?? hover;
     }
 
-    private (string Text,TargetAction? Action,OrderKind? Icon) CursorCommand()
+    private (string Text,TargetAction? Action,OrderKind? Icon) CursorCommand(out CommandTarget? plan)
     {
+        plan=null;
         if (Stopped || Inspecting || Tactical || AutonomyOpen || drag!=null || blueprint!=null ||
             Commands.Units.Length==0 || !OnMap(cursor)) return default;
         if (assisting is Kind role)
@@ -61,7 +62,7 @@ public partial class Main
         if (!altDown && session.Attempt?.Lesson.Start.Id==LessonBook.Route)
             return ("Vorrücken",null,OrderKind.Advance);
         if (AimRequired(point)) return ("Ausrichten",TargetAction.Attack,null);
-        var plan=view.PlanCommand(session.Selection,point,altDown);
+        plan=view.PlanCommand(session.Selection,point,altDown);
         bool relocate=plan.Guns.Length>0 && Battle.GunDestinationError(view,session.Selection,point)==null;
         if (plan.Action==TargetAction.Relocate && !relocate)
             return ("Kein Stellplatz",TargetAction.Invalid,null);
@@ -72,8 +73,9 @@ public partial class Main
         string label=plan.Action switch
         {
             TargetAction.Repair=>"Reparieren", TargetAction.Treat=>"Versorgen", TargetAction.Recall=>"Rückflug",
+            TargetAction.Shelter=>"In Deckung", TargetAction.Entrench=>"Stellung beziehen", TargetAction.Storm=>"Erstürmen",
             TargetAction.Position=>"Position", TargetAction.Occupy=>"Besetzen", TargetAction.Attack=>"Angreifen",
-            TargetAction.Relocate=>"Verlegen", TargetAction.Move=>"Bewegen", TargetAction.Wait=>"Daneben warten",
+            TargetAction.Relocate=>"Verlegen", TargetAction.Move=>"Vorrücken", TargetAction.Wait=>"Daneben warten",
             _=>"Kein Ziel"
         };
         if (relocate && plan.Participants.Length>0) label+=" + Verlegen";
@@ -94,29 +96,48 @@ public partial class Main
         }
     }
 
+    private int CursorRecipients(TargetAction? action,OrderKind? icon,CommandTarget? plan)
+    {
+        if (action==TargetAction.Invalid) return 0;
+        if (icon==OrderKind.Capture) return Recipients(ButtonFor(OrderKind.Capture) with {Scope=UnitScope.Ground});
+        if (action==TargetAction.Storm) return Commands.Assault.Count;
+        if (DirectBarrage) return SelectedGuns().Count(p=>Battle.CanBombard(p,Location,RightPoint()));
+        if (action==TargetAction.Repair) return Recipients(repair);
+        if (action is TargetAction.Treat or TargetAction.Occupy || special!=null) return 1;
+        if (action==TargetAction.Relocate) return SelectedGuns().Length;
+        if (plan==null) return Commands.Units.Length;
+        int n=plan.Participants.Length;
+        if (plan.Group!=null && Commands.Platoon is { Direct:true } group)
+            n=group.Following;
+        else if (action==TargetAction.Attack)
+            n=Commands.Units.Count(p=>plan.Participants.Contains(p.Id) && p.Stats.Power>0);
+        if (plan.Guns.Length>0 && Battle.GunDestinationError(view,session.Selection,RightPoint())==null)
+            n+=plan.Guns.Length;
+        return n;
+    }
+
     private void DrawCommandCursor()
     {
-        var (label,action,icon)=CursorCommand();
+        var (label,action,icon)=CursorCommand(out var plan);
         if (string.IsNullOrEmpty(label)) return;
+        int count=CursorRecipients(action,icon,plan);
+        if (count>0) label+=$" · {count}";
+        if (AppendOrder && count>0 && !Targeting && icon!=OrderKind.Hold) label="+ "+label;
+        if (arrivalHint!=null && count>0) label+="  ·  "+arrivalHint;
         var tint=action switch
         {
-            TargetAction.Attack or TargetAction.Invalid=>Enemy,
-            TargetAction.Treat or TargetAction.Repair=>ShelterTint,
+            TargetAction.Attack or TargetAction.Invalid or TargetAction.Storm=>Enemy,
+            TargetAction.Treat or TargetAction.Repair or TargetAction.Shelter=>ShelterTint,
             TargetAction.Relocate or TargetAction.Position=>Brass, _=>Mine
         };
-        float width=39+interfaceFont.GetStringSize(label,fontSize:13).X;
-        // Leave the pointer hotspot and the travel time above it unobstructed.
+        var detail=count>0 ? terrainHint : null;
+        float width=34+Mathf.Max(interfaceFont.GetStringSize(label,fontSize:13).X,
+            detail==null ? 0 : interfaceFont.GetStringSize(detail,fontSize:12).X);
+        float height=detail==null ? 24 : 40;
         float x=cursor.X+width+22<Size.X ? cursor.X+16 : cursor.X-width-16;
-        float y=Mathf.Clamp(cursor.Y+18,Header+5,BottomEdge-32);
-        var box=new Rect2(x,y,width,27);
-        if (travelHint.Intersects(box))
-        {
-            y=travelHint.Position.Y>Header+37 ? travelHint.Position.Y-32 : travelHint.End.Y+5;
-            box.Position=new Vector2(x,y);
-        }
-        Fill(box,Ink);
-        Frame(box,tint);
-        var center=new Vector2(x+16,y+13);
+        float y=cursor.Y+height+20<BottomEdge ? cursor.Y+16 : cursor.Y-height-12;
+        Fill(new(x,y,width,height),new Color(Ink,.83f));
+        var center=new Vector2(x+14,y+12);
         void Stroke(float a,float b,float c,float d,float w=2) =>
             Line(center+new Vector2(a,b),center+new Vector2(c,d),tint,w);
         switch (action)
@@ -138,11 +159,13 @@ public partial class Main
             default:
                 OrderIcon(icon ?? action switch
                 {
+                    TargetAction.Storm=>OrderKind.Assault, TargetAction.Shelter=>OrderKind.Cover, TargetAction.Entrench=>OrderKind.Hold,
                     TargetAction.Attack=>OrderKind.Attack, TargetAction.Recall=>OrderKind.Retreat,
                     TargetAction.Position=>OrderKind.Hold, _=>OrderKind.Advance
                 },center,tint);
                 break;
         }
-        Text(label,x+31,y+18,13,Ivory);
+        Text(label,x+27,y+17,13,Ivory);
+        if (detail!=null) Text(detail,x+27,y+33,12,Brass);
     }
 }
