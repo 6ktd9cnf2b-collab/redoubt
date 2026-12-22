@@ -259,14 +259,14 @@ public partial class Main
         Require(!view.Visible(new(46,27)),"Blindziel");
         Issue(bombard);
         PlotPoint(new(46,27));
-        Require(At(Player,gun.Cell).Assignment is FireOrder,"Dauerfeuer");
+        Require(At(Player,gun.Cell).Assignment is FireOrder,"Trommelfeuer");
         game.StopBarrage(Player);
         session.Select([blue.Id],true);
         var escort=At(Player,blue.Cell);
         GiveOrder(new(45,28),true);
         Require(At(Player,gun.Cell).Assignment is FireOrder { Mode:OrderKind.Barrage } &&
             At(Player,gun.Cell).Target==new Cell(45,28) && At(Player,blue.Cell)==escort,
-            "Direktes Dauerfeuer bei gemischter Auswahl");
+            "Direktes Trommelfeuer bei gemischter Auswahl");
         game.StopBarrage(Player);
         Until(()=>view.Weather==Conditions.Rain);
         var walker=At(Player,new(30,12));

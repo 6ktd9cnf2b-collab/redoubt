@@ -43,20 +43,20 @@ Bauten, Geschütze und Flugzeuge
 4|Sandsäcke als Linie
 5|MG-Nest
 Umschalt + N|Waffenfabrik bauen
-6 / 7 / 8|In Fabrik leicht / Feld / schwer
-Umschalt + F|Dauerfeuer auch ohne Sicht
+6 / 7 / 8|Batterie leicht / Feld / schwer
+Umschalt + F|Trommelfeuer auf ein Feld
 9|Flugplatz, Eingabe für Vorschlag
 0|Am Flugplatz bauen / auswählen
 W|Stacheldraht als Linie
 Ziehen / 2 Klicks|Anfang und Ende der Baulinie
-B|Beobachtungsballon
+B|Loslassen für Ballon
 Umschalt + Klick|Weiterbauen
 Löschen|Bau abbrechen oder entfernen
 
-Gruppen und Kamera
-Cmd + 1 bis 6|Gruppe speichern
-Alt + 1 bis 6|Gruppe auswählen
-Shift + Alt + Nr.|Gruppe hinzufügen
+Batterien und Kamera
+B + Ziffer|Batterie wählen, 0 für die zehnte
+Shift + B + Nr.|Batterie dazu / abwählen
+Feuerstoß|1 Schuss je Geschütz in Reichweite
 C|Auswahl zentrieren
 H|Zum Hauptquartier
 Pfeile / Rand|Karte verschieben
@@ -65,7 +65,7 @@ Rad / Spreizen|Zoom am Zeiger
 Komma / Punkt|Karte drehen
 Shift + Wischen|Karte horizontal drehen
 Tab|Draufsicht / halten für Karte
-Alt + Rechtsklick|Dauerfeuer oder Haus angreifen
+Alt + Rechtsklick|Trommelfeuer oder Haus angreifen
 
 Spiel und Ansicht
 F1|Tastenübersicht

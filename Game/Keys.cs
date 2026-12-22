@@ -33,9 +33,11 @@ public partial class Lobby
         string[] shelter=["Erholung", "Goldener Punkt|Wärmestube auf der Karte",
             "Rechtsklick|Freies Haus besetzen", "E|Gebäude verlassen"];
         if (gun)
-            commands=[..commands,"Rechtsklick|Gebirgskanone verlegen","Umschalt + F|Dauerfeuer auch ohne Sicht",
+            commands=[..commands,"Rechtsklick|Gebirgskanone verlegen","Umschalt + F|Trommelfeuer auch ohne Sicht",
                 "I|Sperrfeuer, Linie ziehen"];
-        return [commands,selection,sites,shelter,bindings[4],bindings[5]];
+        string[] camera=gun ? bindings[4] : ["Kamera",..bindings[4].Skip(1).Where(row=>row.Split('|')[0] is not
+            ("B + Ziffer" or "Shift + B + Nr." or "Feuerstoß" or "Alt + Rechtsklick"))];
+        return [commands,selection,sites,shelter,camera,bindings[5]];
     }
 
     private Vector2 SheetOrigin => (reference.Size-new Vector2(1240,754))*.5f;
@@ -129,7 +131,7 @@ public partial class Lobby
                 reference.DrawLine(o+new Vector2(51,y+12),o+new Vector2(1186,y+12),rule,2);
             }
             Heading(135,"01     Auswählen und beauftragen");
-            Row(192,"Klick oder Rahmen ziehen",winter ? "Wähle Trupps auf der Karte und speichere links eigene Gruppen." :
+            Row(192,"Klick oder Rahmen ziehen",winter ? "Wähle Einheiten auf der Karte oder in der Seitenleiste." :
                 "Klick wählt einen Trupp, Doppelklick seinen ganzen Zug.");
             Row(236,"Rechtsklick oder Ctrl-Klick","Auch per Doppelklick aufs Feld. Rechts halten öffnet das Kreismenü.");
             Row(280,game is { Location.Zones.Count:2 } ? "Rauten A und B" : "Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");

@@ -1,8 +1,8 @@
 # Taktik der Bodentrupps
 
 **Wer soll handeln?** Wähle einzelne Trupps für persönliche Aufträge.
-Wähle den gesamten Zug für einen
-gemeinsamen Auftrag. Ein gespeicherter Gruppenplatz erleichtert die Auswahl.
+Mit **Z + Ziffer** wählst du den Zug für einen gemeinsamen Auftrag.
+Mit **B + Ziffer** wählst du eine Artilleriebatterie.
 
 Die [Befehlsleiste](Spielhandbuch.md#befehlsleiste) ordnet die Befehle
 auf allen Karten gleich an. Links neben den Spezialfähigkeiten gibst du
@@ -48,11 +48,12 @@ Artilleriewarnung im eigenen Graben einen [Bunker](Spielhandbuch.md#schützengr�
 Unter der Erde können sie weder beobachten noch kämpfen.
 
 **Unterstützung außerhalb des Zugs.** MG-Nester feuern vom Standort aus.
-[Geschütze](Spielhandbuch.md#waffenfabrik-und-mobile-artillerie) lassen sich
-verlegen. Dauerfeuer (**Umschalt + F**) gilt auch einem verdeckten Feld.
+[Batterien](Spielhandbuch.md#waffenfabrik-und-mobile-artillerie) lassen sich
+verlegen. **Umschalt + F** zielt auch auf ein verdecktes Feld.
 **Alt + Rechtsklick** gibt den Feuerauftrag sofort. Andere markierte
 Einheiten behalten ihren Auftrag. Sperrfeuer (**I**) gilt
-einer frei gezogenen Linie und Trommelfeuer einem Graben. **Feuer einstellen**
+einer frei gezogenen Linie, Trommelfeuer einem Feld oder Grabenabschnitt.
+**Feuerstoß** endet nach einem Schuss je Geschütz in Reichweite. **Feuer einstellen**
 gilt für ausgewählte Geschütze, **Alle Geschütze · Feuer aus** für die ganze
 Seite. [Doppeldecker](Spielhandbuch.md#doppeldecker) erhalten Flugziele und
 kehren mit **T** oder **S** zurück. [Ballone](Spielhandbuch.md#beobachtungsballon)

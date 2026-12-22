@@ -17,37 +17,23 @@ public partial class Lobby
     {
         var match = active.Current;
         var ids = units.Select(p => p.Id).ToArray();
-        Vector2 Group(int slot) => active.GroupButton(slot).GetCenter();
         Vector2 Unit(int index) => active.Marker(units[index]);
         Vector2 Action(OrderKind? kind) => InfantryOrder(active,kind);
         void Check(bool ok,string detail)
         {
             if (!ok)
-                throw new Exception($"Gruppenfenster {active.Location.Name} {match.Player} · {detail}");
+                throw new Exception($"Auswahl {active.Location.Name} {match.Player} · {detail}");
         }
 
         Click(Unit(0));
         Click(Unit(1),shift:true);
-        Click(Group(0));
-        Click(Unit(2));
-        Click(Group(1));
-        Press(Key.Q);
-        Press(Key.Key3,meta:true);
-        Check(match.Group(0).SetEquals(ids[..2]) && match.Group(1).SetEquals(ids[2..]) &&
-            match.Group(2).SetEquals(ids),"Speichern");
-        Click(Group(0));
         Check(match.Selection.SetEquals(ids[..2]),"Mausauswahl");
-        Click(Group(1),shift:true);
-        Check(match.Selection.SetEquals(ids),"Gruppen kombinieren");
+        Press(Key.Key3,meta:true);
         Press(Key.Key2,alt:true);
-        Check(match.Selection.SetEquals(ids[2..]),"Tastenauswahl");
-        Click(Group(4));
-        Click(Unit(0));
-        Click(Group(4),MouseButton.Right);
-        Check(match.Group(4).SetEquals([ids[0]]),"Ersetzen");
-        Click(active.ClearButton(4).GetCenter());
-        Check(match.Group(4).Count == 0 && match.Selection.SetEquals([ids[0]]),"Auflösen");
-        if (capture) await Capture($"{active.Location.Name}-Gruppen");
+        Check(match.Selection.SetEquals(ids[..2]) && active.SelectedBlueprint==null,"Keine Gruppen- oder Baukürzel");
+        Press(Key.Q);
+        Check(match.Selection.SetEquals(ids),"Mobile Auswahl");
+        if (capture) await Capture($"{active.Location.Name}-Auswahl");
         Click(active.FoldButton.GetCenter());
         Press(Key.Key3,alt:true);
         Check(match.Selection.SetEquals(ids),"Auswahl bei ausgeblendeter Liste");
@@ -69,7 +55,8 @@ public partial class Lobby
         Check(match.View.Own.All(p=>p.Target==null),"Halt nach Pause");
 
         // Make contact through normal play. The HQ marker alone must not count.
-        Click(Group(0));
+        Click(Unit(0));
+        Click(Unit(1),shift:true);
         Click(active.Screen(active.Location.Base(match.Computer)),MouseButton.Right);
         for (int tick=0; tick<400 && !match.View.Contacts.Any(p=>match.View.Visible(p.Cell)); tick++)
             active._Process(.25);
@@ -86,13 +73,12 @@ public partial class Lobby
                 active._Process(.06);
             await Capture($"{active.Location.Name}-Angriff");
         }
-        Click(Group(0),twice:true);
         Press(Key.C);
         RestartGame();
-        Check(match.Selection.Count==0 && Enumerable.Range(0,Session.GroupCount).All(i=>match.Group(i).Count==0),
+        Check(match.Selection.Count==0,
             "Neustart");
         await CheckBuildings(active,capture);
         RestartGame();
-        GD.Print($"GRUPPEN OK {active.Location.Name} {match.Player}");
+        GD.Print($"AUSWAHL OK {active.Location.Name} {match.Player}");
     }
 }

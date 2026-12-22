@@ -158,7 +158,7 @@ public partial class Main
             ProjectFog();
             UpdateObjectives();
         }
-        if (cameraMoved || blueprint==Kind.Balloon || plotting==OrderKind.FireLine)
+        if (cameraMoved || blueprint==Kind.Balloon || plotting is OrderKind.FireLine or OrderKind.Barrage or OrderKind.Salvo)
             miniMarkers.QueueRedraw();
     }
 

@@ -139,7 +139,7 @@ public partial class Lobby
             Hover(field.Position-Vector2.Right*30);
             Verify(PanForQuarterSecond().Length()<.2f,"Schwenk über Seitenleiste");
         }
-        foreach (var point in new[]{active.GroupButton(0).GetCenter(),active.SidebarRow(0).GetCenter(),
+        foreach (var point in new[]{active.FoldButton.GetCenter(),active.SidebarRow(0).GetCenter(),
             active.KeyButton.GetCenter(),active.MiniMap.End-Vector2.One})
         {
             Hover(point);
@@ -296,7 +296,6 @@ public partial class Lobby
         var units=active.Current.View.Own.Where(p=>p.Kind.GroundTroop()).ToArray();
         Click(active.Marker(units[0]));
         Click(active.Marker(units[1]),shift:true);
-        Click(active.GroupButton(0).GetCenter());
         for (int frame=0; frame<360; frame++)
         {
             if (frame==10)
@@ -338,7 +337,6 @@ public partial class Lobby
             args.FirstOrDefault(a=>a.StartsWith("--aufnahme=")) is string path)
             await RecordPositionOrders(active,path.Split('=',2)[1]+"/Befehlsfilm");
         Press(Key.Q);
-        Click(active.GroupButton(0).GetCenter());
         Click(InfantryOrder(active,OrderKind.Capture));
         Check(Group().Length==3 && Group().All(p=>p.Assignment?.Kind==OrderKind.Capture) &&
             Group().Select(p=>p.Assignment!.ReferenceId).Distinct().Count()==1,"Automatisches Ziel");

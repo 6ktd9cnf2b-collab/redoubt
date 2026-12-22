@@ -97,15 +97,17 @@ public sealed partial class Battle
         points = [new int[map.Zones.Count],new int[map.Zones.Count]];
         foreach (var start in starts)
             Add(start.Side, start.Kind, start.Cell, 0);
+        OrganizeGuns();
         UpdateControl();
     }
 
-    internal void Add(Side side, Kind kind, Cell cell, int readyAt, int? health = null)
+    internal void Add(Side side, Kind kind, Cell cell, int readyAt, int? health = null,int batteryNumber=0)
     {
         if (!(Campaign?.Mission.Allows(side,kind) ?? Map.Allows(side,kind)) && (Tick!=0 || !Options.Needs(kind)))
             throw new ArgumentException(FixedRoster);
         pieces.Add(nextId, new Piece(nextId, side, kind, cell, health ?? kind.Info().Health, readyAt)
         {
+            BatteryNumber = kind.Artillery() ? (batteryNumber>0 ? batteryNumber : FreeBatteryNumbers(side).FirstOrDefault(nextId+1)) : 0,
             Stats = Map.Info(kind), Weather=weather, InFog=conditions==Conditions.Fog,
             Mount=Options.Sectors && kind==Kind.Nest ? GunMount.Initial(side) : null,
             SightGround=Map.IsHollow ? new(Map,board) : null,
@@ -155,7 +157,7 @@ public sealed partial class Battle
                 PatientOrder = null, Treating = null, AidBase = null, Passage = null,
                 Flight = p.Flight?.Contact(), RepairOrder = null, Repairing = null,
                 Mount=p.Mount?.Observed(), Lookout=false,
-                WarningUntil = 0, ArtilleryUntil = 0, Override = null, Duty = null, Halted = false }).ToArray();
+                BatteryNumber = 0, WarningUntil = 0, ArtilleryUntil = 0, Override = null, Duty = null, Halted = false }).ToArray();
         bool OriginVisible(Cell from, Kind kind) => kind.GroundTroop()
             ? own.Any(p=>p.Cell==from && p.Kind==kind) || contacts.Any(p=>p.Cell==from && p.Kind==kind)
             : Visible(from);
@@ -326,7 +328,9 @@ public sealed partial class Battle
         if (Map.IsJournal) return "Im Zugbuch ist die Einsatzgruppe vorgegeben";
         if (Map.IsWinter) return FixedRoster;
         if (Paused || Finished || !pieces.TryGetValue(id, out var piece) || piece.Side != side ||
-            piece.Kind == Kind.HQ || (piece.Ready(Tick) && piece.Kind.Mobile() && (!piece.Kind.Artillery() || piece.InTransit(Tick))))
+            piece.Kind == Kind.HQ || piece.Ready(Tick) && piece.Kind.Mobile() &&
+            (!piece.Kind.Artillery() || piece.InTransit(Tick) || pieces.Values.Any(p=>p.Side==side &&
+                p.Id!=id && p.BatteryNumber==piece.BatteryNumber)))
             return "Kein eigener Bau ausgewählt";
         if (piece.Kind==Kind.Airfield && pieces.Values.FirstOrDefault(p=>
             p.Side==side && p.Flight?.Field==piece.Cell) is Piece plane)
@@ -360,9 +364,14 @@ public sealed partial class Battle
         return null;
     }
 
-    public string? Command(Side side, IEnumerable<int> ids, Cell? target, bool occupy = false) =>
-        target==null && platoons[(int)side].Count>0 ? StopSelection(side,ids) :
-            ApplyCommand(side, ids, target, occupy, halt: target == null, direct:true);
+    public string? Command(Side side, IEnumerable<int> ids, Cell? target, bool occupy = false)
+    {
+        var selected=ids.ToHashSet();
+        if (selected.Any(id=>pieces.TryGetValue(id,out var p) && p.Kind.Artillery()))
+            selected=Observe(side).CompleteBatteries(selected);
+        return target==null && platoons[(int)side].Count>0 ? StopSelection(side,selected) :
+            ApplyCommand(side,selected,target,occupy,halt:target==null,direct:true);
+    }
 
     // Clearing an old order during a transition is distinct from a player's Halt.
     private string? ApplyCommand(Side side, IEnumerable<int> ids, Cell? target, bool occupy = false,

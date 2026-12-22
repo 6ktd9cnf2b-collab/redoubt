@@ -66,8 +66,7 @@ public partial class Lobby
         }
         await Drawn();
         Require(active.Markers[0].Selected is >0 and <12,"Teilauswahl per Rahmen");
-        var selected=session.Selection.ToArray();
-        Press(Key.Key1,meta:true);
+        await Capture(tag+"-Teil",true);
         Click(active.SidebarRow(1).GetCenter());
         await Drawn();
         Require(active.Markers[1].Selected==12,"Ganzer Zug");
@@ -75,11 +74,9 @@ public partial class Lobby
         Click(active.DirectButton(Key.M).GetCenter());
         Require(active.Advancing,"Zug vorrücken");
         Press(Key.Escape);
-        Press(Key.Key1,alt:true);
         await Drawn();
-        Require(session.Selection.SetEquals(selected) && active.Markers[0].Selected==selected.Length &&
-            original.SequenceEqual(session.View.Own),"Auswahlgruppe und Vorschau");
-        await Capture(tag+"-Teil",true);
+        Require(session.Selection.SetEquals(session.View.Members(2).Select(p=>p.Id)) && active.Markers[1].Selected==12 &&
+            original.SequenceEqual(session.View.Own),"Zugauswahl nach Abbruch der Vorschau");
         Click(active.Marker(original.Single(p=>p.Id==4)));
         Require(session.Selection.SetEquals([4]),"Einzelauswahl");
         Click(active.Marker(original.Single(p=>p.Id==4)),shift:true);
@@ -273,7 +270,7 @@ public partial class Lobby
                             break;
                         case LessonBook.Drum:
                             Unit(2);
-                            Click(active.OrderRect(OrderKind.Assault).GetCenter());
+                            Click(active.OrderRect(OrderKind.Barrage).GetCenter());
                             Click(active.Screen(a));
                             active._Process(5);
                             Check(run.Completed==2,"Signal");

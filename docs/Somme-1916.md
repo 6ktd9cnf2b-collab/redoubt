@@ -878,14 +878,11 @@ Artillerieeffekte orientiert sich an der Seitenlänge des betroffenen
 Quadrats. Die Animation verändert weder die Trefferfläche noch die
 Rauchdauer. Es wurden keine fremden Bilder oder Modelle übernommen.
 
-Die drei gemeinsamen Feueraufträge der Artillerie folgen auf beiden
-Karten derselben Spielregel. Trommelfeuer wechselt zwischen Feldern des
-gegnerischen Grabens, Dauerfeuer bleibt auf einem Feld und Sperrfeuer
-wählt zufällig wechselnde Felder auf einer frei gezogenen Linie. Alle
-drei verteilen die Schüsse der Gruppe zeitlich. Bei drei schweren
-Geschützen entsteht der vorgegebene Abstand von zehn Spielsekunden.
-Diese Taktung und der überhöhte Bogen des Fluglichts dienen dem
-Spieltempo und der Lesbarkeit. Sie sind frei gestaltete Spielwerte.
+Trommelfeuer bleibt auf einem Feld oder wechselt zwischen den erreichbaren
+Feldern eines gegnerischen Grabens. Sperrfeuer wählt wechselnde Felder auf
+einer frei gezogenen Linie. Beim Feuerstoß schießt jedes beteiligte
+Geschütz einmal. Die Staffelung der Schüsse und der überhöhte Bogen des
+Fluglichts dienen dem Spieltempo und der Lesbarkeit.
 
 ## Hinterhalt · 14. Dezember 2026
 
@@ -1060,6 +1057,29 @@ Die Paaraufstellung dient dem Größenvergleich.
 | [![Vickers auf Dreibein und MG 08 auf Schlittenlafette](screenshots/waffen/Nest.jpg)](screenshots/waffen/Nest.jpg) | [![QF 18-Pounder und 7,7 cm FK 96 n.A.](screenshots/waffen/Light.jpg)](screenshots/waffen/Light.jpg) |
 | **Feldhaubitzen** | **Schwere Haubitzen** |
 | [![QF 4.5-inch und 10,5 cm lFH 98/09](screenshots/waffen/Field.jpg)](screenshots/waffen/Field.jpg) | [![BL 6-inch 26 cwt und 15 cm sFH 13](screenshots/waffen/Heavy.jpg)](screenshots/waffen/Heavy.jpg) |
+
+### Batteriestärken im Spiel
+
+Für Pozières nennt die [Gliederung der australischen Artillerie im Abschnitt
+„Artillery Batteries“](https://aif.adfa.edu.au/OrderOfBattle/Artillery.html)
+bis Januar 1917 vier 18-Pfünder je Feldkanonenbatterie und vier
+4,5-Zoll-Haubitzen je Feldhaubitzbatterie. Das Spiel übernimmt die vier
+Feldkanonen. Bei den Feldhaubitzen spart die kleinere Batterie im Spiel
+pro Feuerstoß zwei Einheiten Munition.
+Für die anderen vier Somme-Karten belegen die nachstehenden Quellen
+einzelne Verbände oder Waffentypen. Die drei Haubitzenbatterien des
+Regiments 104 bei Serre sagen etwa nichts über die Zahl der einzelnen
+Haubitzen aus. Die örtliche Iststärke je Batterie ist damit offen.
+
+Für alle fünf Somme-Karten verwenden beide Seiten im Spiel dieselben
+[Sollstärken](Spielhandbuch.md#waffenfabrik-und-mobile-artillerie).
+Vier Feldkanonen, drei Feldhaubitzen oder zwei schwere Haubitzen lassen
+sich mit einem Befehl führen. Die Abstufung begrenzt die Feuerkraft
+der größeren Kaliber. Kosten, Ladezeit und Munitionsbedarf gelten weiter
+je Geschütz. Zwei schwere Haubitzen feuern gestaffelt alle 15 Sekunden
+und verbrauchen zusammen acht Munition pro 30 Sekunden. Das entspricht
+der Grundlieferung. Feste Aufstellungen wie die Übungen bei Serre
+und La Boisselle behalten ihre bisherige Geschützzahl.
 
 ### Was für die Karten belegt ist
 

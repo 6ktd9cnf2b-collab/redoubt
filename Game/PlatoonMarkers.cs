@@ -26,7 +26,8 @@ public partial class Main
     {
         Markers.Clear();
         clustered.Clear();
-        if (camera.Size<20 || view.Platoons.Length==0) return;
+        batteryLabels.Clear();
+        if (BatteryRows.Length==0 && (camera.Size<20 || view.Platoons.Length==0)) return;
         var reserved=new List<Rect2>();
         if (LeftEdge>0) reserved.Add(VisibleRail);
         for (int i=0;i<Location.Zones.Count;i++)
@@ -39,6 +40,8 @@ public partial class Main
             if (p.Kind.Artillery())
                 reserved.Add(new Rect2(Marker(p),Vector2.Zero).Grow(5));
         }
+        BatteryMarkers(reserved);
+        if (camera.Size<20) return;
         foreach (var platoon in view.Platoons)
         {
             var members=view.Members(platoon.Number).ToArray();
@@ -74,6 +77,7 @@ public partial class Main
 
     private void DrawPlatoons()
     {
+        DrawBatteries();
         if (camera.Size is >=6 and <20) DrawMarchLabels();
         int? highlighted=HoveredPlatoon;
         if (highlighted is int number)

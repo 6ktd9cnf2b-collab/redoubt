@@ -125,7 +125,7 @@ public partial class Main
             troops.Update(view,false,0,span);
             if (Pose()!=pose || Ankle()!=angle)
                 throw new Exception($"Schritthaltung bei Zoom {span} verändert");
-            if (!SquadStrip || !InField(new(40,BottomEdge-22)) || InField(GroupButton(0).GetCenter()))
+            if (!SquadStrip || !InField(new(40,BottomEdge-22)) || InField(AllButton.GetCenter()))
                 throw new Exception($"Bedienleiste bei Zoom {span} fehlerhaft");
             UpdateRings();
             hud.QueueRedraw();
@@ -517,7 +517,7 @@ public partial class Main
     {
         var match=session.Match;
         match.Paused = false;
-        int cost = Roster.Menu.Sum(kind => kind.Info().Cost);
+        int cost = Roster.Menu.Sum(kind => kind.Info().Cost*(kind.Artillery() ? Battery.Size(kind) : 1));
         int seconds = (cost - Battle.StartingSupply + Battle.BaseIncome - 1) / Battle.BaseIncome;
         for (int i = 0; !view.UnlimitedSupply && i < seconds * Battle.TicksPerSecond; i++)
             match.Advance();
@@ -552,7 +552,7 @@ public partial class Main
         foreach (var kind in Guns)
             if (match.Train(Player,factory.Id,kind) is string failure)
                 throw new Exception(failure);
-        int duration=Guns.Sum(k=>k.Info().BuildTicks);
+        int duration=Guns.Sum(k=>k.Info().BuildTicks*Battery.Size(k));
         if (!Practice)
         {
             var post = session.View.Own.Single(p=>p.Kind == Kind.Barracks);

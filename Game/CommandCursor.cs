@@ -50,7 +50,7 @@ public partial class Main
         {
             var field=RightPoint();
             return BarrageError(field) is string why ? (why,TargetAction.Invalid,null) :
-                (view.Visible(field) ? "Dauerfeuer" : "Dauerfeuer · verdeckt",TargetAction.Attack,null);
+                (view.Visible(field) ? "Trommelfeuer" : "Trommelfeuer · verdeckt",TargetAction.Attack,null);
         }
         if (ZoneAt(cursor) is int z)
             return Commands.Units.Any(p=>p.Kind.Captures()) ? ($"{Letter(z)} einnehmen",null,OrderKind.Capture)

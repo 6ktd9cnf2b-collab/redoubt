@@ -8,13 +8,13 @@ public partial class Main
     // The thin gap to the sidebar also belongs to the menu, not to the map.
     internal readonly record struct BuildMenuLayout(Piece Site, Rect2 Bounds, float? Anchor)
     {
-        internal const float Width = 328, HeaderHeight = 34, Step = 48;
+        internal const float Width = 328, FactoryWidth = 352, HeaderHeight = 34, Step = 48;
         internal int Rows => Site.Kind==Kind.HQ ? Roster.Construction.Count : Products(Site.Kind).Length;
         internal int Buttons => Site.Kind==Kind.HQ ? 0 : Site.Kind==Kind.Airfield ? 1 : Quantities.Length;
         internal Rect2 Close => new(Bounds.End.X-36,Bounds.Position.Y+5,30,24);
         internal Rect2 Plan => new(Bounds.Position.X+6,Bounds.End.Y-38,Width-12,32);
         internal Rect2 Row(int index) =>
-            new(Bounds.Position+new Vector2(6,HeaderHeight+index*Step),new(Width-12,Step-3));
+            new(Bounds.Position+new Vector2(6,HeaderHeight+index*Step),new(Bounds.Size.X-12,Step-3));
         internal Rect2 Button(int index,int q) =>
             new(Row(index).Position+new Vector2(5+q*43,6),new(Site.Kind==Kind.Airfield ? 124 : 40,33));
         internal bool Contains(Vector2 point) => Bounds.GrowSide(Godot.Side.Left,4).HasPoint(point);
@@ -109,12 +109,13 @@ public partial class Main
             int row=index-firstRow;
             float? anchor=!folded && row>=0 && row<RowCount ? SidebarRow(row).GetCenter().Y : null;
             float y=Mathf.Clamp((anchor ?? ListTop)-height/2,Header+(folded ? 36 : 5),BottomEdge-height-5);
-            return new(site,new(LeftEdge+(folded ? 12 : 4),y,BuildMenuLayout.Width,height),anchor);
+            float width=site.Kind==Kind.Factory ? BuildMenuLayout.FactoryWidth : BuildMenuLayout.Width;
+            return new(site,new(LeftEdge+(folded ? 12 : 4),y,width,height),anchor);
         }
     }
 
     private bool OverBuildingMenu(Vector2 point) =>
-        point.X<LeftEdge+BuildMenuLayout.Width+12 && BuildingMenu is BuildMenuLayout menu && menu.Contains(point);
+        point.X<LeftEdge+BuildMenuLayout.FactoryWidth+12 && BuildingMenu is BuildMenuLayout menu && menu.Contains(point);
 
     private Kind? ConstructionAt(Vector2 point)
     {
@@ -200,14 +201,15 @@ public partial class Main
             var stats=Location.Info(kind);
             var row=menu.Row(i);
             bool over=row.HasPoint(cursor);
+            if (kind.Artillery()) stats=stats with { Cost=stats.Cost*Battery.Size(kind),Seconds=stats.Seconds*Battery.Size(kind) };
             bool affordable=view.UnlimitedSupply || view.Supply>=stats.Cost;
             Fill(row,over ? Hover : Slate);
             Frame(row,over ? Brass : Trim);
             float x=row.Position.X+(hq ? 23 : 156), y=row.GetCenter().Y;
             Picture(kind,new(x,y),38,hq && !affordable && !kind.Barrier());
             bool ammo=kind.Artillery() && !view.UnlimitedAmmunition;
-            string model = kind.Artillery() ? Ordnance.For(kind,site.Side).Model : Ordnance.Name(kind,site.Side);
-            Text(model,x+23,y-(ammo ? 9 : 3),13,Ivory);
+            string model = kind.Artillery() ? $"{Battery.Size(kind)} × {Ordnance.For(kind,site.Side).Model}" : Ordnance.Name(kind,site.Side);
+            Text(model,x+23,y-(ammo ? 9 : 3),13,Ivory,maxWidth:row.End.X-x-48);
             Text(BuildKey(kind),row.End.X-16,y-(ammo ? 9 : 3),12,Muted,true);
             string cost=view.UnlimitedSupply ? "Kostenlos" : $"{stats.Cost} Nachschub";
             Text($"{cost}  ·  {stats.Seconds} s",x+23,y+(ammo ? 5 : 14),12,affordable ? Brass : Enemy);

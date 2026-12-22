@@ -1,6 +1,6 @@
 namespace Redoubt;
 
-public enum OrderKind { Attack, Retreat, Stop, Hold, Cover, Capture, Advance, Patrol, Assault, Barrage, FireLine, Ambush }
+public enum OrderKind { Attack, Retreat, Stop, Hold, Cover, Capture, Advance, Patrol, Assault, Barrage, FireLine, Ambush, Salvo }
 public record Assignment(OrderKind Kind, int ReferenceId = -1);
 
 public sealed partial class Battle
@@ -13,7 +13,7 @@ public sealed partial class Battle
         if (Paused || Finished)
             return "Partie angehalten";
         var view = Observe(side);
-        var selected = ids.ToHashSet();
+        var selected = view.CompleteBatteries(ids);
         var group = view.Own.Where(p => selected.Contains(p.Id) && p.Commandable(Tick)).OrderBy(p => p.Id).ToArray();
         if (group.Length == 0 || group.Length != selected.Count)
             return "Einsatzbereite Einheiten wählen";
@@ -48,6 +48,23 @@ public sealed partial class Battle
                 return string.Join(" · ",reports);
             }
         }
+        if (kind==OrderKind.Attack && group.Any(p=>p.Kind.Artillery()))
+        {
+            int acceptedGuns=0;
+            foreach (var battery in group.Where(p=>p.Kind.Artillery()).GroupBy(p=>p.BatteryNumber))
+            {
+                var shot=(from gun in battery
+                          from enemy in view.Contacts
+                          where (point==null || enemy.Occupies(point.Value)) && CanAttack(gun,enemy,view)
+                          orderby enemy.Kind==Kind.Flame descending,gun.Cell.Distance(enemy.Cell),enemy.Id,gun.Id
+                          select (Cell?)enemy.AimFrom(gun)).FirstOrDefault();
+                if (shot is Cell aim) acceptedGuns+=AssignFire(battery,OrderKind.Barrage,[aim]);
+            }
+            var others=group.Where(p=>!p.Kind.Artillery()).Select(p=>p.Id).ToArray();
+            string report=others.Length==0 ? "" : Order(side,others,kind,zone,point,end);
+            return acceptedGuns>0 ? (report.Length>0 ? report+" · " : "")+$"Angriff · {acceptedGuns} Geschütze" :
+                others.Length>0 ? report : "Kein sichtbarer Gegner erreichbar";
+        }
         if (kind==OrderKind.Ambush)
             return Ambush(view,group,point);
         if (PlatoonOrder.MissionFor(kind) is Mission mission && SelectedGroundPlatoon(view,group) is Platoon platoon)
@@ -72,7 +89,7 @@ public sealed partial class Battle
             }
             return missionLabel;
         }
-        if (kind==OrderKind.Barrage)
+        if (kind is OrderKind.Barrage or OrderKind.Salvo)
         {
             if (point is not Cell aim || !board.Contains(aim))
                 return "Ein Kartenfeld wählen";
@@ -84,7 +101,8 @@ public sealed partial class Battle
                 return "Eigener Trupp im Gebäude";
             int guns = AssignFire(group,kind,[aim]);
             return guns==0 ? "Keine ausgewählte Artillerie in Reichweite" :
-                $"Dauerfeuer   ·   {guns} von {group.Length} in Reichweite";
+                (kind==OrderKind.Salvo ? "Feuerstoß" : "Trommelfeuer · Einzelfeld") +
+                $"   ·   {guns} von {group.Count(p=>p.Kind.Artillery())} in Reichweite";
         }
         if (kind==OrderKind.FireLine)
         {

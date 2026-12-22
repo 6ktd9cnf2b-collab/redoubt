@@ -57,11 +57,12 @@ internal static class ProductionChecks
             Step(match,Kind.Light.Info().BuildTicks);
             var light = View().Own.Single(p=>p.Kind.Artillery());
             Check(light.Kind==Kind.Light && light.RollFrom==site && Battle.Exits(factory.Area).Contains(light.Cell) &&
-                light.InTransit(match.Tick) && View().Training[factory.Id].Current==Kind.Field,"Ausfahrt und Reihenfolge");
-            Step(match,440);
+                light.InTransit(match.Tick) && View().Training[factory.Id].Batches[0] is {Kind:Kind.Light,Count:3,BatteryNumber:1},"Ausfahrt und Reihenfolge");
+            Step(match,800);
             var guns = View().Own.Where(p=>p.Kind.Artillery()).ToArray();
             var line = map.Lines[(int)side];
-            Check(guns.Length==3 && guns.All(g=>!g.InTransit(match.Tick) && g.Assignment==null &&
+            Check(View().Batteries.Length==3 && View().Batteries.All(b=>b.Missing==0 && b.Pending==0) &&
+                guns.Length==9 && guns.All(g=>!g.InTransit(match.Tick) && g.Assignment==null &&
                 line.Front.Concat(line.Rear).Any(t=>Enumerable.Range(1,3).Any(d=>line.Behind(t,d)==g.Cell))) &&
                 guns.Max(p=>line.Lane(p.Cell))-guns.Min(p=>line.Lane(p.Cell))>=10,
                 $"Aufstellung {map.Name} {side} {string.Join(' ',guns.Select(g=>g.Cell))}");

@@ -7,7 +7,7 @@ using System.Linq;
 public partial class Main
 {
     private const float Rail = 176, Bar = 36;
-    private const float GroupStep = 42, RowStep = 42, GroupWidth = (Rail-20)/2;
+    private const float RowStep = 42;
     private bool folded;
     private int firstRow;
     private float scrollDelta;
@@ -19,14 +19,14 @@ public partial class Main
     private Rect2 VisibleRail => EntryCount>=RowCount ? Sidebar :
         new(0,Header,Rail,SidebarRow(Math.Max(0,EntryCount-1)).End.Y+9-Header);
     internal Rect2 FoldButton => new(folded ? 0 : Rail-38,Header+5,30,25);
-    internal Rect2 GroupButton(int i) => new(8+i%2*(GroupWidth+4),Header+35+i/2*GroupStep,GroupWidth,GroupStep-4);
-    internal Rect2 ClearButton(int i) => new(GroupButton(i).End.X-18,GroupButton(i).Position.Y,18,18);
-    private float ListHeader => GroupButton(Session.GroupCount-1).End.Y+60;
-    private bool CanConsolidate => FirstBuilding>0 && !Location.IsJournal;
-    private float ListTop => ListHeader+(CanConsolidate ? 28 : 0);
+    private float ListHeader => Header+90;
+    private bool CanConsolidate => view.Platoons.Length>0 && !Location.IsJournal;
+    private bool ShowFatigue => Location.IsWinter && FirstBattery==0 && !Location.IsJournal;
+    private float ListTop => ListHeader+(CanConsolidate ? 28 : ShowFatigue && BatteryRows.Length>0 ? RowStep : 0);
     internal Rect2 ConsolidateButton => new(8,ListHeader,Rail-17,24);
     private const float BuildingHeading = 25;
-    private int FirstBuilding => view.Platoons.Length;
+    private int FirstBattery => view.Platoons.Length;
+    private int FirstBuilding => FirstBattery+BatteryRows.Length;
     private int EntryCount => FirstBuilding+BuildingRows.Count;
     internal Rect2 SidebarRow(int row)
     {
@@ -40,7 +40,7 @@ public partial class Main
     {
         internal string Action => Kind switch
         {
-            Kind.HQ => "Gebäude bauen", Kind.Barracks => "Trupps ausbilden", _ => "Geschütze bauen"
+            Kind.HQ => "Gebäude bauen", Kind.Barracks => "Trupps ausbilden", _ => "Batterien aufstellen"
         };
     }
     private static readonly Kind[] SidebarBuildings = [Kind.HQ,Kind.Barracks,Kind.Factory];
@@ -151,10 +151,7 @@ public partial class Main
         if (unit.Assignment is GunMove) return "Wartet auf Fahrweg";
         if (unit.Assignment is FireOrder order)
         {
-            var name = order.Mode switch
-            {
-                OrderKind.FireLine => "Sperrfeuer", OrderKind.Assault => "Trommelfeuer", _ => "Dauerfeuer"
-            };
+            var name=order.Label;
             if (!view.HasAmmunition(unit))
                 return view.DeliveryBlocked ? $"{name} · Lieferweg gesperrt" : $"{name} · Warte auf Munition · {view.DeliverySeconds} s";
             int seconds = Mathf.CeilToInt((unit.NextShot-tick)/(float)Battle.TicksPerSecond);
@@ -252,56 +249,20 @@ public partial class Main
             Line(pole,pole+new Vector2(0,17),Brass,2);
             canvas.DrawColoredPolygon([pole,pole+new Vector2(16,0),pole+new Vector2(12,5),
                 pole+new Vector2(16,10),pole+new Vector2(0,10)],Brass);
-            Text("GRUPPEN",34,Header+22,13,Ivory);
-            for (int i=0; i<Session.GroupCount; i++)
-            {
-                var ids = session.Group(i);
-                Piece[] members = ids.Count==0 ? [] : view.Own.Where(p=>ids.Contains(p.Id)).ToArray();
-                var rect = GroupButton(i);
-                bool selected = ids.Count>0 && session.Selection.SetEquals(ids);
-                bool over = rect.HasPoint(cursor);
-                var x = rect.Position.X;
-                var y = rect.Position.Y;
-                Fill(rect,over ? Hover : selected ? Active : members.Length==0 ? new("1d292a") : Slate);
-                Frame(rect,over ? Brass : selected ? Mine : Trim,selected ? 2 : 1);
-                var tone = selected ? Mine : members.Length==0 ? Patina : Brass;
-                Text($"{i+1}",x+10,y+23,14,tone,true);
-                Line(new(x+19,y+6),new(x+19,y+29),Trim);
-                if (members.Length==0)
-                {
-                    var color = over ? Brass : session.Selection.Count>0 ? Muted : Trim;
-                    Line(new(x+42,y+19),new(x+56,y+19),color,2);
-                    Line(new(x+49,y+12),new(x+49,y+26),color,2);
-                    continue;
-                }
-                if (members.FirstOrDefault(p=>p.Kind!=members[0].Kind) is Piece other)
-                {
-                    Picture(other.Kind,new(x+41,y+13),21);
-                    Picture(members[0].Kind,new(x+31,y+20),21);
-                }
-                else
-                    Picture(members[0].Kind,new(x+35,y+17),26);
-                Text(members.Length.ToString(),x+58,y+27,13,Ivory,true);
-                var clear = ClearButton(i);
-                var c = clear.GetCenter();
-                var cross = clear.HasPoint(cursor) ? Enemy : Patina;
-                Line(c-new Vector2(4,4),c+new Vector2(4,4),cross,1.6f);
-                Line(c-new Vector2(4,-4),c+new Vector2(4,-4),cross,1.6f);
-                Strip(new(x+5,y+32),rect.Size.X-10,members.Sum(p=>p.Health),members.Sum(p=>p.Stats.Health));
-            }
-            Text("Mit + speichern",9,ListHeader-40,12,Muted);
+            Text("VERBÄNDE",34,Header+22,13,Ivory);
+            Text("Alle auswählen",9,ListHeader-40,12,Muted);
             Fill(AllButton,AllButton.HasPoint(cursor) ? Hover : Slate);
             Frame(AllButton,Trim);
             Text("Mobil  Q",AllButton.GetCenter().X,ListHeader-40,12,Ivory,true);
             Line(new(8,ListHeader-31),new(Rail-8,ListHeader-31),Trim);
-            if (Location.IsWinter && FirstBuilding==0 && !Location.IsJournal)
+            if (ShowFatigue)
             {
                 Text("MARSCHZUSTAND",9,ListHeader-12,12,Brass);
                 int tired=view.Own.Count(p=>p.Exhausted);
-                Text($"Erschöpft   {tired}",9,ListTop+9,13,tired>0 ? Brass : Ivory);
-                Text("Gold · Wärmestube",9,ListTop+28,12,Muted);
+                Text($"Erschöpft   {tired}",9,ListHeader+9,13,tired>0 ? Brass : Ivory);
+                Text("Gold · Wärmestube",9,ListHeader+28,12,Muted);
             }
-            else Text(firstRow<FirstBuilding ? "ZÜGE" : Location.IsJournal ? "ABLÖSUNG" : "GEBÄUDE",9,ListHeader-12,12,Brass);
+            else Text(firstRow<FirstBuilding ? (BatteryRows.Length==0 ? "ZÜGE" : "EINHEITEN") : Location.IsJournal ? "ABLÖSUNG" : "GEBÄUDE",9,ListHeader-12,12,Brass);
             if (CanConsolidate)
             {
                 var button=ConsolidateButton;
@@ -323,8 +284,10 @@ public partial class Main
             {
                 int index=firstRow+row;
                 var rect=SidebarRow(row);
-                if (index<FirstBuilding)
+                if (index<FirstBattery)
                     DrawPlatoon(view.Platoons[index],rect);
+                else if (index<FirstBuilding)
+                    DrawBattery(BatteryRows[index-FirstBattery],rect);
                 else
                 {
                     if (index==FirstBuilding && row>0)
@@ -381,24 +344,6 @@ public partial class Main
         Aim();
     }
 
-    private void UseGroup(int slot, bool save, bool extend, bool center)
-    {
-        Choose(null);
-        if (save)
-        {
-            Notify(session.StoreGroup(slot) ? $"Gruppe {slot+1} gespeichert" : "Erst einsatzbereite Einheiten wählen");
-            return;
-        }
-        if (!session.RecallGroup(slot,extend))
-        {
-            Notify($"Gruppe {slot+1} ist frei");
-            return;
-        }
-        if (center)
-            CenterSelection();
-        RevealRow(Array.FindIndex(view.Platoons,g=>view.Members(g.Number).Any(p=>session.Selection.Contains(p.Id))));
-    }
-
     private void RevealRow(int index)
     {
         if (index>=0 && (index<firstRow || index>=firstRow+RowCount))
@@ -428,22 +373,6 @@ public partial class Main
         }
         if (!InSidebar(cursor))
             return false;
-        for (int i=0; i<Session.GroupCount; i++)
-        {
-            if (!GroupButton(i).HasPoint(cursor))
-                continue;
-            bool empty = session.Group(i).Count == 0;
-            if (click.DoubleClick && empty)
-                return true;
-            if (!empty && ClearButton(i).HasPoint(cursor))
-            {
-                session.ClearGroup(i);
-                Notify($"Gruppe {i+1} aufgelöst   ·   Einheiten bleiben erhalten");
-            }
-            else
-                UseGroup(i,empty || right || click.MetaPressed,click.ShiftPressed,click.DoubleClick);
-            return true;
-        }
         if (right && !click.ShiftPressed)
             return true;
         if (!right && CanConsolidate && ConsolidateButton.HasPoint(cursor))
@@ -467,10 +396,15 @@ public partial class Main
         if (index<0) return true;
         if (right)
         {
-            if (index<FirstBuilding && view.Platoons[index].Leader is int leader) EnlistAt(leader);
+            if (index<FirstBattery && view.Platoons[index].Leader is int leader) EnlistAt(leader);
             return true;
         }
-        if (index<FirstBuilding)
+        if (index>=FirstBattery && index<FirstBuilding)
+        {
+            PickBattery(BatteryRows[index-FirstBattery].Number,click.ShiftPressed,click.DoubleClick);
+            return true;
+        }
+        if (index<FirstBattery)
         {
             Choose(null);
             var group=view.Platoons[index];

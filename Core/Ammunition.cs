@@ -54,13 +54,13 @@ public partial record BattleView
 
     // Estimate at sustained fire, without future deliveries. Include other
     // active orders sharing the reserve, counting each selected gun just once.
-    public int? ReserveSeconds(IReadOnlySet<int> selection)
+    public int? ReserveSeconds(IReadOnlySet<int>? selection)
     {
         if (UnlimitedAmmunition) return null;
         double perSecond = 0;
         foreach (var gun in Own)
             if (gun.Kind.Artillery() && gun.Ready(Tick) && HasAmmunition(gun) &&
-                (gun.Assignment is FireOrder || selection.Contains(gun.Id)))
+                (gun.Assignment is FireOrder || selection?.Contains(gun.Id)==true))
                 perSecond += (double)gun.Stats.AmmunitionCost*Battle.TicksPerSecond/gun.Stats.Cooldown;
         return perSecond>0 ? (int)Math.Ceiling(Ammunition/perSecond) : 0;
     }

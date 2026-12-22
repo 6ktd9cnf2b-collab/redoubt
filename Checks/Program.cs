@@ -1,5 +1,6 @@
 using Redoubt;
 
+if (args is ["--batterien"]) { BatteryChecks.Run(); return; }
 if (args is ["--artillerievergleich"]) { ArtilleryComparison.Run(); return; }
 if (args is ["--marschkontakt"]) { TrafficChecks.ContactCourse(true); return; }
 if (args is ["--befehlsfolgen"]) { PlatoonChecks.OrderPlans(); return; }
@@ -284,6 +285,7 @@ Console.WriteLine("Alle Prüfungen bestanden.");
 
 static void CheckRulesAndLessons()
 {
+    BatteryChecks.Run();
     ProductionChecks.Run();
     CheckRules();
     PozieresChecks.Run();

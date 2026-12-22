@@ -22,7 +22,7 @@ public partial class Main
         }
         if (Commands.Units.Length==0) return false;
         return MiniMap.HasPoint(cursor) || ZoneAt(cursor)!=null ||
-            OnMap(cursor) && HoveredPlatoon==null && AtCursor(view.Own)==null;
+            OnMap(cursor) && HoveredBattery==null && HoveredPlatoon==null && AtCursor(view.Own)==null;
     }
 
     private sealed record HeldOrder(Vector2 At,Cell Target,MouseButton Button,bool Append,bool Alt,int[] Selection);
@@ -60,7 +60,7 @@ public partial class Main
         if (!Commands.HasGround)
             return [SelectedGuns().Length>0 ? new(null,"Verlegen",Key.None,"") : null,
                 Find(Key.I),Commands.All.FirstOrDefault(b=>b==cease),Find(Key.T),stop,
-                Commands.All.FirstOrDefault(b=>b==drum),Find(Key.F),Commands.All.FirstOrDefault(b=>b==bombard)];
+                Commands.All.FirstOrDefault(b=>b==salvo),Find(Key.F),Commands.All.FirstOrDefault(b=>b==bombard)];
         var context=view.PlanCommand(session.Selection,at).Action switch
         {
             TargetAction.Repair => repair,
@@ -91,7 +91,7 @@ public partial class Main
             GiveOrder(point,false,press.Append);
         else if (choice.Kind==OrderKind.Attack && Commands.HasGround && view.StandingHouse(point) && SelectedGuns().Length==0)
             GiveOrder(point,true,press.Append);
-        else if (choice.Kind is OrderKind.Advance or OrderKind.Assault or OrderKind.Barrage or
+        else if (choice.Kind is OrderKind.Advance or OrderKind.Assault or OrderKind.Barrage or OrderKind.Salvo or
             OrderKind.Patrol or OrderKind.FireLine || choice.Helper!=null)
         {
             Issue(choice);
@@ -129,7 +129,7 @@ public partial class Main
             CommandIcon(order,at-Vector2.Down*7,hot || !available ? tint : Brass);
             string label=order==assault ? "Sturm" : order==cease ? "Stopp" :
                 order==rejoin ? "Zum Zug" : order.Action==Management.Defend ? "Sichern" :
-                order==drum ? "Trommel" : order==bombard ? "Feuer" : order==fireLine ? "Sperre" :
+                order==salvo ? "Feuerstoß" : order==bombard ? "Trommel" : order==fireLine ? "Sperre" :
                 order==repair ? "Reparatur" : order==aid ? "Hilfe" : order.Kind switch
                 {
                     OrderKind.Attack => "Angriff", OrderKind.Capture => "Ziel",

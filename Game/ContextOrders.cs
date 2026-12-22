@@ -60,7 +60,16 @@ public partial class Main
         else if (formation!=null)
             retreat=retreat with { Hint="Freie Mitglieder ziehen sich gedeckt zurück. Umschalt + T löst auch Einzelaufträge aller Fußtrupps ab." };
 
-        if (guns) skills.AddRange(Location.IsWinter ? [bombard,fireLine,cease] : [bombard,drum,fireLine,cease]);
+        if (guns)
+        {
+            skills.AddRange([bombard,salvo,fireLine,cease]);
+            if (units.All(p=>p.Kind.Artillery()))
+            {
+                var batteries=BatteryRows.Where(b=>b.Guns.Any(p=>contextIds.Contains(p.Id))).ToArray();
+                if (batteries.Length>1) more.Add(mergeBatteries);
+                else if (batteries is [{ Missing:>0 }] && !Location.IsWinter && !Location.IsJournal) more.Add(refillBattery);
+            }
+        }
         if (units.Count(p=>p.Mount!=null)==1) skills.AddRange([aimNest,autoNest]);
         if (Has(Kind.Pioneer) && view.Options.Passages) skills.Add(openWay);
         if (Has(Kind.Medic)) skills.Add(aid);
@@ -230,7 +239,8 @@ public partial class Main
         if (order==autoNest) return SelectedNest?.Mount?.Fixed==false;
         if (order==openWay) return special==PlayerAction.OpenPassage || Commands.Units.Any(p=>p.Assignment is PassageWork);
         if (order==release) return Recipients(order)>0;
-        if (order==cease) return false;
+        if (order==cease || order==refillBattery || order==mergeBatteries) return false;
+        if (order==bombard && Commands.Units.Any(p=>p.Assignment is FireOrder {Mode:OrderKind.Assault})) return true;
         if (order.Helper!=null && assisting==order.Helper) return true;
         if (order.Kind!=null && plotting==order.Kind && plotList==order.Scope) return true;
         if (order==assault && Commands.Platoon is { Direct:true } command)

@@ -150,7 +150,7 @@ In den regulären Aufstellungen der freien Übung kannst du **Probeschuss**
 wählen. Zwei Trupps stehen nebeneinander. Nach 20 s trifft eine einzelne
 Granate das erste Feld. In Pozières bietet der Trichter bei (34,27) Deckung.
 
-Für **Dauerfeuer** mit eigenen Geschützen drückst du **Umschalt + F** und
+Für **Trommelfeuer** auf ein Einzelfeld drückst du **Umschalt + F** und
 klickst auf ein Feld in Reichweite. **Alt + Rechtsklick** gibt den Auftrag
 sofort. Beides funktioniert auch auf verdeckten Feldern der Karte und
 Minikarte. Auch bei gemischter Auswahl behalten die Fußtrupps ihren Auftrag.
@@ -950,7 +950,7 @@ nach dem Beenden gespeichert. Spieltempo, Auflösung und Effekte bleiben gleich.
    bestelle mit **Ausbilden** einen [Schützenzug](#zugvorlagen).
    Schließe die Planung mit **Esc**, damit die Ausbildung beginnt.
 5. Baue mit **Umschalt + N** eine Waffenfabrik. Klicke die fertige Fabrik
-   an und bestelle mit **6**, **7** oder **8** ein Geschütz. Du kannst es
+   an und bestelle mit **6**, **7** oder **8** eine Batterie. Du kannst sie
    nach der Ausfahrt selbst verlegen oder die Aufstellung abwarten.
 6. Baue mit **9** einen Flugplatz. Klicke den fertigen Platz an und
    bestelle mit **0** einen Doppeldecker. Nach dem Herausrollen wartet
@@ -974,31 +974,25 @@ Artilleriemunition. Zeige für Einzelheiten auf das jeweilige Symbol.
 **F1** öffnet die Hilfe. Ganz rechts pausierst du die Partie.
 Im **1 gegen 1** öffnet ein Klick auf **Esc** das Menü und die Partie läuft weiter.
 
-Links stehen deine sechs **Gruppen**, darunter die **Züge** und die
-[Gebäude](#einheiten-und-bauten). Jeder Zug hat eine Zeile mit Stärke
-und Auftrag. Bei vielen Zügen und Gebäuden blätterst du mit dem Mausrad,
-dem Trackpad oder den beiden Pfeilen neben der Überschrift. Der Pfeil oben klappt
-die Seitenleiste ein und aus. Auf dem freien Gelände unter der letzten
-Zeile kannst du Einheiten auswählen und Befehle geben. Die
-[Spielaufnahmen im Vergleich](Abnahme.md#kopfzeile-und-seitenleiste-auf-allen-karten--20-dezember-2026)
-zeigen, wie sich beide Leisten an die Spielweise anpassen.
+Links stehen deine **Züge**, **Batterien** und [Gebäude](#einheiten-und-bauten).
+Jeder Verband hat eine Zeile mit Stärke und Auftrag. Mit dem Mausrad,
+dem Trackpad oder den Pfeilen blätterst du durch die Liste. Der obere
+Pfeil klappt die Leiste ein und aus. Unter der letzten Zeile kannst du
+weiterhin Einheiten auswählen und Befehle geben.
 
-1. Wähle Einheiten auf der Karte mit Klick oder Rahmen. Halte **Umschalt**
-   gedrückt, um einzelne Einheiten hinzuzufügen oder aus der Auswahl zu nehmen.
-2. Klicke auf **+** in einem der sechs Gruppenplätze. Eine Einheit kann
-   in mehreren Gruppen sein. Die Zahl neben dem Bild zählt die Mitglieder.
-   Zwei überlappende Bilder kennzeichnen eine Gruppe mit verschiedenen Einheitentypen.
-3. Klicke auf einen belegten Platz, um die Gruppe auszuwählen. Mit
-   **Umschalt** fügst du eine weitere Gruppe hinzu. Ein Doppelklick auf
-   eine Zeile oder einen Platz zentriert die Kamera auf der Auswahl.
-4. Rechtsklick auf einen belegten Platz ersetzt seine Mitglieder durch
-   die aktuelle Auswahl. **×** löst die Gruppe auf. Die Einheiten bleiben
-   erhalten und führen ihre Aufträge weiter.
+Wähle Einheiten per Klick oder Rahmen. Mit **Umschalt** fügst du Einheiten
+hinzu oder wählst sie ab. Ein Doppelklick auf eine Zeile zentriert die
+Kamera. **Q** wählt alle mobilen Einheiten.
 
-Auf dem Mac speichert **⌘ + 1–6** die Auswahl, **⌥ + 1–6** ruft sie ab.
-Die Ziffern bedienen Baukarten und die Produktion im gewählten Gebäude. **Q** wählt alle
-mobilen Einheiten. Verluste und abgebaute Stellungen verschwinden aus
-allen Gruppen. Beim Neustart sind die Plätze wieder frei.
+**Batterie auswählen.** Klicke auf eines ihrer Geschütze, das gemeinsame
+Schild oder die Zeile der Batterie. Auf der Tastatur hältst du **B** und
+tippst die Nummer. **B + 1** bis **B + 9** wählen die ersten neun Batterien,
+**B + 0** die zehnte. Mit **Umschalt** änderst du die Mehrfachauswahl.
+Eine freie Nummer lässt deine Auswahl und alle Aufträge bestehen. Das gilt
+auch in der Befehlsplanung. Drückst du **B** allein, öffnet sich beim
+Loslassen die Baukarte für den Beobachtungsballon.
+
+![In Pozières sind B1, B2 und B3 gemeinsam ausgewählt. Sieben von neun Geschützen sind bereit.](screenshots/spiel/batterien-auswahl.png)
 
 **Zug auswählen.** Halte **Z** gedrückt und tippe die Zugnummer.
 **Z + 1** bis **Z + 9** wählen die ersten neun Züge, **Z + 0** den
@@ -1094,7 +1088,7 @@ Doppelklick dessen Zug. Zum Versorgen und Reparieren nutzt du den Rechtsklick.
 | Eigener intakter Graben oder Granattrichter | Stellung beziehen oder in Deckung gehen. |
 | Gegnerische Grabenlinie | Mit freien Sturmtrupps erstürmen. |
 | Sichtbarer Gegner | Diesen Gegner angreifen. |
-| Freies Haus | Besetzen. Mit **Alt** angreifen. Mitgewählte Geschütze erhalten mit **Alt** Dauerfeuer. |
+| Freies Haus | Besetzen. Mit **Alt** angreifen. Bei mitgewählter Artillerie gibt **Alt** nur den Batterien Trommelfeuer. |
 | Zielraute | Mit geeigneten Trupps das Gebiet einnehmen. |
 | Verwundeter eigener Trupp | Mit genau einem ausgewählten Sanitäter versorgen. |
 | Beschädigte Stellung oder Ballon | Mit Pionieren reparieren. |
@@ -1102,8 +1096,10 @@ Doppelklick dessen Zug. Zum Versorgen und Reparieren nutzt du den Rechtsklick.
 **Kreismenü.** Halte die rechte Maustaste oder Ctrl und die linke
 Maustaste auf dem Zielfeld gedrückt. Ziehe zum gewünschten Symbol und
 lass los. Das ursprüngliche Feld bleibt das Ziel. Bei einer Patrouille
-wählst du noch den zweiten Punkt. Lass in der Mitte los oder drücke
-**Esc**, um abzubrechen.
+wählst du noch den zweiten Punkt. Eine Batterie kannst du so verlegen,
+einen **Feuerstoß** auslösen oder mit **Trommel** fortlaufend feuern.
+Bei **Sperre** wählst du noch das Ende der Linie. Lass in der Mitte los
+oder drücke **Esc**, um abzubrechen.
 
 ![Das Kreismenü mit markiertem Befehl Halten](screenshots/spiel/kreismenue.png)
 
@@ -1137,9 +1133,9 @@ anhängen. Ein neuer direkter Befehl ersetzt die Folge seiner Empfänger.
 **Alle Geschütze · Feuer aus** ganz links beendet alle eigenen Feueraufträge,
 auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 
-| Drei Geschütze und zwei Fußtrupps | Sanitäter mit dem Zeiger über einem Verwundeten |
+| Drei Batterien und der erste Zug | Sanitäter mit dem Zeiger über einem Verwundeten |
 | --- | --- |
-| [![Die Zahlen vor den Befehlen zeigen drei Geschütze, zwei Fußtrupps und fünf Einheiten für Halt.](screenshots/spiel/befehlsleiste.png)](screenshots/spiel/befehlsleiste.png) | [![Am verwundeten Trupp erscheint ein grünes Kreuz mit dem Hinweis Versorgen.](screenshots/spiel/versorgen.png)](screenshots/spiel/versorgen.png) |
+| [![Neun Geschütze erhalten den Feuerauftrag. Halten gilt für alle 14 Einheiten.](screenshots/spiel/batterien-befehle.png)](screenshots/spiel/batterien-befehle.png) | [![Am verwundeten Trupp erscheint ein grünes Kreuz mit dem Hinweis Versorgen.](screenshots/spiel/versorgen.png)](screenshots/spiel/versorgen.png) |
 
 | Taste | Schaltfläche | Wirkung |
 | --- | --- | --- |
@@ -1807,10 +1803,15 @@ zusätzlich **Trommelfeuer** und klickst auf den gewünschten Graben.
 - Jede ausgewählte Artilleriestellung wechselt im **Trommelfeuer** zwischen
   den für sie erreichbaren Feldern. Auch verschüttete Stellen gehören
   weiter zur Linie. Scharfschützen und Pioniere behalten ihren Auftrag.
-- Für ein einzelnes Feld wählst du **Dauerfeuer** und klickst
-  das Ziel an. **Umschalt + F** öffnet dieselbe Zielwahl.
-  Das geht im unbekannten Gebiet und läuft auch nach
-  einem Einsturz weiter. Die Anzeige nennt die Zeit bis zum nächsten Schuss.
+- **Trommelfeuer** zeigt beim Zielen an, ob ein Grabenabschnitt oder
+  ein einzelnes Feld beschossen wird. Gold markiert erreichbare Grabenfelder,
+  Rot die ausgelassenen. **Umschalt + F** legt dich auf ein einzelnes Feld
+  fest, auch mitten im Graben. Mit **Alt + Rechtsklick** gibst du diesen
+  Auftrag direkt. Er bleibt bei einem Einsturz bestehen.
+- **Feuerstoß** endet, sobald jedes beteiligte Geschütz einmal geschossen
+  hat. Vor dem Klick zeigt die Vorschau Schusszahl und Munitionsbedarf.
+  Erreichen zwei von drei Feldhaubitzen das Ziel, sind es zwei Schüsse
+  für insgesamt vier Munition. Abgerechnet wird beim jeweiligen Abschuss.
 - Für **Sperrfeuer** oder **I** ziehst du mit gedrückter
   linker Maustaste eine Linie. Alternativ klickst du Anfang und Ende
   an. Beides geht auch auf der Minikarte. Gold markiert auf dem Spielfeld
@@ -1821,7 +1822,8 @@ zusätzlich **Trommelfeuer** und klickst auf den gewünschten Graben.
 - Beim Sperrfeuer wechselt das Ziel zufällig entlang der Linie. Das
   zuletzt gewählte Feld wird übersprungen, wenn das nächste Geschütz
   eine andere Wahl hat. Die [Streuung](#reichweite-und-automatische-deckung) bleibt bestehen.
-  Stellungen ohne erreichbares Feld behalten ihren bisherigen Auftrag.
+  Sobald eine Batterie den Auftrag übernimmt, beenden auch ihre
+  Geschütze außer Reichweite das Feuer auf das bisherige Ziel.
 - **Feuer einstellen** beendet die Feueraufträge der markierten
   Geschütze. **Alle Geschütze · Feuer aus** links beendet alle eigenen Feueraufträge
   der Artillerie, auch nach einem Auswahlwechsel oder in der Kaserne.
@@ -1829,13 +1831,11 @@ zusätzlich **Trommelfeuer** und klickst auf den gewünschten Graben.
   die Aufträge der aktuellen Auswahl. Bereits abgefeuerte Geschosse
   schlagen noch ein. Die Stellungen verteidigen sich weiter selbstständig.
 
-Ein gemeinsamer Auftrag für **Trommelfeuer, Sperrfeuer oder Dauerfeuer**
-verteilt die Schüsse über die Zeit. Solange die [Munition](#artilleriemunition)
-reicht, geben drei einsatzbereite schwere Geschütze zusammen alle
-**10 Spielsekunden** einen Schuss ab. Bei gemischten
-Gruppen ordnet das Spiel langsamere Geschütze in die freien Zeiten ein.
-Jede Stellung behält ihre eigene Wartezeit. Wähle sie aus. Die Befehlsleiste zeigt den
-nächsten Schuss oder die Wartezeit bis zur Munitionslieferung an.
+Die Batterie verteilt ihre Schüsse über die Zeit. Bei ausreichender
+[Munition](#artilleriemunition) feuert eine volle schwere Batterie im
+Trommelfeuer alle **15 Spielsekunden**. Jede Haubitze lädt 30 Sekunden nach.
+Die Leiste zeigt den nächsten Schuss oder den Wartegrund. Sind mehrere
+Batterien beteiligt, verteilt das Spiel ihre Schüsse auf freie Zeitpunkte.
 
 ### Bewegung und Stellung
 
@@ -1989,11 +1989,11 @@ Trupps gezielt nachzubestellen.
 
 Jede Kaserne und Waffenfabrik hat eine eigene Zeile. Der Balken und die
 Sekunden zeigen zunächst den Gebäudebau und danach die jeweils laufende
-Einheit, auch wenn du etwas anderes auswählst. Bei **+5** beginnt der
-Balken für jede der fünf Einheiten neu. Fehlt Nachschub oder ist der
+Einheit, auch wenn du etwas anderes auswählst. Der Balken beginnt für
+jeden Trupp und jedes Geschütz neu. Fehlt Nachschub oder ist der
 Ausgang blockiert, steht dort der Grund für die Verzögerung.
 
-![Bei ausgewähltem HQ zeigt die Kaserne noch vier Sekunden für den Pionier und die Waffenfabrik sechs Sekunden für die leichte Artillerie.](screenshots/spiel/produktion.png)
+![Bei ausgewähltem HQ zeigt die Kaserne noch vier Sekunden für den Pionier und die Waffenfabrik sechs Sekunden für das erste Geschütz der leichten Batterie.](screenshots/spiel/batterien-produktion.png)
 
 | Taste | Auswahl | Funktion im Spiel |
 | --- | --- | --- |
@@ -2102,7 +2102,7 @@ Die Tasten, Reichweiten, Kosten und Feueraufträge gelten für beide Seiten.
 | **8** | Schwere Artillerie · schwere Haubitze | BL 6-inch 26 cwt Howitzer | 15 cm sFH 13 L/14 |
 
 Die Bedienmannschaft gehört zur Waffe. Mit einem Befehl verlegst du
-das ganze Geschütz. Die Trümmer eines Geschützes verschwinden nach
+die ganze Batterie. Die Trümmer eines Geschützes verschwinden nach
 kurzer Zeit. Ein zerstörtes MG-Nest bleibt als Deckung auf der Karte.
 [Bilder und historische Einordnung](Somme-1916.md#mg-und-artillerie-im-juli-1916)
 
@@ -2111,34 +2111,63 @@ kurzer Zeit. Ein zerstörtes MG-Nest bleibt als Deckung auf der Karte.
 **Umschalt + N** öffnet die Vorschau. Die Fabrik braucht vier freie Felder
 im Quadrat. Halte an der markierten Torseite mindestens eine Ausfahrt frei.
 Nach zwölf Sekunden kannst du die Fabrik auf jedem ihrer vier Felder auswählen.
-**6**, **7** und **8** bestellen leichte, Feld- und schwere Artillerie.
-Jede Fabrik hat eine eigene Warteschlange mit **+1**, **+5** und **+10**.
-Abrechnung und Storno funktionieren wie in der Kaserne. Ist das Tor blockiert,
-bleibt das fertige Geschütz ohne weitere Kosten im Werk.
+Mit **6**, **7** oder **8** bestellst du jeweils eine ganze Batterie.
+**+1**, **+5** und **+10** zählen Batterien. Pro Seite sind zehn Nummern
+verfügbar. Laufende Bestellungen reservieren ihre Nummer bereits.
 
-![Die Waffenfabrik zeigt den Munitionsbedarf pro Schuss. Unten wartet die schwere Artillerie auf Nachschub.](screenshots/spiel/waffenfabrik.png)
+| Taste | Batterie | Sollstärke | Nachschub | Bauzeit bei freier Ausfahrt | Munition je vollständigem Feuerstoß |
+| --- | --- | --- | ---: | ---: | ---: |
+| 6 | Leichte Batterie | 4 Feldkanonen | 480 | 28 s | 4 |
+| 7 | Feldbatterie | 3 Feldhaubitzen | 465 | 27 s | 6 |
+| 8 | Schwere Batterie | 2 schwere Haubitzen | 1.260 | 24 s | 8 |
+
+Die Fabrik baut und bezahlt ein Geschütz nach dem anderen. Schon das erste
+gehört zur Batterie. Die Warteschlange zeigt die Nummer und die noch
+fehlende Stückzahl. Bei blockiertem Tor wartet das fertige Geschütz im
+Werk. Rechtsklick oder **×** storniert den offenen Rest der Bestellung.
+
+**Batterie auffüllen.** Nach Verlusten behält die Batterie ihre Nummer,
+solange mindestens ein Geschütz übrig ist. Wähle die Batterie und unter
+**Mehr** den Befehl **Batterie auffüllen**. Eine fertige eigene Waffenfabrik
+liefert die fehlenden Geschütze. Bereits bestellter Ersatz zählt mit.
+
+**Batterie zusammenführen.** Wähle mit **Umschalt** mehrere geschwächte
+Batterien desselben Typs. Unter **Mehr** zeigt der erste Klick auf
+**Batterie zusammenführen** die verbleibende Nummer, Stärke und den Auftrag.
+Klicke zum Bestätigen erneut. Die stärkere Batterie behält ihren Auftrag und
+ihre Folgebefehle, bei Gleichstand die mit der kleineren Nummer. Die anderen
+Nummern werden frei. Übernommene Geschütze stellen ihr Feuer ein und fahren
+zur neuen Stellung. Schäden, Nachladezeiten und Vorräte bleiben erhalten.
+
+Zwei Feldbatterien mit **2/3** und **1/3** ergeben eine volle Batterie.
+Zweimal **2/3** wäre zu viel. Fehlt ein Fahrweg, wartet eine abgebende
+Batterie auf Ersatz oder würde die Sollstärke einschließlich bestelltem
+Ersatz überschritten, bleiben alle bisherigen Aufträge erhalten.
+
+![Die Waffenfabrik zeigt Stärke, Kosten und Bauzeit jeder Batterie. Die beiden schweren Haubitzen von B1 warten auf Nachschub.](screenshots/spiel/batterien-fabrik.png)
 
 Ohne eigenen Befehl verteilen sich die Geschütze hinter dem eigenen Graben.
 Ist die vordere Linie abgeschnitten, nutzen sie erreichbare Plätze hinter der
 weiter hinten gelegenen Linie. Ein **Rechtsklick** auf freien Boden verlegt
-die Auswahl mit halber Infanteriegeschwindigkeit. Gräben einschließlich
+die Batterien mit halber Infanteriegeschwindigkeit. Die Geschütze beziehen
+freie Stellungen um das gewählte Ziel. Gräben einschließlich
 Leitern und Einbruchstellen, Trichter und die Talsenke sind gesperrt.
 
 Geschütze feuern nur auf Befehl. **Angreifen** (**F**) nimmt das Feld
 eines sichtbaren Gegners in Reichweite unter Feuer. Findet keines der
-gewählten Geschütze ein Ziel, öffnet sich die Zielwahl für **Dauerfeuer**.
+gewählten Geschütze ein Ziel, öffnet sich die Zielwahl für **Trommelfeuer**.
 Klicke auf der Karte oder Minikarte ein Feld in Reichweite an. Mit
 **Esc** oder Rechtsklick bleibt der bisherige Auftrag erhalten.
 Bei einer gemischten Auswahl wählst du unter **Mehr** den Befehl
 **Angriff · Artillerie**, um nur die Geschütze zu beauftragen.
 **Umschalt + F** lässt dich auch bei sichtbaren Gegnern ein **verdecktes
 Feld** wählen. **Alt + Rechtsklick** auf Karte oder Minikarte startet das
-Dauerfeuer sofort. Hast du auch andere Einheiten markiert, erhalten nur die
+Trommelfeuer sofort. Hast du auch andere Einheiten markiert, erhalten nur die
 Geschütze den Befehl. Das Ziel bleibt dieselbe Koordinate.
 Feindbewegungen im Sichtnebel werden dabei nicht angezeigt. Reichweite,
 Mindestabstand, Munitionsvorrat und Schutz des gegnerischen HQ gelten weiter.
 
-**I** wählt eine Linie. **Dauerfeuer**,
+**I** wählt eine Linie. **Feuerstoß**,
 **Trommelfeuer**, **Sperrfeuer** und **Feuer einstellen** stehen direkt
 in der Leiste.
 Ein Feuerauftrag beendet die Fahrt nach dem aktuellen Schritt. Erst im
@@ -2163,9 +2192,10 @@ durch eine Sperre oder einen Umweg verschieben.
 | Schwere Artillerie | 4 | 8 |
 
 Beim Auswählen siehst du, wie lange der Vorrat bei voller Feuergeschwindigkeit
-ungefähr reicht. Die Schätzung zählt die ausgewählten Geschütze und alle
-anderen eigenen Geschütze mit Feuerauftrag. Künftige Lieferungen kommen
-noch hinzu. Munition wird erst beim Abschuss verbraucht.
+ungefähr reicht. Die Schätzung zählt alle eigenen Geschütze mit
+Feuerauftrag. Fehlt der Auswahl noch ein Feuerauftrag, rechnet sie die
+gewählten Geschütze dazu. Beim Feuerstoß siehst du die verbleibende
+Schusszahl und den Bedarf. Künftige Lieferungen kommen noch hinzu. Munition wird erst beim Abschuss verbraucht.
 
 Reicht der Rest für ein Geschütz nicht aus, wartet es. Andere Geschütze
 können den Rest nutzen. Mit der nächsten Lieferung geht das Feuer automatisch
@@ -2173,7 +2203,7 @@ weiter. **Alle Geschütze · Feuer aus** beendet auch wartende Aufträge.
 Nutze den Stopp vor einem eigenen Vorstoß, damit du keine nachrückenden
 Trupps triffst und für den nächsten Angriff Munition ansparst.
 
-[![Die Feldartillerie in Pozières wartet 16 Sekunden auf Munition. Die Befehlsleiste zeigt den laufenden Auftrag und die Schusskosten.](screenshots/spiel/kontext-feuerpause.png)](screenshots/spiel/kontext-feuerpause.png)
+[![Die Feldbatterie B2 in Pozières wartet 16 Sekunden auf Munition für ihr Trommelfeuer. Die Befehlsleiste zeigt Auftrag und Wartegrund.](screenshots/spiel/batterien-feuerpause.png)](screenshots/spiel/batterien-feuerpause.png)
 
 *Zeige oben auf **Munition**, um unten den Zonenbonus und die Kosten je Schuss zu sehen.*
 
@@ -2342,7 +2372,7 @@ einen laufenden Auftrag ab. Ein Trupp im Haus bleibt dabei in Deckung.
 **Angreifen.** Mit **Alt (⌥) + Rechtsklick** greifen bewaffnete Fußtrupps
 auch ein leeres Haus an. Bei sichtbarer gegnerischer Besatzung genügt ein
 Rechtsklick. Sind Geschütze mit ausgewählt, befiehlt **Alt + Rechtsklick**
-nur ihnen Dauerfeuer. Nahe Einschläge können das Haus ebenfalls beschädigen.
+nur ihnen Trommelfeuer. Nahe Einschläge können das Haus ebenfalls beschädigen.
 
 **Einsturz.** Die Besatzung verliert einmalig 40 Prozent ihrer maximalen
 Lebenspunkte. Das kann einen angeschlagenen Trupp vollständig ausschalten.

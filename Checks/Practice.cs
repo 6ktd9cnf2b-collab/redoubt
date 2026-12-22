@@ -26,7 +26,7 @@ internal static class PracticeChecks
             {
                 var view = session.View;
                 Check(session.Player==side && view.UnlimitedSupply && view.Own.Length==37 &&
-                    view.Platoons.Length==3 && session.Selection.Count==0 && session.Group(0).Count==0,
+                    view.Platoons.Length==3 && session.Selection.Count==0,
                     $"Startaufstellung {map.Name} {side}");
                 foreach (var unit in view.Own)
                     foreach (var cell in unit.Area.Cells())
@@ -42,7 +42,6 @@ internal static class PracticeChecks
                 }
                 int number = side==initial ? 1 : 2;
                 session.Select(view.Members(number).Select(p=>p.Id),false);
-                Check(session.StoreGroup(0),"Gruppe speichern");
                 match.SetAutonomy(side,side==initial ? Autonomy.Manual : Autonomy.Protection);
                 session.Command(map.Zones[number-1].Cell);
                 Check(session.SwitchSide(),"Wechsel");
@@ -51,19 +50,19 @@ internal static class PracticeChecks
             for (int number=1;number<=2;number++)
             {
                 var view = session.View;
-                Check(session.RecallGroup(0) && session.Selection.SetEquals(view.Members(number).Select(p=>p.Id)) &&
+                Check(session.Selection.Count==0 &&
                     view.Platoons[number-1].Order?.Goal==map.Zones[number-1].Cell &&
                     view.Platoons.Count(g=>g.Order!=null)==1 && view.Own.Length==37,
-                    "Auftrag oder gespeicherte Gruppe bei Seitenwechsel");
+                    "Auftrag oder Auswahl bei Seitenwechsel");
                 if (number==1) session.SwitchSide();
             }
             match.Paused = true;
             Check(!session.SwitchSide(),"Seitenwechsel in Pause");
             session.Restart();
             Check(session.Player==initial && session.View.DefaultAutonomy==Autonomy.Manual &&
-                session.Selection.Count==0 && !session.RecallGroup(0) && session.View.Platoons.All(g=>g.Order==null) &&
+                session.Selection.Count==0 && session.View.Platoons.All(g=>g.Order==null) &&
                 session.SwitchSide() && session.View.DefaultAutonomy==Autonomy.Protection &&
-                !session.RecallGroup(0),"Neustart und Seitenvorgaben");
+                session.Selection.Count==0,"Neustart und Seitenvorgaben");
         }
         Console.WriteLine("Übungszüge, Befehle und Seitenwechsel auf allen Übungskarten bestanden.");
     }

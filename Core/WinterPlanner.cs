@@ -127,16 +127,18 @@ public sealed partial class Battle
             Approach(p,waypoint,focus,true);
         }
         if (delegated) return;
-        foreach(var gun in view.Own.Where(p=>p.Kind.Artillery() && !p.InTransit(view.Tick)))
+        foreach (var battery in view.Batteries)
         {
-            var aim=enemies.FirstOrDefault(e=>CanBombard(gun,Map,e.Cell) &&
+            if (battery.Guns.Any(p=>p.InTransit(view.Tick))) continue;
+            var ids=battery.Guns.Select(p=>p.Id).ToArray();
+            var aim=enemies.FirstOrDefault(e=>battery.Guns.Any(p=>CanBombard(p,Map,e.Cell)) &&
                 troops.All(p=>!p.Cell.Within(e.Cell,2)));
-            if (aim!=null && view.HasAmmunition(gun))
-                Command(view.Side,[gun.Id],aim.Cell);
-            else if (gun.Assignment is FireOrder)
-                Command(view.Side,[gun.Id],null);
-            else if (gun.Cell.X<34)
-                Relocate(view.Side,[gun.Id],new(35,17));
+            if (aim!=null && view.HasAmmunition(battery.Guns[0]))
+                Order(view.Side,ids,OrderKind.Barrage,point:aim.Cell);
+            else if (battery.Fire!=null)
+                Command(view.Side,ids,null);
+            else if (battery.Guns.All(p=>p.Cell.X<34))
+                Relocate(view.Side,ids,new(35,17));
         }
     }
 }

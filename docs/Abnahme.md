@@ -1,3 +1,23 @@
+# Artilleriebatterien · 22. Dezember 2026
+
+Auf dem Mac mit Apple M2 Pro liefen die Bildprüfungen in der fensterlosen
+Metal-Testkopie mit Forward+. Der reguläre Export durchlief die
+Paketprüfung und den Walzentest ohne Fenster.
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| Auswahl und Befehlsplanung | **B + 1**, **B + 2** und **B + 0** wählen die Batterie. Umschalt schaltet die Auswahl um. Bei freier Nummer bleibt die Auswahl auch in der Waffenfabrik erhalten. Nur **B** allein öffnet beim Loslassen die Ballonkarte. |
+| [Waffenfabrik](screenshots/spiel/batterien-fabrik.png) | Die drei Zeilen zeigen Geschützzahl, Gesamtpreis und Bauzeit. Die Warteschlange zählt die noch ausstehenden Geschütze je Batterie. |
+| Zusammenführen | Aus 2/3 und 1/3 wird eine Feldbatterie mit 3/3. Falscher Typ, Überstärke, blockierter Weg und ausstehender Ersatz der abgebenden Batterie verhindern die Übernahme. |
+| Feuerstoß über die Minikarte | Bei 1024 × 640 erreichen auf beiden Seiten zwei von drei Feldhaubitzen das Ziel. Die Vorschau nennt zwei bereite Geschütze und vier Munition. Die Batterie gibt genau zwei Schüsse ab und verbraucht vier Munition. |
+| [Trommelfeuer in Pozières](screenshots/spiel/batterien-feuerpause.png) | B2 behält das Zielfeld bei leerem Vorrat. Die Leiste zeigt die 16 Sekunden bis zur Lieferung. Danach setzt der Beschuss wieder ein. |
+| Übungen | Beide Seiten haben die Feuerwalze in Serre und das Trommelfeuer in La Boisselle durchlaufen. |
+
+Die Spielkernprüfungen stehen in [Batteries.cs](../Checks/Batteries.cs).
+Die Bedienfälle laufen mit `--walzentest`, `--abnahme`, `--spiele` und
+`--benchmark --kontextleiste --alle-karten`, für die deutsche Seite der
+Kontextprüfung zusätzlich mit `--deutsch`.
+
 # Artillerie gegen Fußtrupps · 22. Dezember 2026
 
 ## Drei Züge im Niemandsland

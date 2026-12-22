@@ -9,6 +9,7 @@ public readonly record struct Batch(Kind Kind, int Count, int? PlatoonNumber = n
     // A preparation batch belongs to the barracks and deploys no piece.
     public static readonly Stats Preparation=new("Zug aufstellen","Aufstellung",100,8,0,0,0,0);
     public Stats Stats => Plan==null ? Kind.Info() : Preparation;
+    public int BatteryNumber { get; init; }
     public PlatoonPlan? Plan { get; init; }
     public bool CanPlan => Plan!=null;
     internal bool FreeSupport => PlatoonNumber==null && Kind is Kind.Pioneer or Kind.Medic;
@@ -65,7 +66,7 @@ public sealed record TrainingLine(ImmutableArray<Batch> Batches, int? ReadyAt = 
         }
         while (index<batches.Length && !Before(batches[index])) index++;
         if (index>0 && batches[index-1] is { Plan:null } previous && job.Plan==null &&
-            previous.Kind==job.Kind && previous.PlatoonNumber==job.PlatoonNumber)
+            job.BatteryNumber==0 && previous.Kind==job.Kind && previous.PlatoonNumber==job.PlatoonNumber)
             batches=batches.SetItem(index-1,job with
                 { Count=previous.Count+job.Count, NewSlots=previous.NewSlots+job.NewSlots });
         else
@@ -83,7 +84,8 @@ public sealed partial class Battle
     public const string NeedsPlatoon = "Diesen Trupp bei einem Zug oder mit einer Zugvorlage bestellen";
 
     public string? Train(Side side, int building, Kind kind, int count = 1)
-        => Map.IsWinter ? FixedRoster : Enqueue(side,building,new(kind,count));
+        => Map.IsWinter ? FixedRoster : kind.Artillery() ? TrainBatteries(side,building,kind,count) :
+            Enqueue(side,building,new(kind,count));
 
     // School has reserved room for the whole order.
     private void QueuePlatoon(Piece post,int number,Batch[] jobs,bool continuing=false)
@@ -122,7 +124,7 @@ public sealed partial class Battle
             return false;
         var post = pieces[building];
         var batch = line.Batches[index];
-        bool remove = wholeBatch || batch.Count == 1;
+        bool remove = wholeBatch || batch.Count == 1 || batch.BatteryNumber>0;
         if (remove && index==0) RefundTraining(side,line);
         int release = remove ? batch.NewSlots : Math.Min(1,batch.NewSlots);
         var remaining = remove ? line.Batches.RemoveAt(index) :
@@ -207,7 +209,7 @@ public sealed partial class Battle
         var occupied = pieces.Values.Where(p=>p.Kind!=Kind.Biplane).OccupiedCells();
         foreach (var unit in pieces.Values) unit.Passage?.Reserve(occupied);
         if (kind.Artillery())
-            return DeployGun(post,kind,occupied);
+            return DeployGun(post,job,occupied);
         var home = post.Cell;
         Cell[] exits = [home with { Y=home.Y+1 },home with { X=home.X-1 },
             home with { X=home.X+1 },home with { Y=home.Y-1 }];

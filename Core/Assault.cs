@@ -84,6 +84,9 @@ public sealed partial class Battle
             troops.Add(pieces[unit.Id]);
         }
         MatchTrenchPositions(troops,Map.Lines[(int)view.Side],fixedSites);
+        if (bombard && foot.Length==0 && formations.Length==0)
+            return posts==0 ? "Kein Grabenfeld in Reichweite" :
+                $"Trommelfeuer · Grabenabschnitt   ·   {posts} von {group.Count(p=>p.Kind.Artillery())} in Reichweite";
         if (led+posts+troops.Count==0)
             return failure ?? "Kein Grabenabschnitt erreichbar";
         string prefix=led==0 ? "" : $"   ·   {label}";

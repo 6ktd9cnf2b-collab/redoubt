@@ -49,9 +49,40 @@ public partial class Lobby
                 Require(match.DrillAttacker==army && !match.Paused && !match.Rules.UnlimitedSupply &&
                     match.Campaign==null && session.View.Platoons.Length==1,"Aufstellung");
                 CheckDoubleTarget(active);
+                var battery=session.View.Batteries.Single();
+                Require(battery.Guns.Length==2,"Feuerwalze als eine Batterie");
+                PickByNumber(Key.Key1,prefix:Key.B);
+                Require(session.Selection.SetEquals(battery.Guns.Select(p=>p.Id)) && active.SelectedBlueprint==null,
+                    "B1 wählt beide Haubitzen");
+                Click(active.SidebarRow(1).GetCenter(),shift:true);
+                Require(session.Selection.Count==0,"Batterie über die Seitenleiste abwählen");
+                Click(active.Marker(battery.Guns[0]));
+                Require(session.Selection.Count==2,"Modell wählt gesamte Batterie");
+                active.CheckStripSelection();
+                var label=active.BatteryMarker(1);
+                Click(label);
+                Click(label,twice:true);
+                Require(session.Selection.SetEquals(battery.Guns.Select(p=>p.Id)) && session.View.Own
+                    .Where(p=>p.Kind.Artillery()).SequenceEqual(battery.Guns),"Doppelklick auf Batterieschild");
+                Press(Key.F,shift:true);
+                Click(active.ExercisePoint(Map.Zones[1].Cell));
+                Require(session.View.Batteries.Single().Guns.All(g=>g.Assignment is FireOrder
+                    { Mode:OrderKind.Barrage,Section.Length:1 }),"Umschalt + F auf ein Grabenfeld");
+                Press(Key.S);
+                Click(active.Special("Feuerstoß").GetCenter());
+                Click(active.ExercisePoint(Map.Zones[1].Cell));
+                Require(session.View.Batteries.Single().Guns.All(g=>g.Assignment is FireOrder
+                    { Mode:OrderKind.Salvo }),"Feuerstoß auf ein Feld");
+                Press(Key.S);
+                Press(Key.Escape);
                 void Button(int i) => Click(active.FireButton(i).GetCenter());
                 Button(0); Button(1); Button(2); Button(3);
                 Require(match.Rolling is { Start:40,Slow:true,Reverse:true },"Vorplanung");
+                Require(session.BeginPlan(),"Planung während des Countdowns");
+                Button(3);
+                session.FinishPlan(false);
+                Require(match.Rolling!=null && session.View.Batteries.Single().Guns.All(p=>p.Assignment is FireOrder),
+                    "Verwerfen erhält Feuerwalze");
                 Button(3);
                 Require(match.Rolling==null && session.View.Own.All(p=>p.Assignment is not FireOrder),"Widerruf");
                 Button(0); Button(0); Button(0); Button(1); Button(2);
@@ -149,9 +180,106 @@ public partial class Lobby
                 Pick(practiceSetups[1]);
                 Require(!RollingSetup && Map==Somme.SerreSections,"Freie Übung");
             }
+            Pick(start);
+            await Frame();
+            var free=game ?? throw new Exception("Freie Übung nicht gestartet");
+            free.SetProcess(false);
+            if (free.Current.Match.Paused) Press(Key.Enter);
+            CheckBatteryKeys(free);
             GD.Print($"WALZENTEST OK · {GetWindow().Size} · {GetWindow().Mode} · {DisplayServer.GetName()}");
             GetTree().Quit();
         }
         catch (Exception e) { GD.PrintErr(e); GetTree().Quit(1); }
+    }
+}
+
+public partial class Main
+{
+    internal Vector2 BatteryMarker(int number)
+    {
+        GroupMarkers();
+        return batteryLabels.Single(b=>b.Unit.Number==number).Box.GetCenter();
+    }
+    internal Rect2 BatteryManagement(bool merge) => Entry(Array.IndexOf(OpenList,merge ? mergeBatteries : refillBattery));
+}
+
+public partial class Lobby
+{
+    private void CheckBatteryKeys(Main active)
+    {
+        var session=active.Current;
+        var match=session.Match;
+        var faction=session.Player;
+        var view=session.View;
+        var site=view.Board.Cells().Where(c=>Battle.PlacementError(view,Kind.Factory,c)==null &&
+            Battle.Exits(Footprint.Site(Kind.Factory,c)).All(n=>Battle.PlacementError(view,Kind.Nest,n)==null))
+            .MinBy(c=>c.Distance(view.Map.Base(faction)));
+        Require(match.Build(faction,Kind.Factory,site)==null,"Batterietest · Fabrik errichten");
+        active._Process(Kind.Factory.Info().Seconds);
+        int factory=session.View.Own.Single(p=>p.Kind==Kind.Factory).Id;
+        session.Select([factory],false);
+        Press(Key.Key1,meta:true);
+        Press(Key.Key6,alt:true);
+        PickByNumber(Key.Key7,prefix:Key.B);
+        Require(session.Selection.SetEquals([factory]) && session.View.Training.Count==0 && active.SelectedBlueprint==null,
+            "Freies B7 oder ehemalige Gruppenbefehle starten keine Produktion");
+        Press(Key.B);
+        Require(active.SelectedBlueprint==Kind.Balloon,"B allein öffnet die Ballonkarte");
+        Press(Key.Escape);
+        for (int i=1;i<=2;i++)
+        {
+            session.Select([factory],false);
+            Press(Key.Key8);
+            active._Process(Kind.Heavy.Info().Seconds);
+            Require(session.View.Training[factory].Batches[0] is {Count:1} job && job.BatteryNumber==i &&
+                match.CancelTraining(faction,factory,0,true),"Geschwächte Batterie vorbereiten");
+        }
+        active._Process(65);
+        void SelectPair()
+        {
+            session.Select([factory],false);
+            PickByNumber(Key.Key2,prefix:Key.B);
+            Require(session.Selection.SetEquals(session.View.Batteries[1].Guns.Select(p=>p.Id)) &&
+                active.SelectedBlueprint==null,"B2 trotz ausgewählter Fabrik");
+            PickByNumber(Key.Key1,true,Key.B);
+            Require(session.Selection.Count==2,"Umschalt + B1");
+            PickByNumber(Key.Key0,prefix:Key.B);
+            Require(session.Selection.Count==2 && active.SelectedBlueprint==null,"Freies B0");
+        }
+        SelectPair();
+        Require(session.BeginPlan(),"Batterieplanung");
+        SelectPair();
+        session.FinishPlan(false);
+        void Management(bool merge)
+        {
+            if (!active.CommandsOpen) Click(active.ListButton(Main.OrderMenu.General).GetCenter());
+            Click(active.BatteryManagement(merge).GetCenter());
+        }
+        PickByNumber(Key.Key1,prefix:Key.B);
+        Management(false);
+        Require(session.View.Batteries[0].Pending==1 && match.CancelTraining(faction,factory,0,true),
+            "Ersatz über das Batteriemenü");
+        active._Process(0);
+        SelectPair();
+        Management(true);
+        Require(session.View.Batteries.Length==2,"Vorschau verändert keine Batterie");
+        Management(true);
+        Require(session.View.Batteries is [{ Number:1,Guns.Length:2 }],"B1 übernimmt B2");
+        session.Select([],false);
+        PickByNumber(Key.Key2,prefix:Key.B);
+        Require(session.Selection.Count==0,"B2 ist wieder frei");
+        PickByNumber(Key.Key1,prefix:Key.B);
+        Require(session.Selection.Count==2,"B1 nach Zusammenführung");
+        Require(match.Train(faction,factory,Kind.Heavy,9)==null,"Neun weitere Batterien");
+        active._Process(230);
+        foreach (bool planning in new[]{false,true})
+        {
+            if (planning) Require(session.BeginPlan(),"Zehnte Batterie planen");
+            PickByNumber(Key.Key0,prefix:Key.B);
+            Require(session.View.Batteries.Length==10 && session.Selection.SetEquals(
+                session.View.Batteries[9].Guns.Select(p=>p.Id)) && active.SelectedBlueprint==null,"B0 wählt Batterie 10");
+            if (planning) session.FinishPlan(false);
+        }
+        GD.Print("BATTERIEN OK · B1, B2, B0, Planung, Fabrik, Zusammenführung, Ballon");
     }
 }

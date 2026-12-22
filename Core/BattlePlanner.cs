@@ -61,14 +61,13 @@ public static partial class BattlePlanner
 
         view = game.PlanAmbush(view,difficulty,engaged);
         game.PlanTargets(view,difficulty,false,engaged,field);
-        foreach (var gun in view.Own.Where(p=>p.Kind.Artillery() && p.Ready(view.Tick) && !p.InTransit(view.Tick) &&
-            p.NextShot<=view.Tick && view.HasAmmunition(p) && !engaged.Contains(p.Id)))
+        foreach (var battery in view.Batteries)
         {
-            // The computer also needs an explicit order. Reassess targets
-            // after reloading instead of continuing on an empty field.
-            if (gun.Assignment is FireOrder)
-                game.Command(side,[gun.Id],null);
-            game.Order(side,[gun.Id],OrderKind.Attack);
+            if (battery.Guns.Any(p=>p.InTransit(view.Tick) || engaged.Contains(p.Id)) ||
+                !battery.Guns.Any(p=>view.GunReady(p) && p.NextShot<=view.Tick)) continue;
+            var ids=battery.Guns.Select(p=>p.Id).ToArray();
+            if (game.HasArtilleryTarget(view,battery.Guns)) game.Order(side,ids,OrderKind.Attack);
+            else if (battery.Fire!=null) game.Command(side,ids,null);
         }
         foreach (var (id,goal) in FlightOrders(view))
             game.Command(side,[id],goal);
@@ -397,7 +396,8 @@ public static partial class BattlePlanner
         {
             var factory = view.Own.FirstOrDefault(p=>p.Kind==Kind.Factory);
             if (factory!=null)
-                return factory.Ready(view.Tick) ? (kind,factory.Cell) : null;
+                return factory.Ready(view.Tick) && !view.Training.ContainsKey(factory.Id) &&
+                    view.Batteries.Length<Battery.Limit ? (kind,factory.Cell) : null;
             kind = Kind.Factory;
         }
         if (kind.Barrier() && view.Lines.Count>0) return null;

@@ -139,12 +139,12 @@ internal static class PozieresChecks
         bool[] mask=new bool[fog.Board.Width*fog.Board.Height];
         fog.FillVisibility(mask);
         Check(fog.Board.Cells().All(c=>mask[c.X+c.Y*fog.Board.Width]==fog.Visible(c)),"Sichtmaske");
-        Check(!fog.Visible(new(35,14)) && game.Order(Blue,[gun.Id],OrderKind.Barrage,point:new(35,14)).Contains("Dauerfeuer"),
+        Check(!fog.Visible(new(35,14)) && game.Order(Blue,[gun.Id],OrderKind.Barrage,point:new(35,14)).Contains("Trommelfeuer"),
             "Verdecktes Feld");
         int last=Get(game,sniper).LastAttack;
         Step(game,79);
         Check(Get(game,sniper).LastAttack==last && Get(game,gun).LastAttack>last &&
-            Get(game,gun).Assignment is FireOrder,"Kontaktverlust und Dauerfeuer");
+            Get(game,gun).Assignment is FireOrder,"Kontaktverlust und Trommelfeuer");
         Step(game,1);
         Check(game.Observe(Blue).Contacts.Any(p=>p.Id==target.Id),"Aufklaren");
         int Cost(BattleView v,int x,int y) => Enumerable.Range(x,4).Sum(i=>v.TravelTicks(new(i,y),new(i+1,y)));

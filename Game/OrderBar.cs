@@ -42,6 +42,10 @@ public partial class Main
                     canvas.DrawCircle(dot,3,color,false,1.8f,true);
                 }
                 break;
+            case OrderKind.Salvo:
+                canvas.DrawCircle(center,4,color);
+                canvas.DrawArc(center,9,0,Mathf.Tau,24,color,2,true);
+                break;
             case OrderKind.Barrage:
                 canvas.DrawArc(center,8,0,Mathf.Tau,24,color,2,true);
                 Stroke(-11,0,-4,0);
@@ -145,10 +149,10 @@ public partial class Main
         Scope=UnitScope.Artillery,
         Hint="Sichtbaren Gegner angreifen. Ohne Kontakt ein Feld wählen. Umschalt + F öffnet immer die freie Zielwahl."
     };
-    private static readonly OrderButton bombard = new(OrderKind.Barrage,"Dauerfeuer",Key.F,
-        "Auch verdeckte Felder wählen. Alt + Rechtsklick befiehlt nur den Geschützen Dauerfeuer.",Scope:UnitScope.Artillery);
-    private static readonly OrderButton drum = new(OrderKind.Assault,"Trommelfeuer",Key.None,
-        "Eine gegnerische Grabenlinie wählen. Die Artillerie wechselt zwischen erreichbaren Abschnitten.",Scope:UnitScope.Artillery);
+    private static readonly OrderButton bombard = new(OrderKind.Barrage,"Trommelfeuer",Key.F,
+        "Grabenabschnitt oder einzelnes Feld fortlaufend beschießen. Umschalt + F und Alt + Rechtsklick zielen immer auf ein Feld.",Scope:UnitScope.Artillery);
+    private static readonly OrderButton salvo = new(OrderKind.Salvo,"Feuerstoß",Key.None,
+        "Pro Geschütz in Reichweite einen Schuss abgeben. Danach endet der Auftrag.",Scope:UnitScope.Artillery);
     private static readonly OrderButton fireLine = new(OrderKind.FireLine,"Sperrfeuer",Key.I,
         "Linie ziehen oder zwei Punkte wählen. Das Ziel wechselt zwischen erreichbaren Feldern.",Scope:UnitScope.Artillery);
     private static readonly OrderButton cease = new(OrderKind.Stop,"Feuer einstellen",Key.None,
@@ -217,6 +221,7 @@ public partial class Main
         string label=order==blade ? BayonetLabel() :
             menu && order.Kind==OrderKind.Capture ? (Location.IsWinter ? "Ziel einnehmen" :
                 Location.TrenchVictory ? "Graben einnehmen" : "Zone einnehmen") :
+            menu && order==mergeBatteries && messageTime>0 && pendingMerge!=null ? mergeCaption! :
             menu ? order.Caption : Caption(order);
         int font=menu ? 14 : 13;
         float reserve=KeySpace(order);
@@ -230,7 +235,7 @@ public partial class Main
         float measured=interfaceFont.GetStringSize(label,fontSize:font).X;
         bool icon=menu || badge==0 && measured+28<=available;
         if (icon && !menu) available-=27;
-        if (!menu && measured>available)
+        if (measured>available)
             font=interfaceFont.GetStringSize(label,fontSize:12).X<=available ? 12 : 11;
         return new(label,font,available,reserve,badge,icon);
     }
@@ -242,6 +247,16 @@ public partial class Main
             Line(at+new Vector2(-9,9),at+new Vector2(-3,3),tint,4);
             Line(at+new Vector2(-7,-1),at+new Vector2(1,7),tint,2);
             canvas.DrawColoredPolygon([at+new Vector2(-4,1),at+new Vector2(10,-10),at+new Vector2(-1,4)],tint);
+        }
+        else if (order==refillBattery)
+        {
+            Line(at-Vector2.Right*8,at+Vector2.Right*8,tint,3);
+            Line(at-Vector2.Down*8,at+Vector2.Down*8,tint,3);
+        }
+        else if (order==mergeBatteries)
+        {
+            Arrow(at-Vector2.Right*6,1,tint);
+            Arrow(at+Vector2.Right*6,-1,tint);
         }
         else if (order==rejoin) Arrow(at,-1,tint);
         else if (order==release)
@@ -266,7 +281,7 @@ public partial class Main
         var tint=!enabled ? Patina : order.Kind switch
         {
             OrderKind.Advance=>AdvanceTint, OrderKind.Patrol=>PatrolTint, OrderKind.Cover or OrderKind.Ambush=>ShelterTint,
-            OrderKind.Attack or OrderKind.Assault or OrderKind.Barrage or OrderKind.FireLine=>Enemy,
+            OrderKind.Attack or OrderKind.Assault or OrderKind.Barrage or OrderKind.Salvo or OrderKind.FireLine=>Enemy,
             _ when order==cease || order.Action==Management.Disband=>Enemy,
             _ when order.Helper!=null=>ShelterTint, _=>Brass
         };
@@ -301,13 +316,17 @@ public partial class Main
     private string GunReserve(Piece[] guns)
     {
         if (view.UnlimitedAmmunition) return "Munition unbegrenzt";
+        var active=guns.Where(p=>p.Assignment is FireOrder).ToArray();
+        if (active.Length>0) guns=active;
         int waiting = guns.Count(g=>!view.HasAmmunition(g));
         if (waiting==guns.Length)
             return guns[0].Assignment is FireOrder first &&
                 guns.All(g=>g.Assignment is FireOrder order && order.Mode==first.Mode)
                 ? Activity(guns[0],view.Tick) : view.DeliveryBlocked ? "Keine Munition · Lieferweg gesperrt" :
                     $"Keine Munition · Lieferung in {view.DeliverySeconds} s";
-        string estimate = $"Munition für ca. {view.ReserveSeconds(session.Selection)} s";
+        if (guns.All(g=>g.Assignment is FireOrder {Mode:OrderKind.Salvo}))
+            return $"Feuerstoß · noch {guns.Length} Schuss · {guns.Sum(g=>g.Stats.AmmunitionCost)} Munition";
+        string estimate = $"Munition für ca. {view.ReserveSeconds(active.Length>0 ? null : session.Selection)} s";
         return waiting==0 ? estimate : $"{estimate}   ·   {waiting} ohne Munition";
     }
 
@@ -355,6 +374,8 @@ public partial class Main
     private void Issue(OrderButton order, int? zone = null,bool append=false)
     {
         if (Disabled(order)!=null) return;
+        if (order==mergeBatteries || order==refillBattery) { ManageBatteries(order==mergeBatteries); return; }
+        pendingMerge=null;
         if (order==cease) { StopFire(true); return; }
         if (order==release) { ReleaseSelection(); return; }
         if (order==rejoin)
@@ -384,7 +405,10 @@ public partial class Main
                 return;
             }
             if (order.Kind==OrderKind.Attack && !session.Match.HasArtilleryTarget(view,guns))
+            {
                 order=bombard;
+                fieldOnlyFire=true;
+            }
         }
         if (order.Helper is Kind helper)
         {
@@ -396,7 +420,7 @@ public partial class Main
             Manage(action);
             return;
         }
-        if (order.Kind is OrderKind.Advance or OrderKind.Patrol or OrderKind.Barrage or OrderKind.FireLine
+        if (order.Kind is OrderKind.Advance or OrderKind.Patrol or OrderKind.Barrage or OrderKind.Salvo or OrderKind.FireLine
             or OrderKind.Assault or OrderKind.Ambush)
         {
             if (!CanPlot(order.Kind.Value,list))
@@ -470,6 +494,7 @@ public partial class Main
         if (key.Keycode==bombard.Key && key.ShiftPressed)
         {
             Issue(bombard);
+            fieldOnlyFire=true;
             return true;
         }
         if (key.Keycode==fireLine.Key)
@@ -639,23 +664,19 @@ public partial class Main
             return folded ? "Seitenleiste einblenden" : "Seitenleiste ausblenden";
         if (!InSidebar(cursor))
             return null;
-        for (int i=0; i<Session.GroupCount; i++)
-        {
-            if (!GroupButton(i).HasPoint(cursor))
-                continue;
-            if (session.Group(i).Count == 0)
-                return $"Gruppe {i+1}   ·   Auswahl hier speichern   ·   Cmd + {i+1}";
-            if (ClearButton(i).HasPoint(cursor))
-                return $"Gruppe {i+1} auflösen   ·   Die Einheiten bleiben erhalten";
-            return $"Gruppe {i+1}   ·   Alt + {i+1} auswählen   ·   Doppelklick zentriert   ·   Rechtsklick neu belegen";
-        }
         if (CanConsolidate && ConsolidateButton.HasPoint(cursor))
             return "Alle eigenen Züge automatisch zusammenlegen · kleinste zuerst · Auftrag des Zielzugs bleibt · 0 Nachschub";
         if (AllButton.HasPoint(cursor))
             return "Alle einsatzbereiten mobilen Einheiten auswählen";
         int row=RowAtCursor();
         if (row<0) return null;
-        if (row<FirstBuilding)
+        if (row>=FirstBattery && row<FirstBuilding)
+        {
+            var b=BatteryRows[row-FirstBattery];
+            string pending=b.Pending>0 ? $" · {b.Pending} in Auftrag" : "";
+            return $"{b.Number}. {Battery.Name(b.Kind)} · {b.Strength}{pending} · {b.Task} · {b.Key} auswählen · Doppelklick zentriert";
+        }
+        if (row<FirstBattery)
         {
             var group=view.Platoons[row];
             if (ReinforceButton(SidebarRow(row-firstRow)).HasPoint(cursor) && view.Missing(group).Any())

@@ -83,34 +83,50 @@ public partial class Main
         if (center) CenterSelection();
     }
 
-    // Defer a lone Z until release. A digit consumes the chord even if
-    // the number is vacant, so selection never issues a capture or build.
-    private enum ZKey { Up, Held, Used }
-    private ZKey zKey;
-    private bool PlatoonShortcut(InputEvent input)
+    // A digit consumes B or Z even if the requested number is vacant.
+    private enum Chord { Up, Held, Used }
+    private Chord zKey,bKey;
+    private bool FormationShortcut(InputEvent input)
     {
-        if (Location.IsWinter && !Location.WinterExercise) return false;
         if (Stopped || input is InputEventMouseButton { Pressed:true })
         {
-            zKey=ZKey.Up;
+            zKey=bKey=Chord.Up;
             return false;
         }
         if (input is not InputEventKey { Echo:false } key) return false;
-        if (key.Keycode==Key.Z)
+        if (key.Keycode is Key.Z or Key.B)
         {
-            bool capture=!key.Pressed && zKey==ZKey.Held;
-            zKey=key.Pressed && !HasCommandModifier(key) ? ZKey.Held : ZKey.Up;
-            if (capture && !HasCommandModifier(key)) CommandKey(key);
+            bool isBattery=key.Keycode==Key.B;
+            if (!isBattery && Location.IsWinter && !Location.WinterExercise) return false;
+            ref var chord=ref (isBattery ? ref bKey : ref zKey);
+            bool tapped=!key.Pressed && chord==Chord.Held && !HasCommandModifier(key);
+            chord=key.Pressed && !HasCommandModifier(key) ? Chord.Held : Chord.Up;
+            if (key.Pressed)
+            {
+                if (isBattery) zKey=Chord.Up;
+                else bKey=Chord.Up;
+            }
+            if (tapped)
+            {
+                if (isBattery) BuildCard(Kind.Balloon);
+                else CommandKey(key);
+            }
             return true;
         }
-        if (zKey==ZKey.Up || !key.Pressed || key.Keycode==Key.Shift) return false;
+        if (zKey==Chord.Up && bKey==Chord.Up || !key.Pressed || key.Keycode==Key.Shift) return false;
         if (key.Keycode is <Key.Key0 or >Key.Key9 || HasCommandModifier(key))
         {
-            zKey=ZKey.Up;
+            zKey=bKey=Chord.Up;
             return false;
         }
-        zKey=ZKey.Used;
         int number=key.Keycode==Key.Key0 ? 10 : (int)key.Keycode-(int)Key.Key0;
+        if (bKey!=Chord.Up)
+        {
+            bKey=Chord.Used;
+            PickBattery(number,key.ShiftPressed,false);
+            return true;
+        }
+        zKey=Chord.Used;
         int row=Array.FindIndex(view.Platoons,g=>g.Number==number);
         if (row<0)
             Notify($"Zug {number} ist nicht aufgestellt");

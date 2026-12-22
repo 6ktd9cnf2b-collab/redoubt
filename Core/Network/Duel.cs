@@ -20,7 +20,7 @@ public sealed class Duel
     {
         battle=Battle.TwoPlayers(settings,seed);
         Session=new(()=>battle,player,Difficulty.Normal) { Network=this };
-        // Isolate both command selections from the local UI and saved groups.
+        // Isolate both command selections from the local UI.
         actors=[new(()=>battle,Side.Blue,Difficulty.Normal),new(()=>battle,Side.Gold,Difficulty.Normal)];
     }
 
@@ -67,7 +67,8 @@ public sealed class Duel
             foreach (var input in local ? sent : remote)
             {
                 actor.Selection.Clear();
-                actor.Selection.UnionWith(input.Ids);
+                actor.Selection.UnionWith(input.Action is PlayerAction.Target or PlayerAction.CeaseFire
+                    ? actor.View.CompleteBatteries(input.Ids) : input.Ids);
                 string? result=Stale(input) ? changed : battle.CheckCapacity(actor.Player,input) ?? input.Execute(actor);
                 if (local && result!=null) Feedback=result;
             }
@@ -119,7 +120,8 @@ public sealed partial class Battle
         int added=input.Action switch
         {
             PlayerAction.Build => 1,
-            PlayerAction.Train => input.Option,
+            PlayerAction.Train => input.Option*(((Kind)input.Value).Artillery() ? Battery.Size((Kind)input.Value) : 1),
+            PlayerAction.RefillBattery => Observe(side).Batteries.FirstOrDefault(b=>b.Number==input.Value)?.Missing ?? 0,
             PlayerAction.Recruit => input.Option%16,
             PlayerAction.Plan => input.Plan!.Roster.Length,
             PlayerAction.Reinforce => platoons[(int)side].TryGetValue(input.Value,out var group) ?
@@ -194,6 +196,17 @@ public sealed partial class Battle
         {
             w.Write(p.Id); w.Write((int)p.Side); w.Write((int)p.Kind); CellValue(p.Cell);
             w.Write(p.Health); w.Write(p.ReadyAt); CellValue(p.Target); w.Write(p.MoveAt); w.Write(p.FireAt);
+            if (p.Kind.Artillery())
+            {
+                w.Write(p.BatteryNumber);
+                w.Write(p.Assignment is GunMove { Joining:true });
+            }
+            if (p.Assignment is FireOrder fire)
+            {
+                w.Write((int)fire.Mode); w.Write(fire.Group); w.Write(fire.Count); w.Write(fire.Index); w.Write(fire.Scheduled);
+                w.Write(fire.Requested.Length);
+                foreach (var cell in fire.Requested) CellValue(cell);
+            }
             w.Write(p.ArtilleryUntil); w.Write(p.LastAttack); w.Write(p.PassingContact); w.Write(p.HoldingCover); w.Write(p.PlatoonNumber ?? -1); w.Write((int?)p.Assignment?.Kind ?? -1);
             w.Write(p.Assignment?.ReferenceId ?? -1); w.Write(p.Halted); w.Write((int)p.Preference);
             w.Write((int?)p.Override ?? -1); w.Write(p.ManualBayonet); w.Write(p.Garrisoned);
@@ -216,6 +229,7 @@ public sealed partial class Battle
             {
                 w.Write((int)batch.Kind); w.Write(batch.Count); w.Write(batch.PlatoonNumber ?? -1);
                 w.Write(batch.NewSlots);
+                if (batch.Kind.Artillery()) w.Write(batch.BatteryNumber);
                 w.Write(batch.Plan?.TakeFree ?? false);
                 if (batch.Plan!=null) foreach (var kind in batch.Plan.Roster) w.Write((byte)kind);
             }

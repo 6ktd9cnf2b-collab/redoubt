@@ -2,11 +2,18 @@ using System.Collections.Immutable;
 
 namespace Redoubt;
 
-// All three modes share the same stop command. Keep the requested mode even
+// All modes share the same stop command. Keep the requested mode even
 // when only a single field of a line or trench is within reach.
 public sealed record FireOrder(OrderKind Mode, ImmutableArray<Cell> Section, int Group, int Index)
     : Assignment(OrderKind.Barrage)
 {
+    internal ImmutableArray<Cell> Requested { get; init; } = Section;
+    internal bool Rolling { get; init; }
+    public string Label => Rolling ? "Feuerwalze" : Mode switch
+    {
+        OrderKind.FireLine => "Sperrfeuer", OrderKind.Salvo => "Feuerstoß",
+        OrderKind.Assault => "Trommelfeuer · Graben", _ => "Trommelfeuer · Feld"
+    };
     internal int Count { get; init; }
     internal int Scheduled { get; init; }
 }
@@ -38,21 +45,28 @@ public sealed partial class Battle
     private int AssignFire(IEnumerable<Piece> group, OrderKind mode, ImmutableArray<Cell> section)
     {
         var guns = new List<Piece>();
-        int id = ++fireGroup;
-        foreach (var post in group.Where(p=>p.Kind.Artillery()))
+        int id=fireGroup+1;
+        var selected=group.Where(p=>p.Kind.Artillery()).ToArray();
+        foreach (var post in selected)
         {
             var targets = section.Where(c=>CanBombard(post,Map,c)).ToImmutableArray();
             if (targets.IsEmpty) continue;
             int index = guns.Count % targets.Length;
             guns.Add(post with
             {
-                Assignment = new FireOrder(mode,targets,id,index),
+                Assignment = new FireOrder(mode,targets,id,index){Requested=section},
                 Target = mode==OrderKind.FireLine ? null : targets[index]
             });
         }
+        if (guns.Count==0) return 0;
+        fireGroup=id;
+        // Never continue firing at the previous target with the rear of a battery.
+        foreach (var post in selected)
+            if (guns.Any(p=>p.BatteryNumber==post.BatteryNumber) && !guns.Any(p=>p.Id==post.Id))
+                pieces[post.Id]=post with { Assignment=null, Target=null };
         // A new target for exactly the same group keeps every pending
         // turn, even if its period is not divisible by the number of posts.
-        if (guns.Count>0 && pieces[guns[0].Id].Assignment is FireOrder first &&
+        if (pieces[guns[0].Id].Assignment is FireOrder first &&
             first.Count==guns.Count && guns.All(p=>pieces[p.Id].Assignment is FireOrder old && old.Group==first.Group))
         {
             foreach (var post in guns)
@@ -121,9 +135,13 @@ public sealed partial class Battle
         // all missed shots at once. Schedule still respects each cooldown.
         foreach (var group in pieces.Values.Where(p=>p.Assignment is FireOrder {Count:>1} && (supplied==null || p.Side==supplied))
             .GroupBy(p=>((FireOrder)p.Assignment!).Group))
-            if (group.Count()!=((FireOrder)group.First().Assignment!).Count ||
+        {
+            var order=(FireOrder)group.First().Assignment!;
+            // A completed salvo slot is spent. Leave the other guns' turns intact.
+            if (order.Mode!=OrderKind.Salvo && group.Count()!=order.Count ||
                 afterDelivery && group.Any(p=>p.NextShot<=Tick))
                 Schedule(group.ToArray(),afterDelivery ? Tick+1 : Tick);
+        }
     }
 
     private void FireReadyGuns()
@@ -155,6 +173,11 @@ public sealed partial class Battle
         }
         var aim=order.Section[order.Index];
         Launch(post,aim,houses.GetValueOrDefault(aim)>0);
+        if (order.Mode==OrderKind.Salvo)
+        {
+            pieces[post.Id]=pieces[post.Id] with { Assignment=null,Target=null };
+            return;
+        }
         int next=(order.Index+1)%order.Section.Length;
         pieces[post.Id]=pieces[post.Id] with
         {
@@ -164,11 +187,12 @@ public sealed partial class Battle
 
     public string StopBarrage(Side side, IReadOnlySet<int>? selection = null)
     {
+        var scope=selection==null ? null : Observe(side).CompleteBatteries(selection);
         var posts = pieces.Values.Where(p=>p.Side==side && p.Assignment is FireOrder &&
-                (selection==null || selection.Contains(p.Id)))
+                (scope==null || scope.Contains(p.Id)))
             .Select(p=>p.Id).ToArray();
         return posts.Length==0 ? "Kein Feuerauftrag aktiv" :
-            Command(side,posts,null) ?? $"Feuer eingestellt   ·   {posts.Length} " +
+            ApplyCommand(side,posts,null,halt:true) ?? $"Feuer eingestellt   ·   {posts.Length} " +
                 (posts.Length==1 ? "Stellung" : "Stellungen");
     }
 }

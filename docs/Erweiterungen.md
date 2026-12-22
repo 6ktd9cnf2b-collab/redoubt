@@ -304,8 +304,9 @@ die Startseite gebunden.
    dieselbe Zielzelle und [PlanCommand](../Core/CommandTarget.cs). Die Vorschau
    sieht nur die eigene `BattleView` und verändert keine Aufträge.
    Prüfe Mischgruppen, den Abbruch und die erneute Zielprüfung beim Klick.
-   Gruppenzuordnungen und Auswahl bleiben in
-   [Groups.cs](../Core/Groups.cs) und [Session.cs](../Core/Session.cs).
+   [Session.cs](../Core/Session.cs) erweitert die Auswahl vor dem Umschalten
+   um alle Geschütze der getroffenen Batterien. B und Z lösen ihren
+   Einzelbefehl erst beim Loslassen ohne vorherige Ziffer aus.
    Aktualisiere [Tasten.txt](../Game/Tasten.txt) für die F1-Hilfe und
    erzeuge die Druckfassung mit `python3 docs/tasten.py` und ReportLab.
    Prüfe Mindestgröße, F1, F2, Neustart und einen ungültigen Gegenbefehl.
@@ -451,8 +452,8 @@ und Eröffnungen mit den regulären Starttrupps ab.
 
 ## Produktion und Bewegung
 
-Die [Seitenleiste](../Game/CommandPanel.cs) zeigt Gruppen, je eine Zeile
-pro Zug, das eigene HQ sowie Kasernen und Waffenfabriken. `VisibleRail`
+Die [Seitenleiste](../Game/CommandPanel.cs) zeigt je eine Zeile
+pro Zug und Batterie, das eigene HQ sowie Kasernen und Waffenfabriken. `VisibleRail`
 endet bei kurzen Listen unter der letzten Zeile. Verwende dieses Rechteck
 für den Rahmen, die Trefferprüfung und den Platz für Zugschilder. Die
 Kamera zentriert weiterhin auf `FieldArea`. Unter der Liste nimmt die
@@ -515,11 +516,30 @@ liefert für die Vorschau und den Auftrag dieselben kantenzusammenhängenden
 Felder. Vor jedem Baubeginn prüft `StartSection` die Belegung, das Gebiet
 und den Nachschub erneut. Jede Seite sieht nur ihre eigene Warteschlange.
 
+## Artilleriebatterien
+
+[Batteries.cs](../Core/Batteries.cs) vergibt Nummern je Seite. Eine Nummer
+bleibt belegt, solange ein Geschütz oder eine Bestellung dafür existiert.
+Bei der Aufstellung bündelt `OrganizeGuns` vorhandene Geschütze nach Seite
+und Typ. Die Waffenfabrik reserviert je Batterie einen eigenen `Batch` und
+rechnet bei Baubeginn jedes Geschütz einzeln ab. `Battery.Missing` zieht
+auch offene Lieferungen ab. [BatteryPanel.cs](../Game/BatteryPanel.cs)
+zeigt die Verbände und ruft vor dem Zusammenführen dieselbe Prüfung wie
+der Spielkern auf. Erst nach vollständiger Wegeprüfung wechseln alle
+übernommenen Geschütze die Nummer. Beim Eintreffen dürfen sie sich einem
+laufenden Feuerauftrag anschließen. Ein Feuerstoß bleibt auf die beim
+Erteilen bestimmten Teilnehmer begrenzt.
+
+`dotnet run -c Release --project Checks -- --batterien` prüft Auswahl,
+Teilreichweite, Ersatz, Ablehnungen, Folgebefehle und die Übertragung im Duell.
+Der Godot-Lauf `--walzentest` prüft auch die Tastenkürzel und die
+Bestätigung über die Befehlsleiste.
+
 ## Feueraufträge
 
 Bei **Angreifen** für Geschütze prüft `HasArtilleryTarget` mit denselben
 Kontakten und Regeln wie `AttackNearest`, ob ein Ziel erreichbar ist.
-Fehlt es, öffnet die Leiste die Feldwahl für Dauerfeuer. Erst der gültige
+Fehlt es, öffnet die Leiste die Feldwahl für Trommelfeuer. Erst der gültige
 Klick erteilt den Auftrag. Das gilt auch für **Angriff · Artillerie**
 in einer gemischten Auswahl. Der gemeinsame Angriff bleibt unverändert.
 `Session.Command` setzt **Alt + Rechtsklick** bei markierten Geschützen
@@ -533,8 +553,12 @@ geht im Duell als `OrderKind.Barrage` an die Gegenseite.
 mit `CanBombard` mindestens ein Zielfeld bleibt. Bei der Zielwahl
 entfallen Häuser mit eigener Besatzung. Die Zielvorschau und der
 Spielkern verwenden dieselbe Rasterlinie einschließlich der Endpunkte.
-`FireOrder.Mode` unterscheidet Dauerfeuer, Trommelfeuer und Sperrfeuer.
-Alle drei teilen sich den Stoppbefehl. Die zufällige Feldwahl beim
+`FireOrder.Mode` unterscheidet Trommelfeuer auf ein Feld (`Barrage`)
+oder einen Grabenabschnitt (`Assault`), Sperrfeuer (`FireLine`) und den
+Feuerstoß (`Salvo`). Übernimmt eine Batterie den Auftrag, verlieren auch
+die Geschütze außer Reichweite ihren alten Auftrag. Bei einem Feuerstoß
+endet der Auftrag pro Geschütz nach dem Abschuss. Alle Feuerbefehle
+teilen sich den Stoppbefehl. Die zufällige Feldwahl beim
 Sperrfeuer hat einen eigenen, aus dem Startwert abgeleiteten Zufallsstrom.
 
 Eigene, gegnerische und zufällige Granaten durchlaufen beim Einschlag
@@ -630,7 +654,7 @@ erst nach dem Erfassen der ursprünglichen Einsatzgruppe.
 - `dotnet run -c Release --project Checks -- --varianten` prüft die
   Erreichbarkeit, beide Seiten, Übungsziele, Zugbuch, Winterkolonne,
   MG-Ausrichtung, Durchgänge, alle vier Marschtaktiken und
-  Dauerfeuer bei verdecktem Ziel. Der Lauf ist Teil von `./pruefen.sh`.
+  Trommelfeuer bei verdecktem Ziel. Der Lauf ist Teil von `./pruefen.sh`.
 - `--variantentest --fensterstart --aufnahme=<Ordner>` prüft in Godot
   die Menüs und rendert jede Grundkarte mit den Regeln bei Zoom 2, 10
   und in der Übersicht. Die [Detailprüfung für Pozières](Pozieres.md)

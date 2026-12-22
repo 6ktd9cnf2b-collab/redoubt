@@ -77,7 +77,7 @@ public partial class Main
             {
                 bool skill=order.Helper!=null || order==blade || order==cease || order==rejoin ||
                     order==aimNest || order==autoNest || order==openWay ||
-                    order.Kind is OrderKind.Assault or OrderKind.Barrage or OrderKind.FireLine;
+                    order.Kind is OrderKind.Assault or OrderKind.Barrage or OrderKind.Salvo or OrderKind.FireLine;
                 var expected=order.Action!=null && !(group.Id==OrderMenu.General &&
                     order.Action is Management.Defend or Management.Tactic) ? OrderMenu.Platoon :
                     skill ? OrderMenu.Skills : OrderMenu.General;
@@ -166,9 +166,9 @@ public partial class Main
         cursor=previous;
 
         var rail=VisibleRail;
-        if (!rail.Encloses(FoldButton) || !rail.Encloses(GroupButton(Session.GroupCount-1)) ||
-            InField(GroupButton(0).GetCenter()) || !RenderArea.Encloses(FieldBounds))
-            throw new Exception("Karte oder Gruppenleiste verdeckt");
+        if (!rail.Encloses(FoldButton) || !rail.Encloses(AllButton) ||
+            InField(AllButton.GetCenter()) || !RenderArea.Encloses(FieldBounds))
+            throw new Exception("Karte oder Seitenleiste verdeckt");
         for (int row=0;row<Math.Min(EntryCount,RowCount);row++)
             if (!rail.Encloses(SidebarRow(row)) || !InSidebar(SidebarRow(row).GetCenter()))
                 throw new Exception($"Zeile {row+1} der Seitenleiste nicht erreichbar");
@@ -199,10 +199,8 @@ public partial class Main
         if (Commands.HasGround && Commands.Section(OrderMenu.General).Buttons.Select(b=>b.Key).ToArray()
             is not [Key.M,Key.F,Key.D,Key.S or Key.J,Key.T])
             throw new Exception("Abweichende Reihenfolge der fünf Grundbefehle");
-        if (SelectedGuns().Length>0 && Location.IsWinter)
-            CheckSection(OrderMenu.Skills,"Dauerfeuer","Sperrfeuer","Feuer einstellen");
-        else if (SelectedGuns().Length>0)
-            CheckSection(OrderMenu.Skills,"Dauerfeuer","Trommelfeuer","Sperrfeuer","Feuer einstellen");
+        if (SelectedGuns().Length>0)
+            CheckSection(OrderMenu.Skills,"Trommelfeuer","Feuerstoß","Sperrfeuer","Feuer einstellen");
         else CheckOrderLayout();
         if (ShowStances && (StanceButton(0).Position.Y<OrderBar.End.Y || StanceButton(0).Position.X<MiniMap.End.X ||
             StanceButton(Stances.Length-1).End.X>Size.X || CompactStrip && StanceButton(0).End.Y>ReinforcementCard(0).Position.Y))
@@ -342,20 +340,51 @@ public partial class Main
         ClickOrder(release);
         if (ActiveOrder(Key.V) || Disabled(release)==null) throw new Exception("Stellung nicht freigegeben");
 
-        var gun=guns.Single(p=>p.Kind==Kind.Heavy);
+        var gun=guns.First(p=>p.Kind==Kind.Heavy);
         session.Select(force.Select(p=>p.Id),false);
         ClickOrder(bombard);
         PlotPoint(goal);
-        await Shot("Dauerfeuer",gun);
-        if (Recipients(cease)!=1 || !Highlighted(bombard)) throw new Exception("Dauerfeuer fehlt");
+        await Shot("Trommelfeuer",gun);
+        if (Recipients(cease)!=SelectedGuns().Count(p=>p.Assignment is FireOrder) || !Highlighted(bombard))
+            throw new Exception("Trommelfeuer fehlt");
         ClickOrder(cease);
         if (Recipients(cease)!=0 || Disabled(cease)==null) throw new Exception("Feuer nicht eingestellt");
+        // The previous stop applied only to the heavy battery. Other batteries
+        // may also have reached the zone, depending on the side and map.
+        if (view.Own.Any(p=>p.Assignment is FireOrder)) StopFire(false);
         ResetSounds();
         Choose(null);
-        var field=guns.Single(p=>p.Kind==Kind.Field);
-        var target=view.Board.Cells().Where(c=>field.Stats.Reaches(field.Cell,c))
+        var field=guns.First(p=>p.Kind==Kind.Field);
+        var fieldGuns=guns.Where(p=>p.Kind==Kind.Field).ToArray();
+        session.Select([field.Id],false);
+        if (!Practice && Location==Somme.Maps[0])
+        {
+            // Halt the battery and start the salvo just after a delivery.
+            ClickOrder(Commands.All.Single(o=>o.Key==Key.S));
+            int untilDelivery=Battle.DeliveryTicks-view.Tick%Battle.DeliveryTicks;
+            for (int i=0;i<untilDelivery;i++) session.Match.Advance();
+            view=session.View;
+            fieldGuns=view.Own.Where(p=>p.Kind==Kind.Field).ToArray();
+            var edge=view.Board.Cells().First(c=>!view.FriendlyHouse(c) &&
+                fieldGuns.Count(p=>Battle.CanBombard(p,Location,c))==2);
+            ClickOrder(salvo);
+            cursor=MiniMap.Position+MiniMap.Size*new Vector2((edge.X+.5f)/view.Board.Width,(edge.Y+.5f)/view.Board.Height);
+            if (!PlotHint().Contains("2/3 in Reichweite · 2 bereit · 2 Schuss · 4 Munition"))
+                throw new Exception($"Vorschau Feuerstoß · {PlotHint()}");
+            int stock=view.Ammunition;
+            PlotPoint(MiniCell());
+            if (view.Ammunition!=stock || Recipients(cease)!=2)
+                throw new Exception("Teilreichweite oder Abrechnung vor Abschuss");
+            for (int i=0;i<field.Stats.Cooldown;i++) session.Match.Advance();
+            view=session.View;
+            if (view.Own.Any(p=>p.Assignment is FireOrder) || view.Own.Count(p=>p.LastAim==edge)!=2 ||
+                view.Ammunition!=stock-4)
+                throw new Exception("Feuerstoß · Abschuss, Verbrauch oder Ende");
+            GD.Print("FEUERSTOSS OK · 2/3 · 4 Munition · Minikarte");
+        }
+        var target=view.Board.Cells().Where(c=>!view.FriendlyHouse(c) && fieldGuns.All(p=>Battle.CanBombard(p,Location,c)))
             .MinBy(c=>c.Distance(goal));
-        session.Order([field.Id],OrderKind.Barrage,point:target);
+        session.Order(fieldGuns.Select(p=>p.Id),OrderKind.Barrage,point:target);
         for (int i=0;i<3*Battle.DeliveryTicks && session.View.HasAmmunition(field);i++) session.Match.Advance();
         view=session.View;
         if (Practice)
@@ -368,13 +397,13 @@ public partial class Main
             return;
         }
         await Shot("Feuerpause",field);
-        if (ArtilleryStatus!=$"Dauerfeuer · Warte auf Munition · {view.DeliverySeconds} s")
+        if (ArtilleryStatus!=$"Trommelfeuer · Feld · Warte auf Munition · {view.DeliverySeconds} s")
             throw new Exception($"Feuerpause fehlt · {ArtilleryStatus}");
         int delivery=Battle.DeliveryTicks-view.Tick%Battle.DeliveryTicks;
         for (int i=0;i<=delivery;i++) session.Match.Advance();
         view=session.View;
         await Shot("Lieferung",field);
-        if (view.Own.Single(p=>p.Id==field.Id).LastAttack!=view.Tick || !Highlighted(bombard) ||
+        if (!view.Own.Any(p=>p.Kind==Kind.Field && p.LastAttack==view.Tick) || !Highlighted(bombard) ||
             ArtilleryStatus?.Contains("Munition für ca.")!=true)
             throw new Exception($"Feuer nicht wieder aufgenommen · {ArtilleryStatus}");
     }
@@ -876,7 +905,7 @@ public partial class Lobby
         void Unchanged(bool paused)
         {
             Require(!active.ConfirmingRestart && session.Match==match && match.Tick==tick && match.Paused==paused &&
-                selected.Length>0 && session.Selection.SetEquals(selected) && session.Group(0).SetEquals(selected) &&
+                selected.Length>0 && session.Selection.SetEquals(selected) &&
                 session.View.Own.SequenceEqual(units) && active.CameraState==camera,"Stand nach Abbruch");
         }
         Press(Key.R,meta:true);
@@ -917,6 +946,6 @@ public partial class Lobby
             RestartGame();
         }
         Require(session.Match!=match && !active.ConfirmingRestart && session.View.Tick==0 &&
-            session.Group(0).Count==0 && session.Selection.Count==0,"Neustart bestätigt");
+            session.Selection.Count==0,"Neustart bestätigt");
     }
 }

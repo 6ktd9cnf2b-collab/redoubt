@@ -116,7 +116,7 @@ public sealed partial class Session
     // Only the platoon owns its route. Personal orders never cancel it.
     private static bool Busy(BattleView view,StepOrder step)
     {
-        var ids=step.Command.Ids.ToHashSet();
+        var ids=view.CompleteBatteries(step.Command.Ids);
         foreach (var group in view.Platoons)
         {
             if (!step.Formations.Contains(group.Identity)) continue;
@@ -170,7 +170,7 @@ public sealed partial class Session
     {
         var view=View;
         var command=step.Command;
-        var ids=step.Recipients(view).Where(id=>view.Own.Any(p=>p.Id==id)).ToHashSet();
+        var ids=view.CompleteBatteries(step.Recipients(view).Where(id=>view.Own.Any(p=>p.Id==id)));
         if (step.Formations.Any(id=>!view.Platoons.Any(g=>g.Identity==id)) ||
             command.Ids.Length>0 && ids.Count==0)
         {

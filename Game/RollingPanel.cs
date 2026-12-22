@@ -22,6 +22,7 @@ public partial class Main
             {
                 if (match.Rolling!=null)
                 {
+                    if (session.Planning) { Notify("Feuerwalze erst nach der Planung abbrechen"); return true; }
                     match.CancelRolling(Player);
                     Notify("Feuer eingestellt. Geschosse im Flug treffen noch ein.");
                 }
