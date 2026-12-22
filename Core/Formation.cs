@@ -117,6 +117,17 @@ public sealed partial class Battle
                 }
                 var guide = pieces[current.Leader!.Value];
                 var order = current.Order;
+                // Replacements also have to walk to a stationary formation.
+                // Keep them out of local manoeuvres until they have caught up.
+                if (order?.Task is Mission.Hold or Mission.Attack or Mission.Cover or Mission.Assault &&
+                    members.Any(p=>p.Joining))
+                {
+                    foreach (var recruit in members.Where(p=>p.Joining && p.Id!=guide.Id && Available(p) &&
+                        !p.Cell.Within(guide.Cell,4)))
+                        Assemble(recruit,guide.Cell,view,reserved);
+                    members=members.Where(p=>p.Id==guide.Id || !p.Joining ||
+                        p.Cell.Within(guide.Cell,4) || !Available(p)).ToArray();
+                }
                 if (order?.Task==Mission.Retreat && !members.Any(p=>p.PlatoonRetreat && p.Withdrawing || p.Assignment is PlatoonPause))
                     order = null;
                 if (order is { Task:Mission.Patrol, Return:Cell back } && guide.Cell==order.Goal)
@@ -330,7 +341,7 @@ public sealed partial class Battle
         var blocked = Blocked(unit,view);
         var allies = view.Own.Where(p=>p.Kind.GroundTroop() && p.Id!=unit.Id).ToArray();
         var threats = Threats(view);
-        bool Clear(Cell c) => !threats.Any(t=>t.Threatens(c));
+        bool Clear(Cell c) => !threats.Any(t=>t.Threatens(c)) && !view.Incoming.Any(s=>s.Impact.Contains(c));
         var goals = Nearby(centre,3).Where(c=>board.Open(c) && !reserved.Contains(c) &&
             !blocked.Contains(c) && Clear(c)).ToHashSet();
         var spaced = goals.Where(c=>!allies.Any(p=>Crowding(unit.Kind,c,p.Kind,p.Cell)>=3) &&
@@ -389,7 +400,8 @@ public sealed partial class Battle
         // every step. Include the whole formation and its neighbours.
         var friends = view.Own.Where(p=>p.Id!=unit.Id && p.Kind.GroundTroop() &&
             (area==null ? p.Cell.Within(unit.Cell,7) : p.Cell.Within(area.Goal,Platoon.Radius+3))).ToArray();
-        bool Allowed(Cell c) => !threats.Any(p=>p.Threatens(c));
+        bool Allowed(Cell c) => !threats.Any(p=>p.Threatens(c)) &&
+            (!unit.Joining || !view.Incoming.Any(s=>s.Impact.Contains(c)));
         int Cost(Cell c)
         {
             int cost = 0;

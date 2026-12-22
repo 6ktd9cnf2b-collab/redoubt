@@ -654,6 +654,8 @@ public partial class Main
                 return $"Gruppe {i+1} auflösen   ·   Die Einheiten bleiben erhalten";
             return $"Gruppe {i+1}   ·   Alt + {i+1} auswählen   ·   Doppelklick zentriert   ·   Rechtsklick neu belegen";
         }
+        if (CanConsolidate && ConsolidateButton.HasPoint(cursor))
+            return "Alle eigenen Züge automatisch zusammenlegen · kleinste zuerst · Auftrag des Zielzugs bleibt · 0 Nachschub";
         if (AllButton.HasPoint(cursor))
             return "Alle einsatzbereiten mobilen Einheiten auswählen";
         int row=RowAtCursor();
@@ -661,6 +663,11 @@ public partial class Main
         if (row<FirstBuilding)
         {
             var group=view.Platoons[row];
+            if (ReinforceButton(SidebarRow(row-firstRow)).HasPoint(cursor) && view.Missing(group).Any())
+            {
+                var missing=view.Missing(group).ToArray();
+                return $"Zug {group.Number} auffüllen · {ReplacementUnits(missing)} · {ReplacementCost(missing)} · {group.Order?.Label ?? "Sammeln"}";
+            }
             if (group.Leader!=null && CanEnlist)
                 return "Umschalt + Rechtsklick   ·   Gewählte Trupps diesem Zug unterstellen";
             return PlatoonDetail(group);

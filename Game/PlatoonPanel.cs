@@ -5,7 +5,7 @@ using System.Linq;
 
 public partial class Main
 {
-    internal static Rect2 PlatoonButton(Rect2 row) => new(row.End.X-31,row.End.Y-22,28,20);
+    internal static Rect2 ReinforceButton(Rect2 row) => new(row.End.X-29,row.Position.Y+5,24,28);
     private readonly System.Collections.Generic.Dictionary<int,string> progress=[];
     private BattleView? progressView;
     private string MissionProgress(Platoon group)
@@ -17,6 +17,8 @@ public partial class Main
         }
         if (progress.TryGetValue(group.Number,out var label)) return label;
         string status=group.Status(view);
+        if (view.Members(group.Number).Any(p=>p.Joining && p.Waiting))
+            return progress[group.Number]="Kein sicherer Weg";
         if (group.Leader is int id && group.Order is { } job)
         {
             var leader=view.Own.Single(p=>p.Id==id);
@@ -43,7 +45,9 @@ public partial class Main
         string info=$"{group.Number}. Zug · {MissionProgress(group)}";
         if (detached>0) info+=$" · {detached} mit Einzelauftrag";
         if (waiting>0) info+=$" · {waiting} warten auf freien Platz";
-        return info+" · Doppelklick zentriert";
+        int march=members.Count(p=>p.Joining);
+        int ordered=view.Training.Values.SelectMany(t=>t.Batches).Where(b=>b.PlatoonNumber==group.Number).Sum(b=>b.Count);
+        return $"{info} · Ist {members.Length} / Soll {group.Strength.Length} · {ordered} bestellt · {march} unterwegs";
     }
 
     private void DrawPlatoon(Platoon group,Rect2 r)
@@ -54,8 +58,16 @@ public partial class Main
         Fill(r,r.HasPoint(cursor) ? Hover : Active);
         Frame(r,selected==members.Length ? Mine : Trim);
         if (selected>0) Fill(new(pos,new Vector2(3,r.Size.Y)),Mine);
-        PlatoonText($"{group.Number}. Zug   {PlatoonCount(members.Length,selected)}",pos.X+10,pos.Y+15,11,Brass);
-        PlatoonText(MissionProgress(group),pos.X+7,pos.Y+31,11,Ivory,maxWidth:r.Size.X-14);
+        PlatoonText($"{group.Number}. Zug   {PlatoonCount(members.Length,selected,group.Strength.Length)}",pos.X+10,pos.Y+15,11,Brass);
+        bool missing=view.Missing(group).Any();
+        if (missing)
+        {
+            var button=ReinforceButton(r);
+            Fill(button,button.HasPoint(cursor) ? Hover : Slate);
+            Frame(button,Brass);
+            Text("+",button.GetCenter().X,button.GetCenter().Y+6,18,Brass,true);
+        }
+        PlatoonText(MissionProgress(group),pos.X+7,pos.Y+31,11,Ivory,maxWidth:r.Size.X-(missing ? 40 : 14));
     }
 
     private void PickPlatoon(int number,bool extend,bool center)
@@ -218,10 +230,12 @@ public partial class Main
             Text(view.Pending(group.Number,kind).ToString(),x+249,y+22,14,Patina,true);
         }
         string losses=missing.Length>0 ? $"{ReplacementUnits(missing)}  ·  {ReplacementCost(missing)}" :
-            group.Leader==null ? group.Status(view) : "Keine offenen Verluste";
+            "Soll gedeckt";
+        int moving=view.Members(group.Number).Count(p=>p.Joining);
+        if (moving>0) losses+=$" · {moving} unterwegs";
         bool retreat=group.Order?.Task==Mission.Retreat;
         bool split=group.Screen!=null || group.Bound!=null || retreat;
-        Text(losses,x,y+(split || decision!=null ? 42 : 51),13,Brass);
+        Text(losses,x,y+(split || decision!=null ? 42 : 51),moving>0 ? 12 : 13,Brass,maxWidth:r.Size.X-28);
         if (retreat)
             Text(group.Status(view),x,y+61,13,Mine);
         if (group.Screen is { } contact)

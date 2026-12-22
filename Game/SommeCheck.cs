@@ -207,8 +207,8 @@ public partial class Lobby
             Hit(places[4]);
             var map=await Open();
             var markers=map.Markers.ToArray();
-            Require(markers.Length==3 && Main.PlatoonCount(12,3)=="3/12" &&
-                Main.PlatoonCount(12,12)=="12/12" && Main.PlatoonCount(9,0)=="9/12","Serre und Teilwahl");
+            Require(markers.Length==3 && Main.PlatoonCount(12,3,12)=="3/12" &&
+                Main.PlatoonCount(12,12,12)=="12/12" && Main.PlatoonCount(9,0,10)=="9/10","Serre und Teilwahl");
             var box=markers[0].Label.GetCenter();
             Motion(box);
             await Capture("Zug");

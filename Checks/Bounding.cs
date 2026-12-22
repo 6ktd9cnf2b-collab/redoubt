@@ -235,7 +235,7 @@ internal static partial class TrafficChecks
         var lost=Start(8);
         Step(lost,side);
         int attacker=Place(lost,side.Other(),new(11,6));
-        Check(lost.SetBayonet(side.Other(),[attacker],true)==null,"Führungsausfall vorbereiten");
+        Check(lost.SetBayonet(side.Other(),[attacker],true)==null,"Ausfall des Bezugstrupps vorbereiten");
         Step(lost,side);
         Check(Group(lost) is { Leader:int successor,Order.Task:Mission.Position } && successor!=2 &&
             lost.Observe(side).Members(1).All(p=>p.Id!=2) && Group(lost).Bound?.Includes(successor)!=true,

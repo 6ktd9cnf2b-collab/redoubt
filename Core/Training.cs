@@ -222,7 +222,7 @@ public sealed partial class Battle
         var groups = platoons[(int)post.Side];
         if (job.PlatoonNumber is int number && groups.TryGetValue(number,out var group))
         {
-            pieces[id] = Attach(pieces[id],number);
+            pieces[id] = JoinFormation(pieces[id],group);
             if (group.Leader==null)
                 groups[number]=group with { Leader=id,Rally=door };
         }

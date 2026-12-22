@@ -525,6 +525,38 @@ public partial class Lobby
         RestartGame();
     }
 
+    private async Task CheckConsolidation(Main active)
+    {
+        var match=active.Current;
+        foreach (bool selected in new[]{false,true})
+        {
+            var before=match.View;
+            foreach (var (number,keep) in new[]{(1,2),(2,3),(3,7)})
+                Require(match.Match.Detach(match.Player,number,before.Members(number).Skip(keep)
+                    .Select(p=>p.Id))==null,"Verkleinerte Züge");
+            active._Process(Session.StepSeconds);
+            if (selected) Click(active.SidebarRow(0).GetCenter());
+            Require(match.Selection.Count==(selected ? 2 : 0),"Auswahl vor der Automatik");
+            await Drawn();
+            if (!selected) await Capture("Zusammenlegen");
+            Click(active.ConsolidateButton.GetCenter());
+            Require(match.View.Platoons is [{Number:3}] && match.View.Members(3).Count()==12 &&
+                match.View.Platoons[0].Identity==before.Platoons[2].Identity,
+                "Ein Klick auf Automatisch zusammenlegen");
+            await Drawn();
+            Require(active.DeckText.Contains("1+2 → 3 (Sammeln)") && active.DeckText.Contains("2 Plätze frei") &&
+                active.DeckText.Contains("0 Nachschub"),"Meldung nach der Zusammenlegung · "+active.DeckText);
+            if (!selected) await Capture("Zusammengelegt");
+            Click(active.ConsolidateButton.GetCenter());
+            await Drawn();
+            Require(active.DeckText.Contains("Mindestens zwei Züge"),"Ablehnung ohne weiteres Paar");
+            Require(match.View.Platoons is [{Number:3}] && match.View.Members(3).Count()==12,
+                "Weitere Zusammenlegung ohne passendes Paar");
+            RestartGame();
+        }
+        GD.Print("ZUSAMMENLEGEN OK");
+    }
+
     private async Task CheckExercise()
     {
         Press(Key.F1);
@@ -549,6 +581,7 @@ public partial class Lobby
         if (reference.Visible || !match.Match.Paused)
             throw new Exception("Tastenübersicht hat die Einweisung beendet");
         Press(Key.Enter);
+        await CheckConsolidation(active);
         await CheckSideSwitch(active);
         await CheckAmbush(active);
         await CheckAirfieldKey(active,false);

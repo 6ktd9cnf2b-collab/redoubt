@@ -10,7 +10,6 @@ internal sealed record PlatoonPreset(string Name,ImmutableArray<Kind> Roster);
 internal sealed class PlatoonBook
 {
     private const string FileName="user://zugvorlagen.cfg";
-    private const string Section="Züge";
     internal readonly List<PlatoonPreset> Presets =
     [
         new("Ohne Vorlage",[]),

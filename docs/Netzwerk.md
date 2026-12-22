@@ -88,6 +88,10 @@ Mit `Plan` bestellt oder ändert der Spieler eine Aufstellung von einem bis
 zwölf Trupps. `Recruit` enthält die Zugnummer und kodiert Trupptyp und Anzahl
 als `16 × Typindex + Anzahl`. `Reinforce` bestellt die offenen Sollstellen.
 `Enlist` verbindet freie Trupps mit höchstens einem bestehenden Zug.
+`Consolidate` übermittelt nur die Aktion. Der Befehl enthält weder
+Einheiten noch Zugnummern oder Ziel. Beide Seiten berechnen nach jeder
+Übernahme die möglichen Paare neu. Die Truppzahl bestimmt die Reihenfolge,
+bei Gleichstand bleibt die niedrigere Nummer erhalten.
 Entfallene Befehlsnummern bleiben frei. Beide Seiten prüfen die Form aller
 Befehle und die Berechtigung bei der Ausführung.
 

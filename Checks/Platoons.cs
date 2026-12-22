@@ -39,6 +39,7 @@ internal static partial class PlatoonChecks
     {
         OrderPlans();
         Templates();
+        Consolidation();
         Defence();
         CoveredHits();
         Membership();

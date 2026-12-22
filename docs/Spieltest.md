@@ -1,5 +1,31 @@
 # Spieltests am Mac
 
+## Züge nach Verlusten
+
+**Offene Spielprobe zu [#222](https://github.com/dr-dimitri/redoubt/issues/222).**
+Für diese Fassung liegen noch keine Beobachtungen von Testpersonen vor.
+Die [automatischen Vergleichsläufe](Abnahme.md#reorganisation-nach-verlusten--222)
+sind getrennt ausgewertet.
+
+Nach freiwilliger Zustimmung mit gleichem Startwert, gleicher Karte,
+Seite, Schwierigkeit und Aufgabe spielen lassen. Die Reihenfolge der
+Seiten zwischen Personen wechseln. Die Bedienung erklären, die
+Entscheidung nach Verlusten offenlassen.
+
+- Sobald ein Zug erstmals höchstens die Hälfte seiner Sollstärke hat,
+  Zeitpunkt, Ist und Soll, Nachschub und verfügbare Optionen festhalten.
+  Jeden Zug einmal zählen, auch wenn seine Nummer später neu vergeben wird.
+- Rückzug, Auffüllen, automatische Übernahme, Neuaufstellung und Verbleib
+  im Feld getrennt erfassen. Mehrere Entscheidungen sind möglich. Eine
+  abgelehnte Zusammenlegung mit Grund vermerken.
+- Bei Auftragsende die noch lebenden ursprünglichen Trupps auch im
+  aufnehmenden Zug zählen. Kosten, Zeit bis zur Einsatzbereitschaft,
+  Befehle, nötige Hilfestellungen und Auftragserfolg festhalten.
+- Pro Variante die Anzahl geschwächter Züge, davon zurückgezogene und
+  davon bis zum Ende mit mindestens einem Überlebenden erhaltene Züge
+  ausweisen. Auch Erhalt ohne Rückzug erfassen. Beobachtungen anonym
+  dokumentieren und von Aussagen der Spieler trennen.
+
 ## Warum steht mein Zug hier?
 
 **Offene Spielprobe zu [#196](https://github.com/dr-dimitri/redoubt/issues/196).**
@@ -15,7 +41,7 @@ erneuten Angriff festhalten, da er im Zugbuch ersetzt wird.
 - Nach der Verteidigung fragen „Welche deiner Entscheidungen hat die
   Ausgangslage verändert? Was würdest du beim nächsten Mal anders machen?“
 
-Je Verlauf Ergebnis, verfügbare Führung, Zahl der Rückkehrer, tatsächliche
+Je Verlauf Ergebnis, verfügbare Züge, Zahl der Rückkehrer, tatsächliche
 Startaufstellung und Erklärung ohne Hilfestellung anonym festhalten.
 Fehlinterpretationen und nötige Hinweise getrennt vermerken. Wenn beide
 Verläufe dieselbe Ausgangslage erzeugen, die fehlende Variante nachholen.
@@ -51,7 +77,7 @@ die passende Kombination einsetzen. Ohne `--deutsch` führt man die Briten.
 auf A, B und C. **B** verwendet die adaptive Planung. Diese Buchstaben
 bleiben der Testleitung vorbehalten. Die Bezeichnung des Grabens B gilt
 in beiden Varianten. Alle übrigen Regeln, Startwert 1916, Stufe Schwer,
-drei Züge, Autonomie „Unterstützt“ und vorgeschlagener Führungswechsel
+drei Züge und Autonomie „Unterstützt“
 sind gleich. Die optionale gelernte Zielwahl ist aus. Der Spieltest
 verändert keine Kampagnensterne und gibt im Ergebnis keinen taktischen Tipp.
 

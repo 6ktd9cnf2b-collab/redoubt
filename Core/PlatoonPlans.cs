@@ -92,7 +92,8 @@ public sealed partial class Battle
         var obstacles=FixedSites(view);
         obstacles.UnionWith(view.Contacts.Where(p=>!p.Kind.Mobile()).OccupiedCells());
         var threats=Threats(view);
-        bool Clear(Cell c) => !threats.Any(t=>t.Threatens(c));
+        bool Clear(Cell c) => !threats.Any(t=>t.Threatens(c)) && !view.Incoming.Any(s=>s.Impact.Contains(c));
+        if (!Clear(from.Cell)) return false;
         return view.Board.Route(from.Cell,to.Cell,obstacles,view.Breaches,
             reach:to.Kind==Kind.Barracks ? 1 : 0,leaveHouse:from.Garrisoned,
             enterHouse:to.Garrisoned,allowed:Clear)!=null;

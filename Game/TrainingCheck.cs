@@ -181,8 +181,8 @@ public partial class Lobby
         await Drawn();
         Require(active.BuildMenuVisible && active.BuildingMenu?.Site.Id==barracks.Id,"Kaserne über der Zeile");
         Move(Icon(1));
-        Require(active.CheckBuildMenu(Kind.Barracks).Rows==3 && match.Selection.SetEquals([factory.Id]),
-            "Kaserne mit drei Einzelangeboten bei ausgewählter Fabrik");
+        Require(active.CheckBuildMenu(Kind.Barracks).Rows==2 && match.Selection.SetEquals([factory.Id]),
+            "Kaserne mit zwei Einzelangeboten bei ausgewählter Fabrik");
         Move(menu.Bounds.End+Vector2.Right*12);
         Click(active.MiniMap.End+new Vector2(115,-10));
         Require(active.BuildingMenu==menu,"Zurück zur ausgewählten Fabrik");
@@ -387,7 +387,7 @@ public partial class Lobby
         if (match.View.Training[id].Count!=15) throw new Exception("Bestellung ohne eigene Auswahl");
         Click(active.Screen(site));
         Press(Key.Y);
-        if (match.View.Training[id].Batches[^1]!=new Batch(Kind.Medic,1))
+        if (match.View.Training[id].Batches[^1]!=new Batch(Kind.Medic,6))
             throw new Exception("Sanitäter über Kurztaste");
         Press(Key.Escape);
         GD.Print($"KASERNE OK {active.Location.Name} {match.Player}");

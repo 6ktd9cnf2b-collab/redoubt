@@ -134,9 +134,20 @@ public partial class Lobby
         var active=game ?? throw new Exception("Übung nach Verlusten");
         active.SetProcess(false);
         Press(Key.Enter);
+        var session=active.Current;
+        var start=session.View;
+        var site=start.Board.Cells().First(c=>Battle.PlacementError(start,Kind.Barracks,c)==null);
+        Require(session.Match.Build(session.Player,Kind.Barracks,site)==null,"Kaserne für Ersatz");
+        active._Process(Kind.Barracks.Info().Seconds);
         Click(active.SidebarRow(0).GetCenter());
         Click(active.Screen(exercise.Plan!.First),MouseButton.Right);
         await Capture(tag+"-Weiterführen");
+        int supply=session.View.Supply;
+        Click(Main.ReinforceButton(active.SidebarRow(0)).GetCenter());
+        Require(session.View.Pending(1,Kind.Infantry)==1 &&
+            session.View.Supply==supply-Kind.Infantry.Info().Cost &&
+            session.View.Platoons.Single().Order?.Goal==exercise.Plan.First,"Ersatz in der Zugzeile");
+        await Capture(tag+"-Ersatz");
         active._Process(exercise.Limit*Session.StepSeconds);
         await Frame();
         Require(active.Current.Result?.State==AttemptState.Solved,"Weitermarsch nach Verlusten");
@@ -149,9 +160,13 @@ public partial class Lobby
     {
         try
         {
-            await CheckStartSize();
-            if (OS.GetCmdlineUserArgs().Contains("--macbook")) await TestWindow(true);
-            if (OS.GetCmdlineUserArgs().Contains("--klein")) await TestWindow();
+            if (OffscreenTest()) await Frame();
+            else
+            {
+                await CheckStartSize();
+                if (OS.GetCmdlineUserArgs().Contains("--macbook")) await TestWindow(true);
+                if (OS.GetCmdlineUserArgs().Contains("--klein")) await TestWindow();
+            }
             void Pick(Button b) => Click(b.GetGlobalRect().GetCenter());
             Pick(exercise);
             Pick(practiceModes[1]);

@@ -61,8 +61,9 @@ Infanterie, Scharfschützen und Flammenwerfer bildest du im Zug aus.
 Zeige links auf die Zeile der **Kaserne**, um das Menü zu öffnen.
 Dort kannst du [eigene Zugvorlagen](docs/Spielhandbuch.md#zugvorlagen)
 speichern. Jede Kaserne bildet einen Zug nach dem anderen aus.
-Mit **Verluste ersetzen** im Zugmenü bestellst du alle fehlenden
-Mitglieder nach. Der Zug behält seinen Auftrag bis zum letzten Trupp.
+Mit **+** in der Zugzeile bestellst du fehlende Trupps nach. Der Zug
+behält seinen Auftrag bis zum letzten Trupp. **[Automatisch zusammenlegen](docs/Spielhandbuch.md#automatisch-zusammenlegen)**
+prüft alle eigenen Züge und löst die kleinsten geeigneten Züge zuerst auf.
 In der Übung **Nach Verlusten weiterführen** übst du, den Zug zu bewegen,
 während eine einzelne Wache ihren Posten hält.
 

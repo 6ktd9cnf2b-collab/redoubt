@@ -591,7 +591,7 @@ Die vier Bodentruppentypen suchen ab der Stufe „Schutz“ bei Gefahr erreichba
 
 **Entscheidung des Auftraggebers.** Neue Infanterie, Scharfschützen und Flammenwerfer besetzen zuerst die vorderste eigene Grabenlinie und erst danach rückwärtige Abschnitte. Ohne erreichbaren Platz warten sie in Kasernennähe und besetzen freie Plätze später selbstständig. Pioniere bleiben nach der Ausbildung in Kasernennähe. Ein gültiger Spielerbefehl beendet die automatische Verteilung.
 
-**Rückzug und Durchgang.** Beim Rückzug nutzen auf Wunsch des Auftraggebers auch Offiziere, Pioniere und Sanitäter die freien Plätze im vorderen und in den rückwärtigen Gräben. Eigene Fußtrupps dürfen beim Durchqueren gleichzeitig dasselbe Feld belegen. So bleibt eine bewachte Leiter benutzbar. Am Ziel braucht jeder Trupp einen eigenen Platz.
+**Rückzug und Durchgang.** Beim Rückzug nutzen auch Pioniere und Sanitäter die freien Plätze im vorderen und in den rückwärtigen Gräben. Eigene Fußtrupps dürfen beim Durchqueren gleichzeitig dasselbe Feld belegen. So bleibt eine bewachte Leiter benutzbar. Am Ziel braucht jeder Trupp einen eigenen Platz.
 
 Bei voller Linie sucht die Reserve auf Wunsch des Auftraggebers zuerst Deckung in Grabennähe. Bunker liegen direkt an der Linie. Bei Trichtern und stehenden Häusern entscheidet die Entfernung zum nächsten eigenen Graben. Erst wenn keine dieser Deckungen erreichbar ist, halten die Trupps ihre Stellung im Liegen. Fällt ein Trupp auf dem Rückweg, kann ein anderer schon unterwegs seinen Platz übernehmen. Die Reserve im Bunker bleibt bis zum Nachrücken, zur Räumung oder zu einem neuen Befehl dort. Die Frist von zehn Sekunden gilt für den Schutz bei Artilleriewarnung.
 

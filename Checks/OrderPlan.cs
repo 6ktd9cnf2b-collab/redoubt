@@ -12,10 +12,11 @@ internal static partial class PlatoonChecks
             game.SetAutonomy(side,level);
             var session=new Session(()=>game,side,Difficulty.Normal);
             int a=Add(game,Kind.Infantry,new(11,4),side,1);
-            int b=Add(game,Kind.Infantry,new(11,1),side);
-            int c=Add(game,Kind.Infantry,new(12,1),side);
+            int b=Add(game,Kind.Infantry,new(11,1),side,60);
+            int c=Add(game,Kind.Infantry,new(12,1),side,60);
             Require(game.Enlist(side,[a,b,c])==null,"Zug bilden");
             game.Order(side,[c],OrderKind.Stop);
+            Require(session.View.Platoons.Single().Leader==a,"Bezugstrupp vor dem Ausfall");
             var identity=session.View.Platoons.Single().Identity;
             Require(game.DirectPlatoon(side,1,job,new(16,3),zone:0)==null,"Auftrag vor Verlust");
             session.Select([a,b,c],false);

@@ -296,7 +296,7 @@ public partial class Lobby
         }
         var force = session.View;
         int count = force.Own.Count(p=>p.Kind.GroundTroop());
-        Require(force.Platoons.Length==8 && count==104, $"Großübung mit {force.Platoons.Length} Zügen und {count} Trupps");
+        Require(force.Platoons.Length==8 && count==8*Platoon.Limit, $"Großübung mit {force.Platoons.Length} Zügen und {count} Trupps");
         Press(Key.G,shift:true);
         Require(session.View.Platoons.All(g=>g.Order?.Task==Mission.Assault), "Gemeinsamer Grabenangriff");
         Press(Key.F3);

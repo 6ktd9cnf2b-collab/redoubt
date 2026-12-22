@@ -997,7 +997,9 @@ oder abwählen. Eine freie Nummer lässt deine Auswahl unverändert.
 Tippst du **Z** allein an, erteilst du beim Loslassen den Einnahmebefehl.
 
 In der Übersicht tragen dicht beieinander stehende eigene Trupps die
-Nummer ihres Zugs. Schild und Seitenleiste zeigen seine Stärke.
+Nummer ihres Zugs. Schild und Seitenleiste zeigen Ist und Soll.
+**3/4** heißt bei vollständig gewähltem Zug, dass von vier Trupps
+drei im Feld sind.
 Bei einer Teilauswahl steht **3/12** für drei ausgewählte Trupps
 von zwölf. Ein hell hinterlegtes Schild kennzeichnet den ganzen
 ausgewählten Zug. Helle Rahmen markieren die Auswahl auf der Minikarte.
@@ -1320,7 +1322,15 @@ orientiert sich der Zug an einem anderen Mitglied. Zugnummer, Taktik,
 Ziel und Folgebefehle bleiben erhalten. Du kannst auch einen Zug mit
 nur einem Überlebenden weiterführen. Erst der letzte Verlust gibt den
 Zugplatz frei. Ein späterer Zug mit derselben Nummer beginnt ohne Altaufträge.
+
 #### Verluste ersetzen
+
+Zeige in der Zugliste auf **+**, um die Kosten zu sehen. Ein Klick
+bestellt den Ersatz für diesen Zug. Der Ersatz folgt dem aktuellen
+Zugstandort. Bei **Kein sicherer Weg** wartet er, sucht nach Möglichkeit
+Deckung und prüft den Weg erneut.
+
+![Der erste Zug rückt mit drei von vier Trupps vor. Rechts in seiner Zeile steht das Plus zum Nachbestellen.](screenshots/spiel/zug-ersatz.png)
 
 Im Zugmenü siehst du Bestand, Soll, laufende Bestellungen und die
 Gesamtkosten für den Ersatz. **Verluste ersetzen** bestellt mit einem
@@ -1338,6 +1348,28 @@ Offene Aufträge für Infanterie, Scharfschützen und Flammenwerfer entfallen.
 Für eine laufende Ausbildung erhältst du wie beim manuellen Storno die
 Hälfte der Kosten zurück. Pioniere und Sanitäter in der
 Warteschlange werden als freie Einheiten fertig ausgebildet.
+
+#### Automatisch zusammenlegen
+
+Klicke in der Zugliste auf **Automatisch zusammenlegen**. Die Auswahl
+spielt keine Rolle. Das Spiel prüft alle eigenen Züge, beginnend mit
+dem kleinsten. Die Überlebenden wechseln gemeinsam zum stärksten
+passenden Zug. Bei gleicher Stärke bleibt die niedrigere Nummer erhalten.
+Nach jeder Übernahme prüft das Spiel die Lage neu. Bei zwei, drei und
+sieben Trupps wächst der Siebenerzug zuerst auf neun, dann auf zwölf.
+
+Offene Bestellungen des abgebenden Zugs, persönliche Aufträge, fehlende
+sichere Wege oder zu wenig Platz verhindern die jeweilige Übernahme.
+Das Spiel prüft dann weitere Züge. Bestellte Trupps zählen für die
+Grenze von zwölf mit. Die Überlebenden füllen passende Lücken und
+erweitern bei Bedarf das Soll. Sie behalten ihre Verwundungen und gehen
+selbst zum Zug. Die Zusammenlegung kostet keinen Nachschub.
+
+Der aufnehmende Zug behält Nummer, Auftrag, Folgebefehle und Taktik.
+Die Meldung zeigt die beteiligten Zugnummern, den übernommenen Auftrag
+und die frei gewordenen Plätze oder den Grund für die Ablehnung.
+
+![Die Züge 1 und 2 sind in Zug 3 aufgegangen. Seine zwölf Trupps sammeln sich. Zwei Zugplätze sind wieder frei.](screenshots/spiel/zug-zusammengelegt.png)
 
 #### Taktik bei Feindkontakt
 
@@ -1474,12 +1506,12 @@ den ganzen Zug. Klicke ausgehend von **Flexibel** zweimal auf
 **Zug → Taktik**. Du kannst auch während eines Marschs umschalten.
 Eine schon abgestellte Sicherung kehrt zuerst zum Zug zurück.
 
-![Erster Sprung in Serre. Links zeigt die Zugzeile „A vor · B sichert“. Im Zugmenü stehen vier vorrückende Trupps der Gruppe A und vier sichernde der Gruppe B.](screenshots/spiel/ueberschlagend.png)
+![Erster Sprung in Serre. Links zeigt die Zugzeile „A vor · B sichert“. Im Zugmenü stehen drei vorrückende Trupps der Gruppe A und vier sichernde der Gruppe B.](screenshots/spiel/ueberschlagend.png)
 
 **A rückt vor, B sichert.** A bezieht die nächsten Plätze. B bleibt
 stehen und schießt auf erreichbare Gegner. Sobald A bereit ist, rückt
-B an A vorbei und der Zug folgt bis zur vorherigen Linie. Erst
-wenn auch der Zug seinen Platz erreicht hat, beginnt der nächste
+B an A vorbei und der Bezugstrupp folgt bis zur vorherigen Linie.
+Erst wenn auch dieser Trupp seinen Platz erreicht hat, beginnt der nächste
 Wechsel. Zeige auf **Taktik**, um die Nummer des aktuellen Sprungs zu
 sehen. Beim ausgewählten Trupp steht unten **Rückt vor**, **Bereit**
 oder **Sichert**. Die Gruppen lösen sich selbst ab. Um den Zug wieder

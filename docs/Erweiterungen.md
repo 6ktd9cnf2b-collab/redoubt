@@ -398,7 +398,7 @@ aus `PassContact`.
 `TrenchSweep` speichert am Zugauftrag die verbundene Linie und die noch
 zu prüfenden Felder. Für die Suche zählen eigene Beobachter im Graben
 und die sichtbaren Kontakte der Seite. Ein neuer Verteidiger öffnet
-sein Feld wieder. Ein Ersatzoffizier übernimmt die Suche. Der Rückzug
+sein Feld wieder. Nach Verlusten setzt der übrige Zug die Suche fort. Der Rückzug
 ersetzt sie und beendet auch den Einsatz am MG. Der Gesamtrückzug
 löscht den Suchauftrag auch ohne Zug.
 
@@ -722,6 +722,19 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   `Batch.NewSlots` zählt den Teil am Ende der Bestellung, der das Soll
   erhöht. Zuerst wird Ersatz ausgeliefert. Ein Storno beginnt am Ende.
   Beim Verlust der Kaserne entfallen nur die noch offenen neuen Plätze.
+- [Consolidation.cs](../Core/Consolidation.cs) prüft alle eigenen Züge
+  bei `PlayerAction.Consolidate`. Die kleinste zulässige Quelle wechselt
+  geschlossen zum größten passenden Ziel. Bei Gleichstand bleibt die
+  niedrigere Nummer bestehen. Die abgebende `Identity` entfällt auch in
+  gemeinsamen Folgebefehlen. Der Zielzug behält seine eigenen Befehle.
+  `WithRecruits` füllt passende Lücken. Nur wenn das Soll sonst über zwölf
+  läge, werden unreservierte Lücken anderer Trupptypen umgewidmet.
+  `CanJoin` beachtet die eigene Sicht einschließlich angekündigter
+  Einschläge. `Assemble` prüft den sicheren Wiederanschluss erneut.
+  Die Gegnerplanung prüft alle acht Spielsekunden die Zusammenlegung,
+  wenn ein Zug mit höchstens sechs Trupps offene Sollstellen hat.
+  `--zuege` prüft Auswahl, Bindungen, Reservierungen und Kosten beider
+  Seiten. `--abnahme` prüft die Aktion in der Zugliste.
 - `ArrangeDefence` plant innerhalb des festen Kreises um `Order.Goal`.
   Es gelten die bekannten Hindernisse aus der eigenen `BattleView`.
   `DefenceHouse` kennzeichnet bei Zugmitgliedern einen vorübergehenden
@@ -835,11 +848,11 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Vorschau auf sechs Felder um den hinteren Bezugspunkt und schließt
   Gräben und angekündigte Einschläge aus. Die stehende Gruppe behält
   ihre Plätze und die normale Zielwahl. `PassContact` gilt hier nicht.
-- Erst nach Ankunft der vorgehenden Gruppe und des Zugs tauscht
+- Erst nach Ankunft der vorgehenden Gruppe und des Bezugstrupps tauscht
   `ArrangeBound` die Rollen. Bleibt ein Sprung acht Sekunden lang
   unvollständig, fällt der Zug auf die normale Formation zurück und
   prüft frühestens drei Sekunden später einen neuen Sprung. Einzelbefehle,
-  Führungsverlust und Herauslösen beenden einen betroffenen Sprung sofort.
+  der Ausfall des Bezugstrupps und Herauslösen beenden einen betroffenen Sprung sofort.
   Bei Annäherung an eine Kontrollzone übernimmt wieder die Zielwache.
 - `PrepareAid` reserviert Patienten vor der Bewegung. `Heal` kontrolliert
   die tatsächliche Entfernung danach. Die Entscheidung je Sichtkontakt
@@ -996,7 +1009,7 @@ Modellübergabe der freien Trupps bleibt unverändert.
 
 [SerreJournal](../Core/SerreJournal.cs) trennt den dauerhaften Bericht
 vom laufenden Gefecht. `JournalUnit.Number` bezeichnet einen fiktiven
-Trupp oder die Führung. Die interne `Piece.Id` gilt immer nur für einen
+Trupp. Die interne `Piece.Id` gilt immer nur für einen
 Einsatz. `Roster` leitet Rückkehrer, Ersatz und Ablösung in fester
 Reihenfolge aus dem ersten Abschluss ab. Diese Reihenfolge und die
 Schwellenwerte gehören zum Speicherformat. Bei Änderungen Version

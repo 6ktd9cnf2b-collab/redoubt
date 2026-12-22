@@ -29,6 +29,44 @@ diesen Schutz nicht. Ein Sanitäter kann weiterhin weder schießen noch
 einnehmen. Die Marschserie misst das Gesamtergebnis der Umstellung.
 Sie isoliert den Effekt der Druckminderung nicht.
 
+Die [fensterlose Metal-Prüfung](#messung-wiederholen) auf dem Apple M2 Pro
+lief mit 1.024 × 640 Pixeln. `--hangtest --klein --bildtest` prüfte beide
+Seiten bei Zoom 2, Zoom 10 und in der Übersicht mit und ohne Zugauswahl.
+Die Messung in `--spiele` erfasste je 120 Bilder mit drei Zügen zu zwölf
+Trupps. Bei Zoom 10 lagen die Mediane bei 5,55 und 5,54 ms (Blau und Gold),
+in der Übersicht bei 8,60 und 8,67 ms. Die Werte enthalten keine Ausgabe
+auf einem Monitor. `--zugbuchtest` prüfte beide Einsätze einschließlich
+Speichern, Laden und Wiederholen.
+
+## Reorganisation nach Verlusten · #222
+
+`--zuege` wiederholt den [Vergleich](../Checks/Consolidation.cs) mit
+Startwert 1916 auf einem Testfeld für beide Seiten. Zwei Züge mit je
+sechs Infanterietrupps verlieren im ersten Schritt je einen Trupp durch
+MG-Feuer. Danach entfällt der Beschuss. Ein Organisationsbefehl und
+ein Positionsauftrag genügen in jedem Lauf. Die Zeiten laufen ab dem
+Verlust und enthalten die Wege. Vier Simulationsschritte entsprechen
+einer Sekunde.
+
+| Entscheidung | Nachschub | Einsatzbereit | Am Ziel | Überlebende | Aufträge erfüllt |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Einen Trupp für Zug 1 ersetzen | 28 | 7 s | 19,5 s | 10/10 | 2/2 |
+| Zug 2 automatisch in Zug 1 eingliedern | 0 | 1,25 s | 10,75 s | 10/10 | 2/2 |
+| Sechs Trupps als Zug 3 aufstellen | 268 | 32 s | 54,75 s | 10/10 | 2/2 |
+
+Einsatzbereit bedeutet hier mindestens sechs angeschlossene Trupps eines
+Zugs im Radius von sechs Feldern um seinen Sammelpunkt. Am Ziel muss
+auch der Bezugstrupp das Feld (22, 8) erreicht haben. Bei den Überlebenden
+zählen nur die zehn Trupps nach dem ersten Beschuss. Beide Seiten lieferten
+dieselben Werte. Beim Zusammenlegen wurde ein Zugplatz frei, beim Neubau
+einer zusätzlich belegt. Die 1.280 Marschläufe blieben gegenüber #221
+unverändert.
+
+Der kurze freie Weg begünstigt hier die Zusammenlegung. Bei weiteren
+Angriffen oder blockierten Wegen können andere Entscheidungen sinnvoll
+sein. Wie häufig Spieler ihre Züge retten, bleibt in der
+[Spielprobe](Spieltest.md#züge-nach-verlusten) zu erheben.
+
 Die folgenden älteren Abnahmen beschreiben den jeweiligen damaligen Stand.
 
 # Einheitensteuerung und Zugschilder · 22. Dezember 2026

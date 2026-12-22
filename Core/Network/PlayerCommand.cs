@@ -7,7 +7,7 @@ public enum PlayerAction
     Target, Order, Assist, Retreat, CeaseFire, Release, Dismantle,
     Build, Line, Posture, Bayonet, Autonomy, Train=13, Recruit,
     Cancel, Plan=17, Enlist=19, Detach, Defend, Tactic, Recall,
-    Reinforce=25, Disband, AimNest=28, OpenPassage, Rejoin
+    Reinforce=25, Disband, AimNest=28, OpenPassage, Rejoin, Consolidate
 }
 
 public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=0,
@@ -51,7 +51,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
                 _ => false
             },
             PlayerAction.Assist => count>0 && cells==1 && (Kind)Value is Kind.Pioneer or Kind.Medic && Option==0,
-            PlayerAction.Retreat => count==0 && plain,
+            PlayerAction.Retreat or PlayerAction.Consolidate => count==0 && plain,
             PlayerAction.CeaseFire => Value==(count==0 ? 0 : 1) && Option==0,
             PlayerAction.Rejoin or PlayerAction.Release or PlayerAction.Enlist => count>0 && plain,
             PlayerAction.Dismantle => count==1 && plain,
@@ -115,6 +115,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             case PlayerAction.Tactic: return battle.SetTactic(side,Value,(MarchTactic)Option);
             case PlayerAction.Recall: return battle.RecallScreen(side,Value);
             case PlayerAction.Reinforce: return battle.Reinforce(side,Value);
+            case PlayerAction.Consolidate: return actor.Consolidate();
             case PlayerAction.Disband: return battle.Disband(side,Value);
             default: throw new InvalidDataException();
         }

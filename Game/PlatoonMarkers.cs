@@ -6,13 +6,13 @@ using Side = Redoubt.Side;
 
 public partial class Main
 {
-    internal readonly record struct PlatoonMarker(int Number, int Count, int Selected, int Total,
+    internal readonly record struct PlatoonMarker(int Number, int Count, int Selected, int Total, int Strength,
         Vector2 Center, Rect2 Label);
     internal readonly List<PlatoonMarker> Markers=[];
     private readonly HashSet<int> clustered=[];
 
-    internal static string PlatoonCount(int total,int selected) => selected>0 && selected<total ?
-        $"{selected}/{total}" : $"{total}/{Platoon.Limit}";
+    internal static string PlatoonCount(int total,int selected,int strength) => selected>0 && selected<total ?
+        $"{selected}/{total}" : $"{total}/{strength}";
 
     private int? HoveredPlatoon => !Stopped && blueprint==null && !Targeting &&
         drag==null && OnMap(cursor) ? Markers.Where(m=>m.Label.HasPoint(cursor))
@@ -63,7 +63,7 @@ public partial class Main
             reserved.Add(label.Value);
             foreach (var p in nearby) clustered.Add(p.Id);
             Markers.Add(new(platoon.Number,nearby.Length,members.Count(p=>session.Selection.Contains(p.Id)),
-                members.Length,center,label.Value));
+                members.Length,platoon.Strength.Length,center,label.Value));
         }
     }
 
@@ -82,7 +82,7 @@ public partial class Main
         {
             bool full=mark.Selected==mark.Total;
             bool some=mark.Selected>0;
-            string label=$"{mark.Number}. Zug  ·  {PlatoonCount(mark.Total,mark.Selected)}";
+            string label=$"{mark.Number}. Zug  ·  {PlatoonCount(mark.Total,mark.Selected,mark.Strength)}";
             float width=platoonFont.GetStringSize(label,fontSize:12).X+14;
             var box=new Rect2(mark.Label.GetCenter()-new Vector2(width*.5f,10),new(width,20));
             var edge=new Vector2(mark.Center.X>box.End.X ? box.End.X : box.Position.X,box.GetCenter().Y);

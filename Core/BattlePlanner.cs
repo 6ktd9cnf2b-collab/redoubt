@@ -18,6 +18,14 @@ public static partial class BattlePlanner
         if (!game.Rules.Computer || game.Paused || game.Finished || decision%interval != 0)
             return;
         var view = game.Observe(side);
+        // Periodically reorganize depleted formations before issuing fresh orders.
+        if (decision%(8*Battle.TicksPerSecond)==0 && !game.IsLesson && view.Platoons.Length>1 &&
+            game.Campaign?.Duel!=true && game.Campaign?.Player!=side &&
+            view.Platoons.Any(g=>view.Members(g.Number).Count()<=Platoon.Limit/2 && view.Missing(g).Any()))
+        {
+            game.Consolidate(side);
+            view=game.Observe(side);
+        }
         var field=game.IsLesson || game.Campaign?.Mission.Id==Chapter.Serre ? null : game.AssessField(view,difficulty);
         HashSet<int> engaged;
         if (game.Campaign?.Mission.IsWinter==true || field?.Intercept==true)
