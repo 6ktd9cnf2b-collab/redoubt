@@ -1,5 +1,7 @@
 using Redoubt;
 
+if (args is ["--befehlsfolgen"]) { PlatoonChecks.OrderPlans(); return; }
+
 if (args is ["--pozieres-vergleich"]) { PozieresComparison.Run(); return; }
 if (args is ["--varianten"]) { VariantChecks.Run(); return; }
 if (args is ["--pozieres"]) { PozieresChecks.Run(); return; }

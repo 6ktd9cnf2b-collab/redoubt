@@ -156,7 +156,7 @@ public partial class Main
     private void ReleaseSelection()
     {
         expanded=null;
-        if (duel!=null)
+        if (duel!=null || session.Planning)
         {
             Notify(session.Submit(new(PlayerAction.Release,Units:[..session.Selection])) ?? "Freigabe vorgemerkt");
             if (AutonomyOpen) ToggleAutonomy();

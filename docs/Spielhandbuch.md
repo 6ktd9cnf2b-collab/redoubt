@@ -914,22 +914,24 @@ startet mit **30 FPS**, um Energie zu sparen. Für flüssigere Bewegungen
 kannst du **40 FPS** oder **60 FPS** wählen. Die Auswahl bleibt
 nach dem Beenden gespeichert. Spieltempo, Auflösung und Effekte bleiben gleich.
 
-1. Wähle Trupps mit Linksklick oder ziehe einen Rahmen auf. Umschalt fügt
+1. Wähle Trupps mit Linksklick oder ziehe einen Rahmen auf. Ein Doppelklick
+   auf ein Zugmitglied wählt seinen ganzen Zug. Umschalt fügt
    Trupps hinzu oder entfernt sie. Q wählt alle einsatzbereiten mobilen Einheiten.
    Eigene Fußtrupps erkennst du an vier blauen Bögen am Boden. Wählst du
    einen Trupp aus, werden die Bögen heller und breiter. In den Lücken
    zeigen vier helle Pfeilspitzen nach innen. Mit Esc hebst du die Auswahl auf.
    Geschütze und Flugzeuge zeigen die Markierung erst bei der Auswahl.
-2. Rechtsklick oder Ctrl-Klick gibt ein Ziel vor. Mit S hältst du an.
+2. Ein **Doppelklick auf ein Feld** erteilt der Auswahl denselben Auftrag
+   wie ein **Rechtsklick** oder **Ctrl-Klick**. Mit S hältst du an.
    Bewaffnete Fußtrupps kämpfen auch unterwegs und ziehen danach weiter.
    Ein Klick mit der rechten Maustaste
-   auf einen Gegner gibt dessen Feld Vorrang. Mit V hältst du die Stellung,
+   auf einen sichtbaren Gegner gibt ihm Vorrang. Mit V hältst du die Stellung,
    mit D schickst du die Trupps in die nächste freie Deckung. Zum Vorrücken
    drückst du M und klickst ein Ziel an. Für eine Patrouille drückst du U
    und klickst nacheinander zwei Punkte an.
 3. Drücke Z für die nächste erreichbare freie oder gegnerische Kontrollzone.
    Für ein bestimmtes Ziel klickst du neben **Einnehmen** auf den Buchstaben.
-   Du findest die Buchstaben für einzelne Trupps unter **Mehr**, für Zugaufträge unter **Zug**.
+   Die Buchstaben findest du bei Trupps und Zügen unter **Mehr**.
    Du startest mit 340 Nachschub und erhältst 5 pro Sekunde. Jedes eigene
    Gebiet bringt weitere 3 pro Sekunde, öffnet einen Baubereich und
    erhöht die [Munitionslieferung](#artilleriemunition) um 1.
@@ -1003,7 +1005,12 @@ ausgewählte Mitglieder von dreizehn. Ein hell hinterlegtes Schild kennzeichnet 
 ausgewählten Zug. Helle Rahmen markieren die Auswahl auf der Minikarte.
 Beim Heranzoomen siehst du wieder die Einzeltrupps.
 
-![Serre mit drei Zügen. Der zweite Zug ist vollständig ausgewählt.](Serre-Auswahl.png)
+![Drei Zugschilder mit Nummer und Stärke in Beaumont-Hamel](screenshots/spiel/zugschilder.png)
+
+In der Zugzeile steht der laufende Auftrag. Für einen Marsch zeigt sie
+die geschätzte restliche Wegzeit des Offiziers an, sofern ein Weg feststeht.
+Zeige auf die Zeile, um zu sehen, wie viele Trupps eigene Aufträge haben
+oder auf freie Plätze warten.
 
 ### Befehlsleiste
 
@@ -1015,19 +1022,6 @@ der gesamten Auswahl. Wählst du den führenden Offizier oder seinen
 ganzen Zug, siehst du darunter, wie viele Mitglieder dem Zugauftrag
 folgen und welche Marschtaktik gilt. In der unteren Reihe kannst du
 Verstärkung bestellen.
-
-![Die Kontextleiste für einen Sanitäter, eine schwere Haubitze im Dauerfeuer, einen ganzen Zug und eine gemischte Gruppe](screenshots/spiel/kontextleiste.webp)
-
-**Ein Infanterietrupp auf fünf Karten.** Vergleiche die Grabenherrschaft in
-[Pozières](screenshots/spiel/kontext-pozieres.png) und
-[Beaumont-Hamel](screenshots/spiel/kontext-beaumont.png) mit der freien
-Übung in [La Boisselle](screenshots/spiel/kontext-la-boisselle.png) und
-[Longueval](screenshots/spiel/kontext-longueval.png) sowie der Kampagne in
-[Serre](screenshots/spiel/kontext-serre.png). Das Porträt und die Befehlsreihe
-des alliierten Zugmitglieds sind in allen fünf Aufnahmen pixelgleich.
-Oben siehst du je nach Partie den Punktestand, den Seitenwechsel oder
-deinen Auftrag. Die [Abnahme](Abnahme.md#kontextleiste-auf-allen-karten--20-dezember-2026)
-enthält die Ergebnisse für beide Seiten und Fenstergrößen.
 
 Bronzefarbene Linien trennen die Befehlsgruppen. Das Tastenkürzel steht
 rechts auf der Schaltfläche. Aktive Befehle leuchten türkis. Zeige auf
@@ -1043,26 +1037,15 @@ Nach der Lieferung feuern die Geschütze selbstständig weiter.
 
 | Bereich | Was du dort findest | Menü |
 | --- | --- | --- |
-| **Allgemein** | **Vorrücken**, **Deckung**, **Stellung**, **Halt**, **Freigeben** und **Angreifen**. | **Mehr** enthält zusätzliche Einzelbefehle, die Zielbuchstaben und bei gemischter Auswahl Befehle für einzelne Truppengattungen. |
-| **Spezialfähigkeiten** | Zum Beispiel **Versorgen** beim Sanitäter, **Reparieren** beim Pionier, **Hinterhalt** und **Bajonett** bei der Infanterie oder die Feuerbefehle der Artillerie. | **Weitere** zeigt die übrigen Fähigkeiten der ausgewählten Trupps. |
-| **Offizier** | **Position**, **Verteidigen**, **Patrouille**, **Einnehmen** und **Rückzug** für den Zug. | Unter **Zug** wählst du Zielbuchstaben und Marschtaktik und verwaltest den Verband. Bei Teilauswahl heißt das Menü **Zug verwalten**. |
+| **Grundbefehle der Fußtrupps** | **Vorrücken**, **Angreifen**, **Deckung**, **Halten**, **Rückzug** bleiben an festen Plätzen. Nach einem Halt steht dort **Fortsetzen**. | Unter **Mehr** findest du **Stellung**, **Patrouille**, **Einnehmen** mit Zielbuchstaben und je nach Auswahl **Hinterhalt**, **Verteidigen** oder Teilbefehle. |
+| **Spezialfähigkeiten** | Zum Beispiel **Versorgen**, **Reparieren**, **Graben stürmen**, **Bajonett** oder die Feuerbefehle der Artillerie. | **Weitere** zeigt die übrigen Fähigkeiten. |
+| **Zug** | Hier verwaltest du den Verband und änderst seine Marschtaktik. | Mit **Zurück zum Zug** beendest du den persönlichen Auftrag eines ausgewählten Untergebenen. Ein besetztes Haus verlässt du vorher mit **E**. |
 
-**Welches Ziel?** Öffne **Mehr** oder **Zug** und wähle bei **Zone einnehmen**
-oder **Graben einnehmen** den Buchstaben. Im HQ-Gefecht stehen **A** und
-**B** zur Wahl, in der Grabenherrschaft **A**, **B** und **C**.
-Bei **Wechselnde Front** zeigt die Kopfzeile, welcher der drei Gräben
-gerade zählt. In Serre gibt es je nach Aufgabe zwei Zonen oder drei
-Grabenabschnitte.
-
-**Wer marschiert?** Bei einzelnen Trupps steht **M** für **Vorrücken**.
-Wählst du den führenden Offizier allein oder seinen ganzen Zug, steht
-**M** für den Zugauftrag **Position**. Klicke dann mit links auf das Ziel.
-**Esc** oder Rechtsklick bricht die Vorschau ab. Ohne aktive Zielwahl
-erteilt ein **Rechtsklick** auf freien Boden denselben Zugauftrag.
-Das geht auch, wenn neben dem Ziel noch ein Befehlsmenü offen ist.
-Auch **Patrouille**, **Einnehmen** und **Rückzug** wechseln mit dem Empfänger
-den Bereich. Bei einem Untergebenen erreichst du die Verteidigung des
-ganzen Zugs über **Zug verwalten → Gebiet verteidigen**.
+**Wer marschiert?** Drücke **M** und klicke mit links auf ein Feld. Bei
+einem Offizier oder ganzen Zug wird daraus ein Positionsauftrag. Mehrere
+vollständig ausgewählte Züge behalten ihre eigene Führung und verteilen
+sich auf benachbarte Ziele. Persönliche Aufträge der Untergebenen
+bleiben bestehen. **Esc** oder Rechtsklick bricht die Zielwahl ab.
 
 **Wie viele folgen?** Die Zahl auf einer Schaltfläche zeigt, wie viele
 Einheiten der Befehl anspricht. Bei wenig Platz findest du die Zahl im
@@ -1074,20 +1057,63 @@ persönlichen Auftrag hat.
 
 **Zug und Geschütze zusammen.** Die vier Feuerbefehle bleiben direkt
 erreichbar. Klicke auf **Trommelfeuer** und einen Graben, dann auf
-**Position** und das Ziel für den Zug. Die weiteren Zugaufträge findest
-du bei dieser Auswahl unter **Zug**.
+**Vorrücken** und das Ziel für den Zug.
 
 **Auswahl aufheben.** Mit **Esc** wählst du eine einzelne Einheit oder
 die ganze Gruppe ab. Die Trupps führen ihre Aufträge weiter aus. Ist ein
 Befehlsmenü, eine Bauvorschau oder eine Zielwahl aktiv, beendet **Esc**
 zuerst diesen Schritt. Drücke dann erneut **Esc**, um die Auswahl aufzuheben.
 
-Auf der Karte zeigt das Symbol am Mauszeiger, was ein **Rechtsklick**
-oder **Ctrl-Klick** an dieser Stelle bewirkt. Über einem freien Haus
-steht beispielsweise **Besetzen**, mit gedrückter **Alt**-Taste
-**Angreifen**. Bei einer gemischten Auswahl weist **+ Verlegen** auf
-die zusätzliche Bewegung der Geschütze hin. Ob der Weg frei ist, prüft
-das Spiel beim Erteilen des Auftrags.
+### Direkt auf der Karte befehlen
+
+Wähle einen Trupp oder Zug aus. Am Mauszeiger siehst du die Aktion,
+die Zahl der Empfänger und beim Marsch eine geschätzte Wegzeit für
+einen Trupp. **Rechtsklick**, **Ctrl-Klick** und **Doppelklick auf ein Feld**
+geben denselben Zielbefehl. Auf einem eigenen Zugmitglied wählt der
+Doppelklick dessen Zug. Zum Versorgen und Reparieren nutzt du den Rechtsklick.
+
+| Ziel | Auftrag |
+| --- | --- |
+| Freier Boden | Vorrücken. **+ Verlegen** zeigt an, dass ausgewählte Geschütze mitziehen. |
+| Eigener intakter Graben oder Granattrichter | Stellung beziehen oder in Deckung gehen. |
+| Gegnerische Grabenlinie | Mit freien Sturmtrupps erstürmen. |
+| Sichtbarer Gegner | Diesen Gegner angreifen. |
+| Freies Haus | Besetzen. Mit **Alt** angreifen. Mitgewählte Geschütze erhalten mit **Alt** Dauerfeuer. |
+| Zielraute | Mit geeigneten Trupps das Gebiet einnehmen. |
+| Verwundeter eigener Trupp | Mit genau einem ausgewählten Sanitäter versorgen. |
+| Beschädigte Stellung oder Ballon | Mit Pionieren reparieren. |
+
+**Kreismenü.** Halte die rechte Maustaste oder Ctrl und die linke
+Maustaste auf dem Zielfeld gedrückt. Ziehe zum gewünschten Symbol und
+lass los. Das ursprüngliche Feld bleibt das Ziel. Bei einer Patrouille
+wählst du noch den zweiten Punkt. Lass in der Mitte los oder drücke
+**Esc**, um abzubrechen.
+
+![Das Kreismenü mit markiertem Befehl Halten](screenshots/spiel/kreismenue.png)
+
+### Taktische Pause und Befehlsfolgen
+
+Drücke im **Einzelspiel** die **Leertaste** und wähle **Befehle planen**.
+Du kannst bei stehender Spielzeit zwischen Trupps und Zügen wechseln.
+In gewerteten Übungen zählt die Planung als Hilfe.
+
+1. Gib ein Ziel vor. Für einen weiteren Wegpunkt halte beim Rechtsklick
+   oder Doppelklick **Umschalt** oder schalte oben **Anhängen** ein.
+   Die Nummern auf der Karte gehören zur aktuellen Auswahl. Auf einem
+   eigenen Offizier bleibt **Umschalt + Rechtsklick** dem Unterstellen vorbehalten.
+2. **Zurück** entfernt den letzten geplanten Befehl. **Verwerfen**
+   verwirft den Entwurf und setzt das Spiel mit den bisherigen Aufträgen fort.
+3. **Weiter** oder die **Leertaste** übernimmt den Plan. Folgebefehle warten,
+   bis der laufende Auftrag abgeschlossen ist. Eine Patrouille läuft
+   endlos. Um sie abzulösen, gib einen neuen direkten Befehl.
+
+Auch bei laufender Spielzeit kannst du mit **Umschalt** Wegpunkte
+anhängen. Ein neuer direkter Befehl ersetzt die Folge seiner Empfänger.
+Ändert sich ein geplantes Ziel, kann der Auftrag entfallen.
+
+![Planung in der Kopfzeile mit zwei nummerierten Zielen](screenshots/spiel/taktische-pause.png)
+
+### Befehle und Tasten
 
 **Halt S** gilt für die gesamte Auswahl. Mit **C** oder dem Fadenkreuz
 über der Minikarte zentrierst du die Kamera auf die Auswahl.
@@ -1114,7 +1140,7 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 | Z + Ziffer | Zug auswählen | Z halten und die Nummer drücken. Die 0 steht für Zug 10. |
 | T | Rückzug | Fußtrupps gehen direkt zu ihren Plätzen im eigenen Graben. Bewaffnete Trupps feuern unterwegs weiter. Doppeldecker fliegen zurück. Feste Stellungen bleiben stehen. |
 | Umschalt + T | Gesamtrückzug | Alle eigenen einsatzbereiten Fußtrupps ziehen sich zurück, auch ohne Auswahl. Ersetzt auch persönliche Aufträge. Geschütze und Flugzeuge behalten ihre Aufträge. |
-| S | Halt | Unterbricht einen Zugauftrag und beendet markierte Einzelaufträge. Bodentrupps verteidigen sich weiter, Doppeldecker kehren zurück. |
+| S | Halten | Unterbricht einen Zugauftrag und beendet markierte Einzelaufträge. Bodentrupps verteidigen sich weiter, Doppeldecker kehren zurück. |
 | J | Freigeben | Setzt den angehaltenen Zugauftrag fort. Löst auch persönlichen Halt, persönliche Stellung oder die Verteilung nach dem Rückzug. |
 | F2 | Autonomie | Stufen 1 bis 4 für Vorgabe oder Auswahl. 0 entfernt Ausnahmen. |
 | F3 | Seite wechseln | Beim Üben ohne Computergegner die andere Seite übernehmen. |
@@ -1193,7 +1219,7 @@ du einzelne Trupps nachbestellen oder im Zugmenü [Verluste ersetzen](#verluste-
    auf die Zugzeile, um wieder direkt für den Zug zu bestellen.
 2. Für **vorhandene Trupps** genügt eine Auswahl und **Umschalt + Rechtsklick**
    auf den Offizier oder seine Zugzeile links. Alternativ markierst du
-   Offizier und Trupps gemeinsam und wählst **Zug verwalten → Zug bilden / unterstellen**.
+   Offizier und Trupps gemeinsam und wählst **Zug → Zug bilden / unterstellen**.
    Pro Offizier kannst du **bis zu zwölf Trupps** aus Infanterie,
    Scharfschützen, Flammenwerfern, Pionieren und Sanitätern kombinieren.
    Die sechs Auswahlgruppen bleiben unabhängig davon verwendbar.
@@ -1205,12 +1231,13 @@ du einzelne Trupps nachbestellen oder im Zugmenü [Verluste ersetzen](#verluste-
    die Umgebung des Offiziers. **T** befiehlt den Rückzug.
 4. Ein Doppelklick auf die Zugzeile zentriert die Kamera.
    Wähle einzelne Mitglieder auf der Karte für
-   eigene Befehle oder **Zug verwalten → Herauslösen**.
+   eigene Befehle oder **Zug → Herauslösen**.
 
 Bei **M**, **U**, **D**, **F**, **V**, **Z** und **T** entscheidet die Auswahl der Fußtrupps.
 Der Offizier allein oder der vollständige Zug erhält einen Zugauftrag.
-Markierst du den Offizier und nur einen Teil seiner Leute oder mehrere
-Züge, erhalten die gewählten Trupps Einzelaufträge. **F** spricht auch
+Bei mehreren vollständigen Zügen erhält jeder Offizier den Auftrag für
+seine Leute. Markierst du den Offizier und nur einen Teil seiner Leute,
+erhalten die gewählten Trupps Einzelaufträge. **F** spricht auch
 mitgewählte Geschütze und Flugzeuge an. Die übrigen Zugaufträge lassen
 Feueraufträge bestehen. **T** ruft auch gewählte Flugzeuge zurück.
 
@@ -1693,7 +1720,7 @@ für Handgranaten bleiben unverändert.
 
 ### Hinterhalt
 
-Wähle Infanterie und drücke **Umschalt + H** oder klicke auf **Hinterhalt**.
+Wähle Infanterie und drücke **Umschalt + H** oder wähle **Mehr → Hinterhalt**.
 Klicke auf einen grün markierten Granattrichter oder ein noch stehendes
 Dorfgebäude. Auch beschädigte Häuser und Scheunen kommen infrage. Ein
 bereits dort stehender Infanterietrupp kann sich am Platz verstecken.
@@ -1744,8 +1771,8 @@ die Gegenseite übernehmen und die Wirkung aus beiden Perspektiven prüfen.
 ### Grabenangriff und Trommelfeuer
 
 Wähle einen **Offizier** oder seinen **ganzen Zug**. Zeige auf den
-gegnerischen Graben und klicke mit der linken Maustaste auf die rot
-umrandete Linie. Mit **G** greifst du direkt den nächsten erreichbaren
+gegnerischen Graben und gib per Rechtsklick oder Doppelklick auf die rot
+umrandete Linie den Befehl. Mit **G** greifst du direkt den nächsten erreichbaren
 Graben an. **Umschalt + G** schickt alle geführten Züge mit freien
 Sturmtrupps los, auch bei leerer Auswahl. Jeder Offizier wählt dabei
 seine eigene Angriffslinie.

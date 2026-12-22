@@ -26,8 +26,8 @@ public partial class Lobby
             .Select(row=>!gun && row.StartsWith("F|") ? "F|Feind angreifen" : row),
             "T|Rückzug", "Umschalt + T|Rückzug aller Fußtrupps"];
         string[] selection=[..bindings[1].Where(row=>row.Split('|')[0] is not
-            ("X" or "Z + Ziffer" or "Zugmenü" or "Shift + Rechtsklick" or "Rechtsklick")),
-            "Rechtsklick|Ziel wählen"];
+            ("X" or "Doppelklick" or "Z + Ziffer" or "Zugmenü" or "Shift + Rechtsklick" or "Rechtsklick")),
+            "Doppelklick|Ziel wie mit Rechtsklick wählen","Rechtsklick|Ziel wählen, halten für Kreismenü"];
         string[] sites=["Ziele am Pass", "Raute A|Kehre", "Raute B|Passhöhe", "Raute C|Waldkamm",
             "Klick|Zum Ziel springen", "Rechtsklick|Ziel einnehmen"];
         string[] shelter=["Erholung", "Goldener Punkt|Wärmestube auf der Karte",
@@ -97,7 +97,8 @@ public partial class Lobby
         {
             string[] sessionKeys=[..keys[5].Where(row=>row.Split('|')[0] is not ("F3" or "R" or "Leertaste" or "Esc")),
                 "Leertaste|Verlassen oder weiterspielen","Esc|Abbrechen, abwählen oder Menü"];
-            keys=[..keys[..5],sessionKeys];
+            string[] selection=[..keys[1].Where(row=>!row.StartsWith("Umschalt + Ziel|"))];
+            keys=[keys[0],selection,..keys[2..5],sessionKeys];
         }
         var o = SheetOrigin;
         var muted = new Color("b8c5c0");
@@ -129,8 +130,8 @@ public partial class Lobby
             }
             Heading(135,"01     Auswählen und beauftragen");
             Row(192,"Klick oder Rahmen ziehen",winter ? "Wähle Trupps auf der Karte und speichere links eigene Gruppen." :
-                "Wähle Trupps auf der Karte. Links findest du Gruppen, Züge und Gebäude.");
-            Row(236,"Rechtsklick oder Ctrl-Klick","Auf den Boden klicken schickt die Auswahl dorthin.");
+                "Klick wählt einen Trupp, Doppelklick seinen ganzen Zug.");
+            Row(236,"Rechtsklick oder Ctrl-Klick","Auch per Doppelklick aufs Feld. Rechts halten öffnet das Kreismenü.");
             Row(280,game is { Location.Zones.Count:2 } ? "Rauten A und B" : "Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");
             if (game is { Practice:true, Location.TrenchVictory:true })
                 Row(324,"F3   ·   Seite wechseln","Übernimm die andere Seite. Bereits erteilte Aufträge bleiben bestehen.");
@@ -140,9 +141,9 @@ public partial class Lobby
             Row(492,"C   /   H   /   Tab","C zeigt die Auswahl, H das HQ. Halte Tab für die ganze Karte.");
             Row(536,"Esc   /   S   /   J","Esc bricht ab oder hebt die Auswahl auf. S hält an, J gibt frei.");
             Row(580,"Leertaste   /   F4",online ? "Menü öffnen. Die Zeit läuft weiter. F4 öffnet die Tonregler." :
-                "Spiel pausieren oder fortsetzen. F4 öffnet die Tonregler.");
+                "In der Pause „Befehle planen“ wählen. F4 öffnet die Tonregler.");
             if (online) Row(624,"Zur Auswahl","Trennt die Verbindung für beide. Zum Neustart erneut einladen.");
-            else Row(624,"R   ·   Neu starten","Im Gefecht erst bestätigen. In Übungen und nach Spielende sofort.");
+            else Row(624,"Umschalt + Rechtsklick","Wegpunkt anhängen. Auf einem eigenen Offizier unterstellst du Trupps.");
         }
         else for (int col=0;col<3;col++)
         {

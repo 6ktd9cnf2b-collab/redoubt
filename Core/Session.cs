@@ -49,6 +49,10 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
     public void Restart()
     {
         if (Network!=null) return;
+        Planning=false;
+        drafts.Clear();
+        followups.Clear();
+        PlanFeedback=null;
         var previous = Match;
         foreach (var side in Enum.GetValues<Side>()) previous.SetTargetEvaluator(side,null);
         Match = create();
@@ -90,38 +94,47 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
     }
 
     public string Order(IEnumerable<int> participants, OrderKind kind, int? zone = null,
-        Cell? point = null, Cell? end = null, bool mini=false)
+        Cell? point = null, Cell? end = null, bool mini=false,bool append=false)
     {
+        if (Planning || append)
+            return Schedule(new(PlayerAction.Order,(int)kind,(zone ?? -1)+1,[..participants],point,end),append,mini)
+                ?? (append ? "Auftrag angehängt" : "Auftrag geplant");
         if (Network!=null)
             return Submit(new(PlayerAction.Order,(int)kind,(zone ?? -1)+1,[..participants],point,end)) ?? "Auftrag vorgemerkt";
-        if (Attempt==null || Match.Paused)
+        if (Attempt==null && followups.Count==0 || Match.Paused)
             return Match.Order(Player,participants,kind,zone,point,end);
         var ids=participants.ToHashSet();
         var before=View;
         string feedback=Match.Order(Player,ids,kind,zone,point,end);
-        Attempt.Issued(before,View,ids,kind,point,end,mini);
+        ReplaceChanged(before,ids);
+        Attempt?.Issued(before,View,ids,kind,point,end,mini);
         return feedback;
     }
 
-    public string Command(Cell? target, bool attackBuilding = false)
+    public string Command(Cell? target, bool attackBuilding = false,bool append=false)
     {
+        if (Planning || append)
+            return Schedule(new(PlayerAction.Target,attackBuilding ? 1 : 0,Units:[..Selection],Point:target),append)
+                ?? (append ? "Auftrag angehängt" : "Auftrag geplant");
         if (attackBuilding && target is Cell aim &&
             View.PlanCommand(Selection,aim,true) is { Action:TargetAction.Barrage } fire)
             return Order(fire.Participants,OrderKind.Barrage,point:aim);
         if (Network!=null)
             return Submit(new(PlayerAction.Target,attackBuilding ? 1 : 0,Units:[..Selection],Point:target)) ?? "Auftrag vorgemerkt";
-        if (Attempt==null || Match.Paused) return ExecuteCommand(target,attackBuilding);
-        if (Attempt.Lesson.Start.Id==LessonBook.Route && target!=null && !attackBuilding)
+        if (Attempt==null && followups.Count==0 || Match.Paused) return ExecuteCommand(target,attackBuilding);
+        if (Attempt?.Lesson.Start.Id==LessonBook.Route && target!=null && !attackBuilding)
             return Order(Selection,OrderKind.Advance,point:target);
         var before=View;
         var feedback=ExecuteCommand(target,attackBuilding);
-        Attempt.Issued(before,View,Selection,target==null ? OrderKind.Stop : null,target,null,false,attackBuilding);
+        ReplaceChanged(before,Selection);
+        Attempt?.Issued(before,View,Selection,target==null ? OrderKind.Stop : null,target,null,false,attackBuilding);
         return feedback;
     }
 
     public string RetreatAll()
     {
-        if (Network!=null) return Submit(new(PlayerAction.Retreat)) ?? "Rückzug vorgemerkt";
+        if (!Match.Paused) followups.RemoveAll(s=>s.Side==Player);
+        if (Network!=null || Planning) return Submit(new(PlayerAction.Retreat)) ?? "Rückzug vorgemerkt";
         if (Attempt==null || Match.Paused) return Match.RetreatAll(Player);
         var before=View;
         var ids=before.Own.Where(p=>p.Kind.GroundTroop() && p.Ready(before.Tick)).Select(p=>p.Id).ToHashSet();
@@ -132,7 +145,7 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
 
     public string StopBarrage(bool selectedOnly=false)
     {
-        if (Network!=null)
+        if (Network!=null || Planning)
             return Submit(new(PlayerAction.CeaseFire,selectedOnly ? 1 : 0,Units:selectedOnly ? [..Selection] : [])) ?? "Feuerstopp vorgemerkt";
         var scope=selectedOnly ? Selection : null;
         if (Attempt==null || Match.Paused) return Match.StopBarrage(Player,scope);
@@ -159,6 +172,12 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
         var plan=View.PlanCommand(Selection,target.Value,attackBuilding);
         string? moved=plan.Guns.Length>0 ? Match.Relocate(Player,plan.Guns,target.Value) : null;
         if (plan.Action==TargetAction.Relocate) return moved!;
+        if (plan.Action==TargetAction.Storm)
+            return Match.Order(Player,plan.Participants,OrderKind.Assault,point:target);
+        if (plan.Action==TargetAction.Attack && !attackBuilding && View.Contacts.Any(p=>p.Occupies(target.Value)))
+            return Match.Order(Player,plan.Participants,OrderKind.Attack,point:target);
+        if (plan.Action is TargetAction.Shelter or TargetAction.Entrench)
+            return Match.TakePost(Player,plan.Participants,target.Value);
         if (plan.Action==TargetAction.Position)
             return Match.Order(Player,plan.Participants,OrderKind.Advance,point:target);
         if (plan.Action==TargetAction.Wait)
@@ -178,6 +197,7 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
     {
         if (Ended || Match.Paused || Attempt?.AwaitingPrediction==true)
             return;
+        RunSteps();
         Attempt?.Prepare(Match);
         var active=Match;
         BattlePlanner.Play(active, Computer, Difficulty);

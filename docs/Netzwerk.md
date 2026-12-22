@@ -62,7 +62,10 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 8](../Core/Network/DuelSettings.cs) verwendet Little Endian. Ein
+[Version 9](../Core/Network/DuelSettings.cs) verwendet Little Endian. Sie ergänzt
+`Rejoin` für die Rückkehr zum eigenen Zug und wertet Zielbefehle auf
+Gräben und sichtbare Gegner sowie mehrere vollständige Züge gemeinsam aus.
+Taktische Pause und Befehlsfolgen bleiben dem lokalen Spiel vorbehalten. Ein
 neuer Zugauftrag löst den gemeinsamen Rückzug auch für die Trupps im
 Graben und im Bunker ab. Version 7 ließ diese Trupps am Posten.
 

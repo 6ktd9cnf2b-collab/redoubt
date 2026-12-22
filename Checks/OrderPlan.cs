@@ -1,0 +1,92 @@
+using Redoubt;
+
+internal static partial class PlatoonChecks
+{
+    internal static void OrderPlans()
+    {
+        var trench=Field(terrain:rows=>rows[5][6]='L');
+        var post=new Session(()=>trench,Blue,Difficulty.Normal);
+        int soldier=Add(trench,Kind.Infantry,new(5,5));
+        post.Select([soldier],false);
+        post.Command(new(6,5));
+        Step(trench,16);
+        Require(post.View.Own.Single(p=>p.Id==soldier) is { Cell:{ X:6,Y:5 }, Assignment.Kind:OrderKind.Hold },
+            "Eigener Graben wird auch nach dem Anmarsch gehalten");
+        int nearer=Add(trench,Kind.Infantry,new(7,5),Gold);
+        int target=Add(trench,Kind.Infantry,new(8,5),Gold);
+        Require(post.View.Contacts.Any(p=>p.Id==nearer),"Vergleichsziel sichtbar");
+        post.Command(new(8,5));
+        Require(post.View.Own.Single(p=>p.Id==soldier).Assignment?.ReferenceId==target,
+            "Gewählter Gegner vor dem nächsten Gegner");
+
+        var battle=Field(terrain:rows=>rows[7][9]='O');
+        var session=new Session(()=>battle,Blue,Difficulty.Normal);
+        int a=Add(battle,Kind.Officer,new(4,4)),b=Add(battle,Kind.Officer,new(4,10));
+        int i=Add(battle,Kind.Infantry,new(5,4)),j=Add(battle,Kind.Infantry,new(5,10));
+        int free=Add(battle,Kind.Infantry,new(5,7));
+        Require(battle.Enlist(Blue,[a,i])==null && battle.Enlist(Blue,[b,j])==null,"Zugaufstellung");
+        int[] all=[a,i,b,j];
+        session.Select(all,false);
+        session.Command(new(15,7));
+        Require(session.View.Platoons.All(p=>p.Order is { Task:Mission.Position } job && job.Goal.Within(new(15,7),2)) &&
+            session.View.Platoons.Select(p=>p.Order!.Goal).Distinct().Count()==2 &&
+            session.View.Members(1).Concat(session.View.Members(2)).All(p=>!p.Directed),"Zwei Züge in Formation");
+        session.Command(new(17,7),append:true);
+        session.Order([i],OrderKind.Hold);
+        Require(session.Waypoints.SequenceEqual([new Cell(17,7)]),"Einzelauftrag löscht den Zugweg");
+        session.Order(all,OrderKind.Stop);
+        Require(!session.Waypoints.Any(),"Halt beider Züge löscht Folgeziel");
+        Require(session.View.Members(1).Concat(session.View.Members(2)).All(p=>p.Halted) &&
+            session.Release()==4,"Zwei Züge halten und freigeben");
+        session.Order([i],OrderKind.Patrol,point:new(6,5),end:new(7,6));
+        session.Order(all,OrderKind.Cover);
+        Require(session.View.Own.Single(p=>p.Id==i).Assignment is MarchOrder &&
+            session.Submit(new(PlayerAction.Rejoin,Units:[i]))==null &&
+            session.View.Own.Single(p=>p.Id==i).CanFollowPlatoon,"Persönlichen Auftrag ausdrücklich aufheben");
+        Require(session.Submit(new(PlayerAction.Rejoin,Units:[a]))!=null,"Offizier lässt sich nicht zurückrufen");
+
+        session.Order(all,OrderKind.Hold);
+        session.Select([free],false);
+        var before=session.View;
+        Require(session.BeginPlan(),"Plan beginnen");
+        session.Command(new(9,7));
+        session.Command(new(11,7),append:true);
+        session.Order([free],OrderKind.Hold,append:true);
+        session.UndoDraft();
+        session.Select([a],false);
+        session.Command(new(12,5));
+        session.Step();
+        Require(session.DraftCount==3 && session.View.Tick==before.Tick &&
+            session.View.Own.SequenceEqual(before.Own) && session.View.Platoons.SequenceEqual(before.Platoons),
+            "Plan verändert laufende Partie");
+        session.FinishPlan(true);
+        Piece Squad() => session.View.Own.Single(p=>p.Id==free);
+        Require(session.Selection.SetEquals([a]) && session.View.Platoons[0].Order?.Goal==new Cell(12,5) &&
+            Squad().Target==new Cell(9,7) && Squad().Assignment?.Kind==OrderKind.Cover,$"Empfänger und Deckung · {session.PlanFeedback} · {session.View.Platoons[0].Order} · {Squad().Target} · {Squad().Assignment}");
+        bool reached=false;
+        for (int tick=0;tick<100 && Squad().Cell!=new Cell(11,7);tick++)
+        {
+            session.Step();
+            reached|=Squad().Cell==new Cell(9,7);
+            Require(reached || Squad().Target!=new Cell(11,7),"Zweiten Wegpunkt vorgezogen");
+        }
+        Require(reached && Squad().Cell==new Cell(11,7) && session.Selection.SetEquals([a]),"Wegpunktfolge");
+        session.Select([free],false);
+        session.BeginPlan();
+        session.Command(new(20,7));
+        session.FinishPlan(false);
+        Require(Squad().Target!=new Cell(20,7) && !battle.Paused,"Plan verwerfen");
+        session.Command(new(16,7));
+        session.Command(new(20,7),append:true);
+        Require(session.Waypoints.SequenceEqual([new Cell(20,7)]),"Wegpunkt anzeigen");
+        session.Command(new(-1,-1));
+        session.Order([free],OrderKind.Patrol);
+        Require(session.Waypoints.SequenceEqual([new Cell(20,7)]),"Abgelehnter Auftrag löscht die Route");
+        session.Order([free],OrderKind.Stop);
+        Require(!session.Waypoints.Any() && Squad().Halted,"Halt ersetzt Folge");
+        session.BeginPlan();
+        session.Command(new(13,7));
+        session.Restart();
+        Require(!session.Planning && session.DraftCount==0 && !session.Waypoints.Any(),"Plan nach Neustart");
+    }
+}

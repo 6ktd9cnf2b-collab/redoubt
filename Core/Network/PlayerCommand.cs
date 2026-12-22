@@ -7,7 +7,7 @@ public enum PlayerAction
     Target, Order, Assist, Retreat, CeaseFire, Release, Dismantle,
     Build, Line, Posture, Bayonet, Autonomy, Succession, Train, Recruit,
     Cancel, Plan=17, Form, Enlist, Detach, Defend, Tactic, Recall,
-    Replace, Reinforce, Disband, Accept, AimNest, OpenPassage
+    Replace, Reinforce, Disband, Accept, AimNest, OpenPassage, Rejoin
 }
 
 public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=0,
@@ -50,7 +50,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             PlayerAction.Assist => count>0 && cells==1 && (Kind)Value is Kind.Pioneer or Kind.Medic && Option==0,
             PlayerAction.Retreat => count==0 && plain,
             PlayerAction.CeaseFire => Value==(count==0 ? 0 : 1) && Option==0,
-            PlayerAction.Release or PlayerAction.Enlist => count>0 && plain,
+            PlayerAction.Rejoin or PlayerAction.Release or PlayerAction.Enlist => count>0 && plain,
             PlayerAction.Dismantle => count==1 && plain,
             PlayerAction.AimNest => count==1 && plain && cells<=1,
             PlayerAction.OpenPassage => count>0 && plain && cells==1,
@@ -90,6 +90,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             case PlayerAction.Assist: return actor.Assist((Kind)Value,Point!.Value);
             case PlayerAction.Retreat: return actor.RetreatAll();
             case PlayerAction.CeaseFire: return actor.StopBarrage(Value==1);
+            case PlayerAction.Rejoin: return actor.ReturnToPlatoon(Ids);
             case PlayerAction.Release: return $"Freigegeben   ·   {actor.Release()}";
             case PlayerAction.Dismantle: return actor.DismantleSelected();
             case PlayerAction.AimNest: return battle.AimNest(side,Id,Point);
@@ -113,8 +114,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
                 var view=actor.View;
                 int? leader=view.Platoons.FirstOrDefault(g=>g.Number==Value)?.Leader;
                 var officer=view.Own.FirstOrDefault(p=>p.Id==leader);
-                return officer==null ? "Zuerst einen Offizier zuweisen" :
-                    battle.DirectPlatoon(side,Value,Mission.Defend,officer.Cell);
+                return officer==null ? "Zuerst einen Offizier zuweisen" : actor.Defend(Value,officer);
             case PlayerAction.Tactic: return battle.SetTactic(side,Value,(MarchTactic)Option);
             case PlayerAction.Recall: return battle.RecallScreen(side,Value);
             case PlayerAction.Replace: return battle.ReplaceOfficer(side,Value,Id);
@@ -129,5 +129,14 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
 public sealed partial class Session
 {
     internal Duel? Network { get; init; }
-    public string? Submit(PlayerCommand input) => Network==null ? input.Execute(this) : Network.Queue(input);
+    public string? Submit(PlayerCommand input)
+    {
+        if (Network!=null) return Network.Queue(input);
+        if (Planning)
+            return input.Action is PlayerAction.Target or PlayerAction.Order or PlayerAction.Assist or
+                PlayerAction.Retreat or PlayerAction.CeaseFire or PlayerAction.Release or PlayerAction.Posture or
+                PlayerAction.Bayonet or PlayerAction.Defend or PlayerAction.Rejoin or PlayerAction.AimNest or
+                PlayerAction.OpenPassage ? Schedule(input) : "Erst die taktische Pause beenden";
+        return input.Execute(this);
+    }
 }

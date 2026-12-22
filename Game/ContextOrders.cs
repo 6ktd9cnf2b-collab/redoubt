@@ -44,7 +44,6 @@ public partial class Main
         var general=new List<OrderButton>();
         var more=new List<OrderButton>();
         var skills=new List<OrderButton>();
-        var officerOrders=new List<OrderButton>();
         var management=new List<OrderButton>();
         var attack=ButtonFor(OrderKind.Attack);
         var stop=ButtonFor(OrderKind.Stop);
@@ -66,7 +65,6 @@ public partial class Main
         if (Has(Kind.Pioneer) && view.Options.Passages) skills.Add(openWay);
         if (Has(Kind.Medic)) skills.Add(aid);
         if (Has(Kind.Pioneer)) skills.Add(repair);
-        if (units.Any(p=>p.Kind==Kind.Infantry && !p.Carrier)) skills.Add(ButtonFor(OrderKind.Ambush) with { Scope=UnitScope.Ground });
         var (led,individual)=Battle.AssaultSelection(view,units);
         var attackers=individual.Select(p=>p.Id).ToHashSet();
         foreach (var group in led)
@@ -74,11 +72,7 @@ public partial class Main
                 attackers.UnionWith(view.Members(group.Number).Where(p=>p.CanTakeMission &&
                     Battle.CanAssault(p.Kind)).Select(p=>p.Id));
         if ((!Location.IsWinter || Location.WinterExercise) && (led.Length>0 || attackers.Count>0)) skills.Add(assault);
-        if (!Location.IsWinter && Has(Kind.Infantry))
-        {
-            if (formation!=null && !guns) skills.Insert(0,blade);
-            else skills.Add(blade);
-        }
+        if (!Location.IsWinter && Has(Kind.Infantry)) skills.Add(blade);
 
         // A mixed selection with buildings, MG nests or aircraft still uses
         // the general panel. Never describe just a subset in the portrait.
@@ -87,44 +81,35 @@ public partial class Main
         if (troops>0)
         {
             var march=ButtonFor(OrderKind.Advance) with { Scope=UnitScope.Ground };
-            if (formation==null) general.Add(march);
-            else officerOrders.Add(march with { Caption="Position", Hint="Ziel wählen. Der Zug bezieht dort Position." });
             var cover=ButtonFor(OrderKind.Cover) with { Scope=UnitScope.Ground };
+            var hold=ButtonFor(OrderKind.Hold) with { Scope=UnitScope.Ground };
+            bool resume=formation!=null ? units.Any(p=>p.Id==formation.Leader && p.Halted) :
+                units.All(p=>p.Halted);
+            general.Add(march);
+            general.Add(attack);
             general.Add(formation==null ? cover : cover with
                 { Hint="Ersetzt den Zugauftrag. Freie Trupps suchen und halten Deckung." });
-            var hold=ButtonFor(OrderKind.Hold) with { Scope=UnitScope.Ground };
-            general.Add(formation==null ? hold : hold with
-                { Hint="Ersetzt den Zugauftrag. Alle freien Trupps halten ihren Platz bis zum nächsten Zugauftrag." });
-            if (!strip) general.Add(release);
-        }
-        if (units.Length>0) general.Add(stop);
-        if (strip && troops>0) general.Add(release);
-        if (units.Any(p=>p.Stats.Power>0))
-        {
-            bool onlyGuns=guns && !units.Any(p=>p.Stats.Power>0 && !p.Kind.Artillery());
-            (guns && troops>0 ? more : general).Add(onlyGuns ? gunAttack : attack);
-        }
-
-        // A mission and its explicit zone picker belong to the same section.
-        // Artillery keeps all four fire controls even alongside a whole platoon.
-        if (formation!=null)
-        {
-            var destinations=troops==units.Length ? officerOrders : management;
-            destinations.AddRange([administration.Single(o=>o.Action==Management.Defend),patrol,capture,retreat]);
-            if (destinations==officerOrders) management.Add(capture);
+            general.Add(resume ? release : stop);
+            general.Add(retreat);
+            more.Add(formation==null ? hold : hold with
+                { Hint="Alle freien Trupps halten ihren Platz bis zum nächsten Zugauftrag." });
+            more.Add(patrol);
+            if (units.Any(p=>p.Kind==Kind.Infantry && !p.Carrier))
+                more.Add(ButtonFor(OrderKind.Ambush) with { Scope=UnitScope.Ground });
+            if (units.Any(p=>p.Kind.Captures())) more.Add(capture);
+            if (!resume) more.Add(release);
+            if (formation!=null)
+                more.Add(administration.Single(o=>o.Action==Management.Defend));
+            if (units.All(p=>p.Kind!=Kind.Officer && view.Platoons.Any(g=>g.Number==p.PlatoonNumber && g.Leader!=null)) &&
+                units.Any(p=>!p.CanTakeMission))
+                skills.Insert(0,rejoin);
         }
         else
         {
-            // Keep the three movement orders together when role-specific
-            // buttons or separate orders for several categories need space.
-            var destinations=troops>0 && (skills.Count>=2 || mixed) ? more : general;
-            if (troops>0) destinations.Add(patrol);
-            if (units.Any(p=>p.Kind.Captures()))
-            {
-                if (destinations==general) general.Add(capture);
-                more.Add(capture);
-            }
-            if (troops>0 || Has(Kind.Biplane)) destinations.Add(retreat);
+            if (units.Length>0) general.Add(stop);
+            if (units.Any(p=>p.Stats.Power>0))
+                general.Add(guns && !units.Any(p=>p.Stats.Power>0 && !p.Kind.Artillery()) ? gunAttack : attack);
+            if (Has(Kind.Biplane)) general.Add(retreat);
         }
         if (mixed)
         {
@@ -145,7 +130,7 @@ public partial class Main
             }
             if (troops>0 && Has(Kind.Biplane))
             {
-                (formation==null ? more : management).Add(retreat with { Caption="Rückzug · Bodentrupps", Key=Key.None, Scope=UnitScope.Ground });
+                more.Add(retreat with { Caption="Rückzug · Bodentrupps", Key=Key.None, Scope=UnitScope.Ground });
                 more.Add(retreat with { Caption="Rückflug · Flugzeuge", Key=Key.None, Scope=UnitScope.Other,
                     Hint="Nur Flugzeuge zum Heimatflugplatz zurückrufen." });
             }
@@ -173,11 +158,13 @@ public partial class Main
 
         // Preserve the most frequent actions. Extra abilities stay with their
         // troop type, never in the menu for general orders or platoon command.
-        int slots=formation!=null && !guns ? 2 : 4;
+        if (formation!=null && !mixed && management.FirstOrDefault(o=>o.Action==Management.Tactic) is { } tactic)
+            more.Add(tactic);
+        int slots=guns ? 4 : 2;
         return new(units,troops>0,strip,[
             new(OrderMenu.General,general.ToArray(),more.ToArray()),
             new(OrderMenu.Skills,skills.Take(slots).ToArray(),skills.Skip(slots).ToArray()),
-            new(OrderMenu.Platoon,officerOrders.ToArray(),management.ToArray())
+            new(OrderMenu.Platoon,[],management.ToArray())
         ],attackers,view.ReleaseTargets(contextIds).Count(),
             formation==null ? 0 : view.Own.Count(p=>!contextIds.Contains(p.Id) && formation.PausesWithOfficer(p)),target);
     }
@@ -198,6 +185,7 @@ public partial class Main
 
     private int Recipients(OrderButton order)
     {
+        if (order==rejoin) return Commands.Units.Length;
         if (order==openWay || order==aimNest || order==autoNest) return 1;
         if (order==release) return Commands.Releases;
         if (order.Kind==OrderKind.Ambush) return 1;
@@ -225,6 +213,8 @@ public partial class Main
             return "Der Offizier muss zuerst das Gebäude verlassen.";
         if (order.Action==Management.Recall && FocusedPlatoon()?.Contact is not { Bypass:false })
             return "Keine Sicherung im Einsatz.";
+        if (order==rejoin && Commands.Units.Any(p=>p.BoundToHouse)) return "Zuerst das Gebäude verlassen.";
+        if (order.Kind==OrderKind.Attack && Recipients(order)==0) return "Keine bewaffneten Einheiten ausgewählt.";
         if (order==release && Recipients(order)==0) return "Kein markierter Bodentrupp kann freigegeben werden.";
         if (order==assault && Recipients(order)==0) return "Kein freier Sturmtrupp mit einsatzbereitem Offizier.";
         if (order==cease && Recipients(order)==0) return "Kein markiertes Geschütz hat einen Feuerauftrag.";

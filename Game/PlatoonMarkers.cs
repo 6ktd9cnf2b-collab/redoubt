@@ -52,7 +52,7 @@ public partial class Main
             {
                 foreach (int sign in new[]{-1,1})
                 {
-                    var box=new Rect2(center+new Vector2(sign*109-59,row*33-14),new Vector2(118,28));
+                    var box=new Rect2(center+new Vector2(sign*101-51,row*30-12),new Vector2(102,24));
                     if (!FieldBounds.Encloses(box.Grow(3)) || reserved.Any(r=>r.Intersects(box.Grow(2)))) continue;
                     label=box;
                     break;
@@ -82,15 +82,16 @@ public partial class Main
         {
             bool full=mark.Selected==mark.Total;
             bool some=mark.Selected>0;
-            var box=mark.Label;
+            string label=$"{mark.Number}. Zug  ·  {PlatoonCount(mark.Total,mark.Selected)}";
+            float width=platoonFont.GetStringSize(label,fontSize:12).X+14;
+            var box=new Rect2(mark.Label.GetCenter()-new Vector2(width*.5f,10),new(width,20));
             var edge=new Vector2(mark.Center.X>box.End.X ? box.End.X : box.Position.X,box.GetCenter().Y);
-            Line(mark.Center,edge,Ink,4);
-            Line(mark.Center,edge,some ? Ivory : Mine,1.8f);
+            Line(mark.Center,edge,new Color(Ink,.6f),2.5f);
+            Line(mark.Center,edge,some ? Ivory : Mine);
             bool hot=highlighted==mark.Number;
-            Fill(box,hot ? Brass : full ? Ivory : Ink);
-            Frame(box,full ? Ink : some ? Ivory : Mine,some ? 3 : 1);
-            string count=PlatoonCount(mark.Total,mark.Selected);
-            Text($"{mark.Number}. Zug   ·   {count}",box.GetCenter().X,box.GetCenter().Y+5,15,full || hot ? Ink : Ivory,true);
+            Fill(box,hot ? Brass : new Color(full ? Ivory : Ink,.86f));
+            Frame(box,full ? Ink : some ? Ivory : Mine,some ? 1.5f : 1);
+            PlatoonText(label,box.GetCenter().X,box.GetCenter().Y+4,12,full || hot ? Ink : Ivory,true);
         }
     }
 
@@ -144,7 +145,7 @@ public partial class Main
                 _ => job.Label
             };
             string label=$"{group.Number}. Zug · {state}";
-            float width=interfaceFont.GetStringSize(label,fontSize:15).X+20;
+            float width=platoonFont.GetStringSize(label,fontSize:12).X+16;
             int rear=Player==Side.Blue ? -1 : 1;
             foreach (int row in new[]{-1,1,-2,2,0})
             {
@@ -152,16 +153,16 @@ public partial class Main
                 for (int side=0;side<2;side++)
                 {
                     int sign=side==0 ? rear : -rear;
-                    var box=new Rect2(anchor+new Vector2(sign>0 ? 44 : -44-width,47*row-13),new(width,26));
+                    var box=new Rect2(anchor+new Vector2(sign>0 ? 44 : -44-width,47*row-11),new(width,22));
                     if (!FieldBounds.Encloses(box.Grow(4)) || occupiedLabels.Any(r=>r.Intersects(box.Grow(3)))) continue;
                     var edge=new Vector2(sign>0 ? box.Position.X : box.End.X,box.GetCenter().Y);
                     var start=anchor+anchor.DirectionTo(edge)*13;
                     var tint=blocked && !moving ? Brass : Mine;
-                    Line(start,edge,Ink,4);
-                    Line(start,edge,tint,1.5f);
-                    Fill(box,Ink);
-                    Frame(box,tint,session.Selection.Contains(id) ? 2 : 1);
-                    Text(label,box.GetCenter().X,box.GetCenter().Y+5,15,Ivory,true);
+                    Line(start,edge,new Color(Ink,.6f),2.5f);
+                    Line(start,edge,tint);
+                    Fill(box,new Color(Ink,.8f));
+                    Frame(box,tint,session.Selection.Contains(id) ? 1.5f : 1);
+                    PlatoonText(label,box.GetCenter().X,box.GetCenter().Y+4,12,Ivory,true);
                     occupiedLabels.Add(box);
                     placed=true;
                     break;

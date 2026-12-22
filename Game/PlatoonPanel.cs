@@ -6,6 +6,46 @@ using System.Linq;
 public partial class Main
 {
     internal static Rect2 PlatoonButton(Rect2 row) => new(row.End.X-31,row.End.Y-22,28,20);
+    private readonly System.Collections.Generic.Dictionary<int,string> progress=[];
+    private BattleView? progressView;
+    private string MissionProgress(Platoon group)
+    {
+        if (!ReferenceEquals(progressView,view))
+        {
+            progress.Clear();
+            progressView=view;
+        }
+        if (progress.TryGetValue(group.Number,out var label)) return label;
+        string status=group.Status(view);
+        if (group.Leader is int id && group.Order is { } job)
+        {
+            var leader=view.Own.Single(p=>p.Id==id);
+            if (leader.Halted) status="Hält · Fortsetzen";
+            else if (view.Members(group.Number).Any(p=>p.FightingOnMarch)) status="Im Feuergefecht";
+            else if (status==job.Label || status==job.Label+" einnehmen")
+            {
+                if (job.Task is Mission.Capture or Mission.Position &&
+                    Battle.PreviewWalk(view,leader,job.Goal,job.Zone>=0 ? job.Zone : null) is { Ticks:>0 } trip)
+                {
+                    int seconds=(trip.Ticks+Battle.TicksPerSecond-1)/Battle.TicksPerSecond;
+                    status=(job.Zone>=0 ? $"Auf {(char)('A'+job.Zone)}" : "Rückt vor")+$" · ca. {seconds} s";
+                }
+            }
+        }
+        return progress[group.Number]=status;
+    }
+
+    private string PlatoonDetail(Platoon group)
+    {
+        var members=view.Members(group.Number).ToArray();
+        int detached=members.Count(p=>p.Id!=group.Leader && !p.CanTakeMission);
+        int waiting=members.Count(p=>p.Waiting || p.WaitFor!=null);
+        string info=$"{group.Number}. Zug · {MissionProgress(group)}";
+        if (detached>0) info+=$" · {detached} mit Einzelauftrag";
+        if (waiting>0) info+=$" · {waiting} warten auf freien Platz";
+        return info+" · Doppelklick zentriert";
+    }
+
     private void DrawPlatoon(Platoon group,Rect2 r)
     {
         var members = view.Members(group.Number).ToArray();
@@ -16,13 +56,13 @@ public partial class Main
         Fill(r,r.HasPoint(cursor) ? Hover : Active);
         Frame(r,selected==members.Length ? Mine : Trim);
         if (selected>0) Fill(new(pos,new Vector2(3,r.Size.Y)),Mine);
-        Text($"{group.Number}. Zug   {PlatoonCount(members.Length,selected)}",pos.X+10,pos.Y+15,12,tint);
-        Text(Location.IsWinter && leader!=null ? $"St. {leader.Grade+1}" : leader?.Name switch { "Second Lieutenant"=>"2nd Lt", "Oberleutnant"=>"Oblt.",
+        PlatoonText($"{group.Number}. Zug   {PlatoonCount(members.Length,selected)}",pos.X+10,pos.Y+15,11,tint);
+        PlatoonText(Location.IsWinter && leader!=null ? $"St. {leader.Grade+1}" : leader?.Name switch { "Second Lieutenant"=>"2nd Lt", "Oberleutnant"=>"Oblt.",
             "Lieutenant"=>"Lt", "Hauptmann"=>"Hptm.", "Leutnant"=>"Lt.", "Captain"=>"Capt.", _=>"–" },
             r.End.X-22,pos.Y+15,11,Patina,true);
         string status=group.Offer is { } offer ? offer.Destination is int n ? $"Zu Zug {n} wechseln" :
-            "Offizier verfügbar" : group.Status(view);
-        Text(status,pos.X+7,pos.Y+31,12,group.Offer!=null ? Mine : Ivory,maxWidth:r.Size.X-(leader==null ? 39 : 14));
+            "Offizier verfügbar" : MissionProgress(group);
+        PlatoonText(status,pos.X+7,pos.Y+31,11,group.Offer!=null ? Mine : Ivory,maxWidth:r.Size.X-(leader==null ? 39 : 14));
         if (leader==null) PlanButton(PlatoonButton(r),group.Offer!=null ? "!" : "…",group.Offer!=null);
     }
 
@@ -180,7 +220,7 @@ public partial class Main
         }
         var missing = view.Missing(group).ToArray();
         var decision=group.Decision;
-        Text($"{group.Number}. ZUG  ·  {group.Order?.Label ?? "Sammeln"}",x,y+22,14,Brass);
+        PlatoonText($"{group.Number}. Zug  ·  {group.Order?.Label ?? "Sammeln"}",x,y+22,12,Brass,maxWidth:152);
         Text("Ist    Soll    Bestellt",x+158,y+22,12,Patina);
         foreach (var kind in Recruits.Where(k=>k!=Kind.Officer))
         {

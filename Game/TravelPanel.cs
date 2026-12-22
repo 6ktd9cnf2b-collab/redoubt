@@ -6,13 +6,13 @@ using System.Linq;
 public partial class Main
 {
     private (BattleView View,int Id,Cell Destination,int? Zone)? walkKey;
-    private Rect2 travelHint;
+    private string? arrivalHint,terrainHint;
     internal TravelPreview? Walk { get; private set; }
 
     private void DrawTravelPreview()
     {
-        travelHint=default;
-        if (Stopped || drag!=null || blueprint!=null || Targeting || DirectBarrage || expanded!=null ||
+        arrivalHint=terrainHint=null;
+        if (Stopped || heldOrder!=null || drag!=null || blueprint!=null || Targeting || DirectBarrage || expanded!=null ||
             session.Selection.Count==0 || HoveredPlatoon!=null) return;
         int? zone=ZoneAt(cursor);
         var target=zone is int i ? Location.Zones[i].Cell : MiniMap.HasPoint(cursor) ? MiniCell() : hover;
@@ -61,8 +61,8 @@ public partial class Main
                 rough|=slowStep;
                 var a=Screen(from);
                 var b=Screen(cell);
-                Line(a,b,Ink,4);
-                canvas.DrawDashedLine(a,b,slowStep ? Brass : Mine,2.4f,Math.Min(6,a.DistanceTo(b)*.6f));
+                Line(a,b,new Color(Ink,.68f),3);
+                canvas.DrawDashedLine(a,b,slowStep ? Brass : Mine,1.6f,Math.Min(6,a.DistanceTo(b)*.6f));
                 from=cell;
             }
             string who=selected.Length==1 ? "" : unit.Id==leader ? "Offizier   ·   " : "Vorderer Trupp   ·   ";
@@ -79,19 +79,21 @@ public partial class Main
         if (view.Weather==Conditions.Rain && unit.Kind.GroundTroop())
             terrain=(Location.IsWinter ? terrain+" · " : "")+"Regen · +0,25 s pro offenem Feld";
         rough|=(Location.IsWinter || view.Weather==Conditions.Rain) && Walk!=null;
-        float w=26+Math.Max(interfaceFont.GetStringSize(text,fontSize:15).X,
-            rough ? interfaceFont.GetStringSize(terrain,fontSize:13).X : 0);
-        float h=rough ? 52 : 30;
+        if (OnMap(cursor))
+        {
+            arrivalHint=Walk==null ? "Kein Weg" : $"≈ {Math.Ceiling(Walk.Ticks*Session.StepSeconds)} s";
+            terrainHint=rough ? terrain : null;
+            return;
+        }
+        float w=18+Math.Max(interfaceFont.GetStringSize(text,fontSize:13).X,
+            rough ? interfaceFont.GetStringSize(terrain,fontSize:12).X : 0);
+        float h=rough ? 40 : 24;
         float margin=zone!=null ? 46 : 20;
         float x=Mathf.Clamp(anchor.X+margin+w<Size.X-8 ? anchor.X+margin : anchor.X-margin-w,
             LeftEdge+6,Size.X-w-8);
-        float y=Mathf.Clamp(anchor.Y-h-15,Header+8,BottomEdge-h-8);
-        if (zone!=null) y=Mathf.Clamp(anchor.Y-h*.5f,Header+8,BottomEdge-h-8);
-        var box=new Rect2(x,y,w,h);
-        travelHint=box;
-        Fill(box,Ink);
-        Frame(box,Walk==null ? Enemy : Mine);
-        Text(text,x+13,y+20,15,Ivory);
-        if (rough) Text(terrain,x+13,y+41,13,Brass);
+        float y=Mathf.Clamp(anchor.Y-h*.5f,Header+8,BottomEdge-h-8);
+        Fill(new(x,y,w,h),new Color(Ink,.83f));
+        Text(text,x+9,y+17,13,Walk==null ? Enemy : Ivory);
+        if (rough) Text(terrain,x+9,y+33,12,Brass);
     }
 }

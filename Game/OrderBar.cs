@@ -20,7 +20,7 @@ public partial class Main
         new(OrderKind.Ambush,"Hinterhalt",Key.H,"Der nächste erreichbare Infanterietrupp wartet nach 3 s unbeobachtet im Haus oder Trichter."),
         new(OrderKind.Capture,"Einnehmen",Key.Z,"Nächstes freies oder gegnerisches Ziel einnehmen. Buchstaben wählen das Ziel direkt."),
         new(OrderKind.Retreat,"Rückzug",Key.T,"Eigene Gräben von vorne auffüllen. Flugzeuge kehren um. Umschalt + T ruft alle Fußtrupps zurück."),
-        new(OrderKind.Stop,"Halt",Key.S,"Aufträge, Versorgung und Reparatur stoppen. Bodentrupps bleiben bis J oder zum Folgebefehl hier."),
+        new(OrderKind.Stop,"Halten",Key.S,"Aufträge, Versorgung und Reparatur stoppen. Bodentrupps bleiben bis J oder zum Folgebefehl hier."),
         new(null,"Zentrieren",Key.C,"Kamera auf die ausgewählten Einheiten richten.")
     ];
     private bool SquadStrip => Commands.Strip;
@@ -159,6 +159,8 @@ public partial class Main
         "Beschädigtes eigenes MG-Nest, Geschütz oder Ballon wählen. Auch direkt per Rechtsklick.",Helper:Kind.Pioneer);
     private static readonly OrderButton blade = new(null,"Bajonett",Key.X,
         "Automatisch im Graben, beim Sturm und im Hinterhalt. Mit Bajonett verfehlen 10 % der Gewehrschüsse.");
+    private static readonly OrderButton rejoin = new(null,"Zurück zum Zug",Key.None,
+        "Persönlichen Auftrag beenden und wieder dem Offizier folgen.");
     private static readonly OrderButton release = new(null,"Freigeben",Key.J,
         "Pausierten Zugauftrag fortsetzen oder persönliche Stellung, Halt und Rückzugsposten freigeben.",Scope:UnitScope.Ground);
     private static OrderButton ButtonFor(OrderKind? kind) => Orders.Single(o=>o.Kind==kind);
@@ -184,7 +186,8 @@ public partial class Main
         OrderKind.Barrage=>"⇧F", OrderKind.Ambush=>"⇧H", _=>order.Key==Key.None ? "" : order.Key.ToString()
     };
 
-    private static string Caption(OrderButton order) =>
+    private string Caption(OrderButton order) =>
+        order==release && Commands.Section(OrderMenu.General).Buttons.Contains(order) ? "Fortsetzen" :
         order.Action==Management.Defend ? "Verteidigen" : order.Caption;
 
     private static float KeySpace(OrderButton order) => Shortcut(order).Length switch { 0=>5, 1=>22, _=>28 };
@@ -240,6 +243,7 @@ public partial class Main
             Line(at+new Vector2(-7,-1),at+new Vector2(1,7),tint,2);
             canvas.DrawColoredPolygon([at+new Vector2(-4,1),at+new Vector2(10,-10),at+new Vector2(-1,4)],tint);
         }
+        else if (order==rejoin) Arrow(at,-1,tint);
         else if (order==release)
         {
             canvas.DrawArc(at+new Vector2(1,-4),6,Mathf.Pi,Mathf.Tau,12,tint,2,true);
@@ -349,11 +353,20 @@ public partial class Main
         Notify(result);
     }
 
-    private void Issue(OrderButton order, int? zone = null)
+    private void Issue(OrderButton order, int? zone = null,bool append=false)
     {
         if (Disabled(order)!=null) return;
         if (order==cease) { StopFire(true); return; }
         if (order==release) { ReleaseSelection(); return; }
+        if (order==rejoin)
+        {
+            Choose(null);
+            Notify(session.Submit(new(PlayerAction.Rejoin,Units:[..session.Selection])) ??
+                (session.Planning ? "Rückkehr geplant" : "Zurück zum Zug"));
+            view=session.View;
+            routes.Clear();
+            return;
+        }
         if (order==blade) { ToggleBayonet(); return; }
         Choose(null);
         if (order==aimNest || order==autoNest || order==openWay)
@@ -402,7 +415,7 @@ public partial class Main
         }
         else if (order.Kind is OrderKind kind)
         {
-            Notify(IssueOrder(Participants(list),kind,zone));
+            Notify(IssueOrder(Participants(list),kind,zone,append:append || session.Planning && appendDraft));
             view = session.View;
             routes.Clear();
         }
@@ -523,7 +536,7 @@ public partial class Main
             }
         }
         // A click on the menu only closes it. A right click on exposed
-        // terrain must issue its order on the very same press.
+        // terrain begins the order gesture without swallowing its press.
         bool consumed=OnOrderBar(cursor) || MenuArea.HasPoint(cursor) || !right && expanded!=null && OnMap(cursor);
         expanded=null;
         return consumed;
@@ -531,6 +544,13 @@ public partial class Main
 
     private string? PanelHint()
     {
+        if (session.Planning && PlanBar.HasPoint(cursor))
+        {
+            if (PlanButtonAt(0).HasPoint(cursor)) return "Neue Befehle nach dem laufenden Auftrag ausführen   ·   Umschalt + Rechtsklick";
+            if (PlanButtonAt(1).HasPoint(cursor)) return "Letzten geplanten Befehl zurücknehmen";
+            if (PlanButtonAt(2).HasPoint(cursor)) return "Plan verwerfen und weiterspielen";
+            return "Plan ausführen und weiterspielen   ·   Leertaste";
+        }
         if (LocationPlate.HasPoint(cursor)) return LocationHint;
         if (CanSwitch && SideButton.HasPoint(cursor))
             return "F3   Seite wechseln   ·   H zum eigenen HQ";
@@ -645,7 +665,7 @@ public partial class Main
                 return "Führungswechsel   ·   Anschluss prüfen oder Verluste ersetzen";
             if (group.Leader!=null && CanEnlist)
                 return "Umschalt + Rechtsklick   ·   Gewählte Trupps diesem Offizier unterstellen";
-            return $"{group.Number}. Zug · {group.Status(view)} · Klick wählt alle · Doppelklick zentriert";
+            return PlatoonDetail(group);
         }
         var entry=BuildingRows[row-FirstBuilding];
         if (entry.Site is not Piece site)

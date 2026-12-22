@@ -49,7 +49,11 @@ läuft die Uhr weiter, solange der andere allein im Abschnitt bleibt.
 
 In **Redoubt** führst du im Ersten Weltkrieg Trupps an der Somme oder
 in den Waldkarpaten. Mit einem Klick wählst du einen ganzen
-Zug. Einem einzelnen Trupp kannst du jederzeit ein eigenes Ziel geben.
+Zug in der Seitenleiste. Auf der Karte wählt ein Klick einen Trupp,
+ein Doppelklick seinen ganzen Zug. Gib der Auswahl mit einem **Doppelklick
+auf ein Feld** oder per **Rechtsklick** ein Ziel. Halte die rechte Maustaste
+für das Kreismenü gedrückt. Im Einzelspiel kannst du [Befehle in der
+Pause planen](docs/Spielhandbuch.md#taktische-pause-und-befehlsfolgen).
 Mit <kbd>F2</kbd> entscheidest du, wie selbstständig er handelt.
 **Dein direkter Befehl hat Vorrang.**
 

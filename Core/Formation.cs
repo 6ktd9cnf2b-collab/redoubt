@@ -3,7 +3,7 @@ namespace Redoubt;
 public sealed partial class Battle
 {
     // Commands addressed to an officer or to exactly his whole platoon are
-    // missions. A subset or several platoons still receive individual orders.
+    // missions. Larger selections are split before dispatching each mission.
     public static Platoon? SelectedPlatoon(BattleView view, IReadOnlySet<int> ids)
     {
         if (ids.Count==0 || view.Platoons.Length==0) return null;
@@ -16,6 +16,10 @@ public sealed partial class Battle
     public static Platoon? SelectedGroundPlatoon(BattleView view, IEnumerable<Piece> units) =>
         view.Platoons.Length==0 ? null :
             SelectedPlatoon(view,units.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id).ToHashSet());
+
+    public static Platoon[] CompletePlatoons(BattleView view,IReadOnlySet<int> ids) =>
+        view.Platoons.Where(g=>g.Leader is int id && ids.Contains(id) &&
+            view.Members(g.Number).All(p=>ids.Contains(p.Id))).OrderBy(g=>g.Number).ToArray();
 
     // Let a temporary reaction finish before assigning the next post.
     // A retreat is issued only once and must reach those members as well.
@@ -48,7 +52,7 @@ public sealed partial class Battle
         var groups=platoons[(int)side];
         var members=PlatoonMembers(side,number).ToArray();
         if (task is Mission.Hold or Mission.Attack)
-            return SecureGround(view,group,officer,members,task);
+            return SecureGround(view,group,officer,members,task,point);
         if (task==Mission.Cover)
             return CoverPlatoon(view,group,officer,members);
         if (task==Mission.Assault)

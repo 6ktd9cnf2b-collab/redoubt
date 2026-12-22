@@ -23,19 +23,27 @@ public partial class Main
         }
         return BarOrders().FirstOrDefault(b=>b.Order.Kind==kind && b.Order!=cease).Rect;
     }
+    internal Rect2 KeyRect(Key key)
+    {
+        if (expanded!=null && Array.FindIndex(OpenList,o=>o.Key==key) is int index && index>=0)
+            return Entry(index);
+        return BarOrders().FirstOrDefault(b=>b.Order.Key==key).Rect;
+    }
+    internal Rect2 KeyMenu(Key key) => ListButton(Commands.Sections.First(s=>s.Entries.Any(o=>o.Key==key)).Id);
     internal Rect2 Special(string caption) => BarOrders().Single(b=>b.Order.Caption==caption).Rect;
-    internal bool ActiveOrder(Key key) => Highlighted(BarOrders().Single(b=>b.Order.Key==key).Order);
+    internal bool ActiveOrder(Key key) => key==Key.S && Commands.Units.Any(p=>p.Halted) ||
+        Commands.All.Any(o=>o.Key==key && Highlighted(o));
     internal int OrderRecipients(Key key) => Recipients(BarOrders().Single(b=>b.Order.Key==key).Order);
     internal int AttackOptions => Commands.All.Count(o=>o.Kind==OrderKind.Attack);
     internal Rect2 GunAttackEntry => Entry(Array.FindIndex(OpenList,o=>o.Kind==OrderKind.Attack && o.Scope==UnitScope.Artillery));
     internal void CheckMissionButtons(int expected)
     {
         var commands=Commands;
-        var missions=BarOrders().Select(b=>b.Order).Where(o=>CommandedPlatoon(o)!=null).ToArray();
+        var missions=commands.All.Where(o=>CommandedPlatoon(o)!=null).ToArray();
         if (missions.Length!=8 || missions.Select(CommandMission).Distinct().Count()!=8 ||
             missions.Any(o=>Recipients(o)!=expected) ||
             commands.Section(OrderMenu.Platoon).Entries.Any(o=>o.Action==Management.Defend) ||
-            commands.Section(OrderMenu.Platoon).Entries.Count(o=>o.Kind==OrderKind.Capture)!=1)
+            commands.Section(OrderMenu.General).Entries.Count(o=>o.Kind==OrderKind.Capture)!=1)
             throw new Exception($"Zugbefehle oder Empfänger für {expected} Mitglieder");
     }
     internal Rect2 ManagementEntry(Management action)
@@ -44,7 +52,9 @@ public partial class Main
         if (index<0) throw new Exception($"Fehlender Zugbefehl {action}");
         return Entry(index);
     }
-    internal string CursorLabel => CursorCommand().Text;
+    internal Vector2 PlanControl(int i) => PlanButtonAt(i).GetCenter();
+    internal bool ShowingWheel => WheelOpen;
+    internal string CursorLabel => CursorCommand(out _).Text;
     internal void CheckSection(OrderMenu section,params string[] labels)
     {
         var actual=Commands.Section(section).Buttons.Select(Caption).ToArray();
@@ -65,10 +75,11 @@ public partial class Main
                 CheckCaption(MenuLabel(group),ListButton(group.Id));
             foreach (var order in group.Buttons.Concat(group.Entries))
             {
-                bool skill=order.Helper!=null || order==blade || order==cease ||
-                    order.Kind is OrderKind.Ambush or OrderKind.Assault or OrderKind.Barrage or OrderKind.FireLine;
-                var expected=order.Action!=null || CommandedPlatoon(order)!=null &&
-                    order.Kind is OrderKind.Advance or OrderKind.Patrol or OrderKind.Capture or OrderKind.Retreat ? OrderMenu.Platoon :
+                bool skill=order.Helper!=null || order==blade || order==cease || order==rejoin ||
+                    order==aimNest || order==autoNest || order==openWay ||
+                    order.Kind is OrderKind.Assault or OrderKind.Barrage or OrderKind.FireLine;
+                var expected=order.Action!=null && !(group.Id==OrderMenu.General &&
+                    order.Action is Management.Defend or Management.Tactic) ? OrderMenu.Platoon :
                     skill ? OrderMenu.Skills : OrderMenu.General;
                 if (group.Id!=expected)
                     throw new Exception($"{order.Caption} in {group.Id} statt {expected}");
@@ -185,10 +196,11 @@ public partial class Main
         if (!SquadStrip || Commands.All.Contains(release)!=Commands.HasGround ||
             Commands.All.Any(o=>o.Kind==OrderKind.Capture)!=Commands.Units.Any(p=>p.Kind.Captures()))
             throw new Exception("Falsche Leiste, Freigabe oder Zielwahl");
+        if (Commands.HasGround && Commands.Section(OrderMenu.General).Buttons.Select(b=>b.Key).ToArray()
+            is not [Key.M,Key.F,Key.D,Key.S or Key.J,Key.T])
+            throw new Exception("Abweichende Reihenfolge der fünf Grundbefehle");
         if (SelectedGuns().Length>0 && Location.IsWinter)
-            CheckSection(OrderMenu.Skills,Commands.HasGround ?
-                ["Dauerfeuer","Sperrfeuer","Feuer einstellen","Hinterhalt"] :
-                ["Dauerfeuer","Sperrfeuer","Feuer einstellen"]);
+            CheckSection(OrderMenu.Skills,"Dauerfeuer","Sperrfeuer","Feuer einstellen");
         else if (SelectedGuns().Length>0)
             CheckSection(OrderMenu.Skills,"Dauerfeuer","Trommelfeuer","Sperrfeuer","Feuer einstellen");
         else CheckOrderLayout();
@@ -294,11 +306,17 @@ public partial class Main
         CheckMissionButtons(foot.Length);
         void ClickOrder(OrderButton order)
         {
-            cursor=BarOrders().Single(b=>b.Order==order).Rect.GetCenter();
+            var rect=BarOrders().SingleOrDefault(b=>b.Order==order).Rect;
+            if (!rect.HasArea())
+            {
+                expanded=Commands.Sections.Single(s=>s.Entries.Contains(order)).Id;
+                rect=Entry(Array.IndexOf(OpenList,order));
+            }
+            cursor=rect.GetCenter();
             if (PointedOrder().Order!=order || PanelHint()==null || !OrderClick(false))
                 throw new Exception($"Befehl {order.Caption} nicht erreichbar");
         }
-        var position=Commands.Section(OrderMenu.Platoon).Buttons.Single(o=>o.Key==Key.M);
+        var position=Commands.Section(OrderMenu.General).Buttons.Single(o=>o.Key==Key.M);
         ClickOrder(position);
         if (!Advancing || CompactStrip) throw new Exception("Zugziel fehlt");
         CheckOrderLayout();
@@ -424,6 +442,12 @@ public partial class Lobby
         GD.Print($"KONTEXTLEISTE OK · {side} · {window.Mode} {window.Size}");
     }
 
+    private Vector2 BarKey(Main active,Key key)
+    {
+        if (!active.KeyRect(key).HasArea()) Click(active.KeyMenu(key).GetCenter());
+        return active.KeyRect(key).GetCenter();
+    }
+
     private void CheckPointer(Main active,Vector2 point,string expected,bool alt=false)
     {
         using var motion=new InputEventMouseMotion { Position=point, GlobalPosition=point, AltPressed=alt };
@@ -499,6 +523,7 @@ public partial class Lobby
                     $"Normales Gefecht · Modus {mode} · Grabenherrschaft {active.Location.TrenchVictory} · {active.Current.View.DefaultAutonomy}");
                 await CheckMenu(active,mode==1);
                 await CheckRestartDialog(active,mode==1);
+                await CheckFieldOrders(active,mode==1);
                 await LeaveMatch(active);
             }
             GD.Print("BEDIENUNG OK");
@@ -668,7 +693,7 @@ public partial class Lobby
             {
                 referenceMatch.Order(match.Player,[id],kind);
                 var expected=referenceMatch.Observe(match.Player).Own.Single(p=>p.Id==id);
-                Click(active.DirectButton(key).GetCenter());
+                Click(InfantryOrder(active,kind));
                 Require(match.View.Own.Contains(expected),"Direktbefehl "+key);
                 Press(key);
                 Require(match.View.Own.Contains(expected),"Tastenkürzel "+key);
@@ -758,12 +783,90 @@ public partial class Lobby
         Require(!active.Advancing && match.View.Own.Any(p=>p.Assignment?.Kind==OrderKind.Advance),"M Ziel");
     }
 
+    private void CheckDoubleTarget(Main active)
+    {
+        var session=active.Current;
+        var view=session.View;
+        var previous=session.Selection.ToArray();
+        var group=view.Members(1).Select(p=>p.Id).ToArray();
+        var squad=view.Members(1).First(p=>p.Kind==Kind.Infantry);
+        var field=view.Board.Cells().Where(c=>view.Board.Open(c) && !view.Shelter(c) &&
+            active.FieldArea.HasPoint(active.Screen(c)) && view.Own.All(p=>p.Cell.Distance(c)>2) &&
+            active.Location.Zones.All(z=>z.Cell.Distance(c)>3)).MinBy(c=>c.Distance(squad.Cell));
+        var point=active.Screen(field);
+        active.BeginPlan();
+        foreach (var selection in new int[][] { [squad.Id],group })
+        {
+            session.Select(selection,false);
+            Click(point,MouseButton.Right);
+            Require(session.Waypoints.SequenceEqual([field]),"Rechtsklick auf freies Feld");
+            session.UndoDraft();
+            Click(point);
+            Click(point,twice:true);
+            Require(session.Selection.SetEquals(selection) && session.DraftCount==1 &&
+                session.Waypoints.SequenceEqual([field]),"Doppelklick wie Rechtsklick für Trupp und Zug");
+            session.UndoDraft();
+        }
+        Click(active.PlanControl(2));
+        session.Select(previous,false);
+    }
+
+    private async Task CheckFieldOrders(Main active,bool ctrl)
+    {
+        var session=active.Current;
+        var unit=session.View.Own.First(p=>p.Kind==Kind.Infantry);
+        Click(active.Marker(unit));
+        var origin=active.FieldArea.GetCenter()+new Vector2(63,-18);
+        void Hold(bool pressed,Vector2 point)
+        {
+            using var input=new InputEventMouseButton { ButtonIndex=ctrl ? MouseButton.Left : MouseButton.Right,
+                Position=point,GlobalPosition=point,Pressed=pressed,CtrlPressed=ctrl };
+            GetViewport().PushInput(input,true);
+        }
+        Hold(true,origin);
+        active._Process(.4);
+        Require(active.ShowingWheel,"Kreismenü nach Halten");
+        using var motion=new InputEventMouseMotion { Position=origin+Vector2.Left*70,ButtonMask=MouseButtonMask.Right };
+        GetViewport().PushInput(motion,true);
+        await Drawn();
+        await Capture("Kreismenü");
+        Hold(false,origin+Vector2.Left*122);
+        Require(!active.ShowingWheel && session.View.Own.Single(p=>p.Id==unit.Id).Halted,"Halten über Kreismenü");
+        Click(active.DirectButton(Key.J).GetCenter());
+        Require(!session.View.Own.Single(p=>p.Id==unit.Id).Halted,"Fortsetzen am gleichen Platz");
+        Hold(true,origin);
+        active._Process(.4);
+        Press(Key.Escape);
+        Hold(false,origin+Vector2.Left*122);
+        Require(!active.ShowingWheel && !session.View.Own.Single(p=>p.Id==unit.Id).Halted,"Kreismenü verwerfen");
+        Press(Key.Space);
+        await Drawn();
+        Click(active.DialogButton("Befehle planen"));
+        var before=session.View;
+        Click(active.ZoneBadge(0),MouseButton.Right);
+        Click(active.ZoneBadge(1),MouseButton.Right,shift:true);
+        active._Process(2);
+        Require(session.Planning && session.DraftCount==2 && before.Tick==session.View.Tick &&
+            session.View.Own.SequenceEqual(before.Own),"Taktische Pause");
+        Click(active.PlanControl(1));
+        Click(active.PlanControl(0));
+        Click(active.ZoneBadge(1),MouseButton.Right);
+        Require(session.DraftCount==2,"Anhängen per Maus");
+        await Capture("Taktische-Pause");
+        Click(active.PlanControl(3));
+        Require(!session.Planning && !session.Match.Paused && session.Waypoints.Count()==1 &&
+            session.View.Own.Single(p=>p.Id==unit.Id).Assignment is { Kind:OrderKind.Capture, ReferenceId:0 },
+            "Geplante Einnahme und Folgeziel");
+        Press(Key.S);
+        Require(!session.Waypoints.Any(),"Folge mit S löschen");
+    }
+
     private async Task CheckRestartDialog(Main active,bool mouse)
     {
         var session=active.Current;
         Press(Key.Q);
         Press(Key.Key1,meta:true);
-        Click(active.DirectButton(Key.V).GetCenter());
+        Click(InfantryOrder(active,OrderKind.Hold));
         active._Process(1);
         var match=session.Match;
         int tick=match.Tick;

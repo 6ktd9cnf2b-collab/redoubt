@@ -19,7 +19,7 @@ public partial class Main
     private static string MenuLabel(OrderSection section) => section.Id switch
     {
         OrderMenu.General=>"Mehr", OrderMenu.Skills=>"Weitere",
-        _=>section.Buttons.Length==0 ? "Zug verwalten" : "Zug"
+        _=>"Zug"
     };
 
     // Drawing, tooltips and input share the same rectangles, including after F11.
@@ -71,6 +71,7 @@ public partial class Main
                 var order=section.Buttons[i];
                 string label=order==blade ? "Bajonett Auto" : Caption(order);
                 float labelWidth=Width(label);
+                if (order==release || order.Key==Key.S) labelWidth=Math.Max(labelWidth,Width("Fortsetzen"));
                 if (order==blade)
                 {
                     int count=Recipients(order);
@@ -103,11 +104,23 @@ public partial class Main
                 spare-=badge;
             }
         }
-        // The four lead orders share the taller icons with the portrait.
-        // Only distribute spare room, keeping all other labels and keys.
-        float weight=strip && spare>0 ? .65f : 0;
-        int lead=Math.Min(4,current.Section(OrderMenu.General).Buttons.Length);
-        float extra=items==0 ? 0 : strip ? spare/(items+lead*weight) : Math.Min(50,spare/items);
+        // Reserve the same six slots for infantry and platoons regardless
+        // of the number of specialist actions. Leave room for a full battery.
+        var common=widths[(int)OrderMenu.General];
+        bool fixedRow=strip && current.HasGround && common.Length==6;
+        if (fixedRow)
+        {
+            float slot=Mathf.Floor((Size.X-Rail-offset-474)/6);
+            float needed=slot*6-common.Sum();
+            fixedRow=slot>=common.Max() && needed<=spare;
+            if (fixedRow)
+            {
+                Array.Fill(common,slot);
+                spare-=needed;
+                items-=common.Length;
+            }
+        }
+        float extra=items==0 ? 0 : strip ? spare/items : Math.Min(50,spare/items);
         float x=Rail+offset;
         foreach (var section in sections)
         {
@@ -117,8 +130,7 @@ public partial class Main
             Rect2 menu=default;
             for (int i=0;i<widths[index].Length;i++)
             {
-                bool primary=section.Id==OrderMenu.General && i<lead;
-                float width=widths[index][i]+extra*(primary ? 1+weight : 1);
+                float width=widths[index][i]+(fixedRow && section.Id==OrderMenu.General ? 0 : extra);
                 var r=new Rect2(Mathf.Round(x),BottomEdge+(compact ? 6 : strip ? 10 : 19),
                     Mathf.Round(x+width)-Mathf.Round(x),compact ? 45 : strip ? 64 : 30);
                 if (i<buttons.Length) buttons[i]=r;

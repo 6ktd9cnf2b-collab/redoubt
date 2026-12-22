@@ -41,8 +41,12 @@ public partial class Main
 
     private void DrawTop()
     {
-        DrawLocation();
-        AutonomyStatus();
+        if (session.Planning) DrawPlanning();
+        else
+        {
+            DrawLocation();
+            AutonomyStatus();
+        }
         DrawStandings();
         DrawSupply();
         Plate(KeyButton,6);
@@ -50,6 +54,7 @@ public partial class Main
         Text("F1",KeyButton.GetCenter().X,37,16,KeyButton.HasPoint(cursor) ? Mine : Ivory,true);
         var tone=PauseButton.HasPoint(cursor) ? Mine : Ivory;
         if (duel!=null) Text("Esc",PauseButton.GetCenter().X,37,15,tone,true);
+        else if (session.Planning) canvas.DrawColoredPolygon([new(Size.X-48,23),new(Size.X-34,31),new(Size.X-48,39)],Mine);
         else for (int i=0;i<2;i++) Fill(new(Size.X-49+10*i,23,5,16),tone);
 
         if (FireDrill) DrawRollingStrip();
@@ -326,10 +331,11 @@ public partial class Main
         float x=Rail+(compact ? 82 : 96), width=Rail+211-x;
         float bar=y+(compact ? 28 : detail.Length>0 ? 41 : 50);
         float h=compact ? 6 : 9;
-        Title(title,x,bar-(compact ? 5 : 10),StripFont(title,width,compact ? 18 : 22),Ivory);
+        if (group is { Direct:true }) PlatoonText(title,x,bar-(compact ? 5 : 10),compact ? 13 : 14,Ivory,maxWidth:width);
+        else Title(title,x,bar-(compact ? 5 : 10),StripFont(title,width,compact ? 18 : 22),Ivory);
         Fill(new(x-1,bar-1,width+2,h+2),Burnish);
         Strip(new(x,bar),width,units.Sum(p=>p.Health),units.Sum(p=>p.Stats.Health),h);
-        if (detail.Length>0) Title(detail,x,y+(compact ? 48 : 68),StripFont(detail,width,12),Brass);
+        if (detail.Length>0) PlatoonText(detail,x,y+(compact ? 48 : 68),11,Brass,maxWidth:width);
     }
 
     private void DrawSquadStrip()
@@ -367,7 +373,7 @@ public partial class Main
                 bool lit=enabled && (Highlighted(order) || button.HasPoint(cursor));
                 bool danger=order.Kind is OrderKind.Attack or OrderKind.Assault or OrderKind.Barrage or OrderKind.FireLine;
                 var tint=!enabled ? Patina : lit ? Mine : danger ? Enemy : Brass;
-                bool primary=section.Id==OrderMenu.General && i<4;
+                bool primary=section.Id==OrderMenu.General && i<5;
                 if (primary) Fill(button,new Color(Bronze,.046f));
                 if (lit) Fill(button,Hover);
                 Line(button.Position+new Vector2(-2,6),new(button.Position.X-2,button.End.Y-6),Burnish);
