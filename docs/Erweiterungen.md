@@ -324,6 +324,13 @@ in der Sitzung. Nur das Einzelspiel unterstützt diese Planung. Prüfe bei
 neuen Auftragsarten die Abschlussbedingung in `Busy` und die erneute
 Zielprüfung. Führe `dotnet run --project Checks -- --befehlsfolgen` sowie
 `--headless -- --walzentest` für die Klickfolge beider Seiten aus.
+[CommandCheck.cs](../Game/CommandCheck.cs) prüft dabei gemischte Auswahlen,
+Zughalt, Einzelhalt und die Kasernenvorschau in den Gefechten sowie die
+feste Aufstellung am Pass. [RollingCheck.cs](../Game/RollingCheck.cs)
+vergleicht in Serre die Vorschau mit den ausgeführten Befehlen. Wie in
+[#231](https://github.com/dr-dimitri/redoubt/issues/231) festgelegt,
+prüfen die früheren Gruppenkürzel nur noch, dass sie keine Bestellung
+auslösen. Die Zugauswahl bleibt in der Planung verfügbar.
 `--bedienung --klein` testet Kreismenü und Planungsleiste einschließlich
 Vollbildwechsel.
 

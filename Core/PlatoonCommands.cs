@@ -54,15 +54,12 @@ public sealed partial class Battle
     {
         var selected=ids.ToHashSet();
         var view=Observe(side);
-        var group=SelectedGroundPlatoon(view,view.Own.Where(p=>selected.Contains(p.Id)));
-        // Gathering before the first mission is also a platoon activity.
-        // A stop here must not turn every follower into a personal hold.
-        if (group==null) return ApplyCommand(side,selected,null,halt:true);
-        var following=view.Own.Where(group.PausesWithPlatoon).ToArray();
-        selected.ExceptWith(view.Members(group.Number).Select(p=>p.Id));
-        selected.UnionWith(following.Select(p=>p.Id));
-        if (ApplyCommand(side,selected,null,halt:true) is string error) return error;
-        foreach (var unit in following)
+        var groups=CompletePlatoons(view,selected);
+        if (groups.Length==0) return ApplyCommand(side,selected,null,halt:true);
+        var targets=view.StopTargets(selected).ToArray();
+        if (targets.Length==0) return "Kein freier Trupp · Einzelaufträge laufen weiter";
+        if (ApplyCommand(side,targets.Select(p=>p.Id),null,halt:true) is string error) return error;
+        foreach (var unit in targets.Where(p=>groups.Any(g=>g.PausesWithPlatoon(p))))
         {
             var pause=unit.Assignment as PlatoonPause ??
                 new PlatoonPause(unit.Assignment is PlatoonAttack attack ? attack.Enemy : -1);
@@ -99,6 +96,15 @@ public sealed partial class Battle
 
 public partial record BattleView
 {
+    // A whole platoon pauses its manoeuvre, including gathering before
+    // the first mission. A partial selection stops personal orders instead.
+    public IEnumerable<Piece> StopTargets(IReadOnlySet<int> selected)
+    {
+        var groups=Battle.CompletePlatoons(this,selected);
+        return Own.Where(p=>selected.Contains(p.Id) && p.Commandable(Tick) &&
+            groups.All(g=>p.PlatoonNumber!=g.Number || g.PausesWithPlatoon(p)));
+    }
+
     public IEnumerable<Piece> ReleaseTargets(IReadOnlySet<int> selected)
     {
         var paused=Battle.CompletePlatoons(this,selected)

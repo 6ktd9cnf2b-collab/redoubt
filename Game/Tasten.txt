@@ -11,8 +11,8 @@ Umschalt + H|Hinterhalt in Haus oder Trichter
 Z|Nächstes Gebiet einnehmen
 T|Rückzug oder Rückflug
 Umschalt + T|Rückzug aller Fußtrupps
-S|Halt bis zur Freigabe
-J|Fortsetzen oder Trupp freigeben
+S|Zughalt schützt Einzelaufträge
+J|Zug fortsetzen oder Trupp freigeben
 E|Gebäude verlassen
 
 Haltung und Auswahl
@@ -34,8 +34,8 @@ N|Kaserne bauen
 1|Infanterie im Zug
 2|Scharfschütze im Zug
 3|Flammenwerfer im Zug
-P|Pionier
-Y|Sanitäter
+P|Pionier in gewählter Kaserne
+Y|Sanitäter in gewählter Kaserne
 Rechtsklick|Eine Einheit aus dem Auftrag nehmen
 × am Auftrag|Den ganzen Auftrag löschen
 
@@ -70,7 +70,7 @@ Alt + Rechtsklick|Trommelfeuer oder Haus angreifen
 Spiel und Ansicht
 F1|Tastenübersicht
 F2|Autonomie ändern (1 bis 4, 0 erbt)
-F3|Übung – Seite wechseln
+F3|Übung · Wechsel nach Planung
 F4|Ton und Lautstärke
 F11|Vollbild umschalten
 Leertaste|Pause, Befehle planen, fortsetzen

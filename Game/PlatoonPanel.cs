@@ -22,7 +22,7 @@ public partial class Main
         if (group.Leader is int id && group.Order is { } job)
         {
             var leader=view.Own.Single(p=>p.Id==id);
-            if (leader.Halted) status="Hält · Fortsetzen";
+            if (leader.PausedByPlatoon) status="Hält · Fortsetzen";
             else if (view.Members(group.Number).Any(p=>p.FightingOnMarch)) status="Im Feuergefecht";
             else if (status==job.Label || status==job.Label+" einnehmen")
             {
@@ -50,6 +50,8 @@ public partial class Main
         return $"{info} · Ist {members.Length} / Soll {group.Strength.Length} · {ordered} bestellt · {march} unterwegs";
     }
 
+    private bool CanReinforce(Platoon group) => !Location.IsWinter && view.Missing(group).Any();
+
     private void DrawPlatoon(Platoon group,Rect2 r)
     {
         var members = view.Members(group.Number).ToArray();
@@ -58,7 +60,7 @@ public partial class Main
         Fill(r,r.HasPoint(cursor) ? Hover : Active);
         Frame(r,selected==members.Length ? Mine : Trim);
         if (selected>0) Fill(new(pos,new Vector2(3,r.Size.Y)),Mine);
-        bool missing=view.Missing(group).Any();
+        bool missing=CanReinforce(group);
         string label=missing ?
             $"{group.Number}. {PlatoonCount(members.Length,selected,group.Strength.Length)} · {group.CombatPercent(members)} %" :
             PlatoonLabel(group,members,selected);
@@ -205,7 +207,7 @@ public partial class Main
             session.Select(view.Members(formed.Number).Select(p=>p.Id),false);
             RevealRow(Array.IndexOf(view.Platoons,formed));
         }
-        Notify(error ?? $"{label} · bestätigt");
+        Notify(error ?? (session.Planning ? $"{label} · geplant" : $"{label} · bestätigt"));
     }
 
     private string ReplacementCost(Batch[] missing) => view.UnlimitedSupply ? "kostenlos" :
@@ -246,7 +248,7 @@ public partial class Main
             Text(group.Strength.Count(k=>k==kind).ToString(),x+201,y+22,14,Ivory,true);
             Text(view.Pending(group.Number,kind).ToString(),x+249,y+22,14,Patina,true);
         }
-        string losses=missing.Length>0 ? $"{ReplacementUnits(missing)}  ·  {ReplacementCost(missing)}" :
+        string losses=Location.IsWinter ? "Feste Aufstellung" : missing.Length>0 ? $"{ReplacementUnits(missing)}  ·  {ReplacementCost(missing)}" :
             "Soll gedeckt";
         int moving=view.Members(group.Number).Count(p=>p.Joining);
         if (moving>0) losses+=$" · {moving} unterwegs";

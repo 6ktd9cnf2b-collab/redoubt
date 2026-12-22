@@ -135,16 +135,20 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
         return feedback;
     }
 
+    private static IEnumerable<int> RetreatTargets(BattleView view) =>
+        view.Own.Where(p=>p.Kind.GroundTroop() && p.Ready(view.Tick)).Select(p=>p.Id);
+    private static IEnumerable<int> RetreatFormations(BattleView view) =>
+        view.Platoons.Where(g=>g.Leader is int id && view.Own.Any(p=>p.Id==id && p.Ready(view.Tick))).Select(g=>g.Identity);
+
     public string RetreatAll()
     {
-        if (!Match.Paused) ReplaceSteps(View.Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id),
-            View.Platoons.Select(g=>g.Identity));
         if (Network!=null || Planning) return Submit(new(PlayerAction.Retreat)) ?? "Rückzug vorgemerkt";
-        if (Attempt==null || Match.Paused) return Match.RetreatAll(Player);
+        if (Match.Paused || Match.Finished || Attempt==null && followups.Count==0) return Match.RetreatAll(Player);
         var before=View;
-        var ids=before.Own.Where(p=>p.Kind.GroundTroop() && p.Ready(before.Tick)).Select(p=>p.Id).ToHashSet();
+        var ids=RetreatTargets(before).ToHashSet();
         var result=Match.RetreatAll(Player);
-        Attempt.Issued(before,View,ids,OrderKind.Retreat,null,null,false);
+        ReplaceSteps(ids,RetreatFormations(before));
+        Attempt?.Issued(before,View,ids,OrderKind.Retreat,null,null,false);
         return result;
     }
 

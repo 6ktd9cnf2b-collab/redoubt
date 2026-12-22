@@ -108,7 +108,7 @@ public partial class Main
         int held = Recipients(release);
         Button(InheritButton,$"0   Vorgabe übernehmen   ·   {custom}",enabled:custom>0);
         Button(ReleaseButton,held>troops.Length ? $"J   Zugauftrag fortsetzen   ·   {held}" :
-            $"J   Freigeben   ·   {held} von {troops.Length}",enabled:held>0);
+            $"J   {Caption(release)}   ·   {held} von {troops.Length}",enabled:held>0);
         if (Location.IsWinter)
         {
             Text("Am Pass führst du eine feste Einsatzgruppe. Einzelbefehle gehen vor.",o.X+30,o.Y+480,15,Brass);
@@ -158,9 +158,10 @@ public partial class Main
             if (AutonomyOpen) ToggleAutonomy();
             return;
         }
+        bool resume=Commands.Resume;
         int count = session.Release();
         view = session.View;
-        Notify(count==0 ? "Kein angehaltener Trupp gewählt" : $"Freigegeben   ·   {count}");
+        Notify(count==0 ? "Kein angehaltener Trupp gewählt" : $"{(resume ? "Zug fortgesetzt" : "Freigegeben")}   ·   {count}");
         RecordInput(view.Tick,"J",session.Selection,message,rejected:count==0);
         if (AutonomyOpen && count>0)
             ToggleAutonomy();

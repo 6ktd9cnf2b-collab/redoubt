@@ -44,7 +44,7 @@ public sealed partial class Battle
         return sites;
     }
 
-    private string March(Piece[] group, BattleView view, Cell first, Cell? second)
+    private string March(Piece[] group, BattleView view, Cell first, Cell? second, HashSet<Cell>? rallyPoints=null)
     {
         if (PointError(view,first) is string startError)
             return startError;
@@ -63,6 +63,7 @@ public sealed partial class Battle
 
         var taken = view.Own.Where(p => p.Kind != Kind.Biplane && !units.Contains(p) && !Leaving(p)).OccupiedCells();
         taken.UnionWith(fixedSites);
+        if (rallyPoints!=null) taken.UnionWith(rallyPoints);
         foreach (var ally in view.Own.Where(p=>!units.Contains(p)))
             ReservePlaces(ally,taken);
         bool Protected(Cell point) => view.Own.Any(p=>!units.Contains(p) && HoldsPlace(p,point));
@@ -84,7 +85,7 @@ public sealed partial class Battle
                 given++;
                 continue;
             }
-            foreach (var start in Places(first,second ?? unit.Cell,units.Length))
+            foreach (var start in Places(first,second ?? unit.Cell,units.Length+(rallyPoints?.Count ?? 0)))
             {
                 if (!board.Open(start) || taken.Contains(start) || !Reachable(unit.Cell,start,unit.Garrisoned))
                     continue;

@@ -10,7 +10,8 @@ public partial class Main
     private sealed record PlatoonContext(Platoon Group, Piece Anchor, int Following, int Total, bool Direct);
     private sealed record OrderSection(OrderMenu Id, OrderButton[] Buttons, OrderButton[] Entries);
     private sealed record OrderContext(Piece[] Units, bool HasGround, bool Strip, OrderSection[] Sections,
-        HashSet<int> Assault,int Releases,int AdditionalStops,PlatoonContext? Platoon=null)
+        HashSet<int> Assault,int Releases,int GroundStops,bool Resume,int Formations,int Individuals,int Marchers,
+        PlatoonContext? Platoon=null)
     {
         public OrderSection Section(OrderMenu menu) => Sections[(int)menu];
         public IEnumerable<OrderButton> All => Sections.SelectMany(s=>s.Buttons.Concat(s.Entries));
@@ -41,6 +42,11 @@ public partial class Main
         bool guns=units.Any(p=>p.Kind.Artillery());
         bool mixed=units.Any(p=>Category(p)!=Category(units[0]));
         var formation=Battle.SelectedGroundPlatoon(view,units);
+        var formations=Battle.CompletePlatoons(view,contextIds);
+        int individuals=units.Count(p=>p.Kind.GroundTroop() && formations.All(g=>g.Number!=p.PlatoonNumber));
+        int marchers=individuals+formations.Sum(g=>view.Members(g.Number).Count(p=>p.CanStartMission));
+        var releasable=view.ReleaseTargets(contextIds).ToArray();
+        bool resume=releasable.Length>0 && releasable.All(p=>p.PausedByPlatoon);
         var general=new List<OrderButton>();
         var more=new List<OrderButton>();
         var skills=new List<OrderButton>();
@@ -48,11 +54,9 @@ public partial class Main
         var attack=ButtonFor(OrderKind.Attack);
         var stop=ButtonFor(OrderKind.Stop);
         if (formation!=null)
-        {
             attack=attack with { Hint="Sichtbare Gegner angreifen. Danach hält der Zug die erreichten Plätze." };
-            stop=stop with { Hint=formation.Order==null ? "Sammeln unterbrechen. Mit J sammelt sich der Zug weiter." :
-                "Zugauftrag unterbrechen. Mit J setzt der Zug ihn fort." };
-        }
+        if (formations.Length>0)
+            stop=stop with { Hint="Zughalt schützt Einzelaufträge im Zug. J setzt den Zug fort." };
         var patrol=ButtonFor(OrderKind.Patrol) with { Scope=UnitScope.Ground };
         var capture=ButtonFor(OrderKind.Capture) with { Scope=UnitScope.Ground };
         var retreat=ButtonFor(OrderKind.Retreat);
@@ -79,7 +83,7 @@ public partial class Main
         foreach (var group in led)
             attackers.UnionWith(view.Members(group.Number).Where(p=>p.CanStartMission &&
                 Battle.CanAssault(p.Kind)).Select(p=>p.Id));
-        if ((!Location.IsWinter || Location.WinterExercise) && (led.Length>0 || attackers.Count>0)) skills.Add(assault);
+        if (Battle.HasEnemyTrenches(Location,Player) && (led.Length>0 || attackers.Count>0)) skills.Add(assault);
         if (!Location.IsWinter && Has(Kind.Infantry)) skills.Add(blade);
 
         // A mixed selection with buildings, MG nests or aircraft still uses
@@ -91,13 +95,12 @@ public partial class Main
             var march=ButtonFor(OrderKind.Advance) with { Scope=UnitScope.Ground };
             var cover=ButtonFor(OrderKind.Cover) with { Scope=UnitScope.Ground };
             var hold=ButtonFor(OrderKind.Hold) with { Scope=UnitScope.Ground };
-            bool resume=formation!=null ? units.Any(p=>p.Id==formation.Leader && p.Halted) :
-                units.All(p=>p.Halted);
+            bool showRelease=resume || units.All(p=>p.Halted);
             general.Add(march);
             general.Add(attack);
             general.Add(formation==null ? cover : cover with
                 { Hint="Ersetzt den Zugauftrag. Freie Trupps suchen und halten Deckung." });
-            general.Add(resume ? release : stop);
+            general.Add(showRelease ? release : stop);
             general.Add(retreat);
             more.Add(formation==null ? hold : hold with
                 { Hint="Alle freien Trupps halten ihren Platz bis zum nächsten Zugauftrag." });
@@ -105,7 +108,7 @@ public partial class Main
             if (units.Any(p=>p.Kind==Kind.Infantry && !p.Carrier))
                 more.Add(ButtonFor(OrderKind.Ambush) with { Scope=UnitScope.Ground });
             if (units.Any(p=>p.Kind.Captures())) more.Add(capture);
-            if (!resume) more.Add(release);
+            if (!showRelease) more.Add(release);
             if (formation!=null)
                 more.Add(administration.Single(o=>o.Action==Management.Defend));
             if (units.All(p=>view.Platoons.Any(g=>g.Number==p.PlatoonNumber && g.Leader!=null)) &&
@@ -159,7 +162,7 @@ public partial class Main
             Management.Detach => focus!=null && units.All(p=>p.PlatoonNumber==focus.Number),
             Management.Defend => formation==null && focus?.Leader!=null,
             Management.Tactic or Management.Recall => focus?.Leader!=null,
-            Management.Reinforce => focus!=null && view.Missing(focus).Any(),
+            Management.Reinforce => focus!=null && CanReinforce(focus),
             _ => focus!=null
         }).Select(o=>o.Action==Management.Tactic ? o with { Caption="Taktik · "+focus!.TacticLabel } : o));
 
@@ -172,8 +175,8 @@ public partial class Main
             new(OrderMenu.General,general.ToArray(),more.ToArray()),
             new(OrderMenu.Skills,skills.Take(slots).ToArray(),skills.Skip(slots).ToArray()),
             new(OrderMenu.Platoon,[],management.ToArray())
-        ],attackers,view.ReleaseTargets(contextIds).Count(),
-            formation==null ? 0 : view.Own.Count(p=>!contextIds.Contains(p.Id) && formation.PausesWithPlatoon(p)),target);
+        ],attackers,releasable.Length,view.StopTargets(contextIds).Count(p=>p.Kind.GroundTroop()),
+            resume,formations.Length,individuals,marchers,target);
     }
 
     private PlatoonContext? CommandedPlatoon(OrderButton order) => order.Action==Management.Defend ? Commands.Platoon :
@@ -197,10 +200,11 @@ public partial class Main
         if (order==release) return Commands.Releases;
         if (order.Kind==OrderKind.Ambush) return 1;
         if (order==assault) return Commands.Assault.Count;
+        if (order.Kind==OrderKind.Advance) return Commands.Marchers;
         if (CommandedPlatoon(order) is { } target)
             return target.Following+AdditionalUnits(order);
         if (order.Kind==OrderKind.Stop && order.Scope is null or UnitScope.Ground)
-            return Commands.AdditionalStops+Commands.Units.Count(p=>order.Scope==null || p.Kind.GroundTroop());
+            return Commands.GroundStops+(order.Scope==null ? Commands.Units.Count(p=>!p.Kind.GroundTroop()) : 0);
         return Commands.Units.Count(p=>(order.Scope==null || Category(p)==order.Scope) && (order switch
         {
             { Key:Key.X } => p.Kind==Kind.Infantry,
@@ -222,7 +226,10 @@ public partial class Main
             return "Keine Sicherung im Einsatz.";
         if (order==rejoin && Commands.Units.Any(p=>p.BoundToHouse)) return "Zuerst das Gebäude verlassen.";
         if (order.Kind==OrderKind.Attack && Recipients(order)==0) return "Keine bewaffneten Einheiten ausgewählt.";
+        if (order.Kind==OrderKind.Stop && order!=cease && Recipients(order)==0)
+            return "Kein freier Trupp · Einzelaufträge laufen weiter.";
         if (order==release && Recipients(order)==0) return "Kein markierter Bodentrupp kann freigegeben werden.";
+        if (order==assault && !Battle.HasEnemyTrenches(Location,Player)) return "Keine gegnerischen Gräben verfügbar.";
         if (order==assault && Recipients(order)==0) return "Kein freier Sturmtrupp.";
         if (order==cease && Recipients(order)==0) return "Kein markiertes Geschütz hat einen Feuerauftrag.";
         if (order==repair && !SupportTargets(Kind.Pioneer).Any()) return "Keine beschädigten eigenen Stellungen oder Ballone.";
@@ -255,7 +262,8 @@ public partial class Main
         }
         return Commands.Units.Any(p=>(order.Scope==null || Category(p)==order.Scope) && (order switch
         {
-            { Key:Key.X } => view.BayonetActive(p),
+            { Key:Key.X } => p.Kind==Kind.Infantry && (session.Planning ? session.ManualBayonet(p) : view.BayonetActive(p)),
+            { Kind:OrderKind.Advance } => p.Advancing,
             { Helper:Kind.Medic } => p.PatientOrder!=null,
             { Helper:Kind.Pioneer } => p.RepairOrder!=null,
             { Kind:OrderKind.Stop } => p.Halted,

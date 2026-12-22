@@ -64,12 +64,12 @@ public partial class Main
         if (CanSwitch)
         {
             var button = SideButton;
-            Fill(button,button.HasPoint(cursor) ? Hover : Slate);
-            Frame(button,Brass);
+            Fill(button,session.Planning ? Ink : button.HasPoint(cursor) ? Hover : Slate);
+            Frame(button,session.Planning ? Trim : Brass);
             string army=WinterPractice ? Location.Unit(Player) :
                 Player==Redoubt.Side.Blue ? "Alliierte" : "Deutsches Reich";
             Text(army,button.Position.X+11,button.Position.Y+18,WinterPractice ? 13 : 15,Mine);
-            Text("Seite wechseln",button.Position.X+11,button.Position.Y+35,13,Ivory);
+            Text(session.Planning ? "Wechsel gesperrt" : "Seite wechseln",button.Position.X+11,button.Position.Y+35,13,session.Planning ? Muted : Ivory);
             Text("F3",button.End.X-22,button.Position.Y+(WinterPractice ? 35 : 27),15,Brass,true);
         }
     }

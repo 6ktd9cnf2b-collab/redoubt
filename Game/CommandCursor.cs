@@ -72,7 +72,7 @@ public partial class Main
         {
             TargetAction.Repair=>"Reparieren", TargetAction.Treat=>"Versorgen", TargetAction.Recall=>"Rückflug",
             TargetAction.Shelter=>"In Deckung", TargetAction.Entrench=>"Stellung beziehen", TargetAction.Storm=>"Erstürmen",
-            TargetAction.Position=>"Position", TargetAction.Occupy=>"Besetzen", TargetAction.Attack=>"Angreifen",
+            TargetAction.Position=>PositionLabel, TargetAction.Occupy=>"Besetzen", TargetAction.Attack=>"Angreifen",
             TargetAction.Relocate=>"Verlegen", TargetAction.Move=>"Vorrücken", TargetAction.Wait=>"Daneben warten",
             _=>"Kein Ziel"
         };
@@ -105,7 +105,8 @@ public partial class Main
         if (action==TargetAction.Relocate) return SelectedGuns().Length;
         if (plan==null) return Commands.Units.Length;
         int n=plan.Participants.Length;
-        if (plan.Group!=null && Commands.Platoon is { Direct:true } group)
+        if (action==TargetAction.Position) n=Recipients(ButtonFor(OrderKind.Advance));
+        else if (plan.Group!=null && Commands.Platoon is { Direct:true } group)
             n=group.Following;
         else if (action==TargetAction.Attack)
             n=Commands.Units.Count(p=>plan.Participants.Contains(p.Id) && p.Stats.Power>0);
@@ -114,13 +115,29 @@ public partial class Main
         return n;
     }
 
+    private string? CursorOrder(out TargetAction? action,out OrderKind? icon,out int count)
+    {
+        var command=CursorCommand(out var plan);
+        var label=command.Text;
+        action=command.Action;
+        icon=command.Icon;
+        count=0;
+        if (string.IsNullOrEmpty(label)) return null;
+        count=CursorRecipients(action,icon,plan);
+        if (count>0) label+=$" · {count}";
+        if (count>0 && !Targeting)
+        {
+            if (AppendOrder) label="+ "+label;
+            else if (session.Planning) label+=" · Ersetzt";
+            else if (DirectBarrage) label+=" · Sofort";
+        }
+        return label;
+    }
+
     private void DrawCommandCursor()
     {
-        var (label,action,icon)=CursorCommand(out var plan);
-        if (string.IsNullOrEmpty(label)) return;
-        int count=CursorRecipients(action,icon,plan);
-        if (count>0) label+=$" · {count}";
-        if (AppendOrder && count>0 && !Targeting && icon!=OrderKind.Hold) label="+ "+label;
+        var label=CursorOrder(out var action,out var icon,out int count);
+        if (label==null) return;
         if (arrivalHint!=null && count>0) label+="  ·  "+arrivalHint;
         var tint=action switch
         {

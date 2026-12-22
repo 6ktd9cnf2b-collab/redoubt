@@ -191,7 +191,7 @@ public partial class Main
     };
 
     private string Caption(OrderButton order) =>
-        order==release && Commands.Section(OrderMenu.General).Buttons.Contains(order) ? "Fortsetzen" :
+        order==release && Commands.Resume ? "Fortsetzen" :
         order.Action==Management.Defend ? "Verteidigen" : order.Caption;
 
     private static float KeySpace(OrderButton order) => Shortcut(order).Length switch { 0=>5, 1=>22, _=>28 };
@@ -207,6 +207,12 @@ public partial class Main
     private string BayonetLabel()
     {
         var infantry=Commands.Units.Where(p=>p.Kind==Kind.Infantry).ToArray();
+        if (session.Planning)
+        {
+            int manual=infantry.Count(session.ManualBayonet);
+            string planned=manual==0 ? "Aus" : manual==infantry.Length ? "An" : $"{manual}/{infantry.Length}";
+            return $"Bajonett {planned}";
+        }
         int active=infantry.Count(view.BayonetActive);
         string state=active==0 ? "Aus" : infantry.All(p=>p.ManualBayonet) ? "An" :
             active==infantry.Length && infantry.All(p=>!p.ManualBayonet) ? "Auto" : $"{active}/{infantry.Length}";
@@ -464,18 +470,19 @@ public partial class Main
             SwitchSide();
             return true;
         }
-        if (Location.IsWinter && key.Keycode is Key.X or Key.G)
-        {
-            Notify("Dieser Befehl ist am Uschok-Pass nicht verfügbar.");
-            return true;
-        }
         if (key.Keycode==Key.X)
         {
-            ToggleBayonet();
+            if (Location.IsWinter) Notify("Dieser Befehl ist am Uschok-Pass nicht verfügbar.");
+            else ToggleBayonet();
             return true;
         }
         if (key.Keycode==assault.Key)
         {
+            if (!Battle.HasEnemyTrenches(Location,Player))
+            {
+                Notify("Grabenangriff nicht verfügbar · Keine gegnerischen Gräben");
+                return true;
+            }
             Choose(null);
             var ids=key.ShiftPressed ? view.Own.Where(p=>p.PlatoonNumber!=null).Select(p=>p.Id).ToArray()
                 : Participants(UnitScope.Ground);
@@ -573,7 +580,7 @@ public partial class Main
         }
         if (LocationPlate.HasPoint(cursor)) return LocationHint;
         if (CanSwitch && SideButton.HasPoint(cursor))
-            return "F3   Seite wechseln   ·   H zum eigenen HQ";
+            return session.Planning ? SideLocked : "F3   Seite wechseln   ·   H zum eigenen HQ";
         if (AutonomyButton.HasPoint(cursor))
             return "F2   Autonomie für die Auswahl oder als Vorgabe ändern   ·   J   Fortsetzen oder freigeben";
         if (Location.IsJournal && SupplyPlate.HasPoint(cursor))
@@ -647,7 +654,7 @@ public partial class Main
                 OrderKind.Hold => "Hier verteidigen. J gibt die Stellung frei.",
                 OrderKind.Cover => "Freie Deckung aufsuchen. Danach gilt wieder die gewählte F2-Stufe.",
                 OrderKind.Retreat => "Zurückziehen. Umschalt + T ruft alle Fußtrupps zurück.",
-                OrderKind.Stop => "Anhalten bis zur Freigabe mit J oder zum nächsten Befehl.",
+                OrderKind.Stop when Commands.Formations==0 => "Anhalten bis zur Freigabe mit J oder zum nächsten Befehl.",
                 _ => order.Hint
             } : order.Hint;
             return $"{scope} ({Recipients(order)})   ·   {hint}";
@@ -679,7 +686,7 @@ public partial class Main
         if (row<FirstBattery)
         {
             var group=view.Platoons[row];
-            if (ReinforceButton(SidebarRow(row-firstRow)).HasPoint(cursor) && view.Missing(group).Any())
+            if (ReinforceButton(SidebarRow(row-firstRow)).HasPoint(cursor) && CanReinforce(group))
             {
                 var missing=view.Missing(group).ToArray();
                 return $"Zug {group.Number} auffüllen · {ReplacementUnits(missing)} · {ReplacementCost(missing)} · {group.Order?.Label ?? "Sammeln"}";

@@ -20,9 +20,9 @@ public partial class Main
             if (!FireButton(i).HasPoint(cursor)) continue;
             if (i==3)
             {
+                if (session.Planning) { Notify("Feuerwalze erst nach der Planung ändern"); return true; }
                 if (match.Rolling!=null)
                 {
-                    if (session.Planning) { Notify("Feuerwalze erst nach der Planung abbrechen"); return true; }
                     match.CancelRolling(Player);
                     Notify("Feuer eingestellt. Geschosse im Flug treffen noch ein.");
                 }
@@ -55,7 +55,7 @@ public partial class Main
             void Button(int i,string title)
             {
                 var rect=FireButton(i);
-                bool locked=i==3 ? error!=null : live;
+                bool locked=i==3 ? session.Planning || error!=null : live;
                 var color=locked ? Muted : i==3 ? live ? Enemy : Mine : Brass;
                 Fill(rect,locked ? Ink : rect.HasPoint(cursor) ? Hover : Slate);
                 Frame(rect,color);

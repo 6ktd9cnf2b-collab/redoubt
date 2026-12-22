@@ -784,8 +784,9 @@ wählst du auf der Karte.
 In den **Übungen ohne Gegner** übernimmst du mit **F3** oder **Seite wechseln** die andere
 Seite. Die Kamera bleibt am Ort. **H** bringt dich zum aktiven HQ.
 Du siehst die Karte aus Sicht der aktiven Seite. Beim Wechsel wird die
-Auswahl aufgehoben. Beide Seiten behalten ihre Befehle, ihre sechs
-Auswahlgruppen und ihre eigenen F2-Einstellungen.
+Auswahl aufgehoben. Beide Seiten behalten ihre Befehle und ihre eigenen
+F2-Einstellungen. Während der Planung ist der Wechsel gesperrt. Wähle
+zuerst **Weiter** oder **Verwerfen**.
 
 Bei freier Seitenwahl gibt es kein Zeitlimit und keine Siegbedingung. Die
 Trupps reagieren weiter entsprechend ihren Aufträgen und ihrer Autonomie.
@@ -851,6 +852,8 @@ Wähle **Feuerwalze** unter **Variante** oder **Aufstellung**. Wie im
 beginnt die Startseite hinter Sandsäcken. Die Gegenseite hält drei
 Trupps und ein MG bei B bereit. **F3** wechselt die Sicht und die
 Befehlsgewalt. Die Feldhaubitzen bedienst du auf der Angriffsseite.
+Am Uschok-Pass fehlen gegnerische Grabenlinien für **G**. Die feste
+Aufstellung dort lässt keine Nachbestellungen zu.
 
 ![Die vierte Linie erreicht B. Oben warnt das Spiel vor einem eigenen Trupp im Feuerbereich.](screenshots/spiel/serre-feuerwalze.png)
 
@@ -864,7 +867,8 @@ Befehlsgewalt. Die Feldhaubitzen bedienst du auf der Angriffsseite.
 3. Mit **Freigeben** beginnt der Countdown. Die aktive Linie wird rot.
    Jeder Schuss braucht noch 1,5 Sekunden bis zum Einschlag. Der Rauch
    behindert beide Seiten. **Abbrechen** stoppt die weiteren Schüsse.
-   Geschosse in der Luft treffen noch ein. Ein neuer direkter Befehl
+   Geschosse in der Luft treffen noch ein. Während der Planung sind
+   **Freigeben** und **Abbrechen** gesperrt. Ein neuer direkter Befehl
    an eines der beiden Geschütze beendet ebenfalls den gemeinsamen Plan.
 4. Wähle den Zug und klicke rechts auf B. Probiere mit **R** dieselbe
    Lage noch einmal. Vergleiche einen direkten Vorstoß ohne Feuer,
@@ -1046,7 +1050,7 @@ Nach der Lieferung feuern die Geschütze selbstständig weiter.
 
 | Bereich | Was du dort findest | Menü |
 | --- | --- | --- |
-| **Grundbefehle der Fußtrupps** | **Vorrücken**, **Angreifen**, **Deckung**, **Halten**, **Rückzug** bleiben an festen Plätzen. Nach einem Halt steht dort **Fortsetzen**. | Unter **Mehr** findest du **Stellung**, **Patrouille**, **Einnehmen** mit Zielbuchstaben und je nach Auswahl **Hinterhalt**, **Verteidigen** oder Teilbefehle. |
+| **Grundbefehle der Fußtrupps** | **Vorrücken**, **Angreifen**, **Deckung**, **Halten**, **Rückzug** bleiben an festen Plätzen. Nach einem Zughalt erscheint **Fortsetzen**, bei einem Einzelhalt **Freigeben**. | Unter **Mehr** findest du **Stellung**, **Patrouille**, **Einnehmen** mit Zielbuchstaben und je nach Auswahl **Hinterhalt**, **Verteidigen** oder Teilbefehle. |
 | **Spezialfähigkeiten** | Zum Beispiel **Versorgen**, **Reparieren**, **Graben stürmen**, **Bajonett** oder die Feuerbefehle der Artillerie. | **Weitere** zeigt die übrigen Fähigkeiten. |
 | **Zug** | Hier verwaltest du den Verband und änderst seine Marschtaktik. | Mit **Zurück zum Zug** beendest du den persönlichen Auftrag eines ausgewählten Untergebenen. Ein besetztes Haus verlässt du vorher mit **E**. |
 
@@ -1095,8 +1099,11 @@ Doppelklick dessen Zug. Zum Versorgen und Reparieren nutzt du den Rechtsklick.
 
 **Kreismenü.** Halte die rechte Maustaste oder Ctrl und die linke
 Maustaste auf dem Zielfeld gedrückt. Ziehe zum gewünschten Symbol und
-lass los. Das ursprüngliche Feld bleibt das Ziel. Bei einer Patrouille
-wählst du noch den zweiten Punkt. Eine Batterie kannst du so verlegen,
+lass los. Das ursprüngliche Feld bleibt das Ziel. Auf einem Zielfeld
+zeigt **Ziel A**, **B** oder **C** den entsprechenden Auftrag an. Außerhalb
+der Ziele sucht **Nächstes** eine erreichbare Zone wie die Taste **Z**.
+**Hier sichern** verteidigt den aktuellen Standort des Zuges.
+Bei einer Patrouille wählst du noch den zweiten Punkt. Eine Batterie kannst du so verlegen,
 einen **Feuerstoß** auslösen oder mit **Trommel** fortlaufend feuern.
 Bei **Sperre** wählst du noch das Ende der Linie. Lass in der Mitte los
 oder drücke **Esc**, um abzubrechen.
@@ -1111,7 +1118,9 @@ In gewerteten Übungen zählt die Planung als Hilfe.
 
 1. Gib ein Ziel vor. Für einen weiteren Wegpunkt halte beim Rechtsklick
    oder Doppelklick **Umschalt** oder schalte oben **Anhängen** ein.
-   Die Nummern auf der Karte gehören zur aktuellen Auswahl. Auf einem
+   Die Karte nummeriert nur die wirksamen Ziele der Auswahl. Ein **+**
+   kennzeichnet Folgeaufträge. Ein direkter Befehl ersetzt frühere
+   Ziele derselben Empfänger. **Zurück** macht sie wieder sichtbar. Auf einem
    eigenen Zug bleibt **Umschalt + Rechtsklick** dem Unterstellen vorbehalten.
 2. **Zurück** entfernt den letzten geplanten Befehl. **Verwerfen**
    verwirft den Entwurf und setzt das Spiel mit den bisherigen Aufträgen fort.
@@ -1127,7 +1136,13 @@ anhängen. Ein neuer direkter Befehl ersetzt die Folge seiner Empfänger.
 
 ### Befehle und Tasten
 
-**Halt S** gilt für die gesamte Auswahl. Mit **C** oder dem Fadenkreuz
+**Halt S** unterbricht jeden vollständig ausgewählten Zug. Persönliche
+Aufträge seiner Mitglieder laufen weiter. Hat einer von acht Trupps
+einen eigenen Patrouillenauftrag, halten die übrigen sieben. Die Leiste und
+die Meldung zählen diese sieben. Wählst du den patrouillierenden Trupp
+einzeln und drückst **S**, endet seine Patrouille.
+
+Mit **C** oder dem Fadenkreuz
 über der Minikarte zentrierst du die Kamera auf die Auswahl.
 **Feuer einstellen** betrifft nur feuernde Geschütze der Auswahl.
 **Alle Geschütze · Feuer aus** ganz links beendet alle eigenen Feueraufträge,
@@ -1151,11 +1166,11 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 | Z | Einnehmen | Die Gruppe sucht die nächste erreichbare Zone, die der eigenen Seite noch nicht gehört. |
 | Z + Ziffer | Zug auswählen | Z halten und die Nummer drücken. Die 0 steht für Zug 10. |
 | T | Rückzug | Fußtrupps gehen direkt zu ihren Plätzen im eigenen Graben. Bewaffnete Trupps feuern unterwegs weiter. Doppeldecker fliegen zurück. Feste Stellungen bleiben stehen. |
-| Umschalt + T | Gesamtrückzug | Alle eigenen einsatzbereiten Fußtrupps ziehen sich zurück, auch ohne Auswahl. Ersetzt auch persönliche Aufträge. Geschütze und Flugzeuge behalten ihre Aufträge. |
-| S | Halten | Unterbricht einen Zugauftrag und beendet markierte Einzelaufträge. Bodentrupps verteidigen sich weiter, Doppeldecker kehren zurück. |
-| J | Freigeben | Setzt den angehaltenen Zugauftrag fort. Löst auch persönlichen Halt, persönliche Stellung oder die Verteilung nach dem Rückzug. |
+| Umschalt + T | Gesamtrückzug | Alle eigenen einsatzbereiten Fußtrupps ziehen sich zurück, auch ohne Auswahl. Ersetzt auch persönliche Aufträge und Folgeziele der Fußtrupps. Geschütze und Flugzeuge behalten ihre Aufträge einschließlich aller Folgeziele. |
+| S | Halten | Unterbricht den ganzen Zug und schützt dabei persönliche Aufträge. Bei Teilauswahl beendet S die markierten Einzelaufträge. Bodentrupps verteidigen sich weiter, Doppeldecker kehren zurück. |
+| J | Fortsetzen / Freigeben | Setzt den angehaltenen Zugauftrag fort. Löst auch persönlichen Halt, persönliche Stellung oder die Verteilung nach dem Rückzug. |
 | F2 | Autonomie | Stufen 1 bis 4 für Vorgabe oder Auswahl. 0 entfernt Ausnahmen. |
-| F3 | Seite wechseln | Beim Üben ohne Computergegner die andere Seite übernehmen. |
+| F3 | Seite wechseln | Beim Üben ohne Computergegner außerhalb der Planung die andere Seite übernehmen. |
 | F4 | Ton | Gesamten Ton und einzelne Effekte ein- oder ausschalten, anhören und regeln. |
 | X | [Bajonett](#bajonett) | Schaltet die manuelle Einstellung für die ausgewählte Infanterie um. |
 | C | Zentrieren | Richtet die Kamera auf die Auswahl und passt bei Bedarf den Zoom an. |
@@ -1213,13 +1228,15 @@ Die laufende Vorbereitung behält ihren Endzeitpunkt.
 3. Wähle den gesamten Zug über sein Schild, die Zeile oder **Z + Ziffer**.
    **M** erteilt einen Positionsauftrag, **Z** schickt den Zug zur nächsten
    Zone, **T** befiehlt den Rückzug. Jeder vollständig ausgewählte Zug
-   erhält seinen eigenen Auftrag. Bei einer Teilauswahl erhalten die
+   erhält seinen eigenen Auftrag. Zusätzlich markierte freie Trupps
+   bekommen bei **M** eigene Marschziele neben dem Zugziel. Bei einer Teilauswahl erhalten die
    markierten Trupps Einzelbefehle. **F** spricht auch mitgewählte Geschütze
    und Flugzeuge an. **T** ruft auch gewählte Flugzeuge zurück.
 
 **Unterbrechen oder Stellung halten.** Soll der Zug später weitermarschieren,
 gib dem Zug **S** und anschließend **J**. Das funktioniert schon
-beim Sammeln vor dem ersten Marsch. Gibst du stattdessen ein neues
+beim Sammeln vor dem ersten Marsch. Beim Einzelhalt geht das Marschziel
+verloren. **J** gibt den Trupp für neue Aufgaben frei. Gibst du stattdessen ein neues
 Zugziel vor, löst das den Zughalt und nimmt persönliche Posten mit.
 Soll der Zug genau dort bleiben, drücke **V**. Jeder freie Trupp verteidigt seinen Platz, bis du dem Zug
 einen neuen Auftrag gibst. **J** bringt den alten Marsch dann nicht zurück.
@@ -1690,7 +1707,9 @@ Flächenschaden trifft ihn überall wie andere Fußtrupps. Das sind
 ### Bajonett
 
 Wähle Infanterie und drücke **X** oder klicke auf **Bajonett**.
-Öffne bei Bedarf **Weitere**. In gemischten
+Öffne bei Bedarf **Weitere**. Während der Planung zeigt die Schaltfläche
+die geplante manuelle Einstellung. Ein zweites **X** schaltet sie wieder
+um. Erst **Weiter** übernimmt sie ins Spiel. In gemischten
 Gruppen betrifft die Einstellung nur die Infanterie. Aufträge bleiben
 erhalten. Ist das Bajonett aktiv, siehst du es in der Nahansicht an
 den Gewehren aller drei Figuren des Trupps. Die Schaltfläche zeigt
@@ -1979,7 +1998,9 @@ Du kannst es auch direkt auf der Karte anklicken. Klicke im Menü
 beim gewünschten Typ auf **+1**, **+5** oder **+10**. Das Menü bleibt für
 weitere Aufträge offen. Zeige auf eine Menge, um unten die Gesamtkosten
 und die reine Bauzeit zu sehen. Die Tasten gelten für das ausgewählte
-Gebäude. Ein Doppelklick auf seine Zeile zentriert die Kamera.
+Gebäude. In der Vorschau eines anderen Gebäudes sind die Kürzel ausgeblendet.
+**+1**, **+5** und **+10** bestellen dort, wo du klickst. Ein Doppelklick
+auf die Gebäudezeile zentriert die Kamera.
 
 Mit **× oben im Menü** gibst du die Sicht auf die Karte frei. Das Gebäude
 bleibt ausgewählt und die Warteschlange unten bedienbar. Klicke erneut
@@ -2162,7 +2183,9 @@ Bei einer gemischten Auswahl wählst du unter **Mehr** den Befehl
 **Angriff · Artillerie**, um nur die Geschütze zu beauftragen.
 **Umschalt + F** lässt dich auch bei sichtbaren Gegnern ein **verdecktes
 Feld** wählen. **Alt + Rechtsklick** auf Karte oder Minikarte startet das
-Trommelfeuer sofort. Hast du auch andere Einheiten markiert, erhalten nur die
+Trommelfeuer als direkten Ersatzauftrag. Mit **Umschalt** oder **Anhängen**
+in der Planung wartet es bis zum Ende der Verlegung. Ein **+** am Zeiger
+zeigt das Anhängen an. Hast du auch andere Einheiten markiert, erhalten nur die
 Geschütze den Befehl. Das Ziel bleibt dieselbe Koordinate.
 Feindbewegungen im Sichtnebel werden dabei nicht angezeigt. Reichweite,
 Mindestabstand, Munitionsvorrat und Schutz des gegnerischen HQ gelten weiter.
@@ -2171,7 +2194,8 @@ Mindestabstand, Munitionsvorrat und Schutz des gegnerischen HQ gelten weiter.
 **Trommelfeuer**, **Sperrfeuer** und **Feuer einstellen** stehen direkt
 in der Leiste.
 Ein Feuerauftrag beendet die Fahrt nach dem aktuellen Schritt. Erst im
-Stand kann das Geschütz feuern. Mit **S** hältst du es an.
+Stand kann das Geschütz feuern. Die Anzeige berücksichtigt den letzten
+Fahrschritt, den Aufbau und die Nachladezeit. Mit **S** hältst du es an.
 
 ### Artilleriemunition
 
