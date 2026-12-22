@@ -196,10 +196,9 @@ public partial class Main : Node3D
         hud.AddChild(actions);
         actions.Alignment = BoxContainer.AlignmentMode.Center;
         actions.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
-        actions.OffsetLeft = Exercise!=null ? -456 : -342;
+        actions.OffsetLeft = 24-ReportSize.X*.5f;
         actions.OffsetRight = -actions.OffsetLeft;
-        actions.OffsetTop = Exercise!=null ? 129 : 90;
-        actions.OffsetBottom = actions.OffsetTop+45;
+        actions.GrowHorizontal=Control.GrowDirection.Both;
         actions.AddThemeConstantOverride("separation", 13);
         SetupPolicy();
         ResizeCamera();
@@ -224,6 +223,11 @@ public partial class Main : Node3D
         }
         actions.Visible = Stopped;
         PausePolicy.Root.Visible=Connection==null && Comparison==null && !Location.IsWinter && Stopped && !session.Ended;
+        float bottom=DialogOffset+ReportSize.Y*.5f;
+        actions.OffsetTop = bottom-75;
+        actions.OffsetBottom = actions.OffsetTop+45;
+        PausePolicy.Root.OffsetTop=bottom+24;
+        PausePolicy.Root.OffsetBottom=bottom+91;
         if (Stopped) PausePolicy.Refresh();
         hud.QueueRedraw();
         if (!Stopped)
@@ -275,9 +279,7 @@ public partial class Main : Node3D
         bool pause=!session.Ended && !briefing;
         var button = new Button { Text = title, CustomMinimumSize = new Vector2(pause ? 125 : 158, 44) };
         button.Pressed += action;
-        button.AddThemeStyleboxOverride("normal", Lobby.Box(new Color("3c4c49")));
-        button.AddThemeStyleboxOverride("hover", Lobby.Box(new Color("586c64")));
-        button.AddThemeStyleboxOverride("focus", Lobby.Box(Colors.Transparent, 2));
+        DialogArt.Style(button,actions.GetChildCount()==0);
         actions.AddChild(button);
     }
 

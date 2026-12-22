@@ -5,9 +5,10 @@ using System.Linq;
 
 public partial class Main
 {
-    // Even the exercise HUD leaves 392 px at 1024×640.
+    // Keep every editor row between the HUD bars, even at minimum height.
+    private float PlannerPictureHeight => Mathf.Clamp(BottomEdge-Header-392,0,110);
     internal Rect2 PlannerRect => new(LeftEdge+(folded ? 36 : 5),
-        Header+(BottomEdge-Header-382)/2,436,382);
+        Header+(BottomEdge-Header-382+PlannerPictureHeight)/2,436,382);
     private Rect2 PlanRect(float x,float y,float width,float height) =>
         new(PlannerRect.Position+new Vector2(x,y),new(width,height));
     internal Rect2 PlanClose => PlanRect(395,7,33,26);
@@ -50,11 +51,14 @@ public partial class Main
     {
         var r=PlannerRect;
         var o=r.Position;
-        Fill(r,Ink);
-        Frame(r,Mine,1.8f);
+        dialogArt.Select(Location,Player);
+        Fill(r,DialogArt.Ink);
+        var frame=r.GrowSide(Godot.Side.Top,PlannerPictureHeight);
+        dialogArt.Panorama(canvas,new(frame.Position,new(r.Size.X,PlannerPictureHeight+10)));
+        Frame(frame,Brass,1.8f);
         Picture(Kind.Barracks,o+new Vector2(26,21),34);
         string title=planIndex==null ? "Zug zusammenstellen" : "Zugplan ändern";
-        Text(title,o.X+49,o.Y+26,17,Brass);
+        Title(title,o.X+49,o.Y+26,18,Brass);
         Text(duel==null ? "Pause" : "Live",o.X+356,o.Y+25,12,Muted,true);
         PlanButton(PlanClose,"×");
         Text("Zugvorlage",o.X+12,o.Y+60,14,Ivory);

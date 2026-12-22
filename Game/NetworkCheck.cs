@@ -65,6 +65,8 @@ public partial class Lobby
                 await Until(()=>accept.Visible,"Freigabe");
                 Require(other.Settings==expected && connectionDetails.Text.Contains(GameType(matchMode)) &&
                     connectionDetails.Text.Contains(expected.Map.Name),"Einladung "+expected);
+                Require(dialogArt.Texture==TitleScreen.Illustration(Artwork(expected.Map),other.Player.Other()),
+                    "Bild der bestätigten Karte und Seite");
                 Require(game==null && ticket.Text=="" && invitation.Text=="127.0.0.1","Gegenstelle bestätigen");
                 var agreed=other.ConfirmAsync();
                 await Frame();

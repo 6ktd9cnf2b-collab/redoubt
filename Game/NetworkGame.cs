@@ -108,7 +108,7 @@ public partial class Main
         bool unconfirmed=disconnected!=null && view.Finished;
         string title=unconfirmed ? "Endstand unbestätigt" : disconnected!=null ? "Partie abgebrochen" :
             resultCheck!=null ? "Ergebnis wird geprüft" : "Netzwerkpartie verlassen?";
-        Text(title,c.X,c.Y-70,25,Ivory,true);
+        Title(title,c.X,c.Y-70,33,Ivory,true);
         Text(disconnected ?? (resultCheck!=null ? "Beide Seiten vergleichen den Endstand." :
             "Die Partie läuft weiter. Verlassen trennt beide Seiten."),c.X,c.Y-13,17,Muted,true);
         Text(unconfirmed ? $"Lokal berechnet · {view.Outcome}" :

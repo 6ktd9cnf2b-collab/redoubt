@@ -112,8 +112,8 @@ public partial class Main
     {
         void Row(string s,int y,Color color,int size=16) => Text(s,c.X,c.Y+y,size,color,true,maxWidth:665);
         var report=run.Report;
-        Row(report==null ? run.Defending ? "II   ·   Die eigene Linie" : "I   ·   Am Hang" :
-            $"Gefechtsbericht   ·   {report.Result}",-83,Ivory,25);
+        Title(report==null ? run.Defending ? "II   ·   Die eigene Linie" : "I   ·   Am Hang" :
+            $"Gefechtsbericht   ·   {report.Result}",c.X,c.Y-83,30,Ivory,true);
         Line(c+new Vector2(-313,-65),c+new Vector2(313,-65),Hairline);
         if (report!=null)
         {

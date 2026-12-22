@@ -110,10 +110,15 @@ public partial class Lobby
                 HorizontalAlignment.Left,-1,size,tone);
         reference.DrawRect(new Rect2(Vector2.Zero,reference.Size),new Color("071110e6"));
         var sheet = new Rect2(o,new(1240,754));
-        reference.DrawRect(sheet,ink);
-        reference.DrawRect(sheet,accent,false,1.5f);
+        SelectDialogArt();
+        reference.DrawRect(sheet,DialogArt.Ink);
+        dialogArt.Banner(reference,new(o+new Vector2(254,0),new(456,90)));
+        DialogArt.Fade(reference,new(o+new Vector2(626,0),new(84,90)),0,1,true);
+        reference.DrawLine(o+new Vector2(0,90),o+new Vector2(1240,90),accent);
+        DialogArt.Frame(reference,sheet);
         Text(winter ? "REDOUBT     /     USCHOK 1915" : "REDOUBT     /     SOMME 1916",38,36,14,accent,true);
-        Text(allKeys ? "Tastenbelegung" : "Erste Handgriffe",37,75,31,light,true);
+        reference.DrawString(dialogArt.Heading,o+new Vector2(37,74),allKeys ? "Tastenbelegung" : "Erste Handgriffe",
+            HorizontalAlignment.Left,-1,35,light);
         reference.DrawRect(SwitchKeys,new Color("374746"));
         Text(allKeys ? "Erste Handgriffe     Tab" : "Alle Tasten     Tab",740,55,17,accent,true);
         reference.DrawRect(CloseKeys,new Color("374746"));

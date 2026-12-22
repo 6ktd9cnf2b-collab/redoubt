@@ -291,16 +291,10 @@ public partial class Main
         CellText("Dauer ab dem ersten Befehl zu Punkt 1. Beide Vergleichszüge starten sofort und erhalten nur diesen Befehl.",0,104,Muted,15);
     }
 
-    private void DrawLessonDialog(Attempt run)
+    private void DrawLessonDialog(Vector2 c,Attempt run)
     {
         var lesson = run.Lesson;
         var start = lesson.Start;
-        var c = Size/2;
-        Fill(new(Vector2.Zero,Size),new("07100f70"));
-        var rect = new Rect2(c-new Vector2(478,205),new(956,410));
-        Fill(rect,Ink);
-        Frame(rect,Brass,1.5f);
-        Frame(rect.Grow(-7),Hairline);
         void Row(string s,float y,int size,Color tone) => Text(s,c.X,c.Y+y,size,tone,true);
         Row($"{Location.Name}   /   {Location.Date}   /   {lesson.ModeName}   /   Startwert {start.Seed}",-163,15,Brass);
         string title = run.State switch {
@@ -310,7 +304,7 @@ public partial class Main
             AttemptState.Failed => view.Finished ? "Partie beendet" : "Zeit abgelaufen",
             _ => briefing ? lesson.Title : "Pause"
         };
-        Row(title,-122,28,Ivory);
+        Title(title,c.X,c.Y-122,33,Ivory,true);
         Row(run.Failure!="" && MarchTrials!=null ? run.Failure :
             $"{Location.Unit(start.Side)}     ·     {lesson.Profile}     ·     Startstufe   {start.Level.Title()}",-93,16,Muted);
         Line(c+new Vector2(-411,-73),c+new Vector2(411,-73),Hairline);

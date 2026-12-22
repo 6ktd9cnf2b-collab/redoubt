@@ -6,6 +6,11 @@ using System.Threading.Tasks;
 using Side = Redoubt.Side;
 using Motif = TitleScreen.Motif;
 
+public partial class Main
+{
+    internal string? DialogImage => dialogArt.Texture?.ResourcePath;
+}
+
 public partial class Lobby
 {
     // Sample the focused label on the rendered surface, including the paper
@@ -33,6 +38,19 @@ public partial class Lobby
         var output=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--aufnahme="))?.Split('=',2)[1];
         if (output!=null) Require(frame.SavePng($"{output}/{name}.png")==Error.Ok,$"Aufnahme {name}");
         GD.Print($"MENÜ {name} · {button.AccessibilityName}");
+    }
+
+    private async Task CheckDialogArt(string name,string file,Window? window=null)
+    {
+        await Frame();
+        RenderingServer.ForceDraw();
+        string? path=window!=null || soundShade.Visible || reference.Visible || game==null ?
+            dialogArt.Texture?.ResourcePath : game.DialogImage;
+        Require(path?.EndsWith("/"+file+".webp")==true,$"{name} · erwartet {file}, erhalten {path}");
+        var output=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--aufnahme="))?.Split('=',2)[1];
+        if (output==null) return;
+        using var frame=(window ?? GetWindow()).GetTexture().GetImage();
+        Require(frame.SavePng($"{output}/Dialog-{name}.png")==Error.Ok,$"Aufnahme {name}");
     }
 
     private async Task CheckTitles()
@@ -93,6 +111,7 @@ public partial class Lobby
             await CheckTitlePrint(Motif.Karpaten,"Startbild-Karpaten");
             Pick("Mission starten");
             Require(game?.Stage?.Id==Chapter.PassAttack,"Kampagnenstart Uschok");
+            await CheckDialogArt("Winter","Karpaten");
             await BackFromMatch();
             Array.Fill(winterStars,1);
             ShowPage(Page.Setup);
@@ -125,10 +144,24 @@ public partial class Lobby
             Pick("Partie starten");
             Require(game?.Location==Somme.Pozieres && game.InitialSide==Side.Gold &&
                 game.Level==Difficulty.Schwer && game.InitialAutonomy==Autonomy.Independent,"Gefechtsoptionen");
+            await CheckDialogArt("Einweisung","Pozieres-Feldgrau");
+            Press(Key.Enter);
+            Press(Key.F2);
+            Require(game!.AutonomyOpen,"Autonomie im Gefecht");
+            await CheckDialogArt("Autonomie","Pozieres-Feldgrau");
+            Press(Key.Escape);
+            Press(Key.Space);
+            Require(game.Current.Match.Paused,"Pausenmenü");
+            await CheckDialogArt("Pause","Pozieres-Feldgrau");
+            Press(Key.F4);
+            Require(soundShade.Visible,"Ton in der Pause");
+            await CheckDialogArt("Ton-Pause","Pozieres-Feldgrau");
+            Press(Key.Escape);
             await BackFromMatch();
             Require(title.Picture==Motif.Pozieres && side==Side.Gold,"Karte und Seite erhalten");
             Pick("Details");
             Require(panel.Visible && !title.Visible && Map==Somme.Pozieres,"Detailansicht");
+            await CheckDialogArt("Details","Pozieres-Feldgrau");
             Press(Key.Escape);
             Pick("1 gegen 1");
             await CheckTitlePrint(Motif.Meldeblock,"Duell-Kartenwahl");
@@ -152,6 +185,13 @@ public partial class Lobby
                     Require(pairing.Visible && link==null && !title.Visible &&
                         connectionDetails.Text.Contains(GameType(mode)) && connectionDetails.Text.Contains(site.Unit(side)),
                         "Netzwerk ohne Einladung "+mode);
+                    if (mode==choices[0])
+                    {
+                        // Only show a documentation address in screenshots.
+                        interfaces.Clear();
+                        interfaces.AddItem("192.0.2.1");
+                        await CheckDialogArt("Netzwerk-"+motif,$"{motif}-{army}");
+                    }
                     Press(Key.Escape);
                     Require(!pairing.Visible && title.Visible && page==Page.Setup,"Netzwerk zurück");
                     var terrain=Map;
@@ -219,13 +259,16 @@ public partial class Lobby
             }
             Pick("Übungsheft");
             Require(panel.Visible && book && practice,"Übungsheft");
+            await CheckDialogArt("Heft","Somme");
             Press(Key.Escape);
             Pick("Tasten  F1");
             Press(Key.Key1);
             Require(reference.Visible && page==Page.Home,"Hilfe vor Startbild");
+            await CheckDialogArt("Hilfe","Meldeblock");
             Press(Key.Escape);
             Pick("Ton  F4");
             Require(soundShade.Visible,"Ton vom Startbild aus");
+            await CheckDialogArt("Ton","Meldeblock");
             Press(Key.Escape);
             Pick("Optionen");
             await CheckTitlePrint(Motif.Meldeblock,"Startbild-Optionen");
@@ -242,16 +285,30 @@ public partial class Lobby
             Pick("Gelernte KI");
             Pick("Lizenzen");
             await Frame();
-            GetChildren().OfType<AcceptDialog>().Single(d=>d.Visible).Hide();
+            var licenses=GetChildren().OfType<AcceptDialog>().Single(d=>d.Visible);
+            await CheckDialogArt("Lizenzen","Meldeblock",licenses);
+            licenses.Hide();
             await Frame();
             Press(Key.Escape);
             Pick("Steuerung lernen");
             Pick("Geführt");
             Require(game is { CameraShake:false },"Anzeigeoption in die Partie übernehmen");
             Require(game!=null && introActive && !title.Visible,"Geführten Einstieg starten");
+            await CheckDialogArt("Aufgabe","Somme");
             Press(Key.Key2);
             Require(!title.Visible,"Kein Startbild während der Partie");
+            Press(Key.Enter);
+            Press(Key.F3);
+            var session=game!.Current;
+            session.Select([session.View.Own.Single(p=>p.Kind==Kind.Barracks).Id],false);
+            Click(game.CheckBuildMenu(Kind.Barracks).Plan.GetCenter());
+            Require(game.PlannerOpen && game.Player==Side.Gold,"Zugplanung nach Seitenwechsel");
+            await CheckDialogArt("Zugplan","Somme-Feldgrau");
+            Press(Key.Escape);
             await BackFromMatch();
+            // The planner check starts the music. Let the mixer retire the
+            // stopped stream before the test immediately quits from the menu.
+            await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);
             Require(page==Page.Intro && repeatIntro,"Einstieg wiederholen");
             Press(Key.Escape);
             Pick("Beenden");

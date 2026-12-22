@@ -54,9 +54,10 @@ public partial class Lobby
         network.AddThemeStyleboxOverride("normal",Box(new Color("405c52")));
         AddChild(pairing);
         pairing.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
-        pairing.OffsetLeft=-424; pairing.OffsetRight=424;
+        pairing.OffsetLeft=-598; pairing.OffsetRight=598;
         pairing.OffsetTop=-281; pairing.OffsetBottom=281;
-        pairing.AddThemeStyleboxOverride("panel",Box(ink,1));
+        pairing.AddThemeStyleboxOverride("panel",new StyleBoxEmpty());
+        pairing.Draw+=()=>dialogArt.Portrait(pairing,new(Vector2.Zero,pairing.Size),348);
 
         void Place(Control parent,Control item,int x,int y,int width,int height,int size=17)
         {
@@ -68,6 +69,7 @@ public partial class Lobby
         void Caption(Control parent,string text,int x,int y,int size,Color color)
         {
             var label=new Label { Text=text };
+            if (size>=28) label.AddThemeFontOverride("font",dialogArt.Heading);
             label.AddThemeColorOverride("font_color",color);
             Place(parent,label,x,y,760,34,size);
         }
@@ -75,10 +77,7 @@ public partial class Lobby
         {
             var button=new Button { Text=text,MouseDefaultCursorShape=CursorShape.PointingHand };
             Place(parent,button,x,y,width,46);
-            button.AddThemeStyleboxOverride("normal",Box(primary ? accent : new Color("405452")));
-            button.AddThemeColorOverride("font_color",primary ? ink : light);
-            button.AddThemeColorOverride("font_focus_color",primary ? ink : light);
-            button.AddThemeStyleboxOverride("focus",Box(Colors.Transparent,2));
+            DialogArt.Style(button,primary);
             button.Pressed+=run;
             return button;
         }
@@ -137,6 +136,11 @@ public partial class Lobby
         accept.Hide();
         connectionForm.Show();
         cancel.Text="Zurück   Esc";
+        if (status!="")
+        {
+            dialogArt.Select(Offer.Map,side);
+            pairing.QueueRedraw();
+        }
         connectionDetails.Text=MatchDetails(Offer,side);
         connectionStatus.Text=status;
     }
@@ -205,6 +209,8 @@ public partial class Lobby
             invitation.Text=attempt.RemoteAddress.ToString();
             invitation.Show();
             accept.Show();
+            dialogArt.Select(setup.Map,attempt.Player);
+            pairing.QueueRedraw();
             WakeDisplay();
         }
         catch (Exception)

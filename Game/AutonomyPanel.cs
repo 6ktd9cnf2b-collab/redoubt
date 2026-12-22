@@ -35,7 +35,7 @@ public partial class Main
     internal bool AutonomyOpen { get; private set; }
     private bool forSelection;
     internal Rect2 AutonomyButton => new(229,9,175,44);
-    private Vector2 PanelOrigin => Size * .5f - new Vector2(347,269);
+    private Vector2 PanelOrigin => Size * .5f - new Vector2(527,269);
     internal Rect2 ScopeButton(bool selection) =>
         new(PanelOrigin + new Vector2(selection ? 352 : 30,83),new(312,41));
     internal Rect2 LevelButton(Autonomy level) =>
@@ -69,11 +69,10 @@ public partial class Main
         var troops = SelectedTroops();
         bool any = troops.Length>0;
         Fill(new(Vector2.Zero,Size),new("050f13ac"));
-        var pane = new Rect2(o,new(694,538));
-        Fill(pane,Ink);
-        Frame(pane,Brass,1.7f);
+        dialogArt.Select(Location,Player);
+        dialogArt.Portrait(canvas,new(o,new(1054,538)),360);
         Text("BEFEHLE   /   BODENTRUPPS",o.X+30,o.Y+28,12,Brass);
-        Text("Autonomie",o.X+30,o.Y+62,27,Ivory);
+        Title("Autonomie",o.X+30,o.Y+62,32,Ivory);
         if (any)
             Text("Tab   Auswahl / Vorgabe",o.X+431,o.Y+56,14,Muted,true);
 

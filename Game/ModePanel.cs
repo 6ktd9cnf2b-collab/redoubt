@@ -66,7 +66,7 @@ public partial class Main
         string title=view.Finished ? view.Outcome : briefing ? Stage!=null ?
             $"{Stage.CampaignName}   ·   {Stage.Name}" : "Wechselnde Front" : "Pause";
         if (duel==null && Stage is { Last:true } && view.Outcome=="Sieg") title=Stage.CampaignName+" abgeschlossen";
-        Row(title,-75,Ivory,26);
+        Title(title,c.X,c.Y-75,33,Ivory,true);
         Line(c+new Vector2(-305,-54),c+new Vector2(305,-54),Hairline);
         if (view.Front is { } front)
         {

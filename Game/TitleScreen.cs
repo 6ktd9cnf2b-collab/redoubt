@@ -68,13 +68,18 @@ internal partial class TitleScreen : TextureRect
         };
     }
 
+    internal static Texture2D Illustration(Motif picture,Redoubt.Side army)
+    {
+        string suffix=army==Redoubt.Side.Blue ? "" : picture==Motif.Karpaten ? "-Russland" : "-Feldgrau";
+        return GD.Load<Texture2D>($"{Folder}{picture}{suffix}.webp");
+    }
+
     internal void Setup(MenuPage model,int focus)
     {
         Hide();
         page=model;
         entries=[..page.Rows,..(page.Start==null ? [] : new[]{page.Start}),..page.Navigation ?? [],..page.Footer];
-        string suffix=model.Army==Redoubt.Side.Blue ? "" : Picture==Motif.Karpaten ? "-Russland" : "-Feldgrau";
-        Texture=GD.Load<Texture2D>($"{Folder}{Picture}{suffix}.webp");
+        Texture=Illustration(Picture,model.Army);
         bool paper=Picture==Motif.Meldeblock;
         print.Size=paper ? new(528,720) : Size;
         print.Position=paper ? new(652,30) : Vector2.Zero;
