@@ -674,7 +674,7 @@ unverändert.
 
 # Übungen und Zugbuch auf sechs Karten
 
-Der [Kartenvergleich](Erweiterungen.md#übungen-an-allen-sechs-schauplätzen)
+Der [Kartenvergleich](Erweiterungen.md#übungen-an-der-somme-und-am-uschok-pass)
 startet mit dem Wert 1916 und der Autonomie **Unterstützt**. Zum Start erhält
 jeder der drei Züge einmal den Befehl, B einzunehmen. Danach gibt es keine
 weiteren Eingaben. Die Tabelle nennt die Spielerseiten, die mit dieser
@@ -703,7 +703,7 @@ bleibt Gegenstand der Tests mit Personen.
 Die Prüfungen zu [#196](https://github.com/dr-dimitri/redoubt/issues/196)
 und [#197](https://github.com/dr-dimitri/redoubt/issues/197) liefen
 fensterlos. Der [historische Abschnitt](Somme-1916.md#zugbuch-und-gefechtsbild-am-hang)
-und das [Spielhandbuch](Spielhandbuch.md#zugbuch-auf-allen-karten) trennen den
+und das [Spielhandbuch](Spielhandbuch.md#zugbuch-an-der-somme-und-am-uschok-pass) trennen den
 belegten Einsatz des Bataillons von der fiktiven Zuggeschichte.
 
 ## Folgen des ersten Einsatzes

@@ -203,18 +203,15 @@ public sealed partial class Battle
         if (unit.Kind.Mobile() && !unit.Kind.Artillery()) return true;
         var aim=enemy.AimFrom(unit);
         return unit.Kind.Artillery() ? CanBombard(unit,view.Map,aim) && !view.FriendlyHouse(aim) :
-            unit.Stats.Reaches(unit.Cell,aim) &&
-            (enemy.Kind.Airborne() || unit.Mount?.TurningTo==null && unit.InSector(aim));
+            unit.Stats.Reaches(unit.Cell,aim) && InFiringSector(unit,enemy);
     }
 
     private bool CanAttack(Piece unit, Piece enemy, BattleView view) =>
-        unit.Stats.Power > 0 && !Ignored(enemy) &&
+        unit.Stats.Power > 0 && EligibleTarget(unit,enemy) &&
         // Enemy HQs stay marked on the map even when out of sight.
-        (enemy.Kind != Kind.HQ || !Map.TrenchVictory && unit.Kind!=Kind.Heavy && view.SeesAnyTile(enemy)) && enemy.Flight?.OnGround != true &&
+        (enemy.Kind!=Kind.HQ || view.SeesAnyTile(enemy)) &&
         ClearSight(unit,enemy,spotting:!Map.TerrainSight && unit.Kind.Mobile() && !unit.Kind.Artillery() &&
             !unit.Stats.Reaches(unit.Cell,enemy.AimFrom(unit))) &&
-        (!enemy.Kind.Airborne() || unit.Kind.CanEngageAir() &&
-            (enemy.Kind == Kind.Balloon || enemy.Ready(view.Tick))) &&
         InAttackRange(unit,enemy,view);
 
     private bool AttackTarget(Piece unit,BattleView view,Cell? point,bool platoon=false) =>

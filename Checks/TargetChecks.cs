@@ -15,14 +15,16 @@ internal static class TargetChecks
     private static bool Same(Piece[] a,Piece[] b)
     {
         if (a.Length!=b.Length) return false;
-        // Orders and shelter visits both contain immutable paths. Compare
-        // their cells even when two identical runs use different arrays.
+        // ImmutableArray compares storage identity. Compare path cells across runs.
+        static string Paths(Piece p) => JsonSerializer.Serialize(new
+        {
+            p.Passage, p.Response, Assignment=(object?)p.Assignment
+        });
         foreach (var (x,y) in a.Zip(b))
         {
             if (x==y) continue;
-            if (x with { Assignment=y.Assignment, Response=y.Response }!=y ||
-                JsonSerializer.Serialize(x.Response)!=JsonSerializer.Serialize(y.Response) ||
-                JsonSerializer.Serialize<object?>(x.Assignment)!=JsonSerializer.Serialize<object?>(y.Assignment))
+            if (x with { Passage=y.Passage, Response=y.Response, Assignment=y.Assignment }!=y ||
+                Paths(x)!=Paths(y))
                 return false;
         }
         return true;
@@ -38,6 +40,11 @@ internal static class TargetChecks
 
     public static void Run()
     {
+        var unit=new Piece(1,Side.Blue,Kind.Infantry,new(1,1),100);
+        Piece Walk(Cell next) => unit with { Passage=new([next],[new(2,1)]) };
+        var first=Walk(new(2,2));
+        Check(Same([first],[Walk(new(2,2))]) && !Same([first],[Walk(new(3,2))]),
+            "Wegvergleich bei unabhängigen Partien");
         RouteReuse();
         HistoryChecks();
         var field=new Scenario("Wege","1916","Prüffeld","Blau","Gold",

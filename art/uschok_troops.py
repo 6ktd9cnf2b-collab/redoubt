@@ -14,8 +14,8 @@ from mathutils import Vector
 sys.dont_write_bytecode = True
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from workshop import Model, export, linear, power
-from scenery import Scene, TURN, WOOD, CLOTH, PAINT, IRON, EARTH, CORD, wheel
-from ordnance import cylinder, oval, burst, rotate_tube, round_of_ammunition
+from scenery import Scene, TURN, WOOD, PAINT, IRON, CORD, wheel
+from ordnance import cylinder, burst, rotate_tube, round_of_ammunition
 from ordnance import crew, CRADLE, FLAME, LOADER, SHELL, STEEL, BLACK, BRASS
 
 # Independent of the artillery shader. Garments use centimetres in the

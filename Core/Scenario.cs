@@ -19,7 +19,10 @@ public sealed class Scenario
     public bool IsJournal { get; private init; }
     public bool IsSerre => Profile!=null && ReferenceEquals(Profile,Somme.Serre.Profile);
     public bool IsPozieres => ReferenceEquals(Profile,Relief.Pozieres);
-    public bool FixedRoster => IsWinter || IsJournal || IsVerdun;
+    public string? FixedRosterReason => IsVerdun ? "Verstärkung kommt über die Forts" :
+        IsJournal ? "Im Zugbuch ist die Einsatzgruppe vorgegeben" :
+        IsWinter ? "Am Uschok-Pass sind Trupps und Gebäude fest vorgegeben" : null;
+    public bool FixedRoster => FixedRosterReason!=null;
     public RuleSites Sites => IsVerdun ? RuleSites.Verdun : IsWinter ? RuleSites.Uschok : IsPozieres ? RuleSites.Pozieres :
         IsSerre ? RuleSites.Serre : Profile==Relief.Beaumont ? RuleSites.Beaumont :
         Profile==Somme.LaBoisselle.Profile ? RuleSites.LaBoisselle :

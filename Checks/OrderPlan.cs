@@ -83,6 +83,8 @@ internal static partial class PlatoonChecks
 
     internal static void OrderPlans()
     {
+        foreach (var side in new[]{Blue,Gold})
+            CommandRecipients(side);
         AnchorLoss();
         MixedRoutes();
         var trench=Field(terrain:rows=>rows[5][6]='L');
@@ -163,11 +165,62 @@ internal static partial class PlatoonChecks
         session.Command(new(-1,-1));
         session.Order([free],OrderKind.Patrol);
         Require(session.Waypoints.SequenceEqual([new Cell(20,7)]),"Abgelehnter Auftrag löscht die Route");
+        session.Command(new(16,7));
+        Require(!session.Waypoints.Any(),"Bestätigte Wiederholung muss die Route ersetzen");
+        session.Command(new(20,7),append:true);
         session.Order([free],OrderKind.Stop);
         Require(!session.Waypoints.Any() && Squad().Halted,"Halt ersetzt Folge");
         session.BeginPlan();
         session.Command(new(13,7));
         session.Restart();
         Require(!session.Planning && session.DraftCount==0 && !session.Waypoints.Any(),"Plan nach Neustart");
+    }
+
+    private static void CommandRecipients(Side side)
+    {
+        var battle=Field();
+        var session=new Session(()=>battle,side,Difficulty.Normal);
+        int selected=Add(battle,Kind.Infantry,new(4,4),side);
+        int recipient=Add(battle,Kind.Infantry,new(4,6),side,60);
+        int medic=Add(battle,Kind.Medic,new(5,6),side);
+        Piece Unit(int id) => session.View.Own.Single(p=>p.Id==id);
+        session.Select([selected],false);
+        Cell goal=new(8,6);
+        var move=new PlayerCommand(PlayerAction.Target,Units:[recipient],Point:goal);
+        session.Submit(move);
+        Require(Unit(recipient).Target==goal && Unit(selected).Target==null,"Direktbefehl an falschen Empfänger");
+        session.Order([selected,recipient],OrderKind.Stop);
+        session.Submit(new(PlayerAction.Release,Units:[recipient]));
+        Require(!Unit(recipient).Halted && Unit(selected).Halted,"Freigabe außerhalb der Auswahl");
+        Require(session.Submit(new(PlayerAction.Assist,(int)Kind.Medic,Units:[medic],Point:Unit(recipient).Cell))==null &&
+            Unit(medic).PatientOrder==recipient,"Sanitäter außerhalb der Auswahl");
+
+        int first=Add(battle,Kind.Field,new(5,9),side);
+        int second=Add(battle,Kind.Field,new(6,9),side);
+        session.Order([first,second],OrderKind.Barrage,point:new(11,9));
+        session.Submit(new(PlayerAction.CeaseFire,1,Units:[first]));
+        Require(Unit(first).Assignment==null && Unit(second).Assignment is FireOrder,"Feuerstopp nach Empfänger");
+        int building=Add(battle,Kind.Barracks,new(6,3),side);
+        Require(session.Submit(new(PlayerAction.Dismantle,Units:[building]))==null &&
+            !session.View.Own.Any(p=>p.Id==building),"Abriss außerhalb der Auswahl");
+
+        Require(session.BeginPlan() && session.Submit(move)==null,"Befehl planen");
+        session.FinishPlan(true);
+        Require(Unit(recipient).Target==goal && Unit(selected).Halted && session.Selection.SetEquals([selected]),
+            "Direktbefehl und Planung müssen dieselben Empfänger verwenden und die Auswahl erhalten");
+        Require(session.BeginPlan(),"Freigabe planen");
+        session.Release();
+        Require(session.DraftCount==1 && Unit(selected).Halted,"Freigabe vor Planbestätigung");
+        session.FinishPlan(true);
+        Require(!Unit(selected).Halted && Unit(recipient).Target==goal,"Freigabe nach Planbestätigung");
+
+        var before=session.View;
+        int foreign=before.Contacts.Single(p=>p.Kind==Kind.HQ).Id;
+        Require(session.Submit(move with { Units=[foreign] })!=null,"Fremde Empfänger abweisen");
+        Require(session.Submit(new(PlayerAction.Dismantle))!=null,"Abriss ohne Gebäude abweisen");
+        Require(session.Submit(new(PlayerAction.Build,(int)Kind.Nest))!=null,"Bau ohne Ziel abweisen");
+        Require(session.Submit(new((PlayerAction)255))!=null,"Unbekannte Aktion abweisen");
+        Require(session.View.Own.SequenceEqual(before.Own) && session.Selection.SetEquals([selected]),
+            "Abgelehnte Befehle verändern weder Einheiten noch Auswahl");
     }
 }

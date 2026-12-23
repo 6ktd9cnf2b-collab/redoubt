@@ -349,7 +349,7 @@ sich der Blick auf die Ausbildung in der Kaserne. Der Spielablauf der
 Kampagne und die [historischen Schauplätze](Somme-1916.md) sind getrennt
 dokumentiert.
 
-#### Zugbuch auf allen Karten
+#### Zugbuch an der Somme und am Uschok-Pass
 
 Unter **Kampagnen → Zugbuch** wählst du einen der sechs Schauplätze.
 Du begleitest einen fiktiven Zug über zwei Einsätze. In Serre gehört
@@ -2470,7 +2470,7 @@ Wenn du die Maus über ein Haus bewegst, siehst du die verbleibenden Lebenspunkt
 
 **Besetzen.** Wähle einen Bodentrupp und klicke mit rechts auf ein freies
 Haus oder eine Scheune. Solange das Gebäude steht, kann ein Trupp hinein.
-Das gilt für alle sechs Bodentruppentypen beider Seiten. Bei einer Gruppenauswahl geht der Trupp mit dem kürzesten Weg hinein.
+Bei einer Gruppenauswahl geht der Trupp mit dem kürzesten Weg hinein.
 Die anderen behalten ihre Aufträge. Hauptquartiere, Kasernen, Waffenfabriken
 und Flugplätze bleiben ihren eigenen Aufgaben vorbehalten.
 

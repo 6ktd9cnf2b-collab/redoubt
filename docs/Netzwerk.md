@@ -171,7 +171,7 @@ Zugpläne dürfen bis zu zwölf zusätzliche Trupptypen enthalten.
 1. Das Lesen endet spätestens bei 1.536 Byte Nachrichteninhalt.
    Pro Seite ist nur ein Schritt unterwegs. Die Eingabeliste für den
    nächsten Schritt ist ebenfalls begrenzt.
-2. [PlayerCommand](../Core/Network/PlayerCommand.cs) prüft Aufbau,
+2. [PlayerCommand](../Core/PlayerCommand.cs) prüft Aufbau,
    Pflichtfelder, Werte, Koordinaten, eindeutige IDs und zulässige Typen.
    Je Schritt sind acht Befehle mit zusammen 192 IDs erlaubt. Schon ein
    ungültiger Befehl verwirft die ganze Nachricht vor der ersten Änderung.

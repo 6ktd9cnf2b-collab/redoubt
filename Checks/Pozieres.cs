@@ -99,6 +99,13 @@ internal static class PozieresChecks
                     before.Incoming.Length==0 && before.Own.All(p=>p.WarningUntil==0 && p.Response?.Shell!=true),"Vorwarnung");
             }
             Check((view.Stance(Get(game,team[0]))==Posture.Prone)==(level!=Autonomy.Manual),"Schutzreaktion "+level);
+            var session=new Session(()=>game,Blue,Difficulty.Normal);
+            session.Select([team[0].Id],false);
+            var next=new Cell(37,27);
+            session.Order(session.Selection,OrderKind.Advance,point:next,append:true);
+            Check(session.Waypoints.SequenceEqual([next]),"Folgeauftrag vor Gegenbefehl");
+            session.Order(session.Selection,OrderKind.Patrol);
+            Check(session.Waypoints.SequenceEqual([next]),"Abgelehnter Befehl löscht Weg während Schutzreaktion · "+level);
             game.StopBarrage(Blue);
             Step(game,6);
             view=game.Observe(Blue);

@@ -1,10 +1,15 @@
-name: Netzwerkspiel
+name: Spielkern und Netzwerk
 
 on:
   pull_request:
     paths:
       - Core/**
-      - Checks/Duel*.cs
+      - Checks/**
+      - Training/series.py
+      - Training/run.py
+      - Training/test_series.py
+      - Directory.Build.props
+      - .editorconfig
       - .github/workflows/network.yml
   workflow_dispatch:
 
@@ -33,3 +38,9 @@ jobs:
           SDK_VERSION: ${{ steps.sdk.outputs.dotnet-version }}
         run: dotnet new globaljson --sdk-version "$SDK_VERSION" --roll-forward disable
       - run: dotnet run -c Release --project Checks -- --netzwerk
+      - name: Spielkern und Übungsspiele prüfen
+        if: runner.os == 'macOS'
+        run: dotnet run -c Release --project Checks --no-build -- --mit-spielen
+      - name: Trainingsauswertung und Ersatz bei Zeitüberschreitung prüfen
+        if: runner.os == 'macOS'
+        run: python3 Training/test_series.py SeriesTests.test_timeout -v

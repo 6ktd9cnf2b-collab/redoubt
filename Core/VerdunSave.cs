@@ -255,7 +255,7 @@ public sealed partial class Session
             if (slot.Tick!=file.World.Tick || slot.Tick<0 || !Enum.IsDefined(slot.Side) ||
                 !Enum.IsDefined(slot.Level) || camera.Sector is <0 or >6 ||
                 !float.IsFinite(camera.Yaw) || !float.IsFinite(camera.X) || !float.IsFinite(camera.Z) ||
-                !(camera.Zoom>0 && camera.Zoom<1000) || file.Drafts.Length+file.Followups.Length>128)
+                !(camera.Zoom>0 && camera.Zoom<1000) || file.Drafts.Length+file.Followups.Length>PlanLimit)
                 throw new InvalidDataException();
             int seed=file.World.Seed;
             var options=file.World.Variants?.Options ?? default;

@@ -13,7 +13,6 @@ public sealed partial class Battle
 {
     internal const int WaveInterval=60*TicksPerSecond;
     public const int InitialReserves=900;
-    internal const string FortReserves="Verstärkung kommt über die Forts";
     private readonly int[] replacements, due=[WaveInterval,WaveInterval], fallen=[0,0];
     private string decision="";
     private int changes;

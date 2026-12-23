@@ -60,8 +60,7 @@ public sealed partial class Attempt
                 Battle.SelectedGroundPlatoon(before,before.Own.Where(p=>ids.Contains(p.Id))),
             _ => null
         };
-        // Successful reissues replace the immutable record, even when the goal is unchanged.
-        bool changed=after.Own.Any(p=>ids.Contains(p.Id) && !before.Own.Any(q=>ReferenceEquals(q,p))) ||
+        bool changed=after.ChangedRecipients(before,ids).Any() ||
             formation!=null && after.Platoons.Any(g=>g.Number==formation.Number && !ReferenceEquals(g,formation));
         Counts=!changed ? Counts with { Rejected=Counts.Rejected+1 } :
             formation!=null ? Counts with { Platoon=Counts.Platoon+1 } :

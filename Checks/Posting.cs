@@ -20,6 +20,7 @@ internal static class PostingChecks
 
     public static void Run()
     {
+        CheckFront();
         foreach (var side in Enum.GetValues<Side>())
         {
             foreach (var map in Somme.Maps)
@@ -35,6 +36,23 @@ internal static class PostingChecks
             Damage(side);
         }
         Console.WriteLine("Zugausbildung, Grabenverteilung, Abstand, Reserve, Nachrücken und Rückzug bestanden.");
+    }
+
+    internal static void CheckFront()
+    {
+        foreach (var map in Somme.TrenchMaps)
+        foreach (bool platoons in new[]{false,true})
+        {
+            var game=new Battle(map,1916);
+            Check(FrontDeployment.Prepare(game,Side.Blue,platoons)==46,map.Name+" · Stärke der Frontmessung");
+            foreach (var side in Enum.GetValues<Side>())
+            {
+                var view=game.Observe(side);
+                Check(view.Platoons.Length==(platoons ? 2 : 0) &&
+                    view.Platoons.All(g=>view.Members(g.Number).Count()==10 && g.Order?.Task==Mission.Capture),
+                    $"{map.Name} · {side} · Frontmessung mit Zugführung {platoons}");
+            }
+        }
     }
 
     public static void CheckExits()
@@ -81,10 +99,7 @@ internal static class PostingChecks
     {
         var game=map.Drill(side);
         BattleView View()=>game.Observe(side);
-        var start=View();
-        var home=map.Base(side);
-        var school=map.Board.Cells().Where(c=>Battle.PlacementError(start,Kind.Barracks,c)==null)
-            .MinBy(c=>c.Distance(home with {Y=home.Y+2}));
+        var school=FrontDeployment.BarracksSite(View());
         int id=Place(game,side,Kind.Barracks,school);
         var plan=new PlatoonPlan([..Enumerable.Repeat(Kind.Infantry,5),
             Kind.Sniper,Kind.Sniper,Kind.Sniper,Kind.Flame,Kind.Flame,Kind.Flame]);

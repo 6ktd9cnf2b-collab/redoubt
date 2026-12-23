@@ -239,6 +239,7 @@ internal static class SelfPlay
         }
     }
 
+    // Training/run.py and Training/evaluate.py read these properties as JSON.
     internal sealed class Behaviour(IncrementalHash trajectory,Feedback? feedback)
     {
         private readonly Dictionary<int,int> last=[];

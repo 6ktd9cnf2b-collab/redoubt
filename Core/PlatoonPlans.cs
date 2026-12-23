@@ -48,8 +48,7 @@ public sealed partial class Battle
     {
         if (Paused || Finished) return "Partie angehalten";
         if (!plan.Valid) return "Einen bis zwölf Trupps wählen";
-        if (Map.IsVerdun) return FortReserves;
-        if (Map.IsWinter) return FixedRoster;
+        if (Map.FixedRosterReason is string reason) return reason;
         if (!pieces.TryGetValue(building,out var post) || post.Side!=side ||
             post.Kind!=Kind.Barracks || !post.Ready(Tick)) return "Fertige eigene Kaserne wählen";
         var line=training.GetValueOrDefault(building);

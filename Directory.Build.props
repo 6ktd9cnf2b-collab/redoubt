@@ -2,5 +2,6 @@
   <PropertyGroup>
     <!-- Das GitHub-SourceLink-Target des SDK lehnt SHA-256-Commit-IDs ab. -->
     <EnableSourceLink>false</EnableSourceLink>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 </Project>

@@ -5,7 +5,7 @@
 blender -b --factory-startup --python-exit-code 1 --python art/ordnance.py
 """
 from functools import lru_cache
-from math import cos, sin, pi, tau
+from math import cos, sin, tau
 from pathlib import Path
 import sys
 import bpy

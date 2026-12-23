@@ -34,6 +34,7 @@ internal static class DuelChecks
         Commitments(settings);
         Timing();
         CheckOwnership(settings);
+        CheckRelease(settings);
         CheckLimits(settings);
         CheckTrainingEdits(settings);
         Consolidate(settings);
@@ -242,6 +243,8 @@ internal static class DuelChecks
         Reject(()=>DuelFrame.Decode(new byte[DuelFrame.MaxBytes+1],0,0,map));
         Reject(()=>DuelFrame.Decode([1,0,0,0,0,0,0,1,255,255,255,255,255],1,0,map));
         Reject(()=>DuelFrame.Decode(DuelFrame.Encode(1,0,Enumerable.Repeat(actions[3],9).ToArray())[2..],1,0,map));
+        var large=new PlayerCommand(PlayerAction.Target,Units:[..Enumerable.Range(0,DuelFrame.MaxUnits+1)]);
+        Require(large.Valid(map) && !DuelFrame.Fits(large),"Empfängerlimit gilt nur für das Paketformat");
         PlayerCommand[] invalid=[
             new(PlayerAction.Consolidate,1), new(PlayerAction.Consolidate,Units:[1]),
             new(PlayerAction.Reinforce,1,1),
@@ -254,7 +257,7 @@ internal static class DuelChecks
             new(PlayerAction.Train,(int)Kind.Flame,10,[1]), new((PlayerAction)16,1,Units:[1]),
             new(PlayerAction.Plan,Units:[2],Plan:new([Kind.HQ])),
             new(PlayerAction.Plan,Units:[2],Plan:new([..Enumerable.Repeat(Kind.Medic,13)])),
-            new(PlayerAction.Target,Units:[..Enumerable.Range(0,193)])
+            large
         ];
         foreach (var command in invalid)
             Reject(()=>DuelFrame.Decode(DuelFrame.Encode(1,0,[command])[2..],1,0,map));
@@ -297,6 +300,25 @@ internal static class DuelChecks
         duel.Seal();
         Reject(()=>duel.Complete(turn[2..]));
         Require(match.Tick==1,"Wiederholtes Paket");
+    }
+
+    private static void CheckRelease(DuelSettings settings)
+    {
+        var duel=new Duel(settings,Side.Gold,1916);
+        var session=duel.Session;
+        var game=session.Match;
+        int id=session.View.Own.First(p=>p.Kind==Kind.Infantry).Id;
+        game.Order(session.Player,[id],OrderKind.Stop);
+        session.Select([id],false);
+        bool Halted() => session.View.Own.Single(p=>p.Id==id).Halted;
+        Require(Halted(),"Trupp vor der Freigabe anhalten");
+        ulong before=game.Checksum();
+        session.Release();
+        session.Select([],false);
+        duel.Seal();
+        Require(game.Checksum()==before,"Freigabe wartet auf den gemeinsamen Schritt");
+        duel.Complete(DuelFrame.Encode(0,before,[])[2..]);
+        Require(!Halted() && session.Selection.Count==0,"Freigabe behält den ursprünglichen Empfänger");
     }
 
     private static void CheckLimits(DuelSettings settings)

@@ -1,7 +1,7 @@
 ![Redoubt – Somme 1916](docs/screenshots/spiel/redoubt.jpg)
 
 <p align="center">
-  <strong>Echtzeittaktik für macOS und Windows</strong> &nbsp;·&nbsp; Einzelspieler und 1 gegen 1 &nbsp;·&nbsp; Spielbarer Prototyp<br>
+  <strong>Echtzeittaktik für macOS</strong> &nbsp;·&nbsp; Windows-Vorschau &nbsp;·&nbsp; Einzelspieler und 1 gegen 1 &nbsp;·&nbsp; Spielbarer Prototyp<br>
   <a href="#herunterladen-und-spielen"><strong>Herunterladen &amp; spielen</strong></a> &nbsp;·&nbsp;
   <a href="#auf-dem-mac-kompilieren">Kompilieren</a> &nbsp;·&nbsp;
   <a href="#fünf-orte-an-der-somme">Galerie</a> &nbsp;·&nbsp;

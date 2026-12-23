@@ -83,8 +83,13 @@ public sealed partial class Session
     public string? Assist(Kind role, Cell target)
     {
         if (Network!=null || Planning) return Submit(new(PlayerAction.Assist,(int)role,Units:[..Selection],Point:target));
+        return Assist(Selection,role,target);
+    }
+
+    private string? Assist(IReadOnlySet<int> ids,Kind role,Cell target)
+    {
         var before=View;
-        var helpers=before.Own.Where(p=>Selection.Contains(p.Id) && p.Kind==role && p.Commandable(before.Tick))
+        var helpers=before.Own.Where(p=>ids.Contains(p.Id) && p.Kind==role && p.Commandable(before.Tick))
             .Select(p=>p.Id).ToHashSet();
         var plan=before.PlanCommand(helpers,target);
         if (role==Kind.Medic && plan.Action!=TargetAction.Treat)

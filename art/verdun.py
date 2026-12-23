@@ -2,14 +2,15 @@
 """French infantry and field artillery. Original stylised models for Verdun."""
 import sys
 from pathlib import Path
-from math import sin, cos, tau, pi
+from math import sin, cos, tau
 import bpy
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from workshop import export, linear
 from uschok_troops import Garment, carried, WOOL, METAL, GRAIN, LEATHER, HIDE
-from ordnance import GUNS, carriage, crew, LAYER, LOADER, Scene, TURN
+from scenery import Scene, TURN
+from ordnance import GUNS, carriage, crew, LAYER, LOADER
 
 
 def adrian(level):

@@ -84,8 +84,9 @@ public sealed partial class Battle
     public const string NeedsPlatoon = "Diesen Trupp bei einem Zug oder mit einer Zugvorlage bestellen";
 
     public string? Train(Side side, int building, Kind kind, int count = 1)
-        => Map.IsVerdun ? FortReserves : Map.IsWinter ? FixedRoster : kind.Artillery() ? TrainBatteries(side,building,kind,count) :
-            Enqueue(side,building,new(kind,count));
+        => Map.FixedRosterReason ?? (kind.Artillery()
+            ? TrainBatteries(side,building,kind,count)
+            : Enqueue(side,building,new(kind,count)));
 
     // School has reserved room for the whole order.
     private void QueuePlatoon(Piece post,int number,Batch[] jobs,bool continuing=false)
@@ -145,7 +146,7 @@ public sealed partial class Battle
     private void RefundTraining(Side side,TrainingLine line)
     {
         if (!Rules.UnlimitedSupply && line.ReadyAt!=null)
-            supply[(int)side]=Math.Min(9999,supply[(int)side]+line.Batches[0].Stats.Cost/2);
+            CreditSupply(side,line.Batches[0].Stats.Cost/2);
     }
 
     private void ReleaseSlots(Side side, Batch batch, int count)

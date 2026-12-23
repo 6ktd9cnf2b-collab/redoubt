@@ -3,6 +3,7 @@ namespace Redoubt;
 // Local input buffer. Network turns continue to use Duel.Queue exclusively.
 public sealed partial class Session
 {
+    private const int PlanLimit=128;
     private sealed record StepOrder(Side Side,PlayerCommand Command,bool Append,bool Mini,
         TargetAction? Intent,int? Contact,int[] Formations)
     {
@@ -96,9 +97,8 @@ public sealed partial class Session
     private string? Schedule(PlayerCommand command,bool append=false,bool mini=false)
     {
         if (Network!=null) return "Befehlsfolgen nur im Einzelspiel";
-        if (!command.Valid(Match.Map) || !Match.Owns(Player,command.Ids))
-            return "Ungültiges Ziel oder Auswahl";
-        if (drafts.Count+followups.Count>=128) return "Befehlsliste voll";
+        if (!Match.Accepts(Player,command)) return "Ungültiges Ziel oder Auswahl";
+        if (drafts.Count+followups.Count>=PlanLimit) return "Befehlsliste voll";
         var view=View;
         var ids=command.Ids.ToHashSet();
         TargetAction? intent=null;
@@ -125,14 +125,11 @@ public sealed partial class Session
         return null;
     }
 
-    // Only accepted orders replace a route. As in Attempt.Issued, a successful
-    // reissue also produces a new record when the destination did not change.
     private void ReplaceChanged(BattleView before,IReadOnlySet<int> units)
     {
         if (executingStep || followups.Count==0) return;
         var after=View;
-        var changed=after.Own.Where(p=>units.Contains(p.Id) && !before.Own.Any(q=>ReferenceEquals(q,p)))
-            .Select(p=>p.Id).ToHashSet();
+        var changed=after.ChangedRecipients(before,units).ToHashSet();
         var formations=Battle.CompletePlatoons(before,units).Where(g=>
             !after.Platoons.Any(a=>ReferenceEquals(a,g)) || before.Members(g.Number).Any(p=>changed.Contains(p.Id)));
         ReplaceSteps(changed,formations.Select(g=>g.Identity));
@@ -236,33 +233,29 @@ public sealed partial class Session
             PlanFeedback="Ziel geändert · Auftrag entfällt";
             return;
         }
-        var previous=Selection.ToArray();
         try
         {
-            Selection.Clear();
-            Selection.UnionWith(ids);
             executingStep=step.Append;
-            PlanFeedback=command.Action==PlayerAction.Order ?
-                Order(ids,(OrderKind)command.Value,command.Option==0 ? null : command.Option-1,
-                    command.Point,command.End,step.Mini) :
-                (command with { Units=[..ids] }).Execute(this);
+            PlanFeedback=Execute(command with { Units=[..ids] },step.Mini);
         }
         finally
         {
             executingStep=false;
-            Selection.Clear();
-            Selection.UnionWith(previous);
         }
     }
 
-    internal string? Defend(int number,Piece guide)
+    private string? Defend(int number)
     {
+        var view=View;
+        var group=view.Platoons.FirstOrDefault(g=>g.Number==number);
+        if (group==null) return "Zug nicht verfügbar";
+        var guide=view.Own.Single(p=>p.Id==group.Leader);
         var result=Match.DirectPlatoon(Player,number,Mission.Defend,guide.Cell);
-        if (result==null) ReplaceSteps([], [View.Platoons.Single(g=>g.Number==number).Identity]);
+        if (result==null) ReplaceSteps([], [group.Identity]);
         return result;
     }
 
-    internal string? ReturnToPlatoon(int[] ids)
+    private string? ReturnToPlatoon(int[] ids)
     {
         var result=Match.Rejoin(Player,ids);
         if (result==null) ReplaceSteps(ids);

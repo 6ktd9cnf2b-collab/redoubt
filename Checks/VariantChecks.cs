@@ -32,12 +32,32 @@ internal static class VariantChecks
                 Check(view.Board.Route(start,post.Cell,enterHouse:true)!=null,$"{map.Name} Haus {post.Cell}");
             foreach (var site in view.Obstacles.Keys)
                 Check(Board.Cardinal(site).Any(c=>view.Board.Route(start,c)!=null),$"{map.Name} Arbeit {site}");
-            var own=battle.Observe(side).Own;
+            var army=battle.Observe(side);
+            var own=army.Own;
             Check(own.Where(p=>p.Kind==Kind.Nest).All(p=>p.Mount!=null && p.InSector(map.Base(side.Other()))),map.Name+" MG");
             if (map.FixedRoster)
+            {
+                FixedDeployment(battle,army);
                 foreach (var kind in new[]{Kind.Medic,Kind.Pioneer,Kind.Nest})
                     Check(own.Any(p=>p.Kind==kind),$"{map.Name} {side} {kind}");
+            }
         }
+    }
+
+    private static void FixedDeployment(Battle battle,BattleView view)
+    {
+        var side=view.Side;
+        var hq=view.Own.Single(p=>p.Kind==Kind.HQ);
+        var reason=view.Map.FixedRosterReason;
+        string label=$"{view.Map.Name} · {side} · feste Aufstellung · ";
+        Check(reason!=null && Battle.PlacementError(view,Kind.Barracks,hq.Cell)==reason &&
+            !view.CanPlace(Kind.Barracks,hq.Cell),label+"Bau");
+        Check(battle.Train(side,hq.Id,Kind.Pioneer)==reason,label+"Ausbildung");
+        Check(battle.PlanPlatoon(side,hq.Id,new([Kind.Infantry]))==reason,label+"Zugaufstellung");
+        Check(battle.TrainForPlatoon(side,1,Kind.Medic)==reason,label+"Nachbestellung");
+        Check(battle.Reinforce(side,1)==reason,label+"Zugersatz");
+        Check(battle.RefillBattery(side,1)==reason,label+"Batterieersatz");
+        Check(battle.Observe(side).Training.Count==0,label+"Warteschlange");
     }
 
     internal static void Run()
