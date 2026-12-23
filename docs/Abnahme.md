@@ -1,3 +1,82 @@
+# Verdun in der Gesamtansicht
+
+## Volle Auflösung auf dem Mac
+
+Am 24. Dezember 2026 lief der signierte macOS-Export auf einem Apple M2 Pro
+in 3456 × 2168 mit Forward+ und Metal. Beide Seiten schickten ihren dritten
+Zug nach Fleury. Zu Beginn standen 48 Bodentrupps auf der Karte. Beim
+Trommelfeuer schossen zusätzlich beide Batterien auf das Dorf. Der Test
+verwendet die normale Spielaktualisierung mit einem festen Zeitschritt
+von 1/60 s. Nach 55 Bildern Vorlauf misst er die tatsächliche Zeit für
+480 Bilder und 32 Simulationsschritte von Tick 21 bis 53.
+
+Die [Einzelwerte](Verdun-Uebersicht.csv) enthalten den Vergleich mit
+`ea394c9`. GPU ist die mittlere Renderzeit von Spielfeld und Fenster.
+P95 und P99 geben die Bildabstände an, die 95 und 99 Prozent der Bilder
+einhalten. Die letzte Spalte zählt Abstände über 25 ms.
+
+| Stand und Blickrichtung | Bilder/s | GPU ms | Median ms | P95 ms | P99 ms | Über 25 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vorher, Frankreich | 26,44 | 37,53 | 37,82 | 38,45 | 38,94 | nicht erfasst |
+| Frankreich | 60,03 | 10,98 | 16,67 | 19,65 | 21,75 | 2 |
+| Deutschland | 60,03 | 11,14 | 16,66 | 18,59 | 20,72 | 3 |
+| Frankreich unter Trommelfeuer | 60,01 | 11,25 | 16,64 | 19,96 | 21,13 | 0 |
+| Deutschland unter Trommelfeuer | 60,02 | 11,53 | 16,67 | 18,43 | 19,79 | 1 |
+
+Bei identischer französischer Ausgangslage sank die mittlere GPU-Zeit
+um 71 Prozent. In den vier neuen Läufen überschritten sechs von 1.920 Bildern
+die Marke von 25 ms. Der längste Abstand betrug 36,07 ms. Das Ziel von
+60 Bildern pro Sekunde wurde im Mittel erreicht. Einzelne Bilder
+überschreiten weiterhin das Zeitbudget von 16,67 ms.
+
+Der Zeitgewinn gilt für die ruhende Kamera. Die ersten fünf Bilder nach
+einem Wechsel der Projektion umfassen das Einrichten der beiden
+Lichtzustände und liegen außerhalb der Messung. Bei einer Drehung oder
+beim Zoomen zeichnet die Kamera die Landschaft wieder vollständig.
+Die Bildrate bleibt konfigurierbar. Für den Vergleich ist das Limit auf
+60 Bilder pro Sekunde gesetzt.
+
+## Ruhende Karte bei 1280 × 800
+
+Die getrennte [Kartenprüfung](Landkarten.md#bildzeiten) verwendet
+48 Bilder bei Tick 0 pro Seite. Die Bildzeit der Verdun-Gesamtansicht
+sank im Median beider Seiten von 23,43 auf 8,56 ms. Aus französischer
+Sicht waren es 8,52 ms mit P95 9,35 ms, aus deutscher Sicht 8,60 ms
+mit P95 9,71 ms. Dieser Vergleich enthält keine Simulationsschritte.
+
+## Bildvergleich und Spielregeln
+
+Der [Feldtest](../Game/FieldViewportCheck.cs) hält die Simulation an und
+vergleicht den sichtbaren Kartenausschnitt mit der kompletten 3D-Ausgabe
+des Fensters. Bei 3456 × 2168 beträgt die mittlere absolute Abweichung
+je Farbkanal 0,43 von 255 Stufen, mit eingeklappter Leiste 0,53.
+Nach einer Drehung und einem Sprung der Wolkenzeit um 113 Sekunden
+liegt sie bei 0,41. Ein unverändertes Bild hätte hier 1,45 ergeben.
+Die Zwischenwerte der Beleuchtung und der Reflexe können sich geringfügig
+unterscheiden. Pixelzahl, Geländedichte, Texturen, Modelle, Schatten,
+Umgebungsverdeckung und Kantenglättung bleiben erhalten.
+
+Die Höhen für Sicht und Bewegung stimmen auf allen Feldern von Verdun
+und der Mulde in Serre mit der direkten Berechnung überein. Das Protokoll
+von `--mit-spielen` ist mit der vorherigen Fassung bytegleich. Bei einem
+Treffer aktualisiert der Renderer die betroffenen Bodenpunkte sowie die
+benachbarten Normalen. Der macOS-Export übersetzt Spiel und Kern mit
+ReadyToRun vor, um Spitzen im ersten Gefecht zu verringern.
+
+## Vergleich in Verdun wiederholen
+
+```sh
+app="$PWD/build/Redoubt.app/Contents/MacOS/Redoubt"
+"$app" --fullscreen --max-fps 60 -- --benchmark --verdun --front --vergleich --uebersicht --spielrate --feldtest
+"$app" --fullscreen --max-fps 60 -- --benchmark --verdun --front --vergleich --uebersicht --spielrate --deutsch
+```
+
+Ergänze für das Trommelfeuer jeweils `--verdun-feuer`. Der Feldtest läuft
+erst nach dem Zeitvergleich. Die fensterlosen Durchsatzmessungen in der
+CSV verwenden die [Metal-Testvorlage](Landkarten.md#prüfungen-wiederholen)
+ohne Bildlimit. Sie messen eine andere Art der Bildausgabe. Vergleiche
+nur Zeilen mit gleicher Auflösung, Kameragröße und Ausgabeart.
+
 # Bild und Ton · sechs Ausbauschritte
 
 Für jeden Schritt gilt dieselbe Obergrenze von zehn Prozent mehr CPU-Zeit

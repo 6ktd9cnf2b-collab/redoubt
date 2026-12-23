@@ -43,7 +43,7 @@ void fragment() {
         float relief = grain+.21*patch;
         NORMAL = normalize(NORMAL + vec3(-dFdx(relief),dFdy(relief),0.)*close*1.15);
     }
-    ALBEDO = tint * daylight(NODE_POSITION_WORLD.xz,TIME);
+    ALBEDO = tint * landscape_light(NODE_POSITION_WORLD.xz,CAMERA_VISIBLE_LAYERS);
     EMISSION = ALBEDO*.086;
     if (UV.x>3.5) {
         // Thin, sunlit tips of the surviving orchard leaves.

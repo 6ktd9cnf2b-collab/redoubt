@@ -393,6 +393,7 @@ internal sealed partial class Landscape
                     var door = new MeshInstance3D { Mesh = doorways[sceneryLevel], Position = foot,
                         Basis = Facing(-rear*across) };
                     shelters.Add(cell,door);
+                    RegisterRegion(door,cell.X,cell.Y,1);
                     root.AddChild(door);
                     var along = new Vector3(tangent.X,0,tangent.Y);
                     for (int j=0;j<9;j++)

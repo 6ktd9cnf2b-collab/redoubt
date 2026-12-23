@@ -19,6 +19,13 @@ global uniform bool somme_ridge;
 global uniform bool pozieres_trenches;
 global uniform bool carpathians;
 
+const vec3 SHADE = vec3(.67,.73,.81);
+const vec3 SUN = vec3(1.15,1.12,1.06);
+
+float cloud_gap(vec2 point, float seconds) {
+    return smoothstep(.18,.79,field_noise(point*.123+vec2(.018,-.004)*seconds));
+}
+
 // Match the direction of Explosion.WindX/WindY in map coordinates.
 const vec2 WIND_DIRECTION = vec2(.935,-.353);
 float wind_gust(vec2 root, float seconds) {
@@ -48,12 +55,18 @@ vec3 clouds(vec2 point, float seconds) {
         }
         return sun;
     }
-    float cloud = smoothstep(.18, .79, field_noise(point * .123 + vec2(.018,-.004) * seconds));
-    return mix(vec3(.67,.73,.81), vec3(1.15,1.12,1.06),cloud);
+    return mix(SHADE,SUN,cloud_gap(point,seconds));
 }
 
 vec3 daylight(vec2 point, float seconds) {
     vec3 light_band=clouds(point,front_weather.z);
     float cover=front_weather.x*.58+front_weather.y*.73;
     return mix(light_band,vec3(.69,.78,.85),min(.91,cover));
+}
+
+// Only the terrain cameras in Overview use a single exposure layer.
+vec3 landscape_light(vec2 point, uint layers) {
+    if (layers == 2u) return SHADE;
+    if (layers == 4u) return SUN;
+    return daylight(point,front_weather.z);
 }

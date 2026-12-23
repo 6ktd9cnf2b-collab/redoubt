@@ -35,6 +35,9 @@ internal static class VerdunChecks
         var map=Verdun.Map;
         var board=map.Board;
         Check(board.Width==180 && board.Height==90 && map.Zones.Count==7,"Maße");
+        foreach (var c in board.Cells())
+            Check(map.SightHeight(c)==(int)MathF.Round(100*map.Grade(c.X,c.Y)),
+                "Geländehöhe für Marsch und Sicht");
         var game=map.Create();
         foreach (var side in Enum.GetValues<Side>())
         {

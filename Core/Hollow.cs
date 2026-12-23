@@ -9,7 +9,7 @@ internal readonly record struct HollowSight(Scenario Map,Board Board)
         if (!Board.Contains(from) || !Board.Contains(to)) return false;
         int dx=to.X-from.X,dy=to.Y-from.Y;
         int n=Math.Max(Math.Abs(dx),Math.Abs(dy));
-        int start=HollowRoute.Height(Map,from)+12, end=HollowRoute.Height(Map,to)+12;
+        int start=Map.SightHeight(from)+12, end=Map.SightHeight(to)+12;
         for (int i=1;i<n;i++)
         {
             var c=new Cell((int)Math.Round((from.X*n+dx*i)/(double)n),
@@ -20,7 +20,7 @@ internal readonly record struct HollowSight(Scenario Map,Board Board)
                 '.' when !Board.Open(c) && (c==Map.Sites.Lookout || c==Map.Sites.Depot || c==Map.Sites.Hospital)=>100,
                 _=>0
             };
-            if ((HollowRoute.Height(Map,c)+obstacle)*n>start*(n-i)+end*i) return false;
+            if ((Map.SightHeight(c)+obstacle)*n>start*(n-i)+end*i) return false;
         }
         return true;
     }
@@ -37,10 +37,8 @@ public sealed record HollowRoute(bool Sheltered,TravelPreview Walk,int Exposed)
         return .36f*t*t;
     }
 
-    internal static int Height(Scenario map,Cell c) => (int)MathF.Round(100*map.Grade(c.X,c.Y));
-
     internal static int Climb(Scenario map,Cell from,Cell to) =>
-        (Height(map,to)-Height(map,from)) switch { >=12=>3, >=5=>2, <=-5=>1, _=>0 };
+        (map.SightHeight(to)-map.SightHeight(from)) switch { >=12=>3, >=5=>2, <=-5=>1, _=>0 };
 
     // The marker is a public reference point, even when nobody stands
     // there. No unit, range or order from the opponent is consulted.

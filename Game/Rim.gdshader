@@ -44,7 +44,7 @@ void fragment() {
             colour += vec3(.14,.11,.08)*fleck*chalk;
         }
     }
-    ALBEDO = colour * (.37+earth.b*.96+.43*grit) * daylight(world.xz,TIME);
+    ALBEDO = colour * (.37+earth.b*.96+.43*grit) * landscape_light(world.xz,CAMERA_VISIBLE_LAYERS);
     float relief = earth.b + .21*grit;
     NORMAL = normalize(NORMAL + vec3(-dFdx(relief),dFdy(relief),0.)*(somme_ridge ? .23+.46*fine : .63));
     ROUGHNESS = somme_ridge ? mix(.48,.92,crest) : mix(.62,.95,smoothstep(.0,.032,raised));

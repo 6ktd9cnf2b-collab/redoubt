@@ -23,7 +23,7 @@ void vertex() {
     world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     // These patterns are much broader than the 1/8-cell terrain mesh.
     shoulder = textureLod(landform,(world.xz+.5)/extent,0.);
-    sky = daylight(world.xz,TIME);
+    sky = landscape_light(world.xz,CAMERA_VISIBLE_LAYERS);
     pattern = vec3(field_noise(world.xz * .41),field_noise(world.xz * 1.25),field_noise(world.xz * 2.2));
     // Broaden the torn ground across the approach. Keep both ends
     // of the scar soft and stop short of the road and the garden wall.
@@ -59,6 +59,8 @@ void fragment() {
         float grass = (somme_ridge ? smoothstep(.15,.64,COLOR.a + (earth-.5)*.88)
                                    : smoothstep(.21,.71,COLOR.a + (earth-.5)*1.12)) * (1.0 - mud);
         vec3 wear = texture(scorch,(p+.5)/extent).rgb;
+        // Tracks wear off. A still background must be clean after they fade.
+        if (CAMERA_VISIBLE_LAYERS==2u || CAMERA_VISIBLE_LAYERS==4u) wear.g = 0.;
         float trail = smoothstep(.034,.65,wear.g*(.68+grain*.7));
         grass *= 1. - trail*.91;
         vec2 other = rotated(p);
@@ -209,16 +211,10 @@ void fragment() {
                 puddle = smoothstep(.47-shore,.47+shore,level);
                 pool = smoothstep(.09,.5,COLOR.b);
             } else {
-                vec2 d = fract(p+.5)-.5;
-                float shape = field_hash(floor(p+.5))-.5;
-                d += (pattern.xy-.5)*.043;
-                d.x += .63*shape*d.y;
-                float radius = (somme_ridge ? .119 : .099) + .06*patch + .061*shape + .064*(earth-.5) + .044*(grain-.5);
-                float basin = length(d*vec2(1.+shape*.28,1.-shape*.35)) + .082*(.54-COLOR.b);
-                float edge = somme_ridge ? max(.009,footprint*.55) : .013;
-                puddle = 1.-smoothstep(radius-edge,radius+edge,basin);
+                puddle = basin_water(p,COLOR.b,pattern,grain,earth,footprint);
             }
-            ripple = surface_noise(other * vec2(47.,109.) + vec2(.73,.2)*TIME);
+            ripple = (CAMERA_VISIBLE_LAYERS==2u || CAMERA_VISIBLE_LAYERS==4u)
+                ? .5 : water_ripple(other,TIME);
             if (somme_ridge) {
                 track_water *= 1.-strike;
                 puddle = max(puddle*pool,track_water);
