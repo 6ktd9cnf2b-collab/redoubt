@@ -23,6 +23,7 @@ internal sealed partial class Landscape
         };
         Ground.AddChild(relief);
         bakeRelief = GrainMaterial("res://GroundRelief.gdshader");
+        bakeRelief.SetShaderParameter("loam",soil.GetShaderParameter("loam"));
         bakeRelief.SetShaderParameter("soil_scan",soil.GetShaderParameter("soil_scan"));
         bakeRelief.SetShaderParameter("meadow_scan",soil.GetShaderParameter("meadow_scan"));
         foreach (var tile in tiles)
@@ -54,11 +55,25 @@ internal sealed partial class Landscape
         if (stillFrames>=settle || msaa!=Viewport.Msaa.Disabled ||
             size.X<2 || size.Y<2 || (long)size.X*size.Y>10*1024*1024) return;
         if (++stillFrames!=settle) return;
+        Bake(camera,size,false);
+        soil.SetShaderParameter("reuse_relief",true);
+    }
+
+    internal void ProjectOverview(Camera3D camera,Vector2I size,ShaderMaterial target)
+    {
+        stillFrames=0;
+        soil.SetShaderParameter("reuse_relief",false);
+        Bake(camera,size,true);
+        target.SetShaderParameter("surface",relief.GetTexture());
+    }
+
+    private void Bake(Camera3D camera,Vector2I size,bool overview)
+    {
+        bakeRelief.SetShaderParameter("overview",overview);
         relief.Size = size;
         bakeRelief.SetShaderParameter("world_to_clip",camera.GetCameraProjection() *
             new Projection(camera.GetCameraTransform().AffineInverse()));
         bakeRelief.SetShaderParameter("pixels",new Vector2(size.X,size.Y));
         relief.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
-        soil.SetShaderParameter("reuse_relief",true);
     }
 }

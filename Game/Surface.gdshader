@@ -33,6 +33,6 @@ void fragment() {
     float broad = sin(local.x * 17.0 + local.z * 36.0 + sin(local.y * 59.0));
     float detail = 1.0 - smoothstep(.015, .07, length(fwidth(local)));
     ALBEDO = pigment * (1.0 + detail * (.28 * (a - .5) + .21 * (b - .5) + .076 * broad)) + .027 * rim;
-    ALBEDO *= daylight(NODE_POSITION_WORLD.xz,TIME);
+    ALBEDO *= landscape_light(NODE_POSITION_WORLD.xz,CAMERA_VISIBLE_LAYERS);
     ROUGHNESS = .78 + .19 * a;
 }

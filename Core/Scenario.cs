@@ -39,6 +39,10 @@ public sealed class Scenario
     public int CaptureDuration(int zone) => IsVerdun && zone>=Verdun.Douaumont ?
         120*Battle.TicksPerSecond : Battle.CaptureTicks;
     internal bool GroundSight => IsHollow || IsVerdun;
+    private readonly int[]? sightHeights;
+    internal int SightHeight(Cell c) => sightHeights!=null && (uint)c.Y<rows.Length && (uint)c.X<rows[0].Length
+        ? sightHeights[c.Y*rows[0].Length+c.X] : SampleHeight(c);
+    private int SampleHeight(Cell c) => (int)MathF.Round(100*Grade(c.X,c.Y));
     internal bool TerrainSight => IsWinter || GroundSight;
     public bool Allows(Side side,Kind kind) => IsVerdun ?
         kind is Kind.Infantry or Kind.Field or Kind.HQ : !IsWinter || kind is Kind.Infantry or Kind.HQ || side==Side.Blue && kind==Kind.Light ||
@@ -165,6 +169,16 @@ public sealed class Scenario
                 if (crater.Basin(c)) walls.Add(c);
                 rough.Add(c);
             }
+        // Cache only the fixed grade. Sight still checks the current board
+        // for obstructions and ruined works on every line of sight.
+        if (GroundSight)
+        {
+            int width=rows[0].Length;
+            sightHeights=new int[width*rows.Length];
+            for (int y=0;y<rows.Length;y++)
+            for (int x=0;x<width;x++)
+                sightHeights[y*width+x]=SampleHeight(new(x,y));
+        }
         Board = new Board(rows[0].Length, rows.Length, walls, trenches, ladders,
             TerrainSight ? (from,to)=>TravelTicks(from,to) : null);
         if (zones.Count != (extended ? 7 : TrenchVictory ? 3 : 2) || Enum.GetValues<Side>().Any(side =>

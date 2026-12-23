@@ -55,6 +55,7 @@ internal sealed partial class Landscape
     private readonly Dictionary<Cell,Crater> craters = [];
     private readonly List<(string Prefix, Mesh[] Meshes, List<MultiMesh> Batches)> scenery = [];
     private int sceneryLevel;
+    private int firstRim;
     private Node3D? localRims, distantRims;
 
     private ImmutableHashSet<Cell> shells = [];
@@ -83,13 +84,25 @@ internal sealed partial class Landscape
     private void UpdateCraters(ImmutableHashSet<Cell> current)
     {
         if (shells==current) return;
-        var changed=shells.SymmetricExcept(current);
+        // The set normally grows by a single cell. Avoid constructing
+        // another immutable tree for the difference on the first hit.
+        var changed=new List<Cell>();
+        foreach (var cell in current)
+            if (!shells.Contains(cell))
+            {
+                PrepareCrater(cell);
+                changed.Add(cell);
+            }
+        foreach (var cell in shells)
+            if (!current.Contains(cell))
+            {
+                craters.Remove(cell);
+                changed.Add(cell);
+            }
         shells=current;
         if (changed.Count==0) return;
-        foreach (var cell in changed)
-            if (current.Contains(cell)) PrepareCrater(cell);
-            else craters.Remove(cell);
-        const int radius=2*Subdivisions;
+        // Height samples the rounded cell and its eight neighbours.
+        const int radius=Subdivisions+Subdivisions/2;
         var dirty=new HashSet<(int X,int Z)>();
         foreach (var cell in changed)
         {
@@ -104,10 +117,10 @@ internal sealed partial class Landscape
                 low=Math.Min(low,h-.1f);
                 high=Math.Max(high,h+.1f);
             }
-            foreach (var origin in patches.Keys)
-                if (Math.Abs(origin.X+PatchSpan/2-x)<=PatchSpan/2+radius+1 &&
-                    Math.Abs(origin.Z+PatchSpan/2-z)<=PatchSpan/2+radius+1)
-                    dirty.Add(origin);
+            // Include the normal on each side of a shared patch boundary.
+            for (int j=(z-radius-2)/PatchSpan*PatchSpan;j<=z+radius+1;j+=PatchSpan)
+            for (int i=(x-radius-2)/PatchSpan*PatchSpan;i<=x+radius+1;i+=PatchSpan)
+                dirty.Add((i,j));
         }
         foreach (var origin in dirty) DrawPatch(origin.X,origin.Z,patches[origin]);
         UploadHeights();
@@ -127,7 +140,7 @@ internal sealed partial class Landscape
             var key=(crater.Style,cell.X/8,cell.Y/8);
             if (!shellRims.TryGetValue(key,out var batch))
             {
-                var (_,meshes,batches)=scenery.Single(s=>s.Prefix==$"Rim{crater.Style}L");
+                var (_,meshes,batches)=scenery[firstRim+crater.Style];
                 batch=new MultiMesh { TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
                     Mesh=meshes[sceneryLevel],InstanceCount=64,VisibleInstanceCount=0 };
                 Ground.AddChild(new MultiMeshInstance3D { Multimesh=batch, ExtraCullMargin=.52f });
@@ -155,6 +168,7 @@ internal sealed partial class Landscape
             root.AddChild(localRims=new Node3D());
             root.AddChild(distantRims=new Node3D { Visible=false });
         }
+        firstRim=scenery.Count;
         for (int i=0;i<shapes;i++)
         {
             var rims=craters.Values.Where(c=>c.Style==i).Select(c=>(c.Rim,Colors.White)).ToList();

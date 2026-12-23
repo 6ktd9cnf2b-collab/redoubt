@@ -268,9 +268,10 @@ sind Mittelwerte, Bildzeit und P95 beziehen sich auf alle Bilder.
   Bodenmaterialien werden Furchen nur auf den betreffenden Parzellen
   abgetastet. Mipmaps begrenzen das Flimmern in der Ferne. Die
   Sichtbarkeit der Feldobjekte wird für geänderte Bau- und Schadensflächen
-  neu gesetzt. Die Übersicht von Verdun bleibt mit 23,43 ms die teuerste
-  der ausgewiesenen Ansichten. 60 Bilder pro Sekunde sind dort auf
-  diesem Gerät nicht durchgängig erreichbar.
+  neu gesetzt. In dieser Messreihe war die Verdun-Übersicht mit 23,43 ms
+  die teuerste Ansicht. Die [Folgemessung](Abnahme.md#verdun-in-der-gesamtansicht)
+  prüft die optimierte Fassung auch im laufenden Gefecht und im nativen
+  Vollbild bei 60 Bildern pro Sekunde.
 - Die bewegte Front ist ein eigener Test mit laufender Simulation.
   Vergleiche einzelne Messreihen nur bei gleicher Kamera, Aufstellung
   und Auflösung. Der Messlauf für den Hang enthält gezielt teure

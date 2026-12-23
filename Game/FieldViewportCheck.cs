@@ -25,6 +25,8 @@ public partial class Main
             bool rendering = fieldViewport.RenderTargetUpdateMode!=SubViewport.UpdateMode.Disabled;
             if (active!=fieldRect.HasArea() || active!=window.Disable3D || active!=rendering)
                 throw new Exception($"3D-Ausgabe bei {state} falsch");
+            if (!active && backdrop?.Active==true)
+                throw new Exception($"Geländepuffer bei {state} aktiv");
             if (!active) return;
             var lens = fieldViewport.GetCamera3D();
             var size = window.Size;
@@ -39,13 +41,23 @@ public partial class Main
                 throw new Exception($"Kameraversatz bei {state} · {center} statt {(Vector2)size*.5f}");
         }
 
-        async Task Compare(string label)
+        async Task Compare(string label,Vector4? newLight=null)
         {
             await Draw(1);
             Check(label,true);
             using var first = window.GetTexture().GetImage();
             await Draw(15);
             Check(label,true);
+            bool overviewActive=backdrop!=null && camera.Size>=Overview.MinimumSpan;
+            // Shift the clouds after both exposures are in place, keeping
+            // the projection and battle frozen for the reference image.
+            if (newLight is {} climate)
+            {
+                RenderingServer.GlobalShaderParameterSet("front_weather",climate);
+                await Draw(2);
+            }
+            if ((backdrop?.Active==true)!=overviewActive)
+                throw new Exception($"Geländepuffer bei {label} falsch");
             var rect = fieldRect;
             using var cropped = window.GetTexture().GetImage();
             fullFrame = true;
@@ -79,9 +91,18 @@ public partial class Main
                 }
             }
             GD.Print($"FELD {label} {rect}, RGB {error/samples:F4}, Rand {borderError/border:F4}, erstes Bild {initialError/samples:F4}");
-            if (samples==0 || border==0 || error/samples>3 || borderError/border>5 || initialError/samples>3)
+            if (samples==0 || border==0 || error/samples>(overviewActive ? 1 : 3) ||
+                borderError/border>5 || newLight==null && initialError/samples>3)
                 throw new Exception($"Abweichung im Spielfeld bei {label}");
+            if (newLight!=null && initialError-error<.3*samples)
+                throw new Exception("Wolkenschatten folgen der Beleuchtung nicht");
             fullFrame = false;
+        }
+
+        void SetClimateAfterTest()
+        {
+            if (lastClimate is {} current)
+                RenderingServer.GlobalShaderParameterSet("front_weather",current);
         }
 
         try
@@ -108,6 +129,17 @@ public partial class Main
                     Check("Zoom "+zoom,zoom==10);
                 }
             }
+            if (backdrop!=null && lastClimate is {} climate)
+            {
+                RotateMap(.37f);
+                camera.Size=overview;
+                Aim();
+                troops.Update(view,false,0,overview);
+                hud.QueueRedraw();
+                climate.Z+=113;
+                await Compare("Gedreht",climate);
+                SetClimateAfterTest();
+            }
             tabSeconds = 1;
             hud.QueueRedraw();
             await Draw(2);
@@ -128,6 +160,7 @@ public partial class Main
         finally
         {
             fullFrame = false;
+            SetClimateAfterTest();
             Engine.TimeScale = speed;
         }
     }

@@ -353,6 +353,7 @@ public partial class Main
             Policy.Version, Policy.Actual, rssMiB=process.WorkingSet64/1048576d,
             images = frames.Length, fps = 1000 / frames.Average(), pan, bytes, options, canvas = canvasResult,
             median, p95, p99, step95, cpu, renderCpu, gpu,
+            longest=frames[^1], over25=frames.Count(t=>t>25),
             mInstructionsPerSec = PerSecond(usage.Instructions,end.Instructions),
             mCyclesPerSec = PerSecond(usage.Cycles,end.Cycles),
             energyMjPerSec = PerSecond(usage.EnergyNj,end.EnergyNj),

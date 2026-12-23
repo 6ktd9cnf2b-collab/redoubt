@@ -39,6 +39,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Menü, Tastatur und Maus | [Lobby.cs](../Game/Lobby.cs), [Main.cs](../Game/Main.cs), [OrderBar.cs](../Game/OrderBar.cs) | [ExportCheck.cs](../Game/ExportCheck.cs) |
 | [Hauptmenü und Kartenwahl](Startbilder.md) | [Navigation und Einstellungen](../Game/MenuNavigation.cs), [Darstellung](../Game/TitleScreen.cs), [Druckstruktur](../Game/Letterpress.gdshader), [Geländefoto](../Game/FieldPhoto.gdshader) | [TitleCheck.cs](../Game/TitleCheck.cs) |
 | F2, Zielanzeigen, Punktestand | [AutonomyPanel.cs](../Game/AutonomyPanel.cs), [Objectives.cs](../Game/Objectives.cs), [Hud.cs](../Game/Hud.cs) | [AutonomyCheck.cs](../Game/AutonomyCheck.cs) |
+| Gesamtansicht in Verdun | [FieldViewport.cs](../Game/FieldViewport.cs), [Overview.cs](../Game/Overview.cs), [Overview.gdshader](../Game/Overview.gdshader) | [Bildvergleich](../Game/FieldViewportCheck.cs), [Frontmessung](../Game/FrontCheck.cs), [Abnahme](Abnahme.md#verdun-in-der-gesamtansicht) |
 | [Kartenprofile und Abnahme](Landkarten.md) | [Scenery.cs](../Core/Scenery.cs), [Landscapes.cs](../Core/Landscapes.cs), [Fields.cs](../Game/Fields.cs) | [LandscapeChecks.cs](../Checks/LandscapeChecks.cs), [LandscapeCheck.cs](../Game/LandscapeCheck.cs) |
 | Lagekarte, Sicht und Nachschub | [Topography.cs](../Game/Topography.cs), [MapLayers.cs](../Game/MapLayers.cs), [Delivery.cs](../Game/Delivery.cs) | [LayerCheck.cs](../Game/LayerCheck.cs), [DrillCheck.cs](../Game/DrillCheck.cs) |
 | Gelände, Licht und Vegetation | [Landscape.cs](../Game/Landscape.cs), [TerrainModels.cs](../Game/TerrainModels.cs), [Trenchwork.cs](../Game/Trenchwork.cs), [Main.cs](../Game/Main.cs) | [Benchmark.cs](../Game/Benchmark.cs), [Herkunft der Texturen](Gelaende.md) |
@@ -1805,8 +1806,29 @@ Für die Kantenglättung kommen 21 physische Pixel hinzu. Dadurch bleiben
 die Puffer beim Schwenken und innerhalb eines Zoombereichs gleich groß.
 Unter Zoom 5, bei Pause, auf der taktischen Karte, bei ausgeblendeter
 Oberfläche oder während eines Fensterwechsels übernimmt die Fensterkamera.
-Es gibt pro Bild nur eine aktive 3D-Ausgabe. Prüfe bei Änderungen an den
-Leisten auch `RenderArea`, `InField` und die Bedingungen für den Ausschnitt.
+Prüfe bei Änderungen an den Leisten auch `RenderArea`, `InField` und die
+Bedingungen für den Ausschnitt.
+
+In Verdun übernimmt [Overview.cs](../Game/Overview.cs) ab Kameragröße 90
+die ruhende Gesamtansicht bei trockenem, klarem Wetter. Nach drei ruhigen
+Bildern zeichnen zwei zusätzliche Kameras einmalig die Landschaft im
+Wolkenschatten und im Sonnenlicht. Beide verwenden das vollständige
+Geländenetz, dieselbe Projektion, Pixelzahl und Kantenglättung wie das
+Spielfeld. Das Relief liefert hier Höhe und Wasserfläche. Der
+[Shader](../Game/Overview.gdshader) berechnet die wandernden
+Wolkenschatten und die Wasserreflexe in jedem Bild. Bei Bewegung,
+Seitenwechsel oder geänderten Anzeigeeinstellungen verwirft der Renderer
+die bisherige Projektion.
+
+Registriere feste Geländeteile mit `RegisterRegion`. Ebene 1 bleibt der
+laufenden Szene vorbehalten. Die Aufnahmen auf den Ebenen 2 und 4 dürfen
+keine Trupps oder Effekte enthalten. Markiere für neue bewegliche Objekte
+auch ihre sichtbaren Schatten, Flugbahnen und Nachwirkungen in `Refresh`.
+Verwende dazu die gefilterte `BattleView` und die tatsächlich gezeigten
+Modelle. Die Markierung steuert nur die Darstellung. Prüfe beide Seiten
+mit `--verdun --front --vergleich --uebersicht --feldtest` im Benchmark.
+`--alles-3d` schaltet die Wiederverwendung des Hintergrunds für die
+Gegenprobe ab und lässt den 3D-Ausschnitt bestehen.
 
 Bei ruhender Kamera berechnet [GroundRelief.cs](../Game/GroundRelief.cs)
 nach zwölf Bildern die Helligkeiten beider Bodentexturen, die feine

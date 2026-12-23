@@ -163,6 +163,7 @@ public partial class Main : Node3D
         AddChild(new DirectionalLight3D
         {
             RotationDegrees = rotation, LightEnergy = energy, LightColor = new Color(sunlight),
+            Layers = Location.IsVerdun ? Overview.TerrainLayers : 1u,
             ShadowEnabled = true, DirectionalShadowMaxDistance = 89,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
             ShadowBias = .029f, ShadowNormalBias = ridge ? .4f : .56f, ShadowBlur = ridge ? .83f : 1.25f

@@ -4,6 +4,8 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <!-- Optimize hot game code on first use instead of recompiling during play. -->
     <TieredCompilation Condition="'$(Configuration)' == 'ExportRelease' and '$(GodotTargetPlatform)' == 'macos'">false</TieredCompilation>
+    <!-- Compile the paths first reached on impact before the match starts. -->
+    <PublishReadyToRun Condition="'$(Configuration)' == 'ExportRelease' and '$(GodotTargetPlatform)' == 'macos' and '$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
     <Nullable>enable</Nullable>
     <RuntimePack Condition="'$(RuntimeIdentifier)' != '' and '$(Configuration)' != 'Debug'">$(NuGetPackageRoot)/microsoft.netcore.app.runtime.$(RuntimeIdentifier)/$(BundledNETCoreAppPackageVersion)</RuntimePack>
   </PropertyGroup>

@@ -17,7 +17,7 @@ void vertex() {
     // oblique projection keeps the loam visible on upright timbers too.
     soil_uv = world.xz * 1.41 + world.y * vec2(.93,.81);
     phase = dot(MODEL_MATRIX[3].xz,vec2(8.13,11.38));
-    sky = daylight(MODEL_MATRIX[3].xz,TIME);
+    sky = landscape_light(MODEL_MATRIX[3].xz,CAMERA_VISIBLE_LAYERS);
 }
 
 void fragment() {

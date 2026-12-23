@@ -45,6 +45,9 @@ internal static class HollowChecks
     private static void Sight()
     {
         var map=Somme.SerreHollow;
+        foreach (var c in map.Board.Cells())
+            Check(map.SightHeight(c)==(int)MathF.Round(100*map.Grade(c.X,c.Y)),
+                "Geländehöhe für Marsch und Sicht");
         Cell west=new(20,16),east=new(24,16);
         var game=new Battle(map,1916,true,[new(Side.Blue,east,Kind.Sniper),new(Side.Gold,west,Kind.Infantry)]);
         BattleView View()=>game.Observe(Side.Blue);

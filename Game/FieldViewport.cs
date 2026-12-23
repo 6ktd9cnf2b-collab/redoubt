@@ -8,6 +8,7 @@ public partial class Main
     private SubViewport? fieldViewport;
     private Rect2I fieldRect;
     private bool fullFrame;
+    private Overview? backdrop;
 
     private void SetupField(string[] args)
     {
@@ -37,6 +38,8 @@ public partial class Main
         var picture = new Node2D { TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         AddChild(picture);
         var texture = field.GetTexture();
+        if (Location.IsVerdun && !args.Contains("--alles-3d"))
+            backdrop = new Overview(landscape,field,lens,picture);
         var item = picture.GetCanvasItem();
         Vector2I previous = default;
         void Prepare()
@@ -64,6 +67,7 @@ public partial class Main
             var msaa = window.Msaa3D;
             if (!rect.HasArea())
             {
+                backdrop?.Reset();
                 landscape.PrepareRelief(camera,size,msaa);
                 return;
             }
@@ -82,6 +86,8 @@ public partial class Main
             float span = pixel*rect.Size.Y;
             if (lens.Size!=span || lens.Near!=camera.Near || lens.Far!=camera.Far)
                 lens.SetOrthogonal(span,camera.Near,camera.Far);
+            if (backdrop?.Prepare(view,troops,camera.Size>=Overview.MinimumSpan && saturation==0 &&
+                view.Weather==Redoubt.Conditions.Clear)==true) return;
             landscape.PrepareRelief(lens,rect.Size,msaa);
         }
 

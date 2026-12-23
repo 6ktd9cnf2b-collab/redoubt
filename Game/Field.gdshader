@@ -319,7 +319,7 @@ void fragment() {
     }
     float soil = (1. - smoothstep(.044,.156,local.y)) * (1. - grit);
     ALBEDO = mix(base * fade, vec3(.072,.048,.03), soil * .52 * (1. - airframe));
-    ALBEDO *= daylight(NODE_POSITION_WORLD.xz,TIME);
+    ALBEDO *= landscape_light(NODE_POSITION_WORLD.xz,CAMERA_VISIBLE_LAYERS);
     ROUGHNESS = rough;
     METALLIC = metal;
     NORMAL = normalize(NORMAL + vec3(-dFdx(relief), dFdy(relief), 0.) * .57 * close);

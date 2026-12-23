@@ -11,6 +11,7 @@ internal sealed partial class Landscape(Scenario map)
     private readonly List<(Transform3D Transform, Color Color)> grasses = [];
     private readonly List<(Transform3D Transform, Color Color)> seedHeads = [];
     private ImageTexture? heightField;
+    private byte[]? heightBytes;
     internal readonly Node3D Ground = new();
     internal readonly Node3D Vegetation = new();
     private readonly ImageTexture grain = Grain();
@@ -24,7 +25,7 @@ internal sealed partial class Landscape(Scenario map)
     private const int Subdivisions = 8;
     private readonly int columns = (map.Board.Width + 12) * Subdivisions;
     private readonly int rows = (map.Board.Height + 12) * Subdivisions;
-    private const int PatchSpan = 12*Subdivisions;
+    private readonly int PatchSpan = (map.IsVerdun ? 4 : 12)*Subdivisions;
     private readonly Dictionary<(int X,int Z),ArrayMesh> patches = [];
     private float[] heights = [];
     private Color[] surfaces = [];
@@ -59,7 +60,7 @@ internal sealed partial class Landscape(Scenario map)
 
     private void UploadHeights()
     {
-        var data=new byte[heights.Length*sizeof(float)];
+        var data=heightBytes??=new byte[heights.Length*sizeof(float)];
         Buffer.BlockCopy(heights,0,data,0,data.Length);
         using var field=Image.CreateFromData(columns+1,rows+1,false,Image.Format.Rf,data);
         if (heightField==null) heightField=ImageTexture.CreateFromImage(field);
@@ -139,7 +140,9 @@ internal sealed partial class Landscape(Scenario map)
             var mesh=new ArrayMesh();
             patches[(x,z)]=mesh;
             DrawPatch(x,z,mesh);
-            root.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = soil });
+            var tile=new MeshInstance3D { Mesh = mesh, MaterialOverride = soil };
+            root.AddChild(tile);
+            RegisterRegion(tile,x/Subdivisions-6,z/Subdivisions-6,PatchSpan/Subdivisions);
             tiles.Add(mesh);
         }
         return tiles;
@@ -282,7 +285,7 @@ internal sealed partial class Landscape(Scenario map)
         var stone = new ShaderMaterial { Shader = GD.Load<Shader>("res://Surface.gdshader") };
         stone.SetShaderParameter("rubble", true);
         BindHeights(stone);
-        Batch(root, rocks, Workshop.WithMaterial("Flint",stone));
+        Batch(root,rocks,Workshop.WithMaterial("Flint",stone),region:map.IsVerdun ? 6 : 12);
         root.AddChild(Vegetation);
         Batch(meadow, grasses, Plants("Turf",FarGrassEnd), false, region:6);
         Batch(herbs, grasses, Plants("Blades",NearGrassEnd), false, region:6);
@@ -437,14 +440,14 @@ internal sealed partial class Landscape(Scenario map)
 
     // Godot culls a MultiMesh as a whole. Group nearby props so a close
     // view doesn't submit grass, rubble and trench walls across the map.
-    private static void Batch(Node3D root, List<(Transform3D Transform, Color Color)> instances,
+    private void Batch(Node3D root, List<(Transform3D Transform, Color Color)> instances,
         Mesh mesh, bool shadows = true, Slot[]? slots = null, int region = 12,
         List<MultiMesh>? levels = null, float margin = 0)
     {
         var groups = Enumerable.Range(0, instances.Count).GroupBy(i =>
         {
             var p = instances[i].Transform.Origin;
-            return ((int)p.X / region, (int)p.Z / region);
+            return (X:(int)p.X / region, Z:(int)p.Z / region);
         });
         foreach (var group in groups)
         {
@@ -465,11 +468,14 @@ internal sealed partial class Landscape(Scenario map)
                 index++;
             }
             levels?.Add(batch);
-            root.AddChild(new MultiMeshInstance3D
+            var node = new MultiMeshInstance3D
             {
                 Multimesh = batch, ExtraCullMargin = margin,
                 CastShadow = shadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off
-            });
+            };
+            if (shadows && root!=localRims)
+                RegisterRegion(node,group.Key.X*region,group.Key.Z*region,region);
+            root.AddChild(node);
         }
     }
 
