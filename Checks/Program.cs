@@ -1,5 +1,7 @@
 using Redoubt;
 
+if (args is ["--landkarten"]) { LandscapeChecks.Run(); return; }
+
 if (args is ["--verdun-datei"]) { VerdunSaveChecks.Run(); return; }
 if (args is ["--verdun-spaet",var lateSeed,var lateSide]) { VerdunSaveChecks.Late(int.Parse(lateSeed),Enum.Parse<Side>(lateSide)); return; }
 if (args is ["--verdun-bilanz",var seedText,var army,var orders]) { VerdunTrial.Run(int.Parse(seedText),Enum.Parse<Side>(army),Enum.Parse<Difficulty>(orders)); return; }
@@ -18,7 +20,7 @@ if (args is ["--befehlsfolgen"]) { PlatoonChecks.OrderPlans(); return; }
 if (args is ["--frontaufstellung"]) { PostingChecks.CheckFront(); return; }
 
 if (args is ["--pozieres-vergleich"]) { PozieresComparison.Run(); return; }
-if (args is ["--varianten"]) { VariantChecks.Run(); return; }
+if (args is ["--varianten"]) { LandscapeChecks.Run(); VariantChecks.Run(); return; }
 if (args is ["--pozieres"]) { PozieresChecks.Run(); return; }
 
 if (args is ["--feldki-partien"])

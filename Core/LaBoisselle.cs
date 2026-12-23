@@ -4,8 +4,8 @@ namespace Redoubt;
 // terrain sampling, picking and the elevation of units walking along the lip.
 public sealed record LargeCrater(Cell Center)
 {
-    private const float OuterRadius = 5.75f;
-    private const float Crest = 4.4f;
+    public const float OuterRadius = 5.75f;
+    public const float Crest = 4.4f;
 
     public float Radius(float x, float y)
     {
@@ -13,7 +13,8 @@ public sealed record LargeCrater(Cell Center)
         return MathF.Sqrt(dx*dx+dy*dy);
     }
 
-    public bool Basin(Cell cell) => Radius(cell.X,cell.Y)<=3.6f;
+    public const float BasinRadius=3.6f;
+    public bool Basin(Cell cell) => Radius(cell.X,cell.Y)<=BasinRadius;
     public bool Contains(Cell cell) => Radius(cell.X,cell.Y)<OuterRadius;
 
     internal IEnumerable<Cell> Footprint()
@@ -81,6 +82,7 @@ public static partial class Somme
         "..................~...O....O............O.....~.......O.....................",
         "..................~.................O..........~............................")
     {
+        Landscape=Landscapes.Lochnagar,
         Profile = new Relief(0,1,new float[,]
         {
             {1.24f,1.08f,1.34f,1.80f,2.13f,2.39f,2.46f,2.37f,2.25f},

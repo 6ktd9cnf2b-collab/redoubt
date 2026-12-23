@@ -1,12 +1,13 @@
 using Godot;
 using Redoubt;
 using System.Collections.Generic;
+using System.Linq;
 
 internal sealed partial class Troops
 {
     // Three landmarks have additional smoke even at moderate damage.
-    private static readonly Cell GardenRoof = new(41,21);
-    private static readonly Cell[] SmoulderingRoofs = [new(34,5),new(27,14),GardenRoof];
+    private Cell[]? roofs;
+    private Cell GardenRoof => roofs![^1];
     private static readonly StringName RoofFlow = "flow";
     private MultiMeshInstance3D? roofSmoke;
     private ShaderMaterial? roofAsh;
@@ -97,7 +98,8 @@ internal sealed partial class Troops
 
     private void UpdateRoofSmoke(BattleView view, FigureMesh.Quality quality)
     {
-        if (!view.Map.IsPozieres) return;
+        roofs??=view.Map.Landscape.Sites(view.Map,GroundCover.Smoke).ToArray();
+        if (roofs.Length==0) return;
         if (roofSmoke==null)
         {
             roofAsh = landscape.GrainMaterial("res://RoofSmoke.gdshader");
@@ -107,7 +109,7 @@ internal sealed partial class Troops
                 {
                     TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
                     Mesh = Workshop.Get("BurstInfantry0L0"),
-                    InstanceCount = SmoulderingRoofs.Length, VisibleInstanceCount = 0
+                    InstanceCount = roofs.Length, VisibleInstanceCount = 0
                 },
                 MaterialOverride = roofAsh, ExtraCullMargin = 1,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
@@ -132,7 +134,7 @@ internal sealed partial class Troops
                 villageHaze = new MeshInstance3D
                 {
                     MaterialOverride = dustLight,
-                    Position = new(39.35f,view.Map.Grade(39.35f,20.36f)+.72f,20.36f),
+                    Position = new(GardenRoof.X-1.65f,view.Map.Grade(GardenRoof.X-1.65f,GardenRoof.Y-.64f)+.72f,GardenRoof.Y-.64f),
                     Scale = new(7.7f,1.53f,3.83f),
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
                 };
@@ -146,7 +148,7 @@ internal sealed partial class Troops
         {
             int count = 0;
             burning = false;
-            foreach (var cell in SmoulderingRoofs)
+            foreach (var cell in roofs)
             {
                 if (!view.Houses.TryGetValue(cell,out int hp) || !view.Visible(cell)) continue;
                 var stage = Buildings.State(hp,Buildings.HouseHealth);

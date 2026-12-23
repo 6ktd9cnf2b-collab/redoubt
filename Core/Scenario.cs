@@ -49,7 +49,7 @@ public sealed class Scenario
     public IReadOnlySet<Cell> Bunkers { get; private init; }
     internal IReadOnlySet<Cell> RoughGround { get; }
     internal TrenchLine[] Lines { get; }
-    private readonly Stats light, field;
+    private readonly Stats light, fieldGun;
     public Stats Info(Kind kind) => kind switch
     {
         Kind.Light when IsWinter => light with { Name="Gebirgskanone", Description="Zerlegbar   ·   Straße und Pfade", Range=12 },
@@ -57,7 +57,7 @@ public sealed class Scenario
         Kind.HQ when IsVerdun => kind.Info() with { Name="Gefechtsstand", Description="Geschützt   ·   Verstärkung über die Forts" },
         Kind.HQ when TrenchVictory => kind.Info() with { Description = "Unzerstörbare Basis   ·   Gräben bringen Siegpunkte" },
         Kind.Light => light,
-        Kind.Field => field,
+        Kind.Field => fieldGun,
         _ => kind.Info()
     };
     private readonly Footprint[] bases;
@@ -66,6 +66,15 @@ public sealed class Scenario
     public IReadOnlyList<Zone> Zones { get; }
     public bool TrenchVictory { get; }
     public LargeCrater? Landmark { get; }
+    public Scenery Landscape
+    {
+        get;
+        init
+        {
+            value.Validate(this);
+            field=value;
+        }
+    } = Scenery.Empty;
     internal Relief? Profile { get; init; }
     public bool ObjectiveTrench(Cell cell) => TrenchVictory && Zones.Any(z => z.Contains(cell));
     public IReadOnlyList<Deployment> Starts { get; }
@@ -187,7 +196,7 @@ public sealed class Scenario
             return range > stats.MinimumRange ? stats with { Range = range } : stats;
         }
         light = WithRange(Kind.Light, .30);
-        field = WithRange(Kind.Field, .50);
+        fieldGun = WithRange(Kind.Field, .50);
         Bunkers = Battle.PlaceBunkers(Board).Except(Zones.SelectMany(z => z.Section));
     }
 
@@ -225,7 +234,7 @@ public sealed class Scenario
         }
         return new(Name, Date, Introduction, AlliedUnit, GermanUnit,
             terrain.Select(row => new string(row)).ToArray(), sections.ToArray(),IsWinter ? Profile : null)
-            { Profile=Profile, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag };
+            { Landscape=Landscape, Profile=Profile, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag };
     }
 
     // At Serre the second mission falls back to the existing British line.
@@ -240,12 +249,12 @@ public sealed class Scenario
         }
         return new(Name,Date,Introduction,IsSerre ? "11th East Lancashire" : AlliedUnit,GermanUnit,
             rows,objectives,IsWinter ? Profile : null,original:this)
-            { Profile=Profile, IsJournal=true, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag };
+            { Landscape=Landscape, Profile=Profile, IsJournal=true, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag };
     }
 
     internal Scenario WithHollow(Cell? post=null) => new(Name,Date,Introduction,AlliedUnit,GermanUnit,
         rows,Zones.ToArray(),IsWinter ? Profile : null,Profile,post)
-        { AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag };
+        { Landscape=Landscape, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag };
 
     internal Scenario WithConnection(Cell? centre=null)
     {
@@ -276,7 +285,7 @@ public sealed class Scenario
         copy[front.Y]=new(row);
         // The short supply trench adds no new shelters.
         return new(Name,Date,Introduction,AlliedUnit,GermanUnit,copy,objectives,IsWinter ? Profile : null,original:this)
-            { Profile=Profile, Bunkers=Bunkers, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag, IsConnection=true };
+            { Landscape=Landscape, Profile=Profile, Bunkers=Bunkers, AlliedFlag=AlliedFlag, OpposingFlag=OpposingFlag, IsConnection=true };
     }
 
     public char Terrain(Cell cell) => rows[cell.Y][cell.X];
@@ -291,6 +300,19 @@ public sealed class Scenario
     public float Grade(float x, float y) => IsVerdun ? Verdun.Grade(x,y) :
         (Profile?.Height(x/(rows[0].Length-1), y/(rows.Length-1)) ?? 0) + (Landmark?.Height(x,y) ?? 0)
         + (IsHollow ? HollowRoute.Rim(x-Post.X+25,y-Post.Y+16) : 0);
+
+    // Continuous relief for both views. Earthworks and small craters are
+    // stamped into the mesh separately and never enter the contour lines.
+    public float SurfaceHeight(float x,float y) => Grade(x,y)-ValleyDepth*ValleyWeight(x,y);
+
+    public (float Elevation,float East,float South) Slope(float x,float y)
+    {
+        float left=Math.Max(0,x-.5f),right=Math.Min(Board.Width-1,x+.5f);
+        float top=Math.Max(0,y-.5f),bottom=Math.Min(Board.Height-1,y+.5f);
+        return (SurfaceHeight(x,y),
+            right>left ? (SurfaceHeight(right,y)-SurfaceHeight(left,y))/(right-left) : 0,
+            bottom>top ? (SurfaceHeight(x,bottom)-SurfaceHeight(x,top))/(bottom-top) : 0);
+    }
 
     public float ValleyWeight(float x, float y)
     {
@@ -346,6 +368,8 @@ public sealed class Scenario
     public static float RoadAxis(float x) =>
         x - Math.Clamp((x-13)*14/19,0,14) - Math.Clamp((x-45)*14/19,0,14);
 
+    public static float AvenueDistance(float x,float z) => z+RoadAxis(x)*.515f-24.25f;
+
     public bool IsVillage { get; }
     public bool HasTracks { get; }
 
@@ -356,13 +380,15 @@ public sealed class Scenario
         var row = copy[site.Y].ToCharArray();
         row[site.X] = '#';
         copy[site.Y] = new(row);
-        return new(Name,Date,Introduction,AlliedUnit,GermanUnit,copy) { Profile=Profile, AlliedFlag=AlliedFlag };
+        return new(Name,Date,Introduction,AlliedUnit,GermanUnit,copy) { Landscape=Landscape, Profile=Profile, AlliedFlag=AlliedFlag };
     }
 }
 
 public static partial class Somme
 {
     // A/D starts, H/Q headquarters with h/q extensions, * zone, ~ trench, L ladder, v depression, = road, # village building, T tree, O crater.
+    public static ImmutableArray<Cell> PozieresForefield { get; } = [new(34,27),new(40,28)];
+    public static ImmutableArray<Cell> PozieresGardenTrees { get; } = [new(38,22),new(36,21)];
     public static readonly Scenario Beaumont = new("Beaumont-Hamel", "1. Juli 1916",
         "Vom Höhenzug fällt das offene Gelände zur Y-Schlucht ab. Zwischen den Gräben stehen nur noch einzelne Baumreste.",
         "Newfoundland Regiment", "Reserve-Infanterie-Regiment 119",
@@ -398,7 +424,7 @@ public static partial class Somme
         "......~.......~.................T.O......O.....................~.........vv...",
         ".......L......L....O.....O.....................O................L........vv...",
         ".......~.....~...........O......................................~.............")
-        { Profile = Relief.Beaumont };
+        { Landscape=Landscapes.Beaumont, Profile = Relief.Beaumont };
 
     public static readonly Scenario Pozieres = new("Pozières", "23. Juli 1916",
         "Die Straße von Albert nach Bapaume führt durch das Dorf. Zwischen beschädigten Häusern und Gärten steigt das Gelände zum Höhenrücken an.",
@@ -435,7 +461,7 @@ public static partial class Somme
         "...............~...O.........................=...O..............~...........",
         "...............L.........O...................=........O...O.....L...........",
         "..............~......O.......OO..............=......O............~..........")
-        { Profile = Relief.Pozieres, AlliedFlag = Flag.AustralianBlueEnsign };
+        { Landscape=Landscapes.Pozieres, Profile = Relief.Pozieres, AlliedFlag = Flag.AustralianBlueEnsign };
 
     public static readonly Scenario LaBoisselle = BuildLaBoisselle();
     public static readonly Scenario Longueval = BuildLongueval();
@@ -446,8 +472,6 @@ public static partial class Somme
     public static readonly Scenario SerreConnection = SerreSections.WithConnection();
     public static IReadOnlyList<Scenario> Maps { get; } = [Beaumont, Pozieres];
     public static IReadOnlyList<Scenario> PracticeMaps { get; } = [.. Maps, LaBoisselle, Longueval, Serre];
-    public static ImmutableArray<Cell> PozieresForefield { get; } = [new(34,27),new(40,28)];
-    public static ImmutableArray<Cell> PozieresGardenTrees { get; } = [new(38,22),new(36,21)];
     public static IReadOnlyList<Scenario> TrenchMaps { get; } =
     [
         Beaumont.WithObjectives((3, [38,38,37,37,38,39,39]), (13, [36,36,37,37,36,36,37]),

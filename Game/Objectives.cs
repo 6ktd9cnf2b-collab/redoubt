@@ -218,7 +218,7 @@ public partial class Main
             {
                 foreach (var loop in landscape.Outline(Location,Player,zone.Cell))
                 {
-                    var outline = loop.Select(p=>camera.UnprojectPosition(new Vector3(p.X,Location.Grade(p.X,p.Y)+.04f,p.Y))).ToArray();
+                    var outline = loop.Select(p=>camera.UnprojectPosition(new Vector3(p.X,Location.SurfaceHeight(p.X,p.Y)+.04f,p.Y))).ToArray();
                     canvas.DrawPolyline(outline,new Color(Ink,.64f),4,true);
                     canvas.DrawPolyline(outline,new Color(tint,.92f),1.8f,true);
                 }

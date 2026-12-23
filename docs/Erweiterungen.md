@@ -39,6 +39,8 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Menü, Tastatur und Maus | [Lobby.cs](../Game/Lobby.cs), [Main.cs](../Game/Main.cs), [OrderBar.cs](../Game/OrderBar.cs) | [ExportCheck.cs](../Game/ExportCheck.cs) |
 | [Hauptmenü und Kartenwahl](Startbilder.md) | [Navigation und Einstellungen](../Game/MenuNavigation.cs), [Darstellung](../Game/TitleScreen.cs), [Druckstruktur](../Game/Letterpress.gdshader), [Geländefoto](../Game/FieldPhoto.gdshader) | [TitleCheck.cs](../Game/TitleCheck.cs) |
 | F2, Zielanzeigen, Punktestand | [AutonomyPanel.cs](../Game/AutonomyPanel.cs), [Objectives.cs](../Game/Objectives.cs), [Hud.cs](../Game/Hud.cs) | [AutonomyCheck.cs](../Game/AutonomyCheck.cs) |
+| [Kartenprofile und Abnahme](Landkarten.md) | [Scenery.cs](../Core/Scenery.cs), [Landscapes.cs](../Core/Landscapes.cs), [Fields.cs](../Game/Fields.cs) | [LandscapeChecks.cs](../Checks/LandscapeChecks.cs), [LandscapeCheck.cs](../Game/LandscapeCheck.cs) |
+| Lagekarte, Sicht und Nachschub | [Topography.cs](../Game/Topography.cs), [MapLayers.cs](../Game/MapLayers.cs), [Delivery.cs](../Game/Delivery.cs) | [LayerCheck.cs](../Game/LayerCheck.cs), [DrillCheck.cs](../Game/DrillCheck.cs) |
 | Gelände, Licht und Vegetation | [Landscape.cs](../Game/Landscape.cs), [TerrainModels.cs](../Game/TerrainModels.cs), [Trenchwork.cs](../Game/Trenchwork.cs), [Main.cs](../Game/Main.cs) | [Benchmark.cs](../Game/Benchmark.cs), [Herkunft der Texturen](Gelaende.md) |
 | Blender-Modelle und Oberflächen | [workshop.py](../art/workshop.py), [scenery.py](../art/scenery.py), [works.py](../art/works.py), [landscape.py](../art/landscape.py), [bake.py](../art/bake.py), [Workshop.cs](../Game/Workshop.cs) | [DetailCheck.cs](../Game/DetailCheck.cs), [WorksCheck.cs](../Game/WorksCheck.cs), [Bildvergleich](Abnahme.md) |
 | MG- und Artilleriemodelle | [ordnance.py](../art/ordnance.py), [Ordnance.cs](../Game/Ordnance.cs), [Animation](../Game/Ordnance.gdshaderinc), [Schussgeräusche](../art/reports.py) | [Modellprüfung](../Game/ModelCheck.cs), [Tonprüfung](../Game/AudioCheck.cs) |
@@ -1309,9 +1311,77 @@ an den Siegbedingungen auch `docs/spieltest.py` und die Grenzfälle in
 
 ## Ein Ziel oder eine Karte ergänzen
 
+### Ein Motiv auf eine andere Karte übernehmen
+
+Erfasse zuerst Zeitraum und Ort mit der [Quellenvorlage](Landkarten.md).
+In [Landscapes.cs](../Core/Landscapes.cs) kombiniert Longueval dieselben
+Wiesen, Gehölze, Raine und Baumgruppen wie Serre. Es genügen andere
+Koordinaten, Dichten, Lücken und das Licht `Village`. Das folgende
+[ausführbare Beispiel](../Checks/LandscapeSample.cs) bleibt außerhalb
+des Katalogs. `LandscapeSample.Example(LandscapeSample.Sample)` erzeugt
+den Hof mit einer Weide, einem unterbrochenen Feldrain und zwei Bäumen.
+
+```csharp
+using Redoubt;
+using static Redoubt.Motif;
+using static Redoubt.GroundCover;
+
+// A rendering fixture only. Kept out of Practice.Maps and all duel IDs.
+internal static class LandscapeSample
+{
+    internal static Scenario Example(Scenery profile) => new("Hof","1916","Testfeld","Blau","Gold",
+        ".A......................D.",
+        ".A......................D.",
+        ".............#............",
+        "..H........L##.........Q..",
+        "............p.............",
+        "..........................",
+        "........*.......*.........",
+        ".A......................D.") { Landscape=profile };
+
+    internal static readonly Scenery Sample=new(MapLight.Dawn,
+    [
+        Area("Weide",Pasture,4,0,9,4),
+        Line("Rain",Margin,new(5,1),new(5,4)) with { Gaps=[new(5,2)] },
+        Group("Obst",Tree,new(6,1),new(8,3))
+    ]) { Sections=[Group("Ast",Snag,new Cell(18,3))] };
+}
+```
+
+- Die Koordinaten zählen ab der linken oberen Zellmitte (0,0). Die
+  Rechtecke schließen beide Ecken ein. Linien verbinden Stützpunkte.
+  `Gaps` nimmt einzelne Felder aus einer Linie oder Parzelle heraus.
+  `Label` setzt einen priorisierten Ortsnamen auf die Lagekarte.
+- Halte die Kennung stabil. Sie bestimmt mit der Zellposition die
+  Streuung des Eintrags unabhängig vom Zufall der Partie. Über
+  `with { Angle=.35f, Density=.7f, Scale=1.2f }` änderst du Ausrichtung
+  im Bogenmaß, Dichte und Größe. `Width` steuert die Breite eines Saums.
+  Die Zuordnung zu den [Blender-Modellen](Gelaende.md) und ihren
+  Detailstufen erfolgt in [Fields.cs](../Game/Fields.cs).
+- `Items` gilt für Grundkarte und Ableitungen. `Sections` ergänzt die
+  Karten mit Grabenabschnitten, auch in Übungen und im Zugbuch.
+  `Connections` ergänzt nur den aushebbaren Verbindungsgang. Für
+  einen abweichenden Standort gib der Variante eine Kopie mit geänderten
+  `Items`. Ohne Profil gilt `Scenery.Empty`. Eine Änderung der Grafik
+  berührt weder die Kartenkennung noch die Wegfindung.
+- Flächen liegen unter Linien und Einzelobjekten. Vermeide doppelte
+  Parzellen, Baumgruppen auf derselben Zelle, überlagerte Zäune oder
+  zwei Ausstattungen desselben Grabenfelds. Bei sich kreuzenden Säumen
+  bestimmt der letzte die Bodenfarbe. `Scenery.Free` hält unter anderem
+  Leitern, Türen, Hauptquartiere und Ziele frei. Eine Sperre gehört
+  ins Spielraster. Die Grafik allein ändert weder Schutz noch Bauplätze.
+- `dotnet run -c Release --project Checks -- --landkarten` prüft auch
+  die Grabenvariante, die Übergänge und ungültige Einträge.
+  `--landkarten --muster` zeigt im [Metal-Test](Landkarten.md) nacheinander
+  den leeren Hof, den Hof mit weiteren Feldtypen und wieder den leeren Hof.
+  `--landkarten --alle-orte --ebenen` prüft die Bedienung und die
+  sichtbaren Zustände aller Karten.
+
+### Eintrag in den Spielkatalog
+
 Die freie Übung und das 1 gegen 1 verwenden den gemeinsamen Katalog
 [`Practice.Maps`](../Core/Practice.cs). Er enthält die fünf Einträge
-aus `Somme.PracticeMaps` sowie den Uschok-Pass. Füge neue Orte dort und
+aus `Somme.PracticeMaps`, den Uschok-Pass und Verdun. Füge neue Orte dort und
 bei den Vorschaubildern in [Lobby.cs](../Game/Lobby.cs) am Ende ein.
 Die Position ist zugleich die Ortsnummer im [Netzwerkangebot](Netzwerk.md).
 Prüfe für neue Orte die zulässigen Spielarten in

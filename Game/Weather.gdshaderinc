@@ -13,6 +13,8 @@ float field_noise(vec2 p) {
                mix(field_hash(grid + vec2(0,1)), field_hash(grid + vec2(1,1)), w.x), w.y);
 }
 
+// x wet soil, y haze, z unpaused simulation time, w snowstorm.
+global uniform vec4 front_weather;
 global uniform bool somme_ridge;
 global uniform bool pozieres_trenches;
 global uniform bool carpathians;
@@ -29,7 +31,7 @@ vec2 wind_offset(mat4 model, float amount) {
     return vec2(dot(sway,normalize(model[0].xyz)),dot(sway,normalize(model[2].xyz)));
 }
 
-vec3 daylight(vec2 point, float seconds) {
+vec3 clouds(vec2 point, float seconds) {
     if (somme_ridge) {
         // Slanted banks of cloud. One field is shared by the roof, the
         // infantry and the ground they cross, even when the camera turns.
@@ -48,4 +50,10 @@ vec3 daylight(vec2 point, float seconds) {
     }
     float cloud = smoothstep(.18, .79, field_noise(point * .123 + vec2(.018,-.004) * seconds));
     return mix(vec3(.67,.73,.81), vec3(1.15,1.12,1.06),cloud);
+}
+
+vec3 daylight(vec2 point, float seconds) {
+    vec3 light_band=clouds(point,front_weather.z);
+    float cover=front_weather.x*.58+front_weather.y*.73;
+    return mix(light_band,vec3(.69,.78,.85),min(.91,cover));
 }

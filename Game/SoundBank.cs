@@ -21,7 +21,7 @@ internal sealed class SoundBank
     internal AudioStream BulletPass { get; private set; }=null!;
     internal AudioStreamOggVorbis Ambience { get; private set; }=null!;
     private int sampleSurface;
-    internal bool IsTest { get; }=OS.GetCmdlineUserArgs().Any(a=>a is "--abnahme" or "--bedienung" or
+    internal bool IsTest { get; }=OS.GetCmdlineUserArgs().Any(a=>a is "--landkarten" or "--abnahme" or "--bedienung" or
         "--wintertest" or "--freie-uebung" or "--sommetest" or "--spiele" or "--pakettest" or "--benchmark" or "--uebungskarten" or "--la-boisselle"
         or "--ki-test" or "--beendentest" or "--startbildtest" or "--serretest" or "--serre-probe"
         or "--walzentest" or "--muldenprobe" or "--zugbuchtest" or "--gefechtstest" or "--kartentest" or "--hangtest" or "--pozierestest" or "--variantentest" || a.StartsWith("--serre-paar=",StringComparison.Ordinal));

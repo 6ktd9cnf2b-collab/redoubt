@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Checks/FrontDeployment.cs" />
+    <Compile Include="../Checks/LandscapeSample.cs" />
     <Compile Include="../Checks/WinterMatrix.cs" />
     <Compile Include="../Checks/SerreTrial.cs" />
     <Compile Include="../Checks/VerdunTrial.cs" />

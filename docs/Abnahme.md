@@ -7721,3 +7721,32 @@ die Quellstände im [Lizenzfenster](../Game/Lobby.cs) und die
 [Exportprüfung](../Game/ExportCheck.cs) mit den ausgelieferten Paketen abgleichen.
 [`Game/DotnetNotices.txt`](../Game/DotnetNotices.txt) stammt aus LICENSE.TXT und
 THIRD-PARTY-NOTICES.TXT des verwendeten Microsoft.NETCore.App.Runtime-Pakets.
+
+## Landkarten und taktische Karte · 23. Dezember 2026
+
+[Vorher und nachher auf allen sieben Karten](Landkarten.md#abnahme-auf-dem-mac)
+enthält die Aufnahmen mit und ohne HUD, die Schalter für Relief, Sicht,
+Wege, Nachschub und Übungsposten sowie die Befehle zum Wiederholen.
+[Messwerte](Landkarten.md#bildzeiten) vergleichen den Stand `9e972d2`
+und die gemeinsame Darstellung bei gleicher Aufstellung. Die
+[Anleitung für einen weiteren Ort](Erweiterungen.md#ein-ziel-oder-eine-karte-ergänzen)
+enthält die getestete Musterkarte außerhalb des veröffentlichten Katalogs.
+
+Die Prüfungen umfassen beide Spielrichtungen, Kameradrehung, Zoom 2 und
+10, Übersicht, Einbruch und Wiederaufbau der Grabenausstattung,
+Fortschäden und Flaggen, freie Regeln, die drei Winteraufstellungen,
+Seitenwechsel, gespeicherte Verdun-Partien und das lokale 1 gegen 1.
+Der signierte Universalexport wurde mit dem Paket- und Gefechtstest
+sowie dem Wechsel zwischen dem 1024 × 640 großen Fenster und dem
+Vollbild mit 3456 × 2168 geprüft. Beim ersten Leerlauftest unter
+gleichzeitiger Last blieb ein erwartetes ausgelassenes Bild aus.
+Die isolierte Wiederholung einschließlich Bewegung und Pause bestand.
+
+Beim schnellen Wechsel zwischen Lagekarte und Menü stürzte die
+fensterlose Metal-Vorlage einmal ab. Der letzte Aufruf lag in Godots
+Schriftverwaltung beim Wechsel der Fenstergröße. Die genaue Ursache
+ließ sich nicht reproduzieren. Ortsnamen verwenden jetzt die gemeinsame
+Schrift und erhalten die Neigung beim Zeichnen. Der Test lässt vor der
+Rückkehr ins Menü ein Bild abschließen. Danach bestanden drei vollständige
+Durchläufe mit `--landkarten --alle-orte --ebenen` für beide Seiten
+in den Fenstergrößen 1024 × 640 und 1280 × 800.

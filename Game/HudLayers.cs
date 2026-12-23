@@ -46,6 +46,7 @@ public partial class Main
         Layer(effects,() =>
         {
             DrawEffects();
+            DrawDelivery();
             ExerciseMarkers(false);
             if (FireDrill) DrawRollingMarkers();
             else if (view.Options.Sectors) DrawPressure();
@@ -180,7 +181,8 @@ public partial class Main
             state.Houses.Where(pair=>pair.Value==0).Select(pair=>pair.Key);
         // BattleView holds snapshots. Compare with the last displayed terrain
         // even after a side switch, a restart or a period without a visible HUD.
-        if (miniView==null || miniBounds!=bounds || miniView.Board!=view.Board ||
+        if (miniView==null || miniView.Map!=view.Map || miniBounds!=bounds || miniView.Board!=view.Board ||
+            miniView.Obstacles!=view.Obstacles ||
             !ReferenceEquals(miniView,view) && (miniView.Finished!=view.Finished ||
                 miniView.ShellCraters!=view.ShellCraters || !miniView.Breaches.SetEquals(view.Breaches) || !miniView.Wrecks.SequenceEqual(view.Wrecks) ||
                 !Ruins(miniView).SequenceEqual(Ruins(view))))

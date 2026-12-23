@@ -1,5 +1,7 @@
 # Somme 1916
 
+[Geländeprofile, zusätzliche Belegstellen und Bildvergleiche](Landkarten.md)
+
 In Beaumont-Hamel, Pozières, La Boisselle, Longueval und Serre wählt
 der Spieler im regulären Gefecht die alliierte oder die deutsche Seite.
 Die jeweils andere Seite übernimmt der Computer. In der freien Übung

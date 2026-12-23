@@ -1,6 +1,9 @@
 namespace Redoubt;
 
-public readonly record struct SnowTrack(Cell Cell,Cell From,int Tick);
+public readonly record struct SnowTrack(Cell Cell,Cell From,int Tick)
+{
+    public static int Lifetime(bool storm) => (storm ? 6 : 32)*Battle.TicksPerSecond;
+}
 
 internal sealed record WinterWeather(int Seed, Chapter Chapter)
 {
@@ -62,7 +65,7 @@ public sealed partial class Battle
     {
         bool storm=weather!.Storm(Tick);
         foreach(var (cell,track) in trail)
-            if (Tick-track.Tick>=(storm ? 6 : 32)*TicksPerSecond) trail.Remove(cell);
+            if (Tick-track.Tick>=SnowTrack.Lifetime(storm)) trail.Remove(cell);
         foreach(var p in pieces.Values)
         {
             if (p.MoveAt>Tick) continue;

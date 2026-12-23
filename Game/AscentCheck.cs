@@ -93,6 +93,7 @@ public partial class Main
                     throw new Exception(error);
             }
         }
+        var observed=new System.Collections.Generic.HashSet<Cell>();
         void Step(double dt)
         {
             if (elapsed==0)
@@ -107,6 +108,7 @@ public partial class Main
                 }
             }
             _Process(dt);
+            observed.UnionWith(view.Explosions.Select(e=>e.At));
         }
         async Task Draw() => await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
         foreach (var army in sides)
@@ -158,6 +160,7 @@ public partial class Main
                 Restart();
                 if (Player!=army) SwitchSide();
             }
+            observed.Clear();
             Until(32);
             Look(Leader());
             await Photo("Marsch");
@@ -193,8 +196,12 @@ public partial class Main
             else Until(106);
             GD.Print($"TREFFER {army} · {Leader()} · {view.Tick} · {view.Breaches.Count}/{view.ShellCraters.Count}/{view.Explosions.Count}");
             if (view.Tick!=106 || !view.Breaches.Contains(bank) || !view.ShellCraters.Contains(field) ||
-                !view.Explosions.Any(e=>e.At==bank) || !view.Explosions.Any(e=>e.At==field))
+                !new[]{bank,field}.All(site=>sides.Any(side=>session.Match.Observe(side).Explosions.Any(e=>e.At==site))))
                 throw new Exception("Graben und Trichter am Hang");
+            // The opposing shell can land beyond our sight. Only the blasts
+            // reported to this side may leave a cosmetic mark.
+            foreach (var site in new[]{bank,field})
+                if (landscape.Scarred(site)!=observed.Contains(site)) throw new Exception("Sichtbare Einschlagspuren");
             await Photo("Einschlag");
             Until(121);
             if (zoom==10 && selected) await Photo("Rauch");
@@ -203,7 +210,7 @@ public partial class Main
             Look(Leader());
             await Photo("Rueckzug");
             Until(152);
-            if (view.Explosions.Any(e=>e.Kind==Kind.Field) || !landscape.Scarred(field) || !landscape.Scarred(bank))
+            if (view.Explosions.Any(e=>e.Kind==Kind.Field) || observed.Any(site=>!landscape.Scarred(site)))
                 throw new Exception("Rauchende oder fehlende Einschlagspur");
             RotateMap(Mathf.Pi);
             Look(bank);

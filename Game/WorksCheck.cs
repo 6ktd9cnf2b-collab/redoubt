@@ -8,6 +8,29 @@ using Side = Redoubt.Side;
 
 internal sealed partial class Landscape
 {
+    internal void CheckEquipment(BattleView state)
+    {
+        foreach (var (cell,motif) in equipment)
+        {
+            string model=motif.Kind switch
+            {
+                GroundCover.Cases=>"TrenchCrate", GroundCover.Scope=>"Scope",
+                GroundCover.Niche=>"AmmoNiche", _=>"FieldPhone"
+            };
+            var batches=scenery.Where(s=>s.Prefix==model).SelectMany(s=>s.Batches).ToHashSet();
+            var items=parts[cell].Where(p=>batches.Contains(p.Slot.Batch)).ToArray();
+            if (items.Length!=(motif.Kind==GroundCover.Cases && motif.Scale>1 ? 2 : 1))
+                throw new Exception($"{map.Name} · {motif.Id} fehlt bei {cell}");
+            foreach (bool broken in new[]{true,false,state.Breaches.Contains(cell)})
+            {
+                SetRuined(cell,broken);
+                foreach (var item in items)
+                    if (item.Slot.Batch.GetInstanceTransform(item.Slot.Index).IsEqualApprox(item.Pose)==broken)
+                        throw new Exception($"{map.Name} · {motif.Id} beim Reparieren von {cell}");
+            }
+        }
+    }
+
     internal void CheckRimBatches()
     {
         if (localRims==null || distantRims==null) throw new Exception("Trichterränder fehlen");
@@ -35,7 +58,8 @@ internal sealed partial class Landscape
         for (int i=0;i<Somme.PozieresGardenTrees.Length;i++)
         {
             var at = Somme.PozieresGardenTrees[i];
-            var trees = scenery.Where(s=>s.Prefix==$"Tree{5+i}L").SelectMany(s=>s.Batches).ToArray();
+            var trees = scenery.Where(s=>s.Prefix==$"Tree{5+i}L").SelectMany(s=>s.Batches)
+                .Where(batch=>!cropPieces.Any(p=>p.Slot.Batch==batch)).ToArray();
             if (map==Somme.TrenchMaps[1] ? trees.Length!=1 || trees[0].InstanceCount!=1 ||
                 !trees[0].GetInstanceTransform(0).Origin.IsEqualApprox(new(at.X,map.Elevation(at),at.Y)) :
                 trees.Length!=0)
@@ -121,8 +145,8 @@ internal sealed partial class Landscape
         var lining = scenery.Where(s=>s.Prefix is "Lining" or "LiningPatch").SelectMany(s=>s.Batches).ToHashSet();
         var crates = scenery.Where(s=>s.Prefix=="TrenchCrate").SelectMany(s=>s.Batches).ToHashSet();
         var exits = LadderLayout();
-        if ((map==Somme.TrenchMaps[1]) != (lining.Count>0))
-            throw new Exception("Holzverschalung von Graben C auf falscher Karte");
+        if ((boardedSites.Count>0) != (lining.Count>0))
+            throw new Exception("Holzverschalung weicht vom Profil ab");
         var openings = parts.Values.SelectMany(g=>g)
             .Where(p=>ladders.Contains(p.Slot.Batch)).Select(p=>p.Pose.AffineInverse()).ToArray();
         foreach (var cell in map.Board.Trenches)
@@ -133,12 +157,16 @@ internal sealed partial class Landscape
             if (fittings.Count(p=>ladders.Contains(p.Slot.Batch))!=expected ||
                 fittings.Count(p=>p.Fill)!=1 || fittings.Any(p=>p.Pose.Basis.Determinant()<=0))
                 throw new Exception($"Grabenausstattung bei {cell} unvollständig");
-            bool boarded = map==Somme.TrenchMaps[1] && map.Zones[2].Contains(cell);
+            bool boarded = boardedSites.Contains(cell);
             if (boarded!=fittings.Any(p=>lining.Contains(p.Slot.Batch)) ||
                 boarded && fittings.Any(p=>walls.Contains(p.Slot.Batch)))
                 throw new Exception($"Falsche Verschalung bei {cell}");
             var cases = fittings.Where(p=>crates.Contains(p.Slot.Batch)).ToArray();
-            int stored = !boarded ? 0 : cell.Y switch { 26=>1, 28=>2, _=>0 };
+            int stored = equipment.GetValueOrDefault(cell) is { Kind:GroundCover.Cases } m &&
+                !map.Bunkers.Contains(cell) && !map.Board.Ladders.Contains(cell) &&
+                map.Board.TrenchLinks(cell).Count()==2 ? (int)m.Scale : 0;
+            if (map==Somme.TrenchMaps[1])
+                stored=cell switch { (41,26)=>1,(42,28)=>2,_=>0 };
             if (cases.Length!=stored)
                 throw new Exception($"Falsche Anzahl Kisten bei {cell}");
             foreach (var item in cases)
@@ -214,6 +242,7 @@ public partial class Main
         camera.Near = 1;
         camera.Far = 24;
         landscape.CheckFittings();
+        landscape.CheckEquipment(view);
         var start = session.View with { Own=[], Contacts=[] };
         landscape.CheckGardens(start);
         Piece Item(int id,Kind kind,Cell at,Side side) => new(id,side,kind,at,kind.Info().Health);

@@ -96,7 +96,7 @@ public partial class Main : Node3D
         var args=OS.GetCmdlineUserArgs();
         bool benchmark = args.Contains("--benchmark");
         bool scripted = benchmark || args.Any(a=>a is "--bedienung" or "--abnahme" or "--pakettest" or "--serretest" or "--gefechtstest"
-            or "--variantentest" or "--la-boisselle" or "--uebungskarten" or "--freie-uebung" or "--beendentest");
+            or "--landkarten" or "--variantentest" or "--la-boisselle" or "--uebungskarten" or "--freie-uebung" or "--beendentest");
         if (Loaded!=null) session=Loaded;
         else if (Connection!=null)
             StartNetwork(Connection);
@@ -142,22 +142,22 @@ public partial class Main : Node3D
         SetupSounds();
         // Low light across the Albert road. Keep the sky cool enough to
         // separate a khaki uniform from the sunlit chalk at trench level.
-        bool lowSun = Location.IsPozieres && Location.TrenchVictory;
-        bool ridge = Location.IsPozieres;
+        bool ridge = Location.Landscape.Light==MapLight.Ridge;
+        bool lowSun = ridge && Location.TrenchVictory;
         RenderingServer.GlobalShaderParameterSet("somme_ridge",ridge);
         RenderingServer.GlobalShaderParameterSet("pozieres_trenches",lowSun);
         RenderingServer.GlobalShaderParameterSet("carpathians",Location.IsWinter);
         // Grade the existing light and depth fog. Keep sun elevation, shadow
         // coverage and simulation visibility independent of the colour palette.
-        var (rotation, energy, sunlight, sky, ambient, haze, density, saturation, contrast) = Location switch
+        var (rotation, energy, sunlight, sky, ambient, haze, density, saturation, contrast) = Location.Landscape.Light switch
         {
-            { IsWinter:true } => (new Vector3(-29,-54,0),2.02f,"fff1de","bcd7ff",.69f,"bacfe6",.17f,.86f,1.08f),
-            { IsVerdun:true } => (new Vector3(-31,-55,0),1.92f,"ffebce","cbd2d7",.59f,"d8c6a9",.20f,.83f,1.095f),
+            MapLight.Winter => (new Vector3(-29,-54,0),2.02f,"fff1de","bcd7ff",.69f,"bacfe6",.17f,.86f,1.08f),
+            MapLight.Overcast => (new Vector3(-31,-55,0),1.92f,"ffebce","cbd2d7",.59f,"d8c6a9",.20f,.83f,1.095f),
             // Morning sun from the east, across the exposed slope above Railway Hollow.
-            { IsSerre:true } => (new Vector3(-28,77,0),2.08f,"ffe0b6","c4d6eb",.64f,"dac6ac",.10f,.96f,1.085f),
+            MapLight.Dawn => (new Vector3(-28,77,0),2.08f,"ffe0b6","c4d6eb",.64f,"dac6ac",.10f,.96f,1.085f),
             _ when lowSun => (new Vector3(-21,-117,0),3.37f,"ffd39a","cdd3e0",.49f,"e6bb91",.21f,.90f,1.07f),
             _ when ridge => (new Vector3(-27,-126,0),2.95f,"ffe0b0","c6dcfa",.56f,"d9bea0",.21f,.94f,1.085f),
-            { IsVillage:true } => (new Vector3(-46,-37,0),1.51f,"ffecd3","cad9ec",.59f,"dbc4a6",.16f,.95f,1.085f),
+            MapLight.Village => (new Vector3(-46,-37,0),1.51f,"ffecd3","cad9ec",.59f,"dbc4a6",.16f,.95f,1.085f),
             _ => (new Vector3(-31,-55,0),1.92f,"ffe1b6","c8daee",.59f,"d0c3b0",.20f,.96f,1.085f)
         };
         AddChild(new DirectionalLight3D
@@ -209,6 +209,7 @@ public partial class Main : Node3D
         SetupPolicy();
         ResizeCamera();
         FocusExercise();
+        SetClimate();
         if (SavedSlot!=null)
         {
             RestoreView(SavedSlot.Camera);
@@ -401,6 +402,7 @@ public partial class Main : Node3D
         airfieldSite = null;
         previewTrench = [];
         skippedTime = 0;
+        SetClimate();
         landscape.Update(view);
         fogView = null;
         if (shakePixels!=Vector2.Zero)
@@ -448,7 +450,7 @@ public partial class Main : Node3D
         float limitZ = zoom * midZ;
         focus.X = Mathf.Clamp(focus.X, midX - limitX, midX + limitX);
         focus.Z = Mathf.Clamp(focus.Z, midZ - limitZ, midZ + limitZ);
-        focus.Y = Location.Grade(focus.X, focus.Z);
+        focus.Y = Location.SurfaceHeight(focus.X, focus.Z);
         var center = focus - RightAxis * (LeftEdge/(2*Pixels))
             + BackAxis * ((Size.Y - BottomEdge - Header) / (2 * Pixels * Inclination));
         // A tight depth interval improves contact shadows at portrait zoom.
@@ -609,7 +611,8 @@ public partial class Main : Node3D
         }
         if (Location.IsWinter && landscape.Snowfall(view,focus,camera.Size,(float)elapsed) && !Stopped)
             Motion?.Invoke();
-        if (view.Options.Weather!=0) UpdateWeather();
+        UpdateWeather();
+        UpdateDelivery();
         UpdateShock();
         Mix((float)delta);
         // Always inspect fresh simulation states. Between them only animate

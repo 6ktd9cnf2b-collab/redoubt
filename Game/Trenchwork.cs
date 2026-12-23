@@ -50,13 +50,24 @@ internal sealed partial class Landscape
         }
     }
 
+    private readonly HashSet<Cell> boardedSites=[];
+    private readonly Dictionary<Cell,Motif> equipment=[];
+
     private void PrepareTrenches()
     {
+        foreach (var m in map.Landscape.Active(map))
+        {
+            if (m.Kind==GroundCover.Revetment)
+                boardedSites.UnionWith(m.Cells().Where(map.Board.Trenches.Contains));
+            if (m.Kind is GroundCover.Cases or GroundCover.Scope or GroundCover.Niche or GroundCover.Telephone)
+                foreach (var c in m.Cells().Where(map.Board.Trenches.Contains))
+                    equipment.Add(c,m);
+        }
         foreach (var cell in map.Board.Trenches)
         {
             var c = new Vector2(cell.X,cell.Y);
             var ends = map.Board.TrenchLinks(cell).Select(n=>(new Vector2(n.X,n.Y)+c)/2).ToArray();
-            var path = courses[cell] = Course(c,ends,map.IsPozieres && map.TrenchVictory && map.Zones[2].Contains(cell));
+            var path = courses[cell] = Course(c,ends,boardedSites.Contains(cell));
             for (int y=-1;y<=1;y++)
             for (int x=-1;x<=1;x++)
             {
@@ -161,7 +172,7 @@ internal sealed partial class Landscape
             var crest = edge+normal*(.278f+.142f*slump);
             var ground = Surface(crest);
             var cell = new Cell(Mathf.RoundToInt(ground.X),Mathf.RoundToInt(ground.Z));
-            if (map.Crater(cell) || map.Terrain(cell)=='=' || Math.Abs(ground.X-CartRoad(ground.Z))<.95f)
+            if (!map.Board.Contains(cell) || map.Crater(cell) || map.Terrain(cell)=='=' || Math.Abs(ground.X-CartRoad(ground.Z))<.95f)
                 return;
             var point = new Vector2(ground.X,ground.Z);
             // Inside a sharp bend the opposite bank can be closer.
@@ -172,7 +183,7 @@ internal sealed partial class Landscape
             if (InOpening(ground,basis,exits)) return;
             strips.Add((new(basis,ground),Colors.White));
         }
-        foreach (var cell in map.Zones[2].Section)
+        foreach (var cell in boardedSites)
         {
             var path = courses[cell];
             for (int i=1;i<path.Count;i+=3)
@@ -261,7 +272,7 @@ internal sealed partial class Landscape
     private void BuildBanks(Node3D root)
     {
         List<Fitting> sacks = [], deck = [], walls = [], fill = [], lining = [], repairs = [];
-        List<Fitting> crates = [];
+        List<Fitting> crates = [], phones=[], scopes=[], niches=[];
         var ladders = LadderLayout();
         var surface = Models.FieldMaterial();
         void Parapet(Cell cell,Transform3D pose,Color tint,bool outer=false)
@@ -322,13 +333,28 @@ internal sealed partial class Landscape
             int links = map.Board.TrenchLinks(cell).Count();
             bool fork = links>2;
             if (boarded && links==1) LineEnd(cell,path[0]);
-            if (boarded && cell.Y is 26 or 28)
+            bool furnished=equipment.TryGetValue(cell,out var fitting) && links==2 &&
+                !bunker && !map.Board.Ladders.Contains(cell);
+            if (furnished && fitting!.Kind!=GroundCover.Cases)
+            {
+                var place=path[path.Count/2];
+                var normal=place.Across*Rear(cell,place);
+                var frame=Facing(normal);
+                var foot=Floor(place)+normal*(place.Radius-(boarded ? .19f : .145f))+Vector3.Up*.02f;
+                var fixtures=fitting.Kind switch
+                {
+                    GroundCover.Scope=>scopes, GroundCover.Niche=>niches, _=>phones
+                };
+                if (place.Radius>.355f && !InOpening(foot,frame,ladders))
+                    fixtures.Add(new(cell,new(frame,foot),Colors.White));
+            }
+            if (furnished && fitting!.Kind==GroundCover.Cases)
             {
                 // Tuck the cases against the eastern bank, clear of the paired exits.
                 // Allow for the lining, its projecting posts and half the case depth.
                 var sample = path[path.Count/2];
                 var normal = sample.Across.X<0 ? -sample.Across : sample.Across;
-                bool stack = cell.Y==28;
+                bool stack = fitting.Scale>1;
                 float scale = stack ? 1f : .78f;
                 var foot = Floor(sample)+normal*(sample.Radius-.186f-.081f*scale)+Vector3.Up*.031f;
                 var frame = Facing(normal);
@@ -437,6 +463,9 @@ internal sealed partial class Landscape
         if (lining.Count>0) Fit(root,"Lining",timber,lining);
         if (repairs.Count>0) Fit(root,"LiningPatch",timber,repairs);
         if (crates.Count>0) Fit(root,"TrenchCrate",timber,crates);
+        if (phones.Count>0) Fit(root,"FieldPhone",surface,phones);
+        if (scopes.Count>0) Fit(root,"Scope",surface,scopes);
+        if (niches.Count>0) Fit(root,"AmmoNiche",surface,niches);
         Fit(root,"Ladder",timber,ladders);
         Fit(root,"Breach",surface,fill,fill:true);
     }

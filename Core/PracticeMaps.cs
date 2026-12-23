@@ -44,6 +44,7 @@ public static partial class Somme
         "................~......pO........p.............TT.p.....T....~TT...TT.......",
         "................~......p..........p...............pTTTT.T....~......T.T.....")
     {
+        Landscape=Landscapes.Longueval,
         Profile = new Relief(0,1,new float[,]
         {
             {1.1f,1.8f,2.1f,1.9f,1.7f,1.6f,1.4f},
@@ -98,6 +99,7 @@ public static partial class Somme
         "pppppppppppp...........~........................................~...................",
         "...........p...........~........................................~...................")
     {
+        Landscape=Landscapes.Serre,
         Profile = new Relief(0,1,new float[,]
         {
             {1.4f, .8f, .27f, .61f,1.14f,1.54f,1.89f,2.19f,2.55f,2.78f},

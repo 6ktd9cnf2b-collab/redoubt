@@ -62,15 +62,15 @@ internal sealed partial class Landscape
     private float CraterFloor(Cell cell) => map.Grade(cell.X,cell.Y)-Scenario.CraterDepth;
 
     internal static bool WetBowl(Scenario map,Cell cell) =>
-        (cell.X+cell.Y*3)%4!=0 || map.IsPozieres && map.TrenchVictory && Somme.PozieresForefield.Contains(cell);
+        (cell.X+cell.Y*3)%4!=0 || map.Landscape.Sites(map,GroundCover.Impact).Contains(cell);
 
     private void PrepareCrater(Cell cell)
     {
         // Derive shape and orientation from location. Changes to the
         // vegetation or game mode must not move any of the rims.
         var random = new Random(cell.X*7919+cell.Y*31);
-        int foreground = map.IsPozieres && map.TrenchVictory ? Somme.PozieresForefield.IndexOf(cell) : -1;
-        int style = foreground<0 ? random.Next(ImpactShapes) : ImpactShapes+foreground;
+        int foreground = Array.IndexOf(impacts,cell);
+        int style = foreground<0 ? random.Next(ImpactShapes) : ImpactShapes+foreground%(Bowls.Length-ImpactShapes);
         float scale = .87f+.22f*random.NextSingle();
         var rotation = new Basis(Vector3.Up,random.NextSingle()*Mathf.Tau);
         var basis = rotation.ScaledLocal(foreground<0 ? new(scale,1,scale) : new(1.23f,1,1.08f));
@@ -146,7 +146,7 @@ internal sealed partial class Landscape
         clay.SetShaderParameter("loam",Workshop.Bake("Loam"));
         clay.SetShaderParameter("soil_scan",GD.Load<Texture2D>("res://Soil.png"));
         clay.SetShaderParameter("chalk",village || map.Landmark!=null ? 1f : .57f);
-        int shapes = map.IsPozieres && map.TrenchVictory ? Bowls.Length : ImpactShapes;
+        int shapes = impacts.Length>0 ? Bowls.Length : ImpactShapes;
         // In the overview hundreds of small static crater batches would be
         // visible at once. Pack the same transforms in larger regions there.
         // Rims made during the battle still have a single mutable set of slots.
@@ -160,10 +160,13 @@ internal sealed partial class Landscape
             var rims=craters.Values.Where(c=>c.Style==i).Select(c=>(c.Rim,Colors.White)).ToList();
             Place(localRims ?? root,$"Rim{i}L",clay,rims,.52f,distant:distantRims);
         }
-        if (map.IsPozieres && map.TrenchVictory)
+        if (GardenEdges.Length>0)
         {
             BuildGardens(root);
             BuildDebris(root,clay);
+        }
+        if (impacts.Length>0)
+        {
             BuildForefield(root,clay);
             BuildApron(root,clay);
         }
@@ -175,20 +178,24 @@ internal sealed partial class Landscape
 
         if (map.IsWinter) return;
         var bark = new ShaderMaterial { Shader = GD.Load<Shader>("res://Bark.gdshader") };
+        bark.SetShaderParameter("scorch",scorch);
+        bark.SetShaderParameter("extent",new Vector2(map.Board.Width,map.Board.Height));
         bark.SetShaderParameter("bark",Workshop.Bake("Bark"));
+        var orchardSites=map.Landscape.Sites(map,GroundCover.OrchardTree).ToArray();
+        var snags=map.Landscape.Sites(map,GroundCover.Snag).ToHashSet();
         var trees = new List<(int Style, Transform3D Transform, Color Color)>();
         foreach (var cell in map.Board.Cells().Where(c=>map.Terrain(c)=='T'))
         {
-            int orchard = map.IsPozieres && map.TrenchVictory ? Somme.PozieresGardenTrees.IndexOf(cell) : -1;
+            int orchard = Array.IndexOf(orchardSites,cell);
             var origin = new Vector3(cell.X,map.Elevation(cell),cell.Y);
             if (orchard>=0)
             {
                 var pose = new Basis(Vector3.Up,orchard==0 ? .25f : -1.08f);
-                trees.Add((5+orchard,new(pose,origin),Colors.White));
+                trees.Add((5+orchard%2,new(pose,origin),Colors.White));
                 continue;
             }
             var random = new Random(cell.X*761+cell.Y*373);
-            int style = map.IsVerdun ? 7+random.Next(2) : map.HasTracks && random.Next(4)!=0 ? 4 : random.Next(village ? 4 : 3);
+            int style = snags.Contains(cell) ? 7 : map.IsVerdun ? 7+random.Next(2) : map.HasTracks && random.Next(4)!=0 ? 4 : random.Next(village ? 4 : 3);
             float width = .81f+random.NextSingle()*.29f;
             float height = .79f+random.NextSingle()*.34f;
             // The canopy stays inside one tile and below the unit badges.
