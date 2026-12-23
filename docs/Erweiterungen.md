@@ -1456,8 +1456,9 @@ Schritte den Schlammklang, Kreide den normalen Schritt auf offenem Boden.
 Außer Sicht bleibt der Einschlag akustisch neutral. [atmosphere.py](../art/atmosphere.py)
 mischt Knall und Material vorab. Die Geräuschbänder für die Bearbeitung
 liegen lokal unter `build/klang`. Der Export nutzt nur die fertigen Dateien.
-Die Windschleife läuft gemeinsam mit den Gefechtsgeräuschen. Die Musik
-orientiert sich an eigenen Angriffsaufträgen, sichtbaren Treffern und
+`Front.ogg` spielt über den Bus für Gefechtsgeräusche fünf ferne Schüsse
+in 31 Sekunden. Dazwischen und am Schleifenübergang ist die Spur still.
+Die Musik orientiert sich an eigenen Angriffsaufträgen, sichtbaren Treffern und
 umkämpften Zielen. Rufe und Pfiffe senken die Hintergrundlautstärke kurz ab.
 
 MG, Artillerie und die Gewehre an der Westfront und am Uschok-Pass

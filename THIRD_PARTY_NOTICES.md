@@ -70,13 +70,14 @@ Klänge am Uschok-Pass (`Mannlicher.wav`, `Mosin.wav` und
 und `French75.wav` entstehen ohne
 Fremdaufnahmen in [reports.py](art/reports.py). Sie stehen unter der MIT-Lizenz.
 
-Für die Mischung von `Front.ogg`, den Schritten auf Bohlen, Schutt und
-Schnee, den Einschlägen `Hit*.wav` und den Fluggeräuschen `ShellPass1.wav`
-und `BulletPass1.wav` entstanden mit OpenAI Sound eigene
-Geräuschbänder. [atmosphere.py](art/atmosphere.py) verbindet sie mit den
-oben aufgeführten CC0-Effekten. Die Zuordnung steht im Lizenzfenster und
-in den [Tonquellen](Game/Tonquellen.txt). Für die eigenen Beiträge gilt die
-Projektlizenz.
+Für das ferne Gefechtsfeuer in `Front.ogg` mischt
+[atmosphere.py](art/atmosphere.py) ausschließlich die oben genannten
+CC0-Effekte. Für Schritte auf Bohlen, Schutt und Schnee, Einschläge
+(`Hit*.wav`) und Fluggeräusche (`ShellPass1.wav` und `BulletPass1.wav`)
+entstanden mit OpenAI Sound eigene Geräuschbänder. Bei Einschlägen
+kommen auch CC0-Effekte zum Einsatz. Die Zuordnung steht im Lizenzfenster
+und in den [Tonquellen](Game/Tonquellen.txt). Für die eigenen Beiträge
+gilt die Projektlizenz.
 
 ## Gelände, Bilder und Modelle
 

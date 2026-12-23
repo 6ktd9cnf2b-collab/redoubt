@@ -7,16 +7,16 @@ Lebel.wav, Gewehr98.wav, LeeEnfield.wav und French75.wav an der Westfront
 Die 15 Abschussgeräusche stammen aus eigener Klangsynthese
 mit art/reports.py. Für sie gilt die MIT-Lizenz von Redoubt.
 
-Front.ogg · leise Wind- und Holzgeräusche aus einem eigenen, mit OpenAI
-Sound erstellten Geräuschband, gemischt mit Blast2 und Distance1, 2 und 4
-(siehe unten). Bearbeitung mit art/atmosphere.py unter der Projektlizenz.
+Front.ogg · fernes Gefechtsfeuer aus den CC0-Aufnahmen für Blast2
+und Distance1, 2 und 4 (siehe unten). Bearbeitung mit art/atmosphere.py
+unter der Projektlizenz.
 
 Schritte auf Brettern, Schutt und Schnee · Boards, Brick, Snow je 1–6
 Einschläge · HitBoards, HitBrick, HitChalk, HitWater, HitMud, HitSnow je 1–2
 Fluggeräusche · ShellPass1 und BulletPass1
-Eigene Geräuschbänder mit OpenAI Sound. Bearbeitung und Mischung mit den
-unten genannten CC0-Klängen Blast2, Blast4, Mud2 und Mud4 in
-art/atmosphere.py unter der Projektlizenz.
+Eigene Geräuschbänder mit OpenAI Sound. Bei Einschlägen zusätzlich die
+unten genannten CC0-Klänge Blast2, Blast4, Mud2 und Mud4. Bearbeitung
+mit art/atmosphere.py unter der Projektlizenz.
 
 Order1.wav bis Order5.wav · Befehlsbestätigungen
 Originale von Jeuwre auf Wikimedia Commons

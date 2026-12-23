@@ -546,8 +546,8 @@ angehalten.
   deiner Sicht. Der Klang verrät dir dabei nicht, ob du etwas getroffen hast.
   Beim ersten Start mit einer älteren Einstellung übernehmen beide
   Spuren den bisherigen Wert für **Fernes Gefecht**, auch bei Stummschaltung.
-- Über **Gefechtsgeräusche** hörst du auch Wind, knarrendes Holz und
-  fernes Feuer. Diese Hintergrundgeräusche geben keine Stellungen preis.
+- Über **Gefechtsgeräusche** hörst du gelegentlich fernes Feuer.
+  Diese Schüsse geben keine Stellungen preis.
   In der Nähe hörst du vorbeifliegende Kugeln und das Pfeifen sinkender
   Granaten, wenn ihre Flugbahn zu sehen ist.
   Bei sichtbaren Einschlägen ändern sich Klang und Farbe des Auswurfs
