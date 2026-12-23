@@ -15,7 +15,6 @@ public partial class Main
         Kind.Factory => Guns, Kind.Airfield => Aircraft, _ => IndividualRecruits
     };
     private static readonly int[] Quantities = [1,5,10];
-    private static readonly Kind[] PlatoonRecruits = Recruits;
     private int firstBatch;
     private Piece? TrainingAnchor()
     {
@@ -43,11 +42,11 @@ public partial class Main
         if (right || cursor.Y<CardDeckTop || TrainingAnchor() is not Piece guide) return false;
         if (cursor.Y<ReinforcementCard(0).Position.Y || MiniMap.HasPoint(cursor))
             return false;
-        for (int i=0;i<PlatoonRecruits.Length;i++)
+        for (int i=0;i<Recruits.Length;i++)
         for (int q=0;q<Quantities.Length;q++)
             if (ReinforcementButton(i,q).HasPoint(cursor))
             {
-                var kind = PlatoonRecruits[i];
+                var kind = Recruits[i];
                 int count = BatchSize(q,view.PlacesFor(FocusedPlatoon(),kind));
                 if (count>0) TrainFor(guide,kind,count);
                 return true;
@@ -57,12 +56,10 @@ public partial class Main
 
     private Piece? TrainingPost => SelectedBuilding is { Kind:not Kind.HQ } post ? post : null;
 
-    // Both panels use the current item, even for a batch of several units.
-    // Simulation ticks already refresh the HUD. No animation clock is needed.
-    internal readonly record struct Production(Kind Product, int? TicksLeft)
+    internal readonly record struct Production(Stats Product, int? TicksLeft)
     {
         internal float Fraction => TicksLeft is int left ?
-            Math.Clamp(1f-left/(float)Product.Info().BuildTicks,0,1) : 0;
+            Math.Clamp(1f-left/(float)Product.BuildTicks,0,1) : 0;
         internal string? Delay => TicksLeft switch
         {
             null => "Wartet auf Nachschub", <=0 => "Ausgang blockiert", _ => null
@@ -72,8 +69,8 @@ public partial class Main
 
     internal Production? Progress(Piece site)
     {
-        if (!site.Ready(view.Tick)) return new(site.Kind,site.ReadyAt-view.Tick);
-        return view.Training.TryGetValue(site.Id,out var line) ? new(line.Current,line.ReadyAt-view.Tick) : null;
+        if (!site.Ready(view.Tick)) return new(site.Stats,site.ReadyAt-view.Tick);
+        return view.Training.TryGetValue(site.Id,out var line) ? new(line.Batches[0].Stats,line.ReadyAt-view.Tick) : null;
     }
 
     private void ProgressBar(Vector2 start,float width,Production job)
@@ -87,11 +84,10 @@ public partial class Main
     internal int BatchSlots => Math.Max(1,(int)((Size.X-634)/100));
     private Rect2 QueueArrow(bool forward) => BarButton(forward ? 494+BatchSlots*100 : 460,29);
     internal Rect2 BatchRect(int i) => BarButton(494+i*100,95);
-    private int ReinforcementCardCount => PlatoonRecruits.Length;
     private Rect2 ReinforcementCard(int i)
     {
         float margin=SquadStrip ? 15 : 0;
-        float step=(Size.X-Rail-4-2*margin)/ReinforcementCardCount;
+        float step=(Size.X-Rail-4-2*margin)/Recruits.Length;
         float y=CardDeckTop+(SquadStrip ? 27 : 28);
         return new(Rail+margin+i*step,y,step-5,Size.Y-(SquadStrip ? 10 : 5)-y);
     }
@@ -105,19 +101,9 @@ public partial class Main
 
     private void BuildCard(Kind kind)
     {
-        if (Location.IsVerdun)
+        if (Location.FixedRosterReason is string reason)
         {
-            Notify("Verstärkungen kommen über die Forts.");
-            return;
-        }
-        if (Location.IsJournal)
-        {
-            Notify("Die Einsatzgruppe ist im Zugbuch festgelegt.");
-            return;
-        }
-        if (Location.IsWinter)
-        {
-            Notify("Am Uschok-Pass sind Trupps und Gebäude fest vorgegeben.");
+            Notify(reason);
             return;
         }
         if (!kind.Mobile())
@@ -232,7 +218,7 @@ public partial class Main
         Text(line==null ? title : $"WARTESCHLANGE    {line.Count}",217,y+14,11,Brass);
         if (Progress(post) is Production current)
         {
-            string state = current.Delay ?? $"{(line?.Batches[0].Stats ?? current.Product.Info()).Name}    ·    {current.Seconds} s";
+            string state = current.Delay ?? $"{current.Product.Name}    ·    {current.Seconds} s";
             Text(state,217,y+27,12,current.Delay==null ? Ivory : Enemy);
             ProgressBar(new(217,y+Bar-5),221,current);
         }
@@ -334,13 +320,12 @@ public partial class Main
 
     private string DrawPlatoonRecruits(Piece post,string hint)
     {
-        var types=PlatoonRecruits;
         var group=FocusedPlatoon();
         bool strip=SquadStrip;
-        for (int i=0; i<types.Length; i++)
+        for (int i=0; i<Recruits.Length; i++)
         {
             var card = ReinforcementCard(i);
-            var kind = types[i];
+            var kind = Recruits[i];
             int places = view.PlacesFor(group,kind);
             var stats = Location.Info(kind);
             var pos = card.Position;

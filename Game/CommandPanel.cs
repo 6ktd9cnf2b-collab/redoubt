@@ -227,7 +227,7 @@ public partial class Main
                 Text(job.TicksLeft==null ? "Nachschub fehlt" : delay,x,y+29,11,Enemy,maxWidth:width);
             else
             {
-                string item=site.Ready(view.Tick) ? job.Product.Info().Name : "Im Bau";
+                string item=site.Ready(view.Tick) ? job.Product.Name : "Im Bau";
                 Text(item,x,y+29,11,Muted,maxWidth:width-24);
                 Text($"{job.Seconds} s",x+width-11,y+29,11,Mine,true);
             }

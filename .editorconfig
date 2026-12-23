@@ -1,0 +1,6 @@
+[*.cs]
+# Unused private members, unread fields, discarded assignments and parameters.
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0059.severity = warning
+dotnet_diagnostic.IDE0060.severity = warning

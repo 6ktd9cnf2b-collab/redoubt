@@ -4,7 +4,7 @@
 """Broken chalk beds on the shoulder of Lochnagar. Units are board cells.
 Rim.gdshader lays the fragment bases onto the shared LargeCrater profile.
 """
-from math import sin, tau
+from math import sin
 from pathlib import Path
 from random import Random
 import sys

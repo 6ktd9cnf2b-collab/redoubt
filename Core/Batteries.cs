@@ -83,8 +83,7 @@ public sealed partial class Battle
 
     internal string? RefillBattery(Side side,int number)
     {
-        if (Map.IsVerdun) return FortReserves;
-        if (Map.IsWinter || Map.IsJournal) return FixedRoster;
+        if (Map.FixedRosterReason is string reason) return reason;
         var view=Observe(side);
         var battery=view.Batteries.FirstOrDefault(b=>b.Number==number);
         if (battery==null || battery.Missing<=0) return "Keine offene Stelle in der Batterie";

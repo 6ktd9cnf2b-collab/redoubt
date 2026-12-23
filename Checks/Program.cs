@@ -15,6 +15,7 @@ if (args is ["--batterien"]) { BatteryChecks.Run(); return; }
 if (args is ["--artillerievergleich"]) { ArtilleryComparison.Run(); return; }
 if (args is ["--marschkontakt"]) { TrafficChecks.ContactCourse(true); return; }
 if (args is ["--befehlsfolgen"]) { PlatoonChecks.OrderPlans(); return; }
+if (args is ["--frontaufstellung"]) { PostingChecks.CheckFront(); return; }
 
 if (args is ["--pozieres-vergleich"]) { PozieresComparison.Run(); return; }
 if (args is ["--varianten"]) { VariantChecks.Run(); return; }
@@ -307,6 +308,7 @@ static void CheckRulesAndLessons()
     VariantChecks.Run();
     DuelChecks.Run();
     Planning.Check();
+    TargetChecks.Run();
     Play.Check();
     Profiles.Check(TestField);
     TrainingChecks.Check();

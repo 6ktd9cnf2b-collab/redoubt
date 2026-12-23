@@ -144,41 +144,7 @@ public partial class Main
         }
         else
         {
-            foreach (var side in sides)
-            {
-                var home = Location.Base(side);
-                var snapshot = battle.Observe(side);
-                var site = snapshot.Board.Cells().Where(c=>Battle.PlacementError(snapshot,Kind.Barracks,c)==null)
-                    .MinBy(c=>c.Distance(home with { Y=home.Y+2 }));
-                if (battle.Build(side,Kind.Barracks,site) is string failure)
-                    throw new Exception(failure);
-            }
-            for (int i=0; i<Kind.Barracks.Info().BuildTicks; i++)
-                battle.Advance();
-            foreach (var side in sides)
-            {
-                var school = battle.Observe(side).Own.Single(p=>p.Kind==Kind.Barracks);
-                foreach (var extra in new[]{Kind.Sniper,platoons ? Kind.Medic : Kind.Infantry})
-                    if (battle.PlanPlatoon(side,school.Id,new([..Enumerable.Repeat(Kind.Infantry,6),
-                        Kind.Sniper,Kind.Sniper,extra])) is string error)
-                        throw new Exception(error);
-            }
-            for (int i=0; i<300*Battle.TicksPerSecond && !battle.Finished; i++)
-            {
-                battle.Advance();
-                if (i%Battle.TicksPerSecond==0 && sides.All(s=>battle.Observe(s).Training.Count==0))
-                    break;
-            }
-            force = sides.Sum(s=>battle.Observe(s).Own.Count(p=>p.Kind.GroundTroop()));
-            if (force!=46 || battle.Finished)
-                throw new Exception($"Belastungsprobe mit {force} statt 46 Trupps");
-            foreach (var side in sides)
-            foreach (var group in battle.Observe(side).Platoons)
-            {
-                var error=platoons ? battle.DirectPlatoon(side,group.Number,Mission.Capture,zone:1)
-                    : battle.Disband(side,group.Number);
-                if (error!=null) throw new Exception(error);
-            }
+            force=FrontDeployment.Prepare(battle,Player,platoons);
             battle.SetAutonomy(Player,Autonomy.Independent);
             if (trenchC)
                 foreach (var side in sides)

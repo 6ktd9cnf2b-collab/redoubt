@@ -34,7 +34,6 @@ public sealed record PlatoonOrder(Mission Task, Cell Goal, Cell? Return = null, 
     };
 }
 
-// Membership belongs to a side. Selection slots never own orders or reserve capacity.
 public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray<Kind> Strength,
     PlatoonOrder? Order = null)
 {
@@ -220,7 +219,7 @@ public sealed partial class Battle
 
     public string? TrainForPlatoon(Side side,int number,Kind kind,int count=1)
     {
-        if (Map.IsVerdun) return FortReserves;
+        if (Map.FixedRosterReason is string reason) return reason;
         if (Paused || Finished) return "Partie angehalten";
         if (!platoons[(int)side].TryGetValue(number,out var group) || group.Leader==null)
             return "Zug nicht verfügbar";
@@ -296,7 +295,7 @@ public sealed partial class Battle
 
     public string? Reinforce(Side side, int number)
     {
-        if (Map.IsVerdun) return FortReserves;
+        if (Map.FixedRosterReason is string reason) return reason;
         if (Paused || Finished) return "Partie angehalten";
         if (!platoons[(int)side].TryGetValue(number,out var group) || group.Leader==null) return "Zug nicht verfügbar";
         var view = Observe(side);

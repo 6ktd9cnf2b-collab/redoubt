@@ -77,7 +77,6 @@ public sealed partial record Piece(int Id, Side Side, Kind Kind, Cell Cell, int 
     int ReadyAt = 0, Cell? Target = null, int MoveAt = 0, int FireAt = 0, Posture Preference = Posture.Auto,
     int LastAttack = -100, int AlertUntil = 0)
 {
-    // Cosmetic only. Neither ordering nor planning reads the grade.
     public string Name => Stats.Name;
     public Cell? Opposite { get; init; }
     public Footprint Area => new(Cell,Opposite ?? Cell);
@@ -288,7 +287,7 @@ public partial record BattleView(Scenario Map, Side Side, int Tick, int Supply, 
 
     public bool CanPlace(Kind type, Cell cell)
     {
-        if (Map.IsVerdun) return false;
+        if (Map.FixedRoster) return false;
         if (type.Artillery())
             return Own.Any(p => p.Kind == Kind.Factory && p.Ready(Tick) && p.Occupies(cell));
         if (type.Trained())

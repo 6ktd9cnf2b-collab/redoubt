@@ -90,10 +90,7 @@ internal static class League
         if (match.Tick==0)
         {
             match.SetAutonomy(side,level);
-            var view = match.Observe(side);
-            var home = match.Map.Base(side);
-            var site = view.Board.Cells().Where(c=>Battle.PlacementError(view,Kind.Barracks,c)==null)
-                .MinBy(c=>c.Distance(home with { Y=home.Y+2 }));
+            var site=FrontDeployment.BarracksSite(match.Observe(side));
             if (match.Build(side,Kind.Barracks,site) is string failure)
                 throw new InvalidOperationException(failure);
         }

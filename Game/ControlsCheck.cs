@@ -120,12 +120,12 @@ public partial class Main
         CheckInstruments();
         if (FieldArea.Position.X!=176 || Size.Y-FieldArea.End.Y!=130 ||
             !Sidebar.Encloses(SidebarRow(RowCount-1)) || MiniMap.Intersects(ReinforcementCard(0)) ||
-            ReinforcementCard(ReinforcementCardCount-1).End.X>Size.X)
+            ReinforcementCard(Recruits.Length-1).End.X>Size.X)
             throw new Exception($"Leisten überlappen oder verdecken die Karte bei {Size}");
-        for (int i=0;i<PlatoonRecruits.Length;i++)
+        for (int i=0;i<Recruits.Length;i++)
         for (int q=0;q<Quantities.Length;q++)
             if (!ReinforcementCard(i).Encloses(ReinforcementButton(i,q)) || ReinforcementCard(i).Intersects(MiniMap))
-                throw new Exception($"Ausbildung außerhalb der Karte für {PlatoonRecruits[i]}");
+                throw new Exception($"Ausbildung außerhalb der Karte für {Recruits[i]}");
         GD.Print($"LEISTEN {Size} · Spielfeld {FieldArea.Size} · {RowCount} Zeilen");
     }
 

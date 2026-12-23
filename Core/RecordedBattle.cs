@@ -52,8 +52,7 @@ public sealed class RecordedBattle
     {
         bool needsCommand=edit is Edit.Command or Edit.Append;
         if (session.Ended || !Enum.IsDefined(edit) || needsCommand!=(command!=null) ||
-            command!=null && (!command.Valid(session.Match.Map) ||
-                !session.Match.Owns(session.Player,command.Ids)) ||
+            command!=null && (!DuelFrame.Fits(command) || !session.Match.Accepts(session.Player,command)) ||
             edit==Edit.Append && command?.Action is not (PlayerAction.Target or PlayerAction.Order))
             throw new InvalidDataException("Ungültige Eingabe im Gefechtsverlauf");
         if (command!=null)
@@ -71,10 +70,7 @@ public sealed class RecordedBattle
                 if (!session.Planning) session.Match.Paused=edit==Edit.Pause;
                 break;
             case Edit.Command: return session.Submit(command!);
-            case Edit.Append:
-                var c=command!;
-                return c.Action==PlayerAction.Target ? session.Command(c.Point,c.Value==1,append:true) :
-                    session.Order(c.Ids,(OrderKind)c.Value,c.Option==0 ? null : c.Option-1,c.Point,c.End,append:true);
+            case Edit.Append: return session.Execute(command!,append:true);
         }
         return null;
     }

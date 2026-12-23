@@ -186,7 +186,7 @@ public partial class Lobby
         Move(menu.Bounds.End+Vector2.Right*12);
         Click(active.MiniMap.End+new Vector2(115,-10));
         Require(active.BuildingMenu==menu,"Zurück zur ausgewählten Fabrik");
-        Require(active.Progress(factory) is { Product:Kind.Heavy,TicksLeft:null,Fraction:0 },
+        Require(active.Progress(factory) is { TicksLeft:null,Fraction:0 } heavy && heavy.Product==Kind.Heavy.Info(),
             "Warten auf Nachschub");
         if (capture) await Capture($"{active.Location.Name}-Waffenfabrik");
         Click(menu.Close.GetCenter());
@@ -202,8 +202,9 @@ public partial class Lobby
         if (capture) await active.CheckProductionFrames();
         else active._Process(1.25);
         Require(match.Selection.SetEquals([Site(Kind.HQ).Id]) &&
-            active.Progress(barracks) is { Product:Kind.Pioneer,Seconds:4,Fraction:.25f } &&
-            active.Progress(factory) is { Product:Kind.Light,Seconds:6 } && match.View.Training[barracks.Id].Count==5,
+            active.Progress(barracks) is { Seconds:4,Fraction:.25f } pioneer && pioneer.Product==Kind.Pioneer.Info() &&
+            active.Progress(factory) is { Seconds:6 } light && light.Product==Kind.Light.Info() &&
+            match.View.Training[barracks.Id].Count==5,
             "Zwei unabhängige Fortschrittsanzeigen bei gewähltem HQ");
         Press(Key.Space);
         var paused=active.Progress(factory);
@@ -412,6 +413,9 @@ public partial class Lobby
         Require(match.Match.PlanPlatoon(match.Player,barracks,new([Kind.Infantry,Kind.Medic]))==null,
             "Zug mit Infanterie und Sanitäter bestellen");
         active._Process(Session.StepSeconds);
+        Require(active.Progress(match.View.Own.Single(p=>p.Id==barracks)) is { } preparation &&
+            preparation.Product==Batch.Preparation && preparation.TicksLeft==Batch.Preparation.BuildTicks-1,
+            "Die laufende Zugaufstellung muss in beiden Leisten erscheinen");
         await Frame();
         await Capture("Ausbildung-Zug");
         Press(Key.Escape);

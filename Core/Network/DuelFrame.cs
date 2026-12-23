@@ -9,6 +9,9 @@ internal static class DuelFrame
     internal const int MaxBytes=1536, MaxCommands=8, MaxUnits=192;
     internal const int Interval=4*Battle.TicksPerSecond;
 
+    internal static bool Fits(PlayerCommand input) =>
+        input.Value<=byte.MaxValue && input.Option<=byte.MaxValue && input.Ids.Length<=MaxUnits;
+
     internal static byte[] Encode(int tick,ulong checksum,IReadOnlyList<PlayerCommand> commands)
     {
         using var buffer=new MemoryStream();

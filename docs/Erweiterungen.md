@@ -11,24 +11,27 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 
 | Aufgabe | Einstieg | Gegenprobe |
 | --- | --- | --- |
-| Simulationsschritt, Bewegung und Gefechte | [Battle.cs](../Core/Battle.cs), [Session.cs](../Core/Session.cs) | [Scenarios.cs](../Checks/Scenarios.cs) |
+| Simulationsschritt und Bewegung | [Battle.cs](../Core/Battle.cs), [Movement.cs](../Core/Movement.cs), [Session.cs](../Core/Session.cs) | [Scenarios.cs](../Checks/Scenarios.cs), [Traffic.cs](../Checks/Traffic.cs) |
+| Sicht, Zielwahl und Gefechte | [Observation.cs](../Core/Observation.cs), [Combat.cs](../Core/Combat.cs) | [Combat.cs](../Checks/Combat.cs), [Pozieres.cs](../Checks/Pozieres.cs) |
+| Eingabe, Empfänger und Befehlsfolgen | [PlayerCommand.cs](../Core/PlayerCommand.cs), [SessionCommands.cs](../Core/SessionCommands.cs), [CommandTarget.cs](../Core/CommandTarget.cs), [OrderPlan.cs](../Core/OrderPlan.cs) | [OrderPlan.cs](../Checks/OrderPlan.cs), [DuelChecks.cs](../Checks/DuelChecks.cs) |
 | Marsch, Warteplätze und Grabenangriff | [Traffic.cs](../Core/Traffic.cs), [WaitingPlaces.cs](../Core/WaitingPlaces.cs), [Assault.cs](../Core/Assault.cs), [TrenchSweep.cs](../Core/TrenchSweep.cs) | [Traffic.cs](../Checks/Traffic.cs), [MarchCombat.cs](../Checks/MarchCombat.cs), [Assaults.cs](../Checks/Assaults.cs), [TrenchSweep.cs](../Checks/TrenchSweep.cs) |
 | Übungsaufstellung und Seitenwechsel | [Practice.cs](../Core/Practice.cs), [Session.cs](../Core/Session.cs), [Main.cs](../Game/Main.cs) | [Practice.cs](../Checks/Practice.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
 | Feuerwalze in der freien Übung | [RollingFire.cs](../Core/RollingFire.cs), [Suppression.cs](../Core/Suppression.cs), [RollingPanel.cs](../Game/RollingPanel.cs) | [Spielkern](../Checks/RollingFire.cs), [Bedienung](../Game/RollingCheck.cs) |
 | [Freie Regeln](Spielhandbuch.md#freie-regeln) | [Standorte](../Core/RuleSites.cs), [Zeitablauf](../Core/Pozieres.cs), [Häuser](../Core/Facilities.cs), [MG](../Core/MachineGuns.cs), [Pioniere](../Core/Passages.cs), [KI](../Core/PozieresPlanner.cs) | [Karten und Spielweisen](../Checks/VariantChecks.cs), [Pozières](../Checks/Pozieres.cs), [Vergleich](../Checks/PozieresComparison.cs), [Metal](../Game/PozieresCheck.cs) |
 | Wege und Versorgung in Serre | [Hollow.cs](../Core/Hollow.cs), [Connection.cs](../Core/Connection.cs), [DrillPanel.cs](../Game/DrillPanel.cs) | [Mulde](../Checks/HollowChecks.cs), [Verbindung](../Checks/ConnectionChecks.cs), [Bedienung](../Game/DrillCheck.cs) |
 | Übungsheft und Auswertung | [Lessons.cs](../Core/Lessons.cs), [Attempt.cs](../Core/Attempt.cs), [LessonMenu.cs](../Game/LessonMenu.cs), [LessonPanel.cs](../Game/LessonPanel.cs) | [Kernprüfung](../Checks/Lessons.cs), [Exportprüfung](../Game/LessonCheck.cs) |
-| Bajonett und Nahkampf | [Bayonets.cs](../Core/Bayonets.cs), [Battle.cs](../Core/Battle.cs), [FigureMesh.cs](../Game/FigureMesh.cs) | [Initiative.cs](../Checks/Initiative.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
-| Hinterhalt und Tarnung | [Ambush.cs](../Core/Ambush.cs), [Battle.cs](../Core/Battle.cs), [Waypoints.cs](../Game/Waypoints.cs) | [Ambush.cs](../Checks/Ambush.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
+| Bajonett und Nahkampf | [Bayonets.cs](../Core/Bayonets.cs), [Combat.cs](../Core/Combat.cs), [FigureMesh.cs](../Game/FigureMesh.cs) | [Initiative.cs](../Checks/Initiative.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
+| Hinterhalt und Tarnung | [Ambush.cs](../Core/Ambush.cs), [Observation.cs](../Core/Observation.cs), [Waypoints.cs](../Game/Waypoints.cs) | [Ambush.cs](../Checks/Ambush.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
 | Explosionsvarianten | [effects.py](../art/effects.py), [Explosions.cs](../Game/Explosions.cs), [Burst.gdshader](../Game/Burst.gdshader) | [Kernprüfung](../Checks/Explosions.cs), [Import](../Game/DetailCheck.cs), [Spielansichten](../Game/BlastCheck.cs) |
 | Feueraufträge, Munition und Flugbahn | [FireOrders.cs](../Core/FireOrders.cs), [Ammunition.cs](../Core/Ammunition.cs), [Artillery.cs](../Core/Artillery.cs), [Waypoints.cs](../Game/Waypoints.cs), [Explosions.cs](../Game/Explosions.cs) | [FireOrders.cs](../Checks/FireOrders.cs), [ExportCheck.cs](../Game/ExportCheck.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
-| Befehle und Priorität | [Orders.cs](../Core/Orders.cs), [PositionOrders.cs](../Core/PositionOrders.cs), [March.cs](../Core/March.cs) | [Autonomy.cs](../Checks/Autonomy.cs), [PositionOrders.cs](../Checks/PositionOrders.cs), [CommandChanges.cs](../Checks/CommandChanges.cs) |
+| Befehle und Priorität | [UnitCommands.cs](../Core/UnitCommands.cs), [Orders.cs](../Core/Orders.cs), [PositionOrders.cs](../Core/PositionOrders.cs), [March.cs](../Core/March.cs) | [Autonomy.cs](../Checks/Autonomy.cs), [PositionOrders.cs](../Checks/PositionOrders.cs), [CommandChanges.cs](../Checks/CommandChanges.cs) |
 | Zugführung, Ersatz und Versorgung | [Platoons.cs](../Core/Platoons.cs), [Formation.cs](../Core/Formation.cs), [Defence.cs](../Core/Defence.cs), [Medics.cs](../Core/Medics.cs), [PlatoonPanel.cs](../Game/PlatoonPanel.cs) | [Platoons.cs](../Checks/Platoons.cs), [Defence.cs](../Checks/Defence.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
 | Umgehen, Binden und Wiederanschluss | [MarchDecision.cs](../Core/MarchDecision.cs), [MarchTactics.cs](../Core/MarchTactics.cs), [Formation.cs](../Core/Formation.cs) | [Abwägung](../Checks/MarchDecision.cs), [Marschtests](../Checks/MarchTactics.cs), [Vergleich](../Checks/Exercises.cs), [Übungsheft](../Game/ExerciseBookCheck.cs) |
 | Überschlagendes Vorgehen | [Bounding.cs](../Core/Bounding.cs), [MarchDecision.cs](../Core/MarchDecision.cs), [Formation.cs](../Core/Formation.cs), [Initiative.cs](../Core/Initiative.cs) | [Gruppenwechsel](../Checks/Bounding.cs), [Lagebeurteilung](../Checks/MarchReview.cs), [Abwägung](../Checks/MarchDecision.cs), [Marschaufträge](../Checks/MarchExercise.cs), [Sprungwechsel](../Checks/BoundingExercise.cs), [Übungsheft](../Game/ExerciseBookCheck.cs) |
 | Verhalten freier Trupps | [Autonomy.cs](../Core/Autonomy.cs), [Initiative.cs](../Core/Initiative.cs), [Posting.cs](../Core/Posting.cs) | [Reaction.cs](../Checks/Reaction.cs), [Posting.cs](../Checks/Posting.cs) |
 | Waffenfabrik, Flugplatz und Baulinien | [Training.cs](../Core/Training.cs), [GunMovement.cs](../Core/GunMovement.cs), [Flight.cs](../Core/Flight.cs), [Construction.cs](../Core/Construction.cs) | [Produktion](../Checks/Production.cs), [Flugplätze](../Checks/Airfields.cs), [Ausfahrten](../Game/AirCheck.cs) |
 | Ausbildung in der Kaserne | [Training.cs](../Core/Training.cs), [TrainingPanel.cs](../Game/TrainingPanel.cs) | [Posting.cs](../Checks/Posting.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
+| Belastungstest an der Front | [FrontDeployment.cs](../Checks/FrontDeployment.cs), [FrontCheck.cs](../Game/FrontCheck.cs) | [Posting.cs](../Checks/Posting.cs), `--benchmark --front --vergleich` |
 | Computergegner | [BattlePlanner.cs](../Core/BattlePlanner.cs), [Strategy.cs](../Core/Strategy.cs), [Hinterhalt](../Core/AmbushPlanner.cs) | [League.cs](../Checks/League.cs), [Control.cs](../Checks/Control.cs), [Hinterhalt](../Checks/AmbushPlanner.cs) |
 | Zielwahl und [lokales KI-Training](KI-Training.md) | [TargetChoice.cs](../Core/TargetChoice.cs), [SelfPlay.cs](../Checks/SelfPlay.cs), [Trainer](../Training/run.py) | [Zielwahl](../Checks/TargetChecks.cs), [Serien und Wiederaufnahme](../Training/test_series.py) |
 | Karten, Wertung und Wege | [Scenario.cs](../Core/Scenario.cs), [Control.cs](../Core/Control.cs), [Board.cs](../Core/Board.cs) | [Control.cs](../Checks/Control.cs) |
@@ -40,19 +43,22 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Blender-Modelle und Oberflächen | [workshop.py](../art/workshop.py), [scenery.py](../art/scenery.py), [works.py](../art/works.py), [landscape.py](../art/landscape.py), [bake.py](../art/bake.py), [Workshop.cs](../Game/Workshop.cs) | [DetailCheck.cs](../Game/DetailCheck.cs), [WorksCheck.cs](../Game/WorksCheck.cs), [Bildvergleich](Abnahme.md) |
 | MG- und Artilleriemodelle | [ordnance.py](../art/ordnance.py), [Ordnance.cs](../Game/Ordnance.cs), [Animation](../Game/Ordnance.gdshaderinc), [Schussgeräusche](../art/reports.py) | [Modellprüfung](../Game/ModelCheck.cs), [Tonprüfung](../Game/AudioCheck.cs) |
 
-Der Ordner `Core` bleibt ohne Godot-Abhängigkeit lauffähig. Kosten,
-Zeiten und Einheitenwerte stehen in [Roster.cs](../Core/Roster.cs).
-Im lokalen Spiel ruft `Main._Process` für jedes volle Zeitintervall `Session.Step`
-auf. Die Methode plant den Computerzug und ruft `Battle.Advance` auf.
-Vier Schritte ergeben eine Spielsekunde. Verwende
-`Battle.TicksPerSecond` und `Session.StepSeconds`.
-Im [Netzwerkspiel](Netzwerk.md) führt `Duel` erst beide Befehlslisten
-und danach `Session.AdvanceTurn` aus. Neue Spieleraktionen benötigen eine
-begrenzte, geprüfte Darstellung in `PlayerCommand`. Direkte Änderungen an
-`session.Match` aus der Bedienoberfläche umgehen diesen Abgleich.
+### Vom Klick zum Simulationsschritt
 
-Kamerabewegung, Bildrate, Partikel und Shaderzeit dürfen die Wertung nicht
-verändern. Auch die beschleunigte Abnahme durchläuft diese Schritte.
+1. `BattleView.PlanCommand` bestimmt die Aktion anhand der sichtbaren Lage.
+   Die Oberfläche erteilt den Befehl über `Session.Command`, `Session.Order`
+   oder `Session.Submit`. Die Empfänger stehen im Befehl.
+2. `PlayerCommand.Valid` prüft die Eingaben, `Battle.Owns` die Zugehörigkeit.
+   `Session.Execute` führt direkte, geplante und übertragene `PlayerCommand`-Befehle aus.
+   `ChangedRecipients` ermittelt für Folgeaufträge und Übungswertung, welche
+   Trupps einen Auftrag angenommen haben.
+3. Lokal ruft `Main._Process` je `Session.StepSeconds` einmal `Session.Step` auf.
+   Im [Netzwerkspiel](Netzwerk.md) verarbeitet `Duel` beide Befehlslisten vor
+   `Session.AdvanceTurn`. Die Reihenfolge der Simulation steht in `Battle.Advance`.
+   Pro Spielsekunde laufen `Battle.TicksPerSecond` Schritte, unabhängig von der Bildrate.
+
+Kosten und Zeiten stehen in [Roster.cs](../Core/Roster.cs). Für feste
+Aufstellungen gilt `Scenario.FixedRosterReason`.
 
 ## Eine Aufgabe ins Übungsheft aufnehmen
 
@@ -327,10 +333,7 @@ Zielprüfung. Führe `dotnet run --project Checks -- --befehlsfolgen` sowie
 [CommandCheck.cs](../Game/CommandCheck.cs) prüft dabei gemischte Auswahlen,
 Zughalt, Einzelhalt und die Kasernenvorschau in den Gefechten sowie die
 feste Aufstellung am Pass. [RollingCheck.cs](../Game/RollingCheck.cs)
-vergleicht in Serre die Vorschau mit den ausgeführten Befehlen. Wie in
-[#231](https://github.com/dr-dimitri/redoubt/issues/231) festgelegt,
-prüfen die früheren Gruppenkürzel nur noch, dass sie keine Bestellung
-auslösen. Die Zugauswahl bleibt in der Planung verfügbar.
+vergleicht in Serre die Vorschau mit den ausgeführten Befehlen.
 `--bedienung --klein` testet Kreismenü und Planungsleiste einschließlich
 Vollbildwechsel.
 
@@ -487,8 +490,8 @@ Bedienung bleiben unverändert. Die [Kameraprüfung](../Game/PositionOrderCheck.
 deckt auch versetzte Bildschirme und die Rückkehr zur Kopfleiste ab.
 
 Die Anzeige für die laufende Einheit verwendet in beiden Leisten `Progress` aus
-[TrainingPanel.cs](../Game/TrainingPanel.cs). Sie folgt `view.Tick` und
-`ReadyAt` und braucht keinen eigenen Timer. `--abnahme` prüft den Wechsel
+[TrainingPanel.cs](../Game/TrainingPanel.cs). `Batch.Stats` liefert Name
+und Dauer des Auftrags, `ReadyAt - view.Tick` die Restzeit. `--abnahme` prüft den Wechsel
 zwischen Gebäuden und zählt die Neuzeichnungen bei laufender Produktion.
 Mit `--benchmark --front --vergleich --hudtest` lässt sich die Zeichenlast
 im Gefecht messen.
@@ -569,7 +572,7 @@ teilen sich den Stoppbefehl. Die zufällige Feldwahl beim
 Sperrfeuer hat einen eigenen, aus dem Startwert abgeleiteten Zufallsstrom.
 
 Eigene, gegnerische und zufällige Granaten durchlaufen beim Einschlag
-denselben Pfad in [Battle.cs](../Core/Battle.cs). Für Fußtrupps bestimmt
+denselben Pfad in [Combat.cs](../Core/Combat.cs). Für Fußtrupps bestimmt
 [ArtilleryEffect](../Core/ArtilleryEffect.cs) den Schaden und die Dauer der
 Niederhaltung. Nutze für Gefahrenprüfungen `Shell.Threatens` und für die
 klassenabhängige Fläche bei Bauten und Deckung `Explosion.Contains`.
@@ -673,11 +676,13 @@ welche Orte zusätzliche Kartenübungen anbieten.
   und in der Übersicht. Die [Detailprüfung für Pozières](Pozieres.md)
   enthält zusätzliche Zeitmessungen, Seitenwechsel und Schadenszustände.
 
-### Übungen an allen sechs Schauplätzen
+### Übungen an der Somme und am Uschok-Pass
 
-[FieldExercises](../Core/FieldExercises.cs) ordnet jeder Grundkarte drei
-Zielgräben, einen Beobachtungsposten, eine Verbindungsstellung und einen
-dauerhaften Schlüssel für das Zugbuch zu. Die historischen Grundlagen
+[FieldExercises.All](../Core/FieldExercises.cs) ordnet den fünf Somme-Karten
+und dem Uschok-Pass jeweils drei Zielgräben, einen Beobachtungsposten,
+eine Verbindungsstellung und einen dauerhaften Schlüssel für das Zugbuch zu.
+Die [freie Übung](../Core/Practice.cs) bietet zusätzlich Verdun an.
+Die historischen Grundlagen für die sechs Schauplätze
 stehen bei [der Somme](Somme-1916.md) und [dem Uschok-Pass](Karpatenwinter-1915.md).
 Zusätzliche Gräben, die Geländefalte am Übungsposten und die Aufstellungen
 sind Spielannahmen. Das gilt auch für die aus dem Somme-Bestand entliehenen
@@ -1559,21 +1564,17 @@ angefordertes Release.
 
 ## Prüfen auf macOS
 
-Für die tägliche Arbeit startet `./pruefen.sh` im Projektstamm den
-Debug-Build des Spiels und die Release-Prüfungen des Spielkerns.
-Vor jedem Build entfernt das Skript die Ausgaben der jeweiligen Konfiguration
-aus `bin` und `obj`, einschließlich der nativen Metal-Bibliothek beim Spiel.
-Das Skript baut zuerst `Checks`. Dadurch schreiben die beiden Builds
-ihre Paketinformationen für `Core` nacheinander. Während das Spiel
-kompiliert, laufen die fertigen Tests. Nur für diesen kurzen Testprozess
-setzt das Skript `DOTNET_TieredCompilation=0`. Bei einem Fehler in einem
-der beiden Builds oder in den Tests endet das Skript mit einem Fehlercode.
+`./pruefen.sh` baut das Spiel in Debug und führt die Release-Prüfungen
+mit `--mit-spielen` aus. Das verbindet den Standardlauf mit Startwert 1916
+und `--spiele`. Für gezielte Prüfungen verwende etwa `--befehlsfolgen`,
+`--uebungsheft` oder `--zuege`. `--netzwerk` prüft zusätzlich echte Verbindungen.
+Die [CI](../.github/workflows/network.yml) prüft das Netzwerk auf drei
+Plattformen. Auf macOS laufen zusätzlich `--mit-spielen` und der Test
+der Trainingsauswertung nach einer Zeitüberschreitung.
 
-`--mit-spielen` kombiniert den Standardlauf mit Startwert 1916 und
-`--spiele`. Der Standardlauf enthält bereits `--uebungsheft` und
-`--zuege`. Die Gruppen verwenden jeweils eigene Partien und geben ihre
-Berichte in fester Reihenfolge aus. Die vier Einzelaufrufe funktionieren
-weiterhin, etwa `dotnet run -c Release --project Checks -- --uebungsheft`.
+Nach Änderungen an [SelfPlay.cs](../Checks/SelfPlay.cs) prüft
+`python Training/test_series.py -v` mit der [Trainingsumgebung](KI-Training.md)
+die Datenübergabe an Python, die Auswertung und die Wiederaufnahme einer Serie.
 
 Die [Abnahme](Abnahme.md) hält Messwerte, Auflösungen und Grenzen fest.
 Aus dem Projektstamm mit Godot 4.8 .NET, passenden Exportvorlagen und SDK 10
@@ -1643,7 +1644,7 @@ im freien Üben. Er nennt je Aufstellung die Ankunft, die Verluste und
 die Zahl der Trupps im Graben. Bei geführten Angriffen nennt er den
 Zeitpunkt des Rückzugs und die Zahl der Heimkehrer.
 
-Der Standardlauf prüft beide Gefechtskarten. Das frühere zeitbegrenzte
+Der Standardlauf prüft die Regelvarianten auf allen sieben Karten. Das frühere zeitbegrenzte
 Punktespiel dient noch als Vergleichstest. Mit
 `dotnet run --project Checks -- 1916 Schwer Gold` wählst du dafür
 Startwert, Gegnerprofil und Seite. `--uebungsheft` prüft die vorbereiteten
@@ -1763,9 +1764,10 @@ Mit `--aufnahme` speichert der Test zusätzlich Nahansichten von Baum,
 Trichter, Böschung und Infanterie auf der Wiese sowie die Umgebung
 bei Zoom 5. Für die zweite Karte `--pozieres` ergänzen.
 
-Für eine Messung mit laufenden Entscheidungen und Wegfindung trainiert
-[`--front`](../Game/FrontCheck.cs) in der Grabenherrschaft beidseits
-Verstärkung bis zu insgesamt 46 Bodentrupps. Der Test folgt dem ersten
+Für [`--front`](../Game/FrontCheck.cs) bildet jede Seite zusätzlich zu
+drei Bodentrupps zwei Züge mit je zehn Trupps aus. `--frontaufstellung`
+prüft die [Aufstellung](../Checks/FrontDeployment.cs) mit insgesamt
+46 Trupps in Beaumont-Hamel und Pozières ohne Grafik. Die Messung folgt dem ersten
 umkämpften Abschnitt und protokolliert die Bildzeiten für 480 Bilder.
 Erfasst werden auch die Anzahl der gleichzeitig sichtbaren Trupps und
 die Bildzeiten beim Fortschalten der Simulation. Mit `--aufnahme` entstehen
@@ -1816,8 +1818,9 @@ Flaggenfarben, Schatten und Bewegung anschließend in Godot.
 [service.py](../art/service.py) erzeugt für `Service.glb` in drei
 Detailstufen die sechs Uniformvarianten, Tasche, Armbinde und die
 Requisite des Bezugstrupps. `--benchmark --ausstattung` zeigt die Varianten
-beider Seiten. `--front --vergleich --zuege` ersetzt bei unverändert
-Bodeneinheiten durch Sanitäter und erteilt zwei vollen Zügen einen Auftrag.
+beider Seiten. Bei `--front --vergleich --zuege` bleibt die Zugführung
+erhalten. Jede Seite erhält anstelle eines Infanterietrupps einen
+Sanitäter und schickt beide Züge nach B.
 
 In `Effects.glb` folgen die drei Bajonettmodelle der Animation der
 getragenen Requisite. Der Schlüssel für den Oberkörper enthält den

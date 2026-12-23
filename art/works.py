@@ -12,7 +12,7 @@ from mathutils import Vector
 sys.dont_write_bytecode = True
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from workshop import Model, export, linear, power
-from scenery import Scene, WOOD, CLOTH, IRON, EARTH, CORD, SHARD
+from scenery import Scene, WOOD, CLOTH, IRON, EARTH, CORD
 
 # UV.x selects the finish in Banks.gdshader. UV.y separates boards on
 # the muddy floor from the walls and the worn treads of an exit.

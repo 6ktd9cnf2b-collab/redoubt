@@ -73,11 +73,16 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
 
     public string? DismantleSelected()
     {
-        if (Selection.Count != 1 || View.Own.Any(p=>Selection.Contains(p.Id) && p.Kind.Artillery()))
-            return "Einen Bau auswählen";
-        if (Network!=null) return Submit(new(PlayerAction.Dismantle,Units:[..Selection]));
-        var error = Match.Dismantle(Player, Selection.Single());
-        if (error==null) Selection.Clear();
+        if (Selection.Count!=1) return "Einen Bau auswählen";
+        if (Network!=null || Planning) return Submit(new(PlayerAction.Dismantle,Units:[..Selection]));
+        return Dismantle(Selection.Single());
+    }
+
+    private string? Dismantle(int id)
+    {
+        if (View.Own.Any(p=>p.Id==id && p.Kind.Artillery())) return "Einen Bau auswählen";
+        var error=Match.Dismantle(Player,id);
+        if (error==null) Selection.Remove(id);
         return error;
     }
 
@@ -100,11 +105,8 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
     public string Order(IEnumerable<int> participants, OrderKind kind, int? zone = null,
         Cell? point = null, Cell? end = null, bool mini=false,bool append=false)
     {
-        if (Planning || append)
-            return Schedule(new(PlayerAction.Order,(int)kind,(zone ?? -1)+1,[..participants],point,end),append,mini)
-                ?? (append ? "Auftrag angehängt" : "Auftrag geplant");
-        if (Network!=null)
-            return Submit(new(PlayerAction.Order,(int)kind,(zone ?? -1)+1,[..participants],point,end)) ?? "Auftrag vorgemerkt";
+        if (Planning || append || Network!=null)
+            return QueueOrder(new(PlayerAction.Order,(int)kind,(zone ?? -1)+1,[..participants],point,end),append,mini);
         if (Attempt==null && followups.Count==0 || Match.Paused)
             return Match.Order(Player,participants,kind,zone,point,end);
         var ids=participants.ToHashSet();
@@ -115,23 +117,29 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
         return feedback;
     }
 
-    public string Command(Cell? target, bool attackBuilding = false,bool append=false)
+    private string QueueOrder(PlayerCommand input,bool append,bool mini=false)
+    {
+        if (Network!=null && !append) return Network.Queue(input) ?? "Auftrag vorgemerkt";
+        return Schedule(input,append,mini) ?? (append ? "Auftrag angehängt" : "Auftrag geplant");
+    }
+
+    public string Command(Cell? target, bool attackBuilding=false, bool append=false) =>
+        Command(Selection,target,attackBuilding,append);
+
+    private string Command(IReadOnlySet<int> ids,Cell? target,bool attackBuilding,bool append)
     {
         if (attackBuilding && target is Cell aim &&
-            View.PlanCommand(Selection,aim,true) is { Action:TargetAction.Barrage } fire)
+            View.PlanCommand(ids,aim,true) is { Action:TargetAction.Barrage } fire)
             return Order(fire.Participants,OrderKind.Barrage,point:aim,append:append);
-        if (Planning || append)
-            return Schedule(new(PlayerAction.Target,attackBuilding ? 1 : 0,Units:[..Selection],Point:target),append)
-                ?? (append ? "Auftrag angehängt" : "Auftrag geplant");
-        if (Network!=null)
-            return Submit(new(PlayerAction.Target,attackBuilding ? 1 : 0,Units:[..Selection],Point:target)) ?? "Auftrag vorgemerkt";
-        if (Attempt==null && followups.Count==0 || Match.Paused) return ExecuteCommand(target,attackBuilding);
+        if (Planning || append || Network!=null)
+            return QueueOrder(new(PlayerAction.Target,attackBuilding ? 1 : 0,Units:[..ids],Point:target),append);
+        if (Attempt==null && followups.Count==0 || Match.Paused) return ExecuteCommand(ids,target,attackBuilding);
         if (Attempt?.Lesson.Start.Id==LessonBook.Route && target!=null && !attackBuilding)
-            return Order(Selection,OrderKind.Advance,point:target);
+            return Order(ids,OrderKind.Advance,point:target);
         var before=View;
-        var feedback=ExecuteCommand(target,attackBuilding);
-        ReplaceChanged(before,Selection);
-        Attempt?.Issued(before,View,Selection,target==null ? OrderKind.Stop : null,target,null,false,attackBuilding);
+        var feedback=ExecuteCommand(ids,target,attackBuilding);
+        ReplaceChanged(before,ids);
+        Attempt?.Issued(before,View,ids,target==null ? OrderKind.Stop : null,target,null,false,attackBuilding);
         return feedback;
     }
 
@@ -156,7 +164,11 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
     {
         if (Network!=null || Planning)
             return Submit(new(PlayerAction.CeaseFire,selectedOnly ? 1 : 0,Units:selectedOnly ? [..Selection] : [])) ?? "Feuerstopp vorgemerkt";
-        var scope=selectedOnly ? Selection : null;
+        return StopBarrage(selectedOnly ? Selection : null);
+    }
+
+    private string StopBarrage(IReadOnlySet<int>? scope)
+    {
         if (Attempt==null || Match.Paused) return Match.StopBarrage(Player,scope);
         var before=View;
         var ids=before.Own.Where(p=>p.Assignment is FireOrder && (scope==null || scope.Contains(p.Id)))
@@ -168,17 +180,24 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
 
     public int Release()
     {
+        if (Network==null && !Planning) return Release(Selection);
+        Submit(new(PlayerAction.Release,Units:[..Selection]));
+        return 0;
+    }
+
+    private int Release(IReadOnlySet<int> ids)
+    {
         var before=View;
-        int count=Match.Release(Player,Selection);
-        if (!Match.Paused) Attempt?.Released(before,View,Selection,count);
+        int count=Match.Release(Player,ids);
+        if (!Match.Paused) Attempt?.Released(before,View,ids,count);
         return count;
     }
 
-    private string ExecuteCommand(Cell? target,bool attackBuilding)
+    private string ExecuteCommand(IReadOnlySet<int> ids,Cell? target,bool attackBuilding)
     {
         if (target == null)
-            return Match.Command(Player,Selection,null) ?? "Angehalten";
-        var plan=View.PlanCommand(Selection,target.Value,attackBuilding);
+            return Match.Command(Player,ids,null) ?? "Angehalten";
+        var plan=View.PlanCommand(ids,target.Value,attackBuilding);
         string? moved=plan.Guns.Length>0 ? Match.Relocate(Player,plan.Guns,target.Value) : null;
         if (plan.Action==TargetAction.Relocate) return moved!;
         if (plan.Action==TargetAction.Storm)

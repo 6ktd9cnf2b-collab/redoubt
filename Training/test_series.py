@@ -7,8 +7,10 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
-from series import EXERCISES, ROOT, digest, pair, seed_at
+from run import options, run
+from series import EXERCISES, ROOT, Worker, digest, pair, seed_at
 from throughput import verify
 
 
@@ -98,12 +100,25 @@ class SeriesTests(unittest.TestCase):
         events = [json.loads(line) for line in (out / "events.jsonl").read_text().splitlines()]
         self.assertTrue(any(event["Kind"] == "timeout" for event in events))
         self.assertFalse(blocks(out))
-        recovered = self.invoke("replacement", "--subset", "Validation", "--roles", "opponent",
-                                "--games", "2", "--max-ticks", "1100")
+
+        # Force the first pair to time out regardless of game balance.
+        class FirstPairTimeout(Worker):
+            def simulate(self, stage, games, models, remaining):
+                limit = 1 if games[0]["Pair"] == 0 else self.args.max_ticks
+                with patch.object(self.args, "max_ticks", limit):
+                    return super().simulate(stage, games, models, remaining)
+
+        recovered = self.root / "replacement"
+        recovered.mkdir()
+        args = options(["collect", str(recovered), "--subset", "Validation", "--roles", "opponent", "--games", "2"])
+        with FirstPairTimeout(args) as worker:
+            run(args, worker)
         result = blocks(recovered)[0]
         self.assertEqual(result["Totals"]["Timeouts"], 2)
         self.assertEqual(result["Totals"]["Full"], 2)
-        self.assertEqual({r["Job"]["Pair"] for r, _ in histories(recovered)}, {1})
+        self.assertEqual({r["Job"]["Pair"] for r in result["Skipped"]}, {0})
+        self.assertEqual({(r["Job"]["Pair"], r["Job"]["Side"]) for r, _ in histories(recovered)},
+                         {(1, "Blue"), (1, "Gold")})
 
     def test_transport_parity(self):
         # Cross file and batch boundaries, with both learning sides, an

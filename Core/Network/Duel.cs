@@ -20,14 +20,13 @@ public sealed class Duel
     {
         battle=Battle.TwoPlayers(settings,seed);
         Session=new(()=>battle,player,Difficulty.Normal) { Network=this };
-        // Isolate both command selections from the local UI.
         actors=[new(()=>battle,Side.Blue,Difficulty.Normal),new(()=>battle,Side.Gold,Difficulty.Normal)];
     }
 
     internal string? Queue(PlayerCommand input)
     {
         if (battle.Finished || battle.Paused) return "Partie angehalten";
-        if (!input.Valid(battle.Map) || !battle.Owns(Session.Player,input.Ids))
+        if (!DuelFrame.Fits(input) || !battle.Accepts(Session.Player,input))
             return "Ungültiger Auftrag oder Auswahl zu groß";
         if (pending.Count>=DuelFrame.MaxCommands || pending.Sum(c=>c.Ids.Length)+input.Ids.Length>DuelFrame.MaxUnits)
             return "Zu viele Befehle in diesem Schritt";
@@ -66,10 +65,7 @@ public sealed class Duel
             bool local=actor.Player==Session.Player;
             foreach (var input in local ? sent : remote)
             {
-                actor.Selection.Clear();
-                actor.Selection.UnionWith(input.Action is PlayerAction.Target or PlayerAction.CeaseFire
-                    ? actor.View.CompleteBatteries(input.Ids) : input.Ids);
-                string? result=Stale(input) ? changed : battle.CheckCapacity(actor.Player,input) ?? input.Execute(actor);
+                string? result=Stale(input) ? changed : battle.CheckCapacity(actor.Player,input) ?? actor.Execute(input);
                 if (local && result!=null) Feedback=result;
             }
         }
@@ -103,7 +99,6 @@ public sealed class Duel
 
 public sealed partial class Battle
 {
-    internal bool Owns(Side side,int[] ids) => ids.All(id=>pieces.TryGetValue(id,out var p) && p.Side==side);
     internal TrainingLine? TrainingAt(int id) => training.GetValueOrDefault(id);
 
     // Include reservations, especially the follow-up orders placed when
@@ -122,7 +117,7 @@ public sealed partial class Battle
             PlayerAction.Build => 1,
             PlayerAction.Train => input.Option*(((Kind)input.Value).Artillery() ? Battery.Size((Kind)input.Value) : 1),
             PlayerAction.RefillBattery => Observe(side).Batteries.FirstOrDefault(b=>b.Number==input.Value)?.Missing ?? 0,
-            PlayerAction.Recruit => input.Option%16,
+            PlayerAction.Recruit => input.RecruitCount,
             PlayerAction.Plan => input.Plan!.Roster.Length,
             PlayerAction.Reinforce => platoons[(int)side].TryGetValue(input.Value,out var group) ?
                 Observe(side).Missing(group).Sum(b=>b.Count) : 0,
