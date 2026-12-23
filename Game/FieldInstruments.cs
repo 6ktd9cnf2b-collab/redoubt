@@ -32,7 +32,7 @@ public partial class Main
     private Rect2 ObjectivePlate => new(Size.X*.5f-262,4,524,54);
     private Rect2 SupplyPlate => new(Size.X-405,6,260,51);
     private Rect2 MissionPlate => new(9,62,Size.X-18,Header-65);
-    private string LocationHint => Location.IsVerdun ? $"Verdun   ·   Zermürbung   ·   {Location.Unit(Player)}" : Location.IsJournal ? $"Zugbuch   ·   {Location.AlliedUnit}   ·   {Location.Date}" :
+    private string LocationHint => Location.IsVerdun ? $"Verdun   ·   Zermürbung   ·   {ModeName}   ·   {Location.Unit(Player)}" : Location.IsJournal ? $"Zugbuch   ·   {Location.AlliedUnit}   ·   {Location.Date}" :
         Connection!=null && Stage!=null ? $"{Stage.Name}   ·   {ModeName}" :
         Stage?.Training==true ? $"Übung um B   ·   {(FixedPlan ? "Fester Plan" : "Adaptiv")}   ·   {ModeName}" :
         Stage!=null ? $"{Stage.CampaignName}   ·   Mission {Stage.Index+1} von {Stage.Chapters.Count}   ·   {ModeName}" :
@@ -167,8 +167,8 @@ public partial class Main
         bool weather=Location.IsWinter && !LinkDrill;
         if (view.VerdunStatus is { } status)
         {
-            Title($"Reserve   {status.Reserves}",stock,30,16,Ivory);
-            string next=status.Reserves==0 ? "Erschöpft" : !status.Access ? "Zugang fehlt" :
+            Title(Practice ? "Freie Übung" : $"Reserve   {status.Reserves}",stock,30,16,Ivory);
+            string next=Practice ? "Ohne Ersatz" : status.Reserves==0 ? "Erschöpft" : !status.Access ? "Zugang fehlt" :
                 status.NextWave<=view.Tick ? "Wartet" : $"In {(status.NextWave-view.Tick+3)/4} s";
             Text(next,stock,47,12,Brass);
         }

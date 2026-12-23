@@ -22,7 +22,7 @@ public sealed partial class Battle
 internal sealed class VerdunPlan
 {
     private const int Second=Battle.TicksPerSecond;
-    internal Assessment Last { get; private set; }=new([],new int[7].ToImmutableArray(),[],0,0,0);
+    internal Assessment Last { get; set; }=new([],new int[7].ToImmutableArray(),[],0,0,0);
     private PlanningRoutes? routes;
 
     internal Assessment Evaluate(BattleView v,Difficulty difficulty)

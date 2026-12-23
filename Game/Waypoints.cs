@@ -84,8 +84,13 @@ public partial class Main
             bool trench=TrenchFire(point);
             string mode=plotting==OrderKind.Salvo ? "Feuerstoß" : trench ? "Trommelfeuer · Grabenabschnitt" :
                 "Trommelfeuer · Einzelfeld";
-            if (!view.Board.Contains(point)) return $"{mode} · Zielfeld anklicken · Esc bricht ab";
+            // While the pointer is still over the command bar there is
+            // no target yet. Show the range of the selected guns up front.
+            if (!view.Board.Contains(point))
+                return GunRange(guns) is string range ? $"{mode} · {range} · Zielfeld anklicken · Esc bricht ab" :
+                    $"{mode} · Zielfeld anklicken · Esc bricht ab";
             if (PlotError(point) is string reason) return $"{mode} · {reason}";
+            if (guns.Length==1) mode+=$" · {GunRange(guns)}";
             var targets=trench ? Battle.TrenchSection(Location,Player,point) : [point];
             var posts=guns.Where(p=>targets.Any(c=>Battle.CanBombard(p,Location,c))).ToArray();
             string cost=plotting==OrderKind.Salvo ? $" · {posts.Length} Schuss · {posts.Sum(p=>p.Stats.AmmunitionCost)} Munition" : "";

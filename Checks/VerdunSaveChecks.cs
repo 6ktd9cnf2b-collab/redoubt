@@ -1,0 +1,117 @@
+using Redoubt;
+
+internal static class VerdunSaveChecks
+{
+    internal static readonly VerdunCamera Camera=new(61,27,15,.35f,true,true,4,true);
+    internal static byte[] Bytes(Session s)=>s.SaveVerdun(Camera,DateTimeOffset.UnixEpoch);
+    private static Session Restore(Session s)
+    {
+        var data=Bytes(s);
+        var copy=Session.LoadVerdun(data,out var slot);
+        if (!copy.Match.Paused || slot.Camera!=Camera) throw new Exception("Kamera oder Pause");
+        copy.Step();
+        Equal(s,copy);
+        data[^2]^=1;
+        try { Session.LoadVerdun(data,out _); throw new Exception("Beschädigte Datei akzeptiert"); }
+        catch (InvalidDataException) { }
+        copy.Match.Paused=s.Match.Paused;
+        return copy;
+    }
+
+    private static void Equal(Session a,Session b)
+    {
+        if (a.Ended || b.Ended)
+        {
+            if (a.View.Outcome!=b.View.Outcome || a.Match.Checksum()!=b.Match.Checksum())
+                throw new Exception("Ergebnis nach Laden");
+            return;
+        }
+        var x=Bytes(a);
+        var y=Bytes(b);
+        if (x.SequenceEqual(y)) return;
+        int n=Enumerable.Range(32,Math.Min(x.Length,y.Length)-32).FirstOrDefault(i=>x[i]!=y[i],32);
+        throw new Exception($"Stand {a.Match.Tick} bei {n} verschieden "+
+            System.Text.Encoding.UTF8.GetString(x.Skip(Math.Max(32,n-80)).Take(200).ToArray())+" / "+
+            System.Text.Encoding.UTF8.GetString(y.Skip(Math.Max(32,n-80)).Take(200).ToArray()));
+    }
+
+    internal static void Run()
+    {
+        var incompatible=Bytes(new Session(()=>new Battle(Verdun.Map,1916),Side.Blue,Difficulty.Normal));
+        var json=incompatible.AsSpan(32);
+        int start=json.IndexOf("\"Version\":1"u8);
+        if (start<0) throw new Exception("Formatversion fehlt");
+        json[start+10]=(byte)'9';
+        System.Security.Cryptography.SHA256.HashData(json,incompatible.AsSpan(0,32));
+        try { Session.LoadVerdun(incompatible,out _); throw new Exception("Unbekannte Version akzeptiert"); }
+        catch (InvalidDataException e) when (e.Message=="Andere Spielstandversion") { }
+        foreach (var side in Enum.GetValues<Side>())
+        {
+            var training=new Session(()=>Practice.Create(Verdun.Map,1916),side,Difficulty.Normal);
+            var network=new Duel(new DuelSettings(6,DuelMode.Verdun,side),side,1916);
+            foreach (var forbidden in new[]{training,network.Session})
+            {
+                try { Bytes(forbidden); throw new Exception("Unerlaubter Spielstand"); }
+                catch (InvalidOperationException) { }
+            }
+            var a=new Session(()=>new Battle(Verdun.Map,1916),side,Difficulty.Normal);
+            var guns=a.View.Batteries.Single().Guns.Select(p=>p.Id).ToArray();
+            a.BeginPlan();
+            a.Select(a.View.Members(1).Select(p=>p.Id),false);
+            a.Order(a.Selection,OrderKind.Capture,0);
+            a.Order(a.Selection,OrderKind.Capture,1,append:true);
+            a.Order(guns,OrderKind.Barrage,point:Verdun.Map.Zones[2].Cell);
+            a.Submit(new(PlayerAction.Relieve,3,2));
+            var b=Restore(a);
+            a.FinishPlan(true);
+            b.FinishPlan(true);
+            for (int i=0;i<500;i++)
+            {
+                if (i is 5 or 90 or 255) b=Restore(a);
+                a.Step();
+                b.Step();
+                if (i%15==0) Equal(a,b);
+            }
+            var retreat=new Session(()=>new Battle(Verdun.Map,1916),side,Difficulty.Normal);
+            if (retreat.Submit(new(PlayerAction.Relieve,1,1))!=null)
+                throw new Exception("Ablösung vor dem Rückzug");
+            retreat.RetreatAll();
+            var resumed=Restore(retreat);
+            retreat.Step();
+            resumed.Step();
+            Equal(retreat,resumed);
+            Console.WriteLine($"VERDUN DATEI {side} OK");
+        }
+    }
+
+    internal static void Late(int seed,Side side)
+    {
+        var a=new Session(()=>new Battle(Verdun.Map,seed),side,Difficulty.Normal);
+        var trial=new VerdunTrial();
+        while (!a.Ended && a.Match.Tick<100*VerdunTrial.Minute) trial.Step(a,Difficulty.Normal);
+        if (a.Ended) throw new Exception("Bereits entschieden");
+        var b=Restore(a);
+        var c=Restore(a);
+        var alternate=trial.Fork();
+        var reference=new VerdunTrial();
+        Console.WriteLine($"Späte Lage {a.Match.Tick}, {Bytes(a).Length} Bytes");
+        while (!a.Ended && a.Match.Tick<VerdunTrial.Limit)
+        {
+            trial.Step(a,Difficulty.Normal);
+            reference.Step(b,Difficulty.Normal);
+            if (a.Match.Tick%240==0 || a.Ended) Equal(a,b);
+        }
+        Console.WriteLine(trial.Result(a,Difficulty.Normal));
+        while (!c.Ended && c.Match.Tick<VerdunTrial.Limit)
+        {
+            if (c.Match.Tick%(3*VerdunTrial.Minute)==0)
+            {
+                var v=c.View;
+                var group=v.Platoons.Where(p=>p.Leader!=null).MaxBy(g=>v.Members(g.Number).Count());
+                if (group!=null) c.Match.DirectPlatoon(side,group.Number,Mission.Capture,zone:2);
+            }
+            alternate.Step(c,Difficulty.Normal);
+        }
+        Console.WriteLine(alternate.Result(c,Difficulty.Normal));
+    }
+}

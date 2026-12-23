@@ -47,7 +47,7 @@ public partial class Lobby : Control
     private bool highResolution;
     private ulong quitDeadline;
     private Scenario Map => duel ? Offer.Map : campaign ? Stage.Map : practice ? PracticeMap :
-        trenches ? Exercises.Sections : Practice.Maps[location];
+        trenches && !Practice.Maps[location].IsVerdun ? Exercises.Sections : Practice.Maps[location];
 
     public override void _Ready()
     {
@@ -65,6 +65,7 @@ public partial class Lobby : Control
         trenchPreviews[0] = GD.Load<Texture2D>("res://Beaumont-Graeben.png");
         trenchPreviews[1] = GD.Load<Texture2D>("res://Pozieres-Graeben.png");
         previews[5] = GD.Load<Texture2D>("res://Uschok.png");
+        previews[6] = GD.Load<Texture2D>("res://Verdun.png");
         SetupPractice();
         variantButton=Choice("Regeln",1060,248,118,()=>ShowPage(Page.Variants));
         modes[0] = Choice("HQ-Gefecht", 46, 646, 154, () => SetMode(0));
@@ -171,6 +172,7 @@ public partial class Lobby : Control
         else if (args.Contains("--benchmark"))
         {
             practice = args.Contains("--uebung");
+            if (args.Contains("--verdun-lang")) difficulty=Difficulty.Normal;
             bool front = args.Contains("--front");
             trenches = !practice && (args.Contains("--graeben") || front);
             if (front)
@@ -248,6 +250,12 @@ public partial class Lobby : Control
         window.Mode is Window.ModeEnum.Fullscreen or Window.ModeEnum.ExclusiveFullscreen;
 
     private void RequestQuit()
+    {
+        if (game!=null) game.ConfirmLeave(QuitApplication);
+        else QuitApplication();
+    }
+
+    private void QuitApplication()
     {
         if (quitDeadline!=0) return;
         var window = GetWindow();
@@ -596,7 +604,8 @@ public partial class Lobby : Control
     private void SetMode(int mode)
     {
         if (mode==2 && !practice) SelectPractice(Map);
-        if (mode==0 && Practice.Maps[location].IsWinter) location=0;
+        if (mode==0 && Practice.Maps[location].IsWinter ||
+            mode is 1 or 3 && Practice.Maps[location].IsVerdun) location=0;
         duel=false;
         if (mode!=2) practiceSetup=0;
         practice = mode == 2;
@@ -611,6 +620,7 @@ public partial class Lobby : Control
     private void Refresh()
     {
         if (!duel && !practice && !campaign && Practice.Maps[location].IsWinter) trenches=true;
+        if (Practice.Maps[location].IsVerdun) trenches=moving=false;
         Highlight(places, location);
         Highlight(sides, (int)side);
         Highlight(levels, practice ? -1 : (int)difficulty);
@@ -623,6 +633,7 @@ public partial class Lobby : Control
         variantButton.Position=book ? new(442,342) : new(682,261);
         keys.Position=new(990,book ? 86 : 261);
         if (frameRate!=null) frameRate.Position=new(1096,keys.Position.Y);
+        variantButton.Visible=book || !Map.IsVerdun;
         variantButton.TooltipText=Summary(MatchRules);
         RefreshBook();
         RefreshIntro();
@@ -630,7 +641,7 @@ public partial class Lobby : Control
         start.Text = duel ? "Netzwerk   →" : campaign ? "Mission starten   →" : book ? "Aufgabe starten   →" : practice ? "Übung starten   →" : "Partie starten   →";
         network.Visible=!duel && !practice && !campaign && DuelSettings.Modes(location).Contains(SelectedMode);
         start.Size=new(network.Visible ? 221 : 390,60);
-        start.Disabled = !book && (Map.Zones.Count != (Map.TrenchVictory ? 3 : 2) || Preview == null);
+        start.Disabled = !book && (Map.Zones.Count != (Map.IsVerdun ? 7 : Map.TrenchVictory ? 3 : 2) || Preview == null);
         panel.QueueRedraw();
     }
 
@@ -674,7 +685,7 @@ public partial class Lobby : Control
     }
 
     private void Launch(Lesson? lesson,bool intro=false,DuelLink? connection=null,char? comparison=null,
-        bool journalMode=false,JournalReport? checkpoint=null,bool verdun=false)
+        bool journalMode=false,JournalReport? checkpoint=null,Session? saved=null,VerdunSlot? slot=null)
     {
         if (quitDeadline!=0 || start.Disabled || game != null || pairing.Visible)
         {
@@ -691,14 +702,19 @@ public partial class Lobby : Control
         bool stress=flags.Contains("--benchmark") && flags.Contains("--front") &&
             (flags.Contains("--grossversuch") || flags.Contains("--vergleichsfeld"));
         bool verdunBenchmark=flags.Contains("--benchmark") && flags.Contains("--verdun");
-        verdun |= verdunBenchmark;
+        if (verdunBenchmark && flags.Contains("--verdun-lang") && flags.Contains("--verdun-neustart"))
+            saved=VerdunFiles.Read((int)side,out slot);
+        bool verdun=verdunBenchmark || saved!=null || (connection!=null ? connection.Settings.Map.IsVerdun :
+            !journalMode && lesson==null && comparison==null && Map.IsVerdun);
         game = new Main { CameraShake=cameraShake && !stress && !verdunBenchmark, Connection=connection, Comparison=comparison,
             Variants=verdun ? default : connection?.Settings.Options ?? lesson?.Options ??
                 (journalMode || comparison!=null ? StandardRules : MatchRules),
             Location = verdun ? Verdun.Map : stress && flags.Contains("--grossversuch") ? LargeTrial.Terrain() :
                 journalMode ? checkpoint==null ? JournalExercises.Attack : JournalExercises.Defence :
                 comparison!=null ? Somme.SerreSections : connection?.Settings.Map ?? lesson?.Map ?? Map,
-            Checkpoint=checkpoint, InitialSide = journalMode ? Side.Blue : connection?.Player ?? side, Level = lesson?.Start.Opponent ?? difficulty,
+            Checkpoint=checkpoint, Loaded=saved, SavedSlot=slot,
+            InitialSide = journalMode ? Side.Blue : slot?.Side ?? connection?.Player ?? side,
+            Level = slot?.Level ?? lesson?.Start.Opponent ?? difficulty,
             Practice = !journalMode && !training && practice && lesson==null, PracticeSetup=practiceSetup, Exercise = lesson,
             RollingExercise=RollingSetup, FixedPlan=training && Drill==4,
             FrontMode = connection!=null ? connection.Settings.Mode==DuelMode.Front : !journalMode && moving && lesson==null,
@@ -717,7 +733,7 @@ public partial class Lobby : Control
             game.NextMission+=()=>{ Return(); Launch(null,journalMode:true,checkpoint:journal.Attack); };
         }
         else game.NextMission += () => { Return(); missionIndex++; Refresh(); Start(); };
-        game.Back += comparison!=null ? RequestQuit : Return;
+        game.Back += comparison!=null ? RequestQuit : ()=>game?.ConfirmLeave(Return);
         game.Quit += RequestQuit;
         GetParent().AddChild(game);
     }
@@ -792,7 +808,7 @@ public partial class Lobby : Control
         else if (UseTiles) PaintPractice();
         else MapArt();
         string heading=duel ? "1 gegen 1" : campaign ? Stage.CampaignName : book ? "Übungsheft" :
-            practice ? "Freie Übung" : Map.IsWinter ? "Karpatenwinter 1915" : "Somme 1916";
+            practice ? "Freie Übung" : Map.IsVerdun ? "Verdun 1916" : Map.IsWinter ? "Karpatenwinter 1915" : "Somme 1916";
         panel.DrawString(dialogArt.Heading,new(46,125),heading,HorizontalAlignment.Left,-1,30,ink);
 
         panel.DrawTextureRectRegion(desk,new(0,638,610,162),new(870,699,510,148));
@@ -811,6 +827,11 @@ public partial class Lobby : Control
             Label("Die Spielzeit läuft auch bei offenen Menüs weiter.",46,765,16,ink);
             Label("Für jede Partie brauchst du eine neue Einladung.",46,787,16,ink);
         }
+        else if (!practice && Map.IsVerdun)
+        {
+            Label("Halte alle sieben Orte oder erschöpfe die gegnerische Infanterie.",46,765,15,ink);
+            Label("2–3 Std. ohne Zeitlimit   ·   F5 speichert den Spielstand.",46,787,16,ink);
+        }
         else if (!practice)
         {
             Label(trenches ?
@@ -820,7 +841,8 @@ public partial class Lobby : Control
                 $"Jeder Graben bringt 1 Punkt pro Sekunde. Ziel sind {Battle.VictoryScore} Punkte." :
                 "Zerstöre das gegnerische Hauptquartier und schütze deins.", 46, 787, 16, ink);
         }
-        Label(duel ? "Im Netzwerk nutzen beide Seiten die klassische Zielwahl." :
+        Label(!book && Map.IsVerdun ? "Zermürbung   ·   Feste Aufstellung und Regeln" :
+            duel ? "Im Netzwerk nutzen beide Seiten die klassische Zielwahl." :
             !book && Map.IsWinter ? "Die Trupps nutzen die klassische Zielwahl für das Gebirge." :
             PolicyControls.Hint,682,686,14,paper);
         if (book) return;
@@ -852,10 +874,12 @@ public partial class Lobby : Control
         Label(Map.Unit(side), 774, 403, 16, paper);
         if (practice || duel) PaintSetup();
         else Label(campaign && !Stage.Opponent ? "Etappe ohne Computergegner" : "Gegner", 682, 491, 18, light, true);
-        string hint = duel ? MatchOrder : campaign ? Stage.Limit==0 ? "Finale   ·   Kein Zeitlimit" : $"Zeitlimit   {Stage.Limit} s   ·   Zwei optionale Sternziele" :
+        string hint = Map.IsVerdun && duel ? "2–3 Std. ohne Zeitlimit   ·   Keine Netzwerkspielstände" :
+            duel ? MatchOrder : campaign ? Stage.Limit==0 ? "Finale   ·   Kein Zeitlimit" : $"Zeitlimit   {Stage.Limit} s   ·   Zwei optionale Sternziele" :
             moving ? "Der Computer kennt das nächste Ziel ab derselben Ankündigung wie du." :
             ContestSetup ? "300 s Zeit   ·   R startet den Versuch neu." : practice ? "F3 wechselt die Seite   ·   R startet die Aufstellung neu." : difficulty switch
         {
+            _ when Map.IsVerdun => "Der Computer greift an und sichert seine Nachschubwege.",
             Difficulty.Leicht when Map.IsWinter => "Plant in größeren Abständen mit der festen Einsatzgruppe.",
             Difficulty.Leicht => "Plant in größeren Abständen und baut langsamer.",
             Difficulty.Normal => trenches ? "Verstärkt umkämpfte Gräben." : "Sichert Zonen und verteidigt das Hauptquartier.",

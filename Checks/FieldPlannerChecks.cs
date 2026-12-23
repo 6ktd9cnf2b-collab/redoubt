@@ -72,7 +72,7 @@ internal static class FieldPlannerChecks
                 foreach (var mission in CampaignMission.All.Concat(CampaignMission.Winter))
                     Start(mission.Create(side,1916));
             }
-            foreach (var site in Practice.Maps) Pressure(site,side);
+            foreach (var site in Practice.Maps.Where(m=>!m.IsVerdun)) Pressure(site,side);
             Objectives(side);
             WinterReserve(side);
             foreach (var m in CampaignMission.All.Where(m=>m.OptionalOpponent)) Route(m,side);

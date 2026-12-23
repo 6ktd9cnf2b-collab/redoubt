@@ -40,6 +40,7 @@ public sealed partial class Battle
                 int ticks = captures[i].Claimant == alone ? captures[i].Ticks + 1 : 1;
                 if (ticks >= Map.CaptureDuration(i))
                 {
+                    if (Map.IsVerdun) Taken(i,alone.Value);
                     control[i] = alone;
                     captures[i] = default;
                 }

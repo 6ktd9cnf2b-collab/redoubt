@@ -416,6 +416,7 @@ public partial class Lobby
                 SetMode(mode);
                 if (campaign) { missionIndex=index; Refresh(); }
                 else Choose(index);
+                if (mode==3) Require(moving && Map==Somme.TrenchMaps[index],"Wechselnde Front nach Übung");
                 Scenario[] layouts = mode==2 ? FreePracticeLayouts(index) : [Map];
                 for (int setup=0;setup<layouts.Length;setup++)
                 {
@@ -450,6 +451,7 @@ public partial class Lobby
     private static Scenario[] FreePracticeLayouts(int index)
     {
         var site=Practice.Maps[index];
+        if (site.IsVerdun) return [site];
         var drills=FieldExercises.For(site);
         IEnumerable<Scenario> layouts=site.IsWinter ?
             CampaignMission.Winter.Select(m=>m.Map) : Practice.Variants(site);
@@ -490,6 +492,8 @@ public partial class Lobby
                     "Mulde · "+tag);
             else if (expected.IsConnection)
                 Require(view.DeliveryBlocked && SupplyLine.Preview(view)?.Sites.Length==3,"Verbindung · "+tag);
+            else if (expected.IsVerdun)
+                Require(view.Platoons.Length==4 && view.VerdunStatus!=null,"Verdun · "+tag);
             else if (reference==null)
                 Require(view.Platoons.Length==3 && view.Own.Count(p=>p.Kind.GroundTroop())==36,
                     $"Drei volle Züge · {tag} · {army}");
@@ -513,7 +517,7 @@ public partial class Lobby
         Require(session.Selection.SetEquals([gun.Id]) && !session.View.Visible(aim),"Gebirgskanone ohne Sichtkontakt");
         Click(active.OrderRect(OrderKind.Attack).GetCenter());
         await Drawn();
-        Require(active.DeckText.Contains("4–12 Felder"),"Reichweite bei manueller Zielwahl");
+        Require(active.DeckText.Contains("4–12 Felder"),"Reichweite bei manueller Zielwahl · "+active.DeckText);
         await Capture(active.Practice ? "Übung-Gebirgskanone-Zielwahl" : "Gebirgskanone-Zielwahl");
         Click(active.Screen(gun.Cell));
         Require(Gun().Assignment==null && session.Selection.Contains(gun.Id),"Mindestabstand der Gebirgskanone");
@@ -596,7 +600,7 @@ public partial class Lobby
                 Pick(places[index]);
                 var layouts=FreePracticeLayouts(index);
                 Require(location==index && practiceSetup==0 && practiceSetups.Select((b,i)=>
-                    b.Visible==(i<layouts.Length+2)).All(ok=>ok),
+                    b.Visible==(layouts.Length>1 && i<layouts.Length+2)).All(ok=>ok),
                     $"Variantenwahl · {Practice.Maps[index].Name}");
                 for (int setup=0;setup<layouts.Length;setup++)
                 {
@@ -667,6 +671,7 @@ public partial class Lobby
             }
 
             Require(winterStars.SequenceEqual(previous) && WinterSave()==saved,"Kampagnenfortschritt unverändert");
+            Pick(places[Practice.Maps.ToList().IndexOf(Uschok.Map)]);
             // Leave the last winter setup through the exercise book, then
             // start an ordinary match. Neither may inherit the free rules.
             Pick(practiceModes[1]);

@@ -12,10 +12,10 @@ internal static class FreePracticeChecks
     public static void Run()
     {
         Check(Somme.PracticeMaps.Count==5 &&
-            Practice.Maps.SequenceEqual(Somme.PracticeMaps.Append(Uschok.Map)),"Orte");
+            Practice.Maps.SequenceEqual(Somme.PracticeMaps.Append(Uschok.Map).Append(Verdun.Map)),"Orte");
         var layout=Practice.Maps.SelectMany(Practice.Variants).ToArray();
         Check(layout.SequenceEqual([Somme.Beaumont,Somme.TrenchMaps[0],Somme.Pozieres,Somme.TrenchMaps[1],
-            Somme.LaBoisselle,Somme.Longueval,Somme.Serre,Somme.SerreSections,Uschok.Map]),"Grundkarten und Varianten");
+            Somme.LaBoisselle,Somme.Longueval,Somme.Serre,Somme.SerreSections,Uschok.Map,Verdun.Map]),"Grundkarten und Varianten");
         foreach (var map in layout)
         {
             var variants=Practice.Variants(map);
@@ -64,6 +64,7 @@ internal static class FreePracticeChecks
                 before.Platoons.Length==0,"Winteraufstellung "+label);
             Check(match.SetAutonomy(initial,Autonomy.Independent)==null,"Stufe 4");
         }
+        else if (map.IsVerdun) Check(before.Platoons.Length==4 && before.VerdunStatus!=null,"Festungsfront "+label);
         else Check(before.Own.Length==37 && before.Platoons.Length==3,"drei Züge "+label);
         session.Select([unit.Id],false);
         Check(session.SwitchSide() && session.Player==initial.Other() &&

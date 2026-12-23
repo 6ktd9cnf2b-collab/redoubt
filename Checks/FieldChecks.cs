@@ -20,8 +20,8 @@ internal static class FieldChecks
 
     internal static void Run()
     {
-        Check(FieldExercises.All.Select(e=>e.Site).SequenceEqual(Practice.Maps) &&
-            FieldExercises.All.Select(e=>e.Key).Distinct().Count()==Practice.Maps.Count,"Schauplätze");
+        Check(FieldExercises.All.Select(e=>e.Site).SequenceEqual(Practice.Maps.Where(m=>!m.IsVerdun)) &&
+            FieldExercises.All.Select(e=>e.Key).Distinct().Count()==Practice.Maps.Count(m=>!m.IsVerdun),"Schauplätze");
         foreach (var e in FieldExercises.All)
         {
             foreach (var map in new[]{e.Sections,e.Hollow,e.Connection,e.Attack,e.Defence})

@@ -33,7 +33,7 @@ public partial class Lobby
             }
             for (int site=0;site<Practice.Maps.Count;site++)
             foreach (var matchMode in DuelSettings.Modes(site))
-            foreach (bool hosting in Practice.Maps[site].IsWinter ? new[]{true,false} : new[]{site%2==0})
+            foreach (bool hosting in (Practice.Maps[site].IsWinter || Practice.Maps[site].IsVerdun) ? new[]{true,false} : new[]{site%2==0})
             {
                 var expected=new DuelSettings(site,matchMode,site==4 ? Side.Gold : Side.Blue);
                 // A guest can open the form from an entirely different map.
@@ -84,9 +84,10 @@ public partial class Lobby
                 if (active.Stage?.Exit!=null && hosting) Click(active.ColumnButton(false).GetCenter());
                 else Press(Key.Q);
                 active.CheckStripSelection();
-                if (matchMode==DuelMode.Trenches)
+                if (matchMode is DuelMode.Trenches or DuelMode.Verdun)
                     Click(InfantryOrder(active,OrderKind.Capture,2));
                 else Press(Key.Z);
+                Press(Key.F5);
                 Press(Key.R);
                 Press(Key.F3);
                 Require(!active.ConfirmingRestart && active.Player!=other.Player,"Neustart oder Seitenwechsel");
@@ -103,7 +104,9 @@ public partial class Lobby
                         opponent.Session.Match.Observe(active.Player).Supply,"Gleichschritt");
                     if (tick==1)
                         Require(active.Current.View.Own.Any(p=>p.Assignment is {Kind:OrderKind.Capture} order &&
-                            (matchMode!=DuelMode.Trenches || order.ReferenceId==2)),"Einnahmeauftrag");
+                            (matchMode is not (DuelMode.Trenches or DuelMode.Verdun) || order.ReferenceId==2)) ||
+                            matchMode==DuelMode.Verdun && active.Current.View.Platoons.Any(g=>g.Order is {Task:Mission.Capture,Zone:2}),
+                            $"Einnahmeauftrag {matchMode} · "+string.Join(",",active.Current.View.Platoons.Select(g=>g.Order?.Task)));
                 }
                 other.Dispose();
                 await Until(()=>active.Current.Match.Paused,"Verbindungsabbruch");

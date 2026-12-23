@@ -125,6 +125,30 @@ public partial class Lobby
 
             Pick("Gefecht");
             await CheckTitlePrint(Motif.Meldeblock,"Startbild-Kartenwahl");
+            Pick("Verdun");
+            await CheckTitlePrint(Motif.Verdun,"Verdun-Gefecht");
+            Pick("Partie starten");
+            var verdun=game ?? throw new Exception("Verdun-Start");
+            verdun.SetProcess(false);
+            Require(verdun.Current.Match.Paused && verdun.Current.View.Control.Length==7,"Einweisung mit sieben Stellungen");
+            await Frame();
+            await Capture("Verdun-Einweisung");
+            Press(Key.Enter);
+            verdun._Process(Session.StepSeconds);
+            Press(Key.Space);
+            await Frame();
+            Require(verdun.Current.Match.Paused,"Verdun pausieren");
+            await Capture("Verdun-Pause");
+            Click(verdun.DialogButton("Speichern"));
+            verdun.CheckFileDialog();
+            await BackFromMatch();
+            Pick("‹ Kartenwahl");
+            Pick("Spielstände");
+            await CheckTitlePrint(Motif.Meldeblock,"Verdun-Spielstaende");
+            Pick("Platz 1");
+            Require(game?.Current.Match is { Paused:true,Tick:1 },"Verdun pausiert wiederaufnehmen");
+            await BackFromMatch();
+            Press(Key.Escape);
             Pick("Beaumont-Hamel");
             await CheckTitlePrint(Motif.Somme,"Startbild-Somme");
             Pick("Spielart");
@@ -218,13 +242,13 @@ public partial class Lobby
             Pick("Hauptmenü");
 
             Pick("Üben");
-            Motif[] pictures=[Motif.Somme,Motif.Pozieres,Motif.LaBoisselle,Motif.Longueval,Motif.Serre,Motif.Karpaten];
+            Motif[] pictures=[Motif.Somme,Motif.Pozieres,Motif.LaBoisselle,Motif.Longueval,Motif.Serre,Motif.Karpaten,Motif.Verdun];
             for (int i=0;i<Practice.Maps.Count;i++)
             {
                 var map=Practice.Maps[i];
                 Pick(map.Name);
                 Require(practice && !book && !campaign && Map==map && title.Picture==pictures[i],map.Name);
-                if (map==Somme.Longueval || map==Somme.Serre) await CheckTitlePrint(pictures[i],"Startbild-"+map.Name);
+                if (map==Somme.Longueval || map==Somme.Serre || map.IsVerdun) await CheckTitlePrint(pictures[i],"Startbild-"+map.Name);
                 if (map.IsWinter)
                 {
                     Pick("Aufstellung");

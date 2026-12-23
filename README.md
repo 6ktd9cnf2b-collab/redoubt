@@ -71,12 +71,15 @@ während eine einzelne Wache ihren Posten hält.
 
 [![Fort Douaumont mit gestaffelten Kuppeln und dem Graben vor dem Eingang](docs/Verdun-Douaumont.jpg)](docs/Verdun-1916.md)
 
-Unter **Gefecht → Verdun 1916** wählst du Frankreich oder das Deutsche Reich.
+Unter **Gefecht → Verdun** wählst du Frankreich oder das Deutsche Reich.
 Auf 180 × 90 Feldern wird gleichzeitig um sieben Stellungen gekämpft.
 Halte deine rückwärtigen Forts, damit Verstärkungen eintreffen. Die Partie
 endet, sobald eine Seite alle sieben Orte hält oder keine Infanterie mehr
-einsetzen kann. Es gibt kein Zeitlimit. Plane für diese erste Fassung
-eine zusammenhängende Sitzung ein. Das Speichermenü folgt später.
+einsetzen kann. Es gibt kein Zeitlimit. Plane zwei bis drei Spielstunden ein.
+Mit **F5** sicherst du deine Partie gegen den Computer. Alle 15 Spielminuten
+speichert Redoubt zusätzlich auf einem eigenen Platz. Über **Gefecht →
+Spielstände** setzt du sie fort. Du kannst Verdun auch frei üben oder im
+Netzwerk **1 gegen 1** spielen. Beide Spielarten kommen ohne Spielstände aus.
 
 [Spielregeln](docs/Spielhandbuch.md#zermürbung-bei-verdun) ·
 [Historische Quellen, Karte und Spielproben](docs/Verdun-1916.md)
@@ -111,7 +114,7 @@ Start. Es gibt keinen zentralen Spielserver.
 Im [HQ-Gefecht](docs/Spielhandbuch.md#schnellstart-im-gefecht) baust du deine
 Basis aus und versuchst, das gegnerische Hauptquartier zu zerstören.
 Du kannst auf allen fünf Somme-Karten um die HQs kämpfen. Die beiden
-Grabenmodi gibt es gegen den Computer an allen sechs Orten und im Duell
+Grabenmodi gibt es gegen den Computer an der Somme und am Pass und im Duell
 in **Beaumont-Hamel**, **Pozières** und **Serre**. In der
 [Grabenherrschaft](docs/Spielhandbuch.md#grabenherrschaft) zählt jeder
 Abschnitt im Rennen auf 300 Punkte.
@@ -132,7 +135,7 @@ Zwei Zusatzaufgaben je Karte bringen dir bis zu 15 Sterne insgesamt.
 | Vom Hang zur Y-Schlucht liegt fast alles offen. Ein kahler Baum hilft dir, dich zwischen den Trichtern zu orientieren. | Folge der Dorfstraße zwischen Häusern und Gärten zum Höhenrücken. Dreh die Kamera, bis du in den Graben blicken kannst. |
 
 Unter [Üben](docs/Spielhandbuch.md#freie-übung) kannst du
-alle sechs Orte sofort spielen. Probiere in **Beaumont-Hamel**, **Pozières**
+alle sieben Orte sofort spielen. Probiere in **Beaumont-Hamel**, **Pozières**
 und **Serre** auch die Grabenabschnitte aus. Am **Uschok-Pass** stehen
 die Aufstellungen für Passangriff, Nachschub und Rückzug bereit.
 

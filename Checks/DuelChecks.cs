@@ -42,7 +42,7 @@ internal static class DuelChecks
 
     private static void CheckMaps()
     {
-        Scenario[] sites=[Somme.Beaumont,Somme.Pozieres,Somme.LaBoisselle,Somme.Longueval,Somme.Serre,Uschok.Map];
+        Scenario[] sites=[Somme.Beaumont,Somme.Pozieres,Somme.LaBoisselle,Somme.Longueval,Somme.Serre,Uschok.Map,Verdun.Map];
         Require(Practice.Maps.SequenceEqual(sites),"Ortsnummern der Einladung");
         Reject(()=>new DuelSettings(-1,DuelMode.Front,Side.Blue).Encode());
         Reject(()=>new DuelSettings(256,DuelMode.Headquarters,Side.Blue).Encode());
@@ -63,6 +63,7 @@ internal static class DuelChecks
             {
                 DuelMode.Headquarters=>i<5,
                 DuelMode.Trenches or DuelMode.Front=>i is 0 or 1 or 4,
+                DuelMode.Verdun=>i==6,
                 _=>i==5
             };
             foreach (var host in Enum.GetValues<Side>())
@@ -79,7 +80,28 @@ internal static class DuelChecks
                 var expected=mode is DuelMode.Trenches or DuelMode.Front ?
                     i==4 ? Somme.SerreSections : Somme.TrenchMaps[i] : sites[i];
                 Require(offer.Map==expected,"Gelände "+offer);
-                if (expected.IsWinter) ReplayWinter(offer);
+                if (expected.IsVerdun)
+                {
+                    Reject(()=>DuelSettings.Decode([17,6,6,0,1,0,0]));
+                    var a=new Duel(offer,host,1916);
+                    var b=new Duel(offer,host.Other(),1916);
+                    foreach (var link in new[]{a,b})
+                    {
+                        var s=link.Session;
+                        Require(!s.Match.Rules.Computer && s.View.VerdunStatus!=null,"Verdun im Duell");
+                        s.Order(s.View.Members(1).Select(p=>p.Id).ToArray(),OrderKind.Capture,6);
+                        Require(s.Submit(new(PlayerAction.Relieve,2,1))==null &&
+                            s.Submit(new(PlayerAction.SupportSector,2))==null,"Verdun-Befehle im Duell");
+                    }
+                    for (int tick=0;tick<120;tick++)
+                    {
+                        byte[] first=a.Seal(), second=b.Seal();
+                        a.Complete(second[2..]);
+                        b.Complete(first[2..]);
+                        Require(a.Session.Match.Checksum()==b.Session.Match.Checksum(),"Verdun nicht synchron");
+                    }
+                }
+                else if (expected.IsWinter) ReplayWinter(offer);
                 else if (host==Side.Blue) Replay(offer);
             }
         }

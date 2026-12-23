@@ -618,6 +618,13 @@ public partial class Main
                 GD.Print($"BILDAUSGABE {window.Mode} {frame.GetSize()}");
             }
             CheckFrame();
+            if (Location.IsVerdun && OS.GetCmdlineUserArgs().Contains("--verdun-lang"))
+            {
+                await CheckVerdunExport();
+                CheckFrame();
+                GetTree().Quit();
+                return;
+            }
             if (idle)
             {
                 await MeasureIdle();

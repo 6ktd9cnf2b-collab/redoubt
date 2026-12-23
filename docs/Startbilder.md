@@ -6,22 +6,23 @@ Geländefoto des markierten Ortes. **Esc** führt eine Ebene zurück.
 
 | Hauptmenü | Kartenwahl |
 | :---: | :---: |
-| [![Meldeblock mit rot markiertem Gefecht](screenshots/startbilder/meldeblock.webp)](screenshots/startbilder/meldeblock.webp) | [![Sechs Karten im Duell und eine Aufnahme von Pozières](screenshots/startbilder/kartenwahl.webp)](screenshots/startbilder/kartenwahl.webp) |
+| [![Meldeblock mit rot markiertem Gefecht](screenshots/startbilder/meldeblock.webp)](screenshots/startbilder/meldeblock.webp) | [![Sieben Karten im Gefecht und eine Aufnahme von Beaumont-Hamel](screenshots/startbilder/kartenwahl.webp)](screenshots/startbilder/kartenwahl.webp) |
 
-- **Gefecht** bietet Beaumont-Hamel und Pozières gegen den Computer an.
-- **1 gegen 1** öffnet alle sechs Karten. Wähle die Spielart und deine
+- **Gefecht** öffnet die Kartenwahl gegen den Computer. Über **Spielstände**
+  lädst du gespeicherte Verdun-Partien.
+- **1 gegen 1** öffnet alle sieben Karten. Wähle die Spielart und deine
   Seite. Über **Netzwerk** kannst du [jemanden einladen oder einer Partie
   beitreten](Spielhandbuch.md#1-gegen-1-im-netzwerk).
 - **Kampagnen** zeigt die Sterne für die Somme und den Karpatenwinter.
   Die fünf Somme-Missionen führen zu unterschiedlichen Karten. Am Uschok-Pass
   blätterst du direkt auf dem Winterplakat durch die freigeschalteten Missionen.
-- **Üben** bietet alle sechs Orte zur freien Übung an. Hier kannst du auch
+- **Üben** bietet alle sieben Orte zur freien Übung an. Hier kannst du auch
   alle drei Winteraufstellungen ausprobieren. Das **Übungsheft** findest du
   unter der Ortsliste.
 - **Steuerung lernen** öffnet die Aufgabe *Zwei Abschnitte*. Wähle zwischen
   **Geführt** und **Selbstständig**.
 
-## Die sechs Kartenmenüs
+## Die sieben Kartenmenüs
 
 Wechsle die Zeile mit **↑** oder **↓**. Mit **←** und **→** oder den Pfeilen
 neben einem Wert änderst du die Auswahl. **Enter** bestätigt den markierten
@@ -41,12 +42,15 @@ du zum Beispiel den Nachschubweg am Pass vor einer Einladung erkunden.
 | [![Der helle Kreiderand des Lochnagar-Kraters](screenshots/startbilder/laboisselle.webp)](screenshots/startbilder/laboisselle.webp) | [![Die Schneise am Rand des Delville Wood](screenshots/startbilder/longueval.webp)](screenshots/startbilder/longueval.webp) |
 | **Serre** | **Uschok-Pass** |
 | [![Beobachter am Rand von Railway Hollow](screenshots/startbilder/serre.webp)](screenshots/startbilder/serre.webp) | [![Die Winterkolonne und die erste Mission am Pass](screenshots/startbilder/karpaten.webp)](screenshots/startbilder/karpaten.webp) |
+| **Verdun · Frankreich** | **Verdun · Deutsches Reich** |
+| [![Souville](screenshots/startbilder/verdun.webp)](screenshots/startbilder/verdun.webp) | [![Douaumont](screenshots/startbilder/duell-verdun.webp)](screenshots/startbilder/duell-verdun.webp) |
 
 ## Seitenwahl
 
 Mit **Seite** oder **Startseite** wechselst du auch das Motiv. An der
 Somme siehst du die Alliierten oder deutsche Soldaten, am Uschok-Pass
-die Truppen Österreich-Ungarns oder Russlands.
+die Truppen Österreich-Ungarns oder Russlands. Bei Verdun blickst du
+auf französischer Seite auf Souville und auf deutscher Seite auf Douaumont.
 
 | Deutsches Reich bei Beaumont-Hamel | Österreich-Ungarn am Uschok-Pass |
 | :---: | :---: |
@@ -85,7 +89,9 @@ Für den Kartentisch diente die [Lagekarte von Pozières vom 23. Juli 1916,
 Blatt 38](https://www.awm.gov.au/collection/C3416751) als historischer
 Anhaltspunkt. Die Karte und das Gruppenfoto sind frei gestaltet.
 
-Die 13 [Hintergründe](../Game/Workshop/Start) wurden für Redoubt mit
+Die beiden Verdun-Motive und das Kartenfoto entstanden mit dem
+[Blender-Skript](../art/verdun_menu.py) aus den eigenen Metal-Aufnahmen von
+Souville und Douaumont. Die 13 älteren [Hintergründe](../Game/Workshop/Start) wurden für Redoubt mit
 dem integrierten ImageGen-Werkzeug aus [Textvorgaben](../art/Startbilder.txt)
 ohne fremde Bildvorlagen erstellt. Die kleine Aufnahme auf dem Tisch
 zeigt jeweils die Spielvorschau der Karte. Die Mohnblüte ist eine eigene
