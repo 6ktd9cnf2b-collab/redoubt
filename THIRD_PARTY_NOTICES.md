@@ -55,8 +55,14 @@ und die Kompositionen von Redoubt gilt die Projektlizenz.
 Die acht Abschussgeräusche für MG und Artillerie (`Nest`, `Light`,
 `Field` und `Heavy` mit `Blue.wav` oder `Gold.wav`) und die drei
 Klänge am Uschok-Pass (`Mannlicher.wav`, `Mosin.wav` und
-`MountainGun.wav`) entstehen ohne
+`MountainGun.wav`) sowie `Lebel.wav`, `Gewehr98.wav`, `LeeEnfield.wav`
+und `French75.wav` entstehen ohne
 Fremdaufnahmen in [reports.py](art/reports.py). Sie stehen unter der MIT-Lizenz.
+
+Die Wind- und Holzgeräusche in `Front.ogg` wurden mit OpenAI Sound für
+Redoubt erzeugt. [atmosphere.py](art/atmosphere.py) verbindet sie zu einer
+Schleife mit den oben aufgeführten CC0-Effekten. Für die eigenen Beiträge
+gilt die Projektlizenz.
 
 ## Gelände, Bilder und Modelle
 

@@ -3,8 +3,13 @@ Die Dateinamen beziehen sich auf Game/Workshop/Ton.
 
 Nest, Light, Field und Heavy mit den Endungen Blue.wav und Gold.wav
 Mannlicher.wav, Mosin.wav und MountainGun.wav für den Uschok-Pass
-Die elf Abschussgeräusche stammen aus eigener Klangsynthese
+Lebel.wav, Gewehr98.wav, LeeEnfield.wav und French75.wav an der Westfront
+Die 15 Abschussgeräusche stammen aus eigener Klangsynthese
 mit art/reports.py. Für sie gilt die MIT-Lizenz von Redoubt.
+
+Front.ogg · leise Wind- und Holzgeräusche aus einem eigenen, mit OpenAI
+Sound erstellten Geräuschband, gemischt mit Blast2 und Distance1, 2 und 4
+(siehe unten). Bearbeitung mit art/atmosphere.py unter der Projektlizenz.
 
 Order1.wav bis Order5.wav · Befehlsbestätigungen
 Originale von Jeuwre auf Wikimedia Commons

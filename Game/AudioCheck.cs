@@ -99,6 +99,18 @@ public partial class Main
                     PlayingAt(Sound.Distance,toLeft),$"Abschuss · {kind} {side}");
                 source.Player.Stop();
             }
+            var rifle=new Piece(51,Redoubt.Side.Blue,Kind.Infantry,toLeft,100,LastAttack:view.Tick);
+            var volley=view with { Own=[rifle], Contacts=[], Impacts=[new(toLeft,center,Kind.Infantry,false)] };
+            ImpactsAt(volley,view);
+            Check(PlayingAt(Sound.Distance,toLeft) && !PlayingAt(Sound.Distance,center),"Gewehr am Schützen");
+            ResetSounds();
+            ImpactsAt(volley with { Own=[], Impacts=[new(center,center,Kind.Infantry,false)] },view);
+            Check(PlayingAt(Sound.Distance,center) && !PlayingAt(Sound.Distance,toLeft),"Unbekannte Schussrichtung");
+            ResetSounds();
+            Check(Sounds.Report(rifle,Verdun.Map).ResourcePath.EndsWith("/Lebel.wav") &&
+                Sounds.Report(rifle with { Kind=Kind.Field },Verdun.Map).ResourcePath.EndsWith("/French75.wav") &&
+                Sounds.Report(rifle with { Side=Redoubt.Side.Gold },Verdun.Map).ResourcePath.EndsWith("/Gewehr98.wav"),
+                "Verdun-Waffen");
             yaw=0;
             camera.Size=12;
             focus=new(center.X,0,center.Y);
@@ -135,7 +147,7 @@ public partial class Main
             if (Location.IsSerre)
             {
                 var gun=view.Own.First(p=>p.Kind==Kind.Field);
-                var report=Sounds.Report(gun,false);
+                var report=Sounds.Report(gun,Location);
                 EmitAt(Sound.Distance,toRight,report);
                 var nearby=await Measure();
                 ResetSounds();

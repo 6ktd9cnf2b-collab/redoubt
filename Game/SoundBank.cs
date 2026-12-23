@@ -16,6 +16,8 @@ internal sealed class SoundBank
     // Each surface has its own shuffle bag but shares the Steps fader.
     private readonly Dictionary<string,Variants> clips=[];
     private readonly Dictionary<(Kind,Redoubt.Side,bool),AudioStream> reports=[];
+    private AudioStream french75=null!, lebel=null!;
+    internal AudioStreamOggVorbis Ambience { get; private set; }=null!;
     private int sampleSurface;
     internal bool IsTest { get; }=OS.GetCmdlineUserArgs().Any(a=>a is "--abnahme" or "--bedienung" or
         "--wintertest" or "--freie-uebung" or "--sommetest" or "--spiele" or "--pakettest" or "--benchmark" or "--uebungskarten" or "--la-boisselle"
@@ -97,13 +99,21 @@ internal sealed class SoundBank
     internal void Prepare()
     {
         if (clips.Count!=0) return;
-        void LoadReport(Kind kind,Redoubt.Side side,string name,bool winter)
+        static AudioStream Mono(string name)
         {
             string path=$"res://Workshop/Ton/{name}.wav";
             if (GD.Load<AudioStream>(path) is not AudioStreamWav { Stereo:false } stream || stream.GetLength()<=0)
                 throw new InvalidOperationException($"Abschusston fehlt oder passt nicht · {path}");
-            reports.Add((kind,side,winter),stream);
+            return stream;
         }
+        void LoadReport(Kind kind,Redoubt.Side side,string name,bool winter) =>
+            reports.Add((kind,side,winter),Mono(name));
+        Ambience=GD.Load<AudioStreamOggVorbis>("res://Workshop/Ton/Front.ogg");
+        if (Ambience is not { Loop:true }) throw new InvalidOperationException("Frontschleife fehlt");
+        french75=Mono("French75");
+        lebel=Mono("Lebel");
+        LoadReport(Kind.Infantry,Redoubt.Side.Blue,"LeeEnfield",false);
+        LoadReport(Kind.Infantry,Redoubt.Side.Gold,"Gewehr98",false);
         foreach (var kind in Enum.GetValues<Kind>().Where(k=>k.Outpost()))
         foreach (var side in Enum.GetValues<Redoubt.Side>())
             LoadReport(kind,side,$"{kind}{side}",false);
@@ -134,7 +144,17 @@ internal sealed class SoundBank
     internal AudioStream Next(Sound id,char terrain='.') =>
         clips[id==Sound.Steps ? Surface(terrain) : id.ToString()].Next();
 
-    internal AudioStream Report(Piece source,bool winter) => reports[(source.Kind,source.Side,winter)];
+    internal AudioStream Report(Piece source,Scenario map)
+    {
+        if (map.IsVerdun && source.Side==Redoubt.Side.Blue)
+        {
+            if (source.Kind==Kind.Field) return french75;
+            if (source.Kind==Kind.Infantry) return lebel;
+        }
+        bool winter=map.IsWinter && (source.Kind==Kind.Infantry ||
+            source.Kind==Kind.Light && source.Side==Redoubt.Side.Blue);
+        return reports[(source.Kind,source.Side,winter)];
+    }
 
     internal AudioStream Sample(Sound id) => id==Sound.Steps ?
         Next(id,".=~"[sampleSurface++%3]) : Next(id);
