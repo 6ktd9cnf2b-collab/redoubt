@@ -71,7 +71,8 @@ und `French75.wav` entstehen ohne
 Fremdaufnahmen in [reports.py](art/reports.py). Sie stehen unter der MIT-Lizenz.
 
 Für die Mischung von `Front.ogg`, den Schritten auf Bohlen, Schutt und
-Schnee und den Einschlägen `Hit*.wav` entstanden mit OpenAI Sound eigene
+Schnee, den Einschlägen `Hit*.wav` und den Fluggeräuschen `ShellPass1.wav`
+und `BulletPass1.wav` entstanden mit OpenAI Sound eigene
 Geräuschbänder. [atmosphere.py](art/atmosphere.py) verbindet sie mit den
 oben aufgeführten CC0-Effekten. Die Zuordnung steht im Lizenzfenster und
 in den [Tonquellen](Game/Tonquellen.txt). Für die eigenen Beiträge gilt die

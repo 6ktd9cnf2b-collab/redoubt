@@ -11,7 +11,7 @@ public partial class Main
     // Offscreen Metal checks play warnings and spatial audio on the dummy bus.
     private readonly bool hasOutput=DisplayServer.GetName()!="headless" ||
         OS.GetCmdlineUserArgs().Any(a=>a is "--sommetest" or "--hangtest" or "--pozierestest" or "--abnahme") && RenderingServer.GetRenderingDevice()!=null;
-    private int heardUntil=-1, nextStep, nextGear, nextOrder;
+    private int heardUntil=-1, nextStep, nextGear, nextOrder, nextPass;
     private float tension,pressure;
     private AudioStreamPlayer ambience=null!;
     private MusicTrack music=null!;
@@ -40,7 +40,7 @@ public partial class Main
         music.Stop();
         ambience.Stop();
         heardUntil=-1;
-        nextStep=nextGear=nextOrder=0;
+        nextStep=nextGear=nextOrder=nextPass=0;
         speechDip=0;
         tension=pressure=0;
     }
@@ -93,7 +93,9 @@ public partial class Main
                 EmitAt(Sound.Loss,Location.Zones[i].Cell);
         }
         ImpactsAt(view,previous);
-        if (view.Tick<nextStep || camera.Size>=22 || Tactical) return;
+        if (camera.Size>=22 || Tactical) return;
+        Flybys(view);
+        if (view.Tick<nextStep) return;
         // A group moving together should not produce dozens of simultaneous steps.
         var movers=view.Own.Where(p=>p.Kind.GroundTroop() && !p.Underground(view.Tick) &&
             previous.Own.Any(old=>old.Id==p.Id && old.Cell!=p.Cell) && InField(Screen(p.Cell)))
@@ -112,6 +114,37 @@ public partial class Main
             nextStep=view.Tick+2;
             if (first!=null) break;
             first=cell;
+        }
+    }
+
+    private void Flybys(BattleView seen)
+    {
+        // Leave two of the five combat sources free for reports. Only use
+        // the trajectories already available to the player's renderer.
+        if (seen.Tick<nextPass || Sounds.Gain(Sound.Distance)<=0 ||
+            sources.Count(s=>s.Id==Sound.Distance && s.Player.Playing)>2) return;
+        foreach (var mark in seen.Shots(0))
+        {
+            if (mark.Direction.Y>=0) continue;
+            var at=new Cell(Mathf.RoundToInt(mark.Position.X),Mathf.RoundToInt(mark.Position.Z));
+            if (DistanceToFocus(at)>25) continue;
+            EmitAt(Sound.Distance,at,Sounds.ShellPass);
+            nextPass=seen.Tick+Battle.WarningTicks;
+            return;
+        }
+        foreach (var hit in seen.Impacts)
+        {
+            if (!Troops.Traced(hit) || hit.Kind==Kind.Biplane) continue;
+            var from=new Vector2(hit.From.X,hit.From.Y);
+            var line=new Vector2(hit.At.X,hit.At.Y)-from;
+            var listenerAt=new Vector2(focus.X,focus.Z);
+            float along=(listenerAt-from).Dot(line)/line.LengthSquared();
+            if (along is <.16f or >.84f || line.LengthSquared()<9) continue;
+            var closest=from+along*line;
+            if (closest.DistanceSquaredTo(listenerAt)>4) continue;
+            EmitAt(Sound.Distance,new(Mathf.RoundToInt(closest.X),Mathf.RoundToInt(closest.Y)),Sounds.BulletPass);
+            nextPass=seen.Tick+3;
+            return;
         }
     }
 

@@ -76,6 +76,25 @@ def materials():
             save(name, i, step, .60, .094)
 
 
+def flybys():
+    debris = read(SOURCE / "debris.wav")
+    # Fold the falling note into a rush of air. One sample, no runtime filters.
+    whistle = take(debris, 16.025, 1.055)
+    air = take(read(SOURCE / "wind-front.wav"), 1.3, 1.055)
+    swell = np.sin(np.linspace(0, np.pi, len(air)))**1.5
+    rush = peak(filtered(air, 250, 4800) * swell)
+    falling = .37*signal.resample_poly(whistle, 3, 4)
+    rumble = peak(filtered(air, 85, 900) * swell)
+    falling += signal.resample_poly(.92*rush + .67*rumble, 3, 4)
+    falling += .19*signal.resample_poly(whistle, 6, 5)[:len(falling)]
+    falling *= np.minimum(np.linspace(0, 3.2, len(falling)), 1)
+    falling[-samples(.11):] *= np.linspace(1, 0, samples(.11))
+    save("ShellPass", 0, falling, .54, .093)
+    snap = take(debris, 20.275, .27)
+    save("BulletPass", 0, snap, .46, .078)
+
+
 if __name__ == "__main__":
     front()
     materials()
+    flybys()

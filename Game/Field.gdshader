@@ -32,7 +32,9 @@ void vertex() {
     }
     int group = int(UV.y + .5);
     airframe = group == 4 || group == 5 ? 1. : 0.;
-    if (group == 7) fly_flag(VERTEX,NORMAL,dye.rg,1.);
+    if (group == 7) fly_flag(VERTEX,NORMAL,dye.rg,1.,wind_gust(MODEL_MATRIX[3].xz,TIME));
+    // Muzzle meshes use the same paint index as illuminated windows.
+    if (group == 13 || group == 18) finish = group == 13 ? 25. : 26.;
     if (group == 8 && open_windows) VERTEX = vec3(0.);
     if (group == 5) {
         mat2 spin = mat2(vec2(cos(swivel), sin(swivel)), vec2(-sin(swivel), cos(swivel)));
@@ -230,6 +232,14 @@ void fragment() {
         relief *= .13;
     } else if (m == 21) {
         fade *= .61 + .64 * grit + .21 * thread;
+    } else if (m == 25 || m == 26) {
+        // The modelling pass grades each ray from 1 at the bore to .37
+        // at the tip. Retain the amber fringe around the white-hot core.
+        float heat = smoothstep(.39,1.,dye.r);
+        vec3 core = m == 25 ? vec3(2.4,1.66,.86) : vec3(2.9,1.62,.66);
+        base *= .18;
+        EMISSION = mix(vec3(.86,.119,.012),core,heat*heat);
+        rough = .42;
     } else if (m == 22) {
         EMISSION = vec3(.67,.319,.082) * (1. - damage);
         rough = .38;

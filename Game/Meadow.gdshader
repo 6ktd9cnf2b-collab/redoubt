@@ -17,11 +17,9 @@ void vertex() {
     // Blender coordinates are centimetres. Wind only moves the tips sideways.
     bool scrub = UV.x>2.5;
     float height = smoothstep(0., scrub ? 47. : seeds ? 26. : 19., VERTEX.y);
-    float gust = sin(dot(root,vec2(1.94,.76)) + TIME * 1.76)
+    float gust = wind_gust(root,TIME)
                + .35 * sin(dot(root,vec2(-4.1,3.8)) + TIME * 4.);
-    vec3 sway = vec3(.91,0.,.38) * (gust + .46) * height * height;
-    VERTEX.x += dot(sway,normalize(MODEL_MATRIX[0].xyz));
-    VERTEX.z += dot(sway,normalize(MODEL_MATRIX[2].xyz));
+    VERTEX.xz += wind_offset(MODEL_MATRIX,(gust + .46) * height * height);
     // Clear vegetation displaced by a new shell crater, even in fog.
     fade = max(fade,smoothstep(.008,.025,abs(ground_at(root)-MODEL_MATRIX[3].y)));
     VERTEX *= 1. - fade;

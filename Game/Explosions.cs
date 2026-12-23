@@ -136,7 +136,7 @@ internal sealed partial class Troops
     // Keep only the second half of a burst, never an unseen firing position.
     private void UpdateRounds(BattleView view,BattleView? previous,float zoom)
     {
-        int count=0;
+        int count=0, halos=plumes.VisibleInstanceCount;
         if (previous!=null && previous.Tick!=view.Tick)
         {
             burstsInProgress.Clear();
@@ -150,6 +150,7 @@ internal sealed partial class Troops
         foreach (var hit in view.Impacts)
             if (Traced(hit)) Draw(hit,betweenTicks);
         rounds.VisibleInstanceCount=count;
+        if (halos!=plumes.VisibleInstanceCount) plumes.VisibleInstanceCount=halos;
         if (count>0) VisibleMotion=true;
 
         void Draw(Impact hit,float age)
@@ -170,6 +171,18 @@ internal sealed partial class Troops
             var direction=from.DirectionTo(target);
             if (direction==Vector3.Zero) return;
             if (mg) from+=direction*.384f;
+            else if (hit.Kind!=Kind.Biplane && !view.StandingHouse(hit.From))
+            {
+                // Start the tracer beyond the squad centre. Reuse the halo
+                // batch for a brief muzzle flash. Windows have their own light.
+                from+=direction*.34f;
+                if (age<.06f && zoom<22 && halos<plumes.InstanceCount)
+                {
+                    float flash=.18f*(1-Mathf.SmoothStep(.017f,.06f,age))*(1-Mathf.SmoothStep(15,22,zoom));
+                    plumes.SetInstanceTransform(halos,new Transform3D(Basis.FromScale(Vector3.One*flash),from));
+                    plumes.SetInstanceCustomData(halos++,new Color(0,0,-1,0));
+                }
+            }
             float width=Mathf.Clamp(zoom*.00145f,.008f,.041f)*(mg ? 1.35f : 1);
             float length=Mathf.Min(.115f,from.DistanceTo(target)*.043f)*Mathf.SmoothStep(0,.35f,t);
             var up=Mathf.Abs(direction.Y)>.99f ? Vector3.Right : Vector3.Up;

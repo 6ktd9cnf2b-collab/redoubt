@@ -17,6 +17,8 @@ internal sealed class SoundBank
     private readonly Dictionary<string,Variants> clips=[];
     private readonly Dictionary<(Kind,Redoubt.Side,bool),AudioStream> reports=[];
     private AudioStream french75=null!, lebel=null!;
+    internal AudioStream ShellPass { get; private set; }=null!;
+    internal AudioStream BulletPass { get; private set; }=null!;
     internal AudioStreamOggVorbis Ambience { get; private set; }=null!;
     private int sampleSurface;
     internal bool IsTest { get; }=OS.GetCmdlineUserArgs().Any(a=>a is "--abnahme" or "--bedienung" or
@@ -110,6 +112,8 @@ internal sealed class SoundBank
             reports.Add((kind,side,winter),Mono(name));
         Ambience=GD.Load<AudioStreamOggVorbis>("res://Workshop/Ton/Front.ogg");
         if (Ambience is not { Loop:true }) throw new InvalidOperationException("Frontschleife fehlt");
+        ShellPass=Mono("ShellPass1");
+        BulletPass=Mono("BulletPass1");
         french75=Mono("French75");
         lebel=Mono("Lebel");
         LoadReport(Kind.Infantry,Redoubt.Side.Blue,"LeeEnfield",false);

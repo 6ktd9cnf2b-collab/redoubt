@@ -1466,6 +1466,11 @@ auf dem Bus für Gefechtsgeräusche. `python3 art/reports.py` erzeugt die
 15 Monodateien ohne externe Aufnahmen. [Soundscape.cs](../Game/Soundscape.cs)
 nimmt die Schussposition nur aus den eigenen und den aufgeklärten Einheiten.
 Bei verdecktem MG bleibt der unbestimmte Trefferklang am sichtbaren Ziel.
+Für das Granatpfeifen verwendet `Flybys` nur die bereits in `BattleView.Shots`
+sichtbaren, sinkenden Geschosse. Ein Vorbeiflug einer Kugel setzt eine
+sichtbare Leuchtspur und eine nahe Passage am Hörpunkt voraus. Bei
+Kameragröße 22 und darüber oder auf der taktischen Karte entfallen beide
+Geräusche. Im Gefecht bleiben zwei der fünf Tonquellen für Abschüsse frei.
 
 Die nächste betroffene Einheit bestätigt einen geänderten Befehl. Bei
 einem Zugauftrag spricht der Zug. Bewegungsziele, Vorrücken,
@@ -2085,6 +2090,26 @@ lang die tatsächlich gezeichneten Bilder und die Simulationsschritte.
 Bei Fokusverlust, Kameraverschiebung oder falschem Spieltakt schlägt
 der Lauf fehl. `--anzeigetest` prüft den Wechsel aus dem Leerlauf bei
 Mausbewegung, Kamerasprung und einem Trupp, der ohne Eingabe losläuft.
+
+## Licht und Bewegung
+
+[Main.cs](../Game/Main.cs) legt Lichtfarbe, Dunst und Kontrast je Schauplatz
+fest. Änderungen an Schnee und Wetter bleiben davon unabhängig.
+[Weather.gdshaderinc](../Game/Weather.gdshaderinc) gibt Gras, Zweigen
+und Flaggen eine gemeinsame Böe in Richtung der Rauchdrift. Bei einer
+Drehung der Kamera bleibt die Richtung auf der Karte erhalten.
+[Uniform.gdshader](../Game/Uniform.gdshader) berechnet die Abnutzung
+in den ursprünglichen Modellkoordinaten. Mauerwerk bekommt je Standort
+einen festen Versatz für Putzschäden, Ruß und Feuchtigkeit.
+
+Ab 256 vorgegebenen Trichtern bündelt [TerrainModels.cs](../Game/TerrainModels.cs)
+die Ränder für die Übersicht ab Kameragröße 60 in Regionen von 48 statt
+8 Feldern pro Achse. Beide Gruppen enthalten dieselben Modelle und
+Transformationen. Spätere Einschläge bleiben in den veränderlichen Gruppen.
+`--benchmark --front --verdun` prüft das Umschalten in beide Richtungen.
+Das kurze Mündungsfeuer der Gewehre teilt sich die vorhandene Darstellung
+mit den Leuchtspuren. `--benchmark --effekte` prüft Blitz, Leuchtspur
+und Sichtschutz. `--benchmark --waffen` prüft die Geschütze und MG.
 
 ## Bildzeiten vergleichen
 

@@ -123,6 +123,14 @@ public partial class Main
             Aim();
             await Wait(.15);
             Check(listener!.IsCurrent() && Screen(toRight).X>FieldArea.GetCenter().X,"Hörpunkt rechts");
+            var crossing=volley with { Impacts=[new(toLeft,toRight,Kind.Infantry,false)] };
+            Flybys(crossing with { Impacts=[new(toRight,toRight,Kind.Infantry,false)] });
+            Check(!sources.Any(s=>s.Player.Playing),"Kein Vorbeiflug ohne bekannte Flugbahn");
+            Flybys(crossing);
+            Flybys(crossing);
+            Check(sources.Count(s=>s.Player.Playing && s.Player.Stream==Sounds.BulletPass)==1 &&
+                PlayingAt(Sound.Distance,center),"Ein Vorbeiflug am Hörpunkt");
+            ResetSounds();
             var beforeFlight=view;
             try
             {

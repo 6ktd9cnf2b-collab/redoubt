@@ -30,8 +30,8 @@ void operate_weapon(inout vec3 p, inout vec3 n, int part, float weight) {
         }
         if (part == 13) {
             vec3 tip = vec3(0.,.344,-.384);
-            float light = step(t,.3) * (.8 + .26 * sin(7.23 * floor(shot)));
-            p = tip + (p-tip)*light*10.;
+            float light = (1.-smoothstep(.16,.29,t)) * (.88 + .19 * sin(7.23 * floor(shot)));
+            p = tip + (p-tip)*light*vec3(7.5,7.5,9.);
         }
         if (part == 14) p.z += .008*kick*smoothstep(.22,.39,p.y);
         if (part == 15) p.x -= .014*sin(age*14.)*smoothstep(.19,.34,p.y);
@@ -45,11 +45,11 @@ void operate_weapon(inout vec3 p, inout vec3 n, int part, float weight) {
     if (part <= 19) {
         vec2 pivot = vec2(drift.z,-.033);
         if (part == 18) {
-            if (age < 0. || age > .118) {
+            if (age < 0. || age > .085) {
                 p = vec3(0.);
                 return;
             }
-            p = bore + (p-bore)*10.*(1.-smoothstep(.036,.118,age));
+            p = bore + (p-bore)*vec3(6.7,6.7,9.)*(1.-smoothstep(.023,.085,age));
         }
         if (part <= 17) {
             float recoil = smoothstep(0.,.074,age)-smoothstep(.084,.42,age);

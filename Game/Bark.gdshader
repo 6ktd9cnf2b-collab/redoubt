@@ -10,8 +10,8 @@ void vertex() {
     local = VERTEX;
     phase = dot(MODEL_MATRIX[3].xz,vec2(4.36,8.52));
     if (UV.x > 2.5) {
-        float breeze = sin(1.76*TIME+phase+VERTEX.y*3.);
-        VERTEX.xz += vec2(.007,.003) * breeze;
+        float breeze = wind_gust(MODEL_MATRIX[3].xz,TIME) + .28*sin(3.*TIME+phase+VERTEX.y*3.);
+        VERTEX.xz += wind_offset(MODEL_MATRIX,.0076*(breeze+.46));
     }
 }
 

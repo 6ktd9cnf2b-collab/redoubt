@@ -548,6 +548,8 @@ angehalten.
   Spuren den bisherigen Wert für **Fernes Gefecht**, auch bei Stummschaltung.
 - Über **Gefechtsgeräusche** hörst du auch Wind, knarrendes Holz und
   fernes Feuer. Diese Hintergrundgeräusche geben keine Stellungen preis.
+  In der Nähe hörst du vorbeifliegende Kugeln und das Pfeifen sinkender
+  Granaten, wenn ihre Flugbahn zu sehen ist.
   Bei sichtbaren Einschlägen ändern sich Klang und Farbe des Auswurfs
   je nach Untergrund, etwa auf Schnee, Kreide oder Mauerwerk.
 - Unter **Befehlsbestätigung** hörst du die Antworten der gewählten Seite,

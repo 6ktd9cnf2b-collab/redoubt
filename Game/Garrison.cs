@@ -60,7 +60,7 @@ internal sealed partial class Troops
         }
         model.Pulse = Mathf.MoveToward(model.Pulse,0,dt*4.5f);
         model.Raise = Mathf.MoveToward(model.Raise,firing ? 1 : 0,dt*8);
-        float flash = 1-Mathf.Abs(model.Pulse-.55f)*3.3f;
+        float flash = 1-Mathf.Abs(model.Pulse-.6f)*5.1f;
         if (firing && model.WindowTarget is Cell at && flash > 0)
         {
             if (model.Light == null)
