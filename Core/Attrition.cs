@@ -1,6 +1,8 @@
 namespace Redoubt;
 
-public sealed record Attrition(int Reserves,int Losses,int NextWave,bool Access,string Reason);
+public sealed record ChangeOfControl(int Tick,int Zone,Side Owner);
+public sealed record Attrition(int Reserves,int Losses,int NextWave,bool Access,string Reason,
+    int Changes,System.Collections.Immutable.ImmutableArray<ChangeOfControl> Recent);
 
 public partial record BattleView
 {
@@ -14,6 +16,15 @@ public sealed partial class Battle
     internal const string FortReserves="Verstärkung kommt über die Forts";
     private readonly int[] replacements, due=[WaveInterval,WaveInterval], fallen=[0,0];
     private string decision="";
+    private int changes;
+    private System.Collections.Immutable.ImmutableArray<ChangeOfControl> recent=[];
+
+    private void Taken(int zone,Side owner)
+    {
+        changes++;
+        if (recent.Length==3) recent=recent.RemoveAt(0);
+        recent=recent.Add(new(Tick,zone,owner));
+    }
 
     private IEnumerable<int> Entrances(Side side)
     {
@@ -27,7 +38,7 @@ public sealed partial class Battle
     }
 
     private Attrition Status(Side side) =>
-        new(replacements[(int)side],fallen[(int)side],WaveAt(side),Entrances(side).Any(),decision);
+        new(replacements[(int)side],fallen[(int)side],WaveAt(side),Entrances(side).Any(),decision,changes,recent);
 
     private void DeployVerdun()
     {
@@ -76,7 +87,7 @@ public sealed partial class Battle
 
     public string? Relieve(Side side,int zone,int number)
     {
-        if (fronts==null || zone is <0 or >=7 || Paused || Finished) return "Keine Ablösung möglich";
+        if (fronts==null || Rules.SwitchSides || zone is <0 or >=7 || Paused || Finished) return "Keine Ablösung möglich";
         var front=fronts[(int)side];
         if (front.Dispatch!=null || front.Relief!=null) return "Ablösung schon unterwegs";
         if (replacements[(int)side]==0) return "Reserve erschöpft";
@@ -157,7 +168,7 @@ public sealed partial class Battle
     private void AttritionStep()
     {
         UpdateFronts();
-        if (Tick==0) return;
+        if (Tick==0 || Rules.SwitchSides) return;
         if (control[0] is Side owner && control.All(s=>s==owner))
         {
             Finished=true;

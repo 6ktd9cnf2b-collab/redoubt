@@ -93,8 +93,19 @@ public partial class Lobby
     private void DrawKeys()
     {
         bool winter=game is { Location.IsWinter:true };
+        bool verdun=game is { Location.IsVerdun:true };
         bool online=game?.Connection!=null;
         var keys=allKeys && winter ? PassKeys(game!.Current.View.Own.Any(p=>p.Kind.Artillery())) : bindings;
+        if (verdun && allKeys)
+        {
+            string[] sites=["Schlüsselstellungen",..Verdun.Names.Select((name,i)=>$"Raute {(char)('A'+i)}|{name}"),
+                "Klick|Zum Ziel springen","Rechtsklick|Ziel einnehmen"];
+            string[] relief=["Nachschub und Ablösung","Tab halten|Lagekarte öffnen","Depot wählen|Munitionsweg auswählen",
+                "Umleiten|Zweiten Weg nutzen","Ablösen|Zug zum Fort zurückschicken","Umschalt + F|Trommelfeuer auf ein Feld"];
+            string[] actions=online || game!.Practice ? keys[5] :
+                [..keys[5].Where(k=>!k.StartsWith("F3|")),"F5|Verdun speichern"];
+            keys=[keys[0],keys[1],sites,relief,keys[4],actions];
+        }
         if (online && allKeys)
         {
             string[] sessionKeys=[..keys[5].Where(row=>row.Split('|')[0] is not ("F3" or "R" or "Leertaste" or "Esc")),
@@ -116,7 +127,7 @@ public partial class Lobby
         DialogArt.Fade(reference,new(o+new Vector2(626,0),new(84,90)),0,1,true);
         reference.DrawLine(o+new Vector2(0,90),o+new Vector2(1240,90),accent);
         DialogArt.Frame(reference,sheet);
-        Text(winter ? "REDOUBT     /     USCHOK 1915" : "REDOUBT     /     SOMME 1916",38,36,14,accent,true);
+        Text(verdun ? "REDOUBT     /     VERDUN 1916" : winter ? "REDOUBT     /     USCHOK 1915" : "REDOUBT     /     SOMME 1916",38,36,14,accent,true);
         reference.DrawString(dialogArt.Heading,o+new Vector2(37,74),allKeys ? "Tastenbelegung" : "Erste Handgriffe",
             HorizontalAlignment.Left,-1,35,light);
         reference.DrawRect(SwitchKeys,new Color("374746"));
@@ -139,7 +150,7 @@ public partial class Lobby
             Row(192,"Klick oder Rahmen ziehen",winter ? "Wähle Einheiten auf der Karte oder in der Seitenleiste." :
                 "Klick wählt einen Trupp, Doppelklick seinen ganzen Zug.");
             Row(236,"Rechtsklick oder Ctrl-Klick","Auch per Doppelklick aufs Feld. Rechts halten öffnet das Kreismenü.");
-            Row(280,game is { Location.Zones.Count:2 } ? "Rauten A und B" : "Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");
+            Row(280,verdun ? "Rauten A bis G" : game is { Location.Zones.Count:2 } ? "Rauten A und B" : "Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");
             if (game is { Practice:true, Location.TrenchVictory:true })
                 Row(324,"F3   ·   Seite wechseln","In der Planung erst „Weiter“ oder „Verwerfen“ wählen.");
             else Row(324,"Zielbuchstaben","Klicke die Raute an. Die Buchstaben sind keine Befehlstasten.");
@@ -174,6 +185,8 @@ public partial class Lobby
         }
         if (allKeys && !online) Text("R im Gefecht bestätigen, sonst sofort neu starten.",831,686,12,muted);
         Text(online ? "1 gegen 1   ·   Die Zeit läuft auch im Menü weiter. F2 regelt die Autonomie. Seitenwechsel und Neustart sind gesperrt." :
+            verdun ? game!.Practice ? "Verdun   ·   F3 wechselt die Seite. Freie Übung ohne Wertung und ohne Spielstände." :
+                "Verdun   ·   F5 speichert die Partie. Alle 15 Spielminuten sichert das Spiel automatisch. Über Gefecht → Spielstände setzt du sie fort." :
             winter && game!.Stage is { } stage ? stage.Name+"   ·   "+stage.Task(game.Player) :
             winter ? "Freie Übung   ·   Beide Seiten haben feste Trupps. Übe ohne Zeitlimit und Wertung. F2 regelt die Autonomie der Fußtrupps." :
             "Gelernte KI   ·   Aus lässt F2 unverändert. Ein nutzt das Modell für Gegner und freie Trupps auf Stufe 4. Automatisch / CPU / GPU in der Pause.",38,707,14,accent);

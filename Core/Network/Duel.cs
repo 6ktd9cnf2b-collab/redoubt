@@ -168,6 +168,19 @@ public sealed partial class Battle
             w.Write((int)run.Mission.Id); w.Write(run.Held); w.Write(run.Arrivals); w.Write(run.Lost);
             foreach (int id in run.ConvoyIds.Order()) CellValue(run.Waypoint(id)?.Cell);
         }
+        if (fronts!=null)
+        {
+            foreach (int hits in workHits) w.Write(hits);
+            for (int i=0;i<2;i++)
+            {
+                var line=fronts[i];
+                w.Write(replacements[i]); w.Write(fallen[i]); w.Write(due[i]);
+                w.Write(line.Focus); w.Write(line.Sent); w.Write(line.Switched);
+                w.Write(line.Dispatch ?? -1); w.Write(line.Relief ?? -1); CellValue(line.Home);
+                foreach (bool alt in line.Alternate) w.Write(alt);
+                foreach (int until in line.ClosedUntil) w.Write(until);
+            }
+        }
         w.Write(front?.Round ?? 0); w.Write(front?.Elapsed ?? 0);
         for (int i=0;i<control.Length;i++)
         {

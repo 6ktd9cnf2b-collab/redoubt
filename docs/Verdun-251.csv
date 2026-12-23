@@ -1,0 +1,9 @@
+seed,side,orders,seconds,contact,changes,frSpent,deSpent,frLoss,deLoss,frCutSeconds,deCutSeconds,longestQuietSeconds,outcome,reason,p95ms,maxMs
+1916,Blue,Normal,9288.5,3,307,900,900,910,924,142.25,231.25,65.75,Sieg,Deutsches Reich ohne einsetzbare Infanterie,8.190,127.135
+1916,Gold,Schwer,9225.25,3,154,868,900,844,923,29,450.5,56.25,Niederlage,Alle sieben Schlüsselstellungen gehalten,7.868,128.264
+23061916,Blue,Leicht,9388.75,3,334,900,900,908,924,66.5,173.75,89.25,Sieg,Deutsches Reich ohne einsetzbare Infanterie,7.395,127.676
+23061916,Gold,Normal,9264.25,3,300,900,900,924,914,158,27,46,Sieg,Frankreich ohne einsetzbare Infanterie,7.655,126.919
+251,Blue,Normal,9258.5,3,296,900,900,924,901,288.5,70.75,42.75,Niederlage,Frankreich ohne einsetzbare Infanterie,8.219,127.094
+252,Gold,Normal,9503.25,3,388,900,900,913,924,76.75,46,50.5,Niederlage,Deutsches Reich ohne einsetzbare Infanterie,7.812,127.359
+253,Blue,Schwer,9290,3,267,900,900,905,924,52.5,124,43,Sieg,Deutsches Reich ohne einsetzbare Infanterie,7.327,126.111
+254,Gold,Leicht,9182.75,3,298,900,900,924,880,257,13.25,56.75,Sieg,Frankreich ohne einsetzbare Infanterie,7.612,128.085

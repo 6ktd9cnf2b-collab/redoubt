@@ -49,7 +49,8 @@ public partial class Main
             if (Inspecting) return true;
             var group=Battle.SelectedPlatoon(view,session.Selection);
             bool cancel=i==1 && (view.FrontReport.Dispatch!=null || view.FrontReport.Relief!=null);
-            if (i==1 && !cancel && group==null) supplyNote="Zuerst einen Zug auswählen";
+            if (i==1 && Practice) supplyNote="Freie Übung ohne Ersatzwellen";
+            else if (i==1 && !cancel && group==null) supplyNote="Zuerst einen Zug auswählen";
             else if (i==2 && sectorIndex>=4) supplyNote="Depot nur in den Abschnitten A–D";
             else
             {
@@ -109,11 +110,11 @@ public partial class Main
         var line=report.Sectors[sectorIndex];
         float left=SectorRow(0).Position.X,top=PanelTop+433;
         void Row(string message,int index,Color ink) => Text(message,left,top+index*21,16,ink,maxWidth:360);
-        Row($"Reserve {status.Reserves}    ·    Verluste {status.Losses}",0,Ivory);
+        Row(Practice ? "Freie Übung" : $"Reserve {status.Reserves}    ·    Verluste {status.Losses}",0,Ivory);
         string wave=status.Reserves==0 ? "erschöpft" : !status.Access ? "abgeschnitten" :
             report.Dispatch is int z && !report.Sectors[z].Open ? "wartet" :
             view.Own.Count(p=>p.Kind.Captures())>=48 ? "Linie voll" : Seconds(status.NextWave);
-        Row($"Ersatz {wave}"+(report.Dispatch is int d ? $"   ·   Ablösung {Letter(d)}" : ""),1,Ivory);
+        Row(Practice ? "Keine Ersatzwellen" : $"Ersatz {wave}"+(report.Dispatch is int d ? $"   ·   Ablösung {Letter(d)}" : ""),1,Ivory);
         string due=report.Arrival is int tick ? Seconds(tick) : "wartet";
         Row($"Munition {view.Ammunition}/{Battle.MaxAmmunition}   ·   {PathOf(report.Line)}   ·   {due}",2,Brass);
         Row($"Weg {PathOf(line)}   ·   +{line.Delay/Battle.TicksPerSecond} s   ·   "+(line.Alternative ? "Umleitung frei" : "kein Umweg"),3,Ivory);
@@ -129,11 +130,12 @@ public partial class Main
             var rect=FrontButton(i);
             bool enabled=i switch
             {
-                1=>selected!=null || report.Dispatch!=null || report.Relief!=null,
+                1=>!Practice && (selected!=null || report.Dispatch!=null || report.Relief!=null),
                 2=>sectorIndex<4 && line.Open,
+                0=>NearbyPlatoon()!=null,
                 _=>line.Alternative
             };
-            var color=i==0 || !Inspecting && enabled ? Ivory : Muted;
+            var color=(i==0 || !Inspecting) && enabled ? Ivory : Muted;
             Frame(rect,color);
             Text(labels[i],rect.GetCenter().X,rect.GetCenter().Y+6,16,color,true);
         }

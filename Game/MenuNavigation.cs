@@ -11,7 +11,7 @@ public partial class Lobby
 {
     // The full overview also hosts the exercise book. Both views use the
     // same scenario, progress, options and Launch path.
-    private enum Page { Overview, Home, Battle, Duel, Campaigns, Missions, Practice, Setup, Options, Intro, Quit, JournalSites, Journal, Variants, VerdunSides }
+    private enum Page { Overview, Home, Battle, Duel, Campaigns, Missions, Practice, Setup, Options, Intro, Quit, JournalSites, Journal, Variants, VerdunLoads }
     private Page page, optionsFrom;
     private bool duel;
     private int pendingSize;
@@ -39,7 +39,7 @@ public partial class Lobby
         switch (page)
         {
             case Page.Home: break;
-            case Page.VerdunSides: ShowPage(Page.Battle); break;
+            case Page.VerdunLoads: ShowPage(Page.Battle); break;
             case Page.Variants:
                 if (variantsFrom==Page.Overview) Overview();
                 else ShowPage(variantsFrom);
@@ -81,10 +81,7 @@ public partial class Lobby
                 new("Beenden",()=>ShowPage(Page.Quit))
             ],Tools),
             Page.Battle or Page.Duel or Page.Practice=>MapList(next),
-            Page.VerdunSides=>new(Motif.Meldeblock,[
-                new("Frankreich",()=>StartVerdun(Side.Blue),"Die Höhen vor Souville verteidigen"),
-                new("Deutsches Reich",()=>StartVerdun(Side.Gold),"Von Douaumont und Vaux vorstoßen")
-            ],[BackItem],"Verdun · 23. Juni 1916","Zermürbung · Ohne Zeitlimit · Noch ohne Speichermenü"),
+            Page.VerdunLoads=>VerdunMenu(),
             Page.Campaigns=>CampaignList(),
             Page.JournalSites=>JournalSites(),
             Page.Journal=>JournalList(),
@@ -127,13 +124,6 @@ public partial class Lobby
         Overview();
     }
 
-    private void StartVerdun(Side army)
-    {
-        SetMode(0);
-        SetSide(army);
-        Launch(null,verdun:true);
-    }
-
     private MenuPage MapList(Page list)
     {
         bool free=list==Page.Practice;
@@ -155,7 +145,7 @@ public partial class Lobby
             Photo:previews[i],Caption:map.Name+" · "+(map.IsWinter ? "Winter 1915" : map.Date),
             Tip:map.Introduction)).ToArray();
         return new(Motif.Meldeblock,rows,free ? [BackItem,new("Übungsheft",OpenBook)] :
-            list==Page.Battle ? [BackItem,new("Verdun 1916",()=>ShowPage(Page.VerdunSides)),new("Kampagnen",()=>ShowPage(Page.Campaigns))] :
+            list==Page.Battle ? [BackItem,new("Spielstände",()=>ShowPage(Page.VerdunLoads)),new("Kampagnen",()=>ShowPage(Page.Campaigns))] :
             [BackItem,new("Kampagnen",()=>ShowPage(Page.Campaigns))],
             free ? "Freie Übung" : list==Page.Duel ? "1 gegen 1" : "Gefecht",
             free ? "Beide Seiten führen oder B gegen die KI halten" : list==Page.Duel ? "Karte für die Einladung wählen" : "Somme, Verdun und Karpaten · Karte wählen");
@@ -196,6 +186,7 @@ public partial class Lobby
     internal static Motif Artwork(Scenario site)
     {
         // Exercises and the journal derive new scenarios from the same terrain.
+        if (site.IsVerdun) return Motif.Verdun;
         if (site.IsWinter) return Motif.Karpaten;
         if (site.IsSerre) return Motif.Serre;
         if (site.IsPozieres) return Motif.Pozieres;
@@ -207,7 +198,10 @@ public partial class Lobby
 
     private static int Step(int current,int delta,int count) => (current+delta+count)%count;
 
-    private string MatchOrder => Offer.Mission is { } m ? $"{m.Task(side)} Zeitlimit {m.Limit} s." :
+    private string MatchOrder => Map.IsVerdun ?
+        "Sieben Orte halten oder Gegner erschöpfen.\n2–3 Stunden ohne Zeitlimit.\n"+
+            (duel ? "1 gegen 1 ohne Spielstände." : "Sichern mit F5 und alle 15 Min. automatisch.") :
+        Offer.Mission is { } m ? $"{m.Task(side)} Zeitlimit {m.Limit} s." :
         SelectedMode==DuelMode.Front ? "Halte den markierten Graben länger als der Gegner. Gewinne zwei Runden." :
         SelectedMode==DuelMode.Trenches ? $"Besetze die Gräben und sammle als Erster {Battle.VictoryScore} Punkte." :
         "Zerstöre das gegnerische Hauptquartier und schütze dein eigenes.";
@@ -251,6 +245,7 @@ public partial class Lobby
             Add("Mission",Stage.Name,Unlocked==0 ? null : d=>missionIndex=Step(missionIndex,d,Unlocked+1),
                 Unlocked==0 ? "Ein Sieg öffnet die nächste Mission." : "Freigeschaltete Mission wählen");
         }
+        else if (Map.IsVerdun) Add("Spielart",GameType(SelectedMode),null);
         else if (!campaign)
         {
             int[] modes=Map.IsWinter ? [1,3] : [0,1,3];
@@ -273,7 +268,7 @@ public partial class Lobby
         Add("Autonomie",defaultAutonomy.Title(),d=>defaultAutonomy=(Autonomy)Step((int)defaultAutonomy,d,autonomy.Length),
             autonomy[(int)defaultAutonomy].TooltipText);
 
-        if (!Map.IsWinter) settings.Add(RulesItem(MatchRules));
+        if (!Map.IsWinter && !Map.IsVerdun) settings.Add(RulesItem(MatchRules));
         string launch=duel ? "Netzwerk" : campaign ? "Mission starten" : practice ? "Übung starten" : "Partie starten";
         string order=Drill>=0 ? PracticeDescription :
             practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
@@ -305,7 +300,7 @@ public partial class Lobby
                 mission.Id==Chapter.Withdrawal ? "FEB." : "JAN.",Start:startItem,Army:side);
         }
         string series=practice ? "FREIE ÜBUNG" : campaign ? $"DIE SOMME · {missionIndex+1}/{Missions.Count}" :
-            duel ? "1 GEGEN 1" : "AN DER SOMME";
+            duel ? "1 GEGEN 1" : Map.IsVerdun ? "DIE MAAS" : "AN DER SOMME";
         return new(Artwork(campaign ? Map : Practice.Maps[location]),settings.ToArray(),Footer("Details"),
             Map.Name,Map.Date,series,Map.Unit(side),order,startItem,Army:side);
     }

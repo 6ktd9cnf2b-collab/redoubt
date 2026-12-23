@@ -12,7 +12,7 @@ public partial class Lobby
     private int Drill => practice && !book ? practiceSetup-Layouts : -1;
     private bool RollingSetup => Drill==0;
     private bool ContestSetup => Drill is 3 or 4;
-    private int PracticeCount => Layouts+Drills.Length;
+    private int PracticeCount => Practice.Maps[location].IsVerdun ? 1 : Layouts+Drills.Length;
     private Button duelBack=null!;
     private readonly Button[] practiceSetups = new Button[Math.Max(2,CampaignMission.Winter.Count)+Drills.Length];
     private readonly TextureButton[] thumbnails = new TextureButton[Practice.Maps.Count];
@@ -41,7 +41,7 @@ public partial class Lobby
             for (int j=0;j<layouts.Count;j++)
                 if (layouts[j]==map)
                     return (i,j);
-            if (FieldExercises.For(Practice.Maps[i]).Sections==map) return (i,0);
+            if (!Practice.Maps[i].IsVerdun && FieldExercises.For(Practice.Maps[i]).Sections==map) return (i,0);
         }
         throw new InvalidOperationException($"Übungskarte fehlt für {map.Name}");
     }
@@ -62,7 +62,7 @@ public partial class Lobby
             var image=new TextureButton
             {
                 TextureNormal=previews[i], IgnoreTextureSize=true, StretchMode=TextureButton.StretchModeEnum.Scale,
-                Position=new(46+266*(i%2),180+150*(i/2)), Size=new(255,75),
+                Position=new(46+266*(i%2),174+108*(i/2)), Size=new(255,60),
                 MouseDefaultCursorShape=CursorShape.PointingHand, FocusMode=FocusModeEnum.None
             };
             image.Pressed+=()=>{ Choose(index); places[index].GrabFocus(); };
@@ -88,7 +88,8 @@ public partial class Lobby
         bool tiles=UseTiles;
         duelBack.Visible=duel;
         foreach (var b in modes) b.Visible=!duel || b==exercise;
-        policyMenu.Root.Visible=!duel && (book || !Map.IsWinter);
+        modes[0].Text=!book && Map.IsVerdun ? "Zermürbung" : "HQ-Gefecht";
+        policyMenu.Root.Visible=!duel && (book || !Map.IsWinter && !Map.IsVerdun);
         for (int i=0;i<places.Length;i++)
         {
             var place=places[i];
@@ -98,8 +99,8 @@ public partial class Lobby
             // The original Somme overview has pins for just the first two sites.
             if (tiles)
             {
-                place.Position=thumbnails[i].Position+new Vector2(0,77);
-                place.Size=new(255,45);
+                place.Position=thumbnails[i].Position+new Vector2(0,62);
+                place.Size=new(255,40);
             }
             else
             {
@@ -133,7 +134,9 @@ public partial class Lobby
             "Beide Seiten führen   ·   Ohne Gegner, Zeitlimit und Wertung",46,625,16,ink);
     }
 
-    private string PracticeDescription => ContestSetup ?
+    private string PracticeDescription => Map.IsVerdun ?
+        "Erkunde die sieben Stellungen. Wähle mit Tab die Wege für den Nachschub und wechsle mit F3 die Seite. Ohne Wertung und ohne Spielstände." :
+        ContestSetup ?
         $"Halte B 30 Sekunden gegen den Computer ({difficulty}). Drei Züge je Seite. Diese Übung verändert keine Kampagnensterne." :
         Map.IsHollow ?
         "Schicke einen Sanitäter über den offenen Hang oder durch die Mulde. Vergleiche Marschzeit und Sicht vom markierten Posten." :

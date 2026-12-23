@@ -1,5 +1,8 @@
 using Redoubt;
 
+if (args is ["--verdun-datei"]) { VerdunSaveChecks.Run(); return; }
+if (args is ["--verdun-spaet",var lateSeed,var lateSide]) { VerdunSaveChecks.Late(int.Parse(lateSeed),Enum.Parse<Side>(lateSide)); return; }
+if (args is ["--verdun-bilanz",var seedText,var army,var orders]) { VerdunTrial.Run(int.Parse(seedText),Enum.Parse<Side>(army),Enum.Parse<Difficulty>(orders)); return; }
 if (args is ["--verdun-beschuss"]) { FrontChecks.Stress(); return; }
 if (args is ["--verdun-taktik"]) { FrontChecks.Trial(); return; }
 if (args is ["--verdun-front"]) { FrontChecks.Run(); return; }
@@ -263,6 +266,7 @@ SommeChecks.Run();
 VerdunChecks.Run();
 FrontChecks.Run();
 RecordedChecks.Run();
+VerdunSaveChecks.Run();
 SerreChecks.Run();
 FieldPlannerChecks.Run();
 FieldChecks.Run();

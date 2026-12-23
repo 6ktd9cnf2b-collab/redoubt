@@ -25,6 +25,7 @@ public partial class Lobby
             {
                 Choose(i);
                 var site=Map;
+                if (site.IsVerdun) continue;
                 variants=default;
                 ShowPage(Page.Setup);
                 Pick("Regeln");

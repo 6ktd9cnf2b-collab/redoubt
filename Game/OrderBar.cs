@@ -594,6 +594,9 @@ public partial class Main
         }
         if (AmmunitionArea.HasPoint(cursor))
             return AmmunitionHint;
+        if (SupplyPlate.HasPoint(cursor) && view.VerdunStatus is { } status)
+            return Practice ? "Nachschub   ·   Freie Übung ohne Ersatzwellen" :
+                $"Nachschub   ·   Reserve {status.Reserves}   ·   Verluste {status.Losses}   ·   Tab für die Lagekarte";
         if (SupplyPlate.HasPoint(cursor))
             return view.UnlimitedSupply ? "Nachschub unbegrenzt" :
                 $"Nachschub   ·   {view.Supply} verfügbar   ·   +{view.Income} pro Sekunde";

@@ -97,7 +97,8 @@ public partial class Main : Node3D
         bool benchmark = args.Contains("--benchmark");
         bool scripted = benchmark || args.Any(a=>a is "--bedienung" or "--abnahme" or "--pakettest" or "--serretest" or "--gefechtstest"
             or "--variantentest" or "--la-boisselle" or "--uebungskarten" or "--freie-uebung" or "--beendentest");
-        if (Connection!=null)
+        if (Loaded!=null) session=Loaded;
+        else if (Connection!=null)
             StartNetwork(Connection);
         else if (Exercise!=null)
             session = new Session(Exercise);
@@ -107,7 +108,8 @@ public partial class Main : Node3D
             {
                 if (benchmark && args.Contains("--front") && (args.Contains("--grossversuch") || args.Contains("--vergleichsfeld")))
                     return LargeTrial.Create(Location,args.Contains("--doppelt") ? 48 : 24);
-                if (Location.IsVerdun) return new Battle(Location,23061916);
+                if (Location.IsVerdun) return Practice ? Redoubt.Practice.Create(Location,1916) :
+                    new Battle(Location,args.Contains("--verdun-lang") ? 1916 : scripted ? 23061916 : System.Random.Shared.Next());
                 if (Location.IsJournal) return Battle.JournalBattle(Checkpoint,Location);
                 if (args.Contains("--hangtest")) return Redoubt.Practice.SerreAscent();
                 if (Comparison!=null || Stage?.Training==true) return Stage!.Create(InitialSide,1916,Comparison=='A' || FixedPlan);
@@ -206,8 +208,25 @@ public partial class Main : Node3D
         SetupPolicy();
         ResizeCamera();
         FocusExercise();
+        if (SavedSlot!=null)
+        {
+            RestoreView(SavedSlot.Camera);
+            landscape.Update(view);
+        }
+        else if (CanSave)
+        {
+            // Pay the serializer's one-time metadata cost while opening the
+            // briefing, before the first automatic save during combat.
+            session.SaveVerdun(Viewpoint,DateTimeOffset.UnixEpoch);
+        }
         troops.Update(view, false, 0, camera.Size);
         ShowActions();
+        if (SavedSlot!=null)
+        {
+            if (SavedSlot.Camera.Tactical) tabSeconds=.3;
+            lastSavedAt=SavedSlot.Saved;
+            lastSave=session.SaveVerdun(Viewpoint,lastSavedAt);
+        }
         if (benchmark && !args.Contains("--kontextleiste"))
         {
             actions.Hide();
@@ -271,7 +290,8 @@ public partial class Main : Node3D
             ActionButton("Befehle planen",BeginPlan);
         if (view.Finished && Exercise==null)
             ActionButton("Schlachtfeld", InspectRuins);
-        if (!session.Ended && !briefing) ActionButton("Ton   F4",()=>OpenSound?.Invoke());
+        if (CanSave && !briefing) ActionButton("Speichern",SaveChoices);
+        else if (!session.Ended && !briefing) ActionButton("Ton   F4",()=>OpenSound?.Invoke());
         if (Exercise==null && Stage==null && !Location.IsJournal)
             ActionButton("Beenden", () => Quit?.Invoke());
         actions.GetChild<Button>(0).GrabFocus();
@@ -329,6 +349,7 @@ public partial class Main : Node3D
     private void ResetAttempt()
     {
         if (!Location.IsWinter && !Location.IsVerdun) Policy.Bind(session.Match);
+        lastSave=null;
         slow = false;
         recordMessage = "";
         MarchTrials=null;
@@ -473,6 +494,7 @@ public partial class Main : Node3D
 
     public override void _Process(double delta)
     {
+        if (fileDialog!=null) return;
         CheckResult();
         if (heldOrder!=null && !WheelOpen)
         {
@@ -532,6 +554,7 @@ public partial class Main : Node3D
                 foreach (var group in selected)
                     if (view.Platoons.Any(g=>g.Identity==group.Identity))
                         session.Selection.UnionWith(view.Members(group.Number).Select(p=>p.Id));
+                AutoSave();
                 if (session.PlanFeedback is string feedback) Notify(feedback);
                 if (duel!=null) RefreshNetworkPanels(previous);
                 if (Location.TrenchVictory)
@@ -783,6 +806,12 @@ public partial class Main : Node3D
 
     public override void _UnhandledInput(InputEvent input)
     {
+        if (fileDialog!=null) return;
+        if (CanSave && input is InputEventKey { Pressed:true,Echo:false,Keycode:Key.F5 })
+        {
+            SaveChoices();
+            return;
+        }
         if (SoundOpen || tabSeconds!=null && TacticalInput(input)) return;
         if (PlannerOpen)
         {

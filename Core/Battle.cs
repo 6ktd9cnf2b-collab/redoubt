@@ -53,10 +53,10 @@ public sealed partial class Battle
         : this(map,seed,practice,practice ? Practice.Starts(map,setup) :
             map.WinterExercise ? map.Starts.Where(p=>p.Kind==Kind.HQ) : map.Starts)
     {
+        if (map.IsVerdun) { DeployVerdun(); return; }
         if (!practice)
         {
-            if (map.IsVerdun) DeployVerdun();
-            else if (map.WinterExercise) DeployPlatoons();
+            if (map.WinterExercise) DeployPlatoons();
             return;
         }
         if (map.IsWinter) PrepareWinter(CampaignMission.Winter[setup].Id);
@@ -76,16 +76,17 @@ public sealed partial class Battle
         // must never consume randomness from combat or terrain.
         Seed = seed;
         earlySpecialists = (seed & 1)==0;
-        incidents = new Random(seed);
-        medicalRoll = new Random(seed ^ 0x741d);
-        coverRoll = new Random(seed ^ 0xC0DE);
-        movingRoll = new Random(seed ^ 0x2851);
-        bayonetRoll = new Random(seed ^ 0x4B19);
-        ambushRoll = new Random(seed ^ 0x26B3);
-        visualRoll = new Random(seed ^ 0x5E71);
-        grenadeRoll = new Random(seed ^ 0x37A1);
-        lineRoll = new Random(seed ^ 0x41F3);
-        scatter = new Random(seed ^ 0x564f);
+        Random Stream(int value) => map.IsVerdun ? new CountedStream(value) : new Random(value);
+        incidents = Stream(seed);
+        medicalRoll = Stream(seed ^ 0x741d);
+        coverRoll = Stream(seed ^ 0xC0DE);
+        movingRoll = Stream(seed ^ 0x2851);
+        bayonetRoll = Stream(seed ^ 0x4B19);
+        ambushRoll = Stream(seed ^ 0x26B3);
+        visualRoll = Stream(seed ^ 0x5E71);
+        grenadeRoll = Stream(seed ^ 0x37A1);
+        lineRoll = Stream(seed ^ 0x41F3);
+        scatter = Stream(seed ^ 0x564f);
         Map = map;
         Rules = rules;
         if (map.IsWinter) weather=new(seed,Chapter.PassAttack);
@@ -98,7 +99,7 @@ public sealed partial class Battle
         control = new Side?[map.Zones.Count];
         captures = new CaptureState[map.Zones.Count];
         points = [new int[map.Zones.Count],new int[map.Zones.Count]];
-        if (Map.IsVerdun) fronts=[new(Side.Blue),new(Side.Gold)];
+        if (Map.IsVerdun) { fronts=[new(Side.Blue),new(Side.Gold)]; allocation=[]; }
         foreach (var start in starts)
             Add(start.Side, start.Kind, start.Cell, 0);
         OrganizeGuns();
@@ -120,6 +121,7 @@ public sealed partial class Battle
                 ? Map.Headquarters(side).Opposite : null,
             Flight = kind == Kind.Biplane ? Flight.Parked(Map.Board, cell) : null
         });
+        allocation?.Add(nextId);
         nextId++;
     }
 
@@ -1125,6 +1127,7 @@ public sealed partial class Battle
             if (Map.IsVerdun && victim.Kind.Captures()) fallen[(int)victim.Side]++;
             RemoveTraining(victim);
             pieces.Remove(victim.Id);
+            allocation?.Add(~victim.Id);
             LostMember(victim);
             medicalContacts.Remove(victim.Id);
             foreach (var medic in pieces.Values)

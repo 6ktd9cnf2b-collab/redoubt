@@ -13,7 +13,7 @@ internal sealed record MenuPage(TitleScreen.Motif Picture, MenuItem[] Rows, Menu
 
 internal partial class TitleScreen : TextureRect
 {
-    internal enum Motif { Meldeblock, Somme, Pozieres, LaBoisselle, Longueval, Serre, Karpaten }
+    internal enum Motif { Meldeblock, Somme, Pozieres, LaBoisselle, Longueval, Serre, Karpaten, Verdun }
     internal Motif Picture => page.Picture;
     private const string Folder="res://Workshop/Start/";
     private readonly Control print=new() { MouseFilter=MouseFilterEnum.Ignore };
@@ -182,7 +182,11 @@ internal partial class TitleScreen : TextureRect
         {
             if (Home) return new(51,180+index*62,422,62);
             if (index==StartIndex) return new(48,545,432,66);
-            if (index>=page.Rows.Length) return new(48+(index-page.Rows.Length)*216,535,216,83);
+            if (index>=page.Rows.Length)
+            {
+                float width=432f/(FooterStart-page.Rows.Length);
+                return new(48+(index-page.Rows.Length)*width,535,width,83);
+            }
             float height=286f/page.Rows.Length;
             return new(48,240+index*height,432,height);
         }
@@ -273,8 +277,8 @@ internal partial class TitleScreen : TextureRect
         Text(roman,page.Start!.Text+"  →",109,p.Y+11,36,selected==StartIndex ? brass : ivory,370,false);
         Rule(56,486,692,new("e8bd7c99"));
         Footer(roman,22,ivory,brass);
-        Text(script,"Somme, 1916",1102,739,30,new("19120fb0"),250);
-        Text(script,"Somme, 1916",1100,737,30,ivory,250);
+        Text(script,Picture==Motif.Verdun ? "Verdun, 1916" : "Somme, 1916",1102,739,30,new("19120fb0"),250);
+        Text(script,Picture==Motif.Verdun ? "Verdun, 1916" : "Somme, 1916",1100,737,30,ivory,250);
     }
 
     private void PaintPhoto()
@@ -348,7 +352,7 @@ internal partial class TitleScreen : TextureRect
                 for (int i=page.Rows.Length;i<FooterStart;i++)
                 {
                     var p=Row(i).GetCenter();
-                    Text(typewriter,entries[i].Text,p.X,p.Y+7,21,i==selected ? carmine : graphite,210);
+                    Text(typewriter,entries[i].Text,p.X,p.Y+7,21,i==selected ? carmine : graphite,Row(i).Size.X-5);
                     if (i==selected) Rule(p.X-65,p.X+65,p.Y+15,carmine,2);
                 }
             }

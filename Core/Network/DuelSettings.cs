@@ -3,7 +3,7 @@ using System.Collections.Immutable;
 namespace Redoubt;
 
 // Stable wire values. Locations follow Practice.Maps (append only).
-public enum DuelMode { Headquarters, Trenches, Front, PassAttack, Supply, Withdrawal }
+public enum DuelMode { Headquarters, Trenches, Front, PassAttack, Supply, Withdrawal, Verdun }
 
 // The offer contains only choices the host is entitled to make.
 public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
@@ -19,6 +19,7 @@ public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
     {
         if (location<0 || location>=Practice.Maps.Count) return [];
         var site=Practice.Maps[location];
+        if (site.IsVerdun) return [DuelMode.Verdun];
         if (site.IsWinter) return winter;
         return Practice.Variants(site).Count>1 ? sections : headquarters;
     }
@@ -45,7 +46,7 @@ public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
     internal void Validate()
     {
         if (!Modes(Location).Contains(Mode) || !Enum.IsDefined(Host) ||
-            !Options.Valid(false)) throw new InvalidDataException();
+            Mode==DuelMode.Verdun && Options!=default || !Options.Valid(false)) throw new InvalidDataException();
     }
 
     internal byte[] Encode()
@@ -76,6 +77,7 @@ public sealed partial class Battle
         var mission=settings.Mission;
         var rules=BattleRules.Regular with { Computer=false, Score=mission==null };
         var battle=new Battle(map,seed,rules,mission?.WinterStarts() ?? map.Starts);
+        if (map.IsVerdun) battle.DeployVerdun();
         if (settings.Mode==DuelMode.Front) battle.front=new();
         // Both machines simulate the same column. Only the HUD changes sides.
         if (mission!=null) battle.BeginCampaign(mission,Side.Blue,duel:true);

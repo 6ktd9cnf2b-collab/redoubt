@@ -204,7 +204,7 @@ Die Verfügbarkeit eines Digitalisats ist keine Lizenz zur Weitergabe.
   werden nur eingetroffene Trupps. Rückzug und Zusammenlegen ändern das
   Konto nicht. Mit dem letzten rückwärtigen Fort geht der Zugang verloren.
   Seine Rückeroberung gibt den Nachschub wieder frei. Blockierte Eintrittsfelder
-  kosten keine Trupps. Die Zahlen sind erste Testwerte für #251.
+  kosten keine Trupps. Die Vergleichsläufe für #251 verwenden diese Werte.
 
 Beispiel für einen Gegenangriff bei 4 zu 3. Fällt Douaumont, bleibt
 Vaux als deutscher Zugang. Verlässt der Gegner das Werk, behält er es
@@ -327,12 +327,21 @@ endet mit der Zerstörung des Werks.
 
 ## Spielen und nachprüfen
 
-Im Hauptmenü **Gefecht → Verdun 1916 → Frankreich oder Deutsches Reich**
+Im Hauptmenü **Gefecht → Verdun → Seite**
 wählen. Die Rauten A–G zeigen Besitz, Gegenwehr und Restzeit an. Die
 Reserveanzeige rechts nennt die nächste Ablösung oder den fehlenden Zugang.
 Der Computer schickt seine Züge an die vier vorderen Abschnitte und
 sichert anschließend die Nachschubwege. Zeit und Verluste stehen im
-Schlussbericht. Das Speichermenü folgt mit #249.
+Schlussbericht zusammen mit den letzten drei Besitzwechseln.
+
+Für #249 und #250 hat der Auftraggeber die automatische Sicherung alle
+15 Spielminuten auf einem eigenen Platz und das Duell ohne Spielstände
+gewählt. Zwei manuelle Plätze erlauben getrennte Zwischenstände.
+Die [Bedienung](Spielhandbuch.md#zermürbung-bei-verdun) gilt für beide
+Seiten. Das Übungsgelände hat dieselben sieben Ziele, jedoch keine
+Ersatzwellen und keine Wertung. Die bisherigen Ortsnummern 0–5 bleiben
+erhalten. Verdun erhält im Katalog und im Duell die Nummer 6.
+Die [Schlussprüfung](Abnahme.md#verdun--abschluss) enthält die Messwerte.
 
 Der Spielkern prüft die Routen von beiden Gefechtsständen zu allen sieben
 Zielen, Höhenverdeckung, Umwege bei belegtem Tor und den Kartenrand.

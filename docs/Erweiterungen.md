@@ -2250,14 +2250,33 @@ der Spielkern. `SupportSector` und `Divert` übergeben den nullbasierten
 Abschnitt in `Value`. `Relieve` trägt die Zugnummer in `Value` und den
 Abschnitt in `Option`. `CancelRelief` beendet die Anforderung. Alle vier
 Befehle laufen über `Session.Submit` und werden außerhalb Verduns abgewiesen.
-Die Spielstände für Verdun benötigen Regelversion 2. Die übrigen Karten
-behalten Version 1.
+Die Befehlsaufzeichnung `RecordedBattle` benötigt für Verdun Regelversion 2.
+Die übrigen Karten behalten Version 1.
+
+Die App nutzt für lange Einzelpartien einen eigenen direkten Zwischenstand
+in `user://Verdun/` mit Formatversion 1. `Session.SaveVerdun` erfasst
+Simulation, Auswahl, Planung und Kamera. `Session.LoadVerdun` erzeugt eine
+pausierte Sitzung. Die SHA-256-Prüfsumme erkennt beschädigte Daten.
+`VerdunFiles` schreibt zuerst eine neue Datei im selben Verzeichnis,
+synchronisiert sie und ersetzt danach den gewählten Platz. Die Plätze
+0 und 1 sind manuell, 2 ist automatisch. Tests verwenden `user://Verdun-Test/`.
+
+Bei neuen Befehlen die zugelassenen Typen in `Battle.SaveContract` prüfen.
+Veränderliche Simulationsdaten in `Snapshot` und `Restore` gemeinsam ergänzen.
+Für inkompatible Änderungen die Formatversion erhöhen. Die Zufallsströme
+für Verdun verwenden nur ganzzahlige Ziehungen mit einer Stichprobe.
+Eine Änderung an diesem Vertrag benötigt einen neuen Fortsetzungstest.
+Prüfe auch Zustände zwischen zwei Schritten, etwa nach dem Widerruf einer
+Ablösung. Das Laden darf die Auswertung im nächsten Schritt nicht vorziehen.
 
 Mit `dotnet run -c Release --project Checks --` und jeweils einem Argument
 die folgenden Prüfungen starten.
 
 | Argument | Umfang |
 | --- | --- |
+| `--verdun-datei` | Direkte Zwischenstände, Planung, Sicht, Ablösung und defekte Dateien |
+| `--verdun-bilanz 1916 Blue Normal` | Eine automatisierte Partie aus französischer Sicht, Ausgabe als CSV |
+| `--verdun-spaet 1916 Blue` | Vergleich zweier Fortsetzungen nach 100 Minuten |
 | `--verdun-front` | Zugang, Gegenangriff, Nachschub, Ablösung, Sicht und KI |
 | `--spielstand` | Wiedergabe einschließlich Trichtern, Fortschäden und KI-Gedächtnis |
 | `--verdun-beschuss` | Drei Stunden auf drei Feldern, CSV-Ausgabe |
@@ -2298,5 +2317,6 @@ Zustände ergänzen. Schemaänderungen erfordern eine neue Formatversion.
 Unterstützt werden Verdun sowie die regulären Grabengefechte von
 Beaumont-Hamel, Pozières und Serre. Es gibt keine nachträgliche Übernahme
 einer beliebigen Sitzung, keine externe KI-Auswertung, Kampagnen- oder
-Übungsdaten und keine Netzwerkverbindung auf diesem Pfad. Die Einbindung
-des Eingabekanals samt Dateiauswahl in die Godot-Oberfläche folgt in #249.
+Übungsdaten und keine Netzwerkverbindung auf diesem Pfad. Die App
+verwendet für #249 die oben beschriebenen direkten Zwischenstände.
+Beide Formate werden unabhängig geprüft.

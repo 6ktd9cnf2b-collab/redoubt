@@ -2,7 +2,7 @@ namespace Redoubt;
 
 public static class Practice
 {
-    public static IReadOnlyList<Scenario> Maps { get; } = [..Somme.PracticeMaps,Uschok.Map];
+    public static IReadOnlyList<Scenario> Maps { get; } = [..Somme.PracticeMaps,Uschok.Map,Verdun.Map];
 
     private static readonly IReadOnlyList<Scenario>[] trenches =
     [

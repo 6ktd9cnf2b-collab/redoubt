@@ -86,7 +86,7 @@ public partial class Lobby
     {
         foreach (var b in levels) b.Disabled=campaign && !Stage.Opponent;
         foreach (var b in campaigns) b.Visible=campaign;
-        sides[0].Text=!book && Map.IsWinter ? "Österreich-Ungarn" : "Alliierte";
+        sides[0].Text=!book && Map.IsWinter ? "Österreich-Ungarn" : !book && Map.IsVerdun ? "Frankreich" : "Alliierte";
         sides[1].Text=!book && Map.IsWinter ? "Russisches Kaiserreich" : "Deutsches Reich";
         for (int i=0;i<chapters.Length;i++)
         {

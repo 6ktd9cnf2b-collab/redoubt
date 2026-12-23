@@ -1,3 +1,210 @@
+# Verdun · Abschluss
+
+## Schauplatz und Spielarten
+
+Abgleich für #236 und #249–252 auf dem Apple M2 Pro, Godot 4.8 .NET,
+Forward+ und Metal. Die sieben Ziele A–G entsprechen der Reihenfolge
+und den Koordinaten im [Dossier](Verdun-1916.md). Die vier vorderen
+Stellungen und Souville beginnen französisch, Douaumont und Vaux deutsch.
+Die Einweisung setzt am 23. Juni 1916 um 7 Uhr ein. Das Spiel fasst
+unterschiedliche Verbände zu vier Zügen und einer Batterie je Seite
+zusammen. Die Zuordnung des 407e RI und der Jäger sowie des Alpenkorps
+und der 103. Division folgt den Abschnitten im Dossier. Der einheitliche
+Beginn, die Größe der Werke und die 900 Ersatztrupps sind Vereinfachungen
+für einen lesbaren, offenen Spielverlauf. Die Ersatzfolge rekonstruiert
+keine historische Truppenliste.
+
+Die eigenen Blender-Modelle, die beiden Seitenbilder und das Kartenfoto
+verwenden keine fremden Karten oder Fotografien als Textur. Die Quellen
+im Dossier dienen der Orts- und Formbestimmung. Der Metal-Test
+`CheckForts` wechselt an allen fünf Werken durch beide Besitzer und
+herrenlose Stellungen, alle Schadensstufen und drei Detailstufen. Er
+prüft die Modelle und die gemeinsame Flagge der jeweiligen Seite.
+Ruinen tragen keine Flagge. Die Tests im Spielkern prüfen Besetzung,
+Weg, Schutz, Lieferung und Rückeroberung.
+
+## Dauer und Gegenangriff
+
+Vor den Läufen festgelegt waren frühe Entscheidungen vor Minute 60
+und Stillstand ab 15 Minuten ohne Besitzwechsel, Verlust oder
+Reserveverbrauch. Typisch ist eine beendete Partie ab Minute 60 mit
+mindestens sieben Besitzwechseln ohne Stillstand. Nur der Test bricht
+nach 210 Minuten ab. Die [Einzelwerte](Verdun-251.csv) enthalten acht
+beendete, typische Partien, keine frühe und keine festgefahrene.
+Die Spielzeit ergibt sich aus den Simulationsschritten zu 250 ms.
+Pausen und Ladevorgänge gab es in dieser Messreihe keine.
+
+| Startwerte | Partien | Kürzeste / Median / längste in Minuten | Siege FR / DE |
+| --- | ---: | --- | ---: |
+| Abstimmung 1916 und 23061916 | 4 | 153,75 / 154,61 / 156,48 | 3 / 1 |
+| Gegenprobe 251 bis 254 | 4 | 153,05 / 154,57 / 158,39 | 2 / 2 |
+| Alle und typische | 8 | 153,05 / 154,61 / 158,39 | 5 / 3 |
+
+`Blue` führt Frankreich, `Gold` das Deutsche Reich. Der Prüflauf steuert
+die angegebene Seite über den Planer auf der Stufe `orders`. Der reguläre
+Gegner spielt auf Normal. Die Stufen ändern die Abstände der Entscheidungen.
+`outcome` bezieht sich auf die geführte Seite. Die Zahlen zu Verlusten,
+Reserveverbrauch und Ausfällen des aktiven Munitionswegs sind für beide
+Seiten getrennt. Zeitangaben stehen in Sekunden, Schrittzeiten einschließlich
+beider Planer in Millisekunden. Der erste Sichtkontakt mit gegnerischer
+Infanterie erfolgte stets nach 3 Sekunden. Die längste ruhige Phase je
+Partie lag zwischen 42,75 und 89,25 Sekunden. Der Median betrug 53,38 Sekunden.
+
+Bei 1916/Gold/Schwer gewann Frankreich durch Besitz aller sieben Orte.
+Es verbrauchte 868 Ersatztrupps. Bei den übrigen sieben Partien
+entschied Erschöpfung nach vollständigem Verbrauch beider Reserven.
+Die kürzeste Partie war 254/Gold/Leicht. Die längste, 252/Gold/Normal,
+hatte mit 388 die meisten Besitzwechsel. Alle acht lagen im Zielbereich.
+Es gab keine Anpassung der Regeln nach Blick auf die Gegenprobe.
+Die Verteilung ist ungewöhnlich eng. Aussagen zum empfundenen Tempo
+bleiben [offen](Spieltest.md#verdun--entscheidungen-im-letzten-drittel).
+
+Bei Minute 100 entstand ein 49 941 Byte großer Vergleichsstand. Bei
+unveränderten Befehlen blieben die Daten bis zum Ende in den minütlichen
+Vergleichen gleich. Der alternative Vorstoß auf Fleury ab Minute 102
+veränderte die Zahl der Wechsel von 307 auf 284 und die französischen
+Verluste von 910 auf 894. Frankreich gewann durch Besitz aller Ziele
+statt durch Erschöpfung. Beide Läufe enthalten dieselben ersten 100 Minuten.
+
+## Fortsetzen auf dem Mac
+
+Zwei vollständige Durchläufe der exportierten App mit Startwert 1916
+und Normal, einmal je Seite. Der Test beschleunigt die Partie, indem er
+jeden Schritt berechnet und nach jeweils 24 Schritten die 3D-Szene
+aktualisiert. Er prüft an zehn automatischen und drei manuellen
+Ständen je Seite Pause, Simulationsdaten und sichtbare Gegner. Die
+manuellen Sicherungen stammen aus dem laufenden Gefecht und in Minute
+75 aus der Pause. Eine beschädigte Testdatei blieb gesperrt. Die
+Dateizeiten umfassen Lesen und Wiederherstellen der Sitzung, ohne
+App-Start, Menüs und Aufbau der 3D-Szene.
+
+| Seite | Minute | Byte | Schreiben in ms | Laden in ms | Prozessspeicher in MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FR | 5 | 54 975 | 267,81 | 78,51 | 1166,9 |
+| FR | 75 | 56 845 | 5,44 | 2,38 | 1159,8 |
+| FR | 140 | 75 092 | 6,68 | 3,22 | 1091,1 |
+| DE | 5 | 54 978 | 261,19 | 75,10 | 1173,8 |
+| DE | 75 | 56 864 | 5,56 | 2,76 | 991,5 |
+| DE | 140 | 75 096 | 5,58 | 3,10 | 985,2 |
+
+Nach Ende und neuem Prozess lud die App den jeweiligen Stand von
+Minute 140. Eine Sekunde in der Pause ließ den Zähler unverändert.
+Nach Freigabe und acht Schritten stimmten die serialisierten Zustände
+bei vereinheitlichtem Zeitstempel bytegenau mit dem ununterbrochenen
+Lauf überein. Beide Perspektiven ergaben nach 9288,5 Spielsekunden
+307 Besitzwechsel und 910 bzw. 924 Verluste, den französischen Sieg
+und die deutsche Niederlage. Diese Wiederholungen zählen in der
+Balanceauswertung nicht als weitere unabhängige Partien.
+
+Das erste Schreiben benötigte in der Ausgangsmessung mehr als eine
+Viertelsekunde. Die App bereitet deshalb die Serialisierung schon beim
+Aufbau der Einweisung vor. Im erneuten vollständigen französischen
+Durchlauf sank die Schreibzeit in Minute 5 auf 39,45 ms. In Minute 75
+und 140 waren es 5,22 und 6,25 ms. Das Laden dauerte 74,62, 2,37 und
+3,06 ms. Dateigrößen, alle zehn automatischen Sicherungen, der Vergleich
+nach dem Neustart und der Spielausgang blieben gleich. Das erstmalige
+Speichern kann noch einen Bildabstand über 33 ms verursachen.
+
+## Technische Messungen
+
+Die acht Läufe im Spielkern erreichten P95-Werte von 7,33 bis 8,22 ms
+pro Schritt bei 250 ms Schrittweite. Die höchsten Einzelwerte lagen
+bei 126,11 bis 128,26 ms. Der dreistündige separate Beschusstest
+mit 43 200 Einschlägen auf drei Feldern ergab einen Trichter, eine
+Bresche und zwölf gezählte Werkstreffer. Nach 60 Minuten blieb der
+Prozessspeicher zwischen 75,42 und 75,44 MB. Die P95-Zeit des isolierten
+Schadensschritts lag unter 0,04 ms, das Maximum im ersten Intervall
+bei 71,11 ms.
+
+Die [Messreihe mit Metal](Verdun-252-Metal.csv) lief mit 48 Trupps und
+30 Bildern/s als Obergrenze. Jeweils 240 Bilder am ersten Kampf um
+Fleury mit 32 Schritten bei Spielgeschwindigkeit. Zum Vergleich dienen
+die [vorherige Fassung](Verdun-1916.md#messung-nach-243248) und der
+[neutrale Großversuch](Verdun-238-Metal.csv). Die CPU-Zeit enthält den
+Renderer. P95 und P99 beziehen sich auf die tatsächlichen Bildabstände.
+`step95` berücksichtigt nur Bilder mit Simulationsschritt.
+
+| Ansicht | Bilder/s | CPU ms | GPU ms | P95 ms | P99 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spielzoom FR | 30,02 | 11,32 | 14,31 | 33,79 | 37,68 |
+| Spielzoom DE | 30,02 | 11,56 | 14,37 | 33,63 | 34,74 |
+| Übersicht FR | 28,61 | 10,42 | 34,54 | 35,98 | 36,69 |
+| Übersicht DE | 28,60 | 8,41 | 34,63 | 35,67 | 36,11 |
+| Beide Batterien auf Fleury, FR | 30,04 | 11,73 | 15,45 | 35,32 | 36,91 |
+| Nahsicht FR | 30,02 | 10,01 | 19,06 | 38,04 | 46,19 |
+| Fenster 1024 × 640, DE | 29,73 | 10,58 | 6,87 | 36,15 | 42,30 |
+
+Im Vollbild mit 3456 × 2168 Pixeln bleibt die Übersicht durch die GPU
+begrenzt. Der vorherige Stand erreichte dort 28,49 bis 28,75 Bilder/s
+und 34,45 bis 34,75 ms GPU-Zeit. Am üblichen Spielzoom lagen die
+früheren GPU-Werte bei 14,29 und 14,44 ms, der neutrale Großversuch
+mit 48 Trupps bei 15,96 ms. Beide Batterien erhöhen die GPU-Zeit um
+rund 1,1 ms gegenüber dem französischen Spielzoom. Der langsamste
+P95-Wert der Bilder mit Simulationsschritt betrug 49,42 ms. Ein
+durchgehender Takt von 30 Bildern/s ist damit nicht garantiert.
+
+## Gegenproben
+
+Der vollständige Lauf mit Übungsspielen und der separate Test der
+Kampagnenstände bestanden. Die Verdun-Prüfung deckt auch beschädigte
+Daten und eine unbekannte Formatversion ab. Ein Rückzugsbefehl
+unmittelbar vor dem Speichern deckte einen Fehler auf. Beim Laden
+löste die Neuberechnung der Wege eine vorgemerkte Ablösung einen
+Schritt zu früh auf. Die gespeicherte Ablösung bleibt jetzt bis zum
+regulären Schritt erhalten.
+
+Die Godot-Prüfungen für Gefechte und Duelle bestanden für beide
+Verdun-Seiten. Sie prüfen unter anderem F5, Überschreiben, die Warnung
+vor ungesicherten Änderungen und den ersten Schritt nach dem Laden.
+Im exportierten Spiel zeigte die Menüprüfung bei 1024 × 640 Pixeln die
+Kartenwahl, die Einweisung, das Speichern aus der Pause und das erneute
+Laden. Nach der freien Übung auf Verdun blieb die Karte beim Wechsel zu
+„Wechselnde Front“ fälschlich aktiv. Der Wechsel führt jetzt wieder zu
+einer passenden Karte. Am Uschok-Pass fehlte die Reichweite der
+Gebirgskanone beim Öffnen der Zielwahl. Die Anzeige nennt jetzt sofort
+die erlaubten 4–12 Felder.
+
+Die Wiederholung mit dem korrigierten Export bestand alle 60 Starts
+der freien Übung mit Seitenwechsel, den Übergang zum Übungsheft und
+zum HQ-Gefecht. Paket- und Walzentest bestanden ebenfalls. Die
+Kampagnenstände blieben unverändert.
+
+## Prüfwege
+
+Die Befehle setzen das lokale .NET-SDK und die Godot-.NET-Ausgabe
+des Projekts voraus. Die Netzwerkprüfung verwendet zwei Gegenstellen
+auf demselben Mac. Sie deckt Einladung, Bestätigung, Befehle und
+Verbindungsabbruch ab. Die Langläufe sind Einzelpartien.
+
+```sh
+dotnet run -c Release --project Checks -- --mit-spielen
+dotnet run -c Release --project Checks -- --netzwerk
+dotnet run -c Release --project Checks -- --spielstand
+dotnet run -c Release --project Checks -- --verdun-datei
+dotnet run -c Release --project Checks -- --verdun-beschuss
+dotnet run -c Release --project Checks -- --verdun-bilanz 1916 Blue Normal
+dotnet run -c Release --project Checks -- --verdun-spaet 1916 Blue
+dotnet build Game/Redoubt.csproj
+"$GODOT" --headless --path Game -- --gefechtstest
+"$GODOT" --headless --path Game -- --netzwerktest
+python3 build.py macos
+app=build/Redoubt.app/Contents/MacOS/Redoubt
+"$app" --headless -- --pakettest
+"$app" --headless -- --walzentest
+"$app" --fullscreen --max-fps 30 -- --startbildtest --klein
+"$app" --fullscreen --max-fps 30 -- --freie-uebung --klein
+"$app" --fullscreen --max-fps 30 -- --benchmark --verdun --verdun-lang
+"$app" --fullscreen --max-fps 30 -- --benchmark --verdun --verdun-lang --verdun-neustart
+"$app" --fullscreen --max-fps 30 -- --benchmark --front --vergleich --spielrate --verdun
+```
+
+Für die anderen sieben Partien die ersten drei Spalten der CSV als
+Argumente von `--verdun-bilanz` einsetzen. Für die deutsche Sicht an
+beide Aufrufe des Langlaufs `--deutsch` anhängen. Den Fronttest mit
+`--deutsch`, `--uebersicht`, `--uebersicht --deutsch`, `--verdun-feuer`,
+`--nahsicht` und `--klein --deutsch` wiederholen. Die beiden
+Langlaufbefehle lesen und schreiben ausschließlich in `user://Verdun-Test/`.
+
 # Artilleriebatterien · 22. Dezember 2026
 
 Auf dem Mac mit Apple M2 Pro liefen die Bildprüfungen in der fensterlosen

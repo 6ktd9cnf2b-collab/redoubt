@@ -74,8 +74,9 @@ public partial class Lobby
             foreach (var side in Enum.GetValues<Side>())
             {
                 ShowPage(Page.Battle);
-                Pick("Verdun 1916");
-                Pick(side==Side.Blue ? "Frankreich" : "Deutsches Reich");
+                Pick("Verdun");
+                if (this.side!=side) Pick("Seite");
+                Pick("Partie starten");
                 var active=game ?? throw new Exception("Verdun fehlt");
                 active.SetProcess(false);
                 await Frame();
@@ -86,6 +87,29 @@ public partial class Lobby
                 GetWindow().Size=new(1024,640);
                 await Frame();
                 active.CheckVerdunPanel();
+                var recorded=active.Current.View;
+                var ids=active.Current.Selection.ToArray();
+                Press(Key.F5);
+                active.CheckFileDialog();
+                await Frame();
+                Return();
+                await Frame();
+                ShowPage(Page.Battle);
+                Pick("Spielstände");
+                Pick("Platz 1");
+                var loaded=game ?? throw new Exception("Spielstand nicht gestartet");
+                loaded.SetProcess(false);
+                await Frame();
+                loaded._Process(1);
+                Require(loaded.Current.Match.Paused && loaded.Current.Match.Tick==recorded.Tick &&
+                    loaded.Current.Player==side && loaded.Current.Selection.SetEquals(ids),
+                    "Geladene Schlacht bleibt pausiert");
+                Press(Key.Enter);
+                loaded._Process(Session.StepSeconds);
+                Require(loaded.Current.Match.Tick==recorded.Tick+1,"Genau ein Schritt nach Freigabe");
+                bool left=false;
+                loaded.ConfirmLeave(()=>left=true);
+                Require(!left,"Rückfrage bei ungesicherten Änderungen");
                 Return();
                 await Frame();
             }
@@ -98,6 +122,18 @@ public partial class Lobby
 
 public partial class Main
 {
+    internal void CheckFileDialog()
+    {
+        if (fileDialog==null) throw new Exception("Speicherdialog fehlt");
+        fileDialog.EmitSignal(AcceptDialog.SignalName.CustomAction,new StringName("0"));
+        if (fileDialog is ConfirmationDialog replace)
+        {
+            replace.Hide();
+            replace.EmitSignal(AcceptDialog.SignalName.Confirmed);
+        }
+        if (fileDialog!=null || lastSave==null) throw new Exception("Speichern fehlgeschlagen");
+    }
+
     internal void CheckVerdunPanel()
     {
         void Require(bool ok,string reason)

@@ -27,7 +27,7 @@ Unter **Details** findest du die ausführliche Spielauswahl.
 | [Zermürbung bei Verdun](#zermürbung-bei-verdun) | Halte alle sieben Orte oder erschöpfe die gegnerische Infanterie. | A–D brauchen 10 Sekunden, E–G zwei Minuten alleinige Besetzung. |
 | [Wechselnde Front](#wechselnde-front) | Zwei Runden gewinnen. | In jeder Runde zählt die Besitzzeit an einem anderen Graben. |
 | Kampagnen | Spiele die fünf Missionen an der [Somme](#kampagne-die-somme) oder drei am [Uschok-Pass](#kampagne-karpatenwinter-1915). | Die Einweisung nennt Ziel und Zeitlimit. |
-| Üben | Auf den fünf Somme-Karten und am Uschok-Pass beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | Die freie Übung hat keine Siegbedingung. Im Heft steht das Regelwerk bei der Aufgabe. |
+| Üben | An allen sieben Orten beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | Die freie Übung hat keine Siegbedingung. Im Heft steht das Regelwerk bei der Aufgabe. |
 
 Unter **Gefecht** kannst du auf jeder Somme-Karte alle drei Gefechtsarten
 spielen. Am **Uschok-Pass** wählst du zwischen **Grabenherrschaft** und
@@ -39,11 +39,33 @@ selben Schritt, endet die Partie unentschieden.
 
 ### Zermürbung bei Verdun
 
-Wähle **Gefecht → Verdun 1916** und deine Seite. Der erste Angriff läuft
+Wähle **Gefecht → Verdun**, deine Seite und die Stärke des Computergegners. Der erste Angriff läuft
 am Morgen des 23. Juni. Vier Infanteriezüge und eine Batterie stehen auf
 jeder Seite bereit. Nach der Einweisung kannst du in der taktischen Pause
-deine Befehle planen. Spiele in einer Sitzung,
-bis die Partie entschieden ist. Das Speichermenü ist noch in Arbeit.
+deine Befehle planen. Rechne bei einer umkämpften Partie mit **zwei bis drei
+Spielstunden**. Ein Durchbruch kann die Schlacht früher entscheiden.
+
+**Speichern und fortsetzen** funktioniert im Gefecht gegen den Computer.
+
+1. Drücke **F5** im Spiel oder wähle in der Pause **Speichern**.
+   Wähle Platz 1 oder 2. Bevor du einen belegten Platz ersetzt, siehst du
+   Seite, Spielzeit und Datum und kannst noch abbrechen.
+2. Alle **15 Spielminuten** ersetzt das Spiel den Stand auf dem gemeinsamen
+   Platz **Automatisch**. Pausen zählen nicht mit. Nutze einen manuellen
+   Platz, um eine ältere Lage dauerhaft zu behalten. Vor dem Verlassen
+   mit ungesicherten Änderungen kannst du zurückkehren und speichern.
+3. Öffne **Gefecht → Spielstände**. FR steht für Frankreich, DE für das
+   Deutsche Reich. Die Dauer links bezeichnet die gespielte Zeit, rechts
+   steht der lokale Speicherzeitpunkt. Ein beschädigter oder inkompatibler
+   Stand ist gesperrt. Wähle in diesem Fall einen anderen Platz.
+4. Die Partie bleibt nach dem Laden stehen. Prüfe Auswahl, Aufträge und
+   Reserven. Schließe eine offene Lagekarte mit **Esc**. Wähle **Fortsetzen**
+   oder schließe eine gespeicherte Befehlsplanung mit **Weiter** ab.
+
+[![Die drei Plätze im Lademenü von Verdun](screenshots/startbilder/verdun-spielstaende.webp)](screenshots/startbilder/verdun-spielstaende.webp)
+
+Die Spielstände liegen im lokalen Godot-Ordner `user://Verdun/`.
+Kampagnen, freie Übung und Netzwerkpartien ersetzen keinen dieser Stände.
 
 ![Französische Infanterie im Kampf um Fleury](Verdun-Front.jpg)
 
@@ -93,7 +115,7 @@ Messungen stehen im [Dossier zu Verdun](Verdun-1916.md).
 
 ### 1 gegen 1 im Netzwerk
 
-Die fünf Somme-Karten und der Uschok-Pass stehen euch sofort offen. Der Einladende bestimmt
+Alle sieben Karten stehen euch sofort offen. Der Einladende bestimmt
 die Karte, die Spielart und seine Seite.
 
 | Ort | Spielarten im Duell |
@@ -101,6 +123,7 @@ die Karte, die Spielart und seine Seite.
 | Beaumont-Hamel, Pozières und Serre | HQ-Gefecht, Grabenherrschaft und Wechselnde Front |
 | La Boisselle und Longueval | HQ-Gefecht mit zwei Kontrollzonen |
 | Uschok-Pass | Passangriff, Nachschub und Rückzug |
+| Verdun | Zermürbung ohne Zeitlimit. Plant zwei bis drei Stunden am Stück ein. Eine Netzwerkpartie lässt sich nicht speichern. |
 
 Am Pass gelten die [Aufträge und Zeitlimits der Winterkampagne](#kampagne-karpatenwinter-1915).
 Ein Sieg im Duell bringt keine Sterne und verändert den Kampagnenstand nicht.
@@ -162,7 +185,7 @@ keine unveränderte Software. Mehr über [Schutz und Datenmenge](Netzwerk.md).
 
 ### Freie Regeln
 
-Wähle **Regeln** vor dem Start. Auf der Winterkarte findest du den Schalter
+Verdun hat feste Regeln. Für die anderen Karten wähle **Regeln** vor dem Start. Auf der Winterkarte findest du den Schalter
 unten, im Übungsheft im Kartenbild. Die fünf Optionen sind anfangs aus.
 Du kannst sie auf den fünf Somme-Karten und am Uschok-Pass kombinieren. Die Auswahl gilt bis zur
 nächsten Änderung oder bis zum Beenden des Spiels. Sie gilt auch für beide
@@ -279,7 +302,7 @@ zeigen, wie du die Wirkungen vergleichen kannst.
 
 ### Wechselnde Front
 
-Im Gefecht steht diese Spielweise auf allen Karten bereit, im Duell in
+Im Gefecht steht diese Spielweise an der Somme und am Uschok-Pass bereit, im Duell in
 Beaumont-Hamel, Pozières und Serre. Der weiße Ring markiert das Ziel.
 Die erste Runde zählt für B, danach folgen A und C. Nach C beginnt die
 Folge von vorn. Oben siehst du die verbleibende Zeit und wie lange beide
@@ -783,13 +806,13 @@ Bestzeit aus. Menschliche Versuche fließen nicht ins KI-Training ein.
 
 ### Freie Übung
 
-Unter **Üben** kannst du sofort an der Somme und am Uschok-Pass üben.
+Unter **Üben** kannst du sofort an der Somme, bei Verdun und am Uschok-Pass üben.
 Wähle die Karte, gegebenenfalls die Variante, deine Startseite und
 **Übung starten**. Wenn du aus der Kampagnenauswahl, einem Duell oder
 einem Grabenmodus zu **Üben** wechselst, ist die passende Karte vorausgewählt.
 Mit den Pfeilen neben **Variante** oder **Aufstellung** änderst du die Auswahl.
 
-Über **Details** kannst du die sechs Orte und ihre Varianten auch in der
+Über **Details** kannst du die sieben Orte und ihre Varianten auch in der
 Übersicht vergleichen.
 
 ![Detailansicht mit sechs Orten und den drei Aufstellungen am Uschok-Pass](screenshots/spiel/freie-uebung.png)
@@ -797,9 +820,10 @@ Mit den Pfeilen neben **Variante** oder **Aufstellung** änderst du die Auswahl.
 | Ort | Auswahl |
 | --- | --- |
 | Beaumont-Hamel, Pozières und Serre | **Grundkarte** mit A und B oder [**Grabenabschnitte** mit A, B und C](screenshots/spiel/serre-uebung.png). Einen Abschnitt übernimmst du nach zehn Sekunden allein im Graben. |
-| Alle sechs Orte | **B · adaptiv** und **B · fester Plan** starten ein Gefecht gegen den Computer. |
-| Alle sechs Orte | In der [**Feuerwalze**](#feuerwalze-in-serre) greift die Startseite mit einem Zug und zwei Feldhaubitzen B an. |
-| Alle sechs Orte | In [**Mulde**](#durch-die-mulde) vergleichst du zwei Marschwege. In [**Verbindung**](#verbindung-zu-b) entscheidet der Zustand des Grabens, wann Munition und Meldungen ankommen. |
+| Somme und Uschok-Pass | **B · adaptiv** und **B · fester Plan** starten ein Gefecht gegen den Computer. |
+| Somme und Uschok-Pass | In der [**Feuerwalze**](#feuerwalze-in-serre) greift die Startseite mit einem Zug und zwei Feldhaubitzen B an. |
+| Somme und Uschok-Pass | In [**Mulde**](#durch-die-mulde) vergleichst du zwei Marschwege. In [**Verbindung**](#verbindung-zu-b) entscheidet der Zustand des Grabens, wann Munition und Meldungen ankommen. |
+| Verdun | Erkunde beide Seiten mit **F3** und die Nachschubwege mit **Tab**. Keine Ersatzwellen oder Siegwertung. |
 | La Boisselle und Longueval | Grundkarte mit Krater oder Dorf und Wald. |
 | Uschok-Pass | **Passangriff** mit Gebirgskanone, **Nachschub** mit drei unbewaffneten Lasttrupps oder **Rückzug** mit zwei erschöpften Trupps. |
 

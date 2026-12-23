@@ -1,5 +1,38 @@
 # Spieltests am Mac
 
+## Verdun · Entscheidungen im letzten Drittel
+
+**Automatischer Vergleich für #251.** In den [acht Partien](Verdun-251.csv)
+lag der Median bei 154 Minuten und 36 Sekunden aktiver Spielzeit.
+Die kürzeste dauerte 153 Minuten, die längste gut 158 Minuten.
+Im Median wechselten 299 Stellungen den Besitzer, Mehrfachwechsel am
+selben Ort mitgezählt. Nach dem ersten Sichtkontakt nach drei Sekunden
+dauerte die längste Phase ohne Verlust, Nachführung oder Besitzwechsel
+je nach Partie 43 bis 89 Sekunden. Die [Abnahme](Abnahme.md#verdun--abschluss)
+beschreibt Messmethode, Seiten und Ausreißer.
+
+**Die Entscheidung bei Fleury.** Aus derselben französischen Lage nach
+100 Minuten ließ ein zweiter Lauf ab Minute 102 alle drei Minuten den
+jeweils stärksten geführten Zug auf C vorgehen. Die erste Partie endete
+nach 154:48,5 durch Erschöpfung der deutschen Infanterie. Beim zweiten
+Plan hielt Frankreich nach 155:30,75 alle sieben Orte. Es verlor 894
+statt 910 Trupps. Der Eingriff änderte den Sieggrund und die Verluste.
+Ein Wechsel der siegreichen Seite ist durch dieses Paar nicht belegt.
+
+**Spielprobe mit Menschen am Mac.** Für Verdun liegen bislang keine
+Rückmeldungen von Testpersonen vor. Auch die Läufe in der Mac-App sind
+automatisiert. Die enge Verteilung und die fast vollständige Nutzung
+beider Reserven werfen die Frage auf, wie oft Menschen früher einen
+Durchbruch schaffen und ob sich die letzte Stunde wiederholt anfühlt.
+
+Für eine Spielprobe beide Seiten abwechseln. Beim ersten Planwechsel
+Spielminute, Anlass, eingesetzten Zug und Folge für den Nachschub notieren.
+Beim Laden nach einer Unterbrechung zuerst den gefährdeten Abschnitt und
+den offenen Weg nennen lassen. Zeit bis zum ersten bewussten Auftrag,
+Fehlbefehle und Phasen ohne sinnvolle Wahl getrennt von technischer
+Ladezeit und Pausen erfassen. Am Ende nachfragen, ob die letzten drei
+Besitzwechsel und der Sieggrund den Verlauf erklären.
+
 ## Züge nach Verlusten
 
 **Offene Spielprobe zu [#222](https://github.com/dr-dimitri/redoubt/issues/222).**

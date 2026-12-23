@@ -116,6 +116,16 @@ public partial class Main
                     if (battle.DirectPlatoon(side,3,Mission.Capture,zone:zone) is string failure)
                         throw new Exception(failure);
                 for (int step=0;step<18;step++) session.Step();
+                if (args.Contains("--verdun-feuer"))
+                {
+                    foreach (var side in sides)
+                    {
+                        var guns=battle.Observe(side).Batteries.Single().Guns;
+                        battle.Order(side,guns.Select(g=>g.Id),OrderKind.Barrage,point:Location.Zones[zone].Cell);
+                        if (!battle.Observe(side).Batteries.Single().Guns.All(g=>g.Assignment is FireOrder))
+                            throw new Exception($"Trommelfeuer auf Fleury fehlt · {side}");
+                    }
+                }
                 view=session.View;
             }
             force=sides.Sum(s=>battle.Observe(s).Own.Count(p=>p.Kind.GroundTroop()));

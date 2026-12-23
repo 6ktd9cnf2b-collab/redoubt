@@ -1082,18 +1082,26 @@ public partial class Main
         Line(c + new Vector2(-305, -54), c + new Vector2(305, -54), Hairline);
         if (view.Finished)
         {
-            string reason = view.VerdunStatus?.Reason ?? (Location.TrenchVictory ?
+            if (view.VerdunStatus is { } result)
+            {
+                Text(result.Reason,c.X,c.Y-27,17,Ivory,true);
+                Text($"Eigene Stellungen {view.Control.Count(s=>s==Player)}/7   ·   Verluste {result.Losses}   ·   Reserve {result.Reserves}",c.X,c.Y-3,17,Brass,true);
+                var latest=result.Recent.Select(e=>$"{Verdun.Names[e.Zone]} → {(e.Owner==Redoubt.Side.Blue ? "FR" : "DE")}");
+                Text($"{result.Changes} Wechsel   ·   "+string.Join("   ·   ",latest),c.X,c.Y+23,15,Ivory,true);
+                Text($"{Location.Unit(Player)}   ·   Dauer {TimeSpan.FromSeconds(view.Tick*Session.StepSeconds):hh\\:mm\\:ss}",
+                    c.X,c.Y+49,16,Muted,true);
+                return;
+            }
+            string reason = Location.TrenchVictory ?
                 $"Grabenherrschaft   ·   {view.Score} zu {view.RivalScore} Punkten   ·   Ziel {Battle.VictoryScore}" :
                 view.Outcome switch
             {
                 "Sieg" => "Das gegnerische Hauptquartier wurde zerstört.",
                 "Niederlage" => "Dein Hauptquartier wurde zerstört.",
                 _ => "Beide Hauptquartiere wurden gleichzeitig zerstört."
-            });
+            };
             Text(reason,c.X,c.Y-(Location.TrenchVictory ? 24 : 7),18,Ivory,true);
-            if (view.VerdunStatus is { } status)
-                Text($"Eigene Stellungen {view.Control.Count(s=>s==Player)}/7   ·   Verluste {status.Losses}   ·   Reserve {status.Reserves}",c.X,c.Y+15,17,Brass,true);
-            else if (Location.TrenchVictory)
+            if (Location.TrenchVictory)
                 DrawResultByTrench(c);
             Text($"{Location.Unit(Player)}   ·   Dauer {TimeSpan.FromSeconds(view.Tick * Session.StepSeconds):hh\\:mm\\:ss}",
                 c.X, c.Y + (Location.TrenchVictory ? 68 : 34), 16, Muted, true);
@@ -1101,8 +1109,18 @@ public partial class Main
         else if (Location.IsVerdun)
         {
             Text(Location.Unit(Player),c.X,c.Y-27,17,Brass,true);
-            Text("Halte alle sieben Orte oder erschöpfe die gegnerische Infanterie.",c.X,c.Y-3,16,Ivory,true);
-            Text("A Froideterre   ·   B Thiaumont   ·   C Fleury   ·   D Vaux-Chapitre",c.X,c.Y+21,16,Ivory,true);
+            if (!briefing && CanSave && view.VerdunStatus is { } status)
+            {
+                Text($"Spielzeit {TimeSpan.FromSeconds(view.Tick*Session.StepSeconds):hh\\:mm\\:ss}   ·   Eigene Stellungen {view.Control.Count(s=>s==Player)}/7",c.X,c.Y-3,16,Ivory,true);
+                Text($"Verluste {status.Losses}   ·   Reserve {status.Reserves}",c.X,c.Y+21,16,Ivory,true);
+                Text("F5 speichern   ·   Automatisch alle 15 Spielminuten",c.X,c.Y+44,16,Brass,true);
+                return;
+            }
+            Text(Practice ? "F3 wechselt die Seite. Freie Übung ohne Wertung und Spielstände." :
+                Player==Redoubt.Side.Blue ? "Verteidige Souville gegen den Vorstoß aus Douaumont und Vaux." :
+                "Stoße von Douaumont und Vaux über Fleury gegen Souville vor.",c.X,c.Y-3,16,Ivory,true);
+            Text(Practice ? "A Froideterre   ·   B Thiaumont   ·   C Fleury   ·   D Vaux-Chapitre" :
+                "Halte alle sieben Orte oder erschöpfe die gegnerische Infanterie.",c.X,c.Y+21,16,Ivory,true);
             Text("Tab halten für Wege und Ablösung   ·   Ersatz über E und F bzw. G",c.X,c.Y+44,16,Brass,true);
             Text($"A–D 10 s allein halten   ·   E–G {Location.CaptureDuration(Verdun.Souville)/Battle.TicksPerSecond} s   ·   Ohne Zeitlimit",c.X,c.Y+69,14,Muted,true);
         }
