@@ -257,7 +257,7 @@ Der niedrigere Schutt lässt Sicht über die ehemalige Mauer zu, sofern das
 Relief sie erlaubt. Für den Abzug bleiben die Zugänge offen. Die historischen
 Trichter der Karte bleiben vom neu beschossenen Boden getrennt. Einschläge
 verteuern Märsche im offenen Gelände, schaffen Deckung oder brechen einen
-Graben auf. In dieser Aufstellung fehlen Pioniere und Neubauten.
+Graben auf. In der Grundaufstellung fehlen Pioniere und Neubauten.
 Trichter, Einbrüche und Werksschäden bleiben bis zum Ende erhalten.
 
 ### Wege für beide Seiten
@@ -339,6 +339,14 @@ Reserveanzeige rechts nennt die nächste Ablösung oder den fehlenden Zugang.
 Der Computer schickt seine Züge an die vier vorderen Abschnitte und
 sichert anschließend die Nachschubwege. Zeit und Verluste stehen im
 Schlussbericht zusammen mit den letzten drei Besitzwechseln.
+
+Über **[Regeln](Spielhandbuch.md#freie-regeln)** wählst du auch hier
+Beschuss, Wetter, Häuser, MG-Sektoren und Durchgänge. Zufällige Granaten
+treffen das Gebiet zwischen den vorderen Grabenlinien. Die zusätzlichen
+Häuser und Sperren bei Fleury sowie die dafür eingesetzten Spezialisten
+sind Spielannahmen. Die [Standorte](../Core/RuleSites.cs) lassen die
+sieben Ziele, die erste Aufstellung und die markierten Nachschubwege frei.
+In der freien Übung liegt der Probeschuss bei (65,54).
 
 Für #249 und #250 hat der Auftraggeber die automatische Sicherung alle
 15 Spielminuten auf einem eigenen Platz und das Duell ohne Spielstände

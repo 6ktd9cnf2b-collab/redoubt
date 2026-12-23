@@ -139,8 +139,8 @@ alle sieben Orte sofort spielen. Probiere in **Beaumont-Hamel**, **Pozières**
 und **Serre** auch die Grabenabschnitte aus. Am **Uschok-Pass** stehen
 die Aufstellungen für Passangriff, Nachschub und Rückzug bereit.
 
-Unter [**Regeln**](docs/Spielhandbuch.md#freie-regeln) kannst du an der
-Somme und am Uschok-Pass Beschuss, Wetter, Häuser, MG-Sektoren und
+Unter [**Regeln**](docs/Spielhandbuch.md#freie-regeln) kannst du auf
+allen Karten Beschuss, Wetter, Häuser, MG-Sektoren und
 Durchgänge einzeln einschalten. Je nach Stufe schlägt alle 10, 7, 4 oder
 2 Spielsekunden eine Granate auf einem zufälligen Feld ein. Bei
 **Trommelfeuer** wechselt der Abstand zwischen 0,5 und 1 Spielsekunde.

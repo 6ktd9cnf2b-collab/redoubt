@@ -37,6 +37,7 @@ internal static class VerdunSaveChecks
 
     internal static void Run()
     {
+        FreeRules();
         var incompatible=Bytes(new Session(()=>new Battle(Verdun.Map,1916),Side.Blue,Difficulty.Normal));
         var json=incompatible.AsSpan(32);
         int start=json.IndexOf("\"Version\":1"u8);
@@ -82,6 +83,52 @@ internal static class VerdunSaveChecks
             Equal(retreat,resumed);
             Console.WriteLine($"VERDUN DATEI {side} OK");
         }
+    }
+
+    private static void FreeRules()
+    {
+        var options=new MatchOptions(Intensity.Drumfire,Intensity.High,true,true,true);
+        var a=new Session(()=>new Battle(Verdun.Map,1916).Configure(options),Side.Blue,Difficulty.Normal);
+        var sites=Verdun.Map.Sites;
+        var fort=Verdun.Forts[0].Center;
+        // Save with work in progress, an occupied post and shells in flight.
+        var game=a.Match;
+        game.Add(a.Player,Kind.Infantry,new(sites.Lookout.X-1,sites.Lookout.Y),0);
+        int guard=a.View.Own.Last().Id;
+        game.Add(a.Player,Kind.Pioneer,new(sites.Link.X-1,sites.Link.Y),0);
+        int crew=a.View.Own.Last().Id;
+        if (game.Command(a.Player,[guard],sites.Lookout,occupy:true)!=null ||
+            game.OpenPassage(a.Player,[crew],sites.Link)!=null ||
+            game.AimNest(a.Player,a.View.Own.Single(p=>p.Kind==Kind.Nest).Id,sites.Wall)!=null)
+            throw new Exception("Freie Regeln einrichten");
+        for (int i=0;i<12;i++) game.ScheduleImpact(Side.Gold,fort,1);
+        a.Step();
+        if (!a.View.Own.Any(p=>p.Assignment is PassageWork) || !a.View.Board.RuinedWorks.Contains(fort))
+            throw new Exception("Pionierauftrag und Ruine");
+        var b=Restore(a);
+        bool fog=false,rain=false;
+        for (int step=1;step<500;step++)
+        {
+            a.Step();
+            b.Step();
+            var view=a.View;
+            if (view.Tick==30 && (!view.Facilities[0].Active || !view.Shelter(sites.Link)))
+                throw new Exception("Posten und Verbindungsgang nach Laden");
+            if (view.Tick%25==0) Equal(a,b);
+            if (view.Weather==Conditions.Fog && !fog || view.Weather==Conditions.Rain && !rain)
+            {
+                Equal(a,b);
+                b=Restore(a);
+                fog|=view.Weather==Conditions.Fog;
+                rain|=view.Weather==Conditions.Rain;
+            }
+        }
+        if (b.View.Tick!=500 || !fog || !rain || !b.View.Board.RuinedWorks.Contains(fort) || b.View.Options!=options)
+            throw new Exception("Wetterwechsel, Ruinen und Regeln nach Laden");
+        b.Restart();
+        if (b.View.Tick!=0 || b.View.Options!=options || b.View.Obstacles.Count!=3 || b.View.Board.RuinedWorks.Count!=0)
+            throw new Exception("Neustart mit gespeicherten Regeln");
+        Console.WriteLine("VERDUN DATEI · Freie Regeln OK");
     }
 
     internal static void Late(int seed,Side side)

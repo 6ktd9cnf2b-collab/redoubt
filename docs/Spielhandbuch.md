@@ -39,7 +39,9 @@ selben Schritt, endet die Partie unentschieden.
 
 ### Zermürbung bei Verdun
 
-Wähle **Gefecht → Verdun**, deine Seite und die Stärke des Computergegners. Der erste Angriff läuft
+Wähle **Gefecht → Verdun**, deine Seite und die Stärke des Computergegners.
+Unter **[Regeln](#freie-regeln) → Beschuss** stellst du den zufälligen
+Artilleriebeschuss ein. Der erste Angriff läuft
 am Morgen des 23. Juni. Vier Infanteriezüge und eine Batterie stehen auf
 jeder Seite bereit. Nach der Einweisung kannst du in der taktischen Pause
 deine Befehle planen. Rechne bei einer umkämpften Partie mit **zwei bis drei
@@ -185,15 +187,17 @@ keine unveränderte Software. Mehr über [Schutz und Datenmenge](Netzwerk.md).
 
 ### Freie Regeln
 
-Verdun hat feste Regeln. Für die anderen Karten wähle **Regeln** vor dem Start. Auf der Winterkarte findest du den Schalter
-unten, im Übungsheft im Kartenbild. Die fünf Optionen sind anfangs aus.
-Du kannst sie auf den fünf Somme-Karten und am Uschok-Pass kombinieren. Die Auswahl gilt bis zur
+Wähle vor dem Start **Regeln**. Auf allen Karten kannst du Beschuss, Wetter,
+Häuser, MG-Sektoren und Durchgänge kombinieren. Auf der Winterkarte findest
+du den Schalter unten, im Übungsheft im Kartenbild. Die fünf Optionen sind
+anfangs aus. Deine Auswahl bleibt beim Kartenwechsel erhalten und gilt bis zur
 nächsten Änderung oder bis zum Beenden des Spiels. Sie gilt auch für beide
 Feldzüge, das Zugbuch, die Einführung, die Kartenübungen und die Aufgaben
-im Heft. Im Duell bestätigen beide die Auswahl des Gastgebers.
+im Heft. Im Duell bestätigen beide die Auswahl des Gastgebers. Wenn du eine
+Verdun-Partie lädst, spielst du mit den Regeln des Spielstands weiter.
 
 Die Missionsziele bleiben gleich. Das Übungsheft führt Bestzeiten für jede
-Regelkombination getrennt. Am Uschok-Pass und im Zugbuch gibt es keinen
+Regelkombination getrennt. Bei Verdun, am Uschok-Pass und im Zugbuch gibt es keinen
 Nachkauf. Dort ergänzt jede eingeschaltete Regel bei Bedarf eine Einheit
 je Seite nahe dem HQ. **Häuser** ergänzt einen Sanitäter, **MG-Sektoren**
 ein MG-Nest und **Durchgänge** einen Pionier. Bereits vorhandene Einheiten

@@ -200,7 +200,7 @@ public partial class Main
         if (view.UnlimitedSupply)
         {
             int font=StripFont("Unbegrenzt",75,15);
-            if (!weather) Title("Unbegrenzt",stock+35,37,font,Ivory);
+            if (!weather && !Location.IsVerdun) Title("Unbegrenzt",stock+35,37,font,Ivory);
             if (view.UnlimitedAmmunition)
             {
                 Title("Unbegrenzt",ammo+32,37,font,Ivory);

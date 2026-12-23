@@ -633,7 +633,6 @@ public partial class Lobby : Control
         variantButton.Position=book ? new(442,342) : new(682,261);
         keys.Position=new(990,book ? 86 : 261);
         if (frameRate!=null) frameRate.Position=new(1096,keys.Position.Y);
-        variantButton.Visible=book || !Map.IsVerdun;
         variantButton.TooltipText=Summary(MatchRules);
         RefreshBook();
         RefreshIntro();
@@ -707,7 +706,7 @@ public partial class Lobby : Control
         bool verdun=verdunBenchmark || saved!=null || (connection!=null ? connection.Settings.Map.IsVerdun :
             !journalMode && lesson==null && comparison==null && Map.IsVerdun);
         game = new Main { CameraShake=cameraShake && !stress && !verdunBenchmark, Connection=connection, Comparison=comparison,
-            Variants=verdun ? default : connection?.Settings.Options ?? lesson?.Options ??
+            Variants=saved?.Match.Options ?? connection?.Settings.Options ?? lesson?.Options ??
                 (journalMode || comparison!=null ? StandardRules : MatchRules),
             Location = verdun ? Verdun.Map : stress && flags.Contains("--grossversuch") ? LargeTrial.Terrain() :
                 journalMode ? checkpoint==null ? JournalExercises.Attack : JournalExercises.Defence :
@@ -841,7 +840,7 @@ public partial class Lobby : Control
                 $"Jeder Graben bringt 1 Punkt pro Sekunde. Ziel sind {Battle.VictoryScore} Punkte." :
                 "Zerstöre das gegnerische Hauptquartier und schütze deins.", 46, 787, 16, ink);
         }
-        Label(!book && Map.IsVerdun ? "Zermürbung   ·   Feste Aufstellung und Regeln" :
+        Label(!book && Map.IsVerdun ? "Sieben Stellungen von Douaumont bis Souville" :
             duel ? "Im Netzwerk nutzen beide Seiten die klassische Zielwahl." :
             !book && Map.IsWinter ? "Die Trupps nutzen die klassische Zielwahl für das Gebirge." :
             PolicyControls.Hint,682,686,14,paper);

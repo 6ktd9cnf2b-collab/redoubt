@@ -17,7 +17,7 @@ internal readonly record struct HollowSight(Scenario Map,Board Board)
             int obstacle=Map.Terrain(c) switch
             {
                 'T'=>75, 'f'=>Board.RuinedWorks.Contains(c) ? 6 : 65, '#' when !Board.Open(c)=>100,
-                '.' when Map.IsHollow && !Board.Open(c) && (c==Map.Sites.Lookout || c==Map.Sites.Depot || c==Map.Sites.Hospital)=>100,
+                '.' when !Board.Open(c) && (c==Map.Sites.Lookout || c==Map.Sites.Depot || c==Map.Sites.Hospital)=>100,
                 _=>0
             };
             if ((HollowRoute.Height(Map,c)+obstacle)*n>start*(n-i)+end*i) return false;

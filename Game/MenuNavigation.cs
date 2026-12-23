@@ -268,7 +268,10 @@ public partial class Lobby
         Add("Autonomie",defaultAutonomy.Title(),d=>defaultAutonomy=(Autonomy)Step((int)defaultAutonomy,d,autonomy.Length),
             autonomy[(int)defaultAutonomy].TooltipText);
 
-        if (!Map.IsWinter && !Map.IsVerdun) settings.Add(RulesItem(MatchRules));
+        // The winter artwork has room for the rules button in the footer.
+        var shortcuts=new List<MenuItem>();
+        (Map.IsWinter ? shortcuts : settings).Add(RulesItem(MatchRules));
+        if (practice || duel) shortcuts.Add(new(duel ? "Üben" : "1 gegen 1",ToggleDuel));
         string launch=duel ? "Netzwerk" : campaign ? "Mission starten" : practice ? "Übung starten" : "Partie starten";
         string order=Drill>=0 ? PracticeDescription :
             practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
@@ -276,15 +279,7 @@ public partial class Lobby
             MatchOrder;
         MenuItem startItem=new(launch,Start,Tip:order);
         var back=new MenuItem(campaign ? winterCampaign ? "‹ Kampagnen" : "‹ Missionen" : "‹ Kartenwahl",BackToMenu);
-        MenuItem[] Footer(string details)
-        {
-            var info=new MenuItem(details,Overview,Tip:order);
-            var items=new List<MenuItem> { back,info };
-            if (Map.IsWinter) items.Add(RulesItem(MatchRules));
-            if (practice || duel) items.Add(new(duel ? "Üben" : "1 gegen 1",ToggleDuel));
-            items.Add(HomeItem);
-            return items.ToArray();
-        }
+        MenuItem[] Footer(string details) => [back,new(details,Overview,Tip:order),..shortcuts,HomeItem];
         if (Map.IsWinter && !duel && !campaign && !practice)
             return new(Motif.Karpaten,settings.ToArray(),Footer("Gefechtsvariante   ·   Details"),
                 "1915",Start:startItem,Army:side);

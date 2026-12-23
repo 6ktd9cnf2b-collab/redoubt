@@ -40,7 +40,7 @@ public sealed partial class Battle
     {
         if (!obstacles.TryGetValue(at,out var obstacle) || obstacle==Obstacle.Rubble) return;
         obstacles=obstacles.Remove(at);
-        board=board.WithoutWalls([at]);
+        ReplaceBoard(board.WithoutWalls([at]));
     }
 
     // Estimate the local crossing from the working side to the opposite
@@ -115,6 +115,7 @@ public sealed partial class Battle
 
     private void UpdatePassages()
     {
+        var before=obstacles;
         foreach (var crew in pieces.Values.Where(p=>p.Assignment is PassageWork).ToArray())
         {
             var work=(PassageWork)crew.Assignment!;
@@ -136,15 +137,14 @@ public sealed partial class Battle
                     }
                     if (Tick-work.Started<work.Duration) continue;
                     if (work.WireId is int section) pieces.Remove(section);
-                    else
-                    {
-                        obstacles=obstacles.Remove(work.Site);
-                        RefreshBoard();
-                    }
+                    else obstacles=obstacles.Remove(work.Site);
                 }
             }
             queue.Remove(crew.Id);
             pieces[crew.Id]=crew with { Assignment=null, Target=null, Waiting=false };
         }
+        // A new board replaces every crew's sight data. Finish the whole
+        // snapshot before replacing any of the crews still being compared.
+        if (obstacles!=before) RefreshBoard();
     }
 }

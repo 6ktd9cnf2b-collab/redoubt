@@ -33,8 +33,8 @@ internal static class VariantChecks
             foreach (var site in view.Obstacles.Keys)
                 Check(Board.Cardinal(site).Any(c=>view.Board.Route(start,c)!=null),$"{map.Name} Arbeit {site}");
             var own=battle.Observe(side).Own;
-            Check(own.Where(p=>p.Kind==Kind.Nest).All(p=>p.Mount!=null),map.Name+" MG");
-            if (map.IsWinter || map.IsJournal)
+            Check(own.Where(p=>p.Kind==Kind.Nest).All(p=>p.Mount!=null && p.InSector(map.Base(side.Other()))),map.Name+" MG");
+            if (map.FixedRoster)
                 foreach (var kind in new[]{Kind.Medic,Kind.Pioneer,Kind.Nest})
                     Check(own.Any(p=>p.Kind==kind),$"{map.Name} {side} {kind}");
         }
@@ -42,19 +42,14 @@ internal static class VariantChecks
 
     internal static void Run()
     {
-        foreach (var e in FieldExercises.All)
+        for (int location=0;location<Practice.Maps.Count;location++)
         {
-            var site=e.Site;
-            foreach (var map in Practice.Variants(site).Append(e.Sections).Distinct())
-            {
-                Battery(map);
-                BlindFire(map);
-            }
-            Layout(new Battle(e.Sections).Configure(All));
-            Layout(Battle.FrontMatch(e.Sections,1916).Configure(All));
+            var site=Practice.Maps[location];
             var options=All with { Artillery=Intensity.Off,Trial=true };
             foreach (var map in Practice.Variants(site))
             {
+                Battery(map);
+                BlindFire(map);
                 Layout(new Battle(map).Configure(All));
                 for (int i=0;i<(map.IsWinter ? 3 : 1);i++)
                 {
@@ -70,6 +65,23 @@ internal static class VariantChecks
                         map.Name+" Einschlag nach 20 s");
                 }
             }
+            Network(location);
+            Sites(site);
+            Check(new Battle(site).Observe(Side.Blue).Board==site.Board &&
+                site.Board.Open(site.Sites.Wire),site.Name+" unveränderte Grundkarte");
+            Console.WriteLine($"Regeln · {site.Name} · Gefecht, Übung und Duell");
+        }
+
+        foreach (var e in FieldExercises.All)
+        {
+            var site=e.Site;
+            if (!Practice.Variants(site).Contains(e.Sections))
+            {
+                Battery(e.Sections);
+                BlindFire(e.Sections);
+            }
+            Layout(new Battle(e.Sections).Configure(All));
+            Layout(Battle.FrontMatch(e.Sections,1916).Configure(All));
             foreach (var army in Armies)
             {
                 var rolling=Battle.RailwayHollow(army,terrain:e.Sections).Configure(All);
@@ -94,12 +106,7 @@ internal static class VariantChecks
             Check(journal.Journal!.Report is { Withdrawn:true } report &&
                 report.Units.Length==SerreJournal.Roster(null).Length,site.Name+" Rückzug ohne Zusatztrupps");
             Layout(Battle.JournalBattle(new(true,false,SerreJournal.Roster(null)),e.Defence).Configure(All));
-            Network(Practice.Maps.ToList().IndexOf(site));
             Orders(e);
-            Sites(e.Site);
-            Check(new Battle(site).Observe(Side.Blue).Board==site.Board &&
-                site.Board.Open(site.Sites.Wire),site.Name+" unveränderte Grundkarte");
-            Console.WriteLine($"Regeln · {site.Name} · Gefecht, Übung, Zugbuch und Duell");
         }
 
         foreach (var mission in CampaignMission.All.Concat(CampaignMission.Winter))
@@ -341,7 +348,7 @@ internal static class VariantChecks
             var first=new Duel(offer,Side.Blue,1916);
             var second=new Duel(remote,Side.Gold,1916);
             Layout(first.Session.Match);
-            if (offer.Map.IsWinter)
+            if (offer.Map.FixedRoster)
             {
                 var pioneer=first.Session.View.Own.Single(p=>p.Kind==Kind.Pioneer);
                 var nest=second.Session.View.Own.Single(p=>p.Kind==Kind.Nest);
@@ -354,7 +361,7 @@ internal static class VariantChecks
                 var a=first.Seal();
                 first.Complete(second.Seal()[2..]);
                 second.Complete(a[2..]);
-                if (i==0 && offer.Map.IsWinter)
+                if (i==0 && offer.Map.FixedRoster)
                     Check(first.Session.View.Own.Any(p=>p.Assignment is PassageWork) &&
                         second.Session.View.Own.Any(p=>p.Mount is { Fixed:true }),mode+" Aufträge übernommen");
             }

@@ -25,7 +25,6 @@ public partial class Lobby
             {
                 Choose(i);
                 var site=Map;
-                if (site.IsVerdun) continue;
                 variants=default;
                 ShowPage(Page.Setup);
                 Pick("Regeln");
@@ -69,13 +68,13 @@ public partial class Lobby
                     Pick("Übernehmen");
                     Require(Offer.Options==variants,site.Name+" Duell "+mode);
                 }
-                foreach (int mode in site.IsWinter ? new[]{1,3} : new[]{0,1,3})
+                foreach (int mode in site.IsVerdun ? new[]{0} : site.IsWinter ? new[]{1,3} : new[]{0,1,3})
                 {
                     SetMode(mode);
                     ShowPage(Page.Setup);
                     Pick("Regeln");
                     Pick("Übernehmen");
-                    Require(page==Page.Setup && MatchRules==variants,site.Name+" Gefecht "+mode);
+                    Require(page==Page.Setup && Map.Name==site.Name && MatchRules==variants,site.Name+" Gefecht "+mode);
                 }
                 SetMode(2);
                 for (int j=0;j<PracticeCount;j++)

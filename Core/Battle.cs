@@ -114,7 +114,7 @@ public sealed partial class Battle
         {
             BatteryNumber = kind.Artillery() ? (batteryNumber>0 ? batteryNumber : FreeBatteryNumbers(side).FirstOrDefault(nextId+1)) : 0,
             Stats = Map.Info(kind), Weather=weather, InFog=conditions==Conditions.Fog,
-            Mount=Options.Sectors && kind==Kind.Nest ? GunMount.Initial(side) : null,
+            Mount=Options.Sectors && kind==Kind.Nest ? GunMount.Initial(Map,side) : null,
             SightGround=Map.GroundSight ? new(Map,board) : null,
             Opposite = kind==Kind.Factory ? Footprint.Site(kind,cell).Opposite :
                 kind==Kind.HQ && Map.Headquarters(side).Opposite!=cell
@@ -1024,17 +1024,11 @@ public sealed partial class Battle
         // All simultaneous hits use the protection from before the salvo.
         if (pressure!=null) UpdatePressure(units,damage);
         machineGunFire.Clear();
-        bool reprice=Options.Weather!=0 && shellCraters!=terrainAfterImpact;
+        bool reprice=!Map.IsVerdun && Options.Weather!=0 && shellCraters!=terrainAfterImpact;
         if (Map.IsVerdun) ApplyVerdunDamage(terrainAfterImpact);
         shellCraters=terrainAfterImpact;
         if (reprice) RefreshBoard();
-        if (collapsed != null)
-        {
-            board = board.WithoutWalls(collapsed);
-            if (Map.GroundSight)
-                foreach (var unit in pieces.Values)
-                    pieces[unit.Id]=unit with { SightGround=new(Map,board) };
-        }
+        if (collapsed != null) ReplaceBoard(board.WithoutWalls(collapsed));
         foreach (var (id, amount) in damage)
         {
             var victim = pieces[id];

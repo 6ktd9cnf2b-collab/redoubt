@@ -634,8 +634,12 @@ Eingriffe mit [den Serre-Versuchen](Abnahme.md#serre-versuche-ohne-fenster-wiede
 
 ### Freie Regeln auf allen Karten
 
-`MatchOptions` gilt für eine Partie. Der Menüwert bleibt beim Kartenwechsel
-erhalten. `Battle.Configure` übernimmt die Auswahl vor dem ersten Takt.
+`MatchOptions` gilt für eine Partie. Das gemeinsame [Regelmenü](../Game/PozieresMenu.cs)
+legt die Auswahl für alle Karten fest. [MapMenu](../Game/MenuNavigation.cs)
+platziert den Eintrag je nach Hintergrund in der Liste oder in der Fußzeile.
+Der Menüwert bleibt beim Kartenwechsel erhalten. Nur die reguläre freie
+Übung bietet zusätzlich den Probeschuss an. `Battle.Configure` übernimmt
+die Auswahl vor dem ersten Takt.
 Beim Duell liefert sie das bestätigte [Angebot](Netzwerk.md). Eine
 `Lesson` trägt die Auswahl für Neustarts, Vergleichsläufe und Bestzeiten.
 Die Einstellungen der Standardpartie behalten ihren bisherigen Schlüssel.
@@ -655,8 +659,10 @@ fest und ordne sie in `Scenario.Sites` dem Höhenprofil zu. Alle Ableitungen
 derselben Karte verwenden identische Koordinaten. Die Besetzung eines
 Feldes darf keine Rückschlüsse auf verdeckte Gegner erlauben. Die Häuser
 und Sperren gehören zum Spielstand. Die gemeinsame Kartenvorlage bleibt
-unangetastet. Am Pass und im Zugbuch ergänzt die Partie fehlende Spezialisten
-erst nach dem Erfassen der ursprünglichen Einsatzgruppe.
+unangetastet. Auf Karten mit `Scenario.FixedRoster` ergänzt die Partie
+fehlende Spezialisten erst nach dem Erfassen der ursprünglichen Einsatzgruppe.
+Die gemeinsamen Prüfungen durchlaufen `Practice.Maps` unabhängig davon,
+welche Orte zusätzliche Kartenübungen anbieten.
 
 - `dotnet run -c Release --project Checks -- --varianten` prüft die
   Erreichbarkeit, beide Seiten, Übungsziele, Zugbuch, Winterkolonne,
@@ -2283,7 +2289,8 @@ und gegenseitiger Verdeckung sind die Zeitunterschiede nicht additiv.
 
 [Verdun 1916](Verdun-1916.md) beschreibt den Ausschnitt, die sieben Ziele,
 den historischen Hintergrund, die Abweichungen und die Messreihen. Der
-Einstieg über `Verdun.Map` bleibt getrennt von den freien Bauvarianten.
+Einstieg über `Verdun.Map` verwendet dieselben freien Regeln wie jede andere
+Karte. Die Verstärkung läuft weiterhin über die Forts.
 Die Reihenfolge der Ziele ist Teil des Befehls- und Speicherformats.
 
 `BattleView.FrontReport` liefert die sieben Abschnitte mit den eigenen
@@ -2296,7 +2303,10 @@ Die Befehlsaufzeichnung `RecordedBattle` benötigt für Verdun Regelversion 2.
 Die übrigen Karten behalten Version 1.
 
 Die App nutzt für lange Einzelpartien einen eigenen direkten Zwischenstand
-in `user://Verdun/` mit Formatversion 1. `Session.SaveVerdun` erfasst
+in `user://Verdun/`. Partien mit ausgeschalteten Optionen behalten Format 1.
+Format 2 ergänzt die gewählten Regeln, Zufallsfolgen für Wetter und Beschuss,
+fliegende Granaten, Hauszustände und Besatzungen, Hindernisse, MG-Druck,
+Sanitäterkontakte und Trümmer. `Session.SaveVerdun` erfasst
 Simulation, Auswahl, Planung und Kamera. `Session.LoadVerdun` erzeugt eine
 pausierte Sitzung. Die SHA-256-Prüfsumme erkennt beschädigte Daten.
 `VerdunFiles` schreibt zuerst eine neue Datei im selben Verzeichnis,

@@ -126,9 +126,9 @@ public sealed partial class Battle
         if (ruins!=board.RuinedWorks || craters!=shellCraters)
         {
             var map=Map;
-            board=board.Reprice(landed,(a,b)=>map.TravelTicks(a,b,craters),ruins);
-            foreach (var p in pieces.Values)
-                pieces[p.Id]=p with { SightGround=new(map,board) };
+            bool rain=conditions==Conditions.Rain;
+            var link=OpenLink;
+            ReplaceBoard(board.Reprice(landed,(a,b)=>map.TravelTicks(a,b,craters,rain,link),ruins));
         }
         landed.Clear();
     }
