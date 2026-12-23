@@ -477,6 +477,11 @@ Feuerwerk und Donner gemischten Einschläge sind für das Spiel arrangiert.
 
 ## Gemeinsame Gestaltung
 
+Warmes Streiflicht über den Feldern und kühleres Licht im Schatten
+erleichtern die Unterscheidung von Khaki und Kreideboden. Die Lichtfarben
+und der leichte Dunst sind eine gestalterische Annäherung. Sie ändern
+weder Sichtweiten noch Deckung.
+
 - **Uniformen und Ausstattung.** Khaki, Wickelgamaschen, Gürtel und Taschen prägen die alliierten Silhouetten. Die australische Dienstjacke ist durch das AWM dokumentiert. Die Ausgestaltung der neufundländischen Figuren orientiert sich am Foto vom 1. Juli. Für die deutsche Seite verwenden wir Feldgrau. Die Ausgabe der Stahlhelme erfolgte schrittweise. Helmverteilung und Farbnuancen sind Annäherungen. [AWM, Uniformen der AIF](https://www.awm.gov.au/articles/blog/australian-imperial-force-other-ranks-uniform-1914-1918) · [Deutsches Historisches Museum, Begleitheft S. 5](https://www.dhm.de/assets/DHM/Download/Publikationen/Begleitheft_Der_Erste_Weltkrieg_1914-1918.pdf#page=5)
 - **Gelände und Luftaufnahmen.** Für Beaumont-Hamel beschreibt [Veterans Affairs Canada, Y Ravine Cemetery, erster Absatz](https://veterans.gc.ca/en/remembrance/memorials/overseas/y-ravine-cemetery) die Richtung und die zwei kurzen Ausläufer der Schlucht. Für Pozières belegt die [britische Luftaufnahme vom 23. Juni 1916, AWM C1756](https://www.awm.gov.au/collection/C1756) den Ort vor den Juli-Kämpfen. Die Bebauung im Spiel ist eine Annäherung an einen späteren Zustand.
 - **Fliegerei.** Das [RAF Museum, Bericht von Paul Maltby vom 1. Juli 1916](https://www.rafmuseum.org.uk/blog/aircrew-opinions-on-aerial-reconnaissance/) dokumentiert die Luftbeobachtung. Das [Journal der RAF Historical Society, Heft 19, S. 26](https://www.rafmuseum.org.uk/documents/Research/RAF-Historical-Society-Journals/Journal-19-Seminar-Logistics.pdf#page=26) ordnet die rückwärtige Organisation der Fliegerverbände an der Somme ein. Die Quellen belegen keinen Flugplatz in einem der beiden Kartenausschnitte. Die weiter unten beschriebenen Doppeldecker sind eigenständige Entwürfe. Der Einsatz beider Seiten folgt denselben Spielregeln.
