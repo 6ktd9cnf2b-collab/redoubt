@@ -370,6 +370,9 @@ public partial class Lobby
     }
 
     private static bool HasVoiceCredits(string text) =>
+        text.Contains("Poslovitch") && text.Contains("Inego") && text.Contains("Commander Keane") &&
+        text.Contains("Vealhurl") && text.Contains("Back ache") && text.Contains("Dangherous") &&
+        text.Contains("Chris Melville") && text.Contains("CC BY-SA 3.0") && text.Contains("CC BY 4.0") &&
         text.Contains("Jeuwre") && text.Contains("CC BY-SA 4.0") && text.Contains("commons.wikimedia.org/wiki/File:De-jawohl.ogg") &&
         text.Contains("balloonhead") && text.Contains("CC0 1.0") && text.Contains("freesound.org/people/balloonhead/sounds/443434/");
 
@@ -395,6 +398,27 @@ public partial class Lobby
             throw new Exception("Quellcodeverweise zur MPL 2.0 fehlen");
         await Capture("Lizenzen");
         dialog.Hide();
+    }
+
+    private void CheckFieldCalls()
+    {
+        void Expect(Flag flag,string order,string move)
+        {
+            foreach (var (id,prefix) in new[] { (Sound.Order,order),(Sound.Move,move) })
+            {
+                var clip=sounds.Voice(id,flag);
+                Require(clip.ResourcePath.Contains("/"+prefix+id) && clip!=sounds.Voice(id,flag) &&
+                    clip is AudioStreamWav { MixRate:44100, Format:AudioStreamWav.FormatEnum.Format16Bits } &&
+                    clip.GetLength() is >.5 and <1.3,"Ruf "+flag+" "+id);
+            }
+        }
+        Expect(Verdun.Map.Ensign(Side.Blue),"Fr","Fr");
+        Expect(Verdun.Map.Ensign(Side.Gold),"","");
+        Expect(Somme.Beaumont.Ensign(Side.Blue),"En","En");
+        Expect(Somme.Pozieres.Ensign(Side.Blue),"Au","En");
+        Expect(Uschok.Map.Ensign(Side.Blue),"","");
+        Expect(Uschok.Map.Ensign(Side.Gold),"Ru","Ru");
+        GD.Print("BEFEHLSRUFE OK");
     }
 
     private void CheckGroundSounds()
@@ -435,6 +459,7 @@ public partial class Lobby
                 !credits.Contains(".NET Runtime uses third-party") || !HasVoiceCredits(credits))
                 throw new Exception("Kartenvorschau oder Lizenzen fehlen");
             CheckGroundSounds();
+            CheckFieldCalls();
             foreach (var (mode, count) in new[] { (0, Somme.Maps.Count), (1, Somme.TrenchMaps.Count),
                                                  (2, Practice.Maps.Count), (3, Somme.TrenchMaps.Count),
                                                  (4, CampaignMission.All.Count) })

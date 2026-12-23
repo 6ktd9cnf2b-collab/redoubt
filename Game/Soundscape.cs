@@ -75,7 +75,7 @@ public partial class Main
         var voice=MovementOrder(unit,platoon?.Order,after) ? Sound.Move : Sound.Order;
         if (Sounds.Gain(voice)<=0) return;
         nextOrder=view.Tick+5;
-        EmitAt(voice,unit.Cell);
+        EmitAt(voice,unit.Cell,Sounds.Voice(voice,after.Map.Ensign(Player)));
     }
 
     private void Listen(BattleView previous)

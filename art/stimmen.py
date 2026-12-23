@@ -1,4 +1,4 @@
-"""Edit the German voice takes. See Game/Tonquellen.txt for credits and licences."""
+"""Edit the recorded voice takes. See Game/Tonquellen.txt for credits and licences."""
 
 from io import BytesIO
 from subprocess import check_output
@@ -102,3 +102,29 @@ def voices(source, out):
         ("los", 1.34, 2.50), ("schnell", 2.15, 3.02)
     ], 1):
         sf.write(out/f"Move{i}.wav", level(take(source/f"{name}.mp3", start, end)), RATE, subtype="PCM_16")
+
+
+def field_calls(source, out):
+    # All lines are single existing recordings at natural pitch and speed.
+    takes = {
+        "FrOrder1": ("compris.ogg", .25, .835),
+        "FrOrder2": ("entendu.wav.ogg", 0, .74),
+        "FrMove1": ("allez.wav.ogg", .16, .72),
+        "FrMove2": ("vite.wav.ogg", .23, .86),
+        "RuOrder1": ("152455.mp3", .198, .785),
+        "RuOrder2": ("195340.mp3", .162, .947),
+        "RuMove1": ("928317.mp3", .129, .736),
+        "RuMove2": ("928328.mp3", .063, .927),
+        "EnOrder1": ("aye.ogg", .163, .751),
+        "EnOrder2": ("alright.ogg", .25, .956),
+        "EnMove1": ("hurry.ogg.mp3", .028, .528),
+        "EnMove2": ("come_on.ogg.mp3", .33, 1.163),
+        "AuOrder1": ("at_once.mp3", .45, 1.321),
+        "AuOrder2": ("right_away.mp3", .146, .91),
+    }
+    for cue, (name, start, end) in takes.items():
+        line = take(source/"rufe"/name, start, end)
+        if cue == "EnMove2":
+            # Remove low-frequency microphone wind below the voice.
+            line = signal.sosfilt(signal.butter(4, 150, "high", fs=RATE, output="sos"), line)
+        sf.write(out/f"{cue}.wav", level(line), RATE, subtype="PCM_16")

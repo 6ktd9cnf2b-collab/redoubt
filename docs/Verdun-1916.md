@@ -146,6 +146,8 @@ einen Flankenwechsel aus der Übersicht zu planen.
 Der blasse, erdfarbene Dunst hebt das Horizontblau vom Trichterfeld ab.
 Farbgebung und Staub sind gestalterische Entscheidungen für die Lesbarkeit.
 Die Regeln für Rauch und Sicht bleiben unabhängig vom Licht.
+Die kurzen französischen und deutschen Antworten stammen aus heutigen
+[Sprachaufnahmen](../Game/Tonquellen.txt). Sie kennzeichnen die Spielseite.
 
 [Musée de l’Armée, Uniformen 1914–18, Blatt 2](https://www.musee-armee.fr/fileadmin/user_upload/Documents/Support-Visite-Fiches-Objets/Fiches-1914-1918/MA_fiche-objet-uniformes-14-18-2.pdf#page=2)
 und die obigen Gefechtsberichte bilden die Grundlage. Frankreich trägt

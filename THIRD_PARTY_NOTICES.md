@@ -42,6 +42,17 @@ Für die Originale und die bearbeiteten Tondateien gilt
 Der [Sprachschnitt](art/stimmen.py) umfasst Tempo, Filterung, Blenden,
 Kompression und Pegel. „Zu Befehl!“ kombiniert drei Aufnahmen.
 
+Die beiden französischen Bestätigungen und Bewegungsrufe stammen von
+Poslovitch ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)),
+die russischen von Inego ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+Die englischen Bestätigungen von Vealhurl, Back ache und Commander Keane
+stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+„Hurry“ hat Chris Melville gemeinfrei veröffentlicht. Für „Come on“
+von Dangherous gilt [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+Die jeweiligen Bedingungen gelten auch für die geschnittenen, gefilterten
+und im Pegel angepassten Fassungen. Die [Tonquellen](Game/Tonquellen.txt)
+nennen jede Datei, ihre Urheber und den Link zum Original.
+
 Für die Originalaufnahmen von Freesound einschließlich der
 [Bewegungsrufe von balloonhead](https://freesound.org/people/balloonhead/packs/25167/)
 gilt [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).

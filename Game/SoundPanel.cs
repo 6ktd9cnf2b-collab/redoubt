@@ -123,7 +123,8 @@ public partial class Lobby
         if (sounds.Gain(id)<=0) return;
         audition=id;
         sampleLeft=3;
-        sample.Stream=sounds.Sample(id);
+        sample.Stream=id is Sound.Order or Sound.Move ?
+            sounds.Voice(id,game==null ? Map.Ensign(side) : game.Location.Ensign(game.Player)) : sounds.Sample(id);
         sample.Bus=SoundBank.Bus(id);
         sample.Play();
     }

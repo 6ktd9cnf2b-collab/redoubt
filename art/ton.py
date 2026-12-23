@@ -30,6 +30,7 @@ def verify(download):
                     data = response.read()
                 if hashlib.sha256(data).hexdigest() != digest:
                     raise ValueError(f"Changed recording at {url}")
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(data)
             if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
                 raise ValueError(f"Incorrect source {name}")
@@ -144,13 +145,14 @@ def piano():
 
 
 if __name__ == "__main__":
-    from stimmen import voices
+    from stimmen import field_calls, voices
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch", action="store_true", help="Download missing originals")
     verify(parser.parse_args().fetch)
     OUT.mkdir(parents=True, exist_ok=True)
     voices(SOURCE, OUT)
+    field_calls(SOURCE, OUT)
     movement()
     impacts()
     cues()

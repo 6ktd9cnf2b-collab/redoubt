@@ -1470,7 +1470,13 @@ Bei verdecktem MG bleibt der unbestimmte Trefferklang am sichtbaren Ziel.
 Die nächste betroffene Einheit bestätigt einen geänderten Befehl. Bei
 einem Zugauftrag spricht der Zug. Bewegungsziele, Vorrücken,
 Patrouille, Rückzug und der Weg zur Deckung oder zur Zone nutzen die
-sechs Bewegungsrufe. Die übrigen Befehle nutzen fünf Bestätigungen.
+Bewegungsrufe. Die übrigen Befehle nutzen Bestätigungen. `Scenario.Ensign`
+wählt die Sprache auch in der Hörprobe. Deutschland und Österreich-Ungarn
+verwenden sechs Bewegungsrufe und fünf Bestätigungen auf Deutsch.
+Französisch, Englisch und Russisch haben je zwei Aufnahmen pro Gruppe.
+Die australische Seite hat zwei eigene Bestätigungen und teilt die
+englischen Bewegungsrufe mit der britischen Seite. Alle Stimmen sind
+vorhandene, frei lizenzierte Aufnahmen.
 Beide Spuren teilen sich die Sprechpause, damit sie sich nicht überlagern.
 Beim ersten Laden eines älteren Profils übernimmt `Move` den Pegel
 und den Schalter von `Order`.
@@ -1478,7 +1484,7 @@ und den Schalter von `Order`.
 Die fertigen [Aufnahmen](../Game/Workshop/Ton) liegen im Projekt.
 Für die optionale Neuerstellung verwendet [art/ton.py](../art/ton.py)
 Python mit NumPy, SciPy und SoundFile. Der [Sprachschnitt](../art/stimmen.py)
-benötigt zusätzlich FFmpeg. Er beschleunigt die fünf Bestätigungen der
+benötigt zusätzlich FFmpeg. Er beschleunigt die fünf deutschen Bestätigungen der
 Hörprobe mit WSOLA um 30 Prozent bei gleicher Tonhöhe. Die Bewegungsrufe
 behalten ihr ursprüngliches Tempo. `python3 art/ton.py --fetch`
 lädt fehlende Quelldateien nach `build/klang` und vergleicht die

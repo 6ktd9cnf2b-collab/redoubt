@@ -472,8 +472,10 @@ Er lässt sich in der Missionsauswahl abschalten.
 
 Die Klangkulisse ist frei gestaltet. Die vier
 Warnpfiffe stammen aus einer [Aufnahme einer Metallpfeife](../Game/Tonquellen.txt).
-Die deutschen Stimmen für beide Seiten, die Klavierstücke und die aus
-Feuerwerk und Donner gemischten Einschläge sind für das Spiel arrangiert.
+Die Truppen antworten auf Englisch oder Deutsch. Bei Pozières gibt es
+australische Bestätigungen. Die heutigen Sprachaufnahmen, die Klavierstücke
+und die aus Feuerwerk und Donner gemischten Einschläge sind für das Spiel
+arrangiert.
 
 ## Gemeinsame Gestaltung
 

@@ -103,7 +103,7 @@ internal sealed class SoundBank
         {
             string path=$"res://Workshop/Ton/{name}.wav";
             if (GD.Load<AudioStream>(path) is not AudioStreamWav { Stereo:false } stream || stream.GetLength()<=0)
-                throw new InvalidOperationException($"Abschusston fehlt oder passt nicht · {path}");
+                throw new InvalidOperationException($"Monoaufnahme fehlt oder passt nicht · {path}");
             return stream;
         }
         void LoadReport(Kind kind,Redoubt.Side side,string name,bool winter) =>
@@ -120,6 +120,8 @@ internal sealed class SoundBank
         LoadReport(Kind.Infantry,Redoubt.Side.Blue,"Mannlicher",true);
         LoadReport(Kind.Infantry,Redoubt.Side.Gold,"Mosin",true);
         LoadReport(Kind.Light,Redoubt.Side.Blue,"MountainGun",true);
+        foreach (string group in new[] { "FrOrder","FrMove","EnOrder","EnMove","AuOrder","RuOrder","RuMove" })
+            clips.Add(group,new Variants([Mono(group+"1"),Mono(group+"2")]));
         foreach (var material in Enum.GetValues<GroundKind>())
         {
             if (material==GroundKind.Earth) continue;
@@ -176,6 +178,19 @@ internal sealed class SoundBank
         bool winter=map.IsWinter && (source.Kind==Kind.Infantry ||
             source.Kind==Kind.Light && source.Side==Redoubt.Side.Blue);
         return reports[(source.Kind,source.Side,winter)];
+    }
+
+    internal AudioStream Voice(Sound id,Flag flag)
+    {
+        string prefix=flag switch
+        {
+            Flag.France => "Fr",
+            Flag.Russia => "Ru",
+            Flag.AustralianBlueEnsign when id==Sound.Order => "Au",
+            Flag.UnionJack or Flag.AustralianBlueEnsign => "En",
+            _ => ""
+        };
+        return clips[prefix+id].Next();
     }
 
     internal AudioStream Sample(Sound id) => id==Sound.Steps ?

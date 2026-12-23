@@ -550,15 +550,17 @@ angehalten.
   fernes Feuer. Diese Hintergrundgeräusche geben keine Stellungen preis.
   Bei sichtbaren Einschlägen ändern sich Klang und Farbe des Auswurfs
   je nach Untergrund, etwa auf Schnee, Kreide oder Mauerwerk.
-- Unter **Befehlsbestätigung** hörst du „Jawohl!“, „Verstanden!“, „Zu Befehl!“,
-  „Bestätigt!“ und „Ausgeführt!“. Beim Losmarschieren, Vorrücken oder
-  Patrouillieren hörst du stattdessen „Los, los, los!“ oder „Schnell!“
-  in je drei Aufnahmen. Die Spur **Bewegungsrufe** übernimmt anfangs den Pegel
+- Unter **Befehlsbestätigung** hörst du die Antworten der gewählten Seite,
+  etwa „Verstanden!“, „Compris“, „All right“ oder „Понял“. Auch die
+  Bewegungsrufe beim Losmarschieren, Vorrücken und Patrouillieren passen
+  zur Spielseite. In Pozières hörst du australische Bestätigungen,
+  am Uschok-Pass Deutsch oder Russisch.
+  Die Spur **Bewegungsrufe** übernimmt anfangs den Pegel
   und die Stummschaltung der bisherigen Befehlsbestätigung. Danach kannst
   du beide Spuren unabhängig einstellen.
 - Ein Einschlag rechts im Bild ist rechts zu hören. Drehst du die Karte,
   wandert der Klang mit. Beim Herauszoomen klingen Geräusche entfernter.
-  Auch Schritte, Ausrüstung, die deutschen Stimmen, der Warnpfiff und
+  Auch Schritte, Ausrüstung, die Stimmen, der Warnpfiff und
   die Glocken bei Einnahme und Verlust kommen aus der jeweiligen Richtung.
 - Aus der Nähe hörst du Schritte auf Gras, Wegen, Schlamm, Bohlen,
   Schutt und Schnee. Alle Stimmen funktionieren offline.

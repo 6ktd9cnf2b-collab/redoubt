@@ -39,6 +39,50 @@ https://commons.wikimedia.org/wiki/File:De-best%C3%A4tigt.ogg
 Order5 · Ausgeführt!
 https://commons.wikimedia.org/wiki/File:De-ausgef%C3%BChrt.ogg
 
+Weitere Befehle und Bewegungsrufe · Schnitt, Blenden, Filterung,
+Dynamik und Pegel für Redoubt mit art/stimmen.py. Alle Aufnahmen
+behalten ihr Sprechtempo. Die angegebenen Lizenzen gelten jeweils
+für die Originale und die bearbeiteten Tondateien.
+
+FrOrder und FrMove · Poslovitch auf Wikimedia Commons · CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+FrOrder1 · Compris
+https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Poslovitch-compris.wav
+FrOrder2 · Entendu
+https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Poslovitch-entendu.wav
+FrMove1 · Allez
+https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Poslovitch-allez.wav
+FrMove2 · Vite
+https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Poslovitch-vite.wav
+
+RuOrder und RuMove · Inego auf Tatoeba · CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+RuOrder1 · Понял. · Satz 2596338 von odexed
+https://tatoeba.org/audio/download/152455
+RuOrder2 · Понятно. · Satz 3247177 von marafon
+https://tatoeba.org/audio/download/195340
+RuMove1 · Вперёд! · Satz 2773304 von marafon
+https://tatoeba.org/audio/download/928317
+RuMove2 · Быстро! · Satz 2800480 von marafon
+https://tatoeba.org/audio/download/928328
+
+EnOrder und AuOrder · Wikimedia Commons · CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+EnOrder1 · Aye · Vealhurl
+https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Vealhurl-aye.wav
+EnOrder2 · Alright · Back ache
+https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Back_ache-alright.wav
+AuOrder1 · At once · Commander Keane
+https://commons.wikimedia.org/wiki/File:En-au-at_once.ogg
+AuOrder2 · Right away · Commander Keane
+https://commons.wikimedia.org/wiki/File:En-au-right_away.ogg
+
+EnMove1 · Hurry · Chris Melville · Public Domain
+https://commons.wikimedia.org/wiki/File:En-uk-hurry.ogg
+EnMove2 · Come on · Dangherous · CC BY-SA 3.0
+https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:En-uk-come_on.ogg
+
 Alle folgenden Originalaufnahmen von Freesound sind unter CC0 1.0 freigegeben.
 https://creativecommons.org/publicdomain/zero/1.0/
 Die Bearbeitung umfasst Schnitt, Pegel, Filter und bei kombinierten
