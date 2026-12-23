@@ -28,7 +28,7 @@ public partial class Lobby
     private DuelMode duelMode;
     private DuelMode SelectedMode => duel ? duelMode : Practice.Maps[location].IsVerdun ? DuelMode.Verdun :
         moving ? DuelMode.Front : trenches ? DuelMode.Trenches : DuelMode.Headquarters;
-    private DuelSettings Offer => new(location,SelectedMode,side) { Options=SelectedMode==DuelMode.Verdun ? default : StandardRules };
+    private DuelSettings Offer => new(location,SelectedMode,side) { Options=StandardRules };
 
     private void ChooseDuel(int index)
     {
@@ -153,10 +153,9 @@ public partial class Lobby
             $"{title}   ·   {map.Unit(player)}\n{m.Task(player)}   ·   Zeitlimit {m.Limit} s" :
             $"{title}\nDu spielst für {map.Unit(player)}.";
         if (map.IsVerdun)
-            return $"{title}   ·   {map.Unit(player)}\n"+
-                (player==Redoubt.Side.Blue ? "Souville gegen den Angriff aus Douaumont und Vaux halten." :
-                    "Von Douaumont und Vaux auf Souville vorstoßen.")+
-                "\n2–3 Std. ohne Zeitlimit   ·   Keine Netzwerkspielstände";
+            details=$"{title}   ·   {map.Unit(player)}\n"+
+                (player==Redoubt.Side.Blue ? "Souville halten" : "Auf Souville vorstoßen")+
+                "   ·   2–3 Std. ohne Zeitlimit   ·   Keine Netzwerkspielstände";
         return details+"\n"+Summary(settings.Options);
     }
 

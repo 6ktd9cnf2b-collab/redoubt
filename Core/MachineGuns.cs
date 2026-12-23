@@ -5,7 +5,7 @@ namespace Redoubt;
 public sealed record GunMount(Cell Facing,bool Fixed=false,Cell? TurningTo=null,int ReadyAt=0)
 {
     public const int Duration=2*Battle.TicksPerSecond;
-    internal static GunMount Initial(Side side) => new(new Cell(side==Side.Blue ? 1 : -1,0));
+    internal static GunMount Initial(Scenario map,Side side) => new(map.Lines[(int)side].Behind(default,-1));
     internal GunMount Observed() => new(Facing);
     public static Cell Direction(Cell from,Cell to) => new(to.X-from.X,to.Y-from.Y);
     public static bool Covers(Cell vector,Cell from,Cell at)

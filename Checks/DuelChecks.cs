@@ -82,7 +82,8 @@ internal static class DuelChecks
                 Require(offer.Map==expected,"Gelände "+offer);
                 if (expected.IsVerdun)
                 {
-                    Reject(()=>DuelSettings.Decode([17,6,6,0,1,0,0]));
+                    Require(DuelSettings.Decode([17,6,6,0,1,0,0]).Options==new MatchOptions(Intensity.Low),"Beschuss in Verdun");
+                    Reject(()=>(offer with { Options=new(Trial:true) }).Encode());
                     var a=new Duel(offer,host,1916);
                     var b=new Duel(offer,host.Other(),1916);
                     foreach (var link in new[]{a,b})

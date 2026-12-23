@@ -19,7 +19,8 @@ public sealed class Scenario
     public bool IsJournal { get; private init; }
     public bool IsSerre => Profile!=null && ReferenceEquals(Profile,Somme.Serre.Profile);
     public bool IsPozieres => ReferenceEquals(Profile,Relief.Pozieres);
-    public RuleSites Sites => IsWinter ? RuleSites.Uschok : IsPozieres ? RuleSites.Pozieres :
+    public bool FixedRoster => IsWinter || IsJournal || IsVerdun;
+    public RuleSites Sites => IsVerdun ? RuleSites.Verdun : IsWinter ? RuleSites.Uschok : IsPozieres ? RuleSites.Pozieres :
         IsSerre ? RuleSites.Serre : Profile==Relief.Beaumont ? RuleSites.Beaumont :
         Profile==Somme.LaBoisselle.Profile ? RuleSites.LaBoisselle :
         Profile==Somme.Longueval.Profile ? RuleSites.Longueval :

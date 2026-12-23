@@ -30,7 +30,7 @@ public partial class Lobby
         }
         var map=variantsFrom switch
         {
-            Page.Journal=>Practice.Maps[journalSite],
+            Page.Journal=>JournalExercises.Attack,
             Page.Intro=>Somme.Beaumont,
             _ when book=>SelectedLesson.Map,
             _ when campaign=>Stage.Map,
@@ -38,7 +38,7 @@ public partial class Lobby
         };
         bool trial=AllowsTrial && variantsFrom is Page.Setup or Page.Overview;
         var sites=map.Sites;
-        string support=map.IsWinter || variantsFrom==Page.Journal ?
+        string support=map.FixedRoster ?
             "\nFehlende Sanitäter, MG-Nester oder Pioniere kommen je nach Regel am HQ dazu." : "";
         var rules=trial ? variants : StandardRules;
         int shell=rules.Trial ? shellLevels.Length : (int)rules.Artillery;

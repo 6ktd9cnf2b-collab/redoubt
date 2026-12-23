@@ -71,16 +71,32 @@ public partial class Lobby
                 Pick("Gegner");
                 Require(Stage.Opponent && difficulty==Difficulty.Leicht,"Gegner wieder aktiv");
             }
+            var rules=new MatchOptions(Intensity.Low,Intensity.Low,true,true,true);
             foreach (var side in Enum.GetValues<Side>())
             {
                 ShowPage(Page.Battle);
                 Pick("Verdun");
                 if (this.side!=side) Pick("Seite");
+                Pick("Regeln");
+                foreach (var name in new[]{"Beschuss","Wetter","Häuser","MG-Sektoren","Durchgänge"}) Pick(name);
+                Pick("Übernehmen");
+                Pick("Details");
+                Click(variantButton.GetGlobalRect().GetCenter());
+                Require(page==Page.Variants && MatchRules==rules && variantButton.TooltipText==Summary(rules),
+                    "Verdun · Regeln in der Detailansicht");
+                Pick("Übernehmen");
+                Require(page==Page.Overview,"Verdun · Zurück zur Detailansicht");
+                ShowPage(Page.Battle);
+                Pick(Somme.Beaumont.Name);
+                Require(MatchRules==rules,"Regeln beim Kartenwechsel");
+                ShowPage(Page.Battle);
+                Pick("Verdun");
                 Pick("Partie starten");
                 var active=game ?? throw new Exception("Verdun fehlt");
                 active.SetProcess(false);
                 await Frame();
-                Require(active.Location.IsVerdun && active.Current.Player==side && active.Current.View.Control.Length==7,"Verdun");
+                Require(active.Location.IsVerdun && active.Current.Player==side && active.Current.View.Control.Length==7 &&
+                    active.Current.View.Options==rules,"Verdun mit freien Regeln");
                 Press(Key.Enter);
                 for (int i=0;i<8;i++) active._Process(Session.StepSeconds);
                 Require(active.Current.View.Tick>0 && active.Current.View.VerdunStatus?.Reserves==Battle.InitialReserves,"Verdun läuft");
@@ -94,6 +110,7 @@ public partial class Lobby
                 await Frame();
                 Return();
                 await Frame();
+                variants=default;
                 ShowPage(Page.Battle);
                 Pick("Spielstände");
                 Pick("Platz 1");
@@ -102,7 +119,7 @@ public partial class Lobby
                 await Frame();
                 loaded._Process(1);
                 Require(loaded.Current.Match.Paused && loaded.Current.Match.Tick==recorded.Tick &&
-                    loaded.Current.Player==side && loaded.Current.Selection.SetEquals(ids),
+                    loaded.Current.Player==side && loaded.Current.Selection.SetEquals(ids) && loaded.Current.View.Options==rules,
                     "Geladene Schlacht bleibt pausiert");
                 Press(Key.Enter);
                 loaded._Process(Session.StepSeconds);

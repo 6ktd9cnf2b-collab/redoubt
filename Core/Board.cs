@@ -53,7 +53,7 @@ public sealed class Board
 
     // A crater changes the prices of its incident edges. Keep the immutable
     // adjacency rows of all other cells shared with earlier observations.
-    internal IReadOnlySet<Cell> RuinedWorks { get; private init; } = System.Collections.Immutable.ImmutableHashSet<Cell>.Empty;
+    internal IReadOnlySet<Cell> RuinedWorks { get; init; } = System.Collections.Immutable.ImmutableHashSet<Cell>.Empty;
     private Board(Board source,IEnumerable<Cell> changed,Func<Cell,Cell,int> prices,IReadOnlySet<Cell> ruins)
     {
         Width=source.Width;
@@ -77,7 +77,7 @@ public sealed class Board
 
     // A snapshot keeps its own routes when a wall disappears in a later tick.
     internal Board WithoutWalls(IEnumerable<Cell> cells) =>
-        new(Width, Height, blocked.Except(cells), Trenches, Ladders, travel);
+        new(Width, Height, blocked.Except(cells), Trenches, Ladders, travel) { RuinedWorks=RuinedWorks };
 
     private int Index(Cell cell) => cell.Y * Width + cell.X;
     internal bool Adjacent(Cell from, Cell to)

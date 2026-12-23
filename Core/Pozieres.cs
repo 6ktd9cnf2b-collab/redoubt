@@ -30,9 +30,11 @@ internal sealed class OffMapBattery(Scenario map,int seed,MatchOptions options)
     private readonly Random timing=new(seed ^ 0x206c);
     private readonly Cell[] targets=Targets(map);
     private int tick;
+    internal int Rounds { get; private set; }
 
     internal ExternalShot Next()
     {
+        Rounds++;
         tick+=options.FixedShellIntervalSeconds is int seconds ? seconds*Battle.TicksPerSecond :
             timing.Next(Battle.TicksPerSecond/2,Battle.TicksPerSecond+1);
         return new(tick,targets[roll.Next(targets.Length)],(Side)roll.Next(2));
@@ -73,14 +75,14 @@ public sealed partial class Battle
     private OffMapBattery? batteryOutside;
     private ExternalShot? nextExternal;
     private readonly List<Shell> external=[];
-    private Random? forecastRoll;
+    private CountedStream? forecastRoll;
     private int changeAt;
     private Conditions conditions, nextConditions=Conditions.Fog;
     private bool ClearLineRequired => Map.TerrainSight || Options.Weather!=0 || Options.Sectors || Options.Facilities;
 
     public Battle Configure(MatchOptions options)
     {
-        if (Tick!=0 || Options!=default || !options.Valid(Rules==BattleRules.FreePractice && Campaign==null && !IsLesson && !Map.GroundSight))
+        if (Tick!=0 || Options!=default || !options.Valid(Rules==BattleRules.FreePractice && Campaign==null && !IsLesson && !Map.IsHollow))
             throw new ArgumentException("Ungültige Spielregeln.");
         Options=options;
         if (options.Artillery!=Intensity.Off)
@@ -103,12 +105,12 @@ public sealed partial class Battle
         {
             pressure ??= [];
             foreach (var post in pieces.Values.Where(p=>p.Kind==Kind.Nest))
-                pieces[post.Id]=post with { Mount=GunMount.Initial(post.Side) };
+                pieces[post.Id]=post with { Mount=GunMount.Initial(Map,post.Side) };
         }
         if (options.Facilities) CreateFacilities();
         if (options.Passages) CreateObstacles();
         if (options.Passages || options.Facilities || options.Weather!=0) RefreshBoard();
-        if ((Map.IsWinter || Map.IsJournal) && options.Flags!=0) SupplySpecialists();
+        if (Map.FixedRoster && options.Flags!=0) SupplySpecialists();
         return this;
     }
 
@@ -119,11 +121,10 @@ public sealed partial class Battle
         foreach (var side in Enum.GetValues<Side>())
         {
             var home=Map.Base(side);
-            int direction=Math.Sign(Map.Base(side.Other()).X-home.X);
             foreach (var kind in new[]{Kind.Medic,Kind.Pioneer,Kind.Nest})
             {
                 if (!Options.Needs(kind) || pieces.Values.Any(p=>p.Side==side && p.Kind==kind)) continue;
-                var centre=home with { X=home.X+direction*(kind==Kind.Nest ? 7 : 5) };
+                var centre=Map.Lines[(int)side].Behind(home,kind==Kind.Nest ? -7 : -5);
                 var at=ExerciseSite(centre,c=>Map.Terrain(c)=='.' && !Map.RoughGround.Contains(c) &&
                     !Map.Zones.Any(z=>z.Contains(c)) && board.Route(home,c)!=null);
                 Add(side,kind,at,0);
@@ -171,7 +172,7 @@ public sealed partial class Battle
 
     // Reprice a new board only on weather/terrain transitions. Older views
     // retain the previous costs and do not look into the next weather phase.
-    private void RefreshBoard()
+    private void RefreshBoard(IReadOnlySet<Cell>? ruins=null)
     {
         var craters=shellCraters;
         bool rain=conditions==Conditions.Rain;
@@ -179,10 +180,16 @@ public sealed partial class Battle
         var source=Map.Board;
         var walls=source.Cells().Where(c=>houses.GetValueOrDefault(c)>0 ||
             !source.Open(c) && Map.Terrain(c)!='#');
-        board=new(source.Width,source.Height,walls.Concat(obstacles.Keys),
+        ReplaceBoard(new(source.Width,source.Height,walls.Concat(obstacles.Keys),
             link.HasValue ? source.Trenches.Append(link.Value) : source.Trenches,
             link.HasValue ? source.Ladders.Append(link.Value) : source.Ladders,
-            !Map.TerrainSight && Options.Weather==0 ? null : (from,to)=>Map.TravelTicks(from,to,craters,rain,link));
+            !Map.TerrainSight && Options.Weather==0 ? null : (from,to)=>Map.TravelTicks(from,to,craters,rain,link))
+            { RuinedWorks=ruins ?? board.RuinedWorks });
+    }
+
+    private void ReplaceBoard(Board next)
+    {
+        board=next;
         if (Map.GroundSight)
             foreach (var unit in pieces.Values)
                 pieces[unit.Id]=unit with { SightGround=new(Map,board) };

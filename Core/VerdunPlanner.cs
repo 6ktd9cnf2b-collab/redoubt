@@ -124,6 +124,7 @@ public static partial class BattlePlanner
 {
     private static void VerdunOrders(Battle game,BattleView view,Difficulty difficulty)
     {
+        if (view.Options.Facilities || view.Options.Passages) view=PlanVillage(game,view,[]);
         var side=view.Side;
         var staff=game.PlanFor(side);
         if (view.Tick<staff.Last.Next) return;
@@ -155,7 +156,7 @@ public static partial class BattlePlanner
             if (group.Order?.Zone!=order.Zone)
                 game.DirectPlatoon(side,group.Number,Mission.Capture,zone:order.Zone);
         }
-        foreach (var unit in view.Own.Where(p=>p.Kind.Captures() && p.PlatoonNumber==null && p.Assignment==null))
+        foreach (var unit in view.Own.Where(p=>p.Kind.Captures() && p.PlatoonNumber==null && p.Assignment==null && !p.HasHouseOrder))
         {
             int z=Enumerable.Range(0,7).Where(i=>view.Control[i]!=side)
                 .OrderBy(i=>unit.Cell.Distance(view.Map.Zones[i].Cell)).FirstOrDefault(-1);

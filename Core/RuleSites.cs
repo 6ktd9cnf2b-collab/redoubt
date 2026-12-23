@@ -16,6 +16,8 @@ public sealed record RuleSites(Cell Lookout,Cell Depot,Cell Hospital,Cell Wire,C
         new(38,29),new(39,29),new(39,10),new(43,26));
     internal static readonly RuleSites Uschok=new(new(41,12),new(55,18),new(20,22),
         new(34,23),new(35,23),new(39,6),new(35,26));
+    internal static readonly RuleSites Verdun=new(new(69,52),new(82,54),new(70,61),
+        new(80,59),new(81,59),new(68,43),new(65,54));
 
     public Cell Companion => Trial with { X=Trial.X+1 };
     internal Cell? OpenLink(IReadOnlyDictionary<Cell,Obstacle> obstacles) =>

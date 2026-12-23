@@ -45,8 +45,8 @@ public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
 
     internal void Validate()
     {
-        if (!Modes(Location).Contains(Mode) || !Enum.IsDefined(Host) ||
-            Mode==DuelMode.Verdun && Options!=default || !Options.Valid(false)) throw new InvalidDataException();
+        if (!Modes(Location).Contains(Mode) || !Enum.IsDefined(Host) || !Options.Valid(false))
+            throw new InvalidDataException();
     }
 
     internal byte[] Encode()

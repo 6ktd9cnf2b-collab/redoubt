@@ -92,7 +92,8 @@ Die Stufen 1 bis 4 lösen alle 10, 7, 4 bzw. 2 Spielsekunden einen
 Einschlag aus. Auf Stufe 5 (Trommelfeuer) bestimmen beide Rechner mit
 dem gemeinsamen Startwert für jede Granate einen Abstand von zwei,
 drei oder vier Takten. Ziel und Herkunft verwenden eine eigene Zufallsfolge.
-Alle sechs Karten und alle Duellarten verwenden diese drei Zusatzbytes.
+Alle Karten und Duellarten einschließlich der Zermürbung bei Verdun
+verwenden diese drei Zusatzbytes.
 Der feste Probeschuss bleibt der freien Übung vorbehalten. Beide Seiten
 bestätigen die angezeigten Regeln und brauchen dieselbe Protokollversion. Ein Baubefehl für
 ein MG kann ein Richtungsfeld enthalten. `AimNest` ohne Feld gibt die Richtung

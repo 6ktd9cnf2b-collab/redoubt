@@ -71,7 +71,7 @@ public partial class Main
             {
                 var batteries=BatteryRows.Where(b=>b.Guns.Any(p=>contextIds.Contains(p.Id))).ToArray();
                 if (batteries.Length>1) more.Add(mergeBatteries);
-                else if (batteries is [{ Missing:>0 }] && !Location.IsWinter && !Location.IsVerdun && !Location.IsJournal) more.Add(refillBattery);
+                else if (batteries is [{ Missing:>0 }] && !Location.FixedRoster) more.Add(refillBattery);
             }
         }
         if (units.Count(p=>p.Mount!=null)==1) skills.AddRange([aimNest,autoNest]);

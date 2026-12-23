@@ -21,7 +21,7 @@ internal sealed class CountedStream(int seed) : Random
     public override int Next(int min,int max) { Draws++; return source.Next(min,max); }
     internal void Seek(int count)
     {
-        if (count<0 || count>100_000_000) throw new InvalidDataException();
+        if (count<Draws || count>100_000_000) throw new InvalidDataException();
         for (;Draws<count;Draws++) source.Next();
     }
 }
@@ -42,8 +42,60 @@ public sealed partial class Battle
         Piece[] Units,int[] Slots,int[] Draws,Staff[] Sides,Side?[] Owners,CaptureState[] Captures,
         int Changes,ImmutableArray<ChangeOfControl> Recent,int[] Hits,Cell[] Ruins,Cell[] Breaches,
         Cell[] Craters,KeyValuePair<Cell,int>[] Bunkers,Impact[] Impacts,Explosion[] Explosions,
-        Toss[] Throws,Shell[] Shells,Wait[] Queue,ulong Check);
+        Toss[] Throws,Shell[] Shells,Wait[] Queue,ulong Check,
+        [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] RuleState? Variants=null);
     internal sealed record Wait(int Id,Cell Next,int Since);
+    internal sealed record RuleState(MatchOptions Options,int Rounds,Shell[] External,
+        int WeatherDraws,Conditions Weather,Conditions NextWeather,int ChangeAt,
+        PostStateData[] Posts,Cell[] Obstacles,KeyValuePair<int,Suppression>[] Pressure,
+        KeyValuePair<int,bool>[] Contacts,KeyValuePair<Cell,Wreck>[] Wrecks);
+    internal sealed record PostStateData(Cell Cell,int Health,int Guard,int Since);
+
+    private RuleState? SnapshotRules()
+    {
+        if (Options==default) return null;
+        PostStateData SavePost(HousePost post)
+        {
+            bool held=occupants.TryGetValue(post.Cell,out var seat);
+            return new(post.Cell,houses[post.Cell],held ? seat.Id : -1,seat.Since);
+        }
+        return new(Options,batteryOutside?.Rounds ?? 0,[..external],forecastRoll?.Draws ?? 0,
+            conditions,nextConditions,changeAt,[..posts.Select(SavePost)],
+            [..obstacles.Keys.OrderBy(c=>c.Y).ThenBy(c=>c.X)],pressure==null ? [] : [..pressure.OrderBy(p=>p.Key)],
+            [..medicalContacts.OrderBy(p=>p.Key)],[..wrecks]);
+    }
+
+    private void RestoreRules(RuleState data)
+    {
+        // Configure has already drawn the first round and weather interval.
+        // Only advance the independent generators. In-flight shells retain
+        // the state of their target when they were scheduled.
+        if (data.Rounds<(batteryOutside?.Rounds ?? 0) || data.Rounds>1L+((long)Tick+WarningTicks)/(TicksPerSecond/2) ||
+            batteryOutside==null && (data.Rounds!=0 || data.External.Length!=0) ||
+            data.WeatherDraws>1+Tick/(20*TicksPerSecond) ||
+            (forecastRoll==null ? data.WeatherDraws!=0 || data.ChangeAt!=0 : data.ChangeAt<=Tick) ||
+            !Enum.IsDefined(data.Weather) || !Enum.IsDefined(data.NextWeather) ||
+            !data.Posts.Select(p=>p.Cell).SequenceEqual(posts.Select(p=>p.Cell)) ||
+            data.Obstacles.Any(c=>!obstacles.ContainsKey(c)))
+            throw new InvalidDataException();
+        if (batteryOutside!=null)
+            while (batteryOutside.Rounds<data.Rounds) nextExternal=batteryOutside.Next();
+        external.AddRange(data.External);
+        forecastRoll?.Seek(data.WeatherDraws);
+        conditions=data.Weather;
+        nextConditions=data.NextWeather;
+        changeAt=data.ChangeAt;
+        foreach (var post in data.Posts)
+        {
+            if (post.Health is <0 or >Buildings.HouseHealth) throw new InvalidDataException();
+            houses[post.Cell]=post.Health;
+            if (post.Guard>=0) occupants.Add(post.Cell,(post.Guard,post.Since));
+        }
+        obstacles=obstacles.RemoveRange(obstacles.Keys.Except(data.Obstacles));
+        foreach (var (id,value) in data.Pressure) pressure!.Add(id,value);
+        foreach (var (id,ignored) in data.Contacts) medicalContacts.Add(id,ignored);
+        foreach (var (cell,wreck) in data.Wrecks) wrecks.Add(cell,wreck);
+    }
 
     internal State Snapshot()
     {
@@ -60,7 +112,7 @@ public sealed partial class Battle
             [..Streams.Select(s=>s.Draws)],[SideState(0),SideState(1)],control,captures,changes,recent,
             workHits,Ordered(board.RuinedWorks),Ordered(breaches),Ordered(shellCraters),[..bunkerHits],
             [..impacts],[..explosions],[..throws],[..incoming],
-            [..queue.Select(p=>new Wait(p.Key,p.Value.Next,p.Value.Since))],Checksum());
+            [..queue.Select(p=>new Wait(p.Key,p.Value.Next,p.Value.Since))],Checksum(),SnapshotRules());
     }
 
     internal void Restore(State state)
@@ -68,7 +120,7 @@ public sealed partial class Battle
         if (state.Sides.Length!=2 || state.Draws.Length!=Streams.Length || state.Owners.Length!=7 ||
             state.Hits.Length!=7 || state.Captures.Length!=7 || state.Units.Length>110 ||
             state.Slots.Length>4000 || state.Units.Any(p=>!Map.Board.Contains(p.Cell) ||
-            !Enum.IsDefined(p.Side) || !Map.Allows(p.Side,p.Kind))) throw new InvalidDataException();
+            !Enum.IsDefined(p.Side) || !Map.Allows(p.Side,p.Kind) && !Options.Needs(p.Kind))) throw new InvalidDataException();
         Tick=state.Tick;
         nextId=state.Next;
         nextPlatoonId=state.Group;
@@ -82,7 +134,13 @@ public sealed partial class Battle
         breaches.UnionWith(state.Breaches);
         var craters=shellCraters=state.Craters.ToImmutableHashSet();
         var map=Map;
-        board=map.Board.Reprice(craters,(a,b)=>map.TravelTicks(a,b,craters),state.Ruins.ToImmutableHashSet());
+        var ruins=state.Ruins.ToImmutableHashSet();
+        if (state.Variants is { } variants)
+        {
+            RestoreRules(variants);
+            RefreshBoard(ruins);
+        }
+        else board=map.Board.Reprice(craters,(a,b)=>map.TravelTicks(a,b,craters),ruins);
         foreach (var hit in state.Bunkers) bunkerHits.Add(hit.Key,hit.Value);
         impacts.AddRange(state.Impacts);
         incoming.AddRange(state.Shells);
@@ -151,14 +209,14 @@ public sealed partial class Battle
         info.PolymorphismOptions=new();
         Type[] orders=[typeof(MarchOrder),typeof(TrenchOrder),typeof(SecuredPosition),typeof(ShelterOrder),
             typeof(RetreatToPost),typeof(AmbushOrder),typeof(AfterAmbush),typeof(GunMove),
-            typeof(PlatoonAttack),typeof(PlatoonPause),typeof(FireOrder)];
+            typeof(PlatoonAttack),typeof(PlatoonPause),typeof(FireOrder),typeof(PassageWork)];
         foreach (var type in orders) info.PolymorphismOptions.DerivedTypes.Add(new(type,type.Name));
     }
 }
 
 public sealed partial class Session
 {
-    private const int Version=1;
+    private const int OriginalVersion=1, VariantVersion=2;
     public const int AutoInterval=15*60*Battle.TicksPerSecond;
     private sealed record FileState(int Version,VerdunSlot Slot,Battle.State World,int[] Selection,
         bool Planning,StepOrder[] Drafts,StepOrder[] Followups);
@@ -171,10 +229,11 @@ public sealed partial class Session
 
     public byte[] SaveVerdun(VerdunCamera camera,DateTimeOffset now)
     {
-        if (Network!=null || !Match.Map.IsVerdun || Ended || Match.Rules!=BattleRules.Regular ||
-            Match.Options!=default) throw new InvalidOperationException("Nur im Verdun-Einzelspiel verfügbar");
+        if (Network!=null || !Match.Map.IsVerdun || Ended || Match.Rules!=BattleRules.Regular)
+            throw new InvalidOperationException("Nur im Verdun-Einzelspiel verfügbar");
         var slot=new VerdunSlot(Player,Difficulty,Match.Tick,now,camera);
-        var data=new FileState(Version,slot,Match.Snapshot(),[..Selection],Planning,[..drafts],[..followups]);
+        int version=Match.Options==default ? OriginalVersion : VariantVersion;
+        var data=new FileState(version,slot,Match.Snapshot(),[..Selection],Planning,[..drafts],[..followups]);
         var bytes=JsonSerializer.SerializeToUtf8Bytes(data,fileOptions);
         return [..SHA256.HashData(bytes),..bytes];
     }
@@ -188,7 +247,7 @@ public sealed partial class Session
                 !SHA256.HashData(bytes[prefix..]).AsSpan().SequenceEqual(bytes[..prefix]))
                 throw new InvalidDataException("Spielstand beschädigt");
             using var json=JsonDocument.Parse(bytes[prefix..].ToArray());
-            if (json.RootElement.GetProperty("Version").GetInt32()!=Version)
+            if (json.RootElement.GetProperty("Version").GetInt32() is not (OriginalVersion or VariantVersion))
                 throw new InvalidDataException("Andere Spielstandversion");
             var file=json.Deserialize<FileState>(fileOptions) ?? throw new InvalidDataException();
             slot=file.Slot;
@@ -199,7 +258,10 @@ public sealed partial class Session
                 !(camera.Zoom>0 && camera.Zoom<1000) || file.Drafts.Length+file.Followups.Length>128)
                 throw new InvalidDataException();
             int seed=file.World.Seed;
-            var result=new Session(()=>new Battle(Verdun.Map,seed),slot.Side,slot.Level);
+            var options=file.World.Variants?.Options ?? default;
+            if (file.Version==OriginalVersion ? file.World.Variants!=null : options==default || !options.Valid(false))
+                throw new InvalidDataException();
+            var result=new Session(()=>new Battle(Verdun.Map,seed).Configure(options),slot.Side,slot.Level);
             result.Match.Restore(file.World);
             result.Match.Paused=true;
             result.Planning=file.Planning;

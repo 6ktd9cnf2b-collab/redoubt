@@ -35,7 +35,11 @@ public partial class Lobby
             foreach (var matchMode in DuelSettings.Modes(site))
             foreach (bool hosting in (Practice.Maps[site].IsWinter || Practice.Maps[site].IsVerdun) ? new[]{true,false} : new[]{site%2==0})
             {
-                var expected=new DuelSettings(site,matchMode,site==4 ? Side.Gold : Side.Blue);
+                var expected=new DuelSettings(site,matchMode,site==4 ? Side.Gold : Side.Blue)
+                {
+                    Options=matchMode==DuelMode.Verdun ? new(Intensity.Extreme,Intensity.High,true,true,true) : default
+                };
+                variants=hosting ? expected.Options : default;
                 // A guest can open the form from an entirely different map.
                 ChooseDuel(hosting ? site : 0);
                 Click(sides[(int)expected.Host].GetGlobalRect().GetCenter());
@@ -64,7 +68,8 @@ public partial class Lobby
                 }
                 await Until(()=>accept.Visible,"Freigabe");
                 Require(other.Settings==expected && connectionDetails.Text.Contains(GameType(matchMode)) &&
-                    connectionDetails.Text.Contains(expected.Map.Name),"Einladung "+expected);
+                    connectionDetails.Text.Contains(expected.Map.Name) && connectionDetails.Text.Contains(Summary(expected.Options)),
+                    "Einladung "+expected);
                 Require(dialogArt.Texture==TitleScreen.Illustration(Artwork(expected.Map),other.Player.Other()),
                     "Bild der bestätigten Karte und Seite");
                 Require(game==null && ticket.Text=="" && invitation.Text=="127.0.0.1","Gegenstelle bestätigen");
@@ -76,7 +81,8 @@ public partial class Lobby
                 await Until(()=>game!=null,"Start");
                 var active=game!;
                 var opponent=other.CreateDuel();
-                Require(active.Current.Match.Seed==opponent.Session.Match.Seed,"Gemeinsamer Startwert");
+                Require(active.Current.Match.Seed==opponent.Session.Match.Seed &&
+                    active.Current.View.Options==expected.Options,"Gemeinsamer Startwert und Regeln");
                 Require(active.Player==other.Player.Other() && active.Location==other.Settings.Map &&
                     active.Stage==expected.Mission && active.Current.Match.Campaign?.Mission==expected.Mission &&
                     active.FrontMode==(matchMode==DuelMode.Front) && !active.Current.Match.Paused,"Netzwerkspiel gestartet");
