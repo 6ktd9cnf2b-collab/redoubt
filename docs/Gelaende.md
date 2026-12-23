@@ -371,3 +371,34 @@ Square, seamless tileable, high-resolution PBR diffuse albedo texture for a hist
 ```text
 Square seamless tileable PBR terrain texture, high resolution, realistic muddy European field churned up by days of wet weather and foot traffic. This is a material scan for a historical 3D game. Perfect orthographic overhead view of an approximately four-metre patch of ground. Flat diffuse cross-polarized overcast illumination without directional light or cast shadows. Surface albedo only. Dark warm umber and cool desaturated grey loam with moist compacted clay, small clumps of chalk, ochre gritty soil, scattered broken stems, shallow impressions in the dirt, fine splintered twigs, patches of flattened dull olive and straw-coloured grass at most 18 percent of surface. Very rich intricate detail on several scales with gentle irregular variations, no isolated focal point, no strong contrast changes at the edges. Fills the whole frame edge to edge, tileable on both axes with continuous borders. No recognizable objects, no people, no equipment, no buildings, no horizon, no path or regular pattern, no large craters, no water pools, no lettering. Photographic natural tones.
 ```
+
+## Fluren, Gräben und Nachschub
+
+Alle neuen Formen und Texturen sind eigene Arbeiten für Redoubt.
+Die [historischen Nachweise](Landkarten.md) dienen der Einordnung.
+Die Skripte stehen wahlweise unter MIT oder GPL-3.0-or-later, die
+exportierten Modelle, Oberflächen und eigenen Spielaufnahmen unter
+[MIT](../LICENSE). Es sind keine fremden Bilddateien, Scans, Modelle
+oder neuen Schriftdateien eingeflossen. Die Ortsnamen verwenden
+`ThemeDB.FallbackFont` von Godot mit einer leichten Neigung.
+
+| Blender-Quelle | Ausgabe in [Workshop](../Game/Workshop/) | Verwendung |
+| --- | --- | --- |
+| [parcels.py](../art/parcels.py) | `Parcels.glb`, `Furrows.png` | Hafer, Weizen, Zaunreste und Splitter in drei Detailstufen. Die prozedurale Datentextur mit 1024 × 1024 Pixeln enthält Furchen, Farbvariation und Saatreihen. |
+| [fittings.py](../art/fittings.py) | `Fittings.glb` | Feldtelefon mit aufgerolltem Kabel, Beobachtungsperiskop und Munitionsnische. Verschalung, Flicken, Kisten, Unterstände und Bohlen stammen aus dem vorhandenen Bestand. |
+| [transport.py](../art/transport.py) | `Transport.glb` | Trägerpaar mit Kiste und bespannter Wagen. Die zweite UV-Komponente kennzeichnet bewegliche Teile für [Delivery.gdshader](../Game/Delivery.gdshader). |
+
+Mit Blender 5.3.1 aus dem Projektordner neu erzeugen und prüfen.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python art/parcels.py -- --proof
+blender -b --factory-startup --python-exit-code 1 --python art/fittings.py -- --proof
+blender -b --factory-startup --python-exit-code 1 --python art/transport.py -- --proof
+```
+
+`--proof` rendert die Vergleichstafeln `Parcels.png`, `Fittings.png` und
+`Transport.png` unter `build/`. Nach dem Godot-Import prüft
+`--landkarten --muster` das Testfeld. Instanzen mit gleichem Modell und
+Material teilen sich die Zeichenaufrufe. Jenseits von Zoom 25 übernehmen
+bei den Feldfrüchten die aus den Flächen berechneten Bodenmuster.
+Gehölze nutzen die vorhandenen Baumstufen und im Schnee die Wintermodelle.

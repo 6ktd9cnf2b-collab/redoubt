@@ -191,6 +191,7 @@ internal sealed partial class Landscape
         root.AddChild(flurries);
     }
 
+    private readonly Dictionary<Cell,int> observedPrints=[];
     private void UpdateFootprints(BattleView view)
     {
         if (view.Tick==0 || snowing!=view.Whiteout)
@@ -201,6 +202,8 @@ internal sealed partial class Landscape
         int count = 0;
         foreach (var track in view.Tracks)
         {
+            if (track.Tick==view.Tick) observedPrints[track.Cell]=track.Tick;
+            if (observedPrints.GetValueOrDefault(track.Cell,-1)!=track.Tick) continue;
             var from = new Vector3(track.From.X,map.Elevation(track.From),track.From.Y);
             var step = new Vector3(track.Cell.X-track.From.X,0,track.Cell.Y-track.From.Y);
             // The hard road takes no imprint. Start halfway across the
@@ -212,7 +215,7 @@ internal sealed partial class Landscape
             }
             var basis = new Basis(Vector3.Up.Cross(step).Normalized(),Vector3.Up,step);
             prints.SetInstanceTransform(count,new(basis,from));
-            float age = (view.Tick-track.Tick)/((snowing ? 6f : 32f)*Battle.TicksPerSecond);
+            float age = (view.Tick-track.Tick)/(float)SnowTrack.Lifetime(snowing);
             prints.SetInstanceColor(count++,new Color(Colors.White,1-.75f*Mathf.SmoothStep(.14f,1,age)));
         }
         prints.VisibleInstanceCount = count;

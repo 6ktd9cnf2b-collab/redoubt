@@ -3,6 +3,7 @@ render_mode cull_disabled;
 #include "res://Weather.gdshaderinc"
 #include "res://Grain.gdshaderinc"
 
+#include "res://Fields.gdshaderinc"
 uniform vec2 extent;
 uniform vec4 field_area = vec4(0.,0.,1.,1.);
 uniform sampler2D drift : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -15,6 +16,7 @@ varying vec3 cover;
 
 void vertex() {
     world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    shoulder = textureLod(landform,(world.xz+.5)/extent,0.);
     sky = daylight(world.xz,TIME);
     cover = vec3(field_noise(world.xz*.19),field_noise(world.xz*.73),field_noise(world.xz*1.73));
 }
@@ -73,7 +75,13 @@ void fragment() {
         colour *= 1.-.33*smoothstep(.55,.95,shot);
         vec2 edge = abs(p+.5-extent*.5)-extent*.5;
         float rim = smoothstep(.0,1.24,max(edge.x,edge.y));
-        ALBEDO = colour*sky*(1.-.79*rim);
+        if (shaped) {
+            float drift_mask=texture(plots,(p+.5)/extent).b;
+            colour*=mix(vec3(1.),slope_light(shoulder),.69);
+            colour+=vec3(.062,.065,.073)*drift_mask*powder*(1.-max(road,path));
+            colour=mix(colour,vec3(.22,.29,.34),wheel*road*.35);
+        }
+        ALBEDO = mix(colour*sky,vec3(.46,.51,.56),front_weather.w*(.08+.16*(1.-shoulder.r)))*(1.-.79*rim);
 
         vec2 slope = mix((snow.rg-.5)*1.42+(crust.rg-.5)*.91,(rock.rg-.5)*1.47,stone);
         float dirt = max(max(road,earth),max(path*.44,forest*.63));

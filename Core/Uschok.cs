@@ -76,6 +76,6 @@ public static class Uschok
             "Aus dem Ungtal über die Kehre A zur Passhöhe B. Der Pfad über den Waldkamm C umgeht die Straße.",
             "Österreich-Ungarn","Russisches Kaiserreich",rows.Select(r=>new string(r)).ToArray(),
             [new(new(22,24)),new(new(44,16)),new(new(27,7))],Profile)
-            { AlliedFlag=Flag.AustriaHungary, OpposingFlag=Flag.Russia };
+            { Landscape=Landscapes.Uschok, AlliedFlag=Flag.AustriaHungary, OpposingFlag=Flag.Russia };
     }
 }

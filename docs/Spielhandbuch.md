@@ -2714,7 +2714,28 @@ Ausschnitt. Klicke auf den gewünschten Ort und lasse Tab los, um mit
 derselben Blickrichtung und Zoomstufe dorthin zu springen. Ohne Klick
 oder mit **Esc** bleibst du am bisherigen Ort. Die Partie läuft weiter.
 
-![Taktische Karte von Serre mit dem neuen Bildausschnitt im hellen Rahmen](screenshots/spiel/taktische-karte.png)
+Über der Karte kannst du die Ebenen einzeln ein- und ausschalten.
+Ein Klick auf einen Schalter verändert weder den gewählten Ausschnitt
+noch die Befehle.
+
+- **Relief** zeigt Höhenlinien und Schraffuren. Enge Linien bedeuten
+  einen steilen Hang. Die Höhen sind relativ zur jeweiligen Karte.
+- **Sicht** dunkelt Gebiete außerhalb deiner aktuellen Sicht ab.
+  Eine helle Stelle garantiert weder ein freies Schussfeld noch Deckung.
+- **Wege** zeigt die Marschvorschau ausgewählter Trupps. Nummern stehen
+  für vorgemerkte Ziele. In der Übung **Mulde** vergleichst du den Hang
+  mit dem gestrichelten Umweg. **Posten** schraffiert dort die Felder,
+  die der bekannte Vergleichsposten einsehen kann.
+- **Nachschub** zeigt in Verdun und in der Übung **Verbindung** die
+  eigene Strecke. Eine durchgezogene Linie steht für den freien Weg,
+  eine gestrichelte für den Umweg. **× Gesperrt** bezieht sich auf die
+  ganze Verbindung. Die Anzeige am Ausgangspunkt verrät keinen Schadensort.
+  Im Gelände zeigt ein beschriftetes Gespann oder ein Trägerpaar an
+  einem sichtbaren Abschnitt die laufende Lieferung an. Die Sekunden
+  geben die verbleibende Zeit an. Das Symbol lässt sich weder auswählen
+  noch angreifen. Die tatsächliche Position der Ladung bleibt offen.
+
+![Die beiden Wege und die Sicht des Postens in Serre](Landkarten/Mulde-Tab.webp)
 
 Die Minikarte behält ihre Orientierung und zeigt den gedrehten Ausschnitt.
 

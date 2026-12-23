@@ -150,6 +150,7 @@ public partial class Lobby : Control
         else if (args.Contains("--variantentest")) _ = CheckVariants();
         else if (args.Contains("--pozierestest")) _ = CheckVillage();
         else if (args.Contains("--hangtest")) _ = CheckAscent();
+        else if (args.Contains("--landkarten")) _ = CheckLandscapes();
         else if (args.Contains("--muldenprobe")) _ = CheckDrills();
         else if (args.Contains("--walzentest")) _ = CheckRolling();
         else if (args.Contains("--serre-probe")) _ = CheckComparison();

@@ -71,6 +71,8 @@ public partial class Main
         if (tabSeconds==null) return false;
         if (input is InputEventKey { Pressed:true, Keycode:Key.Escape })
             CancelTactical();
+        else if (Tactical && input is InputEventMouseButton { Pressed:true, ButtonIndex:MouseButton.Left } layer &&
+            ToggleLayer(layer.Position)) return true;
         else if (input is InputEventMouseButton { Pressed:true, ButtonIndex:MouseButton.Left } click &&
             Location.IsVerdun && Tactical && FrontClick(click.Position))
             hud.QueueRedraw();
@@ -89,7 +91,7 @@ public partial class Main
     private void DrawTacticalBase()
     {
         Fill(new(Vector2.Zero,Size),Ink);
-        Text("TAKTISCHE KARTE     /     "+Location.Name,32,42,21,Ivory);
+        Text(Location.Name,32,41,20,Ivory,false,182);
         if (Location.IsWinter)
         {
             Text("N",Size.X-78,42,19,Brass);
@@ -104,6 +106,7 @@ public partial class Main
 
     private void DrawTacticalKey()
     {
+        DrawMapKey();
         if (view.FrontReport is FrontReport report)
         {
             DrawFrontPanel(report);
@@ -112,8 +115,7 @@ public partial class Main
         }
         Text(tripTarget==null ? "Klick wählt den Ausschnitt   ·   Tab loslassen zum Zurückkehren" :
             "Tab loslassen zum Springen   ·   Esc verwirft die Auswahl",Size.X/2,Size.Y-29,17,Ivory,true);
-        Text("■  Eigene",32,Size.Y-29,16,Mine);
-        Text("◆  Gegner",150,Size.Y-29,16,Enemy);
+
     }
 
     private void DrawSymbol(Piece unit,Vector2 at,Color tint)

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "res://GroundScans.gdshaderinc"
 
+#include "res://Fields.gdshaderinc"
 uniform vec2 extent;
 uniform sampler2D relief : repeat_disable, filter_nearest;
 uniform bool reuse_relief;
@@ -9,6 +10,9 @@ uniform sampler2D loam : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D sward : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D scorch : repeat_disable, filter_linear;
 uniform float chalk;
+uniform vec4 mine;
+uniform vec2 torn_centre=vec2(-100.);
+uniform vec2 cart_start=vec2(-100.);
 uniform vec4 field_area = vec4(0.,0.,1.,1.);
 varying vec3 world;
 varying vec3 sky;
@@ -18,13 +22,14 @@ varying float forefield;
 void vertex() {
     world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     // These patterns are much broader than the 1/8-cell terrain mesh.
+    shoulder = textureLod(landform,(world.xz+.5)/extent,0.);
     sky = daylight(world.xz,TIME);
     pattern = vec3(field_noise(world.xz * .41),field_noise(world.xz * 1.25),field_noise(world.xz * 2.2));
-    // Broaden the torn ground across the approach to C. Keep both ends
+    // Broaden the torn ground across the approach. Keep both ends
     // of the scar soft and stop short of the road and the garden wall.
     forefield = 0.;
     if (pozieres_trenches) {
-        vec2 d = abs(world.xz-vec2(37.25,27.7));
+        vec2 d = abs(world.xz-torn_centre);
         forefield = (1.-smoothstep(4.6,7.1,d.x))*(1.-smoothstep(2.4,4.85,d.y));
     }
 }
@@ -53,7 +58,7 @@ void fragment() {
         float mud = smoothstep(0.13, 0.89, COLOR.g + (earth - 0.5) * 1.07);
         float grass = (somme_ridge ? smoothstep(.15,.64,COLOR.a + (earth-.5)*.88)
                                    : smoothstep(.21,.71,COLOR.a + (earth-.5)*1.12)) * (1.0 - mud);
-        vec2 wear = texture(scorch,(p+.5)/extent).rg;
+        vec3 wear = texture(scorch,(p+.5)/extent).rgb;
         float trail = smoothstep(.034,.65,wear.g*(.68+grain*.7));
         grass *= 1. - trail*.91;
         vec2 other = rotated(p);
@@ -87,7 +92,7 @@ void fragment() {
             wet = pool;
             if (COLOR.r > 0.) {
                 float road = smoothstep(.12,.83,COLOR.r*(.55+earth));
-                float bend = pozieres_trenches && abs(p.x-45.)<1.6 ? smoothstep(15.,19.,p.y) : 0.;
+                float bend = pozieres_trenches && abs(p.x-cart_start.x)<1.6 ? smoothstep(cart_start.y,cart_start.y+4.,p.y) : 0.;
                 float lane = UV.x + (pattern.y-.5)*.055 + (grain-.5)*.037;
                 float spread = .047 + .043*pattern.z + min(.043,.5*footprint) + .032*bend;
                 float wheel = abs(lane-(.194+.022*bend));
@@ -221,6 +226,15 @@ void fragment() {
                 ripple = (ripple-.5)*fine;
             }
         }
+        float rain=front_weather.x;
+        if (rain>0.) {
+            float level_ground=smoothstep(.957,.998,dot(NORMAL,up));
+            float basin=(1.-shoulder.r)*level_ground*(1.-grass)*(1.-COLOR.r);
+            float water=smoothstep(.39,.73,basin*(1.16-.74*grain)+COLOR.b*.4);
+            puddle=max(puddle,water*rain*.85);
+            soil*=1.-rain*(.16+.29*(1.-grass));
+            wet=max(wet,rain*(1.-grass*.46));
+        }
         if (somme_ridge) {
             // The reflective surface is level, even on a sloping crater wall.
             float grazing = 1.-clamp(dot(up,VIEW),0.,1.);
@@ -242,10 +256,23 @@ void fragment() {
         vec2 margin = abs(p + .5 - extent * .5) - extent * .5;
         float border = max(margin.x, margin.y);
         float light = 1.0 - 0.77 * smoothstep(0.0, 1.28, border);
-        ALBEDO = soil*sky*light;
+        float plough=0.;
+        if (shaped) {
+            float clear=(1.-max(max(mud,COLOR.r*.84),max(mark,trail)))*(1.-puddle);
+            soil=cultivate(soil,p,extent,clear,grain,pattern.y,plough)*slope_light(shoulder);
+        }
+        if (mine.w>0.) {
+            float radius=length(p-mine.xy);
+            float rim=smoothstep(mine.z-.18,mine.z+.14,radius);
+            float limit=1.-smoothstep(mine.w-.45,mine.w+.37,radius+.32*(pattern.z-.5));
+            soil=mix(soil,soil*.50+(scan+.19)*vec3(.92,.84,.68)*(.64+.55*grain),rim*limit*.84);
+            soil*=.49+.51*rim;
+        }
+        vec3 lit=soil*sky*light*(1.-wear.b*.77);
+        ALBEDO=mix(lit,vec3(.38,.43,.48),front_weather.y*(.06+.14*(1.-shoulder.r)));
         // Screen-space slope of continuous world detail, fading before subpixel aliasing.
         float relief_detail = somme_ridge ? .31*spoil-.31*rut : .25*spoil-.19*rut;
-        float grit = mix(grain*.47 + earth*1.1 + luma*2.7 + relief_detail + furrow - .35*trail - 1.37*mark,
+        float grit = mix(grain*.47 + earth*1.1 + luma*2.7 + plough*.57 + relief_detail + furrow - .35*trail - 1.37*mark,
             .18*ripple,puddle);
         vec2 slope = (mix(clay.rg,thatch.rg,grass)*2.-1.) * fine * (1.-puddle);
         vec3 detail = mat3(VIEW_MATRIX)*vec3(slope.x,0.,slope.y);

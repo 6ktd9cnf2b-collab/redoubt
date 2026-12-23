@@ -140,6 +140,6 @@ public static class Verdun
         return new("Verdun","23. Juni 1916","Der Angriff auf den Höhenzug vor Souville beginnt.",
             "Frankreich · 407e RI und Jäger","Deutsches Reich · Alpenkorps und 103. Division",
             grid.Select(row=>new string(row)).ToArray(),zones,extended:true,verdun:heights)
-            { AlliedFlag=Flag.France };
+            { Landscape=Landscapes.Verdun, AlliedFlag=Flag.France };
     }
 }

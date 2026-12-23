@@ -1,5 +1,7 @@
 # Gelände am Uschok-Pass · Januar und Februar 1915
 
+[Geländeprofile, zusätzliche Belegstellen und Bildvergleiche](Landkarten.md)
+
 Für den [Karpatenwinter](Karpatenwinter-1915.md) zeigt der Kartenausschnitt
 den letzten Anstieg aus dem Ungtal und die Strecke über die Wasserscheide
 Richtung Sianki. Rechts liegt Nordnordost, unten Ostsüdost. Der Abschnitt

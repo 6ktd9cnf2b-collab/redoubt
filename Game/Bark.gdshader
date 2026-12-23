@@ -3,11 +3,20 @@ render_mode cull_disabled;
 #include "res://Weather.gdshaderinc"
 
 uniform sampler2D bark : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D scorch : repeat_disable, filter_linear;
+uniform vec2 extent;
+varying flat vec2 injury;
 varying vec3 local;
 varying flat float phase;
 
 void vertex() {
     local = VERTEX;
+    injury=textureLod(scorch,(MODEL_MATRIX[3].xz+.5)/extent,0.).rb;
+    float broken=injury.x*smoothstep(.22,.91,local.y);
+    // Keep the stump at its rule cell. A splintered crown never blocks
+    // an adjacent passage and only actual visible flames leave charcoal.
+    VERTEX.y*=1.-.76*broken;
+    VERTEX.xz*=1.-.57*broken;
     phase = dot(MODEL_MATRIX[3].xz,vec2(4.36,8.52));
     if (UV.x > 2.5) {
         float breeze = wind_gust(MODEL_MATRIX[3].xz,TIME) + .28*sin(3.*TIME+phase+VERTEX.y*3.);
@@ -17,7 +26,7 @@ void vertex() {
 
 void fragment() {
     if (!FRONT_FACING) NORMAL = -NORMAL;
-    vec3 tint = COLOR.rgb;
+    vec3 tint = COLOR.rgb*(1.-.83*injury.y);
     float close = 1. - smoothstep(.006,.026,length(fwidth(local)));
     if (UV.x > 2.5) {
         BACKLIGHT = tint*.59;

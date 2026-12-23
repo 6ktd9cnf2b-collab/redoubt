@@ -1,5 +1,7 @@
 # Verdun am 23. Juni 1916
 
+[Geländeprofile, zusätzliche Belegstellen und Bildvergleiche](Landkarten.md)
+
 ## Entscheidung und Zeitschnitt
 
 Für [#236](https://github.com/dr-dimitri/redoubt/issues/236) hat der Auftraggeber den Morgen

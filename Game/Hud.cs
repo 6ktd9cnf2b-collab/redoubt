@@ -187,7 +187,7 @@ public partial class Main
             int i = row*(w+1)+column;
             float x = column-border-.5f, z = row-border-.5f;
             vertices[i] = new(x,z);
-            grades[i] = Location.Grade(x,z);
+            grades[i] = Location.SurfaceHeight(x,z);
             uv[i] = new((float)column/w,(float)row/h);
             if (row==0 || column==0) continue;
             int above = i-w-1;
@@ -286,7 +286,7 @@ public partial class Main
         {
             foreach (var loop in landscape.Outline(Location,Player,hover))
             {
-                var line = loop.Select(p=>camera.UnprojectPosition(new Vector3(p.X,Location.Grade(p.X,p.Y)+.04f,p.Y))).ToArray();
+                var line = loop.Select(p=>camera.UnprojectPosition(new Vector3(p.X,Location.SurfaceHeight(p.X,p.Y)+.04f,p.Y))).ToArray();
                 canvas.DrawPolyline(line,new Color("380b0acc"),5,true);
                 canvas.DrawPolyline(line,new Color("ff4338"),2.6f,true);
             }
@@ -912,6 +912,11 @@ public partial class Main
         var rect = Tactical ? TacticalRect : MiniMap;
         var tile = rect.Size / new Vector2(board.Width, board.Height);
         Vector2 At(Cell c) => rect.Position + new Vector2(c.X + .5f, c.Y + .5f) * tile;
+        if (Tactical)
+        {
+            DrawTopography(rect,tile,At);
+            return;
+        }
         Fill(rect, new("4b5143"));
         for (int y = 0; y < board.Height; y++)
         for (int x = 0; x < board.Width; x++)
@@ -925,13 +930,6 @@ public partial class Main
             else if (terrain is '~' or 'L' or 'v' or '=' or 'p' or 'O' || !view.Board.Open(c))
                 Fill(new(At(c) - tile / 2, tile), board.Exit(c, view.Breaches) ? Brass : terrain is '=' or 'p' ? new("938163") : new("313830"));
         }
-        if (Tactical)
-        {
-            for (float x=rect.Position.X;x<rect.End.X;x+=tile.X*5)
-                Line(new(x,rect.Position.Y),new(x,rect.End.Y),new("fff8e019"));
-            for (float y=rect.Position.Y;y<rect.End.Y;y+=tile.Y*5)
-                Line(new(rect.Position.X,y),new(rect.End.X,y),new("fff8e019"));
-        }
     }
 
     private void DrawMiniMap()
@@ -941,11 +939,10 @@ public partial class Main
         var rect = large ? TacticalRect : MiniMap;
         var tile = rect.Size / new Vector2(board.Width, board.Height);
         Vector2 At(Cell c) => rect.Position + new Vector2(c.X + .5f, c.Y + .5f) * tile;
-        if (large && view.FrontReport is FrontReport report)
+        if (large)
         {
-            var route=report.Sectors[sectorIndex];
-            for (int k=1;k<route.Route.Trail.Length;k++)
-                Line(At(route.Route.Trail[k-1]),At(route.Route.Trail[k]),route.Open ? Brass : Enemy,3);
+            DrawMapLayers(rect,tile,At);
+            DrawPlaces(At);
         }
         Cell? observation = blueprint == Kind.Balloon && board.Contains(hover) ? hover :
             view.Own.FirstOrDefault(p => p.Kind == Kind.Balloon && session.Selection.Contains(p.Id))?.Cell;

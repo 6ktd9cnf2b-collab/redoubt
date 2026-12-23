@@ -10,9 +10,12 @@ internal sealed partial class Landscape
     // mark per cell. Keep a single small texture, even in a very long match.
     private const int Texels = 8;
     private readonly Dictionary<Cell,float> impressions = [];
+    private readonly Dictionary<(int X,int Y),int> worn=[];
+    private Redoubt.Side? observer;
+    private int observedTick=-1;
     // R stores disturbed earth, G stores flattened grass. No marks are
     // added to the simulation or to another player's view.
-    private readonly Image marks = Image.CreateEmpty(map.Board.Width*Texels,map.Board.Height*Texels,false,Image.Format.Rg8);
+    private readonly Image marks = Image.CreateEmpty(map.Board.Width*Texels,map.Board.Height*Texels,false,Image.Format.Rgba8);
     private ImageTexture scorch = null!;
     internal bool Scarred(Cell at) => impressions.ContainsKey(at);
     internal bool HasTracks { get; private set; }
@@ -34,6 +37,7 @@ internal sealed partial class Landscape
             var color = marks.GetPixel(x,y);
             color.G = Math.Min(1,color.G+.22f);
             marks.SetPixel(x,y,color);
+            worn[(x,y)]=observedTick;
         }
         HasTracks = true;
     }
@@ -43,14 +47,37 @@ internal sealed partial class Landscape
         UpdateBanks(view.Breaches);
         UpdateCraters(view.ShellCraters);
         UpdateGardens(view);
-        if (map.IsWinter) UpdateFootprints(view);
-        bool dirty = false;
-        if (view.Tick==0 && (HasTracks || impressions.Count>0))
+        bool reset=observer!=view.Side || view.Tick<observedTick || view.Tick==0;
+        bool dirty=false;
+        if (reset)
         {
-            marks.Fill(Colors.Black);
+            observedPrints.Clear();
+            if (observer!=null)
+            {
+                marks.Fill(Colors.Black);
+                dirty=true;
+            }
             impressions.Clear();
-            HasTracks = false;
-            dirty = true;
+            worn.Clear();
+            HasTracks=false;
+        }
+        observer=view.Side;
+        observedTick=view.Tick;
+        if (map.IsWinter) UpdateFootprints(view);
+        // Keep only the most recent pass through each texel. Recovery is
+        // stepped by the simulation clock and stops when the game is paused.
+        if (worn.Count>0 && view.Tick%Battle.TicksPerSecond==0 && previous?.Tick==view.Tick-1)
+        {
+            foreach (var ((x,y),tick) in worn)
+            {
+                if (view.Tick-tick<24*Battle.TicksPerSecond) continue;
+                var colour=marks.GetPixel(x,y);
+                colour.G=Math.Max(0,colour.G-.047f);
+                if (colour.G<=0) worn.Remove((x,y));
+                marks.SetPixel(x,y,colour);
+                dirty=true;
+            }
+            HasTracks=worn.Count!=0;
         }
         if (!map.IsWinter && previous!=null && previous.Tick+1==view.Tick && previous.Side==view.Side)
         {
@@ -67,6 +94,19 @@ internal sealed partial class Landscape
                 Track(unit,from);
                 dirty = true;
             }
+        }
+        foreach (var hit in view.Impacts)
+        {
+            if (hit.Kind!=Kind.Flame || !view.Visible(hit.At)) continue;
+            int x=hit.At.X*Texels+Texels/2,y=hit.At.Y*Texels+Texels/2;
+            for (int j=y-2;j<=y+2;j++)
+            for (int i=x-2;i<=x+2;i++)
+            {
+                var colour=marks.GetPixel(i,j);
+                colour.B=1-((x-i)*(x-i)+(y-j)*(y-j))*.10f;
+                marks.SetPixel(i,j,colour);
+            }
+            dirty=true;
         }
         foreach (var impact in view.Explosions)
         {
@@ -88,7 +128,7 @@ internal sealed partial class Landscape
                 float strength = 1-Mathf.SmoothStep(.17f,edge,r);
                 var color = marks.GetPixel(i,j);
                 if (strength>color.R)
-                    marks.SetPixel(i,j,new Color(strength,color.G,0));
+                    marks.SetPixel(i,j,new Color(strength,color.G,color.B));
             }
             dirty = true;
         }

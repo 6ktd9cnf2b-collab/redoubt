@@ -214,7 +214,7 @@ public partial class Main
                 {
                     if (HollowRoute.InSight(view,next)) continue;
                     float dx=(next.X-x)*.5f,dy=(next.Y-y)*.5f;
-                    Vector2 Edge(float u,float v) => camera.UnprojectPosition(new(u,Location.Grade(u,v),v));
+                    Vector2 Edge(float u,float v) => camera.UnprojectPosition(new(u,Location.SurfaceHeight(u,v),v));
                     Segment(Edge(x+dx-dy,y+dy+dx),Edge(x+dx+dy,y+dy-dx),Enemy,2);
                 }
             }

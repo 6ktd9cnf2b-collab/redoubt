@@ -82,6 +82,11 @@ public partial class Lobby
                     Button(0);
                     Until(48);
                     Require(session.View.Connection?.Open==true,"Verbindung");
+                    if (pictures)
+                    {
+                        active.SerreCamera(false,SupplyLine.Rear(army));
+                        await Picture("Nachschub");
+                    }
                     Button(2);
                     Require(session.View.DeliveryBlocked,"Unterbrechung");
                     Button(1);
