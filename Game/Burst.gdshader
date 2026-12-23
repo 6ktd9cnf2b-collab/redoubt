@@ -6,6 +6,7 @@ render_mode unshaded, cull_back, depth_draw_never, blend_mix;
 // The Blender mesh is the expanded shape. Animate its five layers from
 // the simulation clock so overlapping bursts can pause and resume together.
 instance uniform float age = 0.0;
+instance uniform vec4 dust_tint = vec4(.16,.09,.04,1.);
 varying vec3 local;
 varying flat float layer;
 varying flat float seed;
@@ -18,6 +19,10 @@ void vertex() {
     float t = age * (1.0 + .11 * sin(seed));
     vec3 p = VERTEX;
     float swell = 1.0 - exp(-8.0 * t);
+    if (layer < 2.5) {
+        // Tint only the ejecta. Keep the hot core and sparks incandescent.
+        COLOR.rgb = mix(COLOR.rgb, dust_tint.rgb, .72 * (1.-smoothstep(.2,1.35,t)));
+    }
     if (layer < .5) {
         p.xz *= swell * (.91 + .23*t);
         p.y *= swell * (1. + t);

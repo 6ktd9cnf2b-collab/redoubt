@@ -1,11 +1,16 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
 
-// Packed per puff: stable noise seed, opacity, heat and local time.
+// Packed per puff: stable noise seed, opacity, material + heat and local time.
+uniform vec4 dust_palette[7];
 varying flat vec4 puff;
+varying flat vec3 dust;
 
 void vertex() {
     puff = INSTANCE_CUSTOM;
+    int ground = int(max(0.,puff.z)*.5);
+    puff.z -= float(ground)*2.;
+    dust = mix(dust_palette[ground].rgb,vec3(.17,.115,.08),smoothstep(.25,1.15,puff.w));
     vec3 origin = MODEL_MATRIX[3].xyz;
     float w = length(MODEL_MATRIX[0].xyz);
     float h = length(MODEL_MATRIX[1].xyz);
@@ -26,7 +31,7 @@ vec4 smoke(vec2 uv, float r) {
     float edge = r + .31*(.5-n);
     float alpha = (1.-smoothstep(.078,.488,edge)) * (1.-smoothstep(.42,.5,r));
     float lit = smoothstep(.1,.94,n-.45*uv.y-.18*uv.x);
-    vec3 soil = mix(vec3(.032,.021,.015),vec3(.32,.23,.145),lit);
+    vec3 soil = dust * (.24 + 1.53 * lit);
     vec3 ash = mix(vec3(.068,.063,.056),vec3(.50,.478,.421),lit);
     vec3 albedo = mix(soil,ash,smoothstep(.13,2.1,puff.w));
     float flame = smoothstep(.35,.91,n+.49*puff.z-.83*r);

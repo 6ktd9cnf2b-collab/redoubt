@@ -35,5 +35,47 @@ def front():
     sf.write(OUT / "Front.ogg", .72*peak(air[n:]), RATE, subtype="VORBIS")
 
 
+def take(reel, start, duration):
+    clip = reel[samples(start):samples(start + duration)].mean(axis=1)
+    clip = filtered(clip, 80, 14500)
+    clip[:441] *= np.linspace(0, 1, 441)
+    clip[-2205:] *= np.linspace(1, 0, 2205)
+    return peak(clip)
+
+
+def materials():
+    debris = read(SOURCE / "debris.wav")
+    boots = read(SOURCE / "foley.wav")
+    # Keep one voice per explosion. Mix the initial crack, fragments and
+    # low-frequency tail in advance. Use alternate takes for successive impacts.
+    for name, effect, cutoff in [
+        ("Boards", [take(debris, .16, 1.18), take(debris, 1.94, 1.38)], 10700),
+        ("Brick", [take(debris, 4.12, 1.93), take(debris, 4.65, 2.44)], 9400),
+        ("Water", [take(debris, 12.02, 1.85), take(boots, 19.68, 1.54)], 4200),
+        ("Snow", [take(boots, 2.4, 1.53), take(boots, 4.3, 1.44)], 2150),
+        ("Mud", [read(OUT / f"Mud{i}.wav")[:, 0] for i in (2, 4)], 2850),
+        ("Chalk", [take(debris, 5.2, 1.14), take(debris, 6.08, 1.51)], 11300),
+    ]:
+        for i, texture in enumerate(effect):
+            blast = read(OUT / f"Blast{2+i*2}.wav")[:, 0]
+            tail = filtered(blast, 32, cutoff)
+            shards = signal.resample_poly(peak(texture), 110+i*8, 100)
+            layer = mix((0, tail), (.106+.043*i, .53*shards))
+            save("Hit"+name, i, np.tanh(layer*1.72), .91, .126)
+
+    for name, times in [
+        ("Snow", [.5, 1.84, 2.4, 2.94, 3.49, 5.22]),
+        ("Boards", [6.05, 6.67, 7.19, 7.77, 8.31, 8.98]),
+        ("Brick", [12.52, 13.02, 14.11, 15.18, 15.74, 16.34]),
+    ]:
+        for i, t in enumerate(times):
+            step = take(boots, t, .45)
+            if name == "Brick":
+                chips = take(debris, [6.31, 6.8, 7.38][i%3], .44)
+                step = mix((0, step), (.038, .56*chips))
+            save(name, i, step, .60, .094)
+
+
 if __name__ == "__main__":
     front()
+    materials()

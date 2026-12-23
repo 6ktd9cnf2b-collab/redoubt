@@ -55,10 +55,14 @@ internal sealed partial class Landscape
     private readonly Dictionary<Cell,Crater> craters = [];
     private readonly List<(string Prefix, Mesh[] Meshes, List<MultiMesh> Batches)> scenery = [];
     private int sceneryLevel;
+    private Node3D? localRims, distantRims;
 
     private ImmutableHashSet<Cell> shells = [];
     private readonly Dictionary<(int Style,int X,int Y),MultiMesh> shellRims = [];
     private float CraterFloor(Cell cell) => map.Grade(cell.X,cell.Y)-Scenario.CraterDepth;
+
+    internal static bool WetBowl(Scenario map,Cell cell) =>
+        (cell.X+cell.Y*3)%4!=0 || map.IsPozieres && map.TrenchVictory && Somme.PozieresForefield.Contains(cell);
 
     private void PrepareCrater(Cell cell)
     {
@@ -71,7 +75,7 @@ internal sealed partial class Landscape
         var rotation = new Basis(Vector3.Up,random.NextSingle()*Mathf.Tau);
         var basis = rotation.ScaledLocal(foreground<0 ? new(scale,1,scale) : new(1.23f,1,1.08f));
         var center = new Vector3(cell.X,map.Grade(cell.X,cell.Y),cell.Y);
-        craters[cell] = new(style, new(basis,center),basis.Inverse(),foreground>=0 || (cell.X+cell.Y*3)%4!=0);
+        craters[cell] = new(style, new(basis,center),basis.Inverse(),WetBowl(map,cell));
     }
 
     // Only the patches touching a changed bowl and the normals along their
@@ -143,8 +147,19 @@ internal sealed partial class Landscape
         clay.SetShaderParameter("soil_scan",GD.Load<Texture2D>("res://Soil.png"));
         clay.SetShaderParameter("chalk",village || map.Landmark!=null ? 1f : .57f);
         int shapes = map.IsPozieres && map.TrenchVictory ? Bowls.Length : ImpactShapes;
+        // In the overview hundreds of small static crater batches would be
+        // visible at once. Pack the same transforms in larger regions there.
+        // Rims made during the battle still have a single mutable set of slots.
+        if (craters.Count>=256)
+        {
+            root.AddChild(localRims=new Node3D());
+            root.AddChild(distantRims=new Node3D { Visible=false });
+        }
         for (int i=0;i<shapes;i++)
-            Place(root,$"Rim{i}L",clay,craters.Values.Where(c=>c.Style==i).Select(c=>(c.Rim,Colors.White)).ToList(),.52f);
+        {
+            var rims=craters.Values.Where(c=>c.Style==i).Select(c=>(c.Rim,Colors.White)).ToList();
+            Place(localRims ?? root,$"Rim{i}L",clay,rims,.52f,distant:distantRims);
+        }
         if (map.IsPozieres && map.TrenchVictory)
         {
             BuildGardens(root);
@@ -188,17 +203,24 @@ internal sealed partial class Landscape
     }
 
     private void Place(Node3D root,string prefix,ShaderMaterial surface,
-        List<(Transform3D Transform, Color Color)> items,float margin,Slot[]? slots = null)
+        List<(Transform3D Transform, Color Color)> items,float margin,Slot[]? slots = null,Node3D? distant=null)
     {
         var meshes = Enum.GetValues<FigureMesh.Quality>()
             .Select(level=>Workshop.WithMaterial(prefix+(int)level,surface)).ToArray();
         var batches = new List<MultiMesh>();
         Batch(root,items,meshes[0],slots:slots,region:slots==null ? 8 : 5,levels:batches,margin:margin);
+        if (distant!=null)
+            Batch(distant,items,meshes[(int)FigureMesh.Quality.Distant],region:48,margin:margin);
         scenery.Add((prefix,meshes,batches));
     }
 
     private void DetailScenery(float span)
     {
+        if (localRims!=null && distantRims!=null)
+        {
+            localRims.Visible=span<60;
+            distantRims.Visible=span>=60;
+        }
         int level = (int)FigureMesh.Detail(span);
         if (level==sceneryLevel) return;
         foreach (var (_,meshes,batches) in scenery)

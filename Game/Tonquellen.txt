@@ -11,6 +11,12 @@ Front.ogg · leise Wind- und Holzgeräusche aus einem eigenen, mit OpenAI
 Sound erstellten Geräuschband, gemischt mit Blast2 und Distance1, 2 und 4
 (siehe unten). Bearbeitung mit art/atmosphere.py unter der Projektlizenz.
 
+Schritte auf Brettern, Schutt und Schnee · Boards, Brick, Snow je 1–6
+Einschläge · HitBoards, HitBrick, HitChalk, HitWater, HitMud, HitSnow je 1–2
+Eigene Geräuschbänder mit OpenAI Sound. Bearbeitung und Mischung mit den
+unten genannten CC0-Klängen Blast2, Blast4, Mud2 und Mud4 in
+art/atmosphere.py unter der Projektlizenz.
+
 Order1.wav bis Order5.wav · Befehlsbestätigungen
 Originale von Jeuwre auf Wikimedia Commons
 https://commons.wikimedia.org/wiki/User:Jeuwre

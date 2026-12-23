@@ -397,6 +397,32 @@ public partial class Lobby
         dialog.Hide();
     }
 
+    private void CheckGroundSounds()
+    {
+        BattleView View(Scenario map) => map.Create().Observe(Redoubt.Side.Blue);
+        var village=View(Verdun.Map);
+        var winter=View(Uschok.Map);
+        var chalk=View(Somme.TrenchMaps[1]);
+        var dry=View(Somme.Beaumont);
+        var rain=dry with { Weather=Conditions.Rain };
+        void Expect(BattleView seen,Cell at,GroundKind material,string steps)
+        {
+            Require(GroundEffects.At(seen,at)==material &&
+                sounds.Footstep(seen,at).ResourcePath.Contains("/"+steps),"Bodenklang "+material);
+            if (material!=GroundKind.Earth)
+                Require(sounds.Blast(material).ResourcePath.Contains("/Hit"+material),"Einschlag "+material);
+        }
+        Cell Open(BattleView seen) => seen.Board.Cells().First(c=>seen.Map.Terrain(c)=='.');
+        Expect(dry,Open(dry),GroundKind.Earth,"Grass");
+        Expect(rain,Open(rain),GroundKind.Mud,"Mud");
+        Expect(winter,Open(winter),GroundKind.Snow,"Snow");
+        Expect(chalk,Open(chalk),GroundKind.Chalk,"Grass");
+        Expect(dry,dry.Board.Trenches.First(),GroundKind.Boards,"Boards");
+        Expect(village,new(73,54),GroundKind.Brick,"Brick");
+        Expect(village,village.Board.Cells().First(c=>village.Map.Terrain(c)=='w'),GroundKind.Water,"Mud");
+        GD.Print("BODENKLÄNGE OK");
+    }
+
     // CI runs the unpacked executable without a window or graphics device.
     private async Task CheckPackage()
     {
@@ -408,6 +434,7 @@ public partial class Lobby
                 !credits.Contains("ONNX Runtime 1.23.2") || !credits.Contains(".NET Foundation and Contributors") ||
                 !credits.Contains(".NET Runtime uses third-party") || !HasVoiceCredits(credits))
                 throw new Exception("Kartenvorschau oder Lizenzen fehlen");
+            CheckGroundSounds();
             foreach (var (mode, count) in new[] { (0, Somme.Maps.Count), (1, Somme.TrenchMaps.Count),
                                                  (2, Practice.Maps.Count), (3, Somme.TrenchMaps.Count),
                                                  (4, CampaignMission.All.Count) })

@@ -120,11 +120,17 @@ internal sealed class SoundBank
         LoadReport(Kind.Infantry,Redoubt.Side.Blue,"Mannlicher",true);
         LoadReport(Kind.Infantry,Redoubt.Side.Gold,"Mosin",true);
         LoadReport(Kind.Light,Redoubt.Side.Blue,"MountainGun",true);
+        foreach (var material in Enum.GetValues<GroundKind>())
+        {
+            if (material==GroundKind.Earth) continue;
+            string name="Hit"+material;
+            clips.Add(name,new Variants([Mono(name+"1"),Mono(name+"2")]));
+        }
         foreach (var id in Enum.GetValues<Sound>())
         {
             if (id==Sound.Master) continue;
             bool stereo=id==Sound.Music;
-            string[] groups=id==Sound.Steps ? ["Grass","Path","Mud"] : [id.ToString()];
+            string[] groups=id==Sound.Steps ? ["Grass","Path","Mud","Snow","Boards","Brick"] : [id.ToString()];
             foreach (var name in groups)
             {
                 var files=new AudioStream[Count(id)];
@@ -143,6 +149,22 @@ internal sealed class SoundBank
 
     internal AudioStream Next(Sound id,char terrain='.') =>
         clips[id==Sound.Steps ? Surface(terrain) : id.ToString()].Next();
+
+    internal AudioStream Blast(GroundKind ground) =>
+        ground==GroundKind.Earth ? Next(Sound.Blast) : clips["Hit"+ground].Next();
+
+    internal AudioStream Footstep(BattleView seen,Cell cell)
+    {
+        string group=GroundEffects.At(seen,cell,walking:true) switch
+        {
+            GroundKind.Boards => "Boards",
+            GroundKind.Brick => "Brick",
+            GroundKind.Snow => "Snow",
+            GroundKind.Mud or GroundKind.Water => "Mud",
+            _ => Surface(seen.Map.Terrain(cell))
+        };
+        return clips[group].Next();
+    }
 
     internal AudioStream Report(Piece source,Scenario map)
     {

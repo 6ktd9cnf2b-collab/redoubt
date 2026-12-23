@@ -59,10 +59,12 @@ Klänge am Uschok-Pass (`Mannlicher.wav`, `Mosin.wav` und
 und `French75.wav` entstehen ohne
 Fremdaufnahmen in [reports.py](art/reports.py). Sie stehen unter der MIT-Lizenz.
 
-Die Wind- und Holzgeräusche in `Front.ogg` wurden mit OpenAI Sound für
-Redoubt erzeugt. [atmosphere.py](art/atmosphere.py) verbindet sie zu einer
-Schleife mit den oben aufgeführten CC0-Effekten. Für die eigenen Beiträge
-gilt die Projektlizenz.
+Für die Mischung von `Front.ogg`, den Schritten auf Bohlen, Schutt und
+Schnee und den Einschlägen `Hit*.wav` entstanden mit OpenAI Sound eigene
+Geräuschbänder. [atmosphere.py](art/atmosphere.py) verbindet sie mit den
+oben aufgeführten CC0-Effekten. Die Zuordnung steht im Lizenzfenster und
+in den [Tonquellen](Game/Tonquellen.txt). Für die eigenen Beiträge gilt die
+Projektlizenz.
 
 ## Gelände, Bilder und Modelle
 

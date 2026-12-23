@@ -1449,11 +1449,21 @@ und vermeidet direkte Wiederholungen auch am Ende eines Durchlaufs.
 Jede der zehn Spuren hat einen eigenen Audiobus. Die Lautstärke wird nach
 der Entfernungsdämpfung angewendet. Der Spitzenbegrenzer liegt am Ausgang.
 Zwei Stereospieler blenden die Klavierstücke über zwei Sekunden ineinander.
-Die drei Schrittgruppen teilen sich einen Regler.
+Die sechs Schrittgruppen teilen sich einen Regler. [GroundEffects.cs](../Game/GroundEffects.cs)
+ordnet Gelände, begehbare Bohlen, Wetter und bekannte Schäden dem gleichen
+Material für Schritte, Erdauswurf und Einschlag zu. Wasser nutzt für
+Schritte den Schlammklang, Kreide den normalen Schritt auf offenem Boden.
+Außer Sicht bleibt der Einschlag akustisch neutral. [atmosphere.py](../art/atmosphere.py)
+mischt Knall und Material vorab. Die Geräuschbänder für die Bearbeitung
+liegen lokal unter `build/klang`. Der Export nutzt nur die fertigen Dateien.
+Die Windschleife läuft gemeinsam mit den Gefechtsgeräuschen. Die Musik
+orientiert sich an eigenen Angriffsaufträgen, sichtbaren Treffern und
+umkämpften Zielen. Rufe und Pfiffe senken die Hintergrundlautstärke kurz ab.
 
-MG, Artillerie und die beiden Gewehre am Uschok-Pass verwenden pro Modell ein eigenes synthetisches Geräusch
+MG, Artillerie und die Gewehre an der Westfront und am Uschok-Pass
+verwenden je nach Modell ein eigenes synthetisches Geräusch
 auf dem Bus für Gefechtsgeräusche. `python3 art/reports.py` erzeugt die
-elf Monodateien ohne externe Aufnahmen. [Soundscape.cs](../Game/Soundscape.cs)
+15 Monodateien ohne externe Aufnahmen. [Soundscape.cs](../Game/Soundscape.cs)
 nimmt die Schussposition nur aus den eigenen und den aufgeklärten Einheiten.
 Bei verdecktem MG bleibt der unbestimmte Trefferklang am sichtbaren Ziel.
 

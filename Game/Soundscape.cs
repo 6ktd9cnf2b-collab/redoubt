@@ -103,7 +103,7 @@ public partial class Main
         {
             var cell=mover.Cell;
             if (first is Cell other && cell.Within(other,3)) continue;
-            EmitAt(Sound.Steps,cell);
+            EmitAt(Sound.Steps,cell,Sounds.Footstep(view,cell));
             if (view.Tick>=nextGear)
             {
                 EmitAt(Sound.Gear,cell);
@@ -119,7 +119,8 @@ public partial class Main
     {
         if (Sounds.Gain(Sound.Blast)>0)
             foreach (var cell in seen.BlastSounds(previous).OrderBy(DistanceToFocus).Take(4))
-                EmitAt(Sound.Blast,cell);
+                EmitAt(Sound.Blast,cell,Sounds.Blast(seen.Visible(cell) ?
+                    GroundEffects.At(seen,cell) : GroundKind.Earth));
         if (Sounds.Gain(Sound.Distance)<=0) return;
         // Only locate a muzzle if its crew is visible. An unseen MG
         // retains the anonymous impact sound at the visible target.

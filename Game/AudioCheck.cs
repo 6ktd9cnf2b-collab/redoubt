@@ -99,6 +99,12 @@ public partial class Main
                     PlayingAt(Sound.Distance,toLeft),$"Abschuss · {kind} {side}");
                 source.Player.Stop();
             }
+            foreach (var material in Enum.GetValues<GroundKind>())
+            {
+                var clip=Sounds.Blast(material);
+                Check(clip!=Sounds.Blast(material) && (material==GroundKind.Earth ||
+                    clip.ResourcePath.Contains("/Hit"+material)),"Material "+material);
+            }
             var rifle=new Piece(51,Redoubt.Side.Blue,Kind.Infantry,toLeft,100,LastAttack:view.Tick);
             var volley=view with { Own=[rifle], Contacts=[], Impacts=[new(toLeft,center,Kind.Infantry,false)] };
             ImpactsAt(volley,view);

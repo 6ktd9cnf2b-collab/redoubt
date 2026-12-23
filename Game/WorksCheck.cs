@@ -8,6 +8,28 @@ using Side = Redoubt.Side;
 
 internal sealed partial class Landscape
 {
+    internal void CheckRimBatches()
+    {
+        if (localRims==null || distantRims==null) throw new Exception("Trichterränder fehlen");
+        static IEnumerable<(Mesh,Transform3D)> Rims(Node3D group)
+        {
+            foreach (var node in group.GetChildren().OfType<MultiMeshInstance3D>())
+            {
+                var batch=node.Multimesh;
+                for (int i=0;i<batch.InstanceCount;i++)
+                    yield return (batch.Mesh,batch.GetInstanceTransform(i));
+            }
+        }
+        foreach (float span in new[] { 10f,100f,10f })
+        {
+            Detail(span);
+            var expected=Rims(localRims).ToHashSet();
+            if (localRims.Visible!=(span<60) || distantRims.Visible==localRims.Visible ||
+                expected.Count!=craters.Count || !expected.SetEquals(Rims(distantRims)))
+                throw new Exception($"Abweichende Trichterränder bei Zoom {span}");
+        }
+    }
+
     internal void CheckGardens(BattleView start)
     {
         for (int i=0;i<Somme.PozieresGardenTrees.Length;i++)

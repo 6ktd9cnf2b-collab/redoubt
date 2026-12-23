@@ -12,7 +12,7 @@ internal sealed partial class Troops
     internal static readonly Kind[] BurstKinds = [Kind.Infantry,Kind.Light,Kind.Field,Kind.Heavy,Kind.Flame];
     internal IReadOnlyList<MeshInstance3D> BurstModels => bursts;
     private readonly Dictionary<Kind,Mesh[,]> sculptures = [];
-    private static readonly StringName BurstAge = "age";
+    private static readonly StringName BurstAge = "age", BurstTint = "dust_tint";
     private ShaderMaterial burstSurface = null!;
     private int shownBursts;
     private readonly Mesh tracer = Workshop.WithMaterial("Tracer",
@@ -56,7 +56,10 @@ internal sealed partial class Troops
             for (int level=0;level<2;level++)
                 shapes[i,level] = Workshop.Get($"Burst{kind}{i}L{level}");
         }
-        plumes.Mesh = new QuadMesh { Size=Vector2.One, Material=landscape.GrainMaterial("res://Blast.gdshader") };
+        var smoke=landscape.GrainMaterial("res://Blast.gdshader");
+        smoke.SetShaderParameter("dust_palette",Enum.GetValues<GroundKind>()
+            .Select(g=>GroundEffects.Dust(g).SrgbToLinear()).ToArray());
+        plumes.Mesh = new QuadMesh { Size=Vector2.One, Material=smoke };
         rounds.Mesh=tracer;
         splinters.Mesh=plank;
         holder.AddChild(new MultiMeshInstance3D { Multimesh=rounds,
@@ -75,7 +78,7 @@ internal sealed partial class Troops
         _ => blast.Width*.5f
     };
 
-    private void ShowBurst(int slot, Explosion blast, Vector3 at, float size, float angle, float age, float zoom)
+    private void ShowBurst(int slot, Explosion blast, Vector3 at, float size, float angle, float age, float zoom, Color tint)
     {
         if (slot==bursts.Count)
         {
@@ -89,6 +92,7 @@ internal sealed partial class Troops
         if (burst.Mesh!=mesh) burst.Mesh=mesh;
         burst.Transform = new Transform3D(new Basis(Vector3.Up,angle).Scaled(Vector3.One*size),at);
         burst.SetInstanceShaderParameter(BurstAge,age);
+        burst.SetInstanceShaderParameter(BurstTint,tint.SrgbToLinear());
         burst.Visible = true;
     }
 
@@ -208,9 +212,11 @@ internal sealed partial class Troops
             var drift=new Vector3(blast.X(t)-blast.At.X,0,blast.Y(t)-blast.At.Y);
             float phase=blast.Id*1.728f;
 
+            var ground=age<1.6f ? GroundEffects.At(view,blast.At) : GroundKind.Earth;
+            var dust=GroundEffects.Dust(ground);
             if (age<1.6f)
             {
-                ShowBurst(countBursts++,blast,at,size,phase,age,zoom);
+                ShowBurst(countBursts++,blast,at,size,phase,age,zoom,dust);
                 float flash = Math.Max(0,1-age/.29f);
                 if (flash>brightness)
                 {
@@ -253,7 +259,7 @@ internal sealed partial class Troops
                     if (i>=18) s*=small;
                     var basis=Basis.FromEuler(new Vector3(t*7,seed,t*11)).ScaledLocal(new Vector3(s,s*1.64f,s*.78f));
                     clods.SetInstanceTransform(stones,new Transform3D(basis,p));
-                    clods.SetInstanceColor(stones++,i%3==0 ? new Color("5b402a") : new Color("33261d"));
+                    clods.SetInstanceColor(stones++,i%3==0 ? dust : dust.Darkened(.35f));
                 }
             }
 
@@ -283,7 +289,8 @@ internal sealed partial class Troops
                     return;
                 plumes.SetInstanceTransform(clouds,new Transform3D(Basis.FromScale(new Vector3(w,h,1)),center));
                 float seed=Mathf.PosMod(phase+.1487f*salt,1);
-                plumes.SetInstanceCustomData(clouds++,new Color(seed,opacity,heat,t));
+                // The low bit carries heat. Negative values remain reserved for glints.
+                plumes.SetInstanceCustomData(clouds++,new Color(seed,opacity,2*(int)ground+heat,t));
             }
         }
         for (int i=countBursts;i<shownBursts;i++)
