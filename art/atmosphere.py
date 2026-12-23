@@ -22,17 +22,18 @@ def peak(x):
 
 
 def front():
-    air = .49 * peak(filtered(read(SOURCE / "wind-front.wav"), 52, 12400))
-    # The distant reports have no tactical position. Mix once, outside the game.
-    for i, t in enumerate([3.52, 10.1, 11.6, 21.3, 26.4]):
-        sound = read(OUT / ("Blast2.wav" if i in (0, 3) else f"Distance{i}.wav"))
-        echo = peak(filtered(sound, 48, 480 if i in (0, 3) else 1750))
-        air[samples(t):samples(t)+len(echo)] += echo * [.23, .13, .08, .27, .11][i]
-    # Wrap the first second onto the tail for a continuous seam.
-    n = samples(1)
-    angle = np.linspace(0, np.pi/2, n)[:, None]
-    air[-n:] = air[-n:]*np.cos(angle) + air[:n]*np.sin(angle)
-    sf.write(OUT / "Front.ogg", .72*peak(air[n:]), RATE, subtype="VORBIS")
+    # Keep the original cue times and levels. Leave silence across the loop seam.
+    track = np.zeros((samples(31), 2))
+    for t, name, cutoff, level in [
+        (2.52, "Blast2", 480, .321),
+        (9.1, "Distance1", 1750, .181),
+        (10.6, "Distance2", 1750, .112),
+        (20.3, "Blast2", 480, .377),
+        (25.4, "Distance4", 1750, .153),
+    ]:
+        echo = peak(filtered(read(OUT / f"{name}.wav"), 48, cutoff))
+        track[samples(t):samples(t)+len(echo)] += level * echo
+    sf.write(OUT / "Front.ogg", track, RATE, subtype="VORBIS")
 
 
 def take(reel, start, duration):
@@ -78,14 +79,9 @@ def materials():
 
 def flybys():
     debris = read(SOURCE / "debris.wav")
-    # Fold the falling note into a rush of air. One sample, no runtime filters.
+    # Layer two pitches of the same whistle.
     whistle = take(debris, 16.025, 1.055)
-    air = take(read(SOURCE / "wind-front.wav"), 1.3, 1.055)
-    swell = np.sin(np.linspace(0, np.pi, len(air)))**1.5
-    rush = peak(filtered(air, 250, 4800) * swell)
     falling = .37*signal.resample_poly(whistle, 3, 4)
-    rumble = peak(filtered(air, 85, 900) * swell)
-    falling += signal.resample_poly(.92*rush + .67*rumble, 3, 4)
     falling += .19*signal.resample_poly(whistle, 6, 5)[:len(falling)]
     falling *= np.minimum(np.linspace(0, 3.2, len(falling)), 1)
     falling[-samples(.11):] *= np.linspace(1, 0, samples(.11))
