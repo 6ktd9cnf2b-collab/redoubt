@@ -20,7 +20,7 @@ void vertex() {
     finish = floor(UV.x);
     if (UV.y > 6.) {
         finish = 23.;
-        fly_flag(VERTEX,NORMAL,dye.rg,.61);
+        fly_flag(VERTEX,NORMAL,dye.rg,.61,wind_gust(MODEL_MATRIX[3].xz,TIME));
     }
     cave_in(VERTEX,UV.y > 6.);
 }

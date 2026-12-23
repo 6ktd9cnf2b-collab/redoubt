@@ -32,7 +32,9 @@ void vertex() {
     }
     int group = int(UV.y + .5);
     airframe = group == 4 || group == 5 ? 1. : 0.;
-    if (group == 7) fly_flag(VERTEX,NORMAL,dye.rg,1.);
+    if (group == 7) fly_flag(VERTEX,NORMAL,dye.rg,1.,wind_gust(MODEL_MATRIX[3].xz,TIME));
+    // Muzzle meshes use the same paint index as illuminated windows.
+    if (group == 13 || group == 18) finish = group == 13 ? 25. : 26.;
     if (group == 8 && open_windows) VERTEX = vec3(0.);
     if (group == 5) {
         mat2 spin = mat2(vec2(cos(swivel), sin(swivel)), vec2(-sin(swivel), cos(swivel)));
@@ -158,32 +160,39 @@ void fragment() {
         relief += .25 * row;
     } else if (m == 15 || m == 16) {
         // Stretcher bond, recessed lime mortar and fragments of broken render.
+        // A stable offset per wall keeps adjacent houses and ruins from
+        // repeating the same chipped edge or runoff streak.
+        float wall = fract(dot(NODE_POSITION_WORLD.xz,vec2(.371,.619)));
         vec2 face = vec2(local.x + local.z, local.y);
         vec2 joint = face / vec2(.071, .026) + .061 * (grit - .5);
         joint.x += .5 * mod(floor(joint.y), 2.);
         vec2 edge = abs(fract(joint) - .5);
         float mortar = stripe(min((.5 - edge.x) * .071, (.5 - edge.y) * .026) - .00167, px * .44);
-        float block = hash(vec3(floor(joint), 2.71));
+        float block = hash(vec3(floor(joint), 2.71+wall));
         float lime = broad * .74 + grit * .21 + thread * .05
-            - .13 * damage - .12 * (1.-smoothstep(.05,.4,local.y));
+            - .17 * damage - .12 * (1.-smoothstep(.05,.4,local.y)) + .12*(wall-.5);
         float plaster = m == 16 ? smoothstep(.389,.433,lime) : 0.;
         vec3 clay = m == 15 ? base : vec3(.32,.106,.055);
         clay *= .71 + .56 * block;
         mortar = mix(mortar, .14, smoothstep(.002,.016,px));
         base = mix(mix(clay, vec3(.452,.364,.266), mortar * .83), base, plaster);
-        float rain = noise(vec3(face.x * 91.,face.y * 6.,9.2));
+        float rain = noise(vec3(face.x * 91.,face.y * 6.,9.2+wall*4.));
+        float damp = 1.-smoothstep(.028,.168,face.y+.12*(rain-.5)+.07*(broad-.5));
+        float soot = smoothstep(.38,.72,.69*rain+.31*broad) * min(1.,damage*1.8);
+        base *= mix(vec3(1.),vec3(.55,.65,.63),damp);
+        base = mix(base,vec3(.036,.030,.024),soot*.6);
         fade *= (.66 + .33 * rain + .28 * broad) * (.8 + .35 * grit);
         relief = .51 * relief + .54 * plaster - .46 * mortar * (1. - plaster);
         if (m == 16 && damage > 0.) {
             // A chalky lip catches light above the recessed, flaking edge.
             float lip = (1.-smoothstep(.008,.04,abs(lime-.432)))*close;
             float pit = (1.-smoothstep(.009,.051,abs(lime-.377)))*close;
-            float split = abs(local.x-.146+.32*(local.y-.213)+.039*(broad-.5)+.011*(grit-.5));
+            float split = abs(local.x-.146+.28*(wall-.5)+.32*(local.y-.213)+.039*(broad-.5)+.011*(grit-.5));
             float crack = stripe(split-.0034,px*.62)*smoothstep(.061,.191,local.y);
             fade *= 1.+.49*lip-.32*pit-.64*crack;
             relief += .27*lip-.19*pit-.52*crack;
         }
-        rough = .95;
+        rough = .95 - .23*damp;
     } else if (m == 17 || m == 18) {
         float streak = noise(local * vec3(137., 13., 15.));
         float moss = smoothstep(.57,.84, .64 * broad + .36 * grit);
@@ -223,6 +232,14 @@ void fragment() {
         relief *= .13;
     } else if (m == 21) {
         fade *= .61 + .64 * grit + .21 * thread;
+    } else if (m == 25 || m == 26) {
+        // The modelling pass grades each ray from 1 at the bore to .37
+        // at the tip. Retain the amber fringe around the white-hot core.
+        float heat = smoothstep(.39,1.,dye.r);
+        vec3 core = m == 25 ? vec3(2.4,1.66,.86) : vec3(2.9,1.62,.66);
+        base *= .18;
+        EMISSION = mix(vec3(.86,.119,.012),core,heat*heat);
+        rough = .42;
     } else if (m == 22) {
         EMISSION = vec3(.67,.319,.082) * (1. - damage);
         rough = .38;

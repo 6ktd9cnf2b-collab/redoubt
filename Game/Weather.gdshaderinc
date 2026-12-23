@@ -17,6 +17,18 @@ global uniform bool somme_ridge;
 global uniform bool pozieres_trenches;
 global uniform bool carpathians;
 
+// Match the direction of Explosion.WindX/WindY in map coordinates.
+const vec2 WIND_DIRECTION = vec2(.935,-.353);
+float wind_gust(vec2 root, float seconds) {
+    return sin(dot(root,WIND_DIRECTION) * .54 - seconds*1.76);
+}
+
+// Rotate the wind back into each instance's local axes.
+vec2 wind_offset(mat4 model, float amount) {
+    vec3 sway = vec3(WIND_DIRECTION.x,0.,WIND_DIRECTION.y) * amount;
+    return vec2(dot(sway,normalize(model[0].xyz)),dot(sway,normalize(model[2].xyz)));
+}
+
 vec3 daylight(vec2 point, float seconds) {
     if (somme_ridge) {
         // Slanted banks of cloud. One field is shared by the roof, the

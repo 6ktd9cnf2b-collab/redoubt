@@ -147,15 +147,18 @@ public partial class Main : Node3D
         RenderingServer.GlobalShaderParameterSet("somme_ridge",ridge);
         RenderingServer.GlobalShaderParameterSet("pozieres_trenches",lowSun);
         RenderingServer.GlobalShaderParameterSet("carpathians",Location.IsWinter);
-        var (rotation, energy, sunlight, sky, ambient) = (lowSun,ridge,Location.IsVillage) switch
+        // Grade the existing light and depth fog. Keep sun elevation, shadow
+        // coverage and simulation visibility independent of the colour palette.
+        var (rotation, energy, sunlight, sky, ambient, haze, density, saturation, contrast) = Location switch
         {
-            _ when Location.IsWinter => (new Vector3(-29,-54,0),2.02f,"ffebce","c6deff",.69f),
+            { IsWinter:true } => (new Vector3(-29,-54,0),2.02f,"fff1de","bcd7ff",.69f,"bacfe6",.17f,.86f,1.08f),
+            { IsVerdun:true } => (new Vector3(-31,-55,0),1.92f,"ffebce","cbd2d7",.59f,"d8c6a9",.20f,.83f,1.095f),
             // Morning sun from the east, across the exposed slope above Railway Hollow.
-            _ when Location.IsSerre => (new Vector3(-28,77,0),2.08f,"ffe4be","c2d7f0",.64f),
-            (true,_,_) => (new Vector3(-21,-117,0),3.37f,"ffd39a","cdd3e0",.49f),
-            (_,true,_) => (new Vector3(-27,-126,0),2.95f,"ffe0b0","c6dcfa",.56f),
-            (_,_,true) => (new Vector3(-46,-37,0),1.51f,"fff3df","c8daee",.59f),
-            _          => (new Vector3(-31,-55,0),1.92f,"ffe5bf","c8daee",.59f)
+            { IsSerre:true } => (new Vector3(-28,77,0),2.08f,"ffe0b6","c4d6eb",.64f,"dac6ac",.10f,.96f,1.085f),
+            _ when lowSun => (new Vector3(-21,-117,0),3.37f,"ffd39a","cdd3e0",.49f,"e6bb91",.21f,.90f,1.07f),
+            _ when ridge => (new Vector3(-27,-126,0),2.95f,"ffe0b0","c6dcfa",.56f,"d9bea0",.21f,.94f,1.085f),
+            { IsVillage:true } => (new Vector3(-46,-37,0),1.51f,"ffecd3","cad9ec",.59f,"dbc4a6",.16f,.95f,1.085f),
+            _ => (new Vector3(-31,-55,0),1.92f,"ffe1b6","c8daee",.59f,"d0c3b0",.20f,.96f,1.085f)
         };
         AddChild(new DirectionalLight3D
         {
@@ -175,12 +178,10 @@ public partial class Main : Node3D
                 FogEnabled = true, FogMode = Godot.Environment.FogModeEnum.Depth,
                 // In the orthographic view the pivot is always 50 units away.
                 FogDepthBegin = ridge ? 50 : 47, FogDepthEnd = ridge ? 68 : 82, FogDepthCurve = .87f, FogSkyAffect = 0,
-                FogDensity = Location.IsSerre ? .10f : ridge ? .21f : Location.IsVillage ? .16f : .22f,
-                FogLightColor = new Color(Location.IsWinter ? "c4d9ed" : lowSun ? "e6bb91" : Location.IsVillage ? "d4c7af" : "acbdcd"),
+                FogDensity = density, FogLightColor = new Color(haze),
                 SsaoEnabled = true, SsaoRadius = OcclusionRadius, SsaoIntensity = 2.4f, SsaoPower = 1.6f,
                 SsaoLightAffect = ridge ? .48f : .28f,
-                AdjustmentEnabled = true, AdjustmentContrast = lowSun ? 1.07f : 1.085f,
-                AdjustmentSaturation = lowSun ? .88f : .94f
+                AdjustmentEnabled = true, AdjustmentContrast = contrast, AdjustmentSaturation = saturation
             }
         };
         AddChild(atmosphere);

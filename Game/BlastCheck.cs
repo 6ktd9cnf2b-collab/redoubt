@@ -79,6 +79,15 @@ internal sealed partial class Troops
             Main.Shock(seen with { Own=[] },centre,7,0)==Vector2.Zero,"Kamerabeben");
         await capture("Splitter");
         Reset();
+        var rifle=scene with { Tick=11, Own=[soldier], Houses=new Dictionary<Cell,int>(),
+            Impacts=[new(soldier.Cell,impact.At,Kind.Infantry,false)] };
+        Update(rifle,true,0,7);
+        Require(plumes.VisibleInstanceCount==1 && rounds.VisibleInstanceCount==1,"Mündungsfeuer am Gewehr");
+        Update(rifle,true,.08f,7);
+        Require(plumes.VisibleInstanceCount==0 && rounds.VisibleInstanceCount==1,"Kurzer Lichtblitz am Gewehr");
+        Update(rifle with { Tick=12, Impacts=[new(site,site,Kind.Infantry,false)] },true,0,7);
+        Require(plumes.VisibleInstanceCount==0 && rounds.VisibleInstanceCount==0,"Verdeckte Mündung");
+        Reset();
         var plane=new Piece(9202,start.Side,Kind.Biplane,new(20,9),100)
             { Flight=new Flight(FlightPhase.Outbound,new(20,9),0,2.25f,Throttle:.83f) };
         camera.Position=centre+new Vector3(1,6,6);

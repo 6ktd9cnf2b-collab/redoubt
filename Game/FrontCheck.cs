@@ -112,6 +112,7 @@ public partial class Main
             if (Location.IsVerdun)
             {
                 troops.CheckForts(view);
+                landscape.CheckRimBatches();
                 foreach (var side in sides)
                     if (battle.DirectPlatoon(side,3,Mission.Capture,zone:zone) is string failure)
                         throw new Exception(failure);

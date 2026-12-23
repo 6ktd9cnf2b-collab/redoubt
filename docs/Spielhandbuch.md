@@ -546,20 +546,29 @@ angehalten.
   deiner Sicht. Der Klang verrät dir dabei nicht, ob du etwas getroffen hast.
   Beim ersten Start mit einer älteren Einstellung übernehmen beide
   Spuren den bisherigen Wert für **Fernes Gefecht**, auch bei Stummschaltung.
-- Unter **Befehlsbestätigung** hörst du „Jawohl!“, „Verstanden!“, „Zu Befehl!“,
-  „Bestätigt!“ und „Ausgeführt!“. Beim Losmarschieren, Vorrücken oder
-  Patrouillieren hörst du stattdessen „Los, los, los!“ oder „Schnell!“
-  in je drei Aufnahmen. Die Spur **Bewegungsrufe** übernimmt anfangs den Pegel
+- Über **Gefechtsgeräusche** hörst du auch Wind, knarrendes Holz und
+  fernes Feuer. Diese Hintergrundgeräusche geben keine Stellungen preis.
+  In der Nähe hörst du vorbeifliegende Kugeln und das Pfeifen sinkender
+  Granaten, wenn ihre Flugbahn zu sehen ist.
+  Bei sichtbaren Einschlägen ändern sich Klang und Farbe des Auswurfs
+  je nach Untergrund, etwa auf Schnee, Kreide oder Mauerwerk.
+- Unter **Befehlsbestätigung** hörst du die Antworten der gewählten Seite,
+  etwa „Verstanden!“, „Compris“, „All right“ oder „Понял“. Auch die
+  Bewegungsrufe beim Losmarschieren, Vorrücken und Patrouillieren passen
+  zur Spielseite. In Pozières hörst du australische Bestätigungen,
+  am Uschok-Pass Deutsch oder Russisch.
+  Die Spur **Bewegungsrufe** übernimmt anfangs den Pegel
   und die Stummschaltung der bisherigen Befehlsbestätigung. Danach kannst
   du beide Spuren unabhängig einstellen.
 - Ein Einschlag rechts im Bild ist rechts zu hören. Drehst du die Karte,
   wandert der Klang mit. Beim Herauszoomen klingen Geräusche entfernter.
-  Auch Schritte, Ausrüstung, die deutschen Stimmen, der Warnpfiff und
+  Auch Schritte, Ausrüstung, die Stimmen, der Warnpfiff und
   die Glocken bei Einnahme und Verlust kommen aus der jeweiligen Richtung.
-- Aus der Nähe hörst du den Unterschied zwischen Gras, Wegen und weichem
-  Boden. Alle Stimmen funktionieren offline.
-  Im Hintergrund wechseln sich drei Klavierstücke in Stereo ab.
-  Bei umkämpften Zielen wird die Musik lauter.
+- Aus der Nähe hörst du Schritte auf Gras, Wegen, Schlamm, Bohlen,
+  Schutt und Schnee. Alle Stimmen funktionieren offline.
+- Im Hintergrund wechseln sich drei Klavierstücke in Stereo ab. Bei
+  einem Angriffsauftrag wird die Musik deutlicher und im Gefecht nimmt
+  sie weiter zu. Bei Rufen und Warnsignalen tritt sie kurz zurück.
 
 Für den Richtungseindruck eignen sich Kopfhörer oder zwei getrennte
 Lautsprecher. Die Hörproben im Menü spielen die einzelnen Aufnahmen

@@ -1449,18 +1449,39 @@ und vermeidet direkte Wiederholungen auch am Ende eines Durchlaufs.
 Jede der zehn Spuren hat einen eigenen Audiobus. Die Lautstärke wird nach
 der Entfernungsdämpfung angewendet. Der Spitzenbegrenzer liegt am Ausgang.
 Zwei Stereospieler blenden die Klavierstücke über zwei Sekunden ineinander.
-Die drei Schrittgruppen teilen sich einen Regler.
+Die sechs Schrittgruppen teilen sich einen Regler. [GroundEffects.cs](../Game/GroundEffects.cs)
+ordnet Gelände, begehbare Bohlen, Wetter und bekannte Schäden dem gleichen
+Material für Schritte, Erdauswurf und Einschlag zu. Wasser nutzt für
+Schritte den Schlammklang, Kreide den normalen Schritt auf offenem Boden.
+Außer Sicht bleibt der Einschlag akustisch neutral. [atmosphere.py](../art/atmosphere.py)
+mischt Knall und Material vorab. Die Geräuschbänder für die Bearbeitung
+liegen lokal unter `build/klang`. Der Export nutzt nur die fertigen Dateien.
+Die Windschleife läuft gemeinsam mit den Gefechtsgeräuschen. Die Musik
+orientiert sich an eigenen Angriffsaufträgen, sichtbaren Treffern und
+umkämpften Zielen. Rufe und Pfiffe senken die Hintergrundlautstärke kurz ab.
 
-MG, Artillerie und die beiden Gewehre am Uschok-Pass verwenden pro Modell ein eigenes synthetisches Geräusch
+MG, Artillerie und die Gewehre an der Westfront und am Uschok-Pass
+verwenden je nach Modell ein eigenes synthetisches Geräusch
 auf dem Bus für Gefechtsgeräusche. `python3 art/reports.py` erzeugt die
-elf Monodateien ohne externe Aufnahmen. [Soundscape.cs](../Game/Soundscape.cs)
+15 Monodateien ohne externe Aufnahmen. [Soundscape.cs](../Game/Soundscape.cs)
 nimmt die Schussposition nur aus den eigenen und den aufgeklärten Einheiten.
 Bei verdecktem MG bleibt der unbestimmte Trefferklang am sichtbaren Ziel.
+Für das Granatpfeifen verwendet `Flybys` nur die bereits in `BattleView.Shots`
+sichtbaren, sinkenden Geschosse. Ein Vorbeiflug einer Kugel setzt eine
+sichtbare Leuchtspur und eine nahe Passage am Hörpunkt voraus. Bei
+Kameragröße 22 und darüber oder auf der taktischen Karte entfallen beide
+Geräusche. Im Gefecht bleiben zwei der fünf Tonquellen für Abschüsse frei.
 
 Die nächste betroffene Einheit bestätigt einen geänderten Befehl. Bei
 einem Zugauftrag spricht der Zug. Bewegungsziele, Vorrücken,
 Patrouille, Rückzug und der Weg zur Deckung oder zur Zone nutzen die
-sechs Bewegungsrufe. Die übrigen Befehle nutzen fünf Bestätigungen.
+Bewegungsrufe. Die übrigen Befehle nutzen Bestätigungen. `Scenario.Ensign`
+wählt die Sprache auch in der Hörprobe. Deutschland und Österreich-Ungarn
+verwenden sechs Bewegungsrufe und fünf Bestätigungen auf Deutsch.
+Französisch, Englisch und Russisch haben je zwei Aufnahmen pro Gruppe.
+Die australische Seite hat zwei eigene Bestätigungen und teilt die
+englischen Bewegungsrufe mit der britischen Seite. Alle Stimmen sind
+vorhandene, frei lizenzierte Aufnahmen.
 Beide Spuren teilen sich die Sprechpause, damit sie sich nicht überlagern.
 Beim ersten Laden eines älteren Profils übernimmt `Move` den Pegel
 und den Schalter von `Order`.
@@ -1468,7 +1489,7 @@ und den Schalter von `Order`.
 Die fertigen [Aufnahmen](../Game/Workshop/Ton) liegen im Projekt.
 Für die optionale Neuerstellung verwendet [art/ton.py](../art/ton.py)
 Python mit NumPy, SciPy und SoundFile. Der [Sprachschnitt](../art/stimmen.py)
-benötigt zusätzlich FFmpeg. Er beschleunigt die fünf Bestätigungen der
+benötigt zusätzlich FFmpeg. Er beschleunigt die fünf deutschen Bestätigungen der
 Hörprobe mit WSOLA um 30 Prozent bei gleicher Tonhöhe. Die Bewegungsrufe
 behalten ihr ursprüngliches Tempo. `python3 art/ton.py --fetch`
 lädt fehlende Quelldateien nach `build/klang` und vergleicht die
@@ -2069,6 +2090,26 @@ lang die tatsächlich gezeichneten Bilder und die Simulationsschritte.
 Bei Fokusverlust, Kameraverschiebung oder falschem Spieltakt schlägt
 der Lauf fehl. `--anzeigetest` prüft den Wechsel aus dem Leerlauf bei
 Mausbewegung, Kamerasprung und einem Trupp, der ohne Eingabe losläuft.
+
+## Licht und Bewegung
+
+[Main.cs](../Game/Main.cs) legt Lichtfarbe, Dunst und Kontrast je Schauplatz
+fest. Änderungen an Schnee und Wetter bleiben davon unabhängig.
+[Weather.gdshaderinc](../Game/Weather.gdshaderinc) gibt Gras, Zweigen
+und Flaggen eine gemeinsame Böe in Richtung der Rauchdrift. Bei einer
+Drehung der Kamera bleibt die Richtung auf der Karte erhalten.
+[Uniform.gdshader](../Game/Uniform.gdshader) berechnet die Abnutzung
+in den ursprünglichen Modellkoordinaten. Mauerwerk bekommt je Standort
+einen festen Versatz für Putzschäden, Ruß und Feuchtigkeit.
+
+Ab 256 vorgegebenen Trichtern bündelt [TerrainModels.cs](../Game/TerrainModels.cs)
+die Ränder für die Übersicht ab Kameragröße 60 in Regionen von 48 statt
+8 Feldern pro Achse. Beide Gruppen enthalten dieselben Modelle und
+Transformationen. Spätere Einschläge bleiben in den veränderlichen Gruppen.
+`--benchmark --front --verdun` prüft das Umschalten in beide Richtungen.
+Das kurze Mündungsfeuer der Gewehre teilt sich die vorhandene Darstellung
+mit den Leuchtspuren. `--benchmark --effekte` prüft Blitz, Leuchtspur
+und Sichtschutz. `--benchmark --waffen` prüft die Geschütze und MG.
 
 ## Bildzeiten vergleichen
 

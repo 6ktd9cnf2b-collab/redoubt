@@ -731,8 +731,10 @@ internal sealed partial class Troops
                 float floor = ready && !trench && !crossing ?
                     Mathf.Clamp(landscape.FloorAt(fieldSquad ? formation*local : body.GlobalPosition) - root.Position.Y, -.13f, .13f) : 0;
                 var ground=Vector2.Zero;
-                if (fieldSquad && ready && !trench && !crossing && bend<1 && zoom<20)
+                if (fieldSquad && ready && !trench && !crossing && bend<1)
                 {
+                    // Keep the same foot contact when the camera crosses an LOD
+                    // boundary, including the first zoom from the overview.
                     // Offsets under each sole in centimetres. Leave the torso,
                     // pack and rifle on the same bias as the pelvis. Limit knee
                     // travel near steep crater walls and fade into cover poses.

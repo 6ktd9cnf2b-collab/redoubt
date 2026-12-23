@@ -16,6 +16,10 @@ internal sealed class SoundBank
     // Each surface has its own shuffle bag but shares the Steps fader.
     private readonly Dictionary<string,Variants> clips=[];
     private readonly Dictionary<(Kind,Redoubt.Side,bool),AudioStream> reports=[];
+    private AudioStream french75=null!, lebel=null!;
+    internal AudioStream ShellPass { get; private set; }=null!;
+    internal AudioStream BulletPass { get; private set; }=null!;
+    internal AudioStreamOggVorbis Ambience { get; private set; }=null!;
     private int sampleSurface;
     internal bool IsTest { get; }=OS.GetCmdlineUserArgs().Any(a=>a is "--abnahme" or "--bedienung" or
         "--wintertest" or "--freie-uebung" or "--sommetest" or "--spiele" or "--pakettest" or "--benchmark" or "--uebungskarten" or "--la-boisselle"
@@ -97,24 +101,42 @@ internal sealed class SoundBank
     internal void Prepare()
     {
         if (clips.Count!=0) return;
-        void LoadReport(Kind kind,Redoubt.Side side,string name,bool winter)
+        static AudioStream Mono(string name)
         {
             string path=$"res://Workshop/Ton/{name}.wav";
             if (GD.Load<AudioStream>(path) is not AudioStreamWav { Stereo:false } stream || stream.GetLength()<=0)
-                throw new InvalidOperationException($"Abschusston fehlt oder passt nicht · {path}");
-            reports.Add((kind,side,winter),stream);
+                throw new InvalidOperationException($"Monoaufnahme fehlt oder passt nicht · {path}");
+            return stream;
         }
+        void LoadReport(Kind kind,Redoubt.Side side,string name,bool winter) =>
+            reports.Add((kind,side,winter),Mono(name));
+        Ambience=GD.Load<AudioStreamOggVorbis>("res://Workshop/Ton/Front.ogg");
+        if (Ambience is not { Loop:true }) throw new InvalidOperationException("Frontschleife fehlt");
+        ShellPass=Mono("ShellPass1");
+        BulletPass=Mono("BulletPass1");
+        french75=Mono("French75");
+        lebel=Mono("Lebel");
+        LoadReport(Kind.Infantry,Redoubt.Side.Blue,"LeeEnfield",false);
+        LoadReport(Kind.Infantry,Redoubt.Side.Gold,"Gewehr98",false);
         foreach (var kind in Enum.GetValues<Kind>().Where(k=>k.Outpost()))
         foreach (var side in Enum.GetValues<Redoubt.Side>())
             LoadReport(kind,side,$"{kind}{side}",false);
         LoadReport(Kind.Infantry,Redoubt.Side.Blue,"Mannlicher",true);
         LoadReport(Kind.Infantry,Redoubt.Side.Gold,"Mosin",true);
         LoadReport(Kind.Light,Redoubt.Side.Blue,"MountainGun",true);
+        foreach (string group in new[] { "FrOrder","FrMove","EnOrder","EnMove","AuOrder","RuOrder","RuMove" })
+            clips.Add(group,new Variants([Mono(group+"1"),Mono(group+"2")]));
+        foreach (var material in Enum.GetValues<GroundKind>())
+        {
+            if (material==GroundKind.Earth) continue;
+            string name="Hit"+material;
+            clips.Add(name,new Variants([Mono(name+"1"),Mono(name+"2")]));
+        }
         foreach (var id in Enum.GetValues<Sound>())
         {
             if (id==Sound.Master) continue;
             bool stereo=id==Sound.Music;
-            string[] groups=id==Sound.Steps ? ["Grass","Path","Mud"] : [id.ToString()];
+            string[] groups=id==Sound.Steps ? ["Grass","Path","Mud","Snow","Boards","Brick"] : [id.ToString()];
             foreach (var name in groups)
             {
                 var files=new AudioStream[Count(id)];
@@ -134,7 +156,46 @@ internal sealed class SoundBank
     internal AudioStream Next(Sound id,char terrain='.') =>
         clips[id==Sound.Steps ? Surface(terrain) : id.ToString()].Next();
 
-    internal AudioStream Report(Piece source,bool winter) => reports[(source.Kind,source.Side,winter)];
+    internal AudioStream Blast(GroundKind ground) =>
+        ground==GroundKind.Earth ? Next(Sound.Blast) : clips["Hit"+ground].Next();
+
+    internal AudioStream Footstep(BattleView seen,Cell cell)
+    {
+        string group=GroundEffects.At(seen,cell,walking:true) switch
+        {
+            GroundKind.Boards => "Boards",
+            GroundKind.Brick => "Brick",
+            GroundKind.Snow => "Snow",
+            GroundKind.Mud or GroundKind.Water => "Mud",
+            _ => Surface(seen.Map.Terrain(cell))
+        };
+        return clips[group].Next();
+    }
+
+    internal AudioStream Report(Piece source,Scenario map)
+    {
+        if (map.IsVerdun && source.Side==Redoubt.Side.Blue)
+        {
+            if (source.Kind==Kind.Field) return french75;
+            if (source.Kind==Kind.Infantry) return lebel;
+        }
+        bool winter=map.IsWinter && (source.Kind==Kind.Infantry ||
+            source.Kind==Kind.Light && source.Side==Redoubt.Side.Blue);
+        return reports[(source.Kind,source.Side,winter)];
+    }
+
+    internal AudioStream Voice(Sound id,Flag flag)
+    {
+        string prefix=flag switch
+        {
+            Flag.France => "Fr",
+            Flag.Russia => "Ru",
+            Flag.AustralianBlueEnsign when id==Sound.Order => "Au",
+            Flag.UnionJack or Flag.AustralianBlueEnsign => "En",
+            _ => ""
+        };
+        return clips[prefix+id].Next();
+    }
 
     internal AudioStream Sample(Sound id) => id==Sound.Steps ?
         Next(id,".=~"[sampleSurface++%3]) : Next(id);

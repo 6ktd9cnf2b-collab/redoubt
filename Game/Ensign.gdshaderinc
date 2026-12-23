@@ -2,13 +2,14 @@
 instance uniform int ensign = 0;
 instance uniform vec3 drift = vec3(0.);
 
-void fly_flag(inout vec3 position, inout vec3 normal, vec2 uv, float size) {
+void fly_flag(inout vec3 position, inout vec3 normal, vec2 uv, float size, float gust) {
     float hem = uv.x;
     if (ensign == 2) position.x -= .21 * hem * size;
-    float phase = 19. * hem + drift.x - 1.8 * uv.y;
-    position.z += size * hem * (.018 * sin(phase) + drift.z);
-    position.y += size * hem * .013 * cos(12. * hem + drift.y);
-    normal.x -= hem * .32 * cos(phase) * normal.z;
+    float phase = 19. * hem + drift.x - 1.8 * uv.y + .46*gust;
+    float wave = size * (1. + .24*gust);
+    position.z += wave * hem * (.018 * sin(phase) + drift.z);
+    position.y += wave * hem * .013 * cos(12. * hem + drift.y);
+    normal.x -= hem * (.32+.077*gust) * cos(phase) * normal.z;
 }
 
 float stripe(float distance_to_edge, float aa) {

@@ -20,6 +20,15 @@ am jeweiligen Gefechtsstand hinzu. Diese Ergänzungen, die Hindernisse,
 Regen und Nebel sowie der Beschuss im mittleren Kartendrittel sind freie
 Spielvarianten. Die historische Zuordnung der Truppen bleibt unverändert.
 
+Bläuliches Streulicht im Schatten und hellere, leicht warme Schneeflächen
+im Sonnenlicht helfen beim Erkennen der Geländeformen. Die Farbwahl ist
+eine Annäherung und verändert weder Schneefall noch Sichtweite.
+
+Für die Verständlichkeit der Befehle verwendet die k.u.k. Seite
+durchgehend Deutsch, die russische Seite Russisch. Diese Vereinfachung
+bildet die sprachliche Vielfalt der Truppen nur teilweise ab. Die
+[Aufnahmen](../Game/Tonquellen.txt) sind modern.
+
 ## Historische Lage und Quellenkritik
 
 Die österreichisch-ungarische 3. Armee sollte den Zugang nach Galizien

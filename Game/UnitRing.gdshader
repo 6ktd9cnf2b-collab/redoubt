@@ -56,8 +56,10 @@ void fragment() {
     vec3 tint = ring_style.rgb;
     vec3 paint = mix(tint * (.80 + .20 * sheen), vec3(1.), sheen * (.18 + .055 * selected));
     vec3 colour = mix(vec3(.008, .045, .089), arrow < arc ? vec3(1., .959, .83) : paint, mask);
-    float opacity = mix(.66, .993, mask) * outline;
-    float glow = (.068 + .14 * selected) * (1. - smoothstep(0., .026 + .017 * selected, arc));
+    // Subdue friendly markers. Preserve the full red warning and the white arrows.
+    float quiet = (1.-selected) * step(tint.r,tint.b);
+    float opacity = mix(.66, .993, mask) * outline * (1.-.19*quiet);
+    float glow = (.068 - .044*quiet + .18 * selected) * (1. - smoothstep(0., .026 + .017 * selected, arc));
     ALPHA = opacity + glow * (1. - opacity);
     ALBEDO = mix(tint, colour, opacity / max(ALPHA, .0001));
 }

@@ -75,3 +75,9 @@ if __name__ == '__main__':
     report("Mannlicher",1895,224,.033,.91,winter=True)
     report("Mosin",1891,180,.046,.73,winter=True)
     report("MountainGun",1899,118,.085,.64,winter=True)
+    # Rifle and gun voices for the western front. Illustrative timbres, not
+    # measured signatures of a particular historical specimen.
+    report("Lebel",1886,202,.041,.88)
+    report("Gewehr98",1898,169,.047,.76)
+    report("LeeEnfield",1907,237,.035,.97)
+    report("French75",1897,101,.123,.79)

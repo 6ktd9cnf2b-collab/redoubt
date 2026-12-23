@@ -20,7 +20,10 @@ internal sealed partial class Troops
 
     private Mesh VillageRuin(Cell cell,FigureMesh.Quality quality)
     {
-        string name=$"Fleury{(cell.X+cell.Y)%3}L{(int)quality}";
+        // Neighbouring lots in Fleury use different silhouettes. Keep each
+        // of the three ruins twice, with the same variant at every zoom.
+        int variant=(cell.X/6+cell.Y/2)%3;
+        string name=$"Fleury{variant}L{(int)quality}";
         if (!fortModels.TryGetValue(name,out var mesh))
             fortModels[name]=mesh=Workshop.WithMaterial(name,Masonry());
         return mesh;

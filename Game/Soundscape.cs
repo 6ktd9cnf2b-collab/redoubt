@@ -11,8 +11,9 @@ public partial class Main
     // Offscreen Metal checks play warnings and spatial audio on the dummy bus.
     private readonly bool hasOutput=DisplayServer.GetName()!="headless" ||
         OS.GetCmdlineUserArgs().Any(a=>a is "--sommetest" or "--hangtest" or "--pozierestest" or "--abnahme") && RenderingServer.GetRenderingDevice()!=null;
-    private int heardUntil=-1, nextStep, nextGear, nextOrder;
-    private float tension;
+    private int heardUntil=-1, nextStep, nextGear, nextOrder, nextPass;
+    private float tension,pressure;
+    private AudioStreamPlayer ambience=null!;
     private MusicTrack music=null!;
 
     private void SetupSounds()
@@ -22,6 +23,8 @@ public partial class Main
         music=new MusicTrack();
         AddChild(music.Current);
         AddChild(music.Incoming);
+        ambience=new AudioStreamPlayer { Bus=SoundBank.Bus(Sound.Distance), Stream=Sounds.Ambience };
+        AddChild(ambience);
     }
 
     internal void ResetSounds()
@@ -35,10 +38,11 @@ public partial class Main
         }
         motors.Clear();
         music.Stop();
+        ambience.Stop();
         heardUntil=-1;
-        nextStep=nextGear=nextOrder=0;
+        nextStep=nextGear=nextOrder=nextPass=0;
         speechDip=0;
-        tension=0;
+        tension=pressure=0;
     }
 
     private float DistanceToFocus(Cell cell) =>
@@ -71,12 +75,16 @@ public partial class Main
         var voice=MovementOrder(unit,platoon?.Order,after) ? Sound.Move : Sound.Order;
         if (Sounds.Gain(voice)<=0) return;
         nextOrder=view.Tick+5;
-        EmitAt(voice,unit.Cell);
+        EmitAt(voice,unit.Cell,Sounds.Voice(voice,after.Map.Ensign(Player)));
     }
 
     private void Listen(BattleView previous)
     {
         if (!hasOutput || Stopped || Sounds.Gain(Sound.Master)<=0) return;
+        // Use the player's observed state, once per simulation tick.
+        pressure=view.Impacts.Length>0 || view.Captures.Any(c=>c.Contested || c.Claimant==Player.Other()) ? 1 :
+            view.Platoons.Any(p=>p.Order?.Task is Mission.Attack or Mission.Assault) ||
+            view.Own.Any(p=>p.Assignment?.Kind is OrderKind.Attack or OrderKind.Assault or OrderKind.Barrage) ? .65f : 0;
         for (int i=0;i<view.Control.Length;i++)
         {
             if (view.Control[i]==Player && previous.Control[i]!=Player)
@@ -85,7 +93,9 @@ public partial class Main
                 EmitAt(Sound.Loss,Location.Zones[i].Cell);
         }
         ImpactsAt(view,previous);
-        if (view.Tick<nextStep || camera.Size>=22 || Tactical) return;
+        if (camera.Size>=22 || Tactical) return;
+        Flybys(view);
+        if (view.Tick<nextStep) return;
         // A group moving together should not produce dozens of simultaneous steps.
         var movers=view.Own.Where(p=>p.Kind.GroundTroop() && !p.Underground(view.Tick) &&
             previous.Own.Any(old=>old.Id==p.Id && old.Cell!=p.Cell) && InField(Screen(p.Cell)))
@@ -95,7 +105,7 @@ public partial class Main
         {
             var cell=mover.Cell;
             if (first is Cell other && cell.Within(other,3)) continue;
-            EmitAt(Sound.Steps,cell);
+            EmitAt(Sound.Steps,cell,Sounds.Footstep(view,cell));
             if (view.Tick>=nextGear)
             {
                 EmitAt(Sound.Gear,cell);
@@ -107,24 +117,55 @@ public partial class Main
         }
     }
 
+    private void Flybys(BattleView seen)
+    {
+        // Leave two of the five combat sources free for reports. Only use
+        // the trajectories already available to the player's renderer.
+        if (seen.Tick<nextPass || Sounds.Gain(Sound.Distance)<=0 ||
+            sources.Count(s=>s.Id==Sound.Distance && s.Player.Playing)>2) return;
+        foreach (var mark in seen.Shots(0))
+        {
+            if (mark.Direction.Y>=0) continue;
+            var at=new Cell(Mathf.RoundToInt(mark.Position.X),Mathf.RoundToInt(mark.Position.Z));
+            if (DistanceToFocus(at)>25) continue;
+            EmitAt(Sound.Distance,at,Sounds.ShellPass);
+            nextPass=seen.Tick+Battle.WarningTicks;
+            return;
+        }
+        foreach (var hit in seen.Impacts)
+        {
+            if (!Troops.Traced(hit) || hit.Kind==Kind.Biplane) continue;
+            var from=new Vector2(hit.From.X,hit.From.Y);
+            var line=new Vector2(hit.At.X,hit.At.Y)-from;
+            var listenerAt=new Vector2(focus.X,focus.Z);
+            float along=(listenerAt-from).Dot(line)/line.LengthSquared();
+            if (along is <.16f or >.84f || line.LengthSquared()<9) continue;
+            var closest=from+along*line;
+            if (closest.DistanceSquaredTo(listenerAt)>4) continue;
+            EmitAt(Sound.Distance,new(Mathf.RoundToInt(closest.X),Mathf.RoundToInt(closest.Y)),Sounds.BulletPass);
+            nextPass=seen.Tick+3;
+            return;
+        }
+    }
+
     private void ImpactsAt(BattleView seen,BattleView previous)
     {
         if (Sounds.Gain(Sound.Blast)>0)
             foreach (var cell in seen.BlastSounds(previous).OrderBy(DistanceToFocus).Take(4))
-                EmitAt(Sound.Blast,cell);
+                EmitAt(Sound.Blast,cell,Sounds.Blast(seen.Visible(cell) ?
+                    GroundEffects.At(seen,cell) : GroundKind.Earth));
         if (Sounds.Gain(Sound.Distance)<=0) return;
         // Only locate a muzzle if its crew is visible. An unseen MG
         // retains the anonymous impact sound at the visible target.
-        bool winter=seen.Map.IsWinter;
         var guns=seen.Own.Concat(seen.Contacts).Where(p=>p.LastAttack==seen.Tick &&
-            (p.Kind.Outpost() || winter && p.Kind==Kind.Infantry && !p.Carrier &&
-                seen.Impacts.Any(i=>!i.Melee && i.From==p.Cell && i.Kind==Kind.Infantry && i.Loss==null)))
+            (p.Kind.Outpost() || p.Kind==Kind.Infantry && !p.Carrier &&
+                seen.Impacts.Any(i=>!i.Melee && i.From!=i.At && i.From==p.Cell && i.Kind==Kind.Infantry && i.Loss==null)))
             .OrderBy(p=>DistanceToFocus(p.Cell)).Take(2).ToArray();
         foreach (var gun in guns)
-            EmitAt(Sound.Distance,gun.Cell,Sounds.Report(gun,winter));
+            EmitAt(Sound.Distance,gun.Cell,Sounds.Report(gun,seen.Map));
         if (guns.Length==2) return;
         var hits=seen.Impacts.Where(i=>!i.Melee && i.Loss==null &&
-            !((i.Kind==Kind.Nest || winter && i.Kind==Kind.Infantry) && guns.Any(g=>g.Cell==i.From)) &&
+            !((i.Kind==Kind.Nest || i.Kind==Kind.Infantry) && guns.Any(g=>g.Cell==i.From)) &&
             !seen.Explosions.Any(e=>e.Born==seen.Tick && e.At==i.At)).Select(i=>i.At);
         foreach (var cell in seen.FiringGuns().Concat(hits).Distinct().Where(c=>!guns.Any(g=>g.Cell==c))
                      .OrderBy(DistanceToFocus).Take(2-guns.Length))
@@ -134,10 +175,16 @@ public partial class Main
     private void Mix(float delta)
     {
         if (!hasOutput) return;
-        bool busy=view.Impacts.Length>0 || view.Captures.Any(c=>c.Contested || c.Claimant==Player.Other());
-        if (!Stopped) tension=Mathf.MoveToward(tension,busy ? 1 : 0,delta*(busy ? .65f : .15f));
+        if (!Stopped) tension=Mathf.MoveToward(tension,pressure,delta*(pressure>tension ? .65f : .15f));
         UpdateSpatial(delta);
-        music.Mix(Sounds,Stopped,.48f+.52f*tension);
+        if (Sounds.Gain(Sound.Distance)<=0) ambience.Stop();
+        else
+        {
+            if (ambience.StreamPaused!=Stopped) ambience.StreamPaused=Stopped;
+            ambience.VolumeDb=-5-6*speechDip-3*tension;
+            if (!Stopped && !ambience.Playing) ambience.Play();
+        }
+        music.Mix(Sounds,Stopped,(.30f+.70f*tension)*(1-.55f*speechDip));
         if (Stopped || view.Tick<heardUntil) return;
         var alerted=view.Own.Where(p=>p.WarningUntil>view.Tick && !p.Underground(view.Tick))
             .MinBy(p=>DistanceToFocus(p.Cell));

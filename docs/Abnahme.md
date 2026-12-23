@@ -1,3 +1,123 @@
+# Bild und Ton · sechs Ausbauschritte
+
+Für jeden Schritt gilt dieselbe Obergrenze von zehn Prozent mehr CPU-Zeit
+und zehn Prozent mehr GPU-Zeit gegenüber `2431c74`. Alle Schritte bauen
+aufeinander auf. Die erste Tabelle nennt die größte relative Änderung des
+Medians unter vier Verdun-Szenen. Bei einem negativen Wert sank die Zeit
+in allen vier Szenen. Einzelne Läufe können deutlich abweichen.
+
+| Schritt | Stand | CPU je Bild | GPU je Bild | CPU je Sekunde | GPU je Sekunde |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | Frontgeräusche, Waffen, Musik | +1,38 % | +1,34 % | +1,44 % | +1,46 % |
+| 2 | Boden, Einschläge, Schritte und Trichterränder | +5,73 % | −0,16 % | +5,71 % | +0,10 % |
+| 3 | Licht und Dunst | +5,54 % | +1,27 % | +5,53 % | +1,29 % |
+| 4 | Sprachaufnahmen | +7,07 % | +0,97 % | +7,06 % | +1,01 % |
+| 5 | Ausrüstung, Gebäude und Ruinen | +5,52 % | +0,08 % | +5,51 % | +0,19 % |
+| 6 | Wind, Markierungen, Mündungsfeuer und Fluggeräusche | +6,41 % | +0,12 % | +6,40 % | +0,27 % |
+
+## Endstand je Szene
+
+CPU und GPU in Millisekunden pro Bild, die beiden folgenden Spalten als
+relative Änderung der Zeit je Sekunde. Die Bildrate bezieht sich auf den
+Endstand.
+
+| Szene | CPU vorher → nachher | GPU vorher → nachher | CPU je Sekunde | GPU je Sekunde | Bilder/s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spielzoom 10 | 12,050 → 12,055 | 14,356 → 14,374 | −0,04 % | +0,13 % | 30,018 |
+| Beide Batterien auf Fleury | 11,673 → 12,422 | 15,412 → 15,392 | +6,40 % | −0,11 % | 30,018 |
+| Nahsicht 2 | 9,867 → 9,991 | 19,060 → 19,012 | +1,31 % | −0,26 % | 30,013 |
+| Übersicht | 9,075 → 6,167 | 34,624 → 34,280 | −31,78 % | +0,27 % | 28,903 |
+
+**Zusatzvergleich in Serre.** Beim Spielzoom 10 standen 36 Trupps am
+Abschnitt B. Die Messung lief mit `--serre` anstelle von `--verdun`
+zwischen Schritt 3 und 35. Nach drei Starts je App lag die CPU-Zeit pro
+Sekunde bei +9,17 %. Bei insgesamt sieben Starts je App mit wechselnder
+Reihenfolge stieg die CPU-Zeit von 10,029 auf 10,837 ms pro Bild (+8,06 %),
+die GPU-Zeit von 14,718 auf 14,760 ms (+0,29 %). Pro Sekunde ergab das
++8,06 % CPU und +0,34 % GPU. Dieser zusätzliche Vergleich betrifft nur
+Original und Endstand.
+
+## Aufbau und Auswertung
+
+Die 118 Läufe verteilen sich auf die Original-App (Schritt 0) und
+die Stände `1848e05`, `d8de2ee`, `69189dc`, `7436798`, `6a9e503` und
+`22459ac` in dieser Reihenfolge.
+
+Auf dem Apple M2 Pro lief die signierte macOS-App mit Godot 4.8 .NET,
+Forward+, Metal, FXAA, 3D-Faktor 1 und aktiver Tonausgabe bei 3456 × 2168
+Pixeln im Vollbild. In Verdun greifen beide Seiten mit zusammen
+48 Trupps an. Der Bildausschnitt bleibt fest auf Fleury.
+Ein Lauf umfasst nach 55 Bildern Vorlauf 240 Bilder und 32 Schritte bei
+Spielgeschwindigkeit (Schritt 21 bis 53). Die reguläre Obergrenze liegt
+hier bei 30 Bildern pro Sekunde. In der Übersicht erreicht schon das
+Original diesen Wert nicht durchgehend.
+
+```sh
+app=build/Redoubt.app/Contents/MacOS/Redoubt
+"$app" --fullscreen --max-fps 30 -- --benchmark --front --vergleich --spielrate --verdun
+python3 docs/atmosphaere.py
+```
+
+Der Aufruf ohne Zusatz misst den Spielzoom. Für die drei weiteren Szenen
+jeweils einzeln `--verdun-feuer`, `--nahsicht` oder `--uebersicht`
+anhängen. Der Vergleich benutzt den Mittelwert pro Lauf aus
+`FRONTDATEN`. CPU erfasst die Prozesszeit aller Threads der App,
+GPU die Renderzeiten von Spielfenster und 3D-Ausschnitt zusammen.
+Für die Zeit pro Sekunde wird jeder Lauf zuerst mit seiner gemessenen
+Bildrate multipliziert. Dann wird für jede Szene, jeden Stand und jede
+Messgröße der Median bestimmt. Eine Überschreitung in einer Szene
+reicht für das Scheitern. Die [Auswertung](atmosphaere.py) prüft
+die [Einzelwerte](Atmosphaere-Metal.csv) unabhängig voneinander.
+Die Ergebnisse gelten für die geprüften Abläufe auf diesem Rechner.
+Spitzenlasten, die Gesamtauslastung des Mac und andere Spielsituationen
+können abweichen.
+
+Jede Szene wurde mindestens dreimal gestartet. Bei stark schwankenden
+CPU-Zeiten kamen weitere Durchgänge hinzu. In der Nahsicht von Schritt 1
+und der Übersicht des ersten Entwurfs von Schritt 2 wechselte die
+Startreihenfolge mit der Original-App. In der Nahsicht von Schritt 5 lag
+der erste CPU-Median pro Sekunde bei +9,74 %. Mit sieben Läufen wie beim
+Original ergaben sich +2,68 %. Beim Endstand mit Artillerie lag ein einzelner CPU-Lauf pro Bild
+11,00 % über der Referenz. Der Median nach drei Läufen und der nach
+sieben betrugen jeweils +6,41 %. Alle gültigen Läufe des jeweiligen Stands
+zählen, einschließlich der Einzelwerte über zehn Prozent.
+
+Die [verworfenen Messreihen](Atmosphaere-Verworfen.csv) halten zwei
+Zwischenstände von Schritt 2 fest. In der Übersicht stieg die CPU-Zeit
+pro Bild bei 2a um 15,59 %, bei 2b um 20,97 %. Die reduzierte Häufigkeit
+kleiner Körperbewegungen aus 2b wurde wieder entfernt. Der übernommene
+Stand übergibt die Materialfarbe über die vorhandenen Rauchdaten und
+fasst die unveränderten Trichterränder in der Übersicht zusammen.
+Der Test vergleicht Modelle und Transformationen in beiden Richtungen.
+
+## Funktion und Sichtprüfung
+
+- `./pruefen.sh` mit Übungsspielen, `--walzentest`, `--pakettest` und
+  die Signaturprüfung für beide macOS-Architekturen bestanden.
+  Bei einem Pakettest meldete die Godot-Brücke einmal
+  `Handle is not initialized`. Zwei Wiederholungen mit derselben App
+  liefen fehlerfrei. Die Ursache bleibt offen.
+- `--sommetest` prüfte Richtungswechsel, Entfernung, stumme Spuren,
+  Überblendungen, Vorbeiflug und Sprechpausen. Der Pakettest prüfte
+  Gelände, Sprachzuordnung und Lizenzen. Die zusätzlichen Stimmen
+  stammen ausschließlich aus [frei lizenzierten oder gemeinfreien
+  Aufnahmen](../Game/Tonquellen.txt).
+- `--abnahme --klein`, `--benchmark --effekte` für Beaumont-Hamel und
+  Pozières sowie `--benchmark --waffen` prüften unter anderem
+  Auswahl, Warnungen, Sichtschutz, Mündungsfeuer und Einschläge.
+  Im Belastungstest mit acht Geschütz- und MG-Besatzungen und 32
+  Infanterietrupps liefen Zoom 5 und 10 mit je 30 Bildern pro Sekunde.
+- In Pozières zeigte auch die Referenz bei `--benchmark --graeben
+  --pozieres --graben-c` einen Sprung der Fußhaltung von der Übersicht
+  zu Zoom 9. Die Bodenkorrektur an den Sohlen gilt jetzt in jeder
+  Entfernung. Der unveränderte Test bestand mit 2, 5, 9, 10, 16 und
+  25 sowie in den Detailansichten.
+- Die zusätzliche Rekrutierungsprobe mit `--front --pozieres` kam
+  bereits beim Original nur auf 42 der erwarteten 46 Trupps.
+  Sie lieferte keinen vergleichbaren Messwert. Die Bildprüfung nutzte
+  daneben die laufenden Gefechte in Serre und Verdun sowie die Vorschau
+  `--wintertest --vorschau` am Uschok-Pass.
+
 # Verdun · Abschluss
 
 ## Schauplatz und Spielarten

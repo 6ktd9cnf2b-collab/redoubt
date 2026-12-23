@@ -11,6 +11,10 @@ varying vec3 sky;
 void vertex() {
     point = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     sky = daylight(point.xz,TIME);
+    // Snow-laden needles barely move. Rocks, trunks and snow stay fixed.
+    if (UV.x>1.5 && UV.x<2.5) {
+        VERTEX.xz += wind_offset(MODEL_MATRIX,.0032*(wind_gust(MODEL_MATRIX[3].xz,TIME)+.46));
+    }
 }
 
 void fragment() {
