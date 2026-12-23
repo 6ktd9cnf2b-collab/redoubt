@@ -183,7 +183,11 @@ void fragment() {
         float dirt = (1. - smoothstep(46., 111., local.y + 12.*broad)) * .45;
         pigment *= .42 + .48*broad + .36*fine + .28*fiber + .31*twill + 1.2*fold.b;
         pigment = mix(pigment, vec3(.19, .134, .079), wear * (.37 + dirt) + dirt * .35 * fine);
-        relief += fold.b*1.1 + .21*twill;
+        // Dry splashes around the hem and puttees. Keep the pattern on
+        // the garment as the legs flex and fade the specks before aliasing.
+        float spatter = dirt * smoothstep(.49,.69,.65*broad+.35*fine) * near;
+        pigment = mix(pigment,carpathians ? vec3(.43,.48,.51) : vec3(.095,.058,.032),spatter);
+        relief += fold.b*1.1 + .21*twill + .26*spatter;
         // Vary cloth fading between the three portraits. Preserve the
         // contrast between a lighter webbing strap and a wool tunic.
         pigment *= (m == 0 ? 1.04 : 1.14) + .088*(portrait-1.);
@@ -192,8 +196,14 @@ void fragment() {
         RIM_TINT = .96;
     } else if (m == 2) {
         pigment *= .65 + .45*broad + .3*fine;
-        pigment += vec3(.076,.046,.023) * wear;
-        rough = .53 + .24*fine;
+        float rub = near * smoothstep(.58,.8,.58*fine+.42*broad);
+        pigment += vec3(.097,.058,.028) * (wear+.64*rub);
+        // Soles are about 49 cm below the knee joint. Leave belts and
+        // cartridge pouches above it dry, with lighter worn leather.
+        float sole = 1.-smoothstep(-48.,-30.,local.y+9.*(broad-.5));
+        float crust = sole * (.32+.51*fine);
+        pigment = mix(pigment,carpathians ? vec3(.33,.38,.43) : vec3(.092,.056,.03),crust);
+        rough = mix(.53 + .24*fine - .16*rub,carpathians ? .86 : .43,crust);
     } else if (m == 3) {
         if (tint.a > .001) {
             vec3 skin = texture(portraits, face_uv).rgb;
@@ -211,6 +221,13 @@ void fragment() {
         metallic = m == 4 ? .62 : .28 + .36 * chips;
         rough = (m == 4 ? .31 : .53) + .21 * fine;
         relief = .07*fiber + .069*fine + chips * .24;
+        if (local.y>154.) {
+            float rim = 1.-smoothstep(1.,5.,abs(local.y-165.));
+            float scuff = near * (.36+rim) * smoothstep(.56,.81,broad+.24*(fine-.5));
+            pigment = mix(pigment,vec3(.31,.30,.266),.45*scuff);
+            metallic = mix(metallic,.78,.7*scuff);
+            rough -= .13*scuff;
+        }
     } else if (m == 6) {
         float grain = noise3(vec3(local.x * .048, local.y * 1.8, local.z * .58) + .34*broad);
         pigment *= .59 + .65*grain + .21*fine;
@@ -240,12 +257,6 @@ void fragment() {
             rough -= .13*dust;
             rim = m == 1 ? .051 : .028;
             RIM = m == 1 ? .26 : .18;
-        } else if (m == 2) {
-            // Leg meshes use their joint as the origin. Mud is thickest
-            // at the soles, leaving the leather equipment above dry.
-            float mud = 1.-smoothstep(-46.,-30.,local.y+6.*(broad-.5));
-            pigment = mix(pigment,vec3(.123,.077,.041),mud*(.19+.42*broad));
-            rough = mix(rough,.42,mud);
         } else if ((m == 4 || m == 5) && local.y > 154.) {
             // A scuffed helmet crown and the turned rim are still visible
             // when the distant mesh no longer has a separate metal band.
