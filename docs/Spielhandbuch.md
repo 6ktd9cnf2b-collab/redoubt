@@ -2654,6 +2654,15 @@ Aus der Nähe erkennst du, wie sie am Grabenrand die Knie anziehen, auf
 freiem Feld sprinten und sich bei Gefahr hinwerfen. Diese Bewegungen
 ändern die angezeigte Marschzeit nicht.
 
+Beim [Sprungwechsel](#sprungwechsel-in-serre) hält die Sicherung
+die Gewehre hoch und beobachtet den nächsten Abschnitt. Achte beim
+Wechsel auf das kurze Handzeichen des Zugführers. Bei einem nahen
+Einschlag duckt sich der Trupp. Unter anhaltendem Druck bleibt er tief.
+Ein Getroffener knickt kurz zur Seite ein. Beim Rückzug blicken die
+Soldaten über die Schulter. Zur Behandlung wendet sich der Sanitäter
+dem Verwundeten zu und kniet neben ihm. Brichst du die Behandlung ab,
+packt er den Verband wieder ein.
+
 Im Automatikmodus reagieren die Trupps auf Gelände, eigene Angriffe und
 eingehende Treffer. Im Graben ducken sie sich und richten sich beim
 Schießen auf. Die gewählte Haltung beeinflusst die Animation. Der

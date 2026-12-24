@@ -19,6 +19,13 @@ public readonly record struct Suppression(int Level,int LastFire,bool Hit,bool L
     }
 }
 
+public partial record BattleView
+{
+    internal IReadOnlyDictionary<int,Suppression>? OwnPressure { get; init; }
+    public Suppression Pressure(Piece troop) =>
+        troop.Side==Side ? OwnPressure?.GetValueOrDefault(troop.Id) ?? default : default;
+}
+
 public sealed partial class Battle
 {
     private Dictionary<int,Suppression>? pressure;

@@ -19,7 +19,8 @@ public partial class Lobby
             Require(DisplayServer.GetName()=="headless" && (!pictures && !audio || RenderingServer.GetRenderingDevice()!=null),
                 "Hangtest benötigt für Aufnahmen die fensterlose Metal-Vorlage");
             GetWindow().Mode=small || !pictures ? Window.ModeEnum.Windowed : Window.ModeEnum.Fullscreen;
-            if (small || !pictures) GetWindow().Size=new(1024,640);
+            if (small || !pictures)
+                GetWindow().Size=pictures && args.Contains("--truppfolge") ? new(1536,960) : new(1024,640);
             await Frame();
             SetMode(2);
             Choose(Practice.Maps.ToList().IndexOf(Somme.Serre));
@@ -32,7 +33,9 @@ public partial class Lobby
             active.SetProcess(false);
             Engine.MaxFps=0;
             await Frame();
-            if (audio) await active.CheckAscentAudio();
+            if (args.Contains("--truppfolge"))
+                await active.CheckSquads(pictures ? args.First(a=>a.StartsWith("--aufnahme=")).Split('=',2)[1] : null,()=>Press(Key.F3));
+            else if (audio) await active.CheckAscentAudio();
             else await active.Ascent(pictures,name=>Capture($"Hang-{(small ? "klein" : "gross")}-{name}"));
             // Let the dummy mixer release pending streams before the test exits.
             Return();

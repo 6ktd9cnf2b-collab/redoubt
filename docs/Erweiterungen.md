@@ -44,6 +44,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Gesamtansicht in Verdun | [FieldViewport.cs](../Game/FieldViewport.cs), [Overview.cs](../Game/Overview.cs), [Overview.gdshader](../Game/Overview.gdshader) | [Bildvergleich](../Game/FieldViewportCheck.cs), [Frontmessung](../Game/FrontCheck.cs), [Abnahme](Abnahme.md#verdun-in-der-gesamtansicht) |
 | Adaptive 3D-Auflösung und Schwenks | [FieldQuality.cs](../Game/FieldQuality.cs), [GroundRelief.cs](../Game/GroundRelief.cs), [Landscape.cs](../Game/Landscape.cs) | [Qualitätsprüfung](../Game/QualityCheck.cs), [Serre und Verdun](Abnahme.md#kamerafahrt-und-bildqualität) |
 | Bildzeiten und späte Verdun-Partie | [FrontTrace.cs](../Game/FrontTrace.cs), [VerdunLoad.cs](../Checks/VerdunLoad.cs) | [Messreihe](../Checks/verdun_frames.py), `--rundfahrt`, `--spaetlast`, `--dauerlauf` |
+| [Truppbewegungen in Serre](Trupps.md) | [SquadMotion.cs](../Game/SquadMotion.cs), [Troops.cs](../Game/Troops.cs), [Uniform.gdshader](../Game/Uniform.gdshader), [drill.py](../art/drill.py) | [Befehle](../Checks/SquadDrill.cs), [Regeln](../Checks/SquadChecks.cs), [Bildfolgen](../Game/SquadCheck.cs), `--hangtest --truppfolge` |
 | [Kartenprofile und Abnahme](Landkarten.md) | [Scenery.cs](../Core/Scenery.cs), [Landscapes.cs](../Core/Landscapes.cs), [Fields.cs](../Game/Fields.cs) | [LandscapeChecks.cs](../Checks/LandscapeChecks.cs), [LandscapeCheck.cs](../Game/LandscapeCheck.cs) |
 | [Bewuchs, Hinterland und Detailstufen](Gelaende.md#gehölze-grasnarbe-und-hinterland) | [canopy.py](../art/canopy.py), [TerrainModels.cs](../Game/TerrainModels.cs), [Hinterland.cs](../Game/Hinterland.cs), [Ground.gdshader](../Game/Ground.gdshader) | [BorderCheck.cs](../Game/BorderCheck.cs), [ReliefCheck.cs](../Game/ReliefCheck.cs), [DetailCheck.cs](../Game/DetailCheck.cs) |
 | Lagekarte, Sicht und Nachschub | [Topography.cs](../Game/Topography.cs), [MapLayers.cs](../Game/MapLayers.cs), [Delivery.cs](../Game/Delivery.cs) | [LayerCheck.cs](../Game/LayerCheck.cs), [DrillCheck.cs](../Game/DrillCheck.cs) |
@@ -1966,6 +1967,7 @@ im Projektstamm das jeweilige Skript starten (getestet mit Blender 5.3.1).
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python art/workshop.py
 blender --background --factory-startup --python-exit-code 1 --python art/service.py
+blender --background --factory-startup --python-exit-code 1 --python art/drill.py
 blender --background --factory-startup --python-exit-code 1 --python art/effects.py
 blender --background --factory-startup --python-exit-code 1 --python art/scenery.py
 blender --background --factory-startup --python-exit-code 1 --python art/ordnance.py
@@ -1974,7 +1976,7 @@ blender --background --factory-startup --python-exit-code 1 --python art/landsca
 blender --background --factory-startup --python-exit-code 1 --python art/lochnagar.py
 blender --background --factory-startup --python-exit-code 1 --python art/copse.py
 blender --background --factory-startup --python-exit-code 1 --python art/bake.py
-blender --background --factory-startup --python-exit-code 1 --python art/render.py -- Works Models Scenery Ordnance Landscape Lochnagar Copse Service Effects
+blender --background --factory-startup --python-exit-code 1 --python art/render.py -- Works Models Scenery Ordnance Landscape Lochnagar Copse Service Dressing Effects
 ```
 
 [render.py](../art/render.py) lädt die angegebenen GLB-Dateien und rendert
@@ -2011,9 +2013,18 @@ Wiederhole den Test mit `--pozieres`. `Troops.SoldierPose` merkt sich die
 zuletzt an Körper und Gelenke übertragenen Werte. Feld und Fenster
 verwenden dieselben Knoten. Führe Änderungen an ihnen über diesen
 gemeinsamen Pfad aus. Nach einem Meshwechsel oder beim Wiedererscheinen
-schreibt er die Pose vollständig neu. Bei angelegter Waffe hält die
-Figur den Atem an. Beim Absetzen setzt die Atmung weich wieder ein.
+schreibt er die Pose samt Handziel vollständig neu. Bei angelegter Waffe
+hält die Figur den Atem an. Beim Absetzen setzt die Atmung weich wieder ein.
 Nur der Test liest zum Vergleich die Shaderwerte aus Godot zurück.
+
+[SquadMotion.cs](../Game/SquadMotion.cs) wertet neue Ansichten aus
+`BattleView` aus. Die [Stützstellen](../Game/Workshop/DrillClips.cs)
+entstehen zusammen mit `Dressing.glb` aus [drill.py](../art/drill.py).
+Das Vorzeichen von `gesture.w` unterscheidet die freie Hand vom
+beidhändigen Verbinden. Prüfe neue Gesten mit
+[`--hangtest --truppfolge`](Trupps.md#prüfung-wiederholen). Beim
+Seitenwechsel dürfen weder die alte Sicherung noch der Patient als
+Auftrag des Gegners sichtbar bleiben.
 
 In `Models.glb` hat jede Variante genau ein Mesh mit identischer
 Transformation. Der ganzzahlige Teil der ersten UV-Koordinate wählt
@@ -2029,7 +2040,10 @@ In `Ordnance.glb` folgt auf den Einheitentyp die Seite, bei Trümmern
 das Wort `Ruin` und zuletzt die Detailstufe 0 bis 2. `UV.y` trennt den
 festen Wall, die drehbare Stellung, die Räder und die Bewegungsgruppen
 10 bis 26. Der Alphakanal der Scheitelpunktfarbe gewichtet die Bewegung
-des Ladeschützen. Material 25 kennzeichnet die australischen Ärmelabzeichen.
+des Ladeschützen und beider MG-Bediener. Das Instanzattribut `crew`
+folgt der Zeit seit dem letzten Schuss. Nach einem Meshwechsel setzt
+`Operate` es neu.
+Material 25 kennzeichnet die australischen Ärmelabzeichen.
 Halte die Maße in `GUNS` mit [Ordnance.cs](../Game/Ordnance.cs) synchron.
 Nach Änderungen auch die [Einheitenbilder](#bilder-für-die-bedienleisten)
 erneuern.

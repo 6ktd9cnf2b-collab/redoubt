@@ -1,5 +1,46 @@
 using Godot;
+using Redoubt;
 using System;
+
+internal sealed partial class Troops
+{
+    internal bool TraceAnimation;
+    private long AnimationTicks;
+    internal readonly record struct Counts(int Squads,int Figures,int Walking,int Crews,double Milliseconds);
+
+    // Measure placement separately. Projection and counting here cost time
+    // in the frame but are deliberately excluded from the animation timer.
+    internal Counts CountFigures(Vector2 size,Rect2 field,Rect2 rail)
+    {
+        int squads=0,men=0,moving=0,crews=0;
+        var eye=camera.GlobalTransform.AffineInverse();
+        float scale=size.Y/camera.Size;
+        bool InView(Vector3 world)
+        {
+            var at=eye*world;
+            var point=size*.5f+new Vector2(at.X,-at.Y)*scale;
+            return field.HasPoint(point) && !rail.HasPoint(point);
+        }
+        foreach (var model in figures.Values)
+        {
+            if (!model.Root.Visible) continue;
+            if (model.Kind.Outpost())
+            {
+                if (InView(model.Root.Position)) crews++;
+                continue;
+            }
+            if (model.Soldiers.Length==0) continue;
+            var pose=model.Root.GlobalTransform;
+            int before=men;
+            foreach (ref var man in model.Soldiers.AsSpan())
+                if (InView(pose*(man.Position+Vector3.Up*(FigureMesh.Hip*FigureMesh.Scale*man.Scale)))) men++;
+            if (men==before) continue;
+            squads++;
+            if (model.Walk>0) moving++;
+        }
+        return new(squads,men,moving,crews,AnimationTicks*1000d/System.Diagnostics.Stopwatch.Frequency);
+    }
+}
 
 public partial class Main
 {
@@ -24,20 +65,25 @@ public partial class Main
     // Capture numbers only. Formatting and writing during the benchmark
     // would distort the very frame intervals we are trying to measure.
     private readonly record struct FrameSample(int Tick,float Zoom,float Angle,int Level,
-        Vector2I Size,float Scale,double Interval,double Cpu,double Gpu,int Blasts);
+        Vector2I Size,float Scale,double Interval,double Cpu,double Gpu,int Blasts,Troops.Counts Units);
 
     private FrameSample Sample(double interval,double cpu,double gpu)
     {
         var size=fieldRect.HasArea() ? fieldViewport!.Size : GetWindow().Size;
         float factor=fieldRect.HasArea() ? size.X/(float)fieldRect.Size.X : GetWindow().Scaling3DScale;
         return new(view.Tick,camera.Size,yaw,(int)FigureMesh.Detail(camera.Size),
-            size,factor,interval,cpu,gpu,view.Explosions.Count);
+            size,factor,interval,cpu,gpu,view.Explosions.Count,troops.CountFigures(Size,FieldBounds,VisibleRail));
     }
 
     private static void ReportTrace(FrameSample[] trace)
     {
         foreach (var f in trace)
+        {
             GD.Print(FormattableString.Invariant(
                 $"BILD {f.Tick},{f.Zoom:F4},{f.Angle:F5},{f.Level},{f.Size.X},{f.Size.Y},{f.Scale:F3},{f.Interval:F3},{f.Cpu:F3},{f.Gpu:F3},{f.Blasts}"));
+            var a=f.Units;
+            GD.Print(FormattableString.Invariant(
+                $"TRUPP {f.Tick},{a.Squads},{a.Figures},{a.Walking},{a.Crews},{a.Milliseconds:F5}"));
+        }
     }
 }

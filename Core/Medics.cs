@@ -4,6 +4,9 @@ public sealed partial record Piece
 {
     public bool PatientOf(Piece medic,int tick) => Id!=medic.Id && Side==medic.Side &&
         Kind.GroundTroop() && Health>0 && Health<Stats.Health && Ready(tick) && !Underground(tick);
+
+    public bool ReceivingAid(Piece medic,int tick) => medic.Treating==Id && medic.MoveAt<=tick &&
+        !medic.Underground(tick) && PatientOf(medic,tick) && medic.Cell.Within(Cell,1);
 }
 
 public sealed partial class Battle
@@ -162,9 +165,8 @@ public sealed partial class Battle
     {
         foreach (var medic in pieces.Values)
         {
-            if (medic.Treating is not int id || medic.MoveAt>Tick || medic.Underground(Tick) ||
-                !pieces.TryGetValue(id,out var patient) || !patient.PatientOf(medic,Tick) ||
-                !medic.Cell.Within(patient.Cell,1))
+            if (medic.Treating is not int id || !pieces.TryGetValue(id,out var patient) ||
+                !patient.ReceivingAid(medic,Tick))
                 continue;
             // Alternating 1 and 2 at four fixed steps per second gives 6 HP/s.
             int health = Math.Min(patient.Stats.Health,patient.Health+(AtHospital(medic,patient) ? 2 : 1+(Tick&1)));

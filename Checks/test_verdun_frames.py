@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from Checks.verdun_frames import KEYS, TRACE, compare, read
+from Checks.verdun_frames import KEYS, TRACE, compare, figures, read
 
 
 class VerdunFramesTest(unittest.TestCase):
@@ -46,6 +46,20 @@ class VerdunFramesTest(unittest.TestCase):
         read(log, "fleury", "Blue", True)
         with self.assertRaisesRegex(ValueError, "Native Kontrolle"):
             read(log, "fleury", "Blue", True, native=True)
+
+    def test_figures_match_each_frame_and_exclude_lead(self):
+        log = self.root / "probe.log"
+        trace = [["17"], ["18"], ["18"]]
+        start = "TRUPP 17,50,150,30,7,9\nTRUPP 18,2,6,2,1,1.5\n"
+        log.write_text(start+"TRUPP 18,3,7,1,0,2.5")
+        rows, stats = figures(log, trace, 1)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(stats, dict(Trupps=3, Figuren=7, Gehend=2, Bedienungen=1,
+                                     AnimationMs=2, AnimationP99=2.5, AnimationMax=2.5))
+        for invalid in ("", "19,2,6,2,1,1", "18,2,7,2,1,1", "18,2,4,3,1,1", "18,2,4,2,1,nan"):
+            log.write_text(start+("TRUPP "+invalid if invalid else ""))
+            with self.subTest(row=invalid), self.assertRaises(ValueError):
+                figures(log, trace, 1)
 
     def test_reference_checks_every_repetition_and_preroll(self):
         reference = self.root / "Mediane.csv"

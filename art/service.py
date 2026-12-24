@@ -52,10 +52,10 @@ def officer(level, allied, grade):
 
 def medic(level):
     m = Model(f"Satchel{level}")
-    strap(m,"ad9162",level)
-    m.bar((0,119,21),(32,30,14),"a58454",CANVAS,edge=3)
-    m.bar((0,127,25),(33,16,9),"c3a773",CANVAS,edge=2)
-    m.bar((0,134,21),(29,3,13),LINEN,CANVAS,edge=.8)
+    strap(m,"dbcdab",level)
+    m.bar((0,119,21),(35,31,15),"a58454",CANVAS,edge=3)
+    m.bar((0,127,25),(36,17,9),"e5d6b7",CANVAS,edge=2)
+    m.bar((0,135,21),(35,4,15),LINEN,CANVAS,edge=.8)
     for s in (-1,1):
         m.bar((s*10,120,29),(3.6,22,2),HIDE,LEATHER,edge=.52)
         if level:
@@ -67,7 +67,7 @@ def medic(level):
     m = Model(f"Armband{level}")
     n = (12,20,36)[level]
     rings = []
-    for t in (.235,.255,.67,.69):
+    for t in (.14,.16,.76,.78):
         x,y,z = -19.52-5.15*t,138.53-23.82*t,-.61+2.22*t
         r = 7.8-t*.8
         rings.append([((x+r*cos(a),y-1.42*cos(a)+.67*sin(a),z+(r+.55)*sin(a)),1)

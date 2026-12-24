@@ -77,9 +77,9 @@ public partial class Main
         else Text("Verteidigung   ·   Halte B. Mit F3 wechselst du zur Batterie.",171,90,16,Ivory);
 
         var troops=view.Own.Where(p=>p.Kind.GroundTroop()).ToArray();
-        int slowed=troops.Count(p=>p.UnderArtilleryFire(view.Tick) || match.Pressure(p).Slowed);
-        var worst=troops.MaxBy(p=>match.Pressure(p).Level);
-        var state=worst==null ? default : match.Pressure(worst);
+        int slowed=troops.Count(p=>p.UnderArtilleryFire(view.Tick) || view.Pressure(p).Slowed);
+        var worst=troops.MaxBy(p=>view.Pressure(p).Level);
+        var state=worst==null ? default : view.Pressure(worst);
         string info=state.Level==0 ? "Kein Druck" :
             $"{worst!.Name} {worst.Cell}   ·   Druck {state.Level}/20   ·   "+
             (view.Tick-state.LastFire>Battle.TicksPerSecond ? "Erholt sich" :
@@ -113,10 +113,9 @@ public partial class Main
 
     private void DrawPressure()
     {
-        var match=session.Match;
         foreach (var troop in view.Own)
         {
-            var state=match.Pressure(troop);
+            var state=view.Pressure(troop);
             if (state.Level==0 || troop.Underground(view.Tick)) continue;
             var at=Marker(troop)+new Vector2(0,14);
             if (!OnMap(at)) continue;

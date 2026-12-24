@@ -299,7 +299,8 @@ internal static class FireOrderChecks
         var first=launch.Shots(0).Single();
         Require(launch.FiringGuns().Single()==new Cell(1,9) && !game.Observe(SideB).FiringGuns().Any(),
             "Abschuss nur bei der eigenen Stellung hören");
-        Require(first.Position.X==1 && first.Direction.Y>0 && !game.Observe(SideB).Shots(0).Any(),
+        Require(first.Position.X==1 && first.Direction.Y>0 && first.Launch==new Cell(1,9) &&
+            !game.Observe(SideB).Shots(0).Any(),
             "Start oder Sichtschutz");
         game.Paused=true;
         game.Advance();
@@ -311,7 +312,7 @@ internal static class FireOrderChecks
         var before=game.Observe(SideA);
         var other=game.Observe(SideB);
         var final=before.Shots(1).Single();
-        Require(final.Direction.Y<0 && other.Shots(1).Single()==final,"Sicht vor Einschlag");
+        Require(final.Direction.Y<0 && final.Launch==null && other.Shots(1).Single()==final,"Sicht vor Einschlag");
         game.Advance();
         var after=game.Observe(SideA);
         var defender=game.Observe(SideB);

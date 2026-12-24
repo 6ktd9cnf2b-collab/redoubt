@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redoubt · Spielprobe am Hang von Serre</title>
+<style>
+  :root { color-scheme:dark; --paper:#f5efdd; --quiet:#b8c2bb; --gold:#f3c980; --line:#48554f }
+  * { box-sizing:border-box }
+  body { margin:0 auto; max-width:1584px; padding:16px clamp(12px,2vw,24px);
+    font:16px/1.45 system-ui,sans-serif; background:#101715; color:var(--paper) }
+  header, nav, footer, label { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+  header { justify-content:space-between; margin-bottom:12px }
+  h1 { margin:0; font:normal clamp(24px,3vw,34px)/1.2 Georgia,serif }
+  small, output { color:var(--quiet); font-variant-numeric:tabular-nums }
+  small { font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--gold) }
+  nav, footer { justify-content:center; margin:12px 0 }
+  button, select { font:inherit; font-size:.92rem; color:inherit; cursor:pointer;
+    background:#1c2824; border:1px solid var(--line); padding:.48em .74em; border-radius:4px }
+  button:hover, select:hover { border-color:var(--gold) }
+  button[aria-pressed=true] { color:#17201d; background:var(--paper) }
+  :focus-visible { outline:3px solid #85dde2; outline-offset:3px }
+  input { accent-color:var(--gold) }
+  #step { width:clamp(110px,22vw,340px) }
+  #stage { width:min(100%, max(58vw, calc((100dvh - 245px) * 1.6)));
+    max-width:1536px; margin:auto; aspect-ratio:8/5; overflow:hidden; background:#1c2824 }
+  img { display:block; width:200%; height:300% }
+  details { margin:auto; max-width:72ch; padding-top:10px; border-top:1px solid var(--line); text-align:center }
+  summary { color:var(--gold); cursor:pointer }
+  p { margin:.6em 0 }
+  #failure { text-align:center; color:var(--gold) }
+  @media(max-width:850px) { header { justify-content:center } #stage { width:100% } }
+</style>
+<header>
+  <div><small>Redoubt · Serre</small><h1>Wer macht was am Hang?</h1></div>
+  <nav aria-label="Ansicht">
+    <select id="scene" aria-label="Folge">
+      <option value="Bound">Folge A</option>
+      <option value="Aid">Folge B</option>
+      <option value="Fire">Folge C</option>
+      <option value="Crossing">Folge D</option>
+      <option value="Crew">Folge E</option>
+    </select>
+    <select id="side" aria-label="Seite">
+      <option value="Gold">Deutsch</option><option value="Blue">Britisch</option>
+    </select>
+    <select id="zoom" aria-label="Kamera">
+      <option value="10">Spielzoom 10</option><option value="2">Nahsicht 2</option><option value="0">Übersicht</option>
+    </select>
+    <label><input id="hud" type="checkbox"> Mit HUD</label>
+  </nav>
+</header>
+<main>
+  <noscript>Diese Bildauswahl braucht JavaScript. Alle Folgen sind auch in Trupps.md verlinkt.</noscript>
+  <p id="failure" hidden role="alert">Bild fehlt. Öffne diese Datei im lokalen Projekt neben dem Ordner Serre.</p>
+  <div id="stage"><img id="picture" alt="Unbeschriftete Spielaufnahme aus Serre"></div>
+  <footer>
+    <button id="prev" aria-label="Vorheriges Bild">←</button>
+    <button id="play" aria-pressed="false">Abspielen</button>
+    <button id="next" aria-label="Nächstes Bild">→</button>
+    <input id="step" type="range" min="1" max="6" value="1" aria-label="Bildnummer">
+    <output id="number" for="step"></output>
+  </footer>
+  <details id="key">
+    <summary>Rollen und Ablauf auflösen</summary>
+    <p id="explanation"></p>
+    <output id="tick"></output>
+  </details>
+</main>
+<script>
+  const get = id => document.getElementById(id);
+  const scenes = {
+    Bound: [[2,5,7,9,16,26],
+      'Bei Zoom 10 gehen zuerst die oberen Trupps vor. Die untere Reihe sichert mit angelegten Gewehren. Ab Bild 4 rückt diese Reihe nach. In Bild 6 beginnt der nächste Wechsel. Das Handzeichen siehst du am besten in der Nahsicht.'],
+    Aid: [[6,17,21,46,59,85],
+      'Der einzelne Mann mit der hellen Tasche ist der Sanitäter. Er folgt dem Verwundeten und kniet neben ihm. In Bild 3 hat er auf neuen Befehl abgebrochen. Nach einem zweiten Anlauf beendet er den Verband.'],
+    Fire: [[33,34,35,36,39,45],
+      'Der Einschlag trifft die Spitze. Die Männer ducken sich, ein Verwundeter knickt ein. Der Angriff stockt. Nach Bild 4 erhält der Zug den Befehl zum Rückzug.'],
+    Crossing: [[2,8,15,31,33,39],
+      'Der Trupp steigt aus dem Trichter und geht an den Sandsäcken vorbei. An der Leiter zieht er die Beine nach. Die letzte Aufnahme zeigt den Aufstieg auf der anderen Seite.'],
+    Crew: [[4,5,5,9,11,16],
+      'In Bild 2 feuern Feldgeschütz und MG. Das Rohr läuft zurück. Der Ladeschütze führt die nächste Granate zu, während das MG weitere kurze Feuerstöße abgibt. Das Geschütz bleibt danach in Ruhe.']
+  };
+  let timer;
+  function show(frame) {
+    const index = (frame+6)%6, name = get('scene').value;
+    get('step').value = index+1;
+    get('picture').style.transform = 'translate(' + (-50*(index%2)) + '%, ' + (-100*Math.floor(index/2)/3) + '%)';
+    get('number').textContent = 'Bild ' + (index+1) + ' von 6';
+    const tick = name==='Bound' && index===3 && get('side').value==='Blue' ? 12 : scenes[name][0][index];
+    get('tick').textContent = 'Spielschritt ' + tick + ' · Sechs ausgewählte Momente in ungleichen Zeitabständen';
+  }
+  function stop() {
+    clearInterval(timer);
+    timer = undefined;
+    get('play').textContent = 'Abspielen';
+    get('play').setAttribute('aria-pressed', 'false');
+  }
+  function load(reset) {
+    stop();
+    const name = get('scene').value;
+    const variant = get('hud').checked ? 'Spiel' : 'Feld';
+    get('failure').hidden = true;
+    get('picture').src = 'Serre/' + [name,get('side').value,get('zoom').value,variant].join('-') + '.webp';
+    get('picture').alt = get('hud').checked ? 'Serre mit Bedienoberfläche' : 'Serre ohne Beschriftung';
+    get('explanation').textContent = scenes[name][1];
+    if (reset) get('key').open = false;
+    show(reset ? 0 : get('step').value-1);
+  }
+  get('picture').onerror = () => { stop(); get('failure').hidden = false; };
+  get('scene').onchange = () => load(true);
+  for (const id of ['side','zoom','hud']) get(id).onchange = () => load(false);
+  get('step').oninput = () => { stop(); show(get('step').value-1); };
+  get('prev').onclick = () => { stop(); show(get('step').value-2); };
+  get('next').onclick = () => { stop(); show(Number(get('step').value)); };
+  get('play').onclick = () => {
+    if (timer) { stop(); return; }
+    get('play').textContent = 'Anhalten';
+    get('play').setAttribute('aria-pressed', 'true');
+    timer = setInterval(() => show(Number(get('step').value)), 1100);
+  };
+  document.onkeydown = event => {
+    if (event.target.matches('input,select') || event.metaKey || event.altKey || event.ctrlKey) return;
+    if (event.key==='ArrowRight') get('next').click();
+    if (event.key==='ArrowLeft') get('prev').click();
+  };
+  load(true);
+</script>
+</html>

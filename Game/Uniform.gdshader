@@ -9,6 +9,9 @@ instance uniform float portrait = 0.0;
 instance uniform vec4 posture = vec4(0.0);
 // Kneeling, prone, raised arms, and impulse (negative during bolt cycling).
 instance uniform vec4 motion = vec4(0.0);
+// Offset from the shoulder. Positive weight frees the left hand only.
+// Negative weight joins both hands around the medic's dressing.
+instance uniform vec4 gesture = vec4(0.);
 // Only the shin instances receive a correction at the ankle joint.
 instance uniform float ankle = 0.;
 
@@ -70,7 +73,29 @@ void vertex() {
             vec3 hand = region == 4 ? vec3(5.,3.,-4.)*grip : vec3(0.);
             dest += rotation * frame(axis) * (hand - vec3(7.*slide,0.,0.));
         }
+        float weight = region == 4 || gesture.w < 0. ? abs(gesture.w) : 0.;
+        if (weight > 0. && (region == 4 || region == 5 || region == 8)) {
+            bool offhand = region == 4;
+            vec3 palm = offhand ? left : right;
+            vec3 reach = gesture.xyz;
+            if (!offhand) reach.x = -reach.x;
+            vec3 goal = anchor + vec3(offhand ? -19.52 : 19.52,0.,0.) + reach;
+            if (gesture.w < 0.) {
+                // Take the gauze from the webbing and return it there,
+                // including when an order interrupts the treatment.
+                vec3 pouch = pivot(vec3(offhand ? -12. : 17.,106.,-19.),tilt);
+                goal = mix(pouch,goal,smoothstep(.32,.93,weight));
+            }
+            vec3 grip = dest + rotation * (palm-center);
+            rotation = mat3(mix(rotation[0],vec3(1.,0.,0.),weight),
+                            mix(rotation[1],vec3(0.,1.,0.),weight),
+                            mix(rotation[2],vec3(0.,0.,1.),weight));
+            dest = mix(grip,goal,weight) - rotation * (palm-center);
+        }
         vec3 rigid = dest + rotation * (p - center);
+        if (region == 8) {
+            rigid = dest + rotation * (right-center+p*smoothstep(.22,.56,-gesture.w));
+        }
         if (region >= 6) {
             p = rigid;
             NORMAL = rotation * NORMAL;
@@ -87,7 +112,7 @@ void vertex() {
             vec3 pole = vec3(side * (.52 + .18 * motion.y), -1., .31);
             vec3 bend = normalize(pole - forward * dot(forward, pole));
             vec3 joint = anchor + .44 * reach + bend * sqrt(max(48., 875. - dot(reach,reach) * .196));
-            joint = mix(pivot(elbow, tilt), joint, smoothstep(0., .72, motion.z));
+            joint = mix(pivot(elbow, tilt), joint, max(weight,smoothstep(0., .72, motion.z)));
             float t = UV2.x;
             float w = smoothstep(.73, 1.22, t);
             vec3 a = normalize(elbow - shoulder), b = normalize(joint - anchor);
@@ -133,7 +158,7 @@ void vertex() {
         // Counter-rotate the shoulders against the leading thigh, leaving
         // the pelvis and planted feet still. Keep the whole rifle rigid.
         float weight = region >= 4 ? 1. : smoothstep(90.,122.,local.y);
-        float relax = (1.-motion.x)*(1.-motion.y)*(1.-smoothstep(.48,1.,motion.z));
+        float relax = (1.-motion.x)*(1.-motion.y)*(1.-smoothstep(.48,1.,motion.z))*(1.-abs(gesture.w));
         mat2 twist = turn(.132*(posture.x-posture.y)*weight*relax);
         p.xz = twist * p.xz;
         NORMAL.xz = twist * NORMAL.xz;

@@ -122,6 +122,24 @@ public partial class Main
     {
         SetProcess(false);
         hud.Hide();
+        var figures=new FigureMesh();
+        var shapes=new Models();
+        foreach (var level in Enum.GetValues<FigureMesh.Quality>())
+        foreach (var side in Enum.GetValues<Redoubt.Side>())
+        {
+            using var medic=figures.Get(Kind.Medic,side,level).SurfaceGetArrays(0);
+            var channels=medic[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+            if (!channels.Any(v=>Mathf.RoundToInt(v.Y)==8)) throw new Exception($"Verband fehlt · {side} {level}");
+            using var nest=shapes.Get(Kind.Nest,side,level).SurfaceGetArrays(0);
+            var weights=nest[(int)Mesh.ArrayType.Color].AsColorArray();
+            var uv=nest[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+            foreach (int group in new[]{14,15})
+            {
+                var arm=weights.Where((_,i)=>Mathf.RoundToInt(uv[i].Y)==group).Select(c=>c.A).ToArray();
+                if (!arm.Any(a=>a is >.50f and <.58f) || !arm.Any(a=>a>.98f) || !arm.Any(a=>a<.2f))
+                    throw new Exception($"MG-Bedienung · {side} {level} {group}");
+            }
+        }
         camera.Near=1;
         camera.Far=23;
         var start=session.View;
@@ -136,6 +154,7 @@ public partial class Main
             var right=left with { Id=21, Side=Redoubt.Side.Gold, Cell=new(19,12) };
             view=start with { Tick=1, Own=[left], Contacts=[right], Impacts=[] };
             Vector4 Pose(Piece p) => troops.InspectionModel(p.Id).GetInstanceShaderParameter("firing").AsVector4();
+            Vector4 Crew(Piece p) => troops.InspectionModel(p.Id).GetInstanceShaderParameter("crew").AsVector4();
             async Task Frame(string tag,float zoom)
             {
                 camera.Size=zoom;
@@ -149,7 +168,8 @@ public partial class Main
                 foreach (var p in new[]{left,right})
                 {
                     var body=troops.InspectionModel(p.Id);
-                    if (Pose(p)!=Vector4.Zero || body.GetInstanceShaderParameter("ensign").AsInt32()!=(int)Location.Ensign(p.Side))
+                    if (Pose(p)!=Vector4.Zero || Crew(p)!=Vector4.Zero ||
+                        body.GetInstanceShaderParameter("ensign").AsInt32()!=(int)Location.Ensign(p.Side))
                         throw new Exception($"Ruhepose oder Uniform · {kind} {p.Side}");
                 }
             }
@@ -158,16 +178,25 @@ public partial class Main
             if (Pose(left).X!=1 || Pose(right)!=Pose(left)) throw new Exception($"Feuerstoß · {kind}");
             troops.Update(view,true,.08f,1.58f);
             var animated=Pose(left);
+            var hands=Crew(left);
             troops.Update(view,false,.1f,1.58f);
-            if (animated.X<=1 || animated!=Pose(left)) throw new Exception($"Pause · {kind}");
+            if (animated.X<=1 || animated!=Pose(left) || hands!=Crew(left) || hands!=Crew(right) ||
+                kind==Kind.Nest && hands==Vector4.Zero) throw new Exception($"Pause · {kind}");
             if (kind.Artillery())
             {
-                view=view with { Tick=2+Math.Min(kind.Info().Cooldown,12)/2 };
+                int cycle=Math.Min(kind.Info().Cooldown,12);
+                view=view with { Tick=2+cycle/2 };
                 await Frame("Laden",1.52f);
-                if (Pose(left).W is <.39f or >.51f) throw new Exception($"Nachladen · {kind}");
+                if (Pose(left).W is <.39f or >.51f || Crew(left).W<.9f || Crew(left)!=Crew(right))
+                    throw new Exception($"Nachladen · {kind}");
+                // The light gun takes five ticks. Sample the true midpoint
+                // between ticks two and three, when the block is fully open.
+                if (cycle%2==1) troops.Update(view,true,(float)Session.StepSeconds/2,1.52f);
+                if (Pose(left).W!=.5f || Crew(left)!=DrillClips.Load[12] || Crew(right)!=Crew(left))
+                    throw new Exception($"Verschluss und Hand · {kind} {Pose(left)} {Crew(left)}");
                 view=view with { Tick=24, Own=[left with { Cell=new(19,12) }], Contacts=[] };
                 troops.Update(view,true,.1f,1.52f);
-                if (Pose(left).Z!=1 || Pose(left).X!=0) throw new Exception($"Transport · {kind}");
+                if (Pose(left).Z!=1 || Pose(left).X!=0 || Crew(left)!=Vector4.Zero) throw new Exception($"Transport · {kind}");
                 view=view with { Tick=25, Own=[], Impacts=[new(cell,cell,kind,true,kind,left.Side),
                     new(right.Cell,right.Cell,kind,true,kind,right.Side)] };
             }

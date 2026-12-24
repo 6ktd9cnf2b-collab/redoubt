@@ -10,7 +10,12 @@ internal readonly record struct Shell(Side Side, Cell From, Cell Aim, Explosion 
 {
     internal bool Threatens(Cell cell) => ArtilleryEffect.InRange(Impact.At,cell);
 }
-public readonly record struct ShotMark(Vector3 Position, Vector3 Direction);
+public readonly record struct ShotMark(Vector3 Position, Vector3 Direction)
+{
+    public const float StartHeight=.36f;
+    // Only the owning side may align the first visible arc to its barrel.
+    public Cell? Launch { get; init; }
+}
 
 public partial record BattleView
 {
@@ -49,7 +54,7 @@ public partial record BattleView
             var from = shot.From;
             var to = shot.Impact.At;
             float t = 1-(shot.Impact.Born-Tick-Math.Clamp(tickFraction,0,1))/Battle.WarningTicks;
-            var start = new Vector3(from.X,Ground(from)+.36f,from.Y);
+            var start = new Vector3(from.X,Ground(from)+ShotMark.StartHeight,from.Y);
             var end = new Vector3(to.X,Ground(to)+.04f,to.Y);
             var at = Vector3.Lerp(start,end,t);
             if (shot.Side!=Side && !Visible(new((int)MathF.Round(at.X),(int)MathF.Round(at.Z))))
@@ -57,7 +62,10 @@ public partial record BattleView
             float lift = Math.Clamp(Vector3.Distance(start,end)*.17f,2.1f,6f);
             at.Y += 4*lift*t*(1-t);
             var direction = end-start+Vector3.UnitY*(4*lift*(1-2*t));
-            yield return new(at,Vector3.Normalize(direction));
+            yield return new(at,Vector3.Normalize(direction))
+            {
+                Launch=shot.Side==Side && shot.Impact.Born==Tick+Battle.WarningTicks ? from : null
+            };
         }
     }
 }

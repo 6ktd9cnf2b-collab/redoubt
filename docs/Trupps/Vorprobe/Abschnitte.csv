@@ -1,0 +1,39 @@
+Stand,Szene,Seite,Lauf,Ausgabe,Abschnitt,images,fps,median,p95,p99,longest,atLeast25,gpu
+v1,fahrt,Blue,1,Fensterlos,Erstes Frontbild,1,11.378,87.886,87.886,87.886,87.886,1,0.0
+v1,fahrt,Blue,1,Fensterlos,Vorlauf,55,52.728,17.475,21.673,87.886,87.886,2,11.835
+v1,fahrt,Blue,1,Fensterlos,Aufstieg,105,54.538,17.838,22.565,28.297,32.829,3,11.47
+v1,fahrt,Blue,1,Fensterlos,Drehung,60,47.34,20.921,25.625,29.84,29.84,4,14.582
+v1,fahrt,Blue,1,Fensterlos,Halt Übersicht,30,48.177,20.539,25.898,28.535,28.535,2,14.642
+v1,fahrt,Blue,1,Fensterlos,Rückdrehung,60,49.983,19.875999999999998,22.883,29.508,29.508,2,13.496
+v1,fahrt,Blue,1,Fensterlos,Abstieg,90,56.122,16.9285,23.169,25.923,25.923,3,12.031
+v1,fahrt,Blue,1,Fensterlos,Halt Nahsicht,30,60.146,16.397,20.699,21.317,21.317,0,11.238
+v1,fahrt,Blue,1,Fensterlos,Rückkehr,105,53.315,18.08,23.484,24.627,25.922,1,13.34
+v1,fahrt,Gold,1,Fensterlos,Erstes Frontbild,1,13.002,76.909,76.909,76.909,76.909,1,0.0
+v1,fahrt,Gold,1,Fensterlos,Vorlauf,55,53.088,17.538,23.659,76.909,76.909,2,11.54
+v1,fahrt,Gold,1,Fensterlos,Aufstieg,105,52.801,18.039,22.352,27.382,39.518,4,11.711
+v1,fahrt,Gold,1,Fensterlos,Drehung,60,47.009,20.916,25.016,31.498,31.498,4,14.916
+v1,fahrt,Gold,1,Fensterlos,Halt Übersicht,30,52.516,18.6615,21.537,24.762,24.762,0,14.527
+v1,fahrt,Gold,1,Fensterlos,Rückdrehung,60,49.747,20.025,23.282,27.178,27.178,1,13.684
+v1,fahrt,Gold,1,Fensterlos,Abstieg,90,56.968,17.246499999999997,22.405,27.471,27.471,2,11.86
+v1,fahrt,Gold,1,Fensterlos,Halt Nahsicht,30,59.223,16.83,20.005,20.599,20.599,0,11.537
+v1,fahrt,Gold,1,Fensterlos,Rückkehr,105,53.396,18.361,23.609,26.929,27.126,3,13.516
+v1,feuer,Blue,1,Fensterlos,Erstes Frontbild,1,13.483,74.166,74.166,74.166,74.166,1,0.0
+v1,feuer,Blue,1,Fensterlos,Vorlauf,55,53.451,17.368,21.833,74.166,74.166,2,11.84
+v1,feuer,Gold,1,Fensterlos,Erstes Frontbild,1,14.72,67.936,67.936,67.936,67.936,1,0.0
+v1,feuer,Gold,1,Fensterlos,Vorlauf,55,54.285,17.854,21.228,67.936,67.936,2,11.483
+v1,fleury,Blue,1,Fensterlos,Erstes Frontbild,1,14.033,71.262,71.262,71.262,71.262,1,0.0
+v1,fleury,Blue,1,Fensterlos,Vorlauf,55,53.914,18.364,23.343,71.262,71.262,2,11.464
+v1,fleury,Gold,1,Fensterlos,Erstes Frontbild,1,13.424,74.496,74.496,74.496,74.496,1,0.0
+v1,fleury,Gold,1,Fensterlos,Vorlauf,55,54.285,16.957,21.036,74.496,74.496,2,11.4
+v1,gesamt,Blue,1,Fensterlos,Erstes Frontbild,1,9.792,102.122,102.122,102.122,102.122,1,0.0
+v1,gesamt,Blue,1,Fensterlos,Vorlauf,55,41.06,16.59,102.122,137.038,137.038,7,16.571
+v1,gesamt,Gold,1,Fensterlos,Erstes Frontbild,1,10.32,96.895,96.895,96.895,96.895,1,0.0
+v1,gesamt,Gold,1,Fensterlos,Vorlauf,55,40.807,17.051,96.895,128.042,128.042,7,16.592
+v1,nah,Blue,1,Fensterlos,Erstes Frontbild,1,13.527,73.927,73.927,73.927,73.927,1,0.0
+v1,nah,Blue,1,Fensterlos,Vorlauf,55,56.978,16.592,20.616,73.927,73.927,2,10.69
+v1,nah,Gold,1,Fensterlos,Erstes Frontbild,1,13.546,73.822,73.822,73.822,73.822,1,0.0
+v1,nah,Gold,1,Fensterlos,Vorlauf,55,57.049,16.709,18.943,73.822,73.822,1,10.829
+v1,spaet,Blue,1,Fensterlos,Erstes Frontbild,1,22.173,45.099,45.099,45.099,45.099,1,0.0
+v1,spaet,Blue,1,Fensterlos,Vorlauf,55,52.211,17.381,45.099,70.634,70.634,6,11.992
+v1,spaet,Gold,1,Fensterlos,Erstes Frontbild,1,20.906,47.833,47.833,47.833,47.833,1,0.0
+v1,spaet,Gold,1,Fensterlos,Vorlauf,55,54.664,18.096,20.346,53.226,53.226,2,12.202

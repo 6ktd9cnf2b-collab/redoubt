@@ -1,0 +1,17 @@
+Referenz,Referenzausgabe,Stand,Szene,Seite,Ausgabe,fps,median,p95,p99,longest,atLeast25,gpu,cpu,rssMiB,mean3D,StartMs,StartMiB
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,fahrt,Blue,Fensterlos,-3.0858,1.1165,1.763,2.356,6.346,10.0,0.3386,1.3003,-1.0781,-0.0093,-287.185,1.34
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,fahrt,Gold,Fensterlos,-2.8846,1.038,1.696,2.853,3.74,6.0,0.2734,1.3257,28.3281,-0.0093,143.075,1.01
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,feuer,Blue,Fensterlos,0.0716,-0.2805,-0.609,-1.629,-11.992,-6.0,-1.122,0.9405,-13.2656,-0.083,-566.224,-2.09
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,feuer,Gold,Fensterlos,0.1284,-0.1605,-2.277,-0.369,-10.638,-10.0,-1.063,0.5743,-8.375,-0.083,97.371,1.28
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,fleury,Blue,Fensterlos,0.0138,0.0305,-2.016,-1.425,1.057,-6.0,0.1438,-0.7247,-10.4375,0.0,49.693,1.03
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,fleury,Gold,Fensterlos,0.0426,0.0655,-1.455,-1.406,-0.09,-5.0,-1.0176,0.2404,-296.375,-0.083,202.749,-2.09
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,gesamt,Blue,Fensterlos,-2.7409,0.4545,2.727,3.813,2.553,16.0,0.6763,1.2922,-8.7812,0.0,141.689,-0.82
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,gesamt,Gold,Fensterlos,-0.6942,-0.0415,0.597,3.93,5.373,3.0,0.4442,0.9412,-6.0625,0.0,162.388,2.58
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,nah,Blue,Fensterlos,-0.2387,-0.2725,0.908,-2.937,0.604,-2.0,0.2586,0.1697,-10.5312,-0.0246,111.456,-0.02
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,nah,Gold,Fensterlos,0.1999,0.1115,-4.434,-2.143,-4.926,-17.0,-0.7036,-0.6428,-8.3126,-0.0825,125.054,6.61
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,schwenk,Blue,Fensterlos,0.1192,-0.137,-1.714,-2.653,-10.989,-8.0,-1.2064,0.9062,-70.8437,-0.083,130.411,1.53
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,schwenk,Gold,Fensterlos,0.2056,-0.1415,0.061,-4.676,-4.149,-9.0,-1.0127,0.7955,-10.9374,-0.0823,92.574,-0.39
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,spaet,Blue,Fensterlos,-3.1593,1.977,2.753,-1.925,-8.087,62.0,1.1875,0.801,-6.6719,-0.0041,91.653,-6.39
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,spaet,Gold,Fensterlos,-3.3403,1.787,3.931,6.126,-3.04,87.0,0.988,0.8179,-5.1093,-0.0135,131.811,-0.75
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,spar,Blue,Fensterlos,0.0089,-0.482,-1.923,-1.106,-0.076,14.0,2.6141,-3.9883,1.6093,0.0,139.14,12.75
+docs/Landschaft/Verdun/Mediane.csv,Fensterlos,adaptiv,spar,Gold,Fensterlos,0.0054,0.1425,-1.254,0.649,-2.489,4.0,2.6255,-4.2982,-18.0469,0.0,115.595,10.17

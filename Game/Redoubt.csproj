@@ -14,6 +14,7 @@
     <Compile Include="../Checks/LandscapeSample.cs" />
     <Compile Include="../Checks/WinterMatrix.cs" />
     <Compile Include="../Checks/SerreTrial.cs" />
+    <Compile Include="../Checks/SquadDrill.cs" />
     <Compile Include="../Checks/VerdunTrial.cs" />
     <Compile Include="../art/RenderUnitPictures.cs" Condition="'$(Configuration)' == 'Debug'" />
     <ProjectReference Include="../Core/Core.csproj" />

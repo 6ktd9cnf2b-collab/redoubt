@@ -43,7 +43,7 @@ internal readonly record struct Ordnance(string Title, string Model,
 
 internal sealed partial class Troops
 {
-    private static readonly StringName Firing = "firing", Bore = "bore";
+    private static readonly StringName Firing = "firing", Bore = "bore", Crew = "crew";
     private readonly List<(MeshInstance3D Node,float Age)> gunWrecks = [];
 
     private void Operate(Model model, Piece p, int tick, bool running, bool moving,
@@ -54,7 +54,7 @@ internal sealed partial class Troops
         float age = (tick-p.LastAttack)*(float)Session.StepSeconds+betweenTicks;
         bool nest = p.Kind==Kind.Nest;
         float duration = nest ? 4f/9 : Math.Min(3,p.Stats.Cooldown*(float)Session.StepSeconds);
-        bool firing = !p.Packed && !moving && age<duration;
+        bool firing = !p.Packed && !moving && age>=0 && age<duration;
         bool shot = firing && model.Attack!=p.LastAttack;
         if (p.Mount is { } mount)
         {
@@ -100,6 +100,12 @@ internal sealed partial class Troops
             }
         }
         if (shot) model.Attack=p.LastAttack;
+        // A belt pitch shares the muzzle flash clock. The gun uses the
+        // actual reload interval, including the last shot before a pause.
+        var action=firing ? nest ? SampleClip(DrillClips.Feed,age*9%1) :
+            SampleClip(DrillClips.Load,age/duration) : default;
+        if (model.CrewPose!=action)
+            body.SetInstanceShaderParameter(Crew,model.CrewPose=action);
         body.SetInstanceShaderParameter(Firing,new Vector4(firing ? 1+age : 0,elevation,
             moving ? 1 : 0,firing ? age/duration : 0));
         if (!VisibleMotion && (firing || Mathf.Abs(Mathf.AngleDifference(model.Turn,angle))>.005f))
