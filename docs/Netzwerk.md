@@ -62,7 +62,7 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 18](../Core/Network/DuelSettings.cs) verwendet Little Endian.
+[Version 19](../Core/Network/DuelSettings.cs) verwendet Little Endian.
 Beide Seiten brauchen dieselbe Version. Zugaufträge beziehen sich auf die
 vollständige Auswahl. Die Prüfsumme umfasst die dauerhafte Zugkennung,
 den aktuellen Bezugstrupp und den Zähler für neue Züge.
@@ -85,8 +85,10 @@ Feuerstoß ein. Beide Seiten berücksichtigen beim Einheitenlimit jedes
 bestellte Geschütz. Die Prüfsumme erfasst Batterienummern, die Fahrt zur
 Batterie, Feueraufträge mit Schussterminen und reservierte Nummern.
 Ab Version 18 rücken getrennte Zugmitglieder bei eigenem Feindkontakt
-und auf Angriffsbefehl zur Unterstützung nach. Das ändert den Verlauf
-der Simulation. Der Aufbau der Befehlspakete bleibt gleich.
+und auf Angriffsbefehl zur Unterstützung nach. Ab Version 19 folgen
+Sanitäter beim Angriff der Zugspitze und behandeln dort Verwundete.
+Beide Änderungen betreffen den Verlauf der Simulation. Der Aufbau der
+Befehlspakete bleibt gleich.
 
 Das Angebot enthält sieben Bytes. Auf Version, Ort, Spielweise und Gastgeberseite
 folgen die Stufen für Beschuss (0 bis 5) und Wetter (0 bis 3) sowie ein Byte mit

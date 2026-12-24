@@ -497,6 +497,25 @@ gewann West nur 13 von 50 Partien, zuvor 15 bei einem Unentschieden.
 Die Serie belegt die stärkere Wirkung auf Fußtrupps bei ähnlicher
 Gesamtdauer. Sie ersetzt keinen Spieltest mit menschlichen Spielern.
 
+# Sanitäter beim Zugangriff · 24. Dezember 2026
+
+Vor der Änderung blieb der Sanitäter beim ersten Versuch mit **F** auf
+seinem Ausgangsfeld. Jetzt rückt er in allen 16 Fällen von
+[`AidOnAttack`](../Checks/PlatoonCommands.cs) innerhalb von vier Takten
+auf. Nach **S** und **J** erreicht er den anfangs neun Felder entfernten
+Trupp und heilt ihn vom Nachbarfeld aus.
+Geprüft sind beide Seiten, alle vier Autonomiestufen und die Zielwahl
+mit **F** oder Rechtsklick. Die Einzelpatrouille läuft weiter.
+Bei einem Angriff auf Sandsäcke folgt der Sanitäter auch ohne Verwundete.
+`AidPosts` prüft zwei Behandlungen gleichzeitig und getrennte Plätze
+außerhalb der Reichweite eines MG-Nests.
+
+Im [Duell](../Checks/DuelChecks.cs) in Beaumont-Hamel erreicht der
+Sanitäter die kämpfende Spitze. Beide Spieler haben in jedem der 32
+Takte dieselbe Prüfsumme. Im Vergleich mit `18e5f10` blieben bei
+gleichen Startwerten alle 120 Versuche mit `--marschkontakt` und jeweils
+1.280 Läufe mit `--zugtaktik` und `--zugtaktik --sprungwechsel` unverändert.
+
 # Hilfe für getrennte Zugmitglieder · 24. Dezember 2026
 
 [`SupportSeparatedSquads`](../Checks/PlatoonCommands.cs) prüft in

@@ -41,6 +41,26 @@ public sealed partial class Battle
         return null;
     }
 
+    private static bool SupportsAttack(Piece unit,Platoon? group) =>
+        unit.Kind==Kind.Medic && unit.CanFollowPlatoon && group?.Order?.Task==Mission.Attack;
+
+    // The guide may be far behind the fight. Follow the attacker closest
+    // to his target, even before anyone needs treatment.
+    private Cell? AttackFront(Piece medic,Platoon group) =>
+        PlatoonMembers(medic.Side,group.Number).Where(p=>p.Assignment is PlatoonAttack && p.Target!=null)
+            .MinBy(p=>(DistanceSquared(p.Cell,p.Target!.Value),DistanceSquared(p.Cell,medic.Cell),p.Id))?.Cell;
+
+    private Cell AidPost(Piece medic,Cell front,BattleView view,HashSet<Cell> blocked,Func<Cell,bool> safe)
+    {
+        if (medic.Cell.Within(front,2) && safe(medic.Cell)) return medic.Cell;
+        var reserved=Reserved(medic);
+        var sites=Nearby(front,AidRadius).Where(c=>board.Open(c) && !blocked.Contains(c) &&
+            !reserved.Contains(c) && safe(c)).ToHashSet();
+        var obstacles=TravelObstacles(view,medic);
+        Cell? Reach(HashSet<Cell> goals) => board.Closest(medic.Cell,goals,obstacles,breaches,medic.Garrisoned,safe);
+        return Reach(sites.Where(c=>c.Within(front,2)).ToHashSet()) ?? Reach(sites) ?? medic.Cell;
+    }
+
     private void PrepareAid()
     {
         if (!pieces.Values.Any(p=>p.Kind==Kind.Medic)) return;
@@ -53,8 +73,10 @@ public sealed partial class Battle
             bool direct = medic.PatientOrder!=null;
             bool standing = medic.CanRelease;
             var group = medic.PlatoonNumber is int n ? platoons[(int)medic.Side][n] : null;
+            var front=SupportsAttack(medic,group) ? AttackFront(medic,group!) : null;
             // From a cover post, automatic treatment is limited to neighbours.
-            bool covering=group?.Order?.Task is Mission.Cover or Mission.Hold or Mission.Attack && medic.CanFollowPlatoon;
+            bool covering=front==null && medic.CanFollowPlatoon &&
+                group?.Order?.Task is Mission.Cover or Mission.Hold or Mission.Attack;
             var updated = medic with { Treating=null };
             if (medic.PlatoonNumber==null || medic.Treating!=null && !covering)
                 updated = updated with { Station=null };
@@ -66,13 +88,17 @@ public sealed partial class Battle
                 medic.BoundToHouse || medic.Joining ||
                 !direct && !retreat && (medic.Target!=null || medic.Directed && !standing))
                 continue;
-            var origin = group?.Leader!=null ? group.Rally : medic.AidBase ?? medic.Cell;
-            bool search = medic.SupportingRetreat || !covering && !marching && !standing && (direct || Level(medic)>=Autonomy.Support);
+            var origin = front ?? (group?.Leader!=null ? group.Rally : medic.AidBase ?? medic.Cell);
+            bool search = front!=null || medic.SupportingRetreat ||
+                !covering && !marching && !standing && (direct || Level(medic)>=Autonomy.Support);
             var view = Observe(medic.Side);
             var blocked = Blocked(medic,view);
             HashSet<Cell>? passage=null;
-            var safe=SafeSupportRoute(view,avoidShells:retreat);
-            bool Local(Cell c) => direct || (retreat || c.Within(origin,AidRadius)) && safe(c);
+            // On attack the radius limits patient selection. A trailing
+            // medic must still be able to approach from outside that radius.
+            bool mobile=retreat || front!=null;
+            var safe=SafeSupportRoute(view,avoidShells:mobile);
+            bool Local(Cell c) => direct || (mobile || c.Within(origin,AidRadius)) && safe(c);
             // During a bound only treat beside a protected halt. Never
             // send a moving medic back through the column to chase a patient.
             if (marching && (!medic.Cell.Within(origin,Platoon.Radius) ||
@@ -80,10 +106,13 @@ public sealed partial class Battle
                 RandomImpact(medic,medic.Cell))) continue;
             Cell[]? Approach(Piece patient)
             {
+                bool nearby=patient.Cell.Within(origin,AidRadius);
+                if (front!=null && !nearby) return null;
                 if (retreat && (!safe(patient.Cell) || patient.PlatoonNumber!=medic.PlatoonNumber &&
                     !view.Members(group!.Number).Any(p=>p.Kind!=Kind.Medic && Spots(p,patient)))) return null;
                 if (patient.Cell.Within(medic.Cell,1)) return [];
-                if (!search || !direct && !retreat && !patient.Cell.Within(origin,AidRadius)) return null;
+                if (!search || !direct && !retreat && !nearby ||
+                    front!=null && patient.PlatoonNumber!=medic.PlatoonNumber) return null;
                 var goals = Board.Cardinal(patient.Cell).Where(c=>board.Open(c) &&
                     !blocked.Contains(c) && Local(c)).ToHashSet();
                 // A guarded ladder can be the only way out of the trench.
@@ -96,7 +125,7 @@ public sealed partial class Battle
                 where p.PatientOf(medic,Tick) && !claimed.Contains(p.Id) && (!direct || p.Id==medic.PatientOrder)
                 let path = Approach(p)
                 where path!=null
-                orderby retreat && p.PlatoonNumber!=medic.PlatoonNumber,
+                orderby mobile && p.PlatoonNumber!=medic.PlatoonNumber,
                     p.Id!=medic.Treating, (double)p.Health/p.Stats.Health,
                     p.PlatoonNumber!=medic.PlatoonNumber, path.Length, p.Id
                 select (Patient:p,Path:path);
@@ -114,7 +143,9 @@ public sealed partial class Battle
             }
             if (updated.Treating==null)
             {
-                if (direct && (!pieces.TryGetValue(medic.PatientOrder!.Value,out var p) || !p.PatientOf(medic,Tick)))
+                if (front!=null)
+                    updated = updated with { Station=AidPost(medic,origin,view,blocked,safe) };
+                else if (direct && (!pieces.TryGetValue(medic.PatientOrder!.Value,out var p) || !p.PatientOf(medic,Tick)))
                     updated = updated with { PatientOrder=null, Waiting=false };
                 else if (direct)
                     updated = updated with { Waiting=true };

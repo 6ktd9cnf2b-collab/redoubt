@@ -593,6 +593,13 @@ Du kannst bei jedem Zoom Trupps auswählen und Befehle erteilen.
 Die freie Fläche unter der Gebäudeliste gehört zum Spielfeld.
 Unten links bleibt die Minikarte sichtbar. Halte **Tab** für die taktische Karte.
 
+**Truppringe.** Eigene Fußtrupps haben einen unterbrochenen blauen Ring.
+Vier helle Pfeile zeigen deine Auswahl. Wird der unterbrochene Ring **rot**,
+reagiert der Trupp auf eine Artilleriewarnung oder du zeigst mit der Maus
+auf einen gegnerischen Graben. In der Vorschau werden die ausgewählten
+Angreifer rot markiert, bei Geschützen nur die in Reichweite. Ein
+**durchgehender roter Ring** kennzeichnet einen gegnerischen Fußtrupp.
+
 Grabenherrschaft gibt es gegen den Computer auf den fünf Somme-Karten und am Uschok-Pass, im
 Duell in Beaumont-Hamel, Pozières und Serre. Die zusätzlichen Abschnitte
 in La Boisselle, Longueval und am Uschok-Pass sind fiktive Spielvarianten.
@@ -1337,9 +1344,11 @@ einen neuen Auftrag gibst. **J** bringt den alten Marsch dann nicht zurück.
 jeder freie bewaffnete Trupp ein Ziel. Mit einem Rechtsklick auf einen
 Gegner gibst du das Ziel vor. Sieht nur die Spitze den Gegner, rücken
 auch weit zurückliegende Trupps nach. Sie suchen einen freien Platz in
-Waffenreichweite und feuern erst bei freier Schusslinie. Reißt der
-Kontakt ab oder fällt das Ziel aus, hält jeder Trupp seinen erreichten
-Platz. Sobald die letzte Verfolgung endet, zeigt der Zug
+Waffenreichweite und feuern erst bei freier Schusslinie. Freie
+[Sanitäter](#sanitätsdienst) folgen der Spitze, auch wenn noch alle
+Trupps unverletzt sind. Reißt der Kontakt ab oder fällt das Ziel aus,
+hält jeder Angreifer seinen erreichten Platz. Sobald die letzte
+Verfolgung endet, zeigt der Zug
 **Stellung halten**. Findet anfangs kein Trupp ein angreifbares Ziel,
 bleibt der bisherige Zugauftrag bestehen.
 
@@ -1780,6 +1789,14 @@ oder den Zug nach Patienten. Bei der Auswahl zählt zuerst der niedrigste
 verbliebene Anteil an Lebenspunkten. Er beendet eine laufende Behandlung
 und kehrt nach dem Einsatz zurück. **V** erlaubt Versorgung am Platz,
 **S** hält auch die Behandlung an.
+
+Beim **Angriff des ganzen Zugs** mit **F** oder Rechtsklick auf einen
+Gegner rücken freie Sanitäter auf allen vier Stufen mit vor. Sie folgen
+dem Angreifer, der seinem Ziel am nächsten ist. Sie suchen einen freien
+Platz im Umkreis von zwei Feldern, bei Bedarf bis zu vier Felder entfernt.
+Sie meiden bekannte Feuerbereiche und angekündigte Einschläge. Im Umkreis
+von vier Feldern um die Spitze haben Verwundete des eigenen Zugs Vorrang.
+Laufende Einzelaufträge bleiben bestehen.
 
 Beim **Zugrückzug** kann ein Sanitäter an einem geschützten Zwischenhalt
 direkt neben einem Verwundeten helfen. Nach der Ankunft sucht er auf

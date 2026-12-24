@@ -77,7 +77,7 @@ fort. Auch der letzte Trupp behält Zugnummer und Folgebefehle.
 | **G** Graben stürmen | Die nächste erreichbare gegnerische Linie angreifen. Ein Linksklick auf den Graben legt die Linie gezielt fest. |
 | **U** Patrouille | Den Zug zwischen zwei Punkten führen. Die gewählte Marschtaktik gilt in beiden Richtungen. |
 | **D** Deckung | Den bisherigen Zugauftrag ersetzen. Die freien Mitglieder suchen für sich Deckung und halten sie bis zum nächsten Zugauftrag. Bei Verlust suchen sie Ersatz. |
-| **F** Angreifen | Auch Trupps ohne eigene Sicht rücken zu gemeldeten Zielen des Zugs nach. Jeder Trupp sichert den erreichten Platz, sobald sein Ziel ausfällt oder der Sichtkontakt abreißt. |
+| **F** Angreifen | Auch Trupps ohne eigene Sicht rücken zu gemeldeten Zielen des Zugs nach. [Sanitäter](Spielhandbuch.md#sanitätsdienst) folgen der Spitze schon vor der ersten Verwundung. Jeder Angreifer sichert den erreichten Platz, sobald sein Ziel ausfällt oder der Sichtkontakt abreißt. |
 | **V** Stellung halten | Den bisherigen Auftrag ersetzen und genau die aktuellen Plätze verteidigen. Erst ein neuer Zugauftrag löst die Stellung ab. |
 | **Z** Einnehmen | Eine Zone ansteuern und anschließend sichern. **Z** kurz antippen für die automatische Zielwahl oder unter **Zug** den Buchstaben anklicken. Bei Einzelaufträgen stehen die Buchstaben unter **Mehr**. |
 | **Verteidigen** | Im festen Umkreis von sechs Feldern um den bisherigen Standort des Zugs getrennte Posten und Deckung suchen. Bei Auswahl eines Untergebenen erreichst du denselben Zugauftrag über **Zug verwalten → Gebiet verteidigen**. |

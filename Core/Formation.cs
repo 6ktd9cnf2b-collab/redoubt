@@ -450,7 +450,7 @@ public sealed partial class Battle
             return cost;
         }
         Func<Cell,bool>? limit = unit.Joining ? Allowed : null;
-        if (unit.SupportingRetreat)
+        if (unit.SupportingRetreat || SupportsAttack(unit,group))
             limit=SafeSupportRoute(view);
         else if (!unit.Joining && unit.Kind==Kind.Medic && unit.PatientOrder==null &&
             unit.AidBase is Cell home && (unit.Treating!=null || unit.PlatoonNumber==null ||

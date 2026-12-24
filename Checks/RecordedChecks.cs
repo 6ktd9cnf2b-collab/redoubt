@@ -112,7 +112,7 @@ internal static class RecordedChecks
         old.Step();
         old.Send(Edit.Pause);
         var saved=old.SaveGame();
-        CheckRules(saved,2);
+        CheckRules(saved,3);
         var again=RecordedBattle.Load(saved);
         Equal(old,again);
         old.Send(Edit.Resume);
