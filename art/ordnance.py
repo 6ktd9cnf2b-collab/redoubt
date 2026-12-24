@@ -132,7 +132,7 @@ def crew(m, blue, foot, yaw, hands, group=TURN, kneel=False, cap=False, scale=.0
             m.vertex(at,rgb[:3])
         for face,(material,smooth) in zip(hat.faces,hat.styles,strict=True):
             m.face([start+i for i in face],IRON if material==4 else PAINT,smooth)
-    if group==LOADER:
+    if group in (LOADER,GUNNER,FEEDER):
         for index in range(torso,len(m.points)):
             m.colours[index] = (*m.colours[index][:3],.16)
     for i,hand in zip((-1,1),hands,strict=True):
@@ -162,7 +162,7 @@ def crew(m, blue, foot, yaw, hands, group=TURN, kneel=False, cap=False, scale=.0
                     for triangle,col in [((a,b,d),'a13f2e'),((b,c1,d),'263050')]:
                         m.face([m.vertex(v,linear(col)) for v in triangle],25)
         oval(m,wrist,Vector((5.3,5.6,7.3))*scale,skin,EARTH)
-        if group==LOADER:
+        if group in (LOADER,GUNNER,FEEDER):
             # Bake the reach weight into the otherwise unused tint alpha.
             # The elbow follows halfway. Buttons and helmet stay rigid.
             for index in range(arm,len(m.points)):
@@ -327,8 +327,8 @@ def machine_gun(level, blue, wreck):
     m.group = CASE
     cylinder(m,(-.014,.303,.021),(.013,.303,.021),.009,BRASS)
     burst(m,-.384,.344,.034,FLASH)
-    crew(m,blue,(0,.052,.283),0,[(-.043,.338,.137),(.043,.338,.137)],GUNNER,True,scale=.00284)
-    crew(m,blue,(.249,.052,.096),1.05,[(.092,.296,-.044),(.156,.196,-.108)],FEEDER,True,not blue,.00277)
+    crew(m,blue,(0,.052,.283),0,[(-.042,.338,.135),(.042,.338,.135)],GUNNER,True,scale=.00284)
+    crew(m,blue,(.249,.052,.096),1.05,[feed(.53),feed(.91)],FEEDER,True,not blue,.00277)
     m.finish()
 
 

@@ -207,7 +207,8 @@ public partial class Main
         var leg = (hip.Rotation,knee.Rotation);
         void Check(string state)
         {
-            if (!root.Visible || body.Scale!=scale || new Vector2(body.Position.X,body.Position.Z)!=formation ||
+            if (!root.Visible || body.Scale!=scale || body.GetInstanceShaderParameter("gesture").AsVector4()!=Vector4.Zero ||
+                new Vector2(body.Position.X,body.Position.Z)!=formation ||
                 Pose()!=pose || Motion()!=new Vector4(1,0,0,0) || leg!=(hip.Rotation,knee.Rotation))
                 throw new Exception($"Figurenhaltung {soldier.Side} bei {state}");
         }
@@ -216,7 +217,10 @@ public partial class Main
         foreach (float zoom in new[]{5f,10f,overview,2f})
         {
             if (FigureMesh.Detail(zoom)!=FigureMesh.Detail(previousZoom))
+            {
                 body.SetInstanceShaderParameter("motion",Vector4.Zero);
+                body.SetInstanceShaderParameter("gesture",Vector4.One);
+            }
             Show(kneeling,zoom);
             Check($"Zoom {zoom}");
             previousZoom = zoom;
@@ -230,6 +234,7 @@ public partial class Main
         Show(kneeling with { Response=new(null,start.Tick+2,true,Visit:visit) },2);
         if (root.Visible) throw new Exception($"Unterstand {soldier.Side}");
         body.SetInstanceShaderParameter("posture",Vector4.Zero);
+        body.SetInstanceShaderParameter("gesture",Vector4.One);
         knee.Rotation = Vector3.Zero;
         Show(kneeling,2);
         Check("Rückkehr aus Unterstand");

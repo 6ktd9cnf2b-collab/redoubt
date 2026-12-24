@@ -240,6 +240,7 @@ public partial class Main
         var frames = new double[8*rate*repetitions];
         const int lead=55;
         var trace=args.Contains("--bildfolge") ? new FrameSample[lead+frames.Length] : null;
+        troops.TraceAnimation=trace!=null;
         ulong warm=Time.GetTicksUsec();
         for (int i=0;i<lead;i++)
         {
@@ -320,6 +321,7 @@ public partial class Main
             peakBlasts=Math.Max(peakBlasts,view.Explosions.Count);
             visible = Math.Max(visible,view.Own.Concat(view.Contacts).Count(p=>p.Kind.GroundTroop() && OnMap(Marker(p))));
         }
+        troops.TraceAnimation=false;
         double cpu = (process.TotalProcessorTime-before).TotalMilliseconds/frames.Length;
         var end = CpuUsage.Read();
         long bytes = (GC.GetAllocatedBytesForCurrentThread()-allocated)/frames.Length;

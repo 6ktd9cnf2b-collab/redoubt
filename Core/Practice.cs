@@ -41,6 +41,41 @@ public static class Practice
         return battle;
     }
 
+    // Isolated views on the same board as the ascent. Keep these out of
+    // Starts so the player, network and lesson deployments never change.
+    private static Battle SerreDetail() => new(Somme.SerreSections,1916,BattleRules.FreePractice,
+        Somme.SerreSections.Starts.Where(p=>p.Kind==Kind.HQ));
+
+    public static Battle SerreAid(Side side)
+    {
+        var battle=SerreDetail();
+        int x=side==Side.Blue ? 31 : 51, back=side==Side.Blue ? -1 : 1;
+        battle.Add(side,Kind.Infantry,new(x,15),0,health:84);
+        battle.Add(side,Kind.Infantry,new(x+back,14),0);
+        battle.Add(side,Kind.Medic,new(x+3*back,15),0);
+        if (battle.Enlist(side,battle.Observe(side).Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id)) is string error)
+            throw new InvalidOperationException(error);
+        return battle;
+    }
+
+    public static Battle SerreCrossing(Side side)
+    {
+        var battle=SerreDetail();
+        battle.Add(side,Kind.Infantry,new(35,16),0);
+        battle.Add(side,Kind.Sandbags,new(37,17),0);
+        return battle;
+    }
+
+    public static Battle SerreGuns(Side side)
+    {
+        var battle=SerreDetail();
+        int x=side==Side.Blue ? 32 : 50, forward=side==Side.Blue ? 1 : -1;
+        battle.Add(side,Kind.Field,new(x,15),0);
+        battle.Add(side,Kind.Nest,new(x+forward,15),0);
+        battle.Add(side.Other(),Kind.Infantry,new(x+5*forward,15),0);
+        return battle;
+    }
+
     internal static IEnumerable<Deployment> Starts(Scenario map,int setup)
     {
         if (!map.IsWinter) return map.Starts.Where(p=>p.Kind==Kind.HQ);

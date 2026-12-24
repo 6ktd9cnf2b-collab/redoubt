@@ -29,6 +29,29 @@ SAVES = (Path.home() / "Library/Containers/org.redoubt.game/Data/Library/Applica
 KEYS = ["Stand", "Szene", "Seite", "Lauf"]
 TRACE = ["Bild", "Tick", "Zoom", "Winkel", "Detail", "Breite", "Höhe", "Faktor", "Abstand",
          "Renderer", "GPU", "Explosionen"]
+COUNTS = ["Trupps", "Figuren", "Gehend", "Bedienungen", "AnimationMs"]
+
+
+def figures(log, trace, lead):
+    rows = [line[6:].split(",") for line in log.read_text().splitlines() if line.startswith("TRUPP ")]
+    if len(rows) != len(trace):
+        raise ValueError(f"Unvollständige Figurenfolge {log}")
+    result = []
+    for row, frame in zip(rows, trace):
+        if len(row) != 6 or row[0] != frame[0]:
+            raise ValueError(f"Verschobene Figurenfolge {log}")
+        squads, men, walking, crews = map(int, row[1:5])
+        elapsed = float(row[5])
+        if not (0 <= walking <= squads <= men <= 3*squads and crews >= 0
+                and math.isfinite(elapsed) and elapsed >= 0):
+            raise ValueError(f"Ungültige Figurenmessung {log}")
+        result.append((squads, men, walking, crews, elapsed))
+    sample = result[lead:]
+    times = sorted(r[-1] for r in sample)
+    stats = {key: max(r[i] for r in sample) for i, key in enumerate(COUNTS[:-1])}
+    stats.update(AnimationMs=statistics.mean(times), AnimationP99=times[math.ceil(.99*len(times))-1],
+                 AnimationMax=times[-1])
+    return result, stats
 
 
 def measure(args):
@@ -167,6 +190,8 @@ def report(args):
     keys = "images fps median p95 p99 longest atLeast25 cpu renderCpu gpu rssMiB".split()
     fields = keys + ["min3D", "mean3D", "max3D", "StartMs", "StartMiB", "seed", "start", "tick",
                      "force", "peakBlasts"]
+    if args.figures:
+        fields.extend([*COUNTS, "AnimationP99", "AnimationMax"])
     def write(writer, key, row):
         writer.writerow([*key, *(round(row[k], 4) for k in fields), int(goal(key[1], row))])
     with (dest / "Laeufe.csv").open("w") as results, (dest / "Abschnitte.csv").open("w") as parts, \
@@ -175,7 +200,7 @@ def report(args):
         runs, sections, frames = (csv.writer(f, lineterminator="\n") for f in (results, parts, data))
         runs.writerow([*KEYS, "Ausgabe", *fields, "Ziel"])
         sections.writerow([*KEYS, "Ausgabe", "Abschnitt", *keys[:7], "gpu"])
-        frames.writerow([*KEYS, "Ausgabe", *TRACE])
+        frames.writerow([*KEYS, "Ausgabe", *TRACE, *(COUNTS if args.figures else [])])
         for name in args.names:
             logs = sorted((args.logs / name).glob("*.log"))
             if not logs:
@@ -192,10 +217,13 @@ def report(args):
                 scale = [float(r[6]) for r in rows]
                 d.update(min3D=min(scale), mean3D=statistics.mean(scale), max3D=max(scale),
                          StartMs=float(start[0]), StartMiB=float(start[1]))
+                if args.figures:
+                    counts, stats = figures(log, trace, lead)
+                    d.update(stats)
                 groups.setdefault(key[:3], []).append(d)
                 write(runs, key, d)
                 for i, row in enumerate(trace, 1-lead):
-                    frames.writerow([*key, i, *row])
+                    frames.writerow([*key, i, *row, *(counts[i+lead-1] if args.figures else [])])
                 segment(sections, key, "Erstes Frontbild", trace[:1])
                 segment(sections, key, "Vorlauf", trace[:lead])
                 if scene == "fahrt":
@@ -243,6 +271,7 @@ if __name__ == "__main__":
     table.add_argument("names", nargs="+")
     table.add_argument("--dest", type=Path, required=True)
     table.add_argument("--reference", type=Path, action="append")
+    table.add_argument("--figures", action="store_true", help="Sichtbare Figuren und Animationszeit je Bild")
     table.add_argument("--offscreen", action="store_true", help="Nur fensterlose Metal-Protokolle auswerten")
     table.set_defaults(action=report)
     options = parser.parse_args()

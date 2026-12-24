@@ -2,6 +2,7 @@
 // pose used by the build palette. Animation time follows the simulation.
 instance uniform vec4 firing = vec4(0.);
 instance uniform vec3 bore = vec3(0.);
+instance uniform vec4 crew = vec4(0.);
 
 mat2 turn_part(float a) {
     return mat2(vec2(cos(a),sin(a)),vec2(-sin(a),cos(a)));
@@ -16,12 +17,12 @@ void operate_weapon(inout vec3 p, inout vec3 n, int part, float weight) {
         }
         float shot = age * 9.;
         float t = fract(shot);
-        float kick = 1. - smoothstep(.0,.55,t);
-        if (part == 10) p.z += .004 * kick;
-        if (part == 11) {
-            // Advance the canvas belt by one cartridge per flash.
-            p.x -= .012 * t;
-            p.y += .018 * t * smoothstep(.03,.16,p.x);
+        if (part == 10) p.z += crew.x;
+        if (part == 11 || part == 15) {
+            // Both wrists share the translation of the belt. The elbow
+            // and then shoulder absorb progressively less of the pull.
+            vec3 feed = vec3(-.011*crew.z,.015*crew.w*smoothstep(.03,.16,p.x),crew.x);
+            p += feed * (part == 11 ? 1. : weight);
         }
         if (part == 12) {
             float angle = t * 5.;
@@ -33,15 +34,14 @@ void operate_weapon(inout vec3 p, inout vec3 n, int part, float weight) {
             float light = (1.-smoothstep(.16,.29,t)) * (.88 + .19 * sin(7.23 * floor(shot)));
             p = tip + (p-tip)*light*vec3(7.5,7.5,9.);
         }
-        if (part == 14) p.z += .008*kick*smoothstep(.22,.39,p.y);
-        if (part == 15) p.x -= .014*sin(age*14.)*smoothstep(.19,.34,p.y);
+        if (part == 14) p.z += mix(crew.y,crew.x,weight)*smoothstep(.20,.29,p.y);
         return;
     }
 
     // The cradle elevates with the tube but does not recoil. The block
     // opens after the return stroke and closes behind the incoming round.
     float cycle = firing.w;
-    float push = smoothstep(.44,.67,cycle)-smoothstep(.74,.96,cycle);
+    float push = clamp(-crew.x/.128,0.,1.);
     if (part <= 19) {
         vec2 pivot = vec2(drift.z,-.033);
         if (part == 18) {
@@ -54,7 +54,7 @@ void operate_weapon(inout vec3 p, inout vec3 n, int part, float weight) {
         if (part <= 17) {
             float recoil = smoothstep(0.,.074,age)-smoothstep(.084,.42,age);
             p.yz -= normalize(bore.yz-pivot)*recoil*.071;
-            if (part == 17) p.x += .093*(smoothstep(.31,.43,cycle)-smoothstep(.79,.92,cycle));
+            if (part == 17) p.x += .093*crew.w;
         }
         mat2 raise = turn_part(firing.y);
         p.yz = pivot+raise*(p.yz-pivot);
@@ -63,10 +63,9 @@ void operate_weapon(inout vec3 p, inout vec3 n, int part, float weight) {
         float stride = (part==20 ? 1. : -1.)*sin(drift.x*3.)*firing.z;
         p.yz += vec2(max(0.,stride)*.034,stride*.074)*(1.-smoothstep(.025,.25,p.y));
     } else if (part == 22 || part == 23) {
-        float reach = smoothstep(.18,.28,cycle)-smoothstep(.28,.44,cycle);
-        vec3 move = vec3(.12,.155-drift.z,.128)*reach+vec3(-.128,.012,-.063)*push;
+        vec3 move = crew.xyz;
         if (part == 23) {
-            if (cycle<.28 || cycle>.72) p = vec3(0.);
+            if (cycle<.29 || cycle>.68) p = vec3(0.);
             else p += move;
         } else {
             p += move*weight;

@@ -76,6 +76,8 @@ public sealed partial class Battle
             SightSmoke=ClearLineRequired && haze.Count>0 ? new Dictionary<Cell,float>(haze) : null,
             Tracks=trail.Count==0 ? [] : trail.Values.Where(t=>Visible(t.Cell) && Visible(t.From)).ToArray(),
             Platoons = [..platoons[(int)side].Values.Where(g=>g.Leader!=null).OrderBy(g=>g.Number)],
+            OwnPressure=pressure is { Count:>0 } ? own.Where(p=>pressure.ContainsKey(p.Id))
+                .ToDictionary(p=>p.Id,Pressure) : null,
             Forming=platoons[(int)side].Values.Count(g=>g.Leader==null),
             DefaultAutonomy = defaults[(int)side],
             EarlySpecialists = earlySpecialists,

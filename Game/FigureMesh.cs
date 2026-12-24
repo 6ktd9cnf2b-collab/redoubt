@@ -26,7 +26,7 @@ internal sealed partial class FigureMesh
     private readonly Dictionary<FigureKey, Mesh> cache = [];
     private readonly ShaderMaterial finish = new() { Shader = GD.Load<Shader>("res://Uniform.gdshader") };
     private readonly SurfaceTool tool = new();
-    private enum Region { Legs, Upper, Coat, Head, LeftArm, RightArm, Prop, Bolt }
+    private enum Region { Legs, Upper, Coat, Head, LeftArm, RightArm, Prop, Bolt, Dressing }
     private Region region;
     private int index;
     private float pivot;
@@ -117,6 +117,11 @@ internal sealed partial class FigureMesh
                 region = Region.Prop;
                 if (type!=Kind.Medic)
                     CarriedProp(type,bayonet);
+                else
+                {
+                    region = Region.Dressing;
+                    Garment("Dressing");
+                }
                 break;
             case Part.Thigh: Trousers(); break;
             case Part.Shin: Boots(); break;

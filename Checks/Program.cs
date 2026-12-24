@@ -1,5 +1,6 @@
 using Redoubt;
 
+if (args is ["--truppfolge"]) { SquadChecks.Run(); return; }
 if (args is ["--landkarten"]) { LandscapeChecks.Run(); return; }
 
 if (args is ["--verdun-datei"]) { VerdunSaveChecks.Run(); return; }
@@ -252,6 +253,7 @@ if (args.FirstOrDefault() is "--liga" or "--spiegel" or "--autonomie" or "--eing
 }
 
 bool withExercises = args is ["--mit-spielen"];
+if (withExercises) SquadChecks.Run();
 int seed = args.Length == 0 || withExercises ? 1916 : int.Parse(args[0]);
 var difficulty = args.Length > 1 ? Enum.Parse<Difficulty>(args[1], true) : Difficulty.Normal;
 var ai = args.Length > 2 ? Enum.Parse<Side>(args[2], true) : Side.Blue;

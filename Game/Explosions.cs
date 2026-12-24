@@ -118,6 +118,19 @@ internal sealed partial class Troops
             var basis=Basis.LookingAt(new Vector3(d.X,d.Y,d.Z),Vector3.Up);
             var trace=traces[count++];
             var at=new Vector3(p.X,p.Y,p.Z);
+            if (mark.Launch is Cell from)
+                foreach (var gun in view.Own)
+                    if (gun.Cell==from && gun.Kind.Artillery() && gun.LastAttack==view.Tick && gun.LastAim is Cell aim)
+                    {
+                        // The trajectory starts at the tile centre. Ease the
+                        // tracer from the visible muzzle onto it in one tick.
+                        var weapon=Ordnance.For(gun.Kind,gun.Side,view.Map.IsWinter,
+                            view.Map.IsVerdun && gun.Side==Redoubt.Side.Blue);
+                        var tip=weapon.Muzzle().Rotated(Vector3.Up,Mathf.Atan2(from.X-aim.X,from.Y-aim.Y));
+                        var origin=new Vector3(from.X,view.Ground(from)+ShotMark.StartHeight,from.Y);
+                        at+=(Point(view,from)+tip-origin)*(1-Mathf.SmoothStep(0,1,betweenTicks*Battle.TicksPerSecond));
+                        break;
+                    }
             trace.Transform=new Transform3D(basis.ScaledLocal(Vector3.One*size),at);
             trace.Visible=true;
             if (glints<plumes.InstanceCount)
