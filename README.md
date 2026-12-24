@@ -288,7 +288,8 @@ findest du dort die ZIP-Dateien mit Godot und der .NET-Laufzeit.
 Die Mac-App ist lokal signiert und nicht von Apple notarisiert. Beachte beim
 ersten Start [Apples Hinweise zu App-Warnungen](https://support.apple.com/de-de/102445).
 Die Windows-Version ist unsigniert. Die Grafikabnahme erfolgt auf Apple Silicon.
-Unter Windows prüft die CI den Spielstart und die Simulation ohne Bildausgabe.
+Bei jedem GitHub-Release prüft die CI unter Windows den Spielstart und
+die Simulation ohne Bildausgabe.
 
 ## Auf dem Mac kompilieren
 

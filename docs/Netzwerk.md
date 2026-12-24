@@ -281,9 +281,10 @@ Referenzen gemeinsam prüfen.
 Testadressen, prüft falsche Codehälften, Abbruch, Ablauf, einen zweiten
 Gast, Größenlimits und eine Partie bis zur gemeinsamen Ergebnisprüfung.
 Eine steuerbare Uhr prüft die Restfrist und mehrere kurze Verzögerungen.
-[Die Testmatrix](../.github/workflows/network.yml) führt dieselben
-Referenzen und Verbindungen auf jedem System getrennt aus. Sie ersetzt
-keinen Test zwischen physischen Rechnern in unterschiedlichen Netzen.
+Bei einem ausdrücklich angeforderten [GitHub-Release](Erweiterungen.md#release-auf-github)
+führt die [Testmatrix](../.github/workflows/network.yml) dieselben Referenzen
+und Verbindungen auf jedem System getrennt aus. Sie ersetzt keinen Test
+zwischen physischen Rechnern in unterschiedlichen Netzen.
 
 [Der Godot-Test](../Game/NetworkCheck.cs) läuft im Editor und im
 Debug-Export innerhalb der macOS App Sandbox. Er bedient beide Rollen

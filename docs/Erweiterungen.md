@@ -1617,6 +1617,10 @@ vorhandenen Ordner. Dafür braucht es ein Stereogerät und ein Spielfenster.
 
 ## Release auf GitHub
 
+Starte die zentrale CI nur für einen ausdrücklich angeforderten
+GitHub-Release. Prüfe gewöhnliche Änderungen lokal. Pushes, Pull Requests,
+Merges und Tags starten keine Workflows. Es gibt keinen Zeitplan.
+
 Der [Workflow](../.github/workflows/release.yml) baut `Redoubt-macOS-arm64.zip`
 auf einem Mac mit Apple Silicon. Die [Netzwerkprüfung](../.github/workflows/network.yml)
 nutzt ebenfalls den [ARM64-Runner `macos-26`](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
@@ -1628,26 +1632,19 @@ benötigt den [Texturimport für ETC2 und ASTC](../Game/project.godot).
 Die CI ermittelt das aktuelle stabile .NET-10-SDK und hält diese Version
 für den Lauf fest. [Die Paketprüfung](../.github/release.py) vergleicht
 die tatsächlich eingebettete Laufzeit mit [Microsofts Versionsliste](https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json).
-Sie läuft auch am 16. jedes Monats. Ein solcher Lauf erzeugt Testpakete.
 Bereits installierte Apps erhalten Korrekturen erst mit einem neuen Export.
 Prüfe vor der Freigabe zusätzlich den Patchstand von Godot und den nativen
 Bibliotheken.
 
-Ein gewöhnlicher Merge nach `main` lässt die Versionsnummer unverändert.
-Starte dafür keinen zusätzlichen Paketbuild. Führe die passenden Tests
-aus und prüfe bei Änderungen am Rendering oder Export den macOS-Build.
-Vergib eine neue Version und setze den Tag erst für ein ausdrücklich
-angefordertes Release.
-
-1. Für einen Probelauf in **Actions → Redoubt für Windows und macOS** den
-   Workflow manuell starten. Auch Pull Requests mit Änderungen an der
-   Pipeline, den Exportprofilen oder den beiden beteiligten Projektdateien
-   lösen einen Probelauf aus.
-2. Für eine Veröffentlichung die vier Versionsfelder in den
+1. Für das angeforderte Release die vier Versionsfelder in den
    [Exportprofilen](../Game/export_presets.cfg) gemeinsam aktualisieren.
    Für den Tag `vX.Y.Z` verwendet macOS `X.Y.Z` und Windows `X.Y.Z.0`.
    Nach dem Merge den Tag auf dem geprüften Stand von `main` anlegen und pushen.
-3. Beide Läufe prüfen den Spielkern und die Übungsspiele. Das
+2. Den Workflow mit `gh workflow run release.yml --ref vX.Y.Z` für den
+   tatsächlichen Tag manuell starten. Nur Tags mit dem Präfix `v` aktivieren
+   die Tests und den Paketbau. Der Release-Workflow ruft die Netzwerkprüfung
+   auf und wartet auf alle drei Plattformen.
+3. Nach erfolgreichen Tests baut der Workflow die beiden Pakete. Das
    [Build-Skript](../.github/release.py) prüft die SHA-256-Werte der
    Godot-Downloads, exportiert das Spiel und entpackt das fertige ZIP.
    Der Aufruf `--headless -- --pakettest` startet darin drei Gefechtsmodi
@@ -1656,7 +1653,7 @@ angefordertes Release.
    Auf dem Mac prüft [`verify_mac`](../build.py) die Signatur, die Rechte
    und die einzige enthaltene .NET-Laufzeit. Die ausführbare Datei und
    alle dynamischen Bibliotheken müssen ausschließlich arm64 enthalten.
-4. Nur der Tag-Lauf erzeugt nach beiden erfolgreichen Tests einen
+4. Nach beiden erfolgreichen Paketprüfungen erstellt der Workflow einen
    Release-Entwurf mit den ZIPs und `SHA256SUMS.txt`. Vor der Veröffentlichung
    die Grafik auf dem Mac prüfen und die Release-Hinweise um Testumfang
    und bekannte Einschränkungen ergänzen. Die Windows-Grafik und die
@@ -1668,9 +1665,10 @@ angefordertes Release.
 mit `--mit-spielen` aus. Das verbindet den Standardlauf mit Startwert 1916
 und `--spiele`. Für gezielte Prüfungen verwende etwa `--befehlsfolgen`,
 `--uebungsheft` oder `--zuege`. `--netzwerk` prüft zusätzlich echte Verbindungen.
-Die [CI](../.github/workflows/network.yml) prüft das Netzwerk auf drei
-Plattformen. Auf macOS laufen zusätzlich `--mit-spielen` und der Test
-der Trainingsauswertung nach einer Zeitüberschreitung.
+Beim angeforderten Release prüft die [Testmatrix](../.github/workflows/network.yml)
+das Netzwerk auf macOS, Windows und Linux. Auf macOS und Windows läuft
+zusätzlich `--mit-spielen`, auf macOS auch der Test der Trainingsauswertung
+nach einer Zeitüberschreitung.
 
 Nach Änderungen an [SelfPlay.cs](../Checks/SelfPlay.cs) prüft
 `python Training/test_series.py -v` mit der [Trainingsumgebung](KI-Training.md)

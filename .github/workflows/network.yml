@@ -1,17 +1,7 @@
 name: Spielkern und Netzwerk
 
 on:
-  pull_request:
-    paths:
-      - Core/**
-      - Checks/**
-      - Training/series.py
-      - Training/run.py
-      - Training/test_series.py
-      - Directory.Build.props
-      - .editorconfig
-      - .github/workflows/network.yml
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -39,7 +29,7 @@ jobs:
         run: dotnet new globaljson --sdk-version "$SDK_VERSION" --roll-forward disable
       - run: dotnet run -c Release --project Checks -- --netzwerk
       - name: Spielkern und Übungsspiele prüfen
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' || runner.os == 'Windows'
         run: dotnet run -c Release --project Checks --no-build -- --mit-spielen
       - name: Trainingsauswertung und Ersatz bei Zeitüberschreitung prüfen
         if: runner.os == 'macOS'
