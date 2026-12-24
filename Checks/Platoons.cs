@@ -67,6 +67,8 @@ internal static partial class PlatoonChecks
             ReplaceRetreat(side);
             AttackAndSecure(side);
             SupportSeparatedSquads(side);
+            AidOnContact(side);
+            AidContactEnds(side);
             AidOnAttack(side);
             AidPosts(side);
             ReinforceFront(side);

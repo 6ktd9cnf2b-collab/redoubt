@@ -127,7 +127,9 @@ Bei **Flexibel** und **Auftragsorientiert** zeigt das Zugmenü die aktuelle
 [Entscheidung bei Feindkontakt](Spielhandbuch.md#taktik-bei-feindkontakt).
 Schon beim Sammeln und auch auf dem Marsch rücken freie Kampftrupps bei
 Feindkontakt des eigenen Zugs automatisch nach. Sie suchen eine freie
-Schusslinie und behalten den Zugauftrag.
+Schusslinie und behalten den Zugauftrag. Freie
+[Sanitäter](Spielhandbuch.md#sanitätsdienst) rücken schon vor der ersten
+Verwundung zum meldenden Trupp auf. Dafür brauchst du kein **F**.
 
 Weitermarsch, Kampf, Deckung, Umgehen, Binden, Sammeln und Sprünge sind
 mögliche Reaktionen auf die Lage. Du brauchst dafür keinen weiteren Befehl.

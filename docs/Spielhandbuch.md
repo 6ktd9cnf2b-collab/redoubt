@@ -1564,8 +1564,10 @@ nahe Deckung in der Formation. Der Marschauftrag bleibt bestehen.
 
 **Aufschließen im Gefecht.** Trifft ein Trupp beim Sammeln, auf dem
 Marsch voraus oder am Ziel auf einen Gegner, rücken freie Kampftrupps
-desselben Zugs automatisch in Feuerstellungen nach. Dazu brauchst du
-auch bei einem weit auseinandergezogenen Zug keinen Angriffsbefehl.
+desselben Zugs automatisch in Feuerstellungen nach. Freie
+[Sanitäter](#sanitätsdienst) rücken zu dem Trupp auf, der den Gegner
+gemeldet hat. Dazu brauchst du auch bei einem weit auseinandergezogenen
+Zug keinen Angriffsbefehl.
 Ein angegriffener Einzelposten kann so Hilfe bekommen und bleibt
 selbst an seinem Platz. Der Marschauftrag bleibt bestehen. Ein Trupp
 sichert weiterhin die Einnahme der Zone. Einzelbefehle, Halt,
@@ -1790,12 +1792,18 @@ verbliebene Anteil an Lebenspunkten. Er beendet eine laufende Behandlung
 und kehrt nach dem Einsatz zurück. **V** erlaubt Versorgung am Platz,
 **S** hält auch die Behandlung an.
 
-Beim **Angriff des ganzen Zugs** mit **F** oder Rechtsklick auf einen
-Gegner rücken freie Sanitäter auf allen vier Stufen mit vor. Sie folgen
-dem Angreifer, der seinem Ziel am nächsten ist. Sie suchen einen freien
-Platz im Umkreis von zwei Feldern, bei Bedarf bis zu vier Felder entfernt.
+Bei **Feindkontakt im eigenen Zug** rücken freie Sanitäter auf allen vier
+Stufen automatisch nach. Sie müssen den Gegner selbst noch nicht sehen
+und warten auch nicht auf die erste Verwundung. Melden mehrere Trupps
+einen Gegner, hat der bedrohte Trupp Vorrang. Endet der Kontakt, folgen
+die Sanitäter wieder dem Zugauftrag. Bei einem **Angriff des ganzen Zugs**
+mit **F** oder Rechtsklick folgen sie dem Angreifer, der seinem Ziel am
+nächsten ist.
+
+In beiden Fällen suchen sie einen freien Platz im Umkreis von zwei
+Feldern um den unterstützten Trupp, bei Bedarf bis zu vier Felder entfernt.
 Sie meiden bekannte Feuerbereiche und angekündigte Einschläge. Im Umkreis
-von vier Feldern um die Spitze haben Verwundete des eigenen Zugs Vorrang.
+von vier Feldern haben Verwundete des eigenen Zugs Vorrang.
 Laufende Einzelaufträge bleiben bestehen.
 
 Beim **Zugrückzug** kann ein Sanitäter an einem geschützten Zwischenhalt

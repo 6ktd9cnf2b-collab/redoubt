@@ -497,6 +497,25 @@ gewann West nur 13 von 50 Partien, zuvor 15 bei einem Unentschieden.
 Die Serie belegt die stärkere Wirkung auf Fußtrupps bei ähnlicher
 Gesamtdauer. Sie ersetzt keinen Spieltest mit menschlichen Spielern.
 
+# Sanitäter bei Feindkontakt ohne Angriffsbefehl · 24. Dezember 2026
+
+Im Test [`AidOnContact`](../Checks/PlatoonCommands.cs) sieht nur der neun
+Felder entfernte Einzelposten den Gegner. Vor der Änderung bekam der
+Sanitäter beim Sammeln keinen Platz am Posten. Jetzt wählt er schon im
+ersten Takt einen Platz im Umkreis von zwei Feldern. Er erreicht den
+Posten und heilt den Verwundeten in allen 16 Fällen auf beiden Seiten,
+beim Sammeln und auf dem Marsch sowie auf allen vier Autonomiestufen.
+Der Zugauftrag und die Einzelpatrouille des zweiten Sanitäters bleiben
+erhalten.
+
+`AidContactEnds` prüft den Wechsel des Beobachters zwischen Zügen,
+persönlichen Halt, Stellung und eine Sichtung durch den Sanitäter
+selbst. Beim [Duell in Beaumont-Hamel](../Checks/DuelChecks.cs) erreicht
+der Sanitäter die Spitze auch ohne F. Die Prüfsummen stimmen in allen
+32 Takten überein. Im Vergleich mit `a6245e7` liefern die 120 Fälle von
+`--marschkontakt` und je 1.280 Läufe von `--zugtaktik` mit und ohne
+`--sprungwechsel` bei gleichen Startwerten unveränderte Ergebnisse.
+
 # Sanitäter beim Zugangriff · 24. Dezember 2026
 
 Vor der Änderung blieb der Sanitäter beim ersten Versuch mit **F** auf

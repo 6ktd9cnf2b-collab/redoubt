@@ -58,6 +58,9 @@ public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray
     public MarchDecision? Decision { get; init; }
     public MarchContact? Contact { get; init; }
     public MarchContact? Returning { get; init; }
+    // Derived from the current observations before treatment and movement.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Cell? AidContact { get; init; }
     public MarchBound? Bound { get; init; }
     public Rearguard? Guard { get; init; }
     internal ImmutableArray<int> Regrouping { get; init; } = [];

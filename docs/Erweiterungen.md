@@ -854,9 +854,14 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Gefahrenbereiche aus `SafeSupportRoute`.
 - [PlatoonSupport.cs](../Core/PlatoonSupport.cs) prüft beim Sammeln und
   im Marschauftrag die Kontakte der eigenen Zugmitglieder. Auf Wunsch
-  des Auftraggebers rücken freie Kampftrupps auch ohne F nach. Kontakte
-  anderer Züge allein lösen keine Hilfe aus. Unter Beschuss stehende
-  Mitglieder haben Vorrang. `Station` hält die Feuerstellung nur für die
+  des Auftraggebers rücken freie Kampftrupps und Sanitäter auch ohne F
+  nach. Kontakte anderer Züge allein lösen keine Hilfe aus. Unter Beschuss
+  stehende Mitglieder haben Vorrang. `SupportContact` ermittelt den Gegner
+  für die Kampftrupps und den Standort des meldenden Trupps für den
+  Sanitätsdienst getrennt. Auch unterwegs kann ein Sanitäter aufschließen,
+  wenn die Kampftrupps ihren Marsch fortsetzen. `AidContact` gilt für einen
+  Takt. `PrepareAid` und `FormationRoute` nutzen dieselben Regeln wie beim
+  Zugangriff. `Station` hält die Feuerstellung nur für die
   Dauer des Kontakts fest. Die Prüfung von Reichweite und Schusslinie
   in `CanEngage` gilt auch für das Nachrücken hinter Sichtschutz.
 - [Einzelauftrag vor Zugauftrag vor örtlicher Unterstützung vor freier
@@ -2418,10 +2423,10 @@ der Spielkern. `SupportSector` und `Divert` übergeben den nullbasierten
 Abschnitt in `Value`. `Relieve` trägt die Zugnummer in `Value` und den
 Abschnitt in `Option`. `CancelRelief` beendet die Anforderung. Alle vier
 Befehle laufen über `Session.Submit` und werden außerhalb Verduns abgewiesen.
-Für die Befehlsaufzeichnung `RecordedBattle` gilt Regelversion 3.
-Auf den Somme-Karten würde das Nachrücken der Sanitäter die Wiedergabe
-älterer Verläufe verändern. Verdun hat keine Sanitäter und behält
-seine bisherige Regelversion 3.
+Für die Befehlsaufzeichnung `RecordedBattle` gilt auf den Somme-Karten
+Regelversion 4. Das automatische Nachrücken der Sanitäter bei Feindkontakt
+würde die Wiedergabe früherer Verläufe verändern. Verdun hat keine
+Sanitäter und behält Regelversion 3.
 
 Die App nutzt für lange Einzelpartien einen eigenen direkten Zwischenstand
 in `user://Verdun/`. Partien mit ausgeschalteten Optionen behalten Format 1.

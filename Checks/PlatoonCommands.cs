@@ -223,6 +223,91 @@ internal static partial class PlatoonChecks
             "F zieht den hinteren Trupp zu einem näheren Kontakt außerhalb des Zugs");
     }
 
+    private static void AidOnContact(Side side)
+    {
+        foreach (var level in Enum.GetValues<Autonomy>())
+        foreach (bool march in new[]{false,true})
+        {
+            var game=Field(hollow:new Relief(0,1,new float[2,2]));
+            Cell front=new(14,9),enemy=new(17,9);
+            int guide=Add(game,Kind.Infantry,new(6,8),side);
+            int medic=Add(game,Kind.Medic,new(5,9),side);
+            int busy=Add(game,Kind.Medic,new(4,13),side);
+            int lead=Add(game,Kind.Infantry,front,side);
+            int[] team=[guide,medic,busy,lead];
+            string label=$"Sanitäter bei Kontakt · {side} · {level} · {(march ? "Marsch" : "Sammeln")}";
+            Piece Unit(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
+            Platoon Group()=>game.Observe(side).Platoons.Single();
+            Require(game.Enlist(side,team)==null && Group().Leader==guide,label);
+            game.SetAutonomy(side,level,team);
+            if (march) Require(game.DirectPlatoon(side,1,Mission.Position,new(8,7))==null,label+" · Marschziel");
+            game.Order(side,[busy],OrderKind.Patrol,point:new(4,13),end:new(7,13));
+            game.Order(side,[lead],OrderKind.Hold);
+            var order=Group().Order;
+            Add(game,Kind.Infantry,enemy,side.Other());
+            Require(!Unit(medic).Sees(enemy,0) && !Unit(guide).Sees(enemy,0),label+" · nur Spitze sieht Gegner");
+            game.Advance();
+            Require(Unit(medic).Station is Cell post && post.Within(front,2) && Unit(medic).Target==null,
+                label+" · kein Sanitätsplatz am angegriffenen Posten");
+            bool healed=false;
+            for (int i=0;i<30;i++)
+            {
+                int health=Unit(lead).Health;
+                game.Advance();
+                var helper=Unit(medic);
+                Require(!helper.Cell.Within(enemy,3) && helper.LastAttack<0 && Group().Order==order,
+                    label+" · Feuerbereich oder Auftragswechsel");
+                if (Unit(lead).Health>health && helper.Cell.Within(front,1)) healed=true;
+            }
+            Require(healed && Unit(lead).Cell==front && Unit(busy).Assignment?.Kind==OrderKind.Patrol,
+                label+" · Versorgung oder Einzelauftrag");
+        }
+    }
+
+    private static void AidContactEnds(Side side)
+    {
+        var game=Field(hollow:new Relief(0,1,new float[2,2]));
+        Cell front=new(14,9),enemy=new(19,9);
+        int guide=Add(game,Kind.Infantry,new(5,7),side);
+        int medic=Add(game,Kind.Medic,new(5,9),side);
+        int lead=Add(game,Kind.Infantry,front,side);
+        int opponent=Add(game,Kind.Infantry,enemy,side.Other());
+        int[] team=[guide,medic,lead];
+        Piece Helper()=>game.Observe(side).Own.Single(p=>p.Id==medic);
+        bool AtFront()=>Helper().Station is Cell post && post.Within(front,2);
+        Require(game.Enlist(side,[guide,medic])==null && game.Enlist(side,[lead])==null,
+            "Zwei getrennte Züge");
+        game.Advance();
+        Require(game.Observe(side).Contacts.Any(p=>p.Id==opponent) && !AtFront(),
+            "Fremder Zug zieht Sanitäter ab");
+        Require(game.Disband(side,2)==null && game.Enlist(side,team)==null,"Beobachter aufnehmen");
+        game.Advance();
+        Require(AtFront() && Helper().Treating==null,"Sanitäter wartet auf erste Verwundung");
+        Require(game.Detach(side,1,[lead])==null,"Beobachter aus dem Zug lösen");
+        game.Advance();
+        Require(!AtFront() && game.Observe(side).Contacts.Any(p=>p.Id==opponent),
+            "Sanitäter verfolgt ausgeschiedenen Beobachter");
+        Require(game.Enlist(side,team)==null,"Beobachter wieder aufnehmen");
+        foreach (var command in new[]{OrderKind.Stop,OrderKind.Hold})
+        {
+            game.Order(side,[medic],command);
+            var here=Helper().Cell;
+            Step(game,4);
+            Require(Helper().Cell==here && !AtFront(),"Sanitäter missachtet "+command);
+            Require(game.Release(side,[medic])==1,"Sanitäter freigeben");
+        }
+
+        var rear=Field(hollow:new Relief(0,1,new float[2,2]));
+        int ahead=Add(rear,Kind.Infantry,new(14,9),side);
+        int trailing=Add(rear,Kind.Medic,new(5,9),side);
+        Add(rear,Kind.Infantry,new(1,9),side.Other());
+        Require(rear.Enlist(side,[ahead,trailing])==null &&
+            rear.DirectPlatoon(side,1,Mission.Position,new(22,9))==null,"Marsch mit Sanitäter am Schluss");
+        Step(rear,4);
+        Require(rear.Observe(side).Own.Single(p=>p.Id==trailing).Cell.X>5,
+            "Ein Sanitäter bleibt wegen seiner eigenen Sichtung zurück");
+    }
+
     private static void AidOnAttack(Side side)
     {
         foreach (var level in Enum.GetValues<Autonomy>())
