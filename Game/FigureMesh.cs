@@ -13,6 +13,8 @@ internal sealed partial class FigureMesh
     internal static Quality Detail(float span) =>
         span < 3.8f ? Quality.Fine : span < 10 ? Quality.Standard : Quality.Distant;
 
+    internal static Quality LandmarkDetail(float span) => Detail(span*.65f);
+
     internal const float Scale = 1f / 240, Hip = 94, Knee = 49;
     private const float Tau = Mathf.Tau;
     private enum Fabric { Wool, Canvas, Hide, Skin, Metal, Enamel, Grain, Hair }

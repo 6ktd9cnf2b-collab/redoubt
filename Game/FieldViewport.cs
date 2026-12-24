@@ -41,6 +41,8 @@ public partial class Main
         var quality=new FieldQuality();
         bool adaptive=fps is 30 or 40 or 60 && !args.Any(arg=>arg is "--nativ-3d" or "--feldtest" or "--alles-3d"
             || arg.StartsWith("--ohne="));
+        var sun=GetChildren().OfType<DirectionalLight3D>().Single();
+        float shadow=1;
         if (adaptive) RenderingServer.ViewportSetMeasureRenderTime(field.GetViewportRid(),true);
         // Changing the filter after adding a draw command queues a redraw,
         // which would clear the texture on the next frame.
@@ -59,10 +61,19 @@ public partial class Main
             previous = size;
             if (rect.HasArea() && fieldRect.HasArea() && adaptive && testScale==null)
                 quality.Measure(RenderingServer.ViewportGetMeasuredRenderTimeGpu(field.GetViewportRid()),
-                    fps,camera.GlobalBasis!=lens.GlobalBasis || lens.Size!=camera.Size/size.Y*rect.Size.Y);
+                    fps,camera.GlobalBasis!=lens.GlobalBasis || lens.Size!=camera.Size/size.Y*rect.Size.Y,
+                    backdrop?.Active==true);
             int level=testScale ?? quality.Scale;
             bool reduced=testScale!=null ? level<FieldQuality.Native : quality.Reduced;
             landscape.ReduceDistance(reduced && rect.HasArea(),camera.Size);
+            // Only the reduced, wide view drops the distant shadow pass.
+            // Fade before switching it off. Contact shading stays live.
+            float opacity=reduced && rect.HasArea() ? 1-Mathf.SmoothStep(70,Overview.MinimumSpan,camera.Size) : 1;
+            if (opacity!=shadow)
+            {
+                if ((opacity==0)!=(shadow==0)) sun.ShadowEnabled=opacity>0;
+                sun.ShadowOpacity=shadow=opacity;
+            }
             bool resize=false;
             if (rect.HasArea())
             {

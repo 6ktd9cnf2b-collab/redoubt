@@ -1,0 +1,70 @@
+"""Cross-check Verdun measurement modes and traces without starting Godot."""
+
+import csv
+import gzip
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from Checks.verdun_frames import KEYS, TRACE, compare, read
+
+
+class VerdunFramesTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+
+    def log(self, offscreen, extra="", scale=1):
+        output = "Windowed" if offscreen else "Fullscreen"
+        marker = "BILDPRÜFUNG headless · (3456, 2168)" if offscreen else ""
+        display = f"BILDAUSGABE {output} (3456, 2168)"
+        data = dict(map="Verdun", width=3456, height=2168, side="Blue", fixedClock=True, omit="nichts",
+                    tour=False, late=False, pan=False, images=480, seed=23061916, zoom=10, tick=50,
+                    start=18, lead=55, force=48)
+        frame = f"BILD 18,10,-0.155,0,3456,1958,{scale},16,1,7,0"
+        path = self.root / "fleury-Blue-1.log"
+        path.write_text("\n".join(["Metal 4.0 - Forward+", marker, "STARTBILD 3100 1210", display,
+                                   extra, *([frame] * 535), display, "FRONTDATEN " + json.dumps(data)]))
+        return path
+
+    def test_requires_consistent_output(self):
+        for offscreen in (True, False):
+            with self.subTest(offscreen=offscreen):
+                log = self.log(offscreen)
+                read(log, "fleury", "Blue", offscreen)
+                with self.assertRaises(ValueError):
+                    read(log, "fleury", "Blue", not offscreen)
+                for extra in ("BILDAUSGABE Fullscreen (1280, 800)", "BILDPRÜFUNG headless · (1280, 800)"):
+                    with self.assertRaises(ValueError):
+                        read(self.log(offscreen, extra), "fleury", "Blue", offscreen)
+
+    def test_native_forbids_reduced_resolution(self):
+        log = self.log(True, scale=.75)
+        read(log, "fleury", "Blue", True)
+        with self.assertRaisesRegex(ValueError, "Native Kontrolle"):
+            read(log, "fleury", "Blue", True, native=True)
+
+    def test_reference_checks_every_repetition_and_preroll(self):
+        reference = self.root / "Mediane.csv"
+        reference.write_text("Stand,Szene,Seite,Anzahl\nadaptiv,fleury,Blue,2\n")
+        frames = [(0, ["18", "10", "0", "0"], "0"), (1, ["19", "10", "0", "0"], "1")]
+        paths = {("fleury", "Blue"): (23061916, frames)}
+        changed = (0, ["18", "10", "0.1", "0"], "0")
+
+        def check(second):
+            with gzip.open(self.root / "Bilder.csv.gz", "wt") as file:
+                writer = csv.writer(file)
+                writer.writerow([*KEYS, *TRACE])
+                for run, rows in enumerate([frames, second], 1):
+                    for i, camera, explosions in rows:
+                        writer.writerow(["adaptiv", "fleury", "Blue", run, i, *camera,
+                                         3456, 1958, 1, 16, 1, 7, explosions])
+            compare(reference, {}, paths, csv.writer(io.StringIO()), "Fensterlos")
+
+        check(frames)
+        for incomplete in ([], frames[:1], frames[1:], [changed, frames[1]], frames[::-1], frames*2):
+            with self.subTest(frames=incomplete), self.assertRaises(ValueError):
+                check(incomplete)

@@ -12,7 +12,7 @@ from pathlib import Path
 
 WINDOW = (2880, 1800)
 # Objective and simulation tick after the 55-frame warmup.
-SCENES = {"Beaumont-Hamel": ("A", 582), "Pozières": ("C", 569)}
+SCENES = {"Beaumont-Hamel": ("B", 781), "Pozières": ("A", 771)}
 EFFECTS = ("nichts", "vegetation", "boden", "schatten", "ssao", "aa")
 TIMES = ("fps", "median", "p95", "p99", "step95", "cpu", "renderCpu", "gpu")
 FIELD = ("fieldX", "fieldY", "fieldWidth", "fieldHeight", "fieldGpu", "fieldCpu")

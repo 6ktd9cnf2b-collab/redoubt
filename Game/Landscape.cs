@@ -193,8 +193,7 @@ internal sealed partial class Landscape(Scenario map)
         var groundZ = new float[count];
         var colors = new Color[count];
         var uv = new Vector2[count];
-        // The extra grass around C leaves root shadows in the ground material.
-        var vergeWeights = GardenEdges.Length>0 ? new Vector2[count] : null;
+        var vergeWeights = GardenEdges.Length>0 || dawn ? new Vector2[count] : null;
         var faces = new int[width*height*6];
         int index = 0;
         for (int j=0; j<=height; j++)
@@ -274,7 +273,7 @@ internal sealed partial class Landscape(Scenario map)
             soil.SetShaderParameter("soil_scan", GD.Load<Texture2D>("res://Soil.png"));
             soil.SetShaderParameter("meadow_scan", GD.Load<Texture2D>("res://Meadow.png"));
             soil.SetShaderParameter("sward",Workshop.Bake("Sward"));
-            soil.SetShaderParameter("chalk", village || map.Landmark!=null ? .94f : .45f);
+            soil.SetShaderParameter("chalk",map.Landscape.ChalkExposure);
         }
         soil.SetShaderParameter("extent", new Vector2(map.Board.Width, map.Board.Height));
         PrepareFields();
@@ -293,6 +292,7 @@ internal sealed partial class Landscape(Scenario map)
         meadow.AddChild(herbs);
         meadow.AddChild(verge);
         var tiles = BuildGround(Ground,soil);
+        BuildHinterland(root);
         PlantFields();
         if (map.IsWinter)
         {
@@ -328,7 +328,8 @@ internal sealed partial class Landscape(Scenario map)
         Batch(meadow, grasses, Plants("Turf",FarGrassEnd), false, region:6);
         Batch(herbs, grasses, Plants("Blades",NearGrassEnd), false, region:6);
         Batch(herbs, seedHeads, Plants("Ears",NearGrassEnd), false, region:6);
-        if (GardenEdges.Length>0) GrowVerge();
+        if (GardenEdges.Length>0 || dawn) GrowVerge();
+        if (map.Landscape!=Scenery.Empty) GrowMargins();
         BuildScenery(root);
         rocks.Clear();
         grasses.Clear();
@@ -343,21 +344,27 @@ internal sealed partial class Landscape(Scenario map)
         float grade = map.SurfaceHeight(gx, gz);
         char tile = map.Board.Contains(cell) ? map.Terrain(cell) : '.';
         float avenue = map.HasTracks ? TrackDistance(x,z,cell) : village ? Scenario.AvenueDistance(x,z) : 2;
+        // A deployment square interrupts the path in the rules. Show only
+        // faint wheel impressions across the intervening grass.
+        if (dawn && tile=='A' && edges.GetValueOrDefault(cell)?.Kind==GroundCover.Lane)
+            avenue=Math.Min(avenue,Math.Abs(x-cell.X));
         // The cart road winds around the garden craters. Keep the centre
         // of each travel cell on its metalled surface and the junction fixed.
         float lane = cart!=null && Math.Abs(x-cart.Points[0].X)<1.6f ? Mathf.SmoothStep(cart.Points[0].Y,cart.Points[0].Y+4,z) : 0;
         float street = lane>0 ? Math.Abs(x-CartRoad(z)) : village && !map.HasTracks ? SideRoad(x,z) : 2;
         float distance = Mathf.Min(Mathf.Abs(avenue),street);
         float road = Mathf.Max(1 - Mathf.SmoothStep(.29f,.72f,distance),tile == '=' && !map.IsWinter ? .29f*(1-lane) : 0);
+        if (dawn && tile=='A') road*=.56f+.44f*Mathf.SmoothStep(.1f,.5f,Math.Abs(z-cell.Y));
         float rut = 1 - Mathf.SmoothStep(.018f,.108f+.023f*lane,
             Mathf.Min(Mathf.Abs(Mathf.Abs(avenue)-.194f),Mathf.Abs(street-(.194f+.022f*lane))));
-        float roughness = Mathf.Sin(14 * x - 5 * z) * Mathf.Cos(12 * z + 4 * x);
+        float ripple = Mathf.Sin(x*1.41f+z*.87f)+.57f*Mathf.Cos(z*3.1f-x*1.6f);
+        float roughness = Mathf.Sin(14*x-5*z+ripple)*Mathf.Cos(12*z+4*x-1.6f*ripple);
         float growth = Growth(x,z);
         if (parcels.GetValueOrDefault(cell)?.Kind==GroundCover.Grove)
             growth = Mathf.Lerp(growth,1,.35f*(1-road));
         float height = grade + (roughness * .017f + (growth-.5f) * .068f +
             Mathf.Sin(z * 8 + x * 5) * .011f) * (1-.76f*road) - (.032f+.018f*lane)*rut;
-        height += lane*road*.012f*(1-rut);
+        height += road*((.01f+.012f*lane)*(1-rut)+.008f*roughness-.013f*rut*ripple);
         float mud = map.ValleyWeight(x, z), pool = 0;
         if (map.IsVerdun)
         {
@@ -447,6 +454,13 @@ internal sealed partial class Landscape(Scenario map)
                     (1-Mathf.SmoothStep(.012f,.177f+.178f*broken,Math.Abs(shoulder)));
                 width += .21f*slip+.09f*roughness;
                 chalk += .39f*slip+.28f*roughness;
+            }
+            else if (!map.IsWinter)
+            {
+                float slough=.58f*roughness+.42f*Slump(x,z);
+                lip*=1+.27f*slough;
+                width+=.145f*slough;
+                chalk*=.83f+.37f*slough;
             }
             spoil = Math.Max(spoil,chalk*(1-Mathf.SmoothStep(.085f,width,Mathf.Abs(rim-.143f))));
             float cut = 1 - Mathf.SmoothStep(-.116f, .095f, rim);
@@ -573,8 +587,15 @@ internal sealed partial class Landscape(Scenario map)
     private float Growth(float x, float z)
     {
         float u = x + .93f*Mathf.Sin(z*.71f + x*.45f);
-        float v = z + .59f*Mathf.Cos(x*1.67f - z*.37f);
-        return Mathf.Clamp((village ? .42f : .53f) +
+        float v = z + .59f*Mathf.Cos(x*1.67f - z*.37f)+.71f*Mathf.Sin(z*.29f-x*.48f);
+        float density = village ? .42f : .53f;
+        if (dawn)
+        {
+            // The wet hollow runs out into an open, heavily shelled incline.
+            float front=Mathf.SmoothStep(20,33,x)*(1-Mathf.SmoothStep(57,66,x));
+            density+=.095f-.33f*front;
+        }
+        return Mathf.Clamp(density +
             .21f*Mathf.Cos(u*.77f + v*.59f) + .13f*Mathf.Sin(v*1.87f - u*.55f) +
             .14f*Mathf.Cos(u*3.4f + v*1.8f)*Mathf.Sin(v*4.7f - u*2.4f),0,1);
     }
@@ -605,6 +626,15 @@ internal sealed partial class Landscape(Scenario map)
         return weight*(1-Mathf.SmoothStep(.05f,.32f,surface.R))*(1-Mathf.SmoothStep(.12f,.56f,surface.G));
     }
 
+    private float GrassDrop(Vector3 p,float floor,float radius)
+    {
+        float drop=0;
+        for (int j=-1;j<=1;j++)
+        for (int k=-1;k<=1;k++)
+            drop=Math.Max(drop,Math.Abs(floor-FloorAt(p+new Vector3(j*radius,0,k*radius))));
+        return drop;
+    }
+
     private void GrowVerge()
     {
         int Sample(Vector3 p) => Mathf.RoundToInt((p.Z+6)*Subdivisions)*(columns+1)
@@ -630,10 +660,7 @@ internal sealed partial class Landscape(Scenario map)
                 float density=VergeWeight(p,surface);
                 if (density<.12f || density<scatter.NextSingle() || tracks[sample].Y>.57f) continue;
                 float floor=FloorAt(p);
-                float drop=0;
-                for (int j=-1;j<=1;j++)
-                for (int k=-1;k<=1;k++)
-                    drop=Math.Max(drop,Math.Abs(floor-FloorAt(p+new Vector3(j*.055f,0,k*.055f))));
+                float drop=GrassDrop(p,floor,.055f);
                 if (drop>.021f) continue;
                 float height=Math.Min(.69f+.31f*scatter.NextSingle(),1-(drop-.003f)/(19*Troops.Centimetre));
                 float width=.74f+.3f*scatter.NextSingle();
@@ -707,10 +734,7 @@ internal sealed partial class Landscape(Scenario map)
             // Keep the entire footprint off steep banks and sink the roots slightly.
             var foot = new Vector3(x,0,z);
             float h = FloorAt(foot);
-            float drop = 0;
-            for (int j=-1;j<=1;j++)
-            for (int k=-1;k<=1;k++)
-                drop = Math.Max(drop,Math.Abs(h-FloorAt(new(x+j*.04f,0,z+k*.04f))));
+            float drop=GrassDrop(foot,h,.04f);
             if (drop>.025f) continue;
             float size = Random(.65f,1) * (.58f+.42f*patch);
             float height = Math.Min(size, 1-(drop-.003f)/(19*Troops.Centimetre));

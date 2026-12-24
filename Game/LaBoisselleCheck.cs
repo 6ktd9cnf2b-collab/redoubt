@@ -73,7 +73,7 @@ internal sealed partial class Landscape
     internal void CheckRim(float span)
     {
         var (_,meshes,batches) = scenery.Single(s=>s.Prefix=="LochnagarL");
-        if (batches.Count!=1 || batches[0].Mesh!=meshes[(int)FigureMesh.Detail(span)])
+        if (batches.Count!=1 || batches[0].Mesh!=meshes[(int)FigureMesh.LandmarkDetail(span)])
             throw new Exception($"Lochnagar · Detailstufe bei {span}");
     }
 }

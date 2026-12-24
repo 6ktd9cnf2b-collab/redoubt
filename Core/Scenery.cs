@@ -13,6 +13,7 @@ public enum GroundCover
 
 public enum MapLight { Default, Dawn, Village, Ridge, Overcast, Winter }
 public enum Geometry { Parcel, Line, Sites }
+public enum Canopy { Mixed, Tall, Spreading, Split, Coppiced, Shattered }
 
 public sealed record Motif(string Id,GroundCover Kind,Geometry Shape,ImmutableArray<Cell> Points)
 {
@@ -22,6 +23,7 @@ public sealed record Motif(string Id,GroundCover Kind,Geometry Shape,ImmutableAr
     public float Width { get; init; } = 1;
     public ImmutableArray<Cell> Gaps { get; init; } = [];
     public int Priority { get; init; }
+    public Canopy Crown { get; init; }
 
     public static Motif Area(string id,GroundCover kind,int x,int y,int right,int bottom) =>
         new(id,kind,Geometry.Parcel,[new(x,y),new(right,bottom)]);
@@ -71,6 +73,7 @@ public sealed record Motif(string Id,GroundCover Kind,Geometry Shape,ImmutableAr
     {
         void Fail(string why) => throw new ArgumentException($"{map.Name} · {Id} · {why}");
         if (string.IsNullOrWhiteSpace(Id) || !Enum.IsDefined(Kind) || !Enum.IsDefined(Shape)) Fail("Baustein unbekannt");
+        if (!Enum.IsDefined(Crown) || Crown!=Canopy.Mixed && Kind!=GroundCover.Grove) Fail("Unpassende Baumkrone");
         var expected=Kind switch
         {
             <= GroundCover.Drift => Geometry.Parcel,
@@ -94,6 +97,7 @@ public sealed record Motif(string Id,GroundCover Kind,Geometry Shape,ImmutableAr
 public sealed record Scenery(MapLight Light,ImmutableArray<Motif> Items)
 {
     public static readonly Scenery Empty=new(MapLight.Default,[]);
+    public float ChalkExposure { get; init; }=.45f;
     public ImmutableArray<Motif> Sections { get; init; } = [];
     public ImmutableArray<Motif> Connections { get; init; } = [];
     public IEnumerable<Cell> Sites(Scenario map,GroundCover kind) =>
@@ -107,7 +111,8 @@ public sealed record Scenery(MapLight Light,ImmutableArray<Motif> Items)
 
     internal void Validate(Scenario map)
     {
-        if (!Enum.IsDefined(Light) || Items.IsDefault || Sections.IsDefault || Connections.IsDefault)
+        if (!Enum.IsDefined(Light) || ChalkExposure is not (>=0 and <=1) ||
+            Items.IsDefault || Sections.IsDefault || Connections.IsDefault)
             throw new ArgumentException($"{map.Name} · Geländeprofil ungültig");
         HashSet<string> ids=[];
         Dictionary<(int Layer,Cell Site),string> occupied=[];

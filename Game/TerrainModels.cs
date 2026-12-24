@@ -54,9 +54,11 @@ internal sealed partial class Landscape
     private static readonly Bowl[] Bowls = [new(0),new(1),new(2),new(3),new(4)];
     private readonly Dictionary<Cell,Crater> craters = [];
     private readonly List<(string Prefix, Mesh[] Meshes, List<MultiMesh> Batches)> scenery = [];
-    private int sceneryLevel;
+    private int sceneryLevel, landmarkLevel;
     private int firstRim;
     private Node3D? localRims, distantRims;
+    private ShaderMaterial? rimClay;
+    private float buried;
 
     private ImmutableHashSet<Cell> shells = [];
     private readonly Dictionary<(int Style,int X,int Y),MultiMesh> shellRims = [];
@@ -72,9 +74,10 @@ internal sealed partial class Landscape
         var random = new Random(cell.X*7919+cell.Y*31);
         int foreground = Array.IndexOf(impacts,cell);
         int style = foreground<0 ? random.Next(ImpactShapes) : ImpactShapes+foreground%(Bowls.Length-ImpactShapes);
-        float scale = .87f+.22f*random.NextSingle();
+        float scale = .79f+.37f*random.NextSingle();
         var rotation = new Basis(Vector3.Up,random.NextSingle()*Mathf.Tau);
-        var basis = rotation.ScaledLocal(foreground<0 ? new(scale,1,scale) : new(1.23f,1,1.08f));
+        float width=.78f+.37f*random.NextSingle();
+        var basis = rotation.ScaledLocal(foreground<0 ? new(scale,1,width) : new(1.23f,1,1.08f));
         var center = new Vector3(cell.X,map.Grade(cell.X,cell.Y),cell.Y);
         craters[cell] = new(style, new(basis,center),basis.Inverse(),WetBowl(map,cell));
     }
@@ -162,13 +165,14 @@ internal sealed partial class Landscape
         BindHeights(clay);
         clay.SetShaderParameter("loam",Workshop.Bake("Loam"));
         clay.SetShaderParameter("soil_scan",GD.Load<Texture2D>("res://Soil.png"));
-        clay.SetShaderParameter("chalk",village || map.Landmark!=null ? 1f : .57f);
+        clay.SetShaderParameter("chalk",Math.Min(1,map.Landscape.ChalkExposure+.12f));
         int shapes = impacts.Length>0 ? Bowls.Length : ImpactShapes;
         // In the overview hundreds of small static crater batches would be
         // visible at once. Pack the same transforms in larger regions there.
         // Rims made during the battle still have a single mutable set of slots.
         if (craters.Count>=256)
         {
+            if (map.IsVerdun) rimClay=clay;
             root.AddChild(localRims=new Node3D());
             root.AddChild(distantRims=new Node3D { Visible=false });
         }
@@ -183,11 +187,8 @@ internal sealed partial class Landscape
             BuildGardens(root);
             BuildDebris(root,clay);
         }
-        if (impacts.Length>0)
-        {
-            BuildForefield(root,clay);
-            BuildApron(root,clay);
-        }
+        if (impacts.Length>0) BuildForefield(root,clay);
+        if (boardedSites.Count>0) BuildApron(root,clay);
         if (map.Landmark is { Center: var center })
         {
             var origin = new Vector3(center.X,map.Elevation(center),center.Y);
@@ -213,11 +214,21 @@ internal sealed partial class Landscape
                 continue;
             }
             var random = new Random(cell.X*761+cell.Y*373);
-            int style = snags.Contains(cell) ? 7 : map.IsVerdun ? 7+random.Next(2) : map.HasTracks && random.Next(4)!=0 ? 4 : random.Next(village ? 4 : 3);
+            int style = snags.Contains(cell) ? 13 : map.IsVerdun ? 7+random.Next(2) : random.Next(village ? 4 : 3);
+            if (parcels.GetValueOrDefault(cell) is { Kind: GroundCover.Grove } wood)
+                style=TreeStyle(wood,random);
             float width = .81f+random.NextSingle()*.29f;
             float height = .79f+random.NextSingle()*.34f;
-            // The canopy stays inside one tile and below the unit badges.
+            // Low broken wood beside the ladders leaves the rungs visible
+            // from either side. Tall crowns are rooted only on blocked cells.
             if (map.HasTracks && style<4) { height *= .49f; width *= .55f; }
+            if (style>=9)
+            {
+                height*=.78f;
+                width*=.83f;
+                if (Board.Cardinal(cell).Any(map.Board.Ladders.Contains))
+                    (style,width,height)=(13,.63f,.44f);
+            }
             var basis = new Basis(Vector3.Up,random.NextSingle()*Mathf.Tau)
                 .ScaledLocal(new(width,height,width));
             float tint = .75f+.41f*random.NextSingle();
@@ -239,20 +250,42 @@ internal sealed partial class Landscape
         scenery.Add((prefix,meshes,batches));
     }
 
+    // At a given orthographic span the projected height is proportional
+    // to mesh size. Keep the outline and the narrow rungs at play zoom.
+    internal static bool Landmark(string prefix) =>
+        prefix is "FirL" or "BeechL" or "Garden0L" or "Garden1L" or "Garden2L" or "Garden3L"
+            or "LochnagarL" or "Ladder" or "Lining" or "LiningPatch" or "TrenchCrate" or "Revetment"
+            or "Scope" or "FieldPhone" or "AmmoNiche" || prefix.StartsWith("Tree",StringComparison.Ordinal);
+
     private void DetailScenery(float span)
     {
         if (localRims!=null && distantRims!=null)
         {
+            // At overview scale most individual clods cover less than a
+            // pixel. Sink them into the bowl before culling both batches.
+            // The crater, its raised lip, water and damage remain in the mesh.
+            float fade=reduced && rimClay!=null ? Mathf.SmoothStep(60,Overview.MinimumSpan,span) : 0;
+            if (fade!=buried)
+            {
+                rimClay!.SetShaderParameter("burial",.32f*fade);
+                buried=fade;
+            }
             localRims.Visible=span<60;
-            distantRims.Visible=span>=60;
+            distantRims.Visible=span>=60 && fade<1;
+            newRims.Visible=fade<1;
         }
         int level = (int)FigureMesh.Detail(span);
-        if (level==sceneryLevel) return;
-        foreach (var (_,meshes,batches) in scenery)
-        foreach (var batch in batches)
-            batch.Mesh = meshes[level];
+        int large=(int)FigureMesh.LandmarkDetail(span);
+        if (level==sceneryLevel && large==landmarkLevel) return;
+        foreach (var (prefix,meshes,batches) in scenery)
+        {
+            bool important=Landmark(prefix);
+            if (important ? large==landmarkLevel : level==sceneryLevel) continue;
+            foreach (var batch in batches) batch.Mesh=meshes[important ? large : level];
+        }
         foreach (var shelter in shelters.Values)
-            shelter.Mesh = doorways[level];
+            shelter.Mesh = doorways[large];
         sceneryLevel = level;
+        landmarkLevel = large;
     }
 }

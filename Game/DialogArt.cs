@@ -8,7 +8,8 @@ using Motif = TitleScreen.Motif;
 internal sealed class DialogArt
 {
     internal static readonly Color Ink=new("14181c"), Gold=new("e8bd7c");
-    internal readonly Font Heading=new SystemFont { FontNames=["Baskerville","Iowan Old Style","Georgia"],FontWeight=600 };
+    private Font? heading;
+    internal Font Heading => heading??=new SystemFont { FontNames=["Baskerville","Iowan Old Style","Georgia"],FontWeight=600 };
     internal Texture2D? Texture { get; private set; }
     private Motif picture;
     private Side army;

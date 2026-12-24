@@ -4,6 +4,7 @@ render_mode cull_disabled;
 #include "res://Grain.gdshaderinc"
 
 #include "res://Fields.gdshaderinc"
+#include "res://Outskirts.gdshaderinc"
 uniform vec2 extent;
 uniform vec4 field_area = vec4(0.,0.,1.,1.);
 uniform sampler2D drift : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -74,7 +75,8 @@ void fragment() {
         colour = mix(colour,clay*(1.3+.6*powder),.6*ejecta);
         colour *= 1.-.33*smoothstep(.55,.95,shot);
         vec2 edge = abs(p+.5-extent*.5)-extent*.5;
-        float rim = smoothstep(.0,1.24,max(edge.x,edge.y));
+        float border=max(edge.x,edge.y);
+        float rim = .74*smoothstep(-.04,.43,border)+.26*smoothstep(.43,4.,border);
         if (shaped) {
             float drift_mask=texture(plots,(p+.5)/extent).b;
             colour*=mix(vec3(1.),slope_light(shoulder),.69);
@@ -82,6 +84,7 @@ void fragment() {
             colour=mix(colour,vec3(.22,.29,.34),wheel*road*.35);
         }
         ALBEDO = mix(colour*sky,vec3(.46,.51,.56),front_weather.w*(.08+.16*(1.-shoulder.r)))*(1.-.79*rim);
+        ALBEDO+=vec3(.16,.131,.086)*(1.-smoothstep(.0,max(.016,.54*px),abs(border)));
 
         vec2 slope = mix((snow.rg-.5)*1.42+(crust.rg-.5)*.91,(rock.rg-.5)*1.47,stone);
         float dirt = max(max(road,earth),max(path*.44,forest*.63));
@@ -90,5 +93,11 @@ void fragment() {
         float depth = powder+.29*lip-.71*wheel-.23*shot+.32*stone+.08*grit;
         NORMAL = normalize(NORMAL+bump*(.31+.69*close)+vec3(-dFdx(depth),dFdy(depth),0.)*close*.54);
         ROUGHNESS = clamp(.89-.15*path-.22*stone-.13*dirt-.29*wheel+.082*(crust.b-.5),.32,.96);
+        if (shaped && border>1.8) {
+            float fade=smoothstep(1.8,4.4,border);
+            ALBEDO*=1.-fade;
+            SPECULAR=.5*(1.-fade);
+            EMISSION=fade*distant_field(drift,p,sky,0.,true,false);
+        }
     }
 }

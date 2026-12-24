@@ -378,7 +378,8 @@ internal sealed partial class Troops
             Settle(delta);
         }
         UpdateFires(view,zoom);
-        UpdateBuildings(view, detail);
+        UpdateRoofSmoke(view,detail);
+        UpdateBuildings(view,FigureMesh.LandmarkDetail(zoom));
         if (view.Map.IsVerdun) UpdateForts(view,detail);
         foreach (var piece in view.Own)
             Place(piece);

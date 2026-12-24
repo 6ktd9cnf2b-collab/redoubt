@@ -17,7 +17,8 @@ vec3 cultivate(vec3 base,vec2 p,vec2 extent,float clear,float grain,float noise,
     vec2 cell=p+.5+.19*(vec2(noise,grain)-.5);
     vec4 spec=texture(plots,cell/extent);
     int id=int(round(spec.r*255.));
-    if (id==0) return base;
+    // Grove, chalk and scars share a filtered transition in Ground.
+    if (id==0 || (id>=6 && id<=8)) return base;
     float a=spec.g*6.283185;
     vec2 across=vec2(-sin(a),cos(a));
     float size=max(.15,spec.a*4.);
@@ -37,8 +38,6 @@ vec3 cultivate(vec3 base,vec2 p,vec2 extent,float clear,float grain,float noise,
         ridge=lines*quality*clear;
         dye=id==4 ? vec3(.95,.61,.43) : (id==3 ? vec3(1.94,1.53,.62) : vec3(1.04,1.39,.51));
         dye*=1.+lines*(id==4 ? 1.06 : .55)+.23*(row.g-.5);
-    } else if (id==5 || id==6) dye=vec3(.60,.88,.57);
-    else if (id==7) dye=vec3(1.65,1.54,1.41);
-    else if (id==8) dye=vec3(.90,.73,.60);
+    } else if (id==5) dye=vec3(.60,.88,.57);
     return base*mix(vec3(1.),dye,clamp(clear*quality,0.,1.));
 }

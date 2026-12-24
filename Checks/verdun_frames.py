@@ -1,4 +1,4 @@
-"""Repeat signed fullscreen runs. Keep reporting and compression outside the game."""
+"""Repeat signed Metal runs. Keep offscreen and fullscreen measurements separate."""
 import argparse
 import csv
 import gzip
@@ -22,6 +22,8 @@ SCENES = {
     "lang": ["--rundfahrt", "--verdun-feuer", "--dauerlauf"],
 }
 SIDES = ("Blue", "Gold")
+OFFSCREEN = ["--headless", "--rendering-method", "forward_plus", "--rendering-driver", "metal",
+             "--windowed", "--resolution", "3456x2168"]
 SAVES = (Path.home() / "Library/Containers/org.redoubt.game/Data/Library/Application Support"
          / "Godot/app_userdata/Redoubt/Verdun-Test")
 KEYS = ["Stand", "Szene", "Seite", "Lauf"]
@@ -45,9 +47,14 @@ def measure(args):
             for side in SIDES:
                 log = dest / f"{scene}-{side}-{iteration}.log"
                 if log.exists():
-                    raise FileExistsError(log)
+                    if not args.resume:
+                        raise FileExistsError(log)
+                    read(log, scene, side, args.offscreen, args.native)
+                    print(f"Bereits geprüft {log}", flush=True)
+                    continue
                 rate = 30 if scene == "spar" else 60
-                cmd = [args.app / "Contents/MacOS/Redoubt", "--fullscreen", "--max-fps", str(rate),
+                display = OFFSCREEN if args.offscreen else ["--fullscreen"]
+                cmd = [args.app / "Contents/MacOS/Redoubt", *display, "--max-fps", str(rate),
                        "--", "--benchmark", "--verdun", "--front", "--vergleich", "--spielrate",
                        "--bildfolge", *SCENES[scene]]
                 if side == "Gold":
@@ -57,21 +64,23 @@ def measure(args):
                 with log.open("x") as output:
                     print(log, flush=True)
                     subprocess.run(cmd, check=True, stdout=output, stderr=subprocess.STDOUT, timeout=520)
-                d, _, trace = read(log, scene, side)
-                if args.native and any(float(row[6]) != 1 for row in trace):
-                    raise ValueError(f"Native Kontrolle skaliert {log}")
+                d, _, _ = read(log, scene, side, args.offscreen, args.native)
                 print(f"{d['fps']:.2f} FPS, GPU {d['gpu']:.2f} ms, ≥25 ms {d['atLeast25']}", flush=True)
 
 
-def read(path, scene, side):
+def read(path, scene, side, offscreen=False, native=False):
     lines = path.read_text().splitlines()
     d, = [json.loads(x[11:]) for x in lines if x.startswith("FRONTDATEN ")]
     start, = [x.split()[1:] for x in lines if x.startswith("STARTBILD ")]
     trace = [line[5:].split(",") for line in lines if line.startswith("BILD ")]
     length = 7200 if scene == "lang" else 240 if scene == "spar" else 480
     expected_zoom = 2 if scene in ("spaet", "nah") else 10
+    mode = "Windowed" if offscreen else "Fullscreen"
+    headless = ["BILDPRÜFUNG headless · (3456, 2168)"] if offscreen else []
+    outputs = [f"BILDAUSGABE {mode} (3456, 2168)"] * 2
     if not (any("Metal" in x and "Forward+" in x for x in lines)
-            and lines.count("BILDAUSGABE Fullscreen (3456, 2168)") == 2
+            and [x for x in lines if x.startswith("BILDPRÜFUNG ")] == headless
+            and [x for x in lines if x.startswith("BILDAUSGABE ")] == outputs
             and d["width"] == 3456 and d["height"] == 2168 and d["map"] == "Verdun"
             and d["side"] == side and d["fixedClock"] and d["omit"] == "nichts"
             and d["tour"] == (scene in ("fahrt", "lang")) and d["late"] == (scene == "spaet")
@@ -79,27 +88,55 @@ def read(path, scene, side):
             and d["seed"] == (1916 if d["late"] else 23061916)
             and (d["zoom"] >= 90 if scene == "gesamt" else d["zoom"] == expected_zoom)
             and d["tick"] - d["start"] == (480 if scene == "lang" else 32)
-            and len(trace) == d["lead"] + length and all(len(row) == len(TRACE)-1 for row in trace)
+            and d["lead"] == 55 and len(trace) == d["lead"] + length
+            and all(len(row) == len(TRACE)-1 for row in trace)
             and (d["peakBlasts"] > 0 if d["late"] else d["force"] == 48)):
         raise ValueError(f"Unvollständige Messung {path}")
+    if native and any(float(row[6]) != 1 for row in trace):
+        raise ValueError(f"Native Kontrolle skaliert {path}")
     return d, start, trace
 
 
-def compare(reference, current, out):
+def compare(reference, current, paths, out, mode):
     """Keep #285 and the immediate predecessor separately comparable."""
+    series = ("adaptiv", "lang", "nativ")
     with reference.open() as file:
-        rows = {(r["Szene"], r["Seite"]): r for r in csv.DictReader(file) if r["Stand"] == "adaptiv"}
+        rows = {(r["Stand"], r["Szene"], r["Seite"]): r for r in csv.DictReader(file)}
+    frames = reference.with_name("Bilder.csv.gz")
+    if frames.is_file():
+        # Within a series all repetitions already share a path. Check the
+        # full pre-roll, camera and simulation against the previous series.
+        counts = {}
+        with gzip.open(frames, "rt") as file:
+            for frame in csv.DictReader(file):
+                key = frame["Szene"], frame["Seite"]
+                name = frame["Stand"]
+                if key not in paths or name not in series:
+                    continue
+                trace = paths[key][1]
+                run = name, *key, frame["Lauf"]
+                position = counts.get(run, 0)
+                counts[run] = position + 1
+                expected = (int(frame["Bild"]), [frame[k] for k in TRACE[1:5]], frame["Explosionen"])
+                if position >= len(trace) or trace[position] != expected:
+                    raise ValueError(f"Abweichender Ablauf {key} in Bild {frame['Bild']} gegenüber {frames}")
+        for (name, scene, side), row in rows.items():
+            if name in series and (scene, side) in paths:
+                lengths = [n for k, n in counts.items() if k[:3] == (name, scene, side)]
+                if lengths != [len(paths[scene, side][1])] * int(row["Anzahl"]):
+                    raise ValueError(f"Unvollständige Bildfolge {name} {scene} {side} in {frames}")
     for (name, scene, side), d in current.items():
-        if name != "adaptiv" or scene == "lang":
+        if name not in series:
             continue
-        previous = rows[scene, side]
+        previous = rows[name, scene, side]
         if any(float(previous[k]) != d[k] for k in ("seed", "start", "tick", "force", "images")):
             raise ValueError(f"Geänderte Testszene {scene} {side} gegenüber {reference}")
-        out.writerow([str(reference), scene, side,
+        out.writerow([str(reference), previous.get("Ausgabe", "Vollbild"), name, scene, side, mode,
                       *(round(round(d[k], 4)-float(previous[k]), 4) for k in DIFF)])
 
 
-DIFF = ["fps", "p95", "p99", "atLeast25", "gpu", "cpu", "rssMiB", "mean3D"]
+DIFF = ["fps", "median", "p95", "p99", "longest", "atLeast25", "gpu", "cpu", "rssMiB",
+        "mean3D", "StartMs", "StartMiB"]
 
 
 def goal(scene, row):
@@ -124,6 +161,7 @@ def segment(writer, key, label, rows):
 def report(args):
     dest = args.dest
     dest.mkdir(parents=True, exist_ok=True)
+    mode = "Fensterlos" if args.offscreen else "Vollbild"
     paths = {}
     groups = {}
     keys = "images fps median p95 p99 longest atLeast25 cpu renderCpu gpu rssMiB".split()
@@ -135,20 +173,20 @@ def report(args):
             gzip.GzipFile(dest / "Bilder.csv.gz", "w", mtime=0) as raw, \
             io.TextIOWrapper(raw, encoding="utf-8") as data:
         runs, sections, frames = (csv.writer(f, lineterminator="\n") for f in (results, parts, data))
-        runs.writerow([*KEYS, *fields, "Ziel"])
-        sections.writerow([*KEYS, "Abschnitt", *keys[:7], "gpu"])
-        frames.writerow([*KEYS, *TRACE])
+        runs.writerow([*KEYS, "Ausgabe", *fields, "Ziel"])
+        sections.writerow([*KEYS, "Ausgabe", "Abschnitt", *keys[:7], "gpu"])
+        frames.writerow([*KEYS, "Ausgabe", *TRACE])
         for name in args.names:
             logs = sorted((args.logs / name).glob("*.log"))
             if not logs:
                 raise ValueError(f"Keine Läufe für {name}")
             for log in logs:
                 scene, side, iteration = log.stem.split("-")
-                key = (name, scene, side, int(iteration))
-                d, start, trace = read(log, scene, side)
+                key = (name, scene, side, int(iteration), mode)
+                d, start, trace = read(log, scene, side, args.offscreen, name == "nativ")
                 lead = d["lead"]
                 rows = trace[lead:]
-                path = (d["seed"], [(r[:4], r[-1]) for r in trace])
+                path = (d["seed"], [(i, r[:4], r[-1]) for i, r in enumerate(trace, 1-lead)])
                 if paths.setdefault((scene, side), path) != path:
                     raise ValueError(f"Abweichender Ablauf {log}")
                 scale = [float(r[6]) for r in rows]
@@ -173,18 +211,18 @@ def report(args):
     medians = {}
     with (dest / "Mediane.csv").open("w") as file:
         writer = csv.writer(file, lineterminator="\n")
-        writer.writerow([*KEYS[:3], "Anzahl", *fields, "Ziel"])
+        writer.writerow([*KEYS[:3], "Anzahl", "Ausgabe", *fields, "Ziel"])
         for key, rows in groups.items():
             values = medians[key] = {k: statistics.median(d[k] for d in rows) for k in fields}
-            write(writer, (*key, len(rows)), values)
+            write(writer, (*key, len(rows), mode), values)
             if not goal(key[1], values):
                 print("Ziel verfehlt", *key)
     if args.reference:
         with (dest / "Differenzen.csv").open("w") as file:
             writer = csv.writer(file, lineterminator="\n")
-            writer.writerow(["Referenz", "Szene", "Seite", *DIFF])
+            writer.writerow(["Referenz", "Referenzausgabe", *KEYS[:3], "Ausgabe", *DIFF])
             for path in args.reference:
-                compare(path, medians, writer)
+                compare(path, medians, paths, writer, mode)
 
 
 if __name__ == "__main__":
@@ -198,11 +236,14 @@ if __name__ == "__main__":
     run.add_argument("--rounds", nargs="+", type=int, default=[1, 2, 3])
     run.add_argument("--prepare", action="store_true")
     run.add_argument("--native", action="store_true")
+    run.add_argument("--resume", action="store_true", help="Vollständige Protokolle prüfen und überspringen")
+    run.add_argument("--offscreen", action="store_true", help="Signierte fensterlose Metal-Testvorlage")
     run.set_defaults(action=measure)
     table = modes.add_parser("auswerten")
     table.add_argument("names", nargs="+")
     table.add_argument("--dest", type=Path, required=True)
     table.add_argument("--reference", type=Path, action="append")
+    table.add_argument("--offscreen", action="store_true", help="Nur fensterlose Metal-Protokolle auswerten")
     table.set_defaults(action=report)
     options = parser.parse_args()
     options.action(options)

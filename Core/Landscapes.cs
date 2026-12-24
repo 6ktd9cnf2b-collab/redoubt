@@ -9,10 +9,10 @@ internal static class Landscapes
 {
     internal static Scenery Serre => new(MapLight.Dawn,
     [
-        Area("Gehölz John",Grove,13,1,18,5),
-        Area("Gehölz Luke",Grove,13,10,18,14),
-        Area("Gehölz Mark",Grove,14,20,20,24),
-        Area("Gehölz Matthew",Grove,15,29,21,33),
+        Area("Gehölz John",Grove,13,1,18,5) with { Crown=Canopy.Tall, Gaps=[new(18,1),new(17,5)] },
+        Area("Gehölz Luke",Grove,13,10,18,14) with { Crown=Canopy.Spreading, Gaps=[new(16,10),new(16,11),new(14,14)] },
+        Area("Gehölz Mark",Grove,14,20,20,24) with { Crown=Canopy.Split, Density=.56f, Gaps=[new(17,20),new(17,21),new(17,22)] },
+        Area("Gehölz Matthew",Grove,15,29,21,33) with { Crown=Canopy.Coppiced, Gaps=[new(15,29),new(18,32),new(18,33)] },
         Area("Wiese",Pasture,0,9,7,23),
         Area("Hinterland",GreenGrain,0,24,6,34) with { Angle=.27f,Density=.68f },
         Area("Kreide",Chalk,52,4,60,29) with { Density=.49f },
@@ -30,6 +30,7 @@ internal static class Landscapes
         Group("Munition",Niche,new(20,15),new(19,21),new(18,6))
     ])
     {
+        ChalkExposure=.88f,
         Sections=[
             Line("Verbau B",Revetment,new(41,16),new(42,17),new(42,18),new(41,19),new(41,20),new(40,21),new(40,22)),
             Group("Vorrat B",Cases,new Cell(42,18)),
@@ -51,7 +52,7 @@ internal static class Landscapes
         Line("Südsaum",Margin,new(68,19),new(70,23),new(76,29)) with { Density=.36f },
         Group("Baumreste",Snag,new(23,17),new(30,3),new(37,9),new(48,27),new(32,29)),
         Label("Danger Tree",23,17,3), Label("St. John’s Road",11,12,2), Label("Y-Schlucht",68,16,3)
-    ]);
+    ]) { ChalkExposure=.68f };
 
     internal static Scenery Pozieres => new(MapLight.Ridge,
     [
@@ -67,6 +68,7 @@ internal static class Landscapes
         Label("Pozières",37,17,3),Label("Nach Albert",15,19),Label("Nach Bapaume",60,5)
     ])
     {
+        ChalkExposure=.94f,
         Sections=[
             Group("Gartenhöfe",Wall,new(34,20),new(15,4)),
             Group("Gartenbäume",OrchardTree,Somme.PozieresGardenTrees.ToArray()),
@@ -83,9 +85,9 @@ internal static class Landscapes
     [
         Area("Dorfwiese",Pasture,3,3,13,17),
         Area("Gärten",Orchard,24,2,34,8) with { Density=.8f },
-        Area("Waldrand",Grove,43,1,49,16) with { Density=.74f },
+        Area("Waldrand",Grove,43,1,49,16) with { Density=.74f, Crown=Canopy.Spreading },
         Area("Unterholz",Grove,51,1,68,16),
-        Area("Südsaum",Grove,45,21,67,34) with { Density=.78f },
+        Area("Südsaum",Grove,45,21,67,34) with { Density=.78f, Crown=Canopy.Tall },
         Area("Dorfäcker",Plough,2,26,12,34) with { Angle=.32f },
         Line("Hauptschneise",Clearing,new(23,18),new(65,18)) with { Width=1.7f },
         Line("Nordschneise",Clearing,new(50,0),new(50,18)) with { Width=1.5f },
@@ -96,7 +98,7 @@ internal static class Landscapes
         Group("Randbäume",Tree,new(41,8),new(43,15),new(44,21),new(43,25)),
         Label("Longueval",25,14,3), Label("Delville Wood",56,9,3),
         Label("Princes Street",50,18,2), Label("Rotten Row",50,29)
-    ]);
+    ]) { ChalkExposure=.60f };
 
     internal static Scenery Lochnagar => new(MapLight.Village,
     [
@@ -105,12 +107,12 @@ internal static class Landscapes
         Area("Sporn",Pasture,19,28,44,35) with { Density=.52f },
         Group("Bruchholz",Rubble,new(29,9),new(38,10),new(45,10),new(37,13),new(31,8),new(51,11)),
         Label("La Boisselle",34,6,3),Label("Lochnagar",42,20,3),Label("Sausage Valley",52,31,2)
-    ]);
+    ]) { ChalkExposure=.94f };
 
     internal static Scenery Verdun => new(MapLight.Overcast,
     [
         Area("Feuergürtel",Scar,34,36,90,52) with { Density=.64f },
-        Area("Waldreste",Grove,103,39,133,61) with { Density=.19f },
+        Area("Waldreste",Grove,103,39,133,61) with { Density=.19f, Crown=Canopy.Shattered },
         Area("Kuppen",Chalk,56,25,77,34) with { Density=.46f },
         Area("Rückhang",Pasture,44,64,70,78) with { Density=.57f },
         Area("Fortvorfeld",Scar,135,40,162,55) with { Density=.58f },

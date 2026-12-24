@@ -5,7 +5,6 @@ using System.Linq;
 
 public partial class Main
 {
-    private readonly SystemFont displayType = new() { FontNames=["Iowan Old Style","Georgia","Times"] };
     private Texture2D? alliedPrint, germanPrint;
     private static readonly Color Bronze = new("bea374"), Burnish = new("745f42");
     private void Title(string text, float x, float y, int size, Color ink, bool center=false)

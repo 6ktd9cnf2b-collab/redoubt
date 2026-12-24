@@ -6,6 +6,7 @@ shader_type spatial;
 uniform sampler2D loam : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D soil_scan : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float chalk;
+uniform float burial=0.;
 varying vec3 world;
 varying float raised;
 
@@ -15,7 +16,7 @@ void vertex() {
     // A displaced debris slot has been shrunk and moved below ground.
     // Reproject only the live instances onto the current height field.
     if (MODEL_MATRIX[1].y>.01) {
-        world.y = ground_at(world.xz)+raised;
+        world.y = ground_at(world.xz)+raised-burial;
         VERTEX.y = world.y - MODEL_MATRIX[3].y;
     }
 }

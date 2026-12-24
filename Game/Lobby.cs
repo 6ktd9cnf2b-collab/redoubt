@@ -21,6 +21,7 @@ public partial class Lobby : Control
         Map==Somme.TrenchMaps[0] ? trenchPreviews[0] : Map==Somme.TrenchMaps[1] ? trenchPreviews[1] : previews[location];
     private readonly Control panel = new() { Size = new Vector2(1280, 800) };
     private readonly TitleScreen title=new() { Visible=false };
+    private FieldFonts? fieldFonts;
     private readonly Color ink = new("202b2b");
     private readonly Color paper = new("e1d3b1");
     private readonly Color accent = new("e8bb73");
@@ -715,7 +716,7 @@ public partial class Lobby : Control
         bool verdun=verdunBenchmark || saved!=null || (connection!=null ? connection.Settings.Map.IsVerdun :
             !journalMode && lesson==null && comparison==null && Map.IsVerdun);
         game = new Main { CameraShake=cameraShake && !stress && !verdunBenchmark, Connection=connection, Comparison=comparison,
-            DisplayFps=limitFrames ? activeFps : 0,
+            Fonts=fieldFonts??=new(), DisplayFps=limitFrames ? activeFps : 0,
             Variants=saved?.Match.Options ?? connection?.Settings.Options ?? lesson?.Options ??
                 (journalMode || comparison!=null ? StandardRules : MatchRules),
             Location = verdun ? Verdun.Map : stress && flags.Contains("--grossversuch") ? LargeTrial.Terrain() :

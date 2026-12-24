@@ -13,6 +13,10 @@ void fragment() {
     vec2 ground=textureLod(surface,UV,0.).rg;
     vec2 world=p+plane[2].xz*ground.x;
     float mask=textureLod(live,(world+.5)/size,0.).r;
+    // A changed edge tile must not extend into the cached hinterland
+    // when the sampler clamps UVs to the board.
+    vec2 edge=abs(world+.5-size*.5)-size*.5;
+    mask*=1.-smoothstep(.2,1.4,max(edge.x,edge.y));
     float cloud=cloud_gap(world,front_weather.z);
     vec3 a=textureLod(shade,UV,0.).rgb;
     vec3 b=textureLod(sun,UV,0.).rgb;

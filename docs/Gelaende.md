@@ -4,6 +4,47 @@
 
 Die ergänzende [Wiesentextur](../Game/Meadow.png) entstand am 14. Dezember 2026 mit ImageGen aus dem unten dokumentierten Text ohne Bildvorlage. Die Datei enthält 1254 × 1254 Pixel. Beide Texturen, die selbst modellierten Pflanzen und die Vorschaubilder aus dem Spiel werden mit Redoubt unter der [MIT-Lizenz](../LICENSE) weitergegeben.
 
+## Gehölze, Grasnarbe und Hinterland
+
+Alle neuen Geometrien und Oberflächen für [#286](https://github.com/dr-dimitri/redoubt/issues/286)
+sind eigene Arbeiten für Redoubt (dr-dimitri, 2026). Für die folgenden Dateien,
+ihre Godot-Importe und die [Spielaufnahmen](Landkarten.md#serre-im-spielzoom)
+gilt die [MIT-Lizenz](../LICENSE). Die Blender-Skripte können gemäß ihrem
+Dateikopf auch unter GPL-3.0-or-later verwendet werden. Historische Bilder
+dienten nur zur Recherche. Weder Texturfotos noch Fremdmodelle flossen in
+die neuen Dateien ein.
+
+| Quelle und Ausgabe | Inhalt und Verwendung |
+| --- | --- |
+| [canopy.py](../art/canopy.py) → [Canopy.glb](../Game/Workshop/Canopy.glb) | Fünf Baumformen von `Tree9L` bis `Tree13L`, gebogene Gräser `RushL` und ein normierter Geländestreifen `Hinterland`. In den drei Detailstufen teilen die Bäume Stamm, Gabeln und Ansatzpunkte. Blattfalten, Randlicht und der Schatten am Stiel sind im Netz und den Vertexfarben angelegt. |
+| [bake.py](../art/bake.py) → [CutSod.png](../Game/Workshop/CutSod.png) | Cycles projiziert das Relief von Erdschollen, Wurzeln und Bruchkanten auf 1.024 × 1.024 Pixel. Rot und Grün speichern vorzeichenbehaftete Neigungen, Blau die Höhe. Der Boden nutzt dieselbe Struktur für Farbe, Glanz und Normalen. |
+
+Die [Geländemodelle](../Game/TerrainModels.cs) teilen sich je Modell und
+Region ein MultiMesh. Bei orthografischer Projektion bestimmt die
+Bildhöhe in Feldern die sichtbare Größe. Kronen, Leitern, Verschalung,
+Unterstände, Gartenmauern und Häuser behalten die mittlere Stufe bei
+Zoom 10. Für sie gelten die bisherigen Schaltschwellen geteilt durch 0,65.
+Einzelne Halme und Trichterränder wechseln weiter bei 3,8 und 10.
+Der Aushub folgt der jeweiligen Grabenlinie. Schräg gestreckte Trichter
+verwenden dieselbe Transformation für Boden und Rand.
+
+Vier [Randstreifen](../Game/Hinterland.cs) schließen an das Höhenfeld an.
+Die äußeren Bäume werfen keine Schatten. In der ruhenden Verdun-Übersicht
+genügen die beiden vorberechneten Lichtansichten für das Hinterland.
+Der [Shader](../Game/Outskirts.gdshaderinc) mischt den äußeren Boden
+bereits vor der Naht in die dichte Oberfläche. Die feine Grenzlinie liegt
+eine halbe Zelle jenseits der letzten spielbaren Feldmitte.
+
+Die folgenden Befehle laufen vom Projektverzeichnis aus. Der zweite
+erzeugt die Modellansicht in `build/blender/Canopy.png`. Der dritte
+berechnet nur die hier beschriebene Kachel.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python art/canopy.py
+blender -b --factory-startup --python-exit-code 1 --python art/render.py -- Canopy
+blender -b --factory-startup --python-exit-code 1 --python-expr "import sys; sys.path.insert(0,'art'); sys.dont_write_bytecode=True; from bake import bake; bake('CutSod',1024)"
+```
+
 ## Graben C in Pozières
 
 Die [Startansicht](screenshots/spiel/pozieres-start.webp) zeigt das ganze

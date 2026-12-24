@@ -3,14 +3,18 @@ render_mode cull_disabled;
 #include "res://GroundScans.gdshaderinc"
 
 #include "res://Fields.gdshaderinc"
+#include "res://Outskirts.gdshaderinc"
 uniform vec2 extent;
 uniform sampler2D relief : repeat_disable, filter_linear;
 uniform vec2 relief_offset;
 uniform bool reuse_relief;
 uniform sampler2D loam : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D sward : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D cut_sod : repeat_enable, filter_linear_mipmap;
+uniform sampler2D cover_map : repeat_disable, filter_linear;
 uniform sampler2D scorch : repeat_disable, filter_linear;
 uniform float chalk;
+uniform bool scarred;
 uniform vec4 mine;
 uniform vec2 torn_centre=vec2(-100.);
 uniform vec2 cart_start=vec2(-100.);
@@ -19,6 +23,7 @@ varying vec3 world;
 varying vec3 sky;
 varying vec3 pattern;
 varying float forefield;
+varying vec4 cover;
 
 void vertex() {
     world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -26,6 +31,7 @@ void vertex() {
     shoulder = textureLod(landform,(world.xz+.5)/extent,0.);
     sky = landscape_light(world.xz,CAMERA_VISIBLE_LAYERS);
     pattern = vec3(field_noise(world.xz * .41),field_noise(world.xz * 1.25),field_noise(world.xz * 2.2));
+    cover=textureLod(cover_map,(world.xz+.5+(pattern.yz-.5)*.84)/extent,0.);
     // Broaden the torn ground across the approach. Keep both ends
     // of the scar soft and stop short of the road and the garden wall.
     forefield = 0.;
@@ -71,6 +77,14 @@ void fragment() {
         vec3 scan = earth_scan(p,other,patch);
         vec3 field = grass_scan(p,other,patch);
         vec3 thatch = texture(sward,p*1.31+pattern.xy*.082).rgb;
+        // The large, wind-torn seams turn across the angle of the fine scans.
+        // Use the same relief for chalk chips, roughness and normal response.
+        vec3 sod = texture(cut_sod,other*.38+pattern.xy*.074+pattern.yz*.027).rgb;
+        float seam=sod.b-.5;
+        float broken=smoothstep(.15,.83,cover.g+(pattern.z-.5)*.47+seam*.69);
+        float trench=smoothstep(.02,.84,UV.y+.12*(grain-.5));
+        float exposed_clay=max(broken,trench);
+        grass*=1.-.86*exposed_clay;
         float luma = hit ? mix(saved.r,saved.g,grass) : brightness(mix(scan,field,grass));
         vec3 soil;
         float rut = 0.;
@@ -151,16 +165,16 @@ void fragment() {
                 float flake = surface_noise(p*15.3+drag.yx*.86);
                 float bed = .44*tear+.23*flake+.23*pattern.y+.10*grain;
                 float turned = smoothstep(.42,.675,bed+.17*(earth-.5)+.16*mud);
-                float sod = smoothstep(.27,.75,thatch.b+.52*(flake-.5));
+                float roots = smoothstep(.27,.75,thatch.b+.52*(flake-.5));
                 vec3 torn = mix(vec3(.037,.022,.015)+scan*.46,vec3(.134,.084,.047)+scan,grain);
                 torn *= .63+.51*flake+.39*grain;
                 float chips = smoothstep(.66,.88,grain+.25*(flake-.5));
                 torn += vec3(.38,.32,.239)*chips*(.23+.72*spoil);
                 float cut = area*turned;
-                soil *= 1.+area*((sod-.51)*.85+(flake-.5)*.49);
+                soil *= 1.+area*((roots-.51)*.85+(flake-.5)*.49);
                 soil = mix(soil,torn,cut*(.87-.46*spoil));
                 grass *= 1.-cut;
-                furrow = area*(.66*(sod-.46)-.42*turned+1.23*(grain-.48)+.57*(flake-.5));
+                furrow = area*(.66*(roots-.46)-.42*turned+1.23*(grain-.48)+.57*(flake-.5));
             }
             soil *= 1.-.35*trail;
         } else {
@@ -169,17 +183,35 @@ void fragment() {
             turf *= 1.+(thatch.b-.5)*fine*1.22;
             soil = mix(soil, turf, grass);
             // A common distance field for both lanes of the main road and the byways.
-            float track = (pattern.y - .5) * .083;
-            rut = 1.0 - smoothstep(.01, .072, abs(UV.x + track - .194));
+            float track = (pattern.y - .5) * .057 + seam*.047;
+            float wheel = abs(UV.x + track - .194);
+            rut = 1.0 - smoothstep(.01, .067+min(.048,footprint*.63),wheel);
             float road = smoothstep(.22, .72, COLOR.r + (earth - 0.5) * 0.75);
-            soil = mix(soil, (vec3(.219, .168, .112) + scan * .86) * (1.0 - .44 * rut), road);
+            float lip=1.-smoothstep(.0,.045,abs(wheel-.077));
+            float streak=smoothstep(.21,.82,pattern.y+.57*seam);
+            vec3 bed=(vec3(.146,.096,.061)+scan*1.04)*(1.+.26*lip+.32*seam);
+            bed*=1.-rut*(.4+.34*streak);
+            soil = mix(soil,bed,road);
             rut *= road;
-            wet = smoothstep(.10,.59,COLOR.b+.17*(grain-.5));
+            wet = max(smoothstep(.10,.59,COLOR.b+.17*(grain-.5)),rut*streak);
             soil = mix(soil, (vec3(.018, .013, .012) + scan * .72)*(1.-wet*.41), mud * .94);
             spoil = smoothstep(.4,.96,UV.y + (grain-.52)*.69 + (earth-.52)*1.62);
             soil = mix(soil,vec3(.324,.267,.198)+scan*1.39,spoil*chalk*(.46+.47*patch));
             soil *= 1. - .27*trail;
         }
+        float torn = exposed_clay*(1.-COLOR.r)*(1.-COLOR.b);
+        float damp=cover.a*(.46+.47*pattern.y)*(1.-COLOR.b);
+        float pressed=max(trail,max(rut,mud*.67));
+        wet=max(wet,clamp(damp*(1.-grass*.68)+pressed*(.32-.42*seam),0.,1.));
+        vec3 loam_tone=mix(vec3(.139,.086,.049),vec3(.036,.024,.021),wet);
+        float cleft=smoothstep(-.31,-.06,seam+.19*(grain-.5));
+        soil=mix(soil,loam_tone*(.56+.61*cleft)+scan*.59,torn*(.27+.54*(1.-cleft)));
+        float flakes=smoothstep(.64,.95,grain+seam*.51+.21*(patch-.5));
+        float dust=clamp(.65*cover.b+.64*trench+.38*broken,0.,1.)*(1.-wet)*chalk;
+        soil+=vec3(.34,.296,.232)*dust*(.17+.77*flakes);
+        soil*=mix(vec3(1.),vec3(.49,.71,.65),damp);
+        soil*=mix(vec3(1.),vec3(.59,.79,.51),cover.r*(1.-mud));
+        soil*=1.+seam*(.37+.71*torn)-.18*pressed*(1.-cleft);
         float mark = wear.r;
         float strike = smoothstep(.09,.64,mark * (.74+earth*.57));
         soil = mix(soil, (.21 + (1.-mark)*.92)*scan + vec3(.009,.009,.008), strike);
@@ -254,7 +286,7 @@ void fragment() {
         }
         vec2 margin = abs(p + .5 - extent * .5) - extent * .5;
         float border = max(margin.x, margin.y);
-        float light = 1.0 - 0.77 * smoothstep(0.0, 1.28, border);
+        float light = 1.0 - .52*smoothstep(-.04,.43,border) - .16*smoothstep(.43,4.,border);
         float plough=0.;
         if (shaped) {
             float clear=(1.-max(max(mud,COLOR.r*.84),max(mark,trail)))*(1.-puddle);
@@ -267,16 +299,28 @@ void fragment() {
             soil=mix(soil,soil*.50+(scan+.19)*vec3(.92,.84,.68)*(.64+.55*grain),rim*limit*.84);
             soil*=.49+.51*rim;
         }
+        ROUGHNESS=clamp(ROUGHNESS+(.14*seam-.13*pressed-.11*damp)*(1.-puddle),.16,.98);
         vec3 lit=soil*sky*light*(1.-wear.b*.77);
+        // A thin, antialiased boundary stays at the last playable half-cell.
+        float line=max(.016,.54*footprint);
+        lit+=vec3(.17,.123,.064)*(1.-smoothstep(.0,line,abs(border)));
         ALBEDO=mix(lit,vec3(.38,.43,.48),front_weather.y*(.06+.14*(1.-shoulder.r)));
         // Screen-space slope of continuous world detail, fading before subpixel aliasing.
         float relief_detail = somme_ridge ? .31*spoil-.31*rut : .25*spoil-.19*rut;
         float grit = mix(grain*.47 + earth*1.1 + luma*2.7 + plough*.57 + relief_detail + furrow - .35*trail - 1.37*mark,
             .18*ripple,puddle);
-        vec2 slope = (mix(clay.rg,thatch.rg,grass)*2.-1.) * fine * (1.-puddle);
+        grit+=seam*(.57+torn+.29*pressed)*(1.-puddle);
+        vec2 lifted=mat2(vec2(.8,-.6),vec2(.6,.8))*(sod.rg*2.-1.);
+        vec2 slope = ((mix(clay.rg,thatch.rg,grass)*2.-1.)+lifted*(.41+.65*torn)) * fine * (1.-puddle);
         vec3 detail = mat3(VIEW_MATRIX)*vec3(slope.x,0.,slope.y);
         NORMAL = mix(NORMAL,up,puddle);
         NORMAL = normalize(NORMAL + detail*(somme_ridge ? 1.06 : .91)
             + vec3(-dFdx(grit), dFdy(grit), .0) * mix(.09, .43, fine));
+        if (shaped && border>1.8) {
+            float fade=smoothstep(1.8,4.4,border);
+            ALBEDO*=1.-fade;
+            SPECULAR=.5*(1.-fade);
+            EMISSION=fade*distant_field(cut_sod,p,sky,0.,false,scarred);
+        }
     }
 }

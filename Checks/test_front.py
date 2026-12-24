@@ -16,7 +16,7 @@ class FrontTest(unittest.TestCase):
         self.run = run.start()
         self.addCleanup(run.stop)
         self.row = dict(map="Beaumont-Hamel", width=3456, height=2168, zone="B", force=46,
-                        visible=11, zoom=10, images=480, fixedClock=True, start=582, tick=614,
+                        visible=15, zoom=10, images=480, fixedClock=True, start=781, tick=813,
                         omit="nichts", fps=60, median=16, p95=17, p99=18, step95=17,
                         cpu=6, renderCpu=0.4, gpu=15)
         self.line = "FRONT Beaumont-Hamel (3456, 2168), Graben B"
@@ -29,7 +29,7 @@ class FrontTest(unittest.TestCase):
 
     @patch("sys.stderr")
     def test_complete_run(self, _stderr):
-        self.assertEqual(self.measure(), self.row)
+        self.assertEqual(self.measure(), dict(self.row, cpuMsPerSec=360, gpuMsPerSec=900))
         self.assertEqual(self.run.call_args.kwargs["timeout"], 70)
         self.assertIn("--vergleich", self.run.call_args.args[0])
         self.assertNotIn("--max-fps", self.run.call_args.args[0])
@@ -93,7 +93,7 @@ class FrontTest(unittest.TestCase):
     def test_csv_for_both_maps(self, output, _stderr):
         runs = []
         for size in [(2880, 1800), (3456, 2168)]:
-            for name, zone, start in [("Beaumont-Hamel", "B", 582), ("Pozières", "C", 569)]:
+            for name, zone, start in [("Beaumont-Hamel", "B", 781), ("Pozières", "A", 771)]:
                 row = dict(self.row, map=name, zone=zone, start=start, tick=start+32,
                            width=size[0], height=size[1], bytes=31700, pan=False, rssMiB=865)
                 lines = f"FRONT {name} {size}, Graben {zone}\nFRONTDATEN {json.dumps(row)}\n"
@@ -101,7 +101,7 @@ class FrontTest(unittest.TestCase):
         self.run.side_effect = runs
         main()
         rows = list(csv.DictReader(io.StringIO(output.getvalue())))
-        self.assertEqual([r["zone"] for r in rows], ["B", "C", "B", "C"])
+        self.assertEqual([r["zone"] for r in rows], ["B", "A", "B", "A"])
         self.assertEqual([rows[-1][k] for k in ("capped", "pan", "fps", "bytes")],
                          ["True", "False", "60", "31700"])
         self.assertIn("--pozieres", self.run.call_args.args[0])
@@ -130,8 +130,8 @@ class FrontTest(unittest.TestCase):
             self.measure(self.line + "\n" + self.line)
 
     def test_incomplete_or_different_scene(self):
-        for change in (dict(zone="A"), dict(zone="C"), dict(force=45), dict(tick=613), dict(images=479),
-                       dict(start=583, tick=615), dict(fps=0), dict(pan=True),
+        for change in (dict(zone="A"), dict(zone="C"), dict(force=45), dict(tick=812), dict(images=479),
+                       dict(start=782, tick=814), dict(fps=0), dict(pan=True),
                        dict(zoom=5), dict(fixedClock=False), dict(fixedClock="false"),
                        dict(gpu=0), dict(p99=1)):
             with self.subTest(change=change), self.assertRaises(ValueError):

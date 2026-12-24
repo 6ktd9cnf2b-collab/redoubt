@@ -45,6 +45,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Adaptive 3D-Auflösung und Schwenks | [FieldQuality.cs](../Game/FieldQuality.cs), [GroundRelief.cs](../Game/GroundRelief.cs), [Landscape.cs](../Game/Landscape.cs) | [Qualitätsprüfung](../Game/QualityCheck.cs), [Serre und Verdun](Abnahme.md#kamerafahrt-und-bildqualität) |
 | Bildzeiten und späte Verdun-Partie | [FrontTrace.cs](../Game/FrontTrace.cs), [VerdunLoad.cs](../Checks/VerdunLoad.cs) | [Messreihe](../Checks/verdun_frames.py), `--rundfahrt`, `--spaetlast`, `--dauerlauf` |
 | [Kartenprofile und Abnahme](Landkarten.md) | [Scenery.cs](../Core/Scenery.cs), [Landscapes.cs](../Core/Landscapes.cs), [Fields.cs](../Game/Fields.cs) | [LandscapeChecks.cs](../Checks/LandscapeChecks.cs), [LandscapeCheck.cs](../Game/LandscapeCheck.cs) |
+| [Bewuchs, Hinterland und Detailstufen](Gelaende.md#gehölze-grasnarbe-und-hinterland) | [canopy.py](../art/canopy.py), [TerrainModels.cs](../Game/TerrainModels.cs), [Hinterland.cs](../Game/Hinterland.cs), [Ground.gdshader](../Game/Ground.gdshader) | [BorderCheck.cs](../Game/BorderCheck.cs), [ReliefCheck.cs](../Game/ReliefCheck.cs), [DetailCheck.cs](../Game/DetailCheck.cs) |
 | Lagekarte, Sicht und Nachschub | [Topography.cs](../Game/Topography.cs), [MapLayers.cs](../Game/MapLayers.cs), [Delivery.cs](../Game/Delivery.cs) | [LayerCheck.cs](../Game/LayerCheck.cs), [DrillCheck.cs](../Game/DrillCheck.cs) |
 | Gelände, Licht und Vegetation | [Landscape.cs](../Game/Landscape.cs), [TerrainModels.cs](../Game/TerrainModels.cs), [Trenchwork.cs](../Game/Trenchwork.cs), [Main.cs](../Game/Main.cs) | [Benchmark.cs](../Game/Benchmark.cs), [Herkunft der Texturen](Gelaende.md) |
 | Blender-Modelle und Oberflächen | [workshop.py](../art/workshop.py), [scenery.py](../art/scenery.py), [works.py](../art/works.py), [landscape.py](../art/landscape.py), [bake.py](../art/bake.py), [Workshop.cs](../Game/Workshop.cs) | [DetailCheck.cs](../Game/DetailCheck.cs), [WorksCheck.cs](../Game/WorksCheck.cs), [Bildvergleich](Abnahme.md) |
@@ -1402,6 +1403,13 @@ internal static class LandscapeSample
   den leeren Hof, den Hof mit weiteren Feldtypen und wieder den leeren Hof.
   `--landkarten --alle-orte --ebenen` prüft die Bedienung und die
   sichtbaren Zustände aller Karten.
+- Mit `Crown` wählen Gehölzparzellen eine Kronenform. `Gaps` nimmt
+  Zellen aus der Parzelle aus. Das Brett behält seine festen Hindernisse.
+  `ChalkExposure` gewichtet die sichtbare Kreide zwischen 0 und 1.
+  In der [Bildprüfung](Landkarten.md#serre-im-spielzoom) erzeugt
+  `--landkarten --blickpunkte --nativ-3d` die festen Vergleichsansichten.
+  `--landkarten --randprobe --alle-orte` kontrolliert auch die Rückprojektion
+  der äußeren Felder und die Trennung von Spielfeld und Hintergrund.
 
 ### Eintrag in den Spielkatalog
 
@@ -1733,7 +1741,7 @@ mkdir -p "$ausgabe/abnahme" "$ausgabe/bilder" "$ausgabe/ausfahrten" "$ausgabe/ef
 "$app" --disable-vsync --fullscreen -- --benchmark --macbook --kompakt --front --vergleich --zuege --pozieres
 "$app" --fullscreen -- --benchmark --graeben --zoomfahrt --aufnahme="$ausgabe/bilder"
 "$app" --fullscreen -- --anzeigetest --aufnahme="$ausgabe/abnahme"
-python3 -B -m unittest Checks/test_front.py
+python3 -B -m unittest Checks/test_front.py Checks/test_verdun_frames.py
 python3 -B docs/front.py build/Redoubt.app --nativ 3456x2168 > build/front.csv
 python3 -B docs/front.py build/Redoubt.app --profil --laeufe 1 > build/profil.csv
 ```
@@ -1858,6 +1866,15 @@ Sobald die ruhende Verdun-Übersicht erstmals beide Beleuchtungsbilder
 mischt, beginnt ein neues Messfenster. So senken die einmaligen Kosten
 der beiden Aufnahmen die Auflösung einer danach günstigen Ansicht
 nicht. Die Frontmessung protokolliert diese Bilder weiterhin.
+Während die vorberechnete Übersicht bei festem Winkel und Zoom aktiv
+ist, wechselt die Darstellung erst oberhalb von 84 % zur vereinfachten
+Geometrie. Ein früherer Wechsel würde auch den günstigen Hintergrund
+verwerfen. Bei reduzierten Details sinken in Verdun die einzelnen
+Erdschollen am Trichterrand zwischen 60 und 90 Feldern Bildhöhe in den
+Boden. Die Trichter samt Wall und Wassermulde bleiben im Geländenetz.
+Der gerichtete Schattenwurf läuft zwischen 70 und 90 Feldern Bildhöhe
+weich aus. Die Verschattung durch benachbarte Flächen bleibt erhalten.
+Der Spielzoom und die native Kontrolle behalten die gerichteten Schatten.
 Erst zwölf Messfenster unter 42 % bei gleichbleibendem Winkel und Zoom
 geben wieder eine Stufe frei. Das Spieltempo bestimmt weiter `Session`.
 
@@ -1874,7 +1891,10 @@ die bisherige Projektion.
 
 Registriere feste Geländeteile mit `RegisterRegion`. Ebene 1 bleibt der
 laufenden Szene vorbehalten. Die Aufnahmen auf den Ebenen 2 und 4 dürfen
-keine Trupps oder Effekte enthalten. Markiere für neue bewegliche Objekte
+keine Trupps oder Effekte enthalten. Das unveränderliche Hinterland
+liegt auf beiden Aufnahmeebenen. Die Randmaske verhindert, dass die
+Neuzeichnung der letzten Spielzelle den Hintergrund ausblendet.
+Markiere für neue bewegliche Objekte
 auch ihre sichtbaren Schatten, Flugbahnen und Nachwirkungen in `Refresh`.
 Verwende dazu die gefilterte `BattleView` und die tatsächlich gezeigten
 Modelle. Die Markierung steuert nur die Darstellung. Prüfe beide Seiten
