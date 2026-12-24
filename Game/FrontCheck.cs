@@ -103,13 +103,19 @@ public partial class Main
         var args = OS.GetCmdlineUserArgs();
         bool platoons = args.Contains("--zuege");
         bool trenchC = args.Contains("--graben-c");
+        bool late=args.Contains("--spaetlast");
+        bool tour=args.Contains("--rundfahrt");
+        int repetitions=args.Contains("--dauerlauf") ? 15 : 1;
+        if ((late || tour || repetitions>1) && (!Location.IsVerdun || !args.Contains("--vergleich") ||
+            late && (tour || SavedSlot==null) || tour && args.Contains("--kamerafahrt")))
+            throw new ArgumentException("Verdun-Vergleich mit genau einer Kameraführung erforderlich");
         if (trenchC && (!PozieresTrenchMatch || platoons))
             throw new ArgumentException("Frontmessung an Graben C benötigt --pozieres ohne --zuege");
         int zone,force;
         if (Location.IsVerdun || args.Contains("--grossversuch") || args.Contains("--vergleichsfeld"))
         {
             zone=Location.IsVerdun ? 2 : Location.Zones.Count/2;
-            if (Location.IsVerdun)
+            if (Location.IsVerdun && !late)
             {
                 troops.CheckForts(view);
                 landscape.CheckRimBatches();
@@ -169,8 +175,8 @@ public partial class Main
                 .ThenByDescending(i=>view.Own.Concat(view.Contacts).Count(p=>p.Cell.Within(Location.Zones[i].Cell,6)))
                 .First();
         }
-        float span=args.Contains("--uebersicht") ? overview : args.Contains("--nahsicht") ? 2 : 10;
-        Center(Location.Zones[zone].Cell);
+        float span=late ? 2 : tour ? 10 : args.Contains("--uebersicht") ? overview : args.Contains("--nahsicht") ? 2 : 10;
+        if (!late) Center(Location.Zones[zone].Cell);
         camera.Size = span;
         Aim();
         briefing = false;
@@ -216,6 +222,7 @@ public partial class Main
         SetProcess(!fixedClock);
         var pose = camera.Transform;
         var startFocus = focus;
+        float startYaw=yaw;
         // Keep the 55-frame lead-in identical at 60 Hz. Compare the same
         // eight seconds of play even when the frame budgets differ.
         bool timed = args.Contains("--spielrate");
@@ -227,19 +234,29 @@ public partial class Main
             if (fixedClock) _Process(1d/hz);
             await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
             checkOutput();
-            if ((!pan && camera.Transform!=pose) || camera.Size!=span)
+            if (!tour && ((!pan && camera.Transform!=pose) || camera.Size!=span))
                 throw new Exception("Kamera während der Frontmessung verschoben");
         }
-        for (int i=0; i<45; i++)
+        var frames = new double[8*rate*repetitions];
+        const int lead=55;
+        var trace=args.Contains("--bildfolge") ? new FrameSample[lead+frames.Length] : null;
+        ulong warm=Time.GetTicksUsec();
+        for (int i=0;i<lead;i++)
+        {
+            if (i==45 && output!=null && !args.Contains("--qualitaetstest"))
+                await SaveFigures(output,$"{Location.Name}-Front");
             await DrawFrame();
-        if (output!=null)
-            await SaveFigures(output,$"{Location.Name}-Front");
-        for (int i=0; i<10; i++)
-            await DrawFrame();
-        var frames = new double[8*rate];
+            if (trace==null) continue;
+            ulong now=Time.GetTicksUsec();
+            trace[i]=Sample((now-warm)/1000d,RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport)+
+                (fieldRect.HasArea() ? RenderingServer.ViewportGetMeasuredRenderTimeCpu(field) : 0),
+                RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport)+
+                (fieldRect.HasArea() ? RenderingServer.ViewportGetMeasuredRenderTimeGpu(field) : 0));
+            warm=now;
+        }
         var steps = new List<double>();
         int start = view.Tick, tick = start;
-        int visible = 0;
+        int visible = 0, peakBlasts = 0;
         int calls=Policy.Evaluations, dispatches=Policy.Dispatches;
         double evaluation=Policy.EvaluationMs, metal=Policy.GpuMs;
         int active=sides.Sum(s=>battle.Observe(s).Own.Count(p=>p.Kind.GroundTroop()));
@@ -267,7 +284,8 @@ public partial class Main
         ulong previous = Time.GetTicksUsec();
         for (int i=0; i<frames.Length; i++)
         {
-            if (pan)
+            if (tour) Tour((i%(8*rate)+1)/(float)rate,startFocus,startYaw);
+            else if (pan)
             {
                 // Two complete passes, without changing the combat clock.
                 focus = startFocus + Vector3.Right * (2*Mathf.Sin(Mathf.Tau*(i+1)/(frames.Length/2)));
@@ -285,18 +303,21 @@ public partial class Main
             ulong now = Time.GetTicksUsec();
             frames[i] = (now-previous)/1000.0;
             previous = now;
-            gpu += RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport);
-            renderCpu += RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport);
-            if (fieldRect!=crop) throw new Exception("3D-Ausschnitt während der Messung geändert");
-            if (crop.HasArea())
-            {
-                fieldGpu += RenderingServer.ViewportGetMeasuredRenderTimeGpu(field);
-                fieldCpu += RenderingServer.ViewportGetMeasuredRenderTimeCpu(field);
-            }
+            double rootGpu=RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport);
+            double rootCpu=RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport);
+            if (!tour && fieldRect!=crop) throw new Exception("3D-Ausschnitt während der Messung geändert");
+            double childGpu=fieldRect.HasArea() ? RenderingServer.ViewportGetMeasuredRenderTimeGpu(field) : 0;
+            double childCpu=fieldRect.HasArea() ? RenderingServer.ViewportGetMeasuredRenderTimeCpu(field) : 0;
+            gpu+=rootGpu;
+            renderCpu+=rootCpu;
+            fieldGpu+=childGpu;
+            fieldCpu+=childCpu;
+            if (trace!=null) trace[lead+i]=Sample(frames[i],rootCpu+childCpu,rootGpu+childGpu);
             canvasProbe?.Sample(viewport);
             if (tick==view.Tick) continue;
             steps.Add(frames[i]);
             tick = view.Tick;
+            peakBlasts=Math.Max(peakBlasts,view.Explosions.Count);
             visible = Math.Max(visible,view.Own.Concat(view.Contacts).Count(p=>p.Kind.GroundTroop() && OnMap(Marker(p))));
         }
         double cpu = (process.TotalProcessorTime-before).TotalMilliseconds/frames.Length;
@@ -316,9 +337,9 @@ public partial class Main
         if (field.IsValid) RenderingServer.ViewportSetMeasureRenderTime(field,false);
         if (crop.HasArea() && (fieldGpu<=0 || fieldCpu<=0 || gpu<=fieldGpu || !GetWindow().Disable3D))
             throw new Exception("Unvollständige Messung von Spielfeld und Fenster");
-        if (steps.Count==0 || visible==0 || view.Finished)
+        if (steps.Count==0 || (late ? peakBlasts==0 : visible==0) || view.Finished)
             throw new Exception("Belastungsprobe ohne laufendes Gefecht");
-        if (fixedClock && (tick-start!=8*Battle.TicksPerSecond || steps.Count!=tick-start))
+        if (fixedClock && (tick-start!=repetitions*8*Battle.TicksPerSecond || steps.Count!=tick-start))
             throw new Exception($"Simulationstakt weicht ab. {tick-start} Schritte in {steps.Count} Bildern");
         if (checkHud) CheckHud(frames.Length,steps.Count,meshes);
         if (gpu<=0 || renderCpu<=0 || cpu<=0)
@@ -353,13 +374,20 @@ public partial class Main
             Policy.Version, Policy.Actual, rssMiB=process.WorkingSet64/1048576d,
             images = frames.Length, fps = 1000 / frames.Average(), pan, bytes, options, canvas = canvasResult,
             median, p95, p99, step95, cpu, renderCpu, gpu,
-            longest=frames[^1], over25=frames.Count(t=>t>25),
+            longest=frames[^1], over25=frames.Count(t=>t>25), atLeast25=frames.Count(t=>t>=25),
+            tour,late,seed=battle.Seed,side=Player.ToString(),lead,peakBlasts,
             mInstructionsPerSec = PerSecond(usage.Instructions,end.Instructions),
             mCyclesPerSec = PerSecond(usage.Cycles,end.Cycles),
             energyMjPerSec = PerSecond(usage.EnergyNj,end.EnergyNj),
             fieldX=crop.Position.X, fieldY=crop.Position.Y, fieldWidth=crop.Size.X, fieldHeight=crop.Size.Y, fieldGpu, fieldCpu
         });
-        if (args.Contains("--feldtest"))
+        if (trace!=null) ReportTrace(trace);
+        if (args.Contains("--qualitaetstest"))
+        {
+            SetProcess(false);
+            await CheckQuality(output);
+        }
+        else if (args.Contains("--feldtest"))
         {
             SetProcess(false);
             await CheckFieldViewport(output);

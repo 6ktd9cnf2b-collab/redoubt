@@ -578,7 +578,7 @@ public partial class Main
         troops.Reset();
     }
 
-    private async Task MeasureRendering()
+    private async Task MeasureRendering(ulong started)
     {
         try
         {
@@ -599,7 +599,14 @@ public partial class Main
             var modeAtStart = window.Mode;
             bool idle = Practice || OS.GetCmdlineUserArgs().Contains("--leerlauf");
             for (int i = 0; i < (idle ? 4 : 92); i++)
+            {
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                if (i==0 && OS.GetCmdlineUserArgs().Contains("--bildfolge"))
+                {
+                    using var process=System.Diagnostics.Process.GetCurrentProcess();
+                    GD.Print(FormattableString.Invariant($"STARTBILD {(Time.GetTicksUsec()-started)/1000d:F3} {process.WorkingSet64/1048576d:F2}"));
+                }
+            }
             void CheckOutput()
             {
                 if (window.Size!=sizeAtStart || window.Mode!=modeAtStart)
@@ -636,7 +643,8 @@ public partial class Main
             CheckModels();
             CheckBuildings();
             CheckWorkshop();
-            CheckTrails();
+            // This probe rewinds to tick zero and assumes pristine ground.
+            if (SavedSlot==null) CheckTrails();
             var match = session.Match;
             var output = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--aufnahme="))?.Split('=', 2)[1];
             if (OS.GetCmdlineUserArgs().Contains("--graben-c") && !OS.GetCmdlineUserArgs().Contains("--front"))

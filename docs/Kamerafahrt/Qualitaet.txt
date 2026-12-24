@@ -1,0 +1,141 @@
+Serre · Metal ohne Fenster · 3456 × 2168 · Referenzbilder
+QUALITÄT Blue 2 8/12 · RGB 2,646, 35292 HUD-Punkte identisch
+QUALITÄT Blue 2 6/12 · RGB 3,157, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 2,893, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 6/12 · RGB 3,725, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,804, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 6/12 · RGB 0,931, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+QUALITÄT Gold 2 8/12 · RGB 2,530, 35292 HUD-Punkte identisch
+QUALITÄT Gold 2 6/12 · RGB 2,998, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,854, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 6/12 · RGB 3,663, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,779, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 6/12 · RGB 0,915, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold
+
+Kartenprüfung · Metal ohne Fenster · 3456 × 2168
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+
+START Verbindung-Blue,1484.6
+QUALITÄT Blue 2 8/12 · RGB 2,023, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 2,165, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,778, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+START Verbindung-Gold,741.7
+QUALITÄT Gold 2 8/12 · RGB 1,885, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,216, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,762, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold
+START Mulde-Blue,727.4
+QUALITÄT Blue 2 8/12 · RGB 1,410, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,641, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,766, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+START Mulde-Gold,700.5
+QUALITÄT Gold 2 8/12 · RGB 1,436, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,626, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,750, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold
+START Serre-Blue,840.0
+QUALITÄT Blue 2 8/12 · RGB 1,512, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,774, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,838, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+START Serre-Gold,832.6
+QUALITÄT Gold 2 8/12 · RGB 1,490, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,751, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,839, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold
+START Longueval-Blue,712.0
+QUALITÄT Blue 2 8/12 · RGB 1,379, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,744, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,861, 35292 HUD-Punkte identisch
+QUALITÄT OK Longueval Blue
+START Longueval-Gold,696.6
+QUALITÄT Gold 2 8/12 · RGB 1,521, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,604, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,842, 35292 HUD-Punkte identisch
+QUALITÄT OK Longueval Gold
+START Beaumont-Blue,653.2
+QUALITÄT Blue 2 8/12 · RGB 2,496, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,763, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,749, 35292 HUD-Punkte identisch
+QUALITÄT OK Beaumont-Hamel Blue
+START Beaumont-Gold,649.3
+QUALITÄT Gold 2 8/12 · RGB 2,259, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,740, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,689, 35292 HUD-Punkte identisch
+QUALITÄT OK Beaumont-Hamel Gold
+START Pozieres-Blue,819.4
+QUALITÄT Blue 2 8/12 · RGB 1,124, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,828, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,706, 35292 HUD-Punkte identisch
+QUALITÄT OK Pozières Blue
+START Pozieres-Gold,752.0
+QUALITÄT Gold 2 8/12 · RGB 1,180, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,855, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,676, 35292 HUD-Punkte identisch
+QUALITÄT OK Pozières Gold
+START Lochnagar-Blue,678.1
+QUALITÄT Blue 2 8/12 · RGB 2,328, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,717, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,802, 35292 HUD-Punkte identisch
+QUALITÄT OK La Boisselle Blue
+START Lochnagar-Gold,662.6
+QUALITÄT Gold 2 8/12 · RGB 2,164, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,631, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,792, 35292 HUD-Punkte identisch
+QUALITÄT OK La Boisselle Gold
+START Uschok-Blue,517.6
+QUALITÄT Blue 2 8/12 · RGB 0,462, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,192, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,034, 35292 HUD-Punkte identisch
+QUALITÄT OK Uschok-Pass Blue
+START Uschok-Gold,410.9
+QUALITÄT Gold 2 8/12 · RGB 1,237, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,254, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,984, 35292 HUD-Punkte identisch
+QUALITÄT OK Uschok-Pass Gold
+START Verdun-Blue,2447.5
+QUALITÄT Blue 2 8/12 · RGB 1,577, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 2,800, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,895, 35292 HUD-Punkte identisch
+QUALITÄT OK Verdun Blue
+START Verdun-Gold,2139.2
+QUALITÄT Gold 2 8/12 · RGB 1,120, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,697, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,972, 35292 HUD-Punkte identisch
+QUALITÄT OK Verdun Gold
+LANDKARTEN OK
+
+Verdun · Metal ohne Fenster · 3456 × 2168 · Ausschnitt gegen Vollbild · Blue
+FELD Gefecht (0, 0), (3456, 1984), RGB 0,4292, Rand 0,0000, erstes Bild 0,4292
+FELD Fahrt (0, 0), (3456, 1984), RGB 0,4292, Rand 0,0000, erstes Bild 0,4138
+FELD Eingeklappt (0, 0), (3456, 1984), RGB 0,5319, Rand 0,0083, erstes Bild 0,5109
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,4292, Rand 0,0000, erstes Bild 0,4138
+FELD Nah (0, 0), (3456, 2144), RGB 0,4390, Rand 0,3627, erstes Bild 0,4394
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,4069, Rand 0,0000, erstes Bild 1,4387
+SPIELFELD OK
+
+Verdun · Metal ohne Fenster · 3456 × 2168 · Ausschnitt gegen Vollbild · Gold
+FELD Gefecht (0, 0), (3456, 1984), RGB 0,4287, Rand 0,0000, erstes Bild 0,4287
+FELD Fahrt (0, 0), (3456, 1984), RGB 0,4286, Rand 0,0000, erstes Bild 0,4131
+FELD Eingeklappt (0, 0), (3456, 1984), RGB 0,5317, Rand 0,0083, erstes Bild 0,5102
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,4286, Rand 0,0000, erstes Bild 0,4131
+FELD Nah (0, 0), (3456, 2144), RGB 0,4389, Rand 0,3613, erstes Bild 0,4393
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,4059, Rand 0,0000, erstes Bild 1,4471
+SPIELFELD OK
+
+macOS · Wechsel zwischen Fenster und Vollbild
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+ANZEIGE Windowed (1024, 640) · MSAA Msaa2X, Bildschirm-AA Disabled, 3D-Faktor 1
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+LEERLAUF UND BEWEGUNG OK
+ANZEIGE Windowed (1024, 640) · MSAA Msaa2X, Bildschirm-AA Disabled, 3D-Faktor 1
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+ANZEIGE OK

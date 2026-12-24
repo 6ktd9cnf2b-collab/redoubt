@@ -4,7 +4,8 @@ render_mode cull_disabled;
 
 #include "res://Fields.gdshaderinc"
 uniform vec2 extent;
-uniform sampler2D relief : repeat_disable, filter_nearest;
+uniform sampler2D relief : repeat_disable, filter_linear;
+uniform vec2 relief_offset;
 uniform bool reuse_relief;
 uniform sampler2D loam : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D sward : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -50,8 +51,10 @@ void fragment() {
         // The 2D pass has no depth test. On steep, overlapping faces use
         // the live surface instead of the wrong side of a trench or crater.
         // Allow one half-float step at this height before rejecting a face.
-        vec4 saved = reuse_relief ? textureLod(relief,SCREEN_UV,0.) : vec4(0.);
-        bool hit = reuse_relief && abs(saved.a - (world.y + 8.)) < .01;
+        vec2 uv=SCREEN_UV+relief_offset;
+        bool covered = reuse_relief && all(greaterThanEqual(uv,vec2(0.))) && all(lessThan(uv,vec2(1.)));
+        vec4 saved = covered ? textureLod(relief,uv,0.) : vec4(0.);
+        bool hit = covered && saved.a!=0. && abs(saved.a - (world.y + 8.)) < .01;
         // The two noise layers in clods have a combined mean of .23.
         float lumps = hit ? saved.b : clods(p);
         float earth = pattern.z*.44 + (somme_ridge ? mix(.23,lumps,fine) : lumps) + grain*.10;

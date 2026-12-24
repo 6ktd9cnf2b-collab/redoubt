@@ -48,6 +48,7 @@ internal sealed partial class Landscape
         UpdateCraters(view.ShellCraters);
         UpdateGardens(view);
         bool reset=observer!=view.Side || view.Tick<observedTick || view.Tick==0;
+        if (reset || previous?.Weather!=view.Weather) DropRelief();
         bool dirty=false;
         if (reset)
         {

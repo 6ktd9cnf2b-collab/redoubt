@@ -93,6 +93,7 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
+        ulong started=Time.GetTicksUsec();
         var args=OS.GetCmdlineUserArgs();
         bool benchmark = args.Contains("--benchmark");
         bool scripted = benchmark || args.Any(a=>a is "--bedienung" or "--abnahme" or "--pakettest" or "--serretest" or "--gefechtstest"
@@ -222,6 +223,7 @@ public partial class Main : Node3D
             // briefing, before the first automatic save during combat.
             session.SaveVerdun(Viewpoint,DateTimeOffset.UnixEpoch);
         }
+        troops.PrepareModels(view);
         troops.Update(view, false, 0, camera.Size);
         ShowActions();
         if (SavedSlot!=null)
@@ -233,7 +235,7 @@ public partial class Main : Node3D
         if (benchmark && !args.Contains("--kontextleiste"))
         {
             actions.Hide();
-            _ = MeasureRendering();
+            _ = MeasureRendering(started);
         }
     }
 

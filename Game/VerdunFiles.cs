@@ -21,9 +21,14 @@ internal static class VerdunFiles
         return $"{(slot.Side==Side.Blue ? "FR" : "DE")} · {time:hh\\:mm\\:ss} · {slot.Saved.LocalDateTime:dd.MM.yy HH:mm}";
     }
 
-    internal static Session Read(int index,out VerdunSlot slot)
+    internal static Session Read(int index,out VerdunSlot slot) => ReadFile(PathFor(index),out slot);
+
+    internal static Session ReadLate(Side side,out VerdunSlot slot) =>
+        ReadFile(ProjectSettings.GlobalizePath($"user://Verdun-Test/Front-{side}.save"),out slot);
+
+    private static Session ReadFile(string path,out VerdunSlot slot)
     {
-        using var file=File.OpenRead(PathFor(index));
+        using var file=File.OpenRead(path);
         if (file.Length>16_777_216) throw new InvalidDataException("Datei zu groß");
         byte[] data=new byte[file.Length];
         file.ReadExactly(data);
