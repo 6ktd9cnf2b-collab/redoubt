@@ -11,6 +11,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 
 | Aufgabe | Einstieg | Gegenprobe |
 | --- | --- | --- |
+| macOS-Export und Windows-Vorschau | [Exportprofile](../Game/export_presets.cfg), [lokaler Build](../build.py), [Metal-Bibliothek](../Inference/Inference.csproj) | [Paketprüfung](../.github/release.py), [Release-Workflow](../.github/workflows/release.yml) |
 | Simulationsschritt und Bewegung | [Battle.cs](../Core/Battle.cs), [Movement.cs](../Core/Movement.cs), [Session.cs](../Core/Session.cs) | [Scenarios.cs](../Checks/Scenarios.cs), [Traffic.cs](../Checks/Traffic.cs) |
 | Sicht, Zielwahl und Gefechte | [Observation.cs](../Core/Observation.cs), [Combat.cs](../Core/Combat.cs) | [Combat.cs](../Checks/Combat.cs), [Pozieres.cs](../Checks/Pozieres.cs) |
 | Eingabe, Empfänger und Befehlsfolgen | [PlayerCommand.cs](../Core/PlayerCommand.cs), [SessionCommands.cs](../Core/SessionCommands.cs), [CommandTarget.cs](../Core/CommandTarget.cs), [OrderPlan.cs](../Core/OrderPlan.cs) | [OrderPlan.cs](../Checks/OrderPlan.cs), [DuelChecks.cs](../Checks/DuelChecks.cs) |
@@ -1604,9 +1605,13 @@ vorhandenen Ordner. Dafür braucht es ein Stereogerät und ein Spielfenster.
 
 ## Release auf GitHub
 
-Der [Workflow](../.github/workflows/release.yml) baut macOS Universal und
-Windows x64 auf getrennten GitHub-Runnern. macOS ist die regulär unterstützte
-Plattform. Für Windows gibt es zusätzlich einen Vorschau-Export.
+Der [Workflow](../.github/workflows/release.yml) baut `Redoubt-macOS-arm64.zip`
+auf einem Mac mit Apple Silicon. Die [Netzwerkprüfung](../.github/workflows/network.yml)
+nutzt ebenfalls den [ARM64-Runner `macos-26`](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+Für Windows x64 gibt es zusätzlich einen Vorschau-Export.
+Das [macOS-Profil](../Game/export_presets.cfg) legt mit
+`binary_format/architecture` die Architektur fest. Der ARM64-Export
+benötigt den [Texturimport für ETC2 und ASTC](../Game/project.godot).
 
 Die CI ermittelt das aktuelle stabile .NET-10-SDK und hält diese Version
 für den Lauf fest. [Die Paketprüfung](../.github/release.py) vergleicht
@@ -1636,7 +1641,9 @@ angefordertes Release.
    Der Aufruf `--headless -- --pakettest` startet darin drei Gefechtsmodi
    auf je zwei Karten, die fünf Somme-Missionen und alle elf freien
    Aufstellungen auf sechs Karten.
-   Auf dem Mac werden außerdem Signatur und Architekturen geprüft.
+   Auf dem Mac prüft [`verify_mac`](../build.py) die Signatur, die Rechte
+   und die einzige enthaltene .NET-Laufzeit. Die ausführbare Datei und
+   alle dynamischen Bibliotheken müssen ausschließlich arm64 enthalten.
 4. Nur der Tag-Lauf erzeugt nach beiden erfolgreichen Tests einen
    Release-Entwurf mit den ZIPs und `SHA256SUMS.txt`. Vor der Veröffentlichung
    die Grafik auf dem Mac prüfen und die Release-Hinweise um Testumfang

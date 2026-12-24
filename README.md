@@ -276,12 +276,13 @@ damit die Aufgabe gelöst, obwohl du die Partie verlierst.
 
 ## Herunterladen und spielen
 
-Wähle im [aktuellen Release](https://github.com/dr-dimitri/redoubt/releases/latest)
-das ZIP für deinen Rechner. Beide Downloads enthalten Godot und die .NET-Laufzeit.
+Unter macOS brauchst du einen Mac mit Apple Silicon. Sobald ein
+[Release](https://github.com/dr-dimitri/redoubt/releases/latest) vorliegt,
+findest du dort die ZIP-Dateien mit Godot und der .NET-Laufzeit.
 
 | Download | Start |
 | --- | --- |
-| [macOS · Apple Silicon und Intel](https://github.com/dr-dimitri/redoubt/releases/latest/download/Redoubt-macOS-Universal.zip) | ZIP entpacken, `Redoubt.app` nach **Programme** ziehen und öffnen. |
+| [macOS · Apple Silicon](https://github.com/dr-dimitri/redoubt/releases/latest/download/Redoubt-macOS-arm64.zip) | ZIP entpacken, `Redoubt.app` nach **Programme** ziehen und öffnen. |
 | [Windows · x64 (Vorschau)](https://github.com/dr-dimitri/redoubt/releases/latest/download/Redoubt-Windows-x64.zip) | **Alle extrahieren** wählen und `Redoubt.exe` im entpackten Ordner starten. Lass die übrigen Dateien und den Datenordner daneben liegen. |
 
 Die Mac-App ist lokal signiert und nicht von Apple notarisiert. Beachte beim
@@ -297,8 +298,8 @@ Für den ersten Build aus dem Quellcode brauchst du eine Internetverbindung.
 
 - **[Xcode Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools)** für den Metal-Baustein. Falls sie fehlen, führe `xcode-select --install` im Terminal aus und schließe die Installation ab.
 - **Python 3.9 oder neuer** für die Build-Skripte. Prüfe die Version mit `python3 --version`.
-- **[.NET 10 SDK](https://dotnet.microsoft.com/de-de/download/dotnet/10.0)** für macOS. Wähle unter **SDK** den Installer für **Arm64** bei Apple Silicon oder **x64** bei Intel.
-- **[Godot 4.8 .NET](https://godotengine.org/download/archive/4.8-stable/)** für macOS mit C#-Unterstützung. Entpacke `Godot_mono.app`, verschiebe sie nach **Programme** und öffne sie einmal im Finder.
+- **[.NET 10 SDK](https://dotnet.microsoft.com/de-de/download/dotnet/10.0)** für macOS. Wähle unter **SDK** den Installer für **Arm64**.
+- **[Godot 4.8 .NET](https://godotengine.org/download/archive/4.8-stable/)** für macOS auf Apple Silicon mit C#-Unterstützung. Entpacke `Godot_mono.app`, verschiebe sie nach **Programme** und öffne sie einmal im Finder.
 
 ### 2. Quellcode holen
 
@@ -341,10 +342,11 @@ Im Editor kannst du auch `Game/project.godot` importieren und mit
 Damit du Redoubt direkt im Finder starten kannst, installiere in Godot unter
 **Editor → Exportvorlagen verwalten** die [Exportvorlagen für 4.8 .NET](https://godotengine.org/download/archive/4.8-stable/).
 Führe nach Schritt 3 im Projektordner die folgenden Befehle aus.
-Das [macOS-Profil](Game/export_presets.cfg) erzeugt eine Universal-App.
+Das [macOS-Profil](Game/export_presets.cfg) erzeugt eine App für arm64.
 Das Skript entfernt vor dem Export die bisherige `build/Redoubt.app` und
 die zugehörigen Zwischenergebnisse. Es ergänzt die Angaben zur Übernahme
-bisheriger Einstellungen und prüft Signatur und Rechte beider Architekturen.
+bisheriger Einstellungen und prüft Signatur, Rechte sowie die Architektur
+der App und ihrer nativen Bibliotheken.
 
 ```sh
 GODOT="/Applications/Godot_mono.app/Contents/MacOS/Godot" python3 build.py macos

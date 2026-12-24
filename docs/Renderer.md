@@ -1,7 +1,7 @@
 # Metal-Versuche für Redoubt
 
-Der normale [macOS-Export](../README.md#eigene-app-exportieren) bleibt
-universell für Apple Silicon und Intel. Er enthält die Änderungen an der
+Der normale [macOS-Export](../README.md#eigene-app-exportieren) läuft
+auf Apple Silicon. Er enthält die Änderungen an der
 Oberfläche aus [#104](https://github.com/dr-dimitri/redoubt/issues/104)
 und rendert die Welt mit einem [SubViewport](../Game/FieldViewport.cs).
 Dafür genügt das offizielle Godot 4.8 .NET. Zum Vergleich mit der
@@ -51,9 +51,8 @@ Für den unveränderten Eigenbau beim Checkout den Elterncommit `6b1d9928d`
 verwenden. Bei der Abnahme kostete der erste Build mit zehn parallelen
 Aufträgen auf dem M2 Pro rund 150 Sekunden. Hinzu kommen Download, der
 reguläre Export und das erneute Signieren. Die lokale Ad-hoc-Signatur dient
-zum Testen. Für eine Veröffentlichung wären auch ein Intel-Template,
-Signierung, Prüfung beider Architekturen und Pflege bei jedem Engine-Wechsel
-erforderlich.
+zum Testen. Für eine Veröffentlichung müssten wir das eigene ARM64-Template
+signieren, prüfen und bei jedem Engine-Wechsel pflegen.
 
 ## Was sich am Rendern ändert
 

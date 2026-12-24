@@ -1,3 +1,18 @@
+# macOS-Export für Apple Silicon · 24. Dezember 2026
+
+Seit der Umstellung auf arm64 enthält die App eine .NET-Laufzeit.
+[`verify_mac`](../build.py) lehnte den bisherigen Universal-Export ab.
+Beim neuen Export auf dem M2 Pro meldete `lipo -archs` für die ausführbare
+Datei und alle 15 dynamischen Bibliotheken jeweils nur `arm64`. Auch die
+Architekturliste in `Info.plist` enthält ausschließlich `arm64`.
+
+Bei unverändertem Spielkern sank der Platzbedarf der App auf dem Mac
+von 560 auf 345 MiB (`du -sk`, gerundet). Das ZIP umfasste 213.015.270
+Bytes. Signatur und Rechte stimmten vor und nach dem Verpacken.
+Die entpackte App bestand den Pakettest mit .NET 10.0.16.
+Frühere Angaben zu Universal-Exporten beziehen sich auf die damals
+geprüften Versionen.
+
 # Verdun in der Gesamtansicht
 
 ## Volle Auflösung auf dem Mac

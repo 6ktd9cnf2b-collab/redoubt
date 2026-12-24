@@ -57,16 +57,22 @@ def verify_mac(app):
     expected = {"com.apple.security." + key: True for key in (
         "app-sandbox", "network.client", "network.server", "cs.allow-jit", "cs.disable-library-validation"
     )}
-    for arch in ("arm64", "x86_64"):
-        data = app / f"Contents/Resources/data_Redoubt_macos_{arch}"
-        result = subprocess.run(["codesign", "--display", "--arch", arch, "--verbose=2",
-                                 "--entitlements", "-", "--xml", app], check=True, capture_output=True)
-        if plistlib.loads(result.stdout) != expected or b"runtime)" not in result.stderr:
-            raise RuntimeError(f"Unerwartete Rechte oder fehlende Hardened Runtime auf {arch}")
-        if (data / "createdump").exists():
-            raise RuntimeError("Nicht benötigtes Diagnoseprogramm im Export")
-        for binary in (app / "Contents/MacOS/Redoubt", data / "libRedoubtMetal.dylib", data / "libcoreclr.dylib"):
-            subprocess.run(["lipo", binary, "-verify_arch", arch], check=True)
+    result = subprocess.run(["codesign", "--display", "--verbose=2", "--entitlements", "-", "--xml", app],
+                            check=True, capture_output=True)
+    if plistlib.loads(result.stdout) != expected or b"runtime)" not in result.stderr:
+        raise RuntimeError("Unerwartete Rechte oder fehlende Hardened Runtime")
+    resources = app / "Contents/Resources"
+    data = resources / "data_Redoubt_macos_arm64"
+    if set(resources.glob("data_Redoubt_macos_*")) != {data}:
+        raise RuntimeError("Die App benötigt genau eine .NET-Laufzeit für arm64")
+    if (data / "createdump").exists():
+        raise RuntimeError("Nicht benötigtes Diagnoseprogramm im Export")
+    binaries = {app / "Contents/MacOS/Redoubt", data / "libRedoubtMetal.dylib", data / "libcoreclr.dylib"}
+    for binary in sorted(binaries.union(app.rglob("*.dylib"))):
+        arch = subprocess.check_output(["lipo", "-archs", binary], text=True).strip()
+        if arch != "arm64":
+            raise RuntimeError(f"{binary} enthält {arch}, erwartet wird ausschließlich arm64")
+    return data
 
 
 def export_mac():
