@@ -260,6 +260,9 @@ public partial class Lobby
             active._Process(1);
             if (active.Current.View.Tick!=tick+Battle.TicksPerSecond)
                 throw new Exception("Simulationstakt nach F11 falsch");
+            await Frame();
+            await Frame();
+            active.CheckProjection();
             GD.Print("ANZEIGE OK");
             GetTree().Quit();
         }

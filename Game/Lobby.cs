@@ -662,7 +662,7 @@ public partial class Lobby : Control
     private void UpdateScale()
     {
         var window = GetWindow();
-        // Keep the 3D framebuffer and HUD at native resolution. On large
+        // Keep the window and HUD at native resolution. On large
         // displays use the extra pixels for edge detection instead of a
         // second MSAA sample per pixel. Never switch modes during a zoom.
         bool dense = (long)window.Size.X*window.Size.Y>=4_000_000;
@@ -715,6 +715,7 @@ public partial class Lobby : Control
         bool verdun=verdunBenchmark || saved!=null || (connection!=null ? connection.Settings.Map.IsVerdun :
             !journalMode && lesson==null && comparison==null && Map.IsVerdun);
         game = new Main { CameraShake=cameraShake && !stress && !verdunBenchmark, Connection=connection, Comparison=comparison,
+            DisplayFps=limitFrames ? activeFps : 0,
             Variants=saved?.Match.Options ?? connection?.Settings.Options ?? lesson?.Options ??
                 (journalMode || comparison!=null ? StandardRules : MatchRules),
             Location = verdun ? Verdun.Map : stress && flags.Contains("--grossversuch") ? LargeTrial.Terrain() :

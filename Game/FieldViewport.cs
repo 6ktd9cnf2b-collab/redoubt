@@ -9,6 +9,8 @@ public partial class Main
     private Rect2I fieldRect;
     private bool fullFrame;
     private Overview? backdrop;
+    private int? testScale;
+    internal int DisplayFps { get; init; }
 
     private void SetupField(string[] args)
     {
@@ -35,7 +37,14 @@ public partial class Main
         field.AddChild(lens);
         AddChild(field);
         fieldViewport = field;
-        var picture = new Node2D { TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+        int fps=DisplayFps!=0 ? DisplayFps : Engine.MaxFps;
+        var quality=new FieldQuality();
+        bool adaptive=fps is 30 or 40 or 60 && !args.Any(arg=>arg is "--nativ-3d" or "--feldtest" or "--alles-3d"
+            || arg.StartsWith("--ohne="));
+        if (adaptive) RenderingServer.ViewportSetMeasureRenderTime(field.GetViewportRid(),true);
+        // Changing the filter after adding a draw command queues a redraw,
+        // which would clear the texture on the next frame.
+        var picture = new Node2D { TextureFilter = CanvasItem.TextureFilterEnum.Linear };
         AddChild(picture);
         var texture = field.GetTexture();
         if (Location.IsVerdun && !args.Contains("--alles-3d"))
@@ -45,16 +54,34 @@ public partial class Main
         void Prepare()
         {
             var size = window.Size;
-            var rect = size==previous ? FieldPixels(window,size) : default;
+            bool scaled=adaptive || testScale!=null || window.Scaling3DScale!=1;
+            var rect = size==previous ? FieldPixels(window,size,scaled) : default;
             previous = size;
-            if (rect!=fieldRect)
+            if (rect.HasArea() && fieldRect.HasArea() && adaptive && testScale==null)
+                quality.Measure(RenderingServer.ViewportGetMeasuredRenderTimeGpu(field.GetViewportRid()),
+                    fps,camera.GlobalBasis!=lens.GlobalBasis || lens.Size!=camera.Size/size.Y*rect.Size.Y);
+            int level=testScale ?? quality.Scale;
+            bool reduced=testScale!=null ? level<FieldQuality.Native : quality.Reduced;
+            landscape.ReduceDistance(reduced && rect.HasArea(),camera.Size);
+            bool resize=false;
+            if (rect.HasArea())
+            {
+                float scale=Mathf.Min(window.Scaling3DScale,level/(float)FieldQuality.Native);
+                // Godot floors the logical canvas size. Match the aspect
+                // used by UnprojectPosition, even on a fractional Retina scale.
+                int width=Mathf.RoundToInt(rect.Size.X*scale);
+                var aspect=window.GetVisibleRect().Size.Aspect();
+                var pixels=scaled ? new Vector2I(width,Mathf.RoundToInt(width*rect.Size.Y/(aspect*size.Y))) : rect.Size;
+                resize=field.Size!=pixels;
+                if (resize) field.Size=pixels;
+            }
+            if (rect!=fieldRect || resize)
             {
                 fieldRect = rect;
                 RenderingServer.CanvasItemClear(item);
                 window.Disable3D = rect.HasArea();
                 if (rect.HasArea())
                 {
-                    field.Size = rect.Size;
                     field.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
                     // Set the canvas command here. QueueRedraw would leave
                     // the previous frame on screen for one more draw.
@@ -86,9 +113,14 @@ public partial class Main
             float span = pixel*rect.Size.Y;
             if (lens.Size!=span || lens.Near!=camera.Near || lens.Far!=camera.Far)
                 lens.SetOrthogonal(span,camera.Near,camera.Far);
-            if (backdrop?.Prepare(view,troops,camera.Size>=Overview.MinimumSpan && saturation==0 &&
-                view.Weather==Redoubt.Conditions.Clear)==true) return;
-            landscape.PrepareRelief(lens,rect.Size,msaa);
+            bool compositing=backdrop?.Active==true;
+            if (backdrop!=null && backdrop.Prepare(view,troops,!reduced && camera.Size>=Overview.MinimumSpan &&
+                saturation==0 && view.Weather==Redoubt.Conditions.Clear))
+            {
+                if (!compositing && backdrop.Active) quality.BeginComposite();
+                return;
+            }
+            landscape.PrepareRelief(lens,field.Size,msaa);
         }
 
         RenderingServer.FramePreDraw += Prepare;
@@ -99,22 +131,23 @@ public partial class Main
         };
     }
 
-    private Rect2I FieldPixels(Window window, Vector2I size)
+    private Rect2I FieldPixels(Window window, Vector2I size,bool scaled)
     {
         if (fullFrame || Stopped || Tactical || Inspecting || !header.IsVisibleInTree() ||
             !orders.IsVisibleInTree() || !groups.IsVisibleInTree() || window.UseXR ||
-            window.DebugDraw!=Viewport.DebugDrawEnum.Disabled || window.Scaling3DScale!=1 ||
-            size.X<2 || size.Y<2 || camera.Size<5) return default;
+            window.DebugDraw!=Viewport.DebugDrawEnum.Disabled ||
+            size.X<2 || size.Y<2 || !scaled && camera.Size<5) return default;
         var transform = window.GetFinalTransform()*hud.GetGlobalTransformWithCanvas();
         // Preserve the SSAO neighbourhood and the longest FXAA edge search.
         // Fixed zoom bands avoid resizing render buffers on each zoom frame.
         float span = camera.Size>=20 ? 20 : camera.Size>=10 ? 10 : 5;
-        int guard = 21 + Mathf.CeilToInt(OcclusionRadius*size.Y/span);
+        int guard = scaled ? 48 : 21 + Mathf.CeilToInt(OcclusionRadius*size.Y/span);
         var area = (transform*RenderArea).Grow(guard);
         // Keep the four-pixel SSAO grid and its five rotation patterns aligned.
         var start = (Vector2I)(area.Position/20).Floor()*20;
         var end = (Vector2I)(area.End/4).Ceil()*4;
         var rect = new Rect2I(start,end-start).Intersection(new Rect2I(default,size));
+        if (scaled && rect.Size.X>=24 && rect.Size.Y>=24) return rect;
         return rect.Size==size || rect.Size.X<2 || rect.Size.Y<2 ? default : rect;
     }
 }

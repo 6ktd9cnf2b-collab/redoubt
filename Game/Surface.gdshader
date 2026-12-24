@@ -3,6 +3,7 @@ shader_type spatial;
 
 #include "res://HeightField.gdshaderinc"
 uniform bool rubble = false;
+uniform bool fade_rubble = false;
 varying vec3 local;
 varying vec3 pigment;
 
@@ -13,6 +14,7 @@ void vertex() {
         float variation = dot(MODEL_MATRIX[3].xz, vec2(3.13, 7.79));
         VERTEX *= .96 + .24 * sin(dot(local, vec3(7., 13., 5.)) + variation);
         VERTEX.y *= .77;
+        if (fade_rubble) VERTEX *= 1. - smoothstep(15.,21.,2. / abs(PROJECTION_MATRIX[1][1]));
         VERTEX.y += (ground_at(MODEL_MATRIX[3].xz)-MODEL_MATRIX[3].y)/length(MODEL_MATRIX[1].xyz);
         NORMAL = normalize(NORMAL + .28 * sin(local * 17. + variation));
     }

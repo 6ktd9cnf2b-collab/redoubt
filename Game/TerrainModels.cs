@@ -123,8 +123,12 @@ internal sealed partial class Landscape
                 dirty.Add((i,j));
         }
         foreach (var origin in dirty) DrawPatch(origin.X,origin.Z,patches[origin]);
+        if (broad.Count!=0)
+            foreach (var (x,z) in dirty.Select(p=>(p.X/BroadSpan*BroadSpan,p.Z/BroadSpan*BroadSpan)).Distinct())
+                DrawPatch(x,z,broad[(x,z)],2);
         UploadHeights();
-        if (!map.IsWinter) soil.SetShaderParameter("reuse_relief",false);
+        // Cached scans contain only world-space grain. Reject displaced
+        // surfaces by height in the shader. Shadows are always drawn live.
         stillFrames=0;
         UpdateRims();
     }
@@ -143,7 +147,7 @@ internal sealed partial class Landscape
                 var (_,meshes,batches)=scenery[firstRim+crater.Style];
                 batch=new MultiMesh { TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
                     Mesh=meshes[sceneryLevel],InstanceCount=64,VisibleInstanceCount=0 };
-                Ground.AddChild(new MultiMeshInstance3D { Multimesh=batch, ExtraCullMargin=.52f });
+                newRims.AddChild(new MultiMeshInstance3D { Multimesh=batch, ExtraCullMargin=.52f });
                 batches.Add(batch);
                 shellRims[key]=batch;
             }

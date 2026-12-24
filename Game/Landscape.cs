@@ -13,6 +13,11 @@ internal sealed partial class Landscape(Scenario map)
     private ImageTexture? heightField;
     private byte[]? heightBytes;
     internal readonly Node3D Ground = new();
+    private readonly Node3D horizon = new() { Visible=false };
+    private readonly Node3D stones = new();
+    private readonly List<(ShaderMaterial Material,float End)> grassesByRange=[];
+    private ShaderMaterial? rubble;
+    private readonly Node3D newRims = new();
     internal readonly Node3D Vegetation = new();
     private readonly ImageTexture grain = Grain();
     private ShaderMaterial soil = null!;
@@ -27,6 +32,9 @@ internal sealed partial class Landscape(Scenario map)
     private readonly int rows = (map.Board.Height + 12) * Subdivisions;
     private readonly int PatchSpan = (map.IsVerdun ? 4 : 12)*Subdivisions;
     private readonly Dictionary<(int X,int Z),ArrayMesh> patches = [];
+    private const int BroadSpan=16*Subdivisions;
+    private readonly Dictionary<(int X,int Z),ArrayMesh> broad = [];
+    private bool reduced;
     private float[] heights = [];
     private Color[] surfaces = [];
     private Vector2[] tracks = [];
@@ -38,10 +46,25 @@ internal sealed partial class Landscape(Scenario map)
     internal void Detail(float span)
     {
         fieldDetails.Visible=span<FarGrassEnd;
-        meadow.Visible = span < FarGrassEnd;
-        herbs.Visible = span < NearGrassEnd;
+        meadow.Visible = span < (reduced ? 19 : FarGrassEnd);
+        herbs.Visible = span < (reduced ? 7 : NearGrassEnd);
         verge.Visible = span < VergeEnd;
+        stones.Visible = !reduced || span<24;
+        bool distant=reduced && span>=38 && broad.Count!=0;
+        Ground.Visible=!distant;
+        horizon.Visible=distant;
         DetailScenery(span);
+    }
+
+    internal void ReduceDistance(bool enabled,float span)
+    {
+        if (enabled==reduced) return;
+        reduced=enabled;
+        // Shrink the last blades and stones before culling their batches.
+        foreach (var (material,end) in grassesByRange)
+            material.SetShaderParameter("fade_end",enabled ? end*.65f : end);
+        rubble?.SetShaderParameter("fade_rubble",enabled);
+        Detail(span);
     }
 
     internal void ShadeGround(Vector4 bounds)
@@ -145,13 +168,25 @@ internal sealed partial class Landscape(Scenario map)
             RegisterRegion(tile,x/Subdivisions-6,z/Subdivisions-6,PatchSpan/Subdivisions);
             tiles.Add(mesh);
         }
+        // The large battlefield needs fewer draw calls and fewer subpixel
+        // triangles at the horizon. Both levels share height and normal data.
+        if (map.IsVerdun)
+            for (int z=0;z<rows;z+=BroadSpan)
+            for (int x=0;x<columns;x+=BroadSpan)
+            {
+                var mesh=broad[(x,z)]=new ArrayMesh();
+                DrawPatch(x,z,mesh,2);
+                horizon.AddChild(new MeshInstance3D { Mesh=mesh, MaterialOverride=soil,
+                    CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
+            }
         return tiles;
     }
 
-    private void DrawPatch(int x,int z,ArrayMesh mesh)
+    private void DrawPatch(int x,int z,ArrayMesh mesh,int step=1)
     {
         int stride=columns+1;
-        int width = Math.Min(PatchSpan,columns-x), height = Math.Min(PatchSpan,rows-z);
+        int span=step==1 ? PatchSpan : BroadSpan;
+        int width = Math.Min(span,columns-x)/step, height = Math.Min(span,rows-z)/step;
         int count = (width+1)*(height+1);
         var vertices = new Vector3[count];
         var normals = new Vector3[count];
@@ -165,7 +200,7 @@ internal sealed partial class Landscape(Scenario map)
         for (int j=0; j<=height; j++)
         for (int i=0; i<=width; i++)
         {
-            int u = x+i, v = z+j;
+            int u = x+i*step, v = z+j*step;
             int sample = v*stride+u, k = j*(width+1)+i;
             vertices[k] = new(u/(float)Subdivisions-6,heights[sample],v/(float)Subdivisions-6);
             groundZ[k] = vertices[k].Z;
@@ -251,6 +286,9 @@ internal sealed partial class Landscape(Scenario map)
             if (impacts.Length>0) soil.SetShaderParameter("torn_centre",new Vector2(impacts[0].X+3.25f,impacts[0].Y+.7f));
         }
         root.AddChild(Ground);
+        root.AddChild(horizon);
+        root.AddChild(stones);
+        root.AddChild(newRims);
         Vegetation.AddChild(meadow);
         meadow.AddChild(herbs);
         meadow.AddChild(verge);
@@ -282,10 +320,10 @@ internal sealed partial class Landscape(Scenario map)
                     break;
             }
         }
-        var stone = new ShaderMaterial { Shader = GD.Load<Shader>("res://Surface.gdshader") };
+        var stone = rubble = new ShaderMaterial { Shader = GD.Load<Shader>("res://Surface.gdshader") };
         stone.SetShaderParameter("rubble", true);
         BindHeights(stone);
-        Batch(root,rocks,Workshop.WithMaterial("Flint",stone),region:map.IsVerdun ? 6 : 12);
+        Batch(stones,rocks,Workshop.WithMaterial("Flint",stone),region:map.IsVerdun ? 6 : 12);
         root.AddChild(Vegetation);
         Batch(meadow, grasses, Plants("Turf",FarGrassEnd), false, region:6);
         Batch(herbs, grasses, Plants("Blades",NearGrassEnd), false, region:6);
@@ -549,6 +587,7 @@ internal sealed partial class Landscape(Scenario map)
         BindHeights(material);
         material.SetShaderParameter("seeds",seeds);
         material.SetShaderParameter("fade_end",fadeEnd);
+        if (fadeEnd is NearGrassEnd or FarGrassEnd) grassesByRange.Add((material,fadeEnd));
         material.SetShaderParameter("scorch",scorch);
         material.SetShaderParameter("extent",new Vector2(map.Board.Width,map.Board.Height));
         return material;

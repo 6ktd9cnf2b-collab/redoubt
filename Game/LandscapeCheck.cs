@@ -105,7 +105,8 @@ public partial class Lobby
                     await Frame();
                     GD.Print(FormattableString.Invariant($"START {key}-{army},{Stopwatch.GetElapsedTime(start).TotalMilliseconds:F1}"));
                     string label=key+"-"+army;
-                    if (args.Contains("--ebenen")) await active.CheckMapLayers(label,centre,name=>Capture(name,true));
+                    if (args.Contains("--qualitaetstest")) await active.CheckQuality(null);
+                    else if (args.Contains("--ebenen")) await active.CheckMapLayers(label,centre,name=>Capture(name,true));
                     else await active.CompareLandscape(label,centre,name=>Capture(name));
                     // Finish any pending drawing before changing the canvas
                     // scale from the match back to the lobby.

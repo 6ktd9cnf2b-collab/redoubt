@@ -223,6 +223,7 @@ public partial class Main : Node3D
             // briefing, before the first automatic save during combat.
             session.SaveVerdun(Viewpoint,DateTimeOffset.UnixEpoch);
         }
+        troops.PrepareModels(view);
         troops.Update(view, false, 0, camera.Size);
         ShowActions();
         if (SavedSlot!=null)

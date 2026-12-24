@@ -283,6 +283,25 @@ internal sealed partial class Troops
         return model;
     }
 
+    // Warm both uniforms, including the first encounter and the bayonet
+    // pose, without advancing the battle or creating an unseen opponent.
+    internal void PrepareModels(BattleView view)
+    {
+        bool winter=view.Map.IsWinter;
+        var kinds=view.Own.Select(p=>p.Kind).Where(k=>k.GroundTroop()).Append(Kind.Infantry).Distinct().ToArray();
+        foreach (var level in Enum.GetValues<FigureMesh.Quality>())
+        foreach (var side in Enum.GetValues<Side>())
+        {
+            bool french=view.Map.IsVerdun && side==Side.Blue;
+            foreach (var kind in kinds)
+                soldiers.Get(kind,side,level,winter:winter,french:french);
+            soldiers.Get(Kind.Infantry,side,level,bayonet:true,winter:winter,french:french);
+            soldiers.Get(Kind.Infantry,side,level,FigureMesh.Part.Thigh,winter:winter,french:french);
+            soldiers.Get(Kind.Infantry,side,level,FigureMesh.Part.Shin,winter:winter,french:french);
+            meshes.Get(winter ? Kind.Light : Kind.Field,side,level,winter:winter,french:french);
+        }
+    }
+
     public void Update(BattleView view, bool running, float delta, float zoom, double skippedTime = 0)
     {
         // Ambient movement runs continuously. A new action must not start

@@ -69,6 +69,7 @@ internal sealed partial class Troops
         holder.AddChild(new MultiMeshInstance3D { Multimesh=plumes, ExtraCullMargin=4,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
         holder.AddChild(burstLight);
+        AddBurst();
     }
 
     private static float BurstSize(Explosion blast) => blast.Kind switch
@@ -78,15 +79,18 @@ internal sealed partial class Troops
         _ => blast.Width*.5f
     };
 
+    private void AddBurst()
+    {
+        var node = new MeshInstance3D { Mesh=sculptures[Kind.Field][0,0], Visible=false,
+            MaterialOverride=burstSurface, ExtraCullMargin=2,
+            CastShadow=GeometryInstance3D.ShadowCastingSetting.Off };
+        bursts.Add(node);
+        holder.AddChild(node);
+    }
+
     private void ShowBurst(int slot, Explosion blast, Vector3 at, float size, float angle, float age, float zoom, Color tint)
     {
-        if (slot==bursts.Count)
-        {
-            var node = new MeshInstance3D { MaterialOverride=burstSurface, ExtraCullMargin=2,
-                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off };
-            bursts.Add(node);
-            holder.AddChild(node);
-        }
+        if (slot==bursts.Count) AddBurst();
         var burst = bursts[slot];
         var mesh = sculptures[blast.Kind][blast.Variant,zoom<10 ? 1 : 0];
         if (burst.Mesh!=mesh) burst.Mesh=mesh;

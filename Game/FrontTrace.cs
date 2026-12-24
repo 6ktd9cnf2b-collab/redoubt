@@ -28,10 +28,10 @@ public partial class Main
 
     private FrameSample Sample(double interval,double cpu,double gpu)
     {
-        var target=fieldRect.HasArea() ? fieldViewport! : (Viewport)GetWindow();
+        var size=fieldRect.HasArea() ? fieldViewport!.Size : GetWindow().Size;
+        float factor=fieldRect.HasArea() ? size.X/(float)fieldRect.Size.X : GetWindow().Scaling3DScale;
         return new(view.Tick,camera.Size,yaw,(int)FigureMesh.Detail(camera.Size),
-            fieldRect.HasArea() ? fieldRect.Size : GetWindow().Size,
-            target.Scaling3DScale,interval,cpu,gpu,view.Explosions.Count);
+            size,factor,interval,cpu,gpu,view.Explosions.Count);
     }
 
     private static void ReportTrace(FrameSample[] trace)

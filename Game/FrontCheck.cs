@@ -243,7 +243,8 @@ public partial class Main
         ulong warm=Time.GetTicksUsec();
         for (int i=0;i<lead;i++)
         {
-            if (i==45 && output!=null) await SaveFigures(output,$"{Location.Name}-Front");
+            if (i==45 && output!=null && !args.Contains("--qualitaetstest"))
+                await SaveFigures(output,$"{Location.Name}-Front");
             await DrawFrame();
             if (trace==null) continue;
             ulong now=Time.GetTicksUsec();
@@ -381,7 +382,12 @@ public partial class Main
             fieldX=crop.Position.X, fieldY=crop.Position.Y, fieldWidth=crop.Size.X, fieldHeight=crop.Size.Y, fieldGpu, fieldCpu
         });
         if (trace!=null) ReportTrace(trace);
-        if (args.Contains("--feldtest"))
+        if (args.Contains("--qualitaetstest"))
+        {
+            SetProcess(false);
+            await CheckQuality(output);
+        }
+        else if (args.Contains("--feldtest"))
         {
             SetProcess(false);
             await CheckFieldViewport(output);
