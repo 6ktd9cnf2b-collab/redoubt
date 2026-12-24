@@ -27,7 +27,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Feueraufträge, Munition und Flugbahn | [FireOrders.cs](../Core/FireOrders.cs), [Ammunition.cs](../Core/Ammunition.cs), [Artillery.cs](../Core/Artillery.cs), [Waypoints.cs](../Game/Waypoints.cs), [Explosions.cs](../Game/Explosions.cs) | [FireOrders.cs](../Checks/FireOrders.cs), [ExportCheck.cs](../Game/ExportCheck.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
 | Befehle und Priorität | [UnitCommands.cs](../Core/UnitCommands.cs), [Orders.cs](../Core/Orders.cs), [PositionOrders.cs](../Core/PositionOrders.cs), [March.cs](../Core/March.cs) | [Autonomy.cs](../Checks/Autonomy.cs), [PositionOrders.cs](../Checks/PositionOrders.cs), [CommandChanges.cs](../Checks/CommandChanges.cs) |
 | Zugführung, Ersatz und Versorgung | [Platoons.cs](../Core/Platoons.cs), [Formation.cs](../Core/Formation.cs), [Defence.cs](../Core/Defence.cs), [Medics.cs](../Core/Medics.cs), [PlatoonPanel.cs](../Game/PlatoonPanel.cs) | [Platoons.cs](../Checks/Platoons.cs), [Defence.cs](../Checks/Defence.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
-| Zugangriff und automatisches Nachrücken | [PlatoonCommands.cs](../Core/PlatoonCommands.cs), [PlatoonSupport.cs](../Core/PlatoonSupport.cs), [Orders.cs](../Core/Orders.cs), [Movement.cs](../Core/Movement.cs) | [Zugbefehle](../Checks/PlatoonCommands.cs), [Duell](../Checks/DuelChecks.cs) |
+| Zugangriff und automatisches Nachrücken | [PlatoonCommands.cs](../Core/PlatoonCommands.cs), [PlatoonSupport.cs](../Core/PlatoonSupport.cs), [Medics.cs](../Core/Medics.cs), [Orders.cs](../Core/Orders.cs), [Movement.cs](../Core/Movement.cs) | [Zugbefehle](../Checks/PlatoonCommands.cs), [Duell](../Checks/DuelChecks.cs) |
 | Umgehen, Binden und Wiederanschluss | [MarchDecision.cs](../Core/MarchDecision.cs), [MarchTactics.cs](../Core/MarchTactics.cs), [Formation.cs](../Core/Formation.cs) | [Abwägung](../Checks/MarchDecision.cs), [Marschtests](../Checks/MarchTactics.cs), [Vergleich](../Checks/Exercises.cs), [Übungsheft](../Game/ExerciseBookCheck.cs) |
 | Überschlagendes Vorgehen | [Bounding.cs](../Core/Bounding.cs), [MarchDecision.cs](../Core/MarchDecision.cs), [Formation.cs](../Core/Formation.cs), [Initiative.cs](../Core/Initiative.cs) | [Gruppenwechsel](../Checks/Bounding.cs), [Lagebeurteilung](../Checks/MarchReview.cs), [Abwägung](../Checks/MarchDecision.cs), [Marschaufträge](../Checks/MarchExercise.cs), [Sprungwechsel](../Checks/BoundingExercise.cs), [Übungsheft](../Game/ExerciseBookCheck.cs) |
 | Verhalten freier Trupps | [Autonomy.cs](../Core/Autonomy.cs), [Initiative.cs](../Core/Initiative.cs), [Posting.cs](../Core/Posting.cs) | [Reaction.cs](../Checks/Reaction.cs), [Posting.cs](../Checks/Posting.cs) |
@@ -845,6 +845,13 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   Angriffs die Sicht erneut. Ein abgelehnter
   Folgebefehl muss auch die Pause oder die Verfolgung erhalten.
   Die [Zugtests](../Checks/PlatoonCommands.cs) laufen mit `--zuege`.
+- Beim Angriff folgen freie Sanitäter auf allen Stufen der kämpfenden
+  Spitze. [Medics.cs](../Core/Medics.cs) bestimmt sie über die Entfernung
+  jedes Angreifers zu seinem Ziel. `PrepareAid` wählt einen Patienten oder
+  einen freien Platz möglichst nahe an der Spitze. Die vier Felder
+  Suchradius begrenzen die Patientenwahl. Für den Anmarsch aus größerer
+  Entfernung nutzen Platzwahl und `FormationRoute` dieselben
+  Gefahrenbereiche aus `SafeSupportRoute`.
 - [PlatoonSupport.cs](../Core/PlatoonSupport.cs) prüft beim Sammeln und
   im Marschauftrag die Kontakte der eigenen Zugmitglieder. Auf Wunsch
   des Auftraggebers rücken freie Kampftrupps auch ohne F nach. Kontakte
@@ -2411,9 +2418,10 @@ der Spielkern. `SupportSector` und `Divert` übergeben den nullbasierten
 Abschnitt in `Value`. `Relieve` trägt die Zugnummer in `Value` und den
 Abschnitt in `Option`. `CancelRelief` beendet die Anforderung. Alle vier
 Befehle laufen über `Session.Submit` und werden außerhalb Verduns abgewiesen.
-Seit dem automatischen Nachrücken benötigt die Befehlsaufzeichnung
-`RecordedBattle` für Verdun Regelversion 3, für die übrigen Karten
-Regelversion 2. Die alten Verläufe würden andere Gefechte ergeben.
+Für die Befehlsaufzeichnung `RecordedBattle` gilt Regelversion 3.
+Auf den Somme-Karten würde das Nachrücken der Sanitäter die Wiedergabe
+älterer Verläufe verändern. Verdun hat keine Sanitäter und behält
+seine bisherige Regelversion 3.
 
 Die App nutzt für lange Einzelpartien einen eigenen direkten Zwischenstand
 in `user://Verdun/`. Partien mit ausgeschalteten Optionen behalten Format 1.
