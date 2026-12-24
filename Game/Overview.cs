@@ -17,6 +17,7 @@ internal sealed partial class Landscape
 
     internal IEnumerable<Cell> Changes()
     {
+        foreach (var c in burnt) yield return c;
         foreach (var c in impressions.Keys) yield return c;
         foreach (var (x,y) in worn.Keys) yield return new(x/Texels,y/Texels);
     }
@@ -33,6 +34,8 @@ internal sealed partial class Troops
 
     internal IEnumerable<Vector3> Aftermath()
     {
+        foreach (var sites in remains.Values)
+            foreach (var site in sites) yield return new(site.X,landscape.FloorAt(new(site.X,0,site.Y)),site.Y);
         foreach (var model in falling) yield return model.Root.Position;
         foreach (var wreck in gunWrecks) yield return wreck.Node.Position;
         foreach (var item in debris) yield return item.Node.Position;
@@ -71,6 +74,8 @@ internal sealed class Overview
     private readonly bool[] last;
 
     internal bool Active => drawn!=null;
+    internal int LiveCells => previous.AsSpan().Count((byte)255);
+    internal bool LiveAt(Cell c) => drawn!=null && previous[c.Y*drawn.Board.Width+c.X]!=0;
 
     internal Overview(Landscape scene,SubViewport field,Camera3D lens,Node2D picture)
     {
@@ -183,7 +188,7 @@ internal sealed class Overview
         foreach (var work in Verdun.Forts) Draw(work.Center,5);
         foreach (var cell in state.Houses.Keys.Concat(state.Wrecks.Keys)) Draw(cell,3);
         foreach (var cell in state.ShellCraters.Concat(state.Breaches)) Draw(cell,3);
-        foreach (var cell in landscape.Changes().Distinct()) Draw(cell);
+        foreach (var cell in landscape.Changes().Distinct()) Draw(cell,3);
         foreach (var blast in state.Explosions)
         {
             // The outer billows move past the impact cell. Cover the

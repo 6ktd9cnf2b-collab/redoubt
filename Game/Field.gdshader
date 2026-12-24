@@ -52,7 +52,20 @@ void vertex() {
         VERTEX.yz = hub + roll * (VERTEX.yz - hub);
         NORMAL.yz = roll * NORMAL.yz;
     }
-    if (group >= 10) operate_weapon(VERTEX,NORMAL,group,COLOR.a);
+    if (concrete && group>=30) {
+        // Whole slabs, arches and their rubble share the damage of this work.
+        if (group>=38) {
+            if (damage<.18+.19*float(group-38)) VERTEX=vec3(0.);
+        } else if (group>=35) {
+            if (damage>=.18+.19*float(group-35)) VERTEX.y-=.42+.07*sin(5.*local.x);
+        } else if (group>=33) {
+            if (damage<.18+.19*float(group-33)) VERTEX=vec3(0.);
+        } else if (damage>=.18+.19*float(group-30)) {
+            float fall=group==30 ? .54 : .78;
+            VERTEX.z+=.32*max(0.,VERTEX.y);
+            VERTEX.y*=1.-fall+.11*sin(8.*local.x);
+        }
+    } else if (group >= 10) operate_weapon(VERTEX,NORMAL,group,COLOR.a);
     if (group == 1 || group >= 9) {
         mat2 spin = mat2(vec2(cos(swivel), -sin(swivel)), vec2(sin(swivel), cos(swivel)));
         VERTEX.xz = spin * VERTEX.xz;

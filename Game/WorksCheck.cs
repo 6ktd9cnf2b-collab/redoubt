@@ -142,6 +142,8 @@ internal sealed partial class Landscape
             pit.Any(p=>!p.Tangent.IsEqualApprox(Vector2.Down)))
             throw new Exception("Leiter in einzelnem Grabenfeld ohne Ausrichtung");
         var ladders = scenery.Single(s=>s.Prefix=="Ladder").Batches.ToHashSet();
+        var rails = scenery.Single(s=>s.Prefix=="SnappedRails").Batches.ToHashSet();
+        var rubble = scenery.Single(s=>s.Prefix=="Breach").Batches.ToHashSet();
         var walls = scenery.Single(s=>s.Prefix=="Revetment").Batches.ToHashSet();
         var lining = scenery.Where(s=>s.Prefix is "Lining" or "LiningPatch").SelectMany(s=>s.Batches).ToHashSet();
         var crates = scenery.Where(s=>s.Prefix=="TrenchCrate").SelectMany(s=>s.Batches).ToHashSet();
@@ -156,7 +158,10 @@ internal sealed partial class Landscape
                 map.ObjectiveTrench(cell) && map.Board.TrenchLinks(cell).Count()<=2 ? 2 : 1;
             var fittings = parts[cell];
             if (fittings.Count(p=>ladders.Contains(p.Slot.Batch))!=expected ||
-                fittings.Count(p=>p.Fill)!=1 || fittings.Any(p=>p.Pose.Basis.Determinant()<=0))
+                fittings.Count(p=>rails.Contains(p.Slot.Batch))!=expected ||
+                fittings.Count(p=>rubble.Contains(p.Slot.Batch))!=1 ||
+                fittings.Any(p=>p.Fill!=(rails.Contains(p.Slot.Batch) || rubble.Contains(p.Slot.Batch)) ||
+                    p.Pose.Basis.Determinant()<=0))
                 throw new Exception($"Grabenausstattung bei {cell} unvollständig");
             bool boarded = boardedSites.Contains(cell);
             if (boarded!=fittings.Any(p=>lining.Contains(p.Slot.Batch)) ||

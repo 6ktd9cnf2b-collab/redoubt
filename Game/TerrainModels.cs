@@ -125,6 +125,7 @@ internal sealed partial class Landscape
             for (int i=(x-radius-2)/PatchSpan*PatchSpan;i<=x+radius+1;i+=PatchSpan)
                 dirty.Add((i,j));
         }
+        ChangedPatches=dirty.Count;
         foreach (var origin in dirty) DrawPatch(origin.X,origin.Z,patches[origin]);
         if (broad.Count!=0)
             foreach (var (x,z) in dirty.Select(p=>(p.X/BroadSpan*BroadSpan,p.Z/BroadSpan*BroadSpan)).Distinct())
@@ -133,16 +134,20 @@ internal sealed partial class Landscape
         // Cached scans contain only world-space grain. Reject displaced
         // surfaces by height in the shader. Shadows are always drawn live.
         stillFrames=0;
-        UpdateRims();
+        foreach (var (x,y) in changed.Select(c=>(c.X/8,c.Y/8)).Distinct())
+            UpdateRims(x,y);
     }
 
-    private void UpdateRims()
+    private void UpdateRims(int regionX,int regionY)
     {
-        // At most one rim per tile. Reuse an 8 × 8 region's batch for later
-        // volleys and hide unused instances on restart.
-        foreach (var batch in shellRims.Values) batch.VisibleInstanceCount=0;
-        foreach (var cell in shells)
+        // Only repack the affected 8 × 8 tiles, including on restart.
+        for (int style=0;style<Bowls.Length;style++)
+            if (shellRims.TryGetValue((style,regionX,regionY),out var old)) old.VisibleInstanceCount=0;
+        for (int y=regionY*8;y<regionY*8+8;y++)
+        for (int x=regionX*8;x<regionX*8+8;x++)
         {
+            var cell=new Cell(x,y);
+            if (!shells.Contains(cell)) continue;
             var crater=craters[cell];
             var key=(crater.Style,cell.X/8,cell.Y/8);
             if (!shellRims.TryGetValue(key,out var batch))
@@ -163,6 +168,8 @@ internal sealed partial class Landscape
     {
         var clay = GrainMaterial("res://Rim.gdshader");
         BindHeights(clay);
+        clay.SetShaderParameter("scorch",scorch);
+        clay.SetShaderParameter("extent",new Vector2(map.Board.Width,map.Board.Height));
         clay.SetShaderParameter("loam",Workshop.Bake("Loam"));
         clay.SetShaderParameter("soil_scan",GD.Load<Texture2D>("res://Soil.png"));
         clay.SetShaderParameter("chalk",Math.Min(1,map.Landscape.ChalkExposure+.12f));

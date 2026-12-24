@@ -229,8 +229,8 @@ internal sealed partial class Troops
     {
         foreach (var figure in figures.Values)
             figure.Root.QueueFree();
-        foreach (var puff in smoke)
-            puff.Puff.QueueFree();
+        ClearRemnants();
+        foreach (var puff in smoke) Recycle(puff.Puff,spareSmoke);
         foreach (var loss in falling)
             loss.Root.QueueFree();
         foreach (var structure in structures.Values)
@@ -240,12 +240,11 @@ internal sealed partial class Troops
         forts.Clear();
         foreach (var node in additions.Values) node.QueueFree();
         additions.Clear();
-        foreach (var part in debris)
-            part.Node.QueueFree();
+        foreach (var part in debris) Recycle(part.Node,spareDebris);
         debris.Clear();
         foreach (var (shell,_,_) in collapses) shell.QueueFree();
         collapses.Clear();
-        foreach (var wreck in gunWrecks) wreck.Node.QueueFree();
+        foreach (var wreck in gunWrecks) Recycle(wreck.Node,spareGuns);
         gunWrecks.Clear();
         fires.VisibleInstanceCount=0;
         hearths.Clear();
@@ -360,8 +359,16 @@ internal sealed partial class Troops
         }
         if (changed)
         {
+            if (Remnants>0)
+            {
+                foreach (var blast in view.Explosions)
+                    if (blast.Born==view.Tick) ClearSite(blast.At);
+                foreach (var unit in view.Own.Concat(view.Contacts))
+                    if (!unit.Kind.Mobile()) ClearSite(unit.Cell);
+            }
             foreach (var hit in view.Impacts)
             {
+                LeaveKit(view,hit);
                 if (hit.Destroyed && hit.Kind.Artillery() && hit.Loss is Side owner)
                     ShatterGun(view,hit,owner,detail);
                 if (hit.Destroyed && hit.Kind is Kind.HQ or Kind.Airfield or Kind.Barracks or Kind.Factory)
@@ -389,6 +396,8 @@ internal sealed partial class Troops
             AnimateSmoke(delta);
             Settle(delta);
         }
+        carriages?.Detail(detail);
+        packs?.Detail(detail);
         UpdateFires(view,zoom);
         UpdateRoofSmoke(view,detail);
         UpdateBuildings(view,FigureMesh.LandmarkDetail(zoom));
@@ -967,16 +976,31 @@ internal sealed partial class Troops
         }
     }
 
+    private readonly Stack<MeshInstance3D> spareSmoke=[], spareDebris=[], spareGuns=[];
+
+    private MeshInstance3D Reuse(Stack<MeshInstance3D> pool,Mesh mesh,Vector3 position)
+    {
+        if (!pool.TryPop(out var node)) holder.AddChild(node=new MeshInstance3D());
+        node.Mesh=mesh;
+        node.Transform=new(Basis.Identity,position);
+        node.Transparency=0;
+        node.Show();
+        return node;
+    }
+
+    private static void Recycle(MeshInstance3D node,Stack<MeshInstance3D> pool)
+    {
+        node.Hide();
+        pool.Push(node);
+    }
+
     private void Emit(Vector3 position, float scale)
     {
-        for (int i = 0; i < 5; i++)
+        int count=lightEffects ? 2 : 5;
+        for (int i=0; i<count && smoke.Count<128; i++)
         {
-            var puff = new MeshInstance3D
-            {
-                Mesh = dust, Position = position + new Vector3(Mathf.Sin(i) * .116f, .115f, Mathf.Cos(i) * .132f),
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
-            };
-            holder.AddChild(puff);
+            var puff=Reuse(spareSmoke,dust,position+new Vector3(Mathf.Sin(i)*.116f,.115f,Mathf.Cos(i)*.132f));
+            puff.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
             float size = scale * (.53f + .1f * i);
             puff.Scale = Vector3.One * size * .38f;
             puff.Transparency = .31f;
@@ -992,7 +1016,7 @@ internal sealed partial class Troops
             age += dt;
             if (age >= 1.5f)
             {
-                puff.QueueFree();
+                Recycle(puff,spareSmoke);
                 smoke.RemoveAt(i);
                 continue;
             }

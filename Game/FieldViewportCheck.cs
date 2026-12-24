@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 public partial class Main
@@ -58,6 +59,12 @@ public partial class Main
             }
             if ((backdrop?.Active==true)!=overviewActive)
                 throw new Exception($"Geländepuffer bei {label} falsch");
+            if (overviewActive)
+            {
+                foreach (var cell in view.ShellCraters.Concat(view.Breaches).Concat(landscape.Changes()))
+                    if (!backdrop!.LiveAt(cell)) throw new Exception($"Schaden fehlt in der Übersicht bei {cell}");
+                GD.Print($"SCHADENSFLÄCHE {label} · {view.ShellCraters.Count}/{view.Breaches.Count} · {backdrop!.LiveCells} Felder");
+            }
             var rect = fieldRect;
             using var cropped = window.GetTexture().GetImage();
             fullFrame = true;

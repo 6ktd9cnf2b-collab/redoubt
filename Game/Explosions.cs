@@ -45,6 +45,8 @@ internal sealed partial class Troops
         LightColor = new("ffb363"), ShadowEnabled = false, Visible = false
     };
     private float betweenTicks;
+    private bool lightEffects;
+    private readonly Dictionary<GroundKind,MultiMesh> fragments=[];
 
     private void PrepareBlasts()
     {
@@ -62,6 +64,14 @@ internal sealed partial class Troops
         plumes.Mesh = new QuadMesh { Size=Vector2.One, Material=smoke };
         rounds.Mesh=tracer;
         splinters.Mesh=plank;
+        foreach (var (kind,mesh) in new[] { (GroundKind.Brick,brick),
+            (GroundKind.Chalk,Workshop.Fragment("ChalkFlake")), (GroundKind.Snow,Workshop.Fragment("Crust")) })
+        {
+            var batch=fragments[kind]=new MultiMesh { Mesh=mesh,
+                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D, InstanceCount=192, VisibleInstanceCount=0 };
+            holder.AddChild(new MultiMeshInstance3D { Multimesh=batch,
+                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
+        }
         holder.AddChild(new MultiMeshInstance3D { Multimesh=rounds,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
         holder.AddChild(new MultiMeshInstance3D { Multimesh=splinters });
@@ -133,7 +143,7 @@ internal sealed partial class Troops
                     }
             trace.Transform=new Transform3D(basis.ScaledLocal(Vector3.One*size),at);
             trace.Visible=true;
-            if (glints<plumes.InstanceCount)
+            if (glints<plumes.InstanceCount-view.Explosions.Count)
             {
                 var halo=Basis.FromScale(Vector3.One*size*9);
                 plumes.SetInstanceTransform(glints,new Transform3D(halo,at));
@@ -214,6 +224,9 @@ internal sealed partial class Troops
             betweenTicks=0;
         else if (running)
             betweenTicks=Math.Min(.25f,betweenTicks+delta);
+        lightEffects=landscape.Reduced || view.Explosions.Count>12;
+        Span<int> used=stackalloc int[(int)GroundKind.Water+1];
+        used.Clear();
         int clouds=UpdateShots(view,zoom), stones=0, chips=0, countBursts=0;
         float brightness=0;
         foreach (var toss in view.Throws)
@@ -244,6 +257,9 @@ internal sealed partial class Troops
 
             var ground=age<1.6f ? GroundEffects.At(view,blast.At) : GroundKind.Earth;
             var dust=GroundEffects.Dust(ground);
+            // Reserve one low puff for every remaining sight obstacle before
+            // allocating flashes or decorative billows, including at age zero.
+            Puff(at+drift+Vector3.Up*.16f,radius*2.18f,radius*1.42f,strength*.54f,0,47,centre:true);
             if (age<1.6f)
             {
                 ShowBurst(countBursts++,blast,at,size,phase,age,zoom,dust);
@@ -266,12 +282,17 @@ internal sealed partial class Troops
                 bool HitTimber(Piece p) => p.Kind is Kind.HQ or Kind.Barracks or Kind.Factory or Kind.Airfield or Kind.Nest
                     && p.Occupies(blast.At);
                 int count=age<.035f ? 0 : small==0 ? 18 : (int)(38*size);
+                if (lightEffects) count/=3;
+                fragments.TryGetValue(ground,out var pieces);
                 for (int i=0;i<count && stones<clods.InstanceCount;i++)
                 {
                     float seed=phase+31.115f*i;
                     bool wood=timber && i%4==0 && chips<splinters.InstanceCount;
                     float lift=2.2f+1.6f*(1+MathF.Sin(seed))+(wood ? .72f : 0);
                     float speed=.92f+.81f*MathF.Cos(seed*2.42f);
+                    if (ground==GroundKind.Brick) { lift*=.69f; speed*=.71f; }
+                    if (ground==GroundKind.Snow) { lift*=1.13f; speed*=1.28f; }
+                    if (ground==GroundKind.Mud) speed*=.64f;
                     var dir=Vector3.Right.Rotated(Vector3.Up,phase+i*2.4f+.32f*MathF.Cos(seed));
                     var p=at+dir*(age*speed*size);
                     p.Y+=size*(.084f+age*(lift-4.18f*age));
@@ -287,7 +308,14 @@ internal sealed partial class Troops
                     }
                     float s=(.043f+.025f*MathF.Sin(seed*1.7f))*size;
                     if (i>=18) s*=small;
-                    var basis=Basis.FromEuler(new Vector3(t*7,seed,t*11)).ScaledLocal(new Vector3(s,s*1.64f,s*.78f));
+                    var spinAxis=Basis.FromEuler(new Vector3(t*7,seed,t*11));
+                    if (pieces!=null && i%3==1 && used[(int)ground]<pieces.InstanceCount)
+                    {
+                        float scale=ground==GroundKind.Brick ? s*13 : s*1.9f;
+                        pieces.SetInstanceTransform(used[(int)ground]++,new(spinAxis.ScaledLocal(Vector3.One*scale),p));
+                        continue;
+                    }
+                    var basis=spinAxis.ScaledLocal(new Vector3(s,s*1.64f,s*.78f));
                     clods.SetInstanceTransform(stones,new Transform3D(basis,p));
                     clods.SetInstanceColor(stones++,i%3==0 ? dust : dust.Darkened(.35f));
                 }
@@ -296,11 +324,10 @@ internal sealed partial class Troops
             // The broadening low cloud follows the same drift, footprint
             // and lifetime that the visibility rule samples in Core.
             float rise=1-MathF.Exp(-3.1f*t);
-            // Thin the overlapping layers smoothly. The six persistent
-            // layers keep the same drift, lifetime and visible footprint.
+            // The broad centre persists even when the fringe is reduced.
             float medium = Mathf.SmoothStep(6,10,zoom);
             float far = Mathf.SmoothStep(14,20,zoom);
-            for (int i=0;i<11;i++)
+            for (int i=0;i<(lightEffects ? 4 : 10);i++)
             {
                 float detail = i<6 ? 1 : i<8 ? 1-far : 1-medium;
                 if (detail==0) break;
@@ -309,13 +336,13 @@ internal sealed partial class Troops
                 var p=at+drift+new Vector3(MathF.Cos(a),0,MathF.Sin(a))*(radius*rise*scale*.86f);
                 p.Y+=.12f+rise*(.21f+.22f*MathF.Cos(a*.87f))+.016f*t;
                 float w=radius*(.37f+1.31f*rise);
-                float opacity=rise*strength*detail*(.34f+.10f*medium+.08f*far);
+                float opacity=rise*strength*detail*(.29f+.10f*medium+.08f*far);
                 Puff(p,w,w*.81f,opacity*(1-fringe*scale),0,i+61);
             }
 
-            void Puff(Vector3 center,float w,float h,float opacity,float heat,int salt)
+            void Puff(Vector3 center,float w,float h,float opacity,float heat,int salt,bool centre=false)
             {
-                if (clouds>=plumes.InstanceCount || opacity<.012f)
+                if (clouds>=plumes.InstanceCount-n || opacity<=0 || !centre && opacity<.012f)
                     return;
                 plumes.SetInstanceTransform(clouds,new Transform3D(Basis.FromScale(new Vector3(w,h,1)),center));
                 float seed=Mathf.PosMod(phase+.1487f*salt,1);
@@ -331,5 +358,6 @@ internal sealed partial class Troops
         plumes.VisibleInstanceCount=clouds;
         clods.VisibleInstanceCount=stones;
         splinters.VisibleInstanceCount=chips;
+        foreach (var (kind,batch) in fragments) batch.VisibleInstanceCount=used[(int)kind];
     }
 }

@@ -1,5 +1,6 @@
 using Redoubt;
 
+if (args is ["--beschussfolge"]) { DamageDrill.Check(); ExplosionChecks.Check(); return; }
 if (args is ["--truppfolge"]) { SquadChecks.Run(); return; }
 if (args is ["--landkarten"]) { LandscapeChecks.Run(); return; }
 

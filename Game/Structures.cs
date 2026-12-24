@@ -32,17 +32,13 @@ internal sealed partial class Troops
         if (quality==FigureMesh.Quality.Distant && state!=Condition.Ruin) return;
         // The break travels from the nearest eave to the far corner.
         var start = new Vector3(.35f-.143f*(int)state, .632f-.081f*(int)state, .215f);
-        int count = quality==FigureMesh.Quality.Distant ? 5 : 4+2*(int)state;
+        int count = lightEffects || quality==FigureMesh.Quality.Distant ? 5 : 4+2*(int)state;
         for (int i = 0; i < count && debris.Count < 72; i++)
         {
             var direction = new Vector3(Mathf.Cos(i*2.4f),0,Mathf.Sin(i*2.4f));
-            var part = new MeshInstance3D
-            {
-                Position = origin + start + direction*.102f,
-                Mesh = timber || i%3 == 0 ? plank : brick,
-                Scale = Vector3.One*(.63f+.28f*(i%3)), Rotation = direction*2.4f
-            };
-            holder.AddChild(part);
+            var part=Reuse(spareDebris,timber || i%3==0 ? plank : brick,origin+start+direction*.102f);
+            part.Scale=Vector3.One*(.63f+.28f*(i%3));
+            part.Rotation=direction*2.4f;
             var speed = direction*(.47f+.25f*Mathf.Sin(3.1f*i)) + Vector3.Up*(.24f+.19f*(i%5));
             debris.Add((part,speed,origin.Y+.035f,6f*Mathf.Cos(5*i)));
         }
@@ -80,7 +76,7 @@ internal sealed partial class Troops
                 debris[i] = (part,velocity+gravity*dt,floor,spin);
             else
             {
-                part.QueueFree();
+                Recycle(part,spareDebris);
                 debris.RemoveAt(i);
             }
         }

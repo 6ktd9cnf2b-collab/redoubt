@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from Checks.verdun_frames import KEYS, TRACE, compare, figures, read
+from Checks.verdun_frames import KEYS, TRACE, compare, damage, figures, read
 
 
 class VerdunFramesTest(unittest.TestCase):
@@ -60,6 +60,22 @@ class VerdunFramesTest(unittest.TestCase):
             log.write_text(start+("TRUPP "+invalid if invalid else ""))
             with self.subTest(row=invalid), self.assertRaises(ValueError):
                 figures(log, trace, 1)
+
+    def test_damage_keeps_per_frame_counts_and_memory(self):
+        log = self.root / "probe.log"
+        trace = [["17"], ["18"], ["18"]]
+        start = "SCHADEN 17,70,2,1,1,900,8,90,1200\nSCHADEN 18,9,0,4,2,14,2,12,930.5\n"
+        log.write_text(start+"SCHADEN 18,10,1,4,2,0,0,45,800")
+        rows, stats = damage(log, trace, 1)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(stats, dict(Effekte=10, Materialreste=1, Trichter=4, Breschen=2,
+                                     Texel=14, Abschnitte=2, LiveFelder=45, SpeicherMiB=930.5,
+                                     MinLiveFelder=12, EndeMiB=800, TexelGesamt=14, AbschnitteGesamt=2))
+        for invalid in ("", "19,5,0,0,0,0,0,22,10", "18,5,0,0,0,-1,0,22,10",
+                        "18,5,0,0,0,0,0,0,10", "18,5,0,0,0,0,0,10,nan"):
+            log.write_text(start+("SCHADEN "+invalid if invalid else ""))
+            with self.subTest(row=invalid), self.assertRaises(ValueError):
+                damage(log, trace, 1)
 
     def test_reference_checks_every_repetition_and_preroll(self):
         reference = self.root / "Mediane.csv"

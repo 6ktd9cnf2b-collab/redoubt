@@ -46,6 +46,18 @@ public static class Practice
     private static Battle SerreDetail() => new(Somme.SerreSections,1916,BattleRules.FreePractice,
         Somme.SerreSections.Starts.Where(p=>p.Kind==Kind.HQ));
 
+    public static Battle SerreScars()
+    {
+        var battle=SerreDetail();
+        foreach (var side in Enum.GetValues<Side>())
+        {
+            int x=side==Side.Blue ? 37 : 45;
+            battle.Add(side,Kind.Field,new(x,19),0);
+            battle.Add(side,Kind.Infantry,new(x,18),0);
+        }
+        return battle;
+    }
+
     public static Battle SerreAid(Side side)
     {
         var battle=SerreDetail();

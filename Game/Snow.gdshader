@@ -43,7 +43,8 @@ void fragment() {
         float bank = smoothstep(.028,.103,rough+speck*.039);
         float stone = bank*smoothstep(.35,.76,rock.b+cover.y*.37-.17);
         float forest = smoothstep(.07,.93,COLOR.a+speck);
-        float shot = texture(scorch,(p+.5)/extent).r;
+        vec4 wear = texture(scorch,(p+.5)/extent);
+        float shot=wear.r;
         float earth = smoothstep(.09,.8,max(shot,COLOR.g)+speck);
         // Vertex colours store the actual cost masks for road and footpath.
         float road = smoothstep(.13,.82,COLOR.r+.7*speck);
@@ -73,7 +74,9 @@ void fragment() {
         colour = mix(colour,clay*(1.-.68*shot),earth);
         float ejecta = smoothstep(.02,.23,shot) * (1.-smoothstep(.26,.65,shot));
         colour = mix(colour,clay*(1.3+.6*powder),.6*ejecta);
-        colour *= 1.-.33*smoothstep(.55,.95,shot);
+        colour=mix(colour,vec3(.76,.83,.94)*(.57+.6*powder),wear.a*ejecta*.84);
+        colour*=1.-(.13+.51*wear.a)*smoothstep(.39,.73,shot);
+        colour+=vec3(.12,.15,.18)*(1.-wear.a)*ejecta*powder;
         vec2 edge = abs(p+.5-extent*.5)-extent*.5;
         float border=max(edge.x,edge.y);
         float rim = .74*smoothstep(-.04,.43,border)+.26*smoothstep(.43,4.,border);

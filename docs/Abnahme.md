@@ -1,3 +1,215 @@
+# Beschussfolgen in Serre und Verdun
+
+**48 von 48 Kurzproben in Verdun erreichten die Ziele aus
+[#285](https://github.com/dr-dimitri/redoubt/issues/285).**
+In der späten Stellung stieg der Median gegenüber #287 von 52,89 auf
+**59,39 FPS** für Frankreich und von 51,80 auf **58,65 FPS** für
+Deutschland. Beide Dauerläufe erreichten 60,00 FPS. Bei fest erzwungener
+nativer 3D-Auflösung bestanden nur die zwei Übersichtsläufe.
+
+Die [Bildfolgen zu #288](Beschuss.md#serre-mit-startwert-1916) zeigen
+aus beiden Blickrichtungen, wie der Beschuss den Hang bei B verändert.
+Der [Bildvergleich für den lokalen Browser](Beschuss/Serre.html) legt die
+Ausgangslage über den gewählten Zeitpunkt. Die [Folgen für Schutz, Sicht,
+Marsch und Nachschub](Beschuss.md#taktische-folgen) ergeben sich aus den
+bestehenden Spielregeln. [Messdaten und Befehle](#messdaten-zum-beschuss)
+stehen unter den Ergebnissen.
+
+## Verdun unter Beschuss
+
+Der [gemessene Stand](https://github.com/dr-dimitri/redoubt/commit/fb258fa97e02f78017aac8652b8a7c81dd0057fb56d6a86b08bd6d0c69bff5cc)
+lief am 24. Dezember 2026 auf dem MacBook Pro mit M2 Pro, 19 GPU-Kernen und 16 GB
+gemeinsamem Speicher unter macOS 27.3 (26C62). Die 56 Messläufe verwenden
+den signierten arm64-Export mit Godot 4.8 .NET, Metal, Forward+, HUD und
+Ton im Vollbild mit 3.456 × 2.168 Pixeln. Die Vergleiche mit
+[#285](Kamerafahrt/Mediane.csv) und [#287](Trupps/Verdun/Mediane.csv)
+umfassen 41.960 Bilder einschließlich Vorlauf. Spielschritt, Zoom,
+Drehung, Figurendetail und Zahl der sichtbaren Explosionen stimmen in
+jedem Bild überein.
+
+Bei 26 Starts meldete macOS nach vier Sekunden Vollbild mit einer
+Spielfläche von 1.280 × 800 Pixeln. Die [bestehende Wiederholung](../Game/ExportCheck.cs)
+holte den Wechsel vor dem Kartenaufbau nach. Alle 56 Läufe bestätigten
+zu Beginn und am Ende 3.456 × 2.168 Pixel. Der separate F11-Test
+wechselte zweimal zwischen Fenster und Vollbild.
+
+In jeder Zelle steht Frankreich vor Deutschland. Die kurzen Szenen
+zeigen den Median aus drei Durchgängen je Seite, die beiden Dauerläufe
+je eine Messung über 7.200 Abstände. P95 und P99 sind die Bildabstände
+in Millisekunden, unter denen 95 bzw. 99 Prozent der Messwerte liegen.
+Die letzten drei Spalten gelten für #288. Die [Grenzwerte](#messung-und-grenzwerte)
+gelten je Lauf. Bei 60 FPS dürfen höchstens vier der 480 Abstände
+mindestens 25 ms dauern. In der späten Stellung zählt das Ziel von
+40 FPS, beim Energiesparen der Takt von 30 FPS mit 33,33 ms je Bild.
+
+| Szene | FPS #285 | FPS #287 | FPS #288 | P95 in ms | P99 in ms | ≥ 25 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fleury, Zoom 10 | 60,03 / 60,01 | 60,00 / 60,00 | 60,02 / 59,97 | 21,17 / 21,20 | 22,53 / 21,69 | 3 / 3 |
+| Beide Batterien | 60,04 / 60,04 | 60,03 / 60,02 | 60,02 / 60,01 | 20,78 / 21,26 | 22,06 / 21,88 | 2 / 2 |
+| Übersicht | 60,02 / 60,00 | 60,01 / 60,02 | 60,01 / 60,02 | 19,15 / 18,25 | 20,02 / 18,95 | 1 / 0 |
+| Schwenk | 60,05 / 60,01 | 60,01 / 60,05 | 60,03 / 60,03 | 19,28 / 19,23 | 21,71 / 20,84 | 3 / 3 |
+| Fahrt mit Feuer | 60,03 / 59,97 | 59,99 / 60,00 | 59,99 / 59,98 | 18,18 / 17,86 | 20,96 / 21,37 | 0 / 0 |
+| Nahsicht, Zoom 2 | 60,04 / 60,01 | 60,03 / 59,97 | 60,01 / 59,97 | 20,91 / 20,73 | 22,44 / 22,41 | 2 / 2 |
+| Späte Stellung | 53,49 / 52,72 | 52,89 / 51,80 | 59,39 / 58,65 | 20,41 / 20,29 | 32,27 / 26,85 | 9 / 6 |
+| Energiesparen | 30,02 / 30,01 | 30,03 / 30,02 | 30,01 / 30,00 | 37,33 / 36,71 | 38,53 / 38,31 | 239 / 240 |
+| Dauerlauf | 59,99 / 59,99 | 59,96 / 59,99 | 60,00 / 60,00 | 17,69 / 17,62 | 21,82 / 19,64 | 18 / 5 |
+
+**Standardbetrieb.** Die 36 Läufe erreichten 59,94 bis 60,05 FPS.
+Von 17.280 Bildabständen dauerten 65 mindestens 25 ms (0,38 %).
+Bei #287 waren es 51 (0,30 %). Der längste Abstand betrug 42,59 ms.
+In Fleury lag die mittlere GPU-Zeit je Lauf bei 8,50 bis 10,14 ms
+und damit unter 13 ms. Die sechs Fahrten mit Beschuss hatten zusammen
+einen Abstand ab 25 ms. Der zusätzliche 40-FPS-Lauf erreichte
+40,02 FPS. In Fleury überdecken 240, 320 und 480 Bilder bei den drei
+Taktraten jeweils dieselben 32 Spielschritte.
+
+**Späte Stellung.** Alle sechs Läufe lagen zwischen 58,25 und 59,45 FPS.
+Die adaptive 3D-Breite bewegte sich hier zwischen zwei Dritteln und
+drei Vierteln der Ausgabebreite. Pro Lauf entstanden sechs weitere
+Trichter. Für sie wurden bei Frankreich insgesamt 16 und bei Deutschland
+18 feine Geländestücke neu aufgebaut, pro Schritt höchstens vier.
+
+**Kontrolle mit fester nativer Auflösung.** Die Übersicht bestand mit
+60,01 / 60,01 FPS. Fleury verfehlte mit 58,03 / 57,52 FPS und
+16,76 / 16,90 ms GPU-Zeit beide Ziele für Tempo und GPU. Die Fahrt
+mit Beschuss erreichte 33,44 / 31,82 FPS. Die adaptive Auflösung
+bleibt für flüssige Kamerafahrten auf diesem Mac wichtig.
+
+### Aktive Effekte, Oberflächen und Speicher
+
+| Szene | Effekte | Fundorte | Texel | Abschnitte | Kleinste aktive Fläche | Spitze in MiB | Ende in MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fleury, Zoom 10 | 127 / 58 | 2 / 1 | 5.541 / 4.617 | 0 / 0 | 16.200 / 16.200 | 1.421 / 1.423 | 1.421 / 1.423 |
+| Beide Batterien | 198 / 127 | 2 / 0 | 10.248 / 9.253 | 0 / 0 | 16.200 / 16.200 | 1.425 / 1.429 | 1.425 / 1.429 |
+| Übersicht | 186 / 89 | 2 / 1 | 5.541 / 4.617 | 0 / 0 | 1.189 / 1.154 | 1.447 / 1.424 | 1.447 / 1.424 |
+| Schwenk | 127 / 58 | 2 / 1 | 5.541 / 4.617 | 0 / 0 | 16.200 / 16.200 | 1.420 / 1.423 | 1.420 / 1.423 |
+| Fahrt mit Feuer | 197 / 129 | 2 / 0 | 10.248 / 9.253 | 0 / 0 | 16.200 / 16.200 | 1.423 / 1.424 | 1.423 / 1.424 |
+| Nahsicht, Zoom 2 | 127 / 58 | 2 / 1 | 5.541 / 4.617 | 0 / 0 | 16.200 / 16.200 | 1.421 / 1.421 | 1.421 / 1.421 |
+| Späte Stellung | 134 / 158 | 0 / 2 | 13.423 / 14.427 | 16 / 18 | 16.200 / 16.200 | 1.433 / 1.424 | 1.433 / 1.424 |
+| Energiesparen | 265 / 138 | 2 / 1 | 5.541 / 4.617 | 0 / 0 | 16.200 / 16.200 | 1.425 / 1.422 | 1.425 / 1.422 |
+| Dauerlauf | 197 / 152 | 13 / 13 | 70.692 / 81.554 | 0 / 0 | 16.200 / 16.200 | 1.426 / 1.453 | 1.426 / 1.453 |
+
+Die [Messung](../Game/FrontTrace.cs) erfasst diese Größen je Bild.
+Die Tabelle und die [Läufe](Beschuss/Verdun/Laeufe.csv) schließen den
+Vorlauf aus. Bei drei Durchgängen zeigt die Tabelle den Median der
+jeweiligen Laufwerte. Die Höchstwerte können in verschiedenen Bildern
+auftreten.
+
+- **Effekte** zählt gleichzeitig aktive Instanzen wie Geschosse, Rauch,
+  Splitter, Feuer und zusammenbrechende Modelle. Ein Einschlag kann
+  mehrere Instanzen belegen. **Fundorte** zählt die Stellen mit
+  zurückgelassenem Gerät oder Gepäck. Beide Spalten zeigen den Höchststand
+  für die eigene Sicht, auch außerhalb des Bildausschnitts.
+- **Texel** und **Abschnitte** zeigen die Summen `TexelGesamt` und
+  `AbschnitteGesamt`. Die [Spuren](../Game/Scars.cs) zählen Schreibvorgänge
+  auch bei Überlagerung. Ein Feld umfasst 64 Texel. Ein feines
+  [Geländestück](../Game/TerrainModels.cs) misst in Verdun 4 × 4 Felder.
+  Ein Neuaufbau zählt je betroffenem Stück und Spielschritt einmal.
+  Gröbere Modelle und die Übertragung der Texturen sind darin nicht
+  enthalten. Die gleichnamigen kurzen Spalten der CSV-Laufdaten geben
+  jeweils den größten Wert eines Bildes an.
+- **Aktive Fläche** zählt Kartenfelder in der [Maske](../Game/Overview.cs)
+  der ruhenden Übersicht. Ohne vorberechneten Hintergrund steht der
+  Gesamtwert 16.200 für die vollständige 3D-Darstellung. Die Zahl gibt
+  weder sichtbare Bildpunkte noch die Zahl der Zeichenaufrufe an.
+- **Speicher** ist der residente Prozessspeicher, einmal je angefangener
+  Spielsekunde abgefragt und bis zur nächsten Stichprobe fortgeschrieben.
+  `SpeicherMiB` ist in den Laufdaten das Maximum, `EndeMiB` die letzte
+  Stichprobe und `rssMiB` eine separate Messung am Ende des Tests.
+
+**Verlauf über 15 Kamerafahrten.** In den beiden Dauerläufen endete die
+erste Fahrt bei 1.424,98 / 1.451,64 MiB, die letzte bei
+1.426,30 / 1.452,98 MiB. In der ersten Fahrt waren bis zu 197 / 129
+Effekte gleichzeitig aktiv, in der letzten 12 / 12. Am Ende blieben
+je 13 Fundorte. Die langsamsten Fahrten erreichten 59,98 / 59,97 FPS.
+Über je 7.200 Abstände dauerten 18 / 5 mindestens 25 ms, bei #287
+waren es 3 / 2.
+
+### Übersicht und Kamerafahrt
+
+Die [fensterlosen Bildvergleiche](Beschuss/Verdun/Feldvergleich.txt)
+prüfen den ersten Angriff und den [gespeicherten Stand nach zwei Stunden](#verdun-reproduzieren)
+auf beiden Seiten. Die späte Stellung startet in Zoom 2 bei 1.253
+Trichtern. Erst nach der Zeitmessung wechselt der Bildtest in die
+Übersicht. Nach 32 Schritten zählt er **1.259 Trichter und 15 Breschen**
+je Seite. Beim Schwenk, mit eingeklappter Anzeige, in Ruhe und nach
+Drehung liegt jede dieser Stellen in der aktiven Fläche. Auch die
+beobachteten Spuren liegen darin.
+
+In der späten Stellung erfasste die aktive Fläche 5.691 bzw. 5.509
+Felder. Gegenüber dem vollständig gezeichneten Referenzbild betrug
+die mittlere absolute Abweichung pro Farbkanal nach dem Schwenk und in
+der Übersicht jeweils 0,7358 bzw. 0,7365 von 255. Der Grenzwert ist 1.
+Die [Prüfung](../Game/FieldViewportCheck.cs) nimmt jeden siebten Pixel
+in beiden Achsen. Sie läuft getrennt von der Vollbildmessung und
+vergleicht den gleichen angehaltenen Zustand. Die Option
+`--feldtest` schaltet die adaptive Auflösung aus. In der späten
+Nahsicht erreichte diese fensterlose Kontrolle vor dem Bildvergleich
+28,59 / 28,27 FPS.
+
+### Drei Stunden im Spielkern
+
+Die [sechs Messpunkte](Beschuss/Verdun/Dauerbeschuss.csv) betreffen
+eine eigenständige Simulation ohne Grafik. Der [Belastungstest](../Checks/FrontChecks.cs)
+trifft abwechselnd Straße, Graben und Werk. Nach 43.200 Einschlägen
+in 180 simulierten Minuten blieben ein Trichter, eine Bresche und zwölf
+angerechnete Treffer an der Ruine. Von Minute 60 bis 180 lag der
+Prozessspeicher bei 76.218.368 Byte (72,7 MiB), der verwaltete Speicher
+nach Bereinigung bei etwa 8,54 MiB. Das 95. Perzentil je Spielschritt
+lag je 30-Minuten-Block bei 0,030 bis 0,032 ms. Das Maximum von 70,197 ms
+fiel in den ersten Block. Diese Zeiten enthalten keinen Bildaufbau.
+
+[Spielstand, beide Verdun-Dateien und Netzwerk](Beschuss/Pruefung.txt)
+bestanden. Das Duell prüfte übereinstimmende Schäden nach derselben
+Feuerfolge. Die 416 Zeilen der Vergleichspartien mit `--mit-spielen`
+stimmen byteweise mit #287 überein. Speicherformat, Netzwerkprotokoll
+und Regeln blieben unverändert.
+
+### Messdaten zum Beschuss
+
+- [Alle 56 Läufe](Beschuss/Verdun/Laeufe.csv) · [Mediane](Beschuss/Verdun/Mediane.csv) ·
+  [Fahrtabschnitte](Beschuss/Verdun/Abschnitte.csv) · [Einzelbilder mit Vorlauf](Beschuss/Verdun/Bilder.csv.gz) ·
+  [Differenzen](Beschuss/Verdun/Differenzen.csv) jeweils #288 abzüglich #285 bzw. #287.
+- [Zusatzlauf bei 40 FPS](Beschuss/Verdun/40FPS.txt) ·
+  [Prüfschritte für Bilder und Spielregeln](Beschuss.md#prüfung-wiederholen).
+- Die fensterlose Metal-Vorlage und der Vollbildexport hatten
+  bytegleiche Spieldaten und dieselbe .NET-Assembly. SHA-256 für
+  `Redoubt.pck` war `aa4bf20d9da0222d5558a0df22a5b6d25ad4e8e34b1779a5cd9b822646d78e1f`,
+  für `Redoubt.dll` `1604c5ef44e0bee473b5ee1c96dfe5cd414e3f7e4aaa5e36fa018a957dc60d62`.
+
+Mit einem neuen Zielordner und den [Voraussetzungen für macOS](Erweiterungen.md#prüfen-auf-macos)
+lassen sich die Reihen getrennt wiederholen. Die beiden späten Spielstände
+legt das Skript beim ersten Durchlauf an.
+
+```sh
+ordner=build/288/Anzeige
+python3 -B Checks/verdun_frames.py --logs "$ordner" messen adaptiv \
+    --scenes gesamt fahrt fleury schwenk feuer nah spaet spar
+python3 -B Checks/verdun_frames.py --logs "$ordner" messen lang --rounds 1 --scenes lang
+python3 -B Checks/verdun_frames.py --logs "$ordner" messen nativ --native --rounds 1 --scenes fleury gesamt fahrt
+spiel=build/Redoubt.app/Contents/MacOS/Redoubt
+"$spiel" --fullscreen --max-fps 40 -- --benchmark --verdun --front --vergleich --spielrate --bildfolge > "$ordner/fps40.log"
+"$spiel" --fullscreen -- --anzeigetest
+python3 -B Checks/verdun_frames.py --logs "$ordner" auswerten adaptiv lang nativ \
+    --figures --damage --dest "$ordner/Auswertung" --reference docs/Kamerafahrt/Mediane.csv \
+    --reference docs/Trupps/Verdun/Mediane.csv
+```
+
+Der folgende Vergleich benötigt zusätzlich die [Metal-Testvorlage](#messung-wiederholen).
+Er verwendet dieselben Spielstände wie die Vollbildläufe.
+
+```sh
+feldvergleich() {
+    build/288/Test.app/Contents/MacOS/Redoubt --headless --rendering-method forward_plus \
+        --rendering-driver metal --windowed --resolution 3456x2168 --max-fps 60 -- \
+        --benchmark --verdun --front --vergleich --feldtest --spielrate "$@"
+}
+feldvergleich --uebersicht
+feldvergleich --deutsch
+feldvergleich --spaetlast --bildfolge
+feldvergleich --spaetlast --bildfolge --deutsch
+```
+
 # Truppbewegungen in Serre und Verdun
 
 **48 von 48 Kurzproben in Verdun erreichten die Ziele aus

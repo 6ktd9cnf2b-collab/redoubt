@@ -1,0 +1,228 @@
+Flächenschaden, Verluste (83/100), Sicht und Rauch bestanden.
+VERBINDUNG Blue frei · 30 s 30, 40 s 30 · Meldung 15/15 s
+VERBINDUNG Blue unterbrochen · 30 s 22, 46 s 30 · Meldung 15/23 s
+VERBINDUNG Blue Umleitung · 30 s 22, 40 s 30 · Meldung 15/23 s
+VERBINDUNG Blue Reparatur · 30 s 30, 40 s 30 · Meldung 15/23 s
+VERBINDUNG Gold frei · 30 s 30, 40 s 30 · Meldung 15/15 s
+VERBINDUNG Gold unterbrochen · 30 s 22, 46 s 30 · Meldung 15/23 s
+VERBINDUNG Gold Umleitung · 30 s 22, 40 s 30 · Meldung 15/23 s
+VERBINDUNG Gold Reparatur · 30 s 30, 40 s 30 · Meldung 15/23 s
+SPIELSTÄNDE OK
+VERDUN DATEI · Freie Regeln OK
+VERDUN DATEI Blue OK
+VERDUN DATEI Gold OK
+VERDUN FRONT OK
+VARIANTEN OK · alle Feldzüge und Aufgaben
+Netzwerk · TLS, Einladung, Zustimmung, gemeinsamer Start, Zeitgrenzen und Abbruch geprüft
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+PAKETTEST OK
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+GEFECHTE OK
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+WALZENTEST OK · (1280, 800) · Minimized · headless
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+HANGTEST OK · (1024, 640) · Minimized
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+SCHADENSFOLGE Blue 0 · B True · Trichter 0 · Treffer 0 · Rauch 0
+SCHADENSFOLGE Blue 64 · B True · Trichter 0 · Treffer 0 · Rauch 0
+SCHADENSFOLGE Blue 71 · B False · Trichter 0 · Treffer 0 · Rauch 1
+SCHADENSFOLGE Blue 83 · B False · Trichter 1 · Treffer 1 · Rauch 2
+SCHADENSFOLGE Blue 93 · B False · Trichter 1 · Treffer 2 · Rauch 3
+SCHADENSFOLGE Blue 105 · B False · Trichter 1 · Treffer 2 · Rauch 3
+SCHADENSFOLGE Blue 144 · B False · Trichter 1 · Treffer 2 · Rauch 0
+SCHADENSFOLGE Blue 240 · B False · Trichter 1 · Treffer 2 · Rauch 0
+NÄSSE Blue 315 Clear 0.00 3
+NÄSSE Blue 339 Rain 1.00 4
+NÄSSE Blue 442 Clear 0.51 3
+NÄSSE Blue 491 Clear 0.00 3
+SCHADENSFOLGE Gold 0 · B True · Trichter 0 · Treffer 0 · Rauch 0
+SCHADENSFOLGE Gold 64 · B True · Trichter 0 · Treffer 0 · Rauch 0
+SCHADENSFOLGE Gold 71 · B False · Trichter 0 · Treffer 0 · Rauch 1
+SCHADENSFOLGE Gold 83 · B False · Trichter 1 · Treffer 1 · Rauch 2
+SCHADENSFOLGE Gold 93 · B False · Trichter 1 · Treffer 2 · Rauch 3
+SCHADENSFOLGE Gold 105 · B False · Trichter 1 · Treffer 2 · Rauch 3
+SCHADENSFOLGE Gold 144 · B False · Trichter 1 · Treffer 2 · Rauch 0
+SCHADENSFOLGE Gold 240 · B False · Trichter 1 · Treffer 2 · Rauch 0
+NÄSSE Gold 315 Clear 0.00 3
+NÄSSE Gold 339 Rain 1.00 4
+NÄSSE Gold 442 Clear 0.51 3
+NÄSSE Gold 491 Clear 0.00 3
+HANGTEST OK · (1024, 640) · Minimized
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+SCHADENSFOLGE Blue 0 · B True · Trichter 0 · Treffer 0 · Rauch 0
+SCHADENSFOLGE Blue 64 · B True · Trichter 0 · Treffer 0 · Rauch 0
+SCHADENSFOLGE Blue 71 · B False · Trichter 0 · Treffer 0 · Rauch 1
+SCHADENSFOLGE Blue 83 · B False · Trichter 1 · Treffer 1 · Rauch 2
+SCHADENSFOLGE Blue 93 · B False · Trichter 1 · Treffer 2 · Rauch 3
+SCHADENSFOLGE Blue 105 · B False · Trichter 1 · Treffer 2 · Rauch 3
+SCHADENSFOLGE Blue 144 · B False · Trichter 1 · Treffer 2 · Rauch 0
+SCHADENSFOLGE Blue 240 · B False · Trichter 1 · Treffer 2 · Rauch 0
+NÄSSE Blue 315 Clear 0.00 3
+NÄSSE Blue 339 Rain 1.00 4
+NÄSSE Blue 442 Clear 0.51 3
+NÄSSE Blue 491 Clear 0.00 3
+SCHADENSFOLGE Gold 0 · B True · Trichter 0 · Treffer 0 · Rauch 0
+SCHADENSFOLGE Gold 64 · B True · Trichter 0 · Treffer 0 · Rauch 0
+SCHADENSFOLGE Gold 71 · B False · Trichter 0 · Treffer 0 · Rauch 1
+SCHADENSFOLGE Gold 83 · B False · Trichter 1 · Treffer 1 · Rauch 2
+SCHADENSFOLGE Gold 93 · B False · Trichter 1 · Treffer 2 · Rauch 3
+SCHADENSFOLGE Gold 105 · B False · Trichter 1 · Treffer 2 · Rauch 3
+SCHADENSFOLGE Gold 144 · B False · Trichter 1 · Treffer 2 · Rauch 0
+SCHADENSFOLGE Gold 240 · B False · Trichter 1 · Treffer 2 · Rauch 0
+NÄSSE Gold 315 Clear 0.00 3
+NÄSSE Gold 339 Rain 1.00 4
+NÄSSE Gold 442 Clear 0.51 3
+NÄSSE Gold 491 Clear 0.00 3
+HANGTEST OK · (1024, 640) · Windowed
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+BAUSTELLE Blue 0 Lücke · Vorrat 24 · Ankunft
+BAUSTELLE Blue 48 frei · Vorrat 24 · Ankunft 120
+BAUSTELLE Blue 48 unterbrochen · Vorrat 24 · Ankunft
+BAUSTELLE Blue 60 Umleitung · Vorrat 22 · Ankunft 160
+BAUSTELLE Blue 120 Umleitung · Vorrat 22 · Ankunft 160
+BAUSTELLE Blue 160 Umleitung · Vorrat 30 · Ankunft 280
+BAUSTELLE Blue 176 Umleitung · Vorrat 30 · Ankunft 280
+BAUSTELLE Blue 184 frei · Vorrat 30 · Ankunft 240
+BAUSTELLE Gold 0 Lücke · Vorrat 24 · Ankunft
+BAUSTELLE Gold 48 frei · Vorrat 24 · Ankunft 120
+BAUSTELLE Gold 48 unterbrochen · Vorrat 24 · Ankunft
+BAUSTELLE Gold 60 Umleitung · Vorrat 22 · Ankunft 160
+BAUSTELLE Gold 120 Umleitung · Vorrat 22 · Ankunft 160
+BAUSTELLE Gold 160 Umleitung · Vorrat 30 · Ankunft 280
+BAUSTELLE Gold 176 Umleitung · Vorrat 30 · Ankunft 280
+BAUSTELLE Gold 184 frei · Vorrat 30 · Ankunft 240
+BAUSCHADEN Pozières Blue (48,10) Intact
+BAUSCHADEN Pozières Blue (48,10) Damaged
+BAUSCHADEN Pozières Blue (48,10) Broken
+BAUSCHADEN Pozières Blue (48,10) Gutted
+BAUSCHADEN Pozières Blue (48,10) Ruin
+BAUSCHADEN Pozières Blue (48,10) Ruin
+BAUSCHADEN Pozières Gold (48,10) Intact
+BAUSCHADEN Pozières Gold (48,10) Damaged
+BAUSCHADEN Pozières Gold (48,10) Broken
+BAUSCHADEN Pozières Gold (48,10) Gutted
+BAUSCHADEN Pozières Gold (48,10) Ruin
+BAUSCHADEN Pozières Gold (48,10) Ruin
+BAUSCHADEN Verdun Blue (95,2) Intact
+BAUSCHADEN Verdun Blue (95,2) Damaged
+BAUSCHADEN Verdun Blue (95,2) Broken
+BAUSCHADEN Verdun Blue (95,2) Gutted
+BAUSCHADEN Verdun Blue (95,2) Ruin
+BAUSCHADEN Verdun Blue (95,2) Ruin
+BAUSCHADEN Verdun Gold (95,2) Intact
+BAUSCHADEN Verdun Gold (95,2) Damaged
+BAUSCHADEN Verdun Gold (95,2) Broken
+BAUSCHADEN Verdun Gold (95,2) Gutted
+BAUSCHADEN Verdun Gold (95,2) Ruin
+BAUSCHADEN Verdun Gold (95,2) Ruin
+LANDKARTEN OK
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+HANGTEST OK · (1024, 640) · Windowed
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+GRABENAUSSTATTUNG OK · 101 Felder, 34 Leitern
+GEBÄUDEFLAGGEN OK · Serre Blue
+RAND OK Serre Blue
+GRABENAUSSTATTUNG OK · 101 Felder, 34 Leitern
+GEBÄUDEFLAGGEN OK · Serre Gold
+RAND OK Serre Gold
+GEBÄUDEFLAGGEN OK · Longueval Blue
+RAND OK Longueval Blue
+GEBÄUDEFLAGGEN OK · Longueval Gold
+RAND OK Longueval Gold
+GEBÄUDEFLAGGEN OK · Beaumont Blue
+RAND OK Beaumont Blue
+GEBÄUDEFLAGGEN OK · Beaumont Gold
+RAND OK Beaumont Gold
+GEBÄUDEFLAGGEN OK · Pozieres Blue
+RAND OK Pozieres Blue
+GEBÄUDEFLAGGEN OK · Pozieres Gold
+RAND OK Pozieres Gold
+GEBÄUDEFLAGGEN OK · Lochnagar Blue
+RAND OK Lochnagar Blue
+GEBÄUDEFLAGGEN OK · Lochnagar Gold
+RAND OK Lochnagar Gold
+GEBÄUDEFLAGGEN OK · Uschok Blue
+RAND OK Uschok Blue
+GEBÄUDEFLAGGEN OK · Uschok Gold
+RAND OK Uschok Gold
+GEBÄUDEFLAGGEN OK · Verdun Blue
+RAND OK Verdun Blue
+GEBÄUDEFLAGGEN OK · Verdun Gold
+RAND OK Verdun Gold
+LANDKARTEN OK
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+EBENEN OK · Verbindung-Blue
+EBENEN OK · Verbindung-Gold
+EBENEN OK · Mulde-Blue
+EBENEN OK · Mulde-Gold
+EBENEN OK · Serre-Blue
+EBENEN OK · Serre-Gold
+EBENEN OK · Longueval-Blue
+EBENEN OK · Longueval-Gold
+EBENEN OK · Beaumont-Blue
+EBENEN OK · Beaumont-Gold
+EBENEN OK · Pozieres-Blue
+EBENEN OK · Pozieres-Gold
+EBENEN OK · Lochnagar-Blue
+EBENEN OK · Lochnagar-Gold
+EBENEN OK · Uschok-Blue
+EBENEN OK · Uschok-Gold
+EBENEN OK · Verdun-Blue
+EBENEN OK · Verdun-Gold
+LANDKARTEN OK
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+QUALITÄT OK Serre Blue
+QUALITÄT OK Serre Gold
+QUALITÄT OK Serre Blue
+QUALITÄT OK Serre Gold
+QUALITÄT OK Longueval Blue
+QUALITÄT OK Longueval Gold
+QUALITÄT OK Beaumont-Hamel Blue
+QUALITÄT OK Beaumont-Hamel Gold
+QUALITÄT OK Pozières Blue
+QUALITÄT OK Pozières Gold
+QUALITÄT OK La Boisselle Blue
+QUALITÄT OK La Boisselle Gold
+QUALITÄT OK Uschok-Pass Blue
+QUALITÄT OK Uschok-Pass Gold
+QUALITÄT OK Verdun Blue
+QUALITÄT OK Verdun Gold
+LANDKARTEN OK
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+GEBÄUDE UND RUINEN OK
+BODENSPUREN OK
+GRABENAUSSTATTUNG OK · 111 Felder, 22 Leitern
+GEBÄUDEFLAGGEN OK · Beaumont-Hamel
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+GEBÄUDE UND RUINEN OK
+BODENSPUREN OK
+GRABENAUSSTATTUNG OK · 64 Felder, 12 Leitern
+GEBÄUDEFLAGGEN OK · Pozières
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+GEBÄUDE UND RUINEN OK
+BODENSPUREN OK
+WAFFEN OK · Beaumont-Hamel · beide Seiten, drei Detailstufen, Feuer, Pause, Verlegung und Verlust
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+GEBÄUDE UND RUINEN OK
+BODENSPUREN OK
+WAFFEN OK · Pozières · beide Seiten, drei Detailstufen, Feuer, Pause, Verlegung und Verlust
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+GEBÄUDE UND RUINEN OK
+BODENSPUREN OK
+BAJONETT UND EXPLOSIONSVARIANTEN OK
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+GEBÄUDE UND RUINEN OK
+BODENSPUREN OK
+BAJONETT UND EXPLOSIONSVARIANTEN OK

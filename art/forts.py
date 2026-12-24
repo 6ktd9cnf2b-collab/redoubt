@@ -48,7 +48,7 @@ def work(name, level, ruin):
     bank([(1,-.53),(1,.035),(.964,.09)], '64533f')
     bank([(.95,.055),(.95,.101)], '40362c')
     bank([(.829,.05),(.829,h*.63),(.804,h*.70)], stone)
-    bank([(.82,h*.62),(.752,h*.92),(.669,h)], '736344' if broken else '77734d')
+    bank([(.82,h*.62),(.752,h*.92),(.669,h)], '574432' if ruin else '736344' if broken else '77734d')
     for i,(x,z) in enumerate(outline):
         u,v = outline[i-1]
         angle = -atan2(z-v,x-u)
@@ -74,8 +74,13 @@ def work(name, level, ruin):
         x = (i-(bays-1)/2)*step
         if ruin and i%3!=0: continue
         top = h*(.75 if broken and i%3==1 else .955)
+        # Mark entire courses, including their arches. The ground-facing
+        # edge of the roof fails first, followed by alternating wall bays.
+        first = len(m.styles)
         m.bar((x,top*.46,front-.22),(step,top,.64),stone,15,edge=.025)
+        roof = len(m.styles)
         m.bar((x,top,front-.22),(step+.01,.083,.69),'847d6c',edge=.014)
+        arch = len(m.styles)
         r = step*(.31 if i==bays//2 else .21)
         y = top*.53
         m.bar((x,y*.5,front+.106),(r*2,y,.02),'211f1a')
@@ -90,10 +95,21 @@ def work(name, level, ruin):
             if i!=bays//2:
                 for j in (-1,0,1):
                     m.bar((x+j*.054,y*.52,front+.12),(.009,y,.01),'48433e',2)
+        if not ruin:
+            group = 31+i%2
+            for index in range(first,len(m.styles)):
+                finish,smooth = m.styles[index]
+                part = group-1 if roof<=index<arch else group
+                m.styles[index] = ((finish,part),smooth)
+            for j in range(3+level*3):
+                a = i*1.9+j*2.39
+                m.bar((x+.21*cos(a),.13+.037*sin(2*a),front+.21+.11*sin(a)),
+                      (.14,.08,.09),stone if j%2 else '625645',(15,33+i%2),yaw=a,roll=.47*cos(a))
     if not ruin:
         for j in range(7):
             m.bar((0,.121,front+.16+j*.05),(.39,.036,.047),'90714d',1)
-        for x,z,r in towers:
+        for index,(x,z,r) in enumerate(towers):
+            first = len(m.styles)
             m.bar((x,h-.076,z),(r*2.7,.24,r*2.7),'a09983',roundness=n)
             m.bar((x,h+.044,z),(r*2.24,.05,r*2.24),'342f27',2,roundness=n)
             # Armoured cap with a broad lip and radiating rivet heads.
@@ -107,8 +123,28 @@ def work(name, level, ruin):
                     t = j*tau/12
                     m.bar((x+.918*r*cos(t),h+.066+.48*r,z+.918*r*sin(t)),
                           (.018,.018,.018),'858477',2)
+            # A struck cupola sinks into its well. Fallen concrete stays
+            # around the rim, visible also from the reverse approach.
+            if name in ('Vaux','Souville') and r>.26:
+                continue  # Keep the landmark turret until the final ruin.
+            for face in range(first,len(m.styles)):
+                finish,smooth = m.styles[face]
+                m.styles[face] = ((finish,35+index%3),smooth)
         m.bar((0,h+.5,.245),(.032,1.21,.032),'79593c',1,roundness=8)
         m.banner(level,0,h+1.068,.245)
+    for index,(x,z,r) in enumerate(towers):
+        if not ruin and name in ('Vaux','Souville') and r>.26:
+            continue
+        group = 0 if ruin else 38+index%3
+        sides = 10+level*4
+        m.bar((x,h+.004,z),(r*2.7,.023,r*2.7),'342b22',(0,group),roundness=sides)
+        for j in range(sides):
+            a = tau*j/sides
+            radius = r*(1.3+.14*sin(j*4))
+            m.bar((x+radius*cos(a),h+.037,z-radius*sin(a)),(.59*r,.47*r,9*r/sides),
+                  ('8d7863','685548','ab9e8c')[j%3],(15,group),yaw=a,roll=.41*sin(j*7))
+        if ruin:
+            m.bar((x,h+.063,z),(.91*r,.06,r*1.63),'46453f',2,yaw=index,roll=.36)
     # Pitted roof and fallen stone, identical large scars at every detail.
     for j in range((9 if broken else 4) + (9 if ruin else 0)):
         x = rng.uniform(-.40,.40)*max(u for u,v in outline)

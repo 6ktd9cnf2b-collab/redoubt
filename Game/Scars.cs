@@ -6,15 +6,19 @@ using System.Linq;
 
 internal sealed partial class Landscape
 {
-    // Weathering is presentation only. Remember the strongest *observed*
-    // mark per cell. Keep a single small texture, even in a very long match.
-    private const int Texels = 8;
-    private readonly Dictionary<Cell,float> impressions = [];
+    private const int Texels = 8, DrySeconds = 32;
+    private readonly Dictionary<Cell,int> impressions = [];
+    // A cloud can leave sight and return before it disperses.
+    private readonly Dictionary<(int Id,int Born),int> stamped=[];
+    private readonly Dictionary<(int X,int Y),int> fresh=[];
+    private readonly HashSet<Cell> burnt=[];
+    internal int ChangedPatches { get; private set; }
+    internal int Painted { get; private set; }
+    internal int HitsAt(Cell cell) => impressions.GetValueOrDefault(cell);
     private readonly Dictionary<(int X,int Y),int> worn=[];
     private Redoubt.Side? observer;
     private int observedTick=-1;
-    // R stores disturbed earth, G stores flattened grass. No marks are
-    // added to the simulation or to another player's view.
+    // RGBA = disturbed soil, foot traffic, charring, fresh ejecta.
     private readonly Image marks = Image.CreateEmpty(map.Board.Width*Texels,map.Board.Height*Texels,false,Image.Format.Rgba8);
     private ImageTexture scorch = null!;
     internal bool Scarred(Cell at) => impressions.ContainsKey(at);
@@ -37,6 +41,7 @@ internal sealed partial class Landscape
             var color = marks.GetPixel(x,y);
             color.G = Math.Min(1,color.G+.22f);
             marks.SetPixel(x,y,color);
+            Painted++;
             worn[(x,y)]=observedTick;
         }
         HasTracks = true;
@@ -44,10 +49,12 @@ internal sealed partial class Landscape
 
     internal void Update(BattleView view,BattleView? previous = null)
     {
+        Painted=ChangedPatches=0;
         UpdateBanks(view.Breaches);
+        ShowWork(view);
         UpdateCraters(view.ShellCraters);
         UpdateGardens(view);
-        bool reset=observer!=view.Side || view.Tick<observedTick || view.Tick==0;
+        bool reset=observer!=view.Side || view.Tick<observedTick || view.Tick==0 && previous==null;
         if (reset || previous?.Weather!=view.Weather) DropRelief();
         bool dirty=false;
         if (reset)
@@ -55,19 +62,37 @@ internal sealed partial class Landscape
             observedPrints.Clear();
             if (observer!=null)
             {
-                marks.Fill(Colors.Black);
+                marks.Fill(new Color(0,0,0,0));
                 dirty=true;
             }
             impressions.Clear();
+            stamped.Clear();
+            fresh.Clear();
+            burnt.Clear();
             worn.Clear();
             HasTracks=false;
         }
+        bool advanced=observedTick!=view.Tick;
+        if (view.Tick/Battle.TicksPerSecond!=observedTick/Battle.TicksPerSecond && fresh.Count!=0)
+        {
+            foreach (var ((x,y),born) in fresh)
+            {
+                var colour=marks.GetPixel(x,y);
+                colour.A=Math.Max(0,1-(view.Tick-born)/(DrySeconds*(float)Battle.TicksPerSecond));
+                if (colour.A==0) fresh.Remove((x,y));
+                marks.SetPixel(x,y,colour);
+                Painted++;
+            }
+            dirty=true;
+        }
+        foreach (var (eventKey,expiry) in stamped)
+            if (view.Tick>=expiry) stamped.Remove(eventKey);
         observer=view.Side;
         observedTick=view.Tick;
         if (map.IsWinter) UpdateFootprints(view);
         // Keep only the most recent pass through each texel. Recovery is
         // stepped by the simulation clock and stops when the game is paused.
-        if (worn.Count>0 && view.Tick%Battle.TicksPerSecond==0 && previous?.Tick==view.Tick-1)
+        if (advanced && worn.Count>0 && view.Tick%Battle.TicksPerSecond==0 && previous?.Tick==view.Tick-1)
         {
             foreach (var ((x,y),tick) in worn)
             {
@@ -76,11 +101,12 @@ internal sealed partial class Landscape
                 colour.G=Math.Max(0,colour.G-.047f);
                 if (colour.G<=0) worn.Remove((x,y));
                 marks.SetPixel(x,y,colour);
+                Painted++;
                 dirty=true;
             }
             HasTracks=worn.Count!=0;
         }
-        if (!map.IsWinter && previous!=null && previous.Tick+1==view.Tick && previous.Side==view.Side)
+        if (advanced && !map.IsWinter && previous!=null && previous.Tick+1==view.Tick && previous.Side==view.Side)
         {
             // Both endpoints must have been observed on consecutive ticks.
             // Never join the last and next sighting across a gap in vision.
@@ -98,7 +124,7 @@ internal sealed partial class Landscape
         }
         foreach (var hit in view.Impacts)
         {
-            if (hit.Kind!=Kind.Flame || !view.Visible(hit.At)) continue;
+            if (hit.Kind!=Kind.Flame || !view.Visible(hit.At) || !burnt.Add(hit.At)) continue;
             int x=hit.At.X*Texels+Texels/2,y=hit.At.Y*Texels+Texels/2;
             for (int j=y-2;j<=y+2;j++)
             for (int i=x-2;i<=x+2;i++)
@@ -106,33 +132,60 @@ internal sealed partial class Landscape
                 var colour=marks.GetPixel(i,j);
                 colour.B=1-((x-i)*(x-i)+(y-j)*(y-j))*.10f;
                 marks.SetPixel(i,j,colour);
+                Painted++;
             }
             dirty=true;
         }
         foreach (var impact in view.Explosions)
         {
-            var site = impact.At;
-            float radius = impact.Kind==Kind.Infantry ? .31f : impact.Width*.32f;
-            // Carry thrown soil over the existing lip, including the edge of a
-            // collapsed trench. Only the simulation can create a crater or breach.
-            if (impact.Kind.Artillery()) radius*=1.46f;
-            if (impressions.GetValueOrDefault(site)>=radius) continue;
-            impressions[site] = radius;
-            int x = site.X*Texels+Texels/2, z = site.Y*Texels+Texels/2;
-            int size = Mathf.CeilToInt(radius*Texels);
-            for (int j=Math.Max(0,z-size); j<=Math.Min(z+size,marks.GetHeight()-1); j++)
-            for (int i=Math.Max(0,x-size); i<=Math.Min(x+size,marks.GetWidth()-1); i++)
-            {
-                var delta = new Vector2(i+.5f-x,j+.5f-z);
-                float r = delta.Length()/(radius*Texels);
-                float edge = 1-.16f*Mathf.Sin(2.83f*i+1.79f*j);
-                float strength = 1-Mathf.SmoothStep(.17f,edge,r);
-                var color = marks.GetPixel(i,j);
-                if (strength>color.R)
-                    marks.SetPixel(i,j,new Color(strength,color.G,color.B));
-            }
-            dirty = true;
+            if (impact.Age(view.Tick)>=impact.Duration ||
+                !stamped.TryAdd((impact.Id,impact.Born),impact.Born+(int)(impact.Duration*Battle.TicksPerSecond)))
+                continue;
+            Stamp(impact);
+            dirty=true;
         }
         if (dirty) scorch.Update(marks);
+    }
+
+    private void Stamp(Explosion impact)
+    {
+        var site=impact.At;
+        int hits=Math.Min(4,HitsAt(site)+1);
+        float radius=impact.Kind switch
+        {
+            Kind.Heavy=>1.81f, Kind.Field=>1.38f, Kind.Light=>.94f,
+            Kind.Infantry=>.31f, _=>.58f
+        };
+        impressions[site]=hits;
+        // Throw the next fan across the previous lip. A smaller charge
+        // refreshes only its own footprint, never the entire older bowl.
+        radius*=1+.074f*(hits-1);
+        var axis=Vector2.Right.Rotated(impact.Id*2.4f+impact.Variant*.53f);
+        float strength=(impact.Kind.Artillery() ? .69f : .45f)+.10f*(hits-1);
+        int x=site.X*Texels+Texels/2, z=site.Y*Texels+Texels/2;
+        int size=Mathf.CeilToInt(radius*Texels*1.25f);
+        int right=Math.Min(x+size,marks.GetWidth()-1), bottom=Math.Min(z+size,marks.GetHeight()-1);
+        int born=Math.Min(impact.Born,observedTick);
+        for (int j=Math.Max(0,z-size); j<=bottom; j++)
+        for (int i=Math.Max(0,x-size); i<=right; i++)
+        {
+            var d=new Vector2(i+.5f-x,j+.5f-z)/(radius*Texels);
+            float across=d.Cross(axis);
+            float r=Mathf.Sqrt(d.LengthSquared()+.49f*across*across)-.12f*d.Dot(axis);
+            float edge=1-.12f*Mathf.Sin(2.83f*i+1.79f*j+hits);
+            if (r>=edge) continue;
+            float depth=strength*(1-Mathf.SmoothStep(.18f,edge,r));
+            var color=marks.GetPixel(i,j);
+            // Join overlapping fans without raising a second bright rim
+            // inside an existing hole. Never change the simulation's floor.
+            color.R=Math.Min(1,Math.Max(color.R,depth)+.13f*Math.Min(color.R,depth));
+            if (depth>.025f && born>=fresh.GetValueOrDefault((i,j),-1))
+            {
+                fresh[(i,j)]=born;
+                color.A=1-(observedTick-born)/(DrySeconds*(float)Battle.TicksPerSecond);
+            }
+            marks.SetPixel(i,j,color);
+            Painted++;
+        }
     }
 }

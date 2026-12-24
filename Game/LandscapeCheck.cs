@@ -62,6 +62,7 @@ public partial class Lobby
             bool all=args.Contains("--alle-orte");
             bool views=args.Contains("--blickpunkte");
             bool edges=args.Contains("--randprobe");
+            bool damage=args.Contains("--beschussfolge");
             if (args.Contains("--klein"))
             {
                 GetWindow().Mode=Window.ModeEnum.Windowed;
@@ -91,7 +92,8 @@ public partial class Lobby
                 (Verdun.Map,0,"Verdun",new(76,57))
             })
             {
-                if (setup==4 && !args.Contains("--ebenen")) continue;
+                if (damage && key is not ("Verbindung" or "Uschok" or "Pozieres" or "Verdun")) continue;
+                if (setup==4 && !damage && !args.Contains("--ebenen")) continue;
                 if ((views || edges) && (setup==3 || !all && map!=Somme.Serre)) continue;
                 if (args.Contains("--nachschub") && setup!=4 && !map.IsVerdun) continue;
                 if (!all && map!=Somme.Serre && map!=Somme.Longueval) continue;
@@ -109,7 +111,8 @@ public partial class Lobby
                     await Frame();
                     GD.Print(FormattableString.Invariant($"START {key}-{army},{Stopwatch.GetElapsedTime(start).TotalMilliseconds:F1}"));
                     string label=key+"-"+army;
-                    if (edges) await active.CheckBorders(key,centre);
+                    if (damage) await active.CheckDamageSites(args.First(a=>a.StartsWith("--aufnahme=")).Split('=',2)[1]);
+                    else if (edges) await active.CheckBorders(key,centre);
                     else if (views) await active.LandscapeViews(key,centre);
                     else if (args.Contains("--qualitaetstest")) await active.CheckQuality(null);
                     else if (args.Contains("--ebenen")) await active.CheckMapLayers(label,centre,name=>Capture(name,true));

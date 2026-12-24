@@ -33,7 +33,9 @@ public partial class Lobby
             active.SetProcess(false);
             Engine.MaxFps=0;
             await Frame();
-            if (args.Contains("--truppfolge"))
+            if (args.Contains("--beschussfolge"))
+                await active.CheckDamage(pictures ? args.First(a=>a.StartsWith("--aufnahme=")).Split('=',2)[1] : null,()=>Press(Key.F3));
+            else if (args.Contains("--truppfolge"))
                 await active.CheckSquads(pictures ? args.First(a=>a.StartsWith("--aufnahme=")).Split('=',2)[1] : null,()=>Press(Key.F3));
             else if (audio) await active.CheckAscentAudio();
             else await active.Ascent(pictures,name=>Capture($"Hang-{(small ? "klein" : "gross")}-{name}"));

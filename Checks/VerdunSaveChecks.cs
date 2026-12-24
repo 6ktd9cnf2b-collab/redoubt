@@ -101,11 +101,18 @@ internal static class VerdunSaveChecks
             game.OpenPassage(a.Player,[crew],sites.Link)!=null ||
             game.AimNest(a.Player,a.View.Own.Single(p=>p.Kind==Kind.Nest).Id,sites.Wall)!=null)
             throw new Exception("Freie Regeln einrichten");
+        var road=Verdun.Map.Board.Cells().First(c=>Verdun.Map.Terrain(c)=='p');
+        var trench=Verdun.Map.Zones[0].Cell;
+        game.ScheduleImpact(Side.Gold,road,1);
+        game.ScheduleImpact(Side.Gold,trench,1);
         for (int i=0;i<12;i++) game.ScheduleImpact(Side.Gold,fort,1);
         a.Step();
         if (!a.View.Own.Any(p=>p.Assignment is PassageWork) || !a.View.Board.RuinedWorks.Contains(fort))
             throw new Exception("Pionierauftrag und Ruine");
         var b=Restore(a);
+        if (!b.View.ShellCraters.Contains(road) || !b.View.Breaches.Contains(trench) ||
+            b.View.Cover(trench) || !b.View.Cover(road) || !b.View.Board.RuinedWorks.Contains(fort))
+            throw new Exception("Trichter, Bresche oder Werk nach Laden");
         bool fog=false,rain=false;
         for (int step=1;step<500;step++)
         {

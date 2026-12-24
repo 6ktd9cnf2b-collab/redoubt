@@ -39,13 +39,15 @@ public partial class Main
     {
         var enemy=Player.Other();
         var trees=landscape.Trees();
-        byte[] Run(bool march)
+        (byte[] Ground,object[] Effects) Run(bool march)
         {
+            var effects=new System.Collections.Generic.List<object>();
             var match=Redoubt.Practice.Create(Location,1916);
             var runner=match.Observe(enemy).Own.First(p=>p.Kind==Kind.Infantry);
             if (march && match.Command(enemy,[runner.Id],target) is string error)
                 throw new Exception($"Verdeckter Marsch abgelehnt · {error}");
             var before=match.Observe(Player);
+            troops.Reset();
             landscape.Update(before);
             for (int i=0;i<24;i++)
             {
@@ -54,16 +56,20 @@ public partial class Main
                 landscape.Update(seen,before);
                 troops.Update(seen,false,0,10);
                 // Both headquarters are public even at the start of a battle.
+                effects.AddRange(troops.EffectPoses());
                 if (seen.Contacts.Any(p=>p.Kind!=Kind.HQ) || !troops.OnlyObserved(seen))
                     throw new Exception($"Unerwartete Figur in Schritt {seen.Tick} · {seen.Contacts.Length} Kontakte");
                 before=seen;
             }
             if (march && match.Observe(enemy).Own.Single(p=>p.Id==runner.Id).Cell==runner.Cell)
                 throw new Exception("Verdeckter Trupp hat sich nicht bewegt");
-            return landscape.GroundMarks();
+            return (landscape.GroundMarks(),effects.ToArray());
         }
         // Friendly platoons can leave tracks as they form up in both runs.
-        if (trees.Length==0 || !Run(false).SequenceEqual(Run(true)) || !trees.SequenceEqual(landscape.Trees()))
+        var still=Run(false);
+        var moved=Run(true);
+        if (trees.Length==0 || !still.Ground.SequenceEqual(moved.Ground) ||
+            !still.Effects.SequenceEqual(moved.Effects) || !trees.SequenceEqual(landscape.Trees()))
             throw new Exception("Verdeckter Marsch verändert Bewuchs oder Bodenspuren");
     }
 
