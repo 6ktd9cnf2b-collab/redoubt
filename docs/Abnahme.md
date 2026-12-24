@@ -1,3 +1,196 @@
+# Truppbewegungen in Serre und Verdun
+
+**48 von 48 Kurzproben in Verdun erreichten die Ziele aus
+[#285](https://github.com/dr-dimitri/redoubt/issues/285).**
+Die [Serre-Probe](Trupps.md) zu [#287](https://github.com/dr-dimitri/redoubt/issues/287)
+zeigt Vorrücken, Sichern, Beschuss, Grabenwechsel, Behandlung und
+Waffenbedienung auf beiden Seiten. Die Rückmeldung zur unbeschrifteten
+Probe war „unklar“. Die [Überarbeitung](Trupps.md#lesbarkeit-ohne-beschriftung)
+trennt die Gruppen räumlich deutlicher und macht die Sanitätstasche
+heller. Die Lesbarkeit der neuen Fassung ist noch nicht durch eine
+weitere Person bestätigt.
+
+[60 Bildfolgen](Trupps.md#bildfolgen) · [Spielprobe für den lokalen Browser](Trupps/Serre.html) ·
+[Serre-Prüfprotokoll](Trupps/Pruefung.txt) · [Messdaten](#messdaten-der-truppbewegungen)
+
+## Verdun mit bewegten Trupps
+
+Der [gemessene Stand](https://github.com/dr-dimitri/redoubt/commit/f57e6232391e2de1a7436970846dd0dfbbb9ecd578c2817d8028b3b15c29b3a2)
+lief am 24. Dezember 2026 auf dem MacBook Pro mit M2 Pro, 19 GPU-Kernen
+und 16 GB gemeinsamem Speicher. Der signierte arm64-Export mit
+Godot 4.8 .NET, Metal und Forward+ lief in echtem Vollbild mit Ton,
+HUD und 3.456 × 2.168 Ausgabepixeln. Für den Vergleich mit
+[der Referenz #285](Kamerafahrt/Mediane.csv) und
+[dem Vorgänger #286](Landschaft/Anzeige/Mediane.csv) prüft das Skript
+41.960 Bilder einschließlich Vorlauf. Schritt, Zoom, Drehung,
+Figurendetail und Zahl der sichtbaren Explosionen stimmen in allen
+Wiederholungen mit beiden Referenzen überein.
+
+Bei 40 der 56 Starts meldete Godot auf macOS nach vier Sekunden bereits
+Vollbild, die Spielfläche hatte aber noch 1.280 × 800 Pixel. Die
+[bestehende Wiederholung](../Game/ExportCheck.cs) holte den Wechsel
+vor dem Kartenaufbau nach. Für alle 56 Läufe bestätigte der Test am
+Anfang und Ende 3.456 × 2.168 Pixel.
+
+In jeder Zelle steht Frankreich vor Deutschland. Die kurzen Szenen
+zeigen den Median aus drei abwechselnden Durchgängen je Seite.
+Die letzten drei Spalten gelten für #287. Die [Grenzwerte](#messung-und-grenzwerte)
+gelten je Lauf. Bei 60 FPS dürfen höchstens vier von 480 Abständen
+25 ms oder länger dauern. Die späte Stellung hat ein eigenes Ziel von
+40 FPS. Bei 30 FPS im Energiesparmodus dauert ein reguläres Bild 33,33 ms.
+Der Dauerlauf umfasst je Seite 7.200 Abstände.
+
+| Szene | FPS #285 | FPS #286 | FPS #287 | P95 in ms | P99 in ms | ≥ 25 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fleury, Zoom 10 | 60,03 / 60,01 | 60,02 / 59,99 | 60,00 / 60,00 | 21,23 / 21,30 | 22,22 / 22,77 | 2 / 2 |
+| Beide Batterien | 60,04 / 60,04 | 60,01 / 60,03 | 60,03 / 60,02 | 21,25 / 21,34 | 22,35 / 21,84 | 2 / 2 |
+| Übersicht | 60,02 / 60,00 | 60,01 / 60,02 | 60,01 / 60,02 | 19,22 / 18,32 | 20,63 / 19,14 | 1 / 1 |
+| Schwenk | 60,05 / 60,01 | 60,03 / 60,02 | 60,01 / 60,05 | 19,05 / 18,95 | 21,25 / 20,89 | 1 / 1 |
+| Fahrt mit Feuer | 60,03 / 59,97 | 60,00 / 59,98 | 59,99 / 60,00 | 18,06 / 18,25 | 20,69 / 20,93 | 1 / 0 |
+| Nahsicht, Zoom 2 | 60,04 / 60,01 | 60,03 / 59,97 | 60,03 / 59,97 | 20,88 / 20,61 | 21,85 / 21,57 | 3 / 2 |
+| Späte Stellung | 53,49 / 52,72 | 53,20 / 51,86 | 52,89 / 51,80 | 24,55 / 25,33 | 34,27 / 28,55 | 15 / 35 |
+| Energiesparen | 30,02 / 30,01 | 30,01 / 30,02 | 30,03 / 30,02 | 35,62 / 36,85 | 39,20 / 37,85 | 239 / 240 |
+| Dauerlauf | 59,99 / 59,99 | 59,97 / 59,98 | 59,96 / 59,99 | 16,86 / 17,64 | 18,49 / 19,85 | 3 / 2 |
+
+**Standardläufe.** Die 36 Läufe lagen bei 59,95 bis 60,07 FPS.
+Von 17.280 Abständen dauerten 51 mindestens 25 ms
+(0,30 %), zuvor 59.
+Der längste Abstand betrug 40,805 ms. In Fleury
+verbrauchte die GPU im Mittel je Bild 10,26 bis 10,35 ms
+bei einem Ziel unter 13 ms. Die späte Stellung erreichte
+51,52 bis 52,95 FPS. Die [40-FPS-Probe](Trupps/Verdun/40FPS.txt)
+ergab 40,03 FPS. Bei der festen Kamera in Fleury decken die
+240, 320 und 480 Bilder der drei Taktraten jeweils dieselben
+32 Spielschritte ab.
+
+**Fahrt mit Beschuss.** Über sechs Fahrten dauerten 4 von 2.880
+Abständen mindestens 25 ms, zuvor 2. Der Median der ersten Frontbilder
+betrug 50,08 ms. Während der Drehung erreichte die Kamera
+59,89 FPS. Beim Abstieg zur Nahsicht lag der Median der jeweils
+längsten Abstände bei 25,26 ms.
+
+### Sichtbare Figuren und Animationszeit
+
+Die Spalten für Trupps, Figuren, gehende Trupps und Waffenstellungen
+zeigen die jeweiligen Höchstwerte im Messfenster. Sie können zu
+unterschiedlichen Zeitpunkten auftreten. Die letzten drei Spalten
+zeigen die mittlere Zeit je Bild in ms, bei Kurzproben als
+Median der drei Laufmittel.
+
+| Szene | Trupps | Figuren | In Bewegung | Stellungen | Animation | CPU | GPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fleury, Zoom 10 | 12 / 12 | 36 / 36 | 9 / 5 | 0 / 0 | 0,312 / 0,267 | 6,97 / 6,71 | 10,30 / 10,28 |
+| Beide Batterien | 12 / 12 | 36 / 36 | 9 / 7 | 0 / 0 | 0,299 / 0,242 | 7,22 / 6,69 | 9,26 / 10,98 |
+| Übersicht | 34 / 30 | 102 / 90 | 19 / 15 | 2 / 2 | 0,152 / 0,117 | 4,69 / 4,09 | 12,86 / 12,53 |
+| Schwenk | 12 / 12 | 36 / 36 | 9 / 5 | 0 / 0 | 0,255 / 0,203 | 7,05 / 7,00 | 9,07 / 10,43 |
+| Fahrt mit Feuer | 33 / 30 | 99 / 90 | 13 / 7 | 2 / 2 | 0,181 / 0,142 | 6,93 / 6,54 | 12,48 / 12,57 |
+| Nahsicht, Zoom 2 | 4 / 4 | 10 / 6 | 3 / 2 | 0 / 0 | 0,336 / 0,316 | 6,33 / 6,87 | 10,91 / 9,27 |
+| Späte Stellung | 4 / 2 | 9 / 6 | 2 / 2 | 0 / 0 | 0,327 / 0,296 | 6,39 / 6,09 | 16,41 / 17,13 |
+| Energiesparen | 12 / 12 | 36 / 36 | 9 / 5 | 0 / 0 | 0,441 / 0,356 | 12,13 / 11,37 | 16,51 / 16,55 |
+| Dauerlauf | 33 / 30 | 99 / 90 | 13 / 10 | 2 / 2 | 0,135 / 0,132 | 7,22 / 6,05 | 11,66 / 11,06 |
+
+[Die Zählung](../Game/FrontTrace.cs) erfasst eigene Trupps und sichtbare
+Kontakte. Mindestens eine Figur muss mit der Hüfte im Spielfeld liegen.
+Die seitliche Bedienleiste und ausgeblendete Modelle zählen nicht mit.
+Die Probe prüft keine Verdeckung einzelner Pixel durch Gelände, Rauch
+oder Nachbarfiguren. „In Bewegung“ zählt Trupps mit aktiver Gehbewegung
+einschließlich Anlauf und Abbremsen. Für MG und Geschütze zählt
+der Mittelpunkt der Stellung. Ihre fest ins Waffenmodell eingebauten
+Bediener zählen nicht zusätzlich als einzelne Infanteristen.
+Die ältere Angabe `visible` prüft nur das Truppsymbol je Spielschritt.
+
+`AnimationMs` misst die verstrichene Zeit im [C#-Teil der Darstellung](../Game/Troops.cs)
+für alle bekannten Bodentrupps und Waffenstellungen, auch außerhalb
+des Ausschnitts. Sie umfasst Aufstellung, Bodentests, Gelenke und
+Übergabe an Godot. Die Zählung folgt danach. Die CPU-Spalte enthält
+die gesamte Prozesszeit einschließlich Messung. Die GPU-Spalte enthält
+auch die Arbeit der Shader. Die drei Werte sind daher nicht addierbar.
+Die zusätzliche Zeitmessung ist nur bei `--bildfolge` aktiv.
+Das 99. Perzentil der Animationszeit lag in Fleury bei
+0,637 / 0,593 ms, in der Nahsicht bei 1,011 / 0,803 ms
+und auf der Fahrt bei 0,446 / 0,410 ms.
+In der langsamsten Einzelmessung der 36 Standardläufe dauerte
+die Platzierung aller Trupps 3,434 ms.
+
+### Aufbau, Dauerlauf und native Auflösung
+
+Bei 42 Starts ohne geladenen Spielstand dauerte der Kartenaufbau bis
+zum ersten Bild im Median 3.010 ms. Der residente Prozessspeicher
+lag zu diesem Zeitpunkt bei 1.219 MiB, am Ende bei 1.422 MiB.
+Im Vorgänger lagen die Werte bei 3.010 ms, 1.218 und 1.421 MiB.
+
+In jeweils 120 simulierten Sekunden wiederholte die Kamera die Fahrt
+15-mal. Von 14.400 Abständen dauerten 5 mindestens 25 ms.
+Die langsamste Fahrt erreichte 59,46 / 59,87 FPS,
+die letzte 60,00 / 60,00 FPS.
+Am Ende belegte das Spiel 1.429 / 1.425 MiB.
+
+Bei fester nativer Auflösung und vollen Ferndetails erreichten
+2 von 6 Kontrollen die Standardziele. Die Übersicht
+erreichte 60,01 / 60,01 FPS, Fleury
+58,36 / 58,08 FPS und die Fahrt
+32,23 / 32,06 FPS. Die automatische Regelung
+ist besonders bei der Drehung wichtig. Während der adaptiven Fahrt lag der
+mittlere 3D-Faktor bei 0,667 / 0,676. Das HUD bleibt in Ausgabeauflösung.
+
+### Messdaten der Truppbewegungen
+
+- **Vollbild mit Ton** · [56 Läufe](Trupps/Verdun/Laeufe.csv) ·
+  [Mediane](Trupps/Verdun/Mediane.csv) · [Fahrtabschnitte](Trupps/Verdun/Abschnitte.csv) ·
+  [Einzelbilder](Trupps/Verdun/Bilder.csv.gz) · [Differenzen zu #285 und #286](Trupps/Verdun/Differenzen.csv).
+  Die Differenzen zeigen jeweils den Wert aus #287 abzüglich der Referenz.
+  Für die neuen Figurenwerte gibt es keine älteren Vergleichszahlen.
+- **Fensterlose Vorprobe** · [12 Läufe](Trupps/Vorprobe/Laeufe.csv) ·
+  [Mediane](Trupps/Vorprobe/Mediane.csv) · [Abschnitte](Trupps/Vorprobe/Abschnitte.csv) ·
+  [Einzelbilder](Trupps/Vorprobe/Bilder.csv.gz). Vor der Überarbeitung
+  von Sicherung und Sanitäter erreichten vier der zwölf Läufe die Ziele.
+  Die Messungen der gesonderten Metal-Vorlage bleiben vom Vollbild getrennt.
+- **Fensterlose Kontrolle des Endstands** · [16 Läufe](Trupps/Fensterlos/Laeufe.csv) ·
+  [Ergebnisse](Trupps/Fensterlos/Mediane.csv) · [Abschnitte](Trupps/Fensterlos/Abschnitte.csv) ·
+  [Einzelbilder](Trupps/Fensterlos/Bilder.csv.gz) ·
+  [Vergleich zur fensterlosen Reihe aus #286](Trupps/Fensterlos/Differenzen.csv).
+  5 der 16 Läufe erreichten ihr jeweiliges Ziel. Für jede Kombination
+  aus Seite und Szene gibt es hier nur einen Durchgang. Auf der Fahrt
+  ergaben sich 54,27 / 55,07 FPS.
+  Bei zwei Starts erkannte die [Symbolprüfung](../Game/Benchmark.cs)
+  das Infanteriezeichen in der ersten Reihe der [gemeinsamen Textur](../Game/Emblems.cs)
+  nicht. Betroffen waren „Beide Batterien“ auf deutscher Seite und die
+  späte Stellung auf französischer Seite. Beide Tests brachen vor dem
+  Messfenster ab. Die [Wiederholungen](Trupps/Pruefung.txt) mit derselben
+  App bestanden die Symbolprüfung. Der deutsche Lauf ist mit 60,01 FPS
+  und neun Abständen ab 25 ms als Zielverfehlung enthalten. Die Ursache
+  der Fehlermeldungen bleibt offen. Alle 56 Vollbildläufe bestanden
+  die Symbolprüfung.
+
+Die [Serre-Prüfung](Trupps.md#prüfung-wiederholen) enthält die
+Befehle für die Bildfolgen und den Vergleich bei 30, 40 und 60 Hz.
+Im Vergleich der adaptiven Untergrenze mit voller Auflösung blieben
+in 16 Karten- und Seitenkombinationen bei allen drei Zoomstufen
+je 35.292 Prüfpunkte im HUD identisch. Die Randprobe bestand an allen
+sieben Orten auf beiden Seiten. Die beiden Spielfeldkameras bestanden
+`--feldtest` in Verdun. Die fensterlose Testvorlage bot im Größenmenü
+keinen Eintrag für 1.024 × 640. Die Bedienprobe lief deshalb im regulären
+Export mit echtem Größenwechsel. Dort bestanden auch F11 und Rückkehr
+ins Vollbild. Die [Protokolle](Trupps/Pruefung.txt) halten die Prüfungen
+und den Abgleich der beiden Exportpakete fest.
+
+Zur Wiederholung der Messreihe die [Vollbildbefehle](#messreihe-wiederholen)
+mit `ordner=build/287/Wiederholung` verwenden. Bei der Auswertung die
+Messung der Figuren einschalten und die beiden Vollbildreihen angeben.
+
+```sh
+python3 -B Checks/verdun_frames.py --logs "$ordner" auswerten adaptiv lang nativ \
+    --figures --dest "$ordner/Auswertung" --reference docs/Kamerafahrt/Mediane.csv \
+    --reference docs/Landschaft/Anzeige/Mediane.csv
+```
+
+Für die getrennte fensterlose Kontrolle der acht kurzen Szenen
+`--app "$testapp" --offscreen --rounds 1` an `messen adaptiv`
+anhängen und `auswerten adaptiv --figures --offscreen` mit
+`--reference docs/Landschaft/Verdun/Mediane.csv` verwenden.
+
+---
+
 # Landschaften in Serre und Verdun
 
 **Verdun erreichte mit dem neuen Gelände auf diesem M2 Pro alle

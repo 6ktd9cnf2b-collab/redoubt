@@ -235,6 +235,37 @@ offenen Grasflächen, vier Gehölze und den zerschossenen Boden der
 Serre-Karte. Es gibt keine zufällige Wettervariante. Für die Sicht
 zählt der Rauch des Spielkerns. Die Beleuchtung schafft keine Deckung.
 
+### Bewegungen und Ausrüstung am Hang
+
+Der [Bataillonsbericht des 11th East Lancashire, Eintrag 1. Juli](https://www.pals.org.uk/pals_diary.htm)
+nennt vier Angriffswellen, Artilleriebeschuss und flankierendes Feuer.
+Die [fünf Spielszenen](Trupps.md) nutzen denselben Hang bei Serre.
+Das wechselseitige Vorrücken kleiner Gruppen, der ausgestreckte Arm
+des Zugführers und die Blicke beim Rückzug veranschaulichen die
+Spielbefehle. Die Quellen belegen diese Zeichen und Schrittfolgen für
+die einzelnen Männer dort nicht. Auch die gespiegelte deutsche Übung
+und die nahe Stellung der beiden Waffen dienen dem Vergleich.
+
+Für den Sanitäter bleibt es bei der hellen Armbinde mit dunklem S.
+Für die Erkennbarkeit bei Spielzoom ist die Binde breiter und die
+Klappe der Tasche heller als bei der ersten Darstellung.
+Das [Verbandpäckchen von G. J. Giles, AWM C1245031](https://www.awm.gov.au/collection/C1245031)
+ist unter „Date made“ auf Januar 1916 datiert. „Description“ nennt
+zwei Mullauflagen mit Baumwollbinden und eine khakifarbene Hülle.
+Die Einsatzgeschichte betrifft Giles 1918. Wir übernehmen die Formidee
+für ein gut sichtbares Päckchen in der Hand beider Sanitäter.
+Eine Ausgabe an diese Trupps oder ein baugleiches deutsches Päckchen
+in Serre ist damit nicht belegt.
+
+Das [Porträt des MG-Schützen J. H. Costa, AWM P11519.008](https://www.awm.gov.au/collection/C2082430)
+zeigt laut „Description“ eine gestellte Szene mit Gurt und Kasten.
+Für die Lafetten und Uniformen gelten die [Vorbilder der Modelle](#vorbilder-der-modelle)
+und die örtlichen Einschränkungen bei [MG und Artillerie](#mg-und-artillerie-im-juli-1916).
+Das Spiel verkürzt die Bedienung auf wenige erkennbare Handgriffe.
+Die Zeit bis zum nächsten Schuss kommt aus der Spielregel. Die sichtbare
+Rückkehr zur Ruhe kann früher enden. Alle Bewegungsdaten und Modelle
+sind eigene Arbeiten. Die verlinkten Abbildungen dienen als Belege.
+
 ### Mulde und Sicht am Gegenhang
 
 Der [Geländegang von Andrew Jackson, Abschnitt Sheffield Memorial Park

@@ -238,6 +238,12 @@ stehen unter der [MIT-Lizenz](../LICENSE).
   [Waffenvorbilder](Somme-1916.md#mg-und-artillerie-im-juli-1916)
   gibt es eine bemannte und eine zerstörte Fassung in drei Detailstufen.
   Räder und Helme nutzen dieselben Blender-Funktionen wie die übrigen Modelle.
+  Die Gewichte im Alphakanal unterscheiden Schulter, Ellbogen und Hand.
+* [drill.py](../art/drill.py) erzeugt die drei Stufen des Verbandpäckchens in
+  [Dressing.glb](../Game/Workshop/Dressing.glb). Blender tastet fünf
+  Bewegungen mit je 25 Stützstellen ab. [DrillClips.cs](../Game/Workshop/DrillClips.cs)
+  enthält die Werte für Handzeichen, Abstützen, Verbinden, Laden und Gurtzufuhr.
+  Die [Serre-Folgen](Trupps.md) zeigen das Zusammenspiel mit den Figuren.
 * [works.py](../art/works.py) erzeugt 135 Modelle in
   [Works.glb](../Game/Workshop/Works.glb). Bohlenwege, Kisten, Wandsegmente
   und Leitern folgen der Mittellinie des Grabens. Beim Einsturz

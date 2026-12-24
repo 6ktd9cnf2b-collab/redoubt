@@ -1,0 +1,360 @@
+Redoubt · Serre und Verdun · 24. Dezember 2026 · arm64, Apple M2 Pro
+Prüfsummen (SHA-256) der in beiden Exporten identischen Dateien
+86060caebfa1bc4bb28ed6b27c17aa428feaae644bb3d43299687bf780fad078  Redoubt.pck
+731c5c07c5d8ab4f48f3d71da5ce79eae561ae80b0786b213b1e633b96ef86e6  data_Redoubt_macos_arm64/Redoubt.dll
+
+Checks --truppfolge und --mit-spielen
+SERRE Blue Bound · 48 gleiche Schritte · 26A048C816255EEF
+SERRE Blue Fire · 64 gleiche Schritte · 02DBFF20686A2945
+SERRE Blue Crossing · 48 gleiche Schritte · 72C46EAEBB21FCA4
+SERRE Blue Aid · 86 gleiche Schritte · 0D47431122C0D687
+SERRE Blue Crew · 18 gleiche Schritte · 0CAD31760902EBF0
+SERRE Gold Bound · 48 gleiche Schritte · 079F2067FC85FC2B
+SERRE Gold Fire · 64 gleiche Schritte · CABDF3071BB5D8BF
+SERRE Gold Crossing · 48 gleiche Schritte · 9A15B1E83B11C008
+SERRE Gold Aid · 86 gleiche Schritte · E0181B93CDB9B74E
+SERRE Gold Crew · 18 gleiche Schritte · 2755B5CD41B00A8D
+406 bisherige Zeilen bytegleich mit #286
+69d1746afe31485ccae98c0b6d2ee3e9ec47dc049d57c1ef0f0054f5d5199962  Ausgabe ohne die zehn neuen Zeilen
+
+Checks --netzwerk
+Verbindungsaufbau · 1363 B über TCP
+60 s mit TLS · Leerlauf · 54000 B über TCP
+60 s mit TLS · aktiv · 55080 B über TCP
+Netzwerk · TLS, Einladung, Zustimmung, gemeinsamer Start, Zeitgrenzen und Abbruch geprüft
+
+Lokale Spielprobe · Chromium
+Serre 60 Kombinationen · 6 Bilder · Pfeile · Auflösung · Wiedergabe · 1440 × 1040 und 390 × 844 OK
+
+Vollbild mit Ton · Wechsel vor Beginn der Messung
+adaptiv/fahrt-Blue-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/fahrt-Gold-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/feuer-Blue-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/feuer-Blue-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/feuer-Gold-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/feuer-Gold-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/fleury-Blue-1.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/fleury-Blue-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/fleury-Blue-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/fleury-Gold-1.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/fleury-Gold-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/fleury-Gold-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/gesamt-Blue-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/gesamt-Blue-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/gesamt-Gold-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/nah-Blue-1.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/nah-Blue-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/nah-Blue-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/nah-Gold-1.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/nah-Gold-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/nah-Gold-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/schwenk-Blue-1.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/schwenk-Blue-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/schwenk-Blue-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/schwenk-Gold-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/schwenk-Gold-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spaet-Blue-1.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spaet-Blue-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spaet-Blue-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spaet-Gold-1.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spaet-Gold-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spaet-Gold-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spar-Blue-1.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spar-Blue-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spar-Blue-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spar-Gold-1.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spar-Gold-2.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+adaptiv/spar-Gold-3.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+nativ/fahrt-Blue-1.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+nativ/fahrt-Gold-1.log · ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800) · BILDAUSGABE Fullscreen (3456, 2168) · BILDAUSGABE Fullscreen (3456, 2168)
+
+Signierter Export · --headless -- --hangtest --truppfolge
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+TRUPPFOLGE Bound Blue 30 Hz · 48 Schritte · Zeichen Sicherung Sprung
+TRUPPFOLGE Bound Blue 40 Hz · 48 Schritte · Zeichen Sicherung Sprung
+TRUPPFOLGE Bound Blue 60 Hz · 48 Schritte · Zeichen Sicherung Sprung
+TRUPPFOLGE Fire Blue 30 Hz · 64 Schritte · Field Schutz Treffer Druck Trichter Rückzug
+TRUPPFOLGE Fire Blue 40 Hz · 64 Schritte · Field Schutz Treffer Druck Trichter Rückzug
+TRUPPFOLGE Fire Blue 60 Hz · 64 Schritte · Field Schutz Treffer Druck Trichter Rückzug
+TRUPPFOLGE Crossing Blue 30 Hz · 48 Schritte · Trichter Einstieg Aufstieg
+TRUPPFOLGE Crossing Blue 40 Hz · 48 Schritte · Trichter Einstieg Aufstieg
+TRUPPFOLGE Crossing Blue 60 Hz · 48 Schritte · Trichter Einstieg Aufstieg
+TRUPPFOLGE Aid Blue 30 Hz · 86 Schritte · Verband Abbruch Ende
+TRUPPFOLGE Aid Blue 40 Hz · 86 Schritte · Verband Abbruch Ende
+TRUPPFOLGE Aid Blue 60 Hz · 86 Schritte · Verband Abbruch Ende
+TRUPPFOLGE Crew Blue 30 Hz · 18 Schritte · Nest Mündung Field
+TRUPPFOLGE Crew Blue 40 Hz · 18 Schritte · Nest Mündung Field
+TRUPPFOLGE Crew Blue 60 Hz · 18 Schritte · Nest Mündung Field
+TRUPPFOLGE Bound Gold 30 Hz · 48 Schritte · Zeichen Sprung Sicherung Trichter
+TRUPPFOLGE Bound Gold 40 Hz · 48 Schritte · Zeichen Sprung Sicherung Trichter
+TRUPPFOLGE Bound Gold 60 Hz · 48 Schritte · Zeichen Sprung Sicherung Trichter
+TRUPPFOLGE Fire Gold 30 Hz · 64 Schritte · Field Schutz Zeichen Sprung Sicherung Trichter Treffer Druck Rückzug
+TRUPPFOLGE Fire Gold 40 Hz · 64 Schritte · Field Schutz Zeichen Sprung Sicherung Trichter Treffer Druck Rückzug
+TRUPPFOLGE Fire Gold 60 Hz · 64 Schritte · Field Schutz Zeichen Sprung Sicherung Trichter Treffer Druck Rückzug
+TRUPPFOLGE Crossing Gold 30 Hz · 48 Schritte · Trichter Einstieg Aufstieg
+TRUPPFOLGE Crossing Gold 40 Hz · 48 Schritte · Trichter Einstieg Aufstieg
+TRUPPFOLGE Crossing Gold 60 Hz · 48 Schritte · Trichter Einstieg Aufstieg
+TRUPPFOLGE Aid Gold 30 Hz · 86 Schritte · Verband Abbruch Ende
+TRUPPFOLGE Aid Gold 40 Hz · 86 Schritte · Verband Abbruch Ende
+TRUPPFOLGE Aid Gold 60 Hz · 86 Schritte · Verband Abbruch Ende
+TRUPPFOLGE Crew Gold 30 Hz · 18 Schritte · Nest Mündung Field
+TRUPPFOLGE Crew Gold 40 Hz · 18 Schritte · Nest Mündung Field
+TRUPPFOLGE Crew Gold 60 Hz · 18 Schritte · Nest Mündung Field
+HANGTEST OK · (1024, 640) · Minimized
+
+Signierter Export · --headless -- --hangtest
+HANGTEST OK · (1024, 640) · Minimized
+
+Signierter Export · --headless -- --walzentest
+BEFEHLE OK · Beaumont-Hamel · Blue
+BEFEHLE OK · Pozières · Blue
+BEFEHLE OK · Uschok-Pass · Blue
+BEFEHLE OK · Beaumont-Hamel · Gold
+BEFEHLE OK · Pozières · Gold
+BEFEHLE OK · Uschok-Pass · Gold
+BATTERIEN OK · B1, B2, B0, Planung, Fabrik, Zusammenführung, Ballon
+WALZENTEST OK · (1280, 800) · Minimized · headless
+
+Signierter Export · --headless -- --gefechtstest
+GEFECHTE OK
+
+Signierter Export · --headless -- --pakettest
+BODENKLÄNGE OK
+BEFEHLSRUFE OK
+PAKETTEST OK
+
+Fensterlose Metal-Vorlage · --hangtest --bildtest --klein --truppfolge --nativ-3d
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+HANGTEST OK · (1536, 960) · Windowed
+30 Abläufe wie oben · 180 Kamerastände · 360 Bilder in 60 Folgen
+
+Metal · --hangtest --bildtest --klein · 1.152 Bilder, Standorte und Treffer wie #286
+HANG Blue-10-frei · (39,18) · 94 · (1408, 880) · 10
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Blue-10-Zug · (39,18) · 94 · (1408, 880) · 10
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Blue-2-frei · (39,18) · 94 · (1408, 880) · 2
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Blue-2-Zug · (39,18) · 94 · (1408, 880) · 2
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Blue-0-frei · (39,18) · 94 · (1408, 880) · 65,12012
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Blue-0-Zug · (39,18) · 94 · (1408, 880) · 65,12012
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Gold-10-frei · (43,20) · 94 · (1408, 880) · 10
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANG Gold-10-Zug · (43,20) · 94 · (1408, 880) · 10
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANG Gold-2-frei · (43,20) · 94 · (1408, 880) · 2
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANG Gold-2-Zug · (43,20) · 94 · (1408, 880) · 2
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANG Gold-0-frei · (43,20) · 94 · (1408, 880) · 65,12012
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANG Gold-0-Zug · (43,20) · 94 · (1408, 880) · 65,12012
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANGTEST OK · (1024, 640) · Windowed
+
+Metal · --benchmark --waffen
+TRUPPSYMBOLE OK
+FIGUREN OK
+WINTERTRUPPEN UND GEBIRGSKANONE OK
+STELLUNGEN UND BALLONE OK
+FLUGMODELLE UND BEFESTIGUNGEN OK
+GEBÄUDE UND RUINEN OK
+BLENDER-MODELLE UND MATERIALIEN OK
+BODENSPUREN OK
+WAFFEN OK · Beaumont-Hamel · beide Seiten, drei Detailstufen, Feuer, Pause, Verlegung und Verlust
+
+Metal · --benchmark --effekte
+TRUPPSYMBOLE OK
+FIGUREN OK
+WINTERTRUPPEN UND GEBIRGSKANONE OK
+STELLUNGEN UND BALLONE OK
+FLUGMODELLE UND BEFESTIGUNGEN OK
+GEBÄUDE UND RUINEN OK
+BLENDER-MODELLE UND MATERIALIEN OK
+BODENSPUREN OK
+GEFECHTSBILD OK · Blue
+GEFECHTSBILD OK · Gold
+FIGURENHALTUNGEN OK
+BAJONETT UND EXPLOSIONSVARIANTEN OK
+
+Metal · --benchmark --pozieres --waffen
+TRUPPSYMBOLE OK
+FIGUREN OK
+WINTERTRUPPEN UND GEBIRGSKANONE OK
+STELLUNGEN UND BALLONE OK
+FLUGMODELLE UND BEFESTIGUNGEN OK
+GEBÄUDE UND RUINEN OK
+BLENDER-MODELLE UND MATERIALIEN OK
+BODENSPUREN OK
+WAFFEN OK · Pozières · beide Seiten, drei Detailstufen, Feuer, Pause, Verlegung und Verlust
+
+Metal · --benchmark --pozieres --effekte
+TRUPPSYMBOLE OK
+FIGUREN OK
+WINTERTRUPPEN UND GEBIRGSKANONE OK
+STELLUNGEN UND BALLONE OK
+FLUGMODELLE UND BEFESTIGUNGEN OK
+GEBÄUDE UND RUINEN OK
+BLENDER-MODELLE UND MATERIALIEN OK
+BODENSPUREN OK
+GEFECHTSBILD OK · Blue
+GEFECHTSBILD OK · Gold
+FIGURENHALTUNGEN OK
+BAJONETT UND EXPLOSIONSVARIANTEN OK
+
+Metal · --benchmark --verdun --front --vergleich --feldtest --spielrate --uebersicht
+SPIELFELD OK
+
+Metal · --benchmark --verdun --front --vergleich --feldtest --spielrate --deutsch
+SPIELFELD OK
+
+Metal · --landkarten --alle-orte --qualitaetstest
+QUALITÄT Blue 2 8/12 · RGB 1,476, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 2,604, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,040, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+QUALITÄT Gold 2 8/12 · RGB 1,460, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,622, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,029, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold
+QUALITÄT Blue 2 8/12 · RGB 1,720, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 2,801, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,132, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+QUALITÄT Gold 2 8/12 · RGB 1,575, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,813, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,139, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold
+QUALITÄT Blue 2 8/12 · RGB 1,314, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,814, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,061, 35292 HUD-Punkte identisch
+QUALITÄT OK Longueval Blue
+QUALITÄT Gold 2 8/12 · RGB 1,474, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,692, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,040, 35292 HUD-Punkte identisch
+QUALITÄT OK Longueval Gold
+QUALITÄT Blue 2 8/12 · RGB 1,623, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,950, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,980, 35292 HUD-Punkte identisch
+QUALITÄT OK Beaumont-Hamel Blue
+QUALITÄT Gold 2 8/12 · RGB 1,636, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,009, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,924, 35292 HUD-Punkte identisch
+QUALITÄT OK Beaumont-Hamel Gold
+QUALITÄT Blue 2 8/12 · RGB 1,054, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,957, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,884, 35292 HUD-Punkte identisch
+QUALITÄT OK Pozières Blue
+QUALITÄT Gold 2 8/12 · RGB 1,138, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,967, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,854, 35292 HUD-Punkte identisch
+QUALITÄT OK Pozières Gold
+QUALITÄT Blue 2 8/12 · RGB 2,276, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,710, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,016, 35292 HUD-Punkte identisch
+QUALITÄT OK La Boisselle Blue
+QUALITÄT Gold 2 8/12 · RGB 1,986, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,811, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,020, 35292 HUD-Punkte identisch
+QUALITÄT OK La Boisselle Gold
+QUALITÄT Blue 2 8/12 · RGB 0,464, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,213, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,292, 35292 HUD-Punkte identisch
+QUALITÄT OK Uschok-Pass Blue
+QUALITÄT Gold 2 8/12 · RGB 1,219, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,282, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,245, 35292 HUD-Punkte identisch
+QUALITÄT OK Uschok-Pass Gold
+QUALITÄT Blue 2 8/12 · RGB 1,590, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 2,748, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,213, 35292 HUD-Punkte identisch
+QUALITÄT OK Verdun Blue
+QUALITÄT Gold 2 8/12 · RGB 1,156, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,778, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,414, 35292 HUD-Punkte identisch
+QUALITÄT OK Verdun Gold
+LANDKARTEN OK
+
+Metal · --landkarten --alle-orte --randprobe
+GEBÄUDEFLAGGEN OK · Serre Blue
+RAND OK Serre Blue
+GEBÄUDEFLAGGEN OK · Serre Gold
+RAND OK Serre Gold
+GEBÄUDEFLAGGEN OK · Longueval Blue
+RAND OK Longueval Blue
+GEBÄUDEFLAGGEN OK · Longueval Gold
+RAND OK Longueval Gold
+GEBÄUDEFLAGGEN OK · Beaumont Blue
+RAND OK Beaumont Blue
+GEBÄUDEFLAGGEN OK · Beaumont Gold
+RAND OK Beaumont Gold
+GEBÄUDEFLAGGEN OK · Pozieres Blue
+RAND OK Pozieres Blue
+GEBÄUDEFLAGGEN OK · Pozieres Gold
+RAND OK Pozieres Gold
+GEBÄUDEFLAGGEN OK · Lochnagar Blue
+RAND OK Lochnagar Blue
+GEBÄUDEFLAGGEN OK · Lochnagar Gold
+RAND OK Lochnagar Gold
+GEBÄUDEFLAGGEN OK · Uschok Blue
+RAND OK Uschok Blue
+GEBÄUDEFLAGGEN OK · Uschok Gold
+RAND OK Uschok Gold
+GEBÄUDEFLAGGEN OK · Verdun Blue
+RAND OK Verdun Blue
+GEBÄUDEFLAGGEN OK · Verdun Gold
+RAND OK Verdun Gold
+LANDKARTEN OK
+
+Signierter Export · --fullscreen -- --bedienung --klein
+BEDIENUNG OK
+
+Signierter Export · --fullscreen -- --anzeigetest
+ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800)
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+ANZEIGE Windowed (1024, 640) · MSAA Msaa2X, Bildschirm-AA Disabled, 3D-Faktor 1
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+LEERLAUF UND BEWEGUNG OK
+ANZEIGE Windowed (1024, 640) · MSAA Msaa2X, Bildschirm-AA Disabled, 3D-Faktor 1
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+ANZEIGE OK
+
+Fensterlose Metal-Probe · spaet-Blue-1 · vor der Zeitmessung abgebrochen
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+
+System.Exception: Truppsymbol Infantry, Reihe 0 fehlt
+   at Main.CheckBadges()
+   at Main.MeasureRendering(UInt64 started)
+DISPLAY (3456, 2168), sichere Fläche (0, 0), (0, 0), Start Fullscreen (3456, 2168)
+BILDPRÜFUNG headless · (3456, 2168)
+STARTBILD 4597.468 1164.86
+BILDAUSGABE Windowed (3456, 2168)
+
+Erneuter Start desselben Exports · Messung in Fensterlos/Laeufe.csv
+BILDAUSGABE Windowed (3456, 2168)
+TRUPPSYMBOLE OK
+BILDAUSGABE Windowed (3456, 2168)
+FRONT Verdun (3456, 2168), Graben C, 50 Trupps zu Beginn, bis 3 im Bild, 32 Schritte, Median 21,39 ms, P95 30,44 ms, P99 40,13 ms, P95 bei Simulationsschritt 45,25 ms, CPU 3,82 ms, Renderer 0,52 ms, GPU 17,46 ms, vollständig
+
+Fensterlose Metal-Probe · feuer-Gold-1 · vor der Zeitmessung abgebrochen
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+
+System.Exception: Truppsymbol Infantry, Reihe 0 fehlt
+   at Main.CheckBadges()
+   at Main.MeasureRendering(UInt64 started)
+DISPLAY (3456, 2168), sichere Fläche (0, 0), (0, 0), Start Fullscreen (3456, 2168)
+BILDPRÜFUNG headless · (3456, 2168)
+STARTBILD 3157.831 1140.16
+BILDAUSGABE Windowed (3456, 2168)
+
+Erneuter Start desselben Exports · Messung in Fensterlos/Laeufe.csv
+BILDAUSGABE Windowed (3456, 2168)
+TRUPPSYMBOLE OK
+BILDAUSGABE Windowed (3456, 2168)
+FRONT Verdun (3456, 2168), Graben C, 48 Trupps zu Beginn, bis 12 im Bild, 32 Schritte, Median 16,45 ms, P95 21,12 ms, P99 29,13 ms, P95 bei Simulationsschritt 30,37 ms, CPU 4,49 ms, Renderer 0,81 ms, GPU 9,73 ms, vollständig
