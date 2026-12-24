@@ -16,7 +16,7 @@ public sealed class RecordedBattle
     private sealed record Save(int Format,int Rules,Site Site,Side Side,Difficulty Level,int Seed,
         int Tick,Input[] Inputs,int[] Selection);
     private const int Format=1;
-    private static int Rules(Site map) => map==Site.Verdun ? 2 : 1;
+    private static int Rules(Site map) => map==Site.Verdun ? 3 : 2;
     private static readonly JsonSerializerOptions options=new()
     {
         UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,

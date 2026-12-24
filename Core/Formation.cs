@@ -220,8 +220,9 @@ public sealed partial class Battle
                 bool GuardsGoal(Piece p) => current.Tactic is MarchTactic.Flexible or MarchTactic.Objective &&
                     order is { Task:Mission.Position or Mission.Capture or Mission.Patrol } &&
                     p.InSector(order.Goal) && p.Cell.Within(order.Goal,p.GroundRange+1);
-                var contacts=view.Contacts.Where(p=>p.Id!=passing?.Enemy && p.Id!=current.ReleasedEnemy &&
-                    (p.Kind.Captures() || p.Kind==Kind.Nest) && p.Cell.Within(centre,Platoon.Radius));
+                var enemies=view.Contacts.Where(p=>p.Id!=passing?.Enemy && p.Id!=current.ReleasedEnemy &&
+                    (p.Kind.Captures() || p.Kind==Kind.Nest));
+                var contacts=enemies.Where(p=>p.Cell.Within(centre,Platoon.Radius));
                 // At a defended goal a nearer threat can be between the
                 // guide and the defender, even on a diagonal approach.
                 bool approach=current.Screen==null &&
@@ -232,11 +233,17 @@ public sealed partial class Battle
                 bool InFront(Piece p) => approach && p.Ready(Tick) && destination is Cell aim &&
                     p.InSector(centre) && centre.Within(p.Cell,p.GroundRange+1) && Ahead(p,aim);
                 var contact=contacts.MinBy(p=>(!InFront(p),!GuardsGoal(p),p.Cell.Distance(centre),p.Id));
-                // Reinforce a fight on the approach or at the objective.
-                // Do not turn a screen, regroup or flank contact into pursuit.
-                bool reinforce=order is { Task:Mission.Position or Mission.Capture or Mission.Patrol } &&
-                    !gathering && passing==null && current.Screen==null && contact!=null && contact.Ready(Tick) &&
-                    (centre==order.Goal || section?.Contains(centre)==true || Ahead(contact,order.Goal)) &&
+                // The first squad in contact can be well ahead of the guide.
+                // Keep screens, detours and regrouping on their assigned routes.
+                bool together=conducting && !gathering && passing==null && current.Screen==null;
+                bool OnApproach(Piece p) => p.Ready(Tick) && (order==null || centre==order.Goal ||
+                    section?.Contains(centre)==true || Ahead(p,order.Goal));
+                bool Separated(Piece p) => !p.Cell.Within(guide.Cell,Platoon.Radius) ||
+                    p.Joining && !p.Cell.Within(guide.Cell,4);
+                bool spread=members.Any(p=>Available(p) && Separated(p));
+                var fight=together ? SupportContact(enemies.Where(p=>!p.Carrier && OnApproach(p) &&
+                    (order==null || spread || p.Cell.Within(order.Goal,Platoon.Radius))),members) : null;
+                bool reinforce=together && order!=null && contact!=null && OnApproach(contact) &&
                     members.Any(p=>Available(p) && p.Stats.Power>0 && CanEngage(p,contact));
                 var escort = contact==null ? null : members.Where(p=>p.Id!=guide.Id && p.Id!=guard?.Id && !p.Kind.SupportRole() &&
                     p.Cell.Within(centre,Platoon.Radius) && Available(p))
@@ -265,7 +272,8 @@ public sealed partial class Battle
                 // enemy approaches. Keep the guide's assigned post.
                 if (section!=null && guard!=null && section.Contains(guard.Cell) && contact!=null &&
                     contact.Cell.Within(section.Cell,Platoon.Radius)) centre=section.Cell;
-                SetStation(guide,destination,false);
+                if (order!=null || destination!=null || fight==null || !SupportFromPost(guide,fight,view,reserved))
+                    SetStation(guide,destination,false);
                 reserved.Add(destination ?? guide.Cell);
                 // Keep the existing spacing for up to ten squads plus the
                 // guide. Larger formations need one more ring of cells.
@@ -280,8 +288,11 @@ public sealed partial class Battle
                         SetStation(member,null,false);
                         continue;
                     }
-                    if (!member.Cell.Within(guide.Cell,Platoon.Radius) ||
-                        member.Joining && !member.Cell.Within(guide.Cell,4))
+                    bool separated=Separated(member);
+                    if (fight!=null && member.Id!=guard?.Id &&
+                        (order==null || separated || !fight.Cell.Within(guide.Cell,Platoon.Radius)) &&
+                        SupportFromPost(member,fight,view,reserved)) continue;
+                    if (separated)
                     {
                         Assemble(member,guide.Cell,view,reserved);
                         continue;
@@ -412,6 +423,7 @@ public sealed partial class Battle
             ? bound : null;
         var area = !unit.Joining && unit.Treating==null && unit.PatientOrder==null &&
             (group?.Order?.Task==Mission.Defend || group?.AtPosition==true && unit.Id!=group.Leader &&
+                unit.Cell.Within(group.Rally,Platoon.Radius) && goal.Within(group.Rally,Platoon.Radius) &&
                 contact==null && leap==null) ? group.Order : null;
         // A moving search window can alternate the costs of two routes on
         // every step. Include the whole formation and its neighbours.

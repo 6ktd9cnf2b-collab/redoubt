@@ -206,23 +206,29 @@ public sealed partial class Battle
             unit.Stats.Reaches(unit.Cell,aim) && InFiringSector(unit,enemy);
     }
 
-    private bool CanAttack(Piece unit, Piece enemy, BattleView view) =>
+    private bool PlatoonSees(Piece unit,Piece enemy,BattleView view) =>
+        unit.PlatoonNumber is int number && view.Members(number).Any(p=>Spots(p,enemy));
+
+    // A platoon can approach a contact reported by one of its members.
+    // Firing still requires the shooter's own line of sight in CanEngage.
+    private bool CanAttack(Piece unit, Piece enemy, BattleView view,bool platoon=false) =>
         unit.Stats.Power > 0 && EligibleTarget(unit,enemy) &&
         // Enemy HQs stay marked on the map even when out of sight.
         (enemy.Kind!=Kind.HQ || view.SeesAnyTile(enemy)) &&
-        ClearSight(unit,enemy,spotting:!Map.TerrainSight && unit.Kind.Mobile() && !unit.Kind.Artillery() &&
-            !unit.Stats.Reaches(unit.Cell,enemy.AimFrom(unit))) &&
-        InAttackRange(unit,enemy,view);
+        InAttackRange(unit,enemy,view) &&
+        (ClearSight(unit,enemy,spotting:!Map.TerrainSight && unit.Kind.Mobile() && !unit.Kind.Artillery() &&
+            !unit.Stats.Reaches(unit.Cell,enemy.AimFrom(unit))) || platoon && PlatoonSees(unit,enemy,view));
 
     private bool AttackTarget(Piece unit,BattleView view,Cell? point,bool platoon=false) =>
         point is not Cell at ? AttackNearest(unit,view,platoon) :
-        view.Contacts.Any(enemy=>enemy.Occupies(at) && CanAttack(unit,enemy,view) && AttackEnemy(unit,enemy,platoon));
+        view.Contacts.Any(enemy=>enemy.Occupies(at) && CanAttack(unit,enemy,view,platoon) && AttackEnemy(unit,enemy,platoon));
 
     private bool AttackNearest(Piece unit, BattleView view,bool platoon=false)
     {
         int DistanceSquared(Cell c) => (c.X-unit.Cell.X)*(c.X-unit.Cell.X) + (c.Y-unit.Cell.Y)*(c.Y-unit.Cell.Y);
-        foreach (var enemy in view.Contacts.Where(p => CanAttack(unit,p,view))
+        foreach (var enemy in view.Contacts.Where(p => CanAttack(unit,p,view,platoon))
                      .OrderByDescending(p => p.Kind==Kind.Flame && unit.Stats.Reaches(unit.Cell,p.Cell))
+                     .ThenByDescending(p => platoon && PlatoonSees(unit,p,view))
                      .ThenBy(p => DistanceSquared(p.Nearest(unit.Cell))).ThenBy(p => p.Id))
         {
             if (AttackEnemy(unit,enemy,platoon)) return true;
@@ -271,7 +277,7 @@ public sealed partial class Battle
                 if (job.Kind == OrderKind.Attack)
                 {
                     var enemy = view.Contacts.FirstOrDefault(p => p.Id == job.ReferenceId);
-                    if (enemy != null && CanAttack(unit,enemy,view))
+                    if (enemy != null && CanAttack(unit,enemy,view,job is PlatoonAttack))
                     {
                         if (unit.Target is Cell mark && enemy.Occupies(mark))
                             continue;

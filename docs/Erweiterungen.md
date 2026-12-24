@@ -26,6 +26,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Feueraufträge, Munition und Flugbahn | [FireOrders.cs](../Core/FireOrders.cs), [Ammunition.cs](../Core/Ammunition.cs), [Artillery.cs](../Core/Artillery.cs), [Waypoints.cs](../Game/Waypoints.cs), [Explosions.cs](../Game/Explosions.cs) | [FireOrders.cs](../Checks/FireOrders.cs), [ExportCheck.cs](../Game/ExportCheck.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
 | Befehle und Priorität | [UnitCommands.cs](../Core/UnitCommands.cs), [Orders.cs](../Core/Orders.cs), [PositionOrders.cs](../Core/PositionOrders.cs), [March.cs](../Core/March.cs) | [Autonomy.cs](../Checks/Autonomy.cs), [PositionOrders.cs](../Checks/PositionOrders.cs), [CommandChanges.cs](../Checks/CommandChanges.cs) |
 | Zugführung, Ersatz und Versorgung | [Platoons.cs](../Core/Platoons.cs), [Formation.cs](../Core/Formation.cs), [Defence.cs](../Core/Defence.cs), [Medics.cs](../Core/Medics.cs), [PlatoonPanel.cs](../Game/PlatoonPanel.cs) | [Platoons.cs](../Checks/Platoons.cs), [Defence.cs](../Checks/Defence.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
+| Zugangriff und automatisches Nachrücken | [PlatoonCommands.cs](../Core/PlatoonCommands.cs), [PlatoonSupport.cs](../Core/PlatoonSupport.cs), [Orders.cs](../Core/Orders.cs), [Movement.cs](../Core/Movement.cs) | [Zugbefehle](../Checks/PlatoonCommands.cs), [Duell](../Checks/DuelChecks.cs) |
 | Umgehen, Binden und Wiederanschluss | [MarchDecision.cs](../Core/MarchDecision.cs), [MarchTactics.cs](../Core/MarchTactics.cs), [Formation.cs](../Core/Formation.cs) | [Abwägung](../Checks/MarchDecision.cs), [Marschtests](../Checks/MarchTactics.cs), [Vergleich](../Checks/Exercises.cs), [Übungsheft](../Game/ExerciseBookCheck.cs) |
 | Überschlagendes Vorgehen | [Bounding.cs](../Core/Bounding.cs), [MarchDecision.cs](../Core/MarchDecision.cs), [Formation.cs](../Core/Formation.cs), [Initiative.cs](../Core/Initiative.cs) | [Gruppenwechsel](../Checks/Bounding.cs), [Lagebeurteilung](../Checks/MarchReview.cs), [Abwägung](../Checks/MarchDecision.cs), [Marschaufträge](../Checks/MarchExercise.cs), [Sprungwechsel](../Checks/BoundingExercise.cs), [Übungsheft](../Game/ExerciseBookCheck.cs) |
 | Verhalten freier Trupps | [Autonomy.cs](../Core/Autonomy.cs), [Initiative.cs](../Core/Initiative.cs), [Posting.cs](../Core/Posting.cs) | [Reaction.cs](../Checks/Reaction.cs), [Posting.cs](../Checks/Posting.cs) |
@@ -116,7 +117,7 @@ eigenen Bestzeitschlüssel. Im selbstständigen Sanitätsdienst dienen
 die Startstufen 1 und 3 als Vergleich.
 
 Für [Feindkontakt auf dem Marsch](Spielhandbuch.md#zugvergleich-in-serre)
-verwendet das Heft Version 4. Die Versionen 2 und 3 behalten dieselben
+verwendet das Heft Version 5. Die Versionen 2 bis 4 behalten dieselben
 Startlagen und getrennte Bestzeiten. Version 1 bleibt mit ihren zehn bisherigen
 Aufstellungen und eigenem Bestzeitschlüssel abrufbar. Die 40 Startwerte
 der Herausforderung verteilen sich ab 10000 reihum auf Flankenposten,
@@ -124,8 +125,8 @@ Pionier am Weg, MG-Stellung und verteidigtes Ziel. Je Gruppe gibt es
 fünf Marschbahnen mit je zwei Stellungen für den zweiten Kontakt.
 
 Die Übung [Überschlagendes Vorgehen](Spielhandbuch.md#sprungwechsel-in-serre)
-hat die Kennung `sprungwechsel` und Version 3. Die alten Bestzeiten aus
-den Versionen 1 und 2 bleiben getrennt. Je fünf aufeinanderfolgende
+hat die Kennung `sprungwechsel` und Version 4. Die alten Bestzeiten aus
+den Versionen 1 bis 3 bleiben getrennt. Je fünf aufeinanderfolgende
 Startwerte ab 10000 bilden eine Reihe aus früher Sicht, Doppelposten,
 freiem Weg, MG am Wegrand und spätem Kontakt. Vier Bahnen mit je zwei
 Flanken ergeben acht Reihen. `OtherBalloonSetup` verbindet die erste
@@ -834,13 +835,22 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   in `--zuege` die zwölf Trupps vor dem deutschen HQ auf Serre und mit
   `--headless -- --walzentest` die Schaltfläche und das Tastenkürzel.
 - [PlatoonCommands.cs](../Core/PlatoonCommands.cs) trennt `PlatoonAttack`
-  und `PlatoonPause` von persönlichen Befehlen. F nutzt die reguläre
-  Zielwahl und geht nach dem letzten Kontakt in `Mission.Hold` über.
+  und `PlatoonPause` von persönlichen Befehlen. Beim Zugangriff genügt
+  zum Nachrücken die Sicht eines Zugmitglieds. F bevorzugt nach
+  Flammenwerfern in Reichweite die Kontakte des eigenen Zugs. Ein
+  Rechtsklick gibt das Ziel vor. Nach dem letzten Kontakt folgt `Mission.Hold`.
   V hält jeden freien Trupp am Ort. S pausiert den Zugauftrag oder
   das Sammeln vor dem ersten Auftrag. J prüft beim Fortsetzen des
   Angriffs die Sicht erneut. Ein abgelehnter
   Folgebefehl muss auch die Pause oder die Verfolgung erhalten.
   Die [Zugtests](../Checks/PlatoonCommands.cs) laufen mit `--zuege`.
+- [PlatoonSupport.cs](../Core/PlatoonSupport.cs) prüft beim Sammeln und
+  im Marschauftrag die Kontakte der eigenen Zugmitglieder. Auf Wunsch
+  des Auftraggebers rücken freie Kampftrupps auch ohne F nach. Kontakte
+  anderer Züge allein lösen keine Hilfe aus. Unter Beschuss stehende
+  Mitglieder haben Vorrang. `Station` hält die Feuerstellung nur für die
+  Dauer des Kontakts fest. Die Prüfung von Reichweite und Schusslinie
+  in `CanEngage` gilt auch für das Nachrücken hinter Sichtschutz.
 - [Einzelauftrag vor Zugauftrag vor örtlicher Unterstützung vor freier
   Zielwahl](Taktik.md#wenn-zwei-aufträge-zusammentreffen). `CanFollowPlatoon`
   prüft, wer der bestehenden Formation folgt. `Battle.Advance` merkt sich
@@ -2394,8 +2404,9 @@ der Spielkern. `SupportSector` und `Divert` übergeben den nullbasierten
 Abschnitt in `Value`. `Relieve` trägt die Zugnummer in `Value` und den
 Abschnitt in `Option`. `CancelRelief` beendet die Anforderung. Alle vier
 Befehle laufen über `Session.Submit` und werden außerhalb Verduns abgewiesen.
-Die Befehlsaufzeichnung `RecordedBattle` benötigt für Verdun Regelversion 2.
-Die übrigen Karten behalten Version 1.
+Seit dem automatischen Nachrücken benötigt die Befehlsaufzeichnung
+`RecordedBattle` für Verdun Regelversion 3, für die übrigen Karten
+Regelversion 2. Die alten Verläufe würden andere Gefechte ergeben.
 
 Die App nutzt für lange Einzelpartien einen eigenen direkten Zwischenstand
 in `user://Verdun/`. Partien mit ausgeschalteten Optionen behalten Format 1.

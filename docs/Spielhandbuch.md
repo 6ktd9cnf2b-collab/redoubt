@@ -1246,7 +1246,7 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 
 | Taste | Schaltfläche | Wirkung |
 | --- | --- | --- |
-| F | Angreifen | Einheiten bevorzugen sichtbare Flammenwerfer in Reichweite. Sonst wählen sie den nächsten angreifbaren Gegner. Bei Sichtverlust oder Ausschaltung endet die Verfolgung. Ein geführter Zug hält die erreichten Plätze. Artillerie behält das gewählte Feld als Ziel. Greifen nur Geschütze an und findet keines ein Ziel, wählst du das Feld selbst. |
+| F | Angreifen | Einheiten bevorzugen sichtbare Flammenwerfer in Reichweite. Danach bevorzugen Zugmitglieder Kontakte des eigenen Zugs. Bei gleicher Priorität zählt die Entfernung. Bei Sichtverlust oder Ausschaltung endet die Verfolgung. Ein geführter Zug hält die erreichten Plätze. Artillerie behält das gewählte Feld als Ziel. Greifen nur Geschütze an und findet keines ein Ziel, wählst du das Feld selbst. |
 | G | [Graben stürmen](#grabenangriff-und-trommelfeuer) | Die Auswahl greift den nächsten erreichbaren gegnerischen Graben an. |
 | Umschalt + G | Grabenangriff aller Züge | Jeder geführte Zug mit freien Sturmtrupps greift die nächste erreichbare Linie an. Die Auswahl bleibt erhalten. |
 | M | Vorrücken / Position | Ziel anklicken. Trupps halten zum Kampf an und setzen den Marsch anschließend fort. Für einen geführten Zug gilt die [Zugtaktik](#taktik-bei-feindkontakt). |
@@ -1333,11 +1333,13 @@ Zugziel vor, löst das den Zughalt und nimmt persönliche Posten mit.
 Soll der Zug genau dort bleiben, drücke **V**. Jeder freie Trupp verteidigt seinen Platz, bis du dem Zug
 einen neuen Auftrag gibst. **J** bringt den alten Marsch dann nicht zurück.
 
-**Angriff und Sicherung.** Bei **F** wählt jeder freie bewaffnete Trupp
-sein Ziel. Versperrt die feuernde erste Reihe den direkten Weg, suchen
-die hinteren Trupps einen freien Platz in Waffenreichweite. Verliert ein
-Trupp den Kontakt oder fällt sein Ziel aus, hält er seinen
-erreichten Platz. Sobald die letzte Verfolgung endet, zeigt der Zug
+**Angriff und Sicherung.** Wählst du den ganzen Zug, sucht sich bei **F**
+jeder freie bewaffnete Trupp ein Ziel. Mit einem Rechtsklick auf einen
+Gegner gibst du das Ziel vor. Sieht nur die Spitze den Gegner, rücken
+auch weit zurückliegende Trupps nach. Sie suchen einen freien Platz in
+Waffenreichweite und feuern erst bei freier Schusslinie. Reißt der
+Kontakt ab oder fällt das Ziel aus, hält jeder Trupp seinen erreichten
+Platz. Sobald die letzte Verfolgung endet, zeigt der Zug
 **Stellung halten**. Findet anfangs kein Trupp ein angreifbares Ziel,
 bleibt der bisherige Zugauftrag bestehen.
 
@@ -1551,12 +1553,14 @@ Auftragsziel sprechen gegen das Abstellen einer Sicherung. Bei Gleichstand bleib
 Zug zusammen. Unter starkem Druck bevorzugen freie Trupps ab F2-Stufe 2
 nahe Deckung in der Formation. Der Marschauftrag bleibt bestehen.
 
-**Aufschließen im Gefecht.** Kann die Spitze einen Gegner voraus oder
-am Ziel bekämpfen, rücken die freien Kampftrupps auf nahe Feuerstellungen
-innerhalb der Formation nach. Dabei zählen die Reichweite der eigenen
-Waffe und die Schusslinie. Ein Trupp bleibt für die Einnahme der Zone
-zuständig. Einzelbefehle, Sicherung und der Wechsel der Sprunggruppen
-haben weiterhin Vorrang.
+**Aufschließen im Gefecht.** Trifft ein Trupp beim Sammeln, auf dem
+Marsch voraus oder am Ziel auf einen Gegner, rücken freie Kampftrupps
+desselben Zugs automatisch in Feuerstellungen nach. Dazu brauchst du
+auch bei einem weit auseinandergezogenen Zug keinen Angriffsbefehl.
+Ein angegriffener Einzelposten kann so Hilfe bekommen und bleibt
+selbst an seinem Platz. Der Marschauftrag bleibt bestehen. Ein Trupp
+sichert weiterhin die Einnahme der Zone. Einzelbefehle, Halt,
+Stellung halten, Umwege, Sicherung und Sprungwechsel haben Vorrang.
 
 Bei einer eiligen Einnahme gewichtet der Zug den Zeitverlust durch
 einen Kampf stärker. In der Grabenherrschaft gilt das, wenn der Gegner

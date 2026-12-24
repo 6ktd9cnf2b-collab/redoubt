@@ -22,6 +22,15 @@ internal static class RecordedChecks
         }
     }
 
+    private static void CheckRules(byte[] data,int current)
+    {
+        var payload=System.Text.Json.Nodes.JsonNode.Parse(data.AsSpan(32))!;
+        if (payload["Rules"]!.GetValue<int>()!=current) throw new Exception("Unerwartete Regelversion");
+        payload["Rules"]=current-1;
+        var other=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(payload);
+        Invalid([..System.Security.Cryptography.SHA256.HashData(other),..other]);
+    }
+
     private static void Invalid(byte[] data)
     {
         try { RecordedBattle.Load(data); }
@@ -85,10 +94,7 @@ internal static class RecordedChecks
             }
             Equal(original,copy);
             byte[] data=original.SaveGame();
-            var payload=System.Text.Json.Nodes.JsonNode.Parse(data.AsSpan(32))!;
-            payload["Rules"]=999;
-            var other=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(payload);
-            Invalid([..System.Security.Cryptography.SHA256.HashData(other),..other]);
+            CheckRules(data,3);
             Invalid(data[..^1]);
             data[^2]^=1;
             Invalid(data);
@@ -105,7 +111,9 @@ internal static class RecordedChecks
             throw new Exception("Pionier fehlt");
         old.Step();
         old.Send(Edit.Pause);
-        var again=RecordedBattle.Load(old.SaveGame());
+        var saved=old.SaveGame();
+        CheckRules(saved,2);
+        var again=RecordedBattle.Load(saved);
         Equal(old,again);
         old.Send(Edit.Resume);
         again.Send(Edit.Resume);

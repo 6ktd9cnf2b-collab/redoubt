@@ -482,6 +482,26 @@ gewann West nur 13 von 50 Partien, zuvor 15 bei einem Unentschieden.
 Die Serie belegt die stärkere Wirkung auf Fußtrupps bei ähnlicher
 Gesamtdauer. Sie ersetzt keinen Spieltest mit menschlichen Spielern.
 
+# Hilfe für getrennte Zugmitglieder · 24. Dezember 2026
+
+[`SupportSeparatedSquads`](../Checks/PlatoonCommands.cs) prüft in
+`--zuege` beide Seiten und alle vier F2-Stufen. Nur die Spitze sieht
+den Gegner. Zwei Infanterietrupps stehen acht Felder weiter hinten.
+In allen 32 Fällen rücken beide innerhalb von fünf Takten nach und
+feuern erst später. Nach 35 Takten haben beide geschossen. Die vier
+Fälle sind F, Rechtsklick, Sammeln und Marsch. Die Einzelpatrouille
+läuft jeweils weiter. Ein zusätzlicher Versuch prüft den Stellungswechsel
+eines Scharfschützen hinter einem Baum. [Im Duell](../Checks/DuelChecks.cs)
+stimmen die Prüfsummen beider Spieler in jedem der 32 Takte überein.
+
+| Serie in Serre | Erfüllt | Mittlere Dauer vorher → jetzt | Ausfälle vorher → jetzt | Mittlere Kampfkraft vorher → jetzt |
+| --- | ---: | ---: | ---: | ---: |
+| Zugtaktik | 1.280 von 1.280 | 24,54 → 24,68 s | 28 → 12 | 87,23 → 87,08 % |
+| Sprungwechsel | 1.280 von 1.280 | 21,37 → 21,36 s | 52 → 40 | 89,68 → 89,64 % |
+
+Der Vergleich mit `6c31883` verwendet dieselben Startwerte. Alle 120
+Einzelversuche mit `--marschkontakt` lieferten unveränderte Ergebnisse.
+
 # Aufschließen bei Feindkontakt · 22. Dezember 2026
 
 [`ReinforceFront`](../Checks/PlatoonCommands.cs) prüft mit `--zuege`
