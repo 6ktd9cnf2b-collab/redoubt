@@ -1,0 +1,35 @@
+Stand,Szene,Seite,Lauf,Ausgabe,Abschnitt,images,fps,median,p95,p99,longest,atLeast25,gpu
+probe2,fahrt,Blue,1,Vollbild,Erstes Frontbild,1,18.692,53.5,53.5,53.5,53.5,1,0.0
+probe2,fahrt,Blue,1,Vollbild,Vorlauf,55,55.98,16.567,24.47,63.567,63.567,2,11.997
+probe2,fahrt,Blue,1,Vollbild,Aufstieg,105,60.014,16.668,17.715,19.195,19.449,0,12.156
+probe2,fahrt,Blue,1,Vollbild,Drehung,60,60.115,16.484499999999997,17.808,24.427,24.427,0,16.044
+probe2,fahrt,Blue,1,Vollbild,Halt Übersicht,30,60.009,16.526,18.187,18.282,18.282,0,16.03
+probe2,fahrt,Blue,1,Vollbild,Rückdrehung,60,60.013,16.6465,17.587,18.044,18.044,0,14.041
+probe2,fahrt,Blue,1,Vollbild,Abstieg,90,60.002,16.66,17.032,23.527,23.527,0,10.854
+probe2,fahrt,Blue,1,Vollbild,Halt Nahsicht,30,59.984,16.664,16.759,16.912,16.912,0,10.679
+probe2,fahrt,Blue,1,Vollbild,Rückkehr,105,59.933,16.665,16.733,18.687,18.861,0,12.494
+probe2,fahrt,Gold,1,Vollbild,Erstes Frontbild,1,20.496,48.791,48.791,48.791,48.791,1,0.0
+probe2,fahrt,Gold,1,Vollbild,Vorlauf,55,57.541,16.624,24.044,48.791,48.791,2,11.53
+probe2,fahrt,Gold,1,Vollbild,Aufstieg,105,60.145,16.642,17.721,18.716,25.211,1,12.303
+probe2,fahrt,Gold,1,Vollbild,Drehung,60,60.026,16.595999999999997,17.516,17.988,17.988,0,15.84
+probe2,fahrt,Gold,1,Vollbild,Halt Übersicht,30,60.059,16.6225,17.208,17.704,17.704,0,15.798
+probe2,fahrt,Gold,1,Vollbild,Rückdrehung,60,60.123,16.616500000000002,17.287,17.742,17.742,0,13.865
+probe2,fahrt,Gold,1,Vollbild,Abstieg,90,59.997,16.67,17.791,24.147,24.147,0,11.587
+probe2,fahrt,Gold,1,Vollbild,Halt Nahsicht,30,60.003,16.6265,17.688,18.087,18.087,0,11.334
+probe2,fahrt,Gold,1,Vollbild,Rückkehr,105,59.716,16.667,17.54,22.088,23.472,0,12.792
+probe2,fleury,Blue,1,Vollbild,Erstes Frontbild,1,20.406,49.006,49.006,49.006,49.006,1,0.0
+probe2,fleury,Blue,1,Vollbild,Vorlauf,55,57.947,16.611,22.35,49.006,49.006,2,11.634
+probe2,fleury,Gold,1,Vollbild,Erstes Frontbild,1,19.82,50.453,50.453,50.453,50.453,1,0.0
+probe2,fleury,Gold,1,Vollbild,Vorlauf,55,57.73,16.628,21.059,50.453,50.453,2,11.61
+probe2,gesamt,Blue,1,Vollbild,Erstes Frontbild,1,20.225,49.444,49.444,49.444,49.444,1,0.0
+probe2,gesamt,Blue,1,Vollbild,Vorlauf,55,44.992,16.678,75.53,108.272,108.272,6,15.43
+probe2,gesamt,Gold,1,Vollbild,Erstes Frontbild,1,21.077,47.446,47.446,47.446,47.446,1,0.0
+probe2,gesamt,Gold,1,Vollbild,Vorlauf,55,45.287,16.543,70.876,98.501,98.501,7,17.427
+probe2,nah,Blue,1,Vollbild,Erstes Frontbild,1,18.209,54.917,54.917,54.917,54.917,1,0.0
+probe2,nah,Blue,1,Vollbild,Vorlauf,55,57.785,16.644,22.552,54.917,54.917,2,10.891
+probe2,nah,Gold,1,Vollbild,Erstes Frontbild,1,18.33,54.555,54.555,54.555,54.555,1,0.0
+probe2,nah,Gold,1,Vollbild,Vorlauf,55,57.531,16.679,21.568,54.555,54.555,2,10.806
+probe2,spaet,Blue,1,Vollbild,Erstes Frontbild,1,27.987,35.731,35.731,35.731,35.731,1,0.0
+probe2,spaet,Blue,1,Vollbild,Vorlauf,55,58.526,16.558,30.6,46.6,46.6,3,10.676
+probe2,spaet,Gold,1,Vollbild,Erstes Frontbild,1,26.523,37.703,37.703,37.703,37.703,1,0.0
+probe2,spaet,Gold,1,Vollbild,Vorlauf,55,58.648,15.675,31.541,37.703,37.703,3,11.578

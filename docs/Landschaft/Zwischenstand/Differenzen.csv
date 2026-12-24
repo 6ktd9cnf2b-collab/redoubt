@@ -1,0 +1,17 @@
+Referenz,Referenzausgabe,Stand,Szene,Seite,Ausgabe,fps,median,p95,p99,longest,atLeast25,gpu,cpu,rssMiB,mean3D,StartMs,StartMiB
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,fahrt,Blue,Fensterlos,-2.5874,0.57,0.448,0.77,-1.663,0.0,1.2531,-0.5696,10.0312,-0.0093,-279.988,12.78
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,fahrt,Gold,Fensterlos,-3.0101,0.789,1.507,-1.598,-3.308,0.0,1.2998,-0.2492,7.625,-0.0121,-488.736,11.0
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,feuer,Blue,Fensterlos,-0.0024,-0.1705,4.011,4.356,7.064,21.0,-1.0177,1.7392,8.5781,-0.083,44.4,14.04
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,feuer,Gold,Fensterlos,-0.0879,-0.4695,4.693,4.104,9.261,16.0,-0.984,2.0235,33.5312,-0.083,53.638,11.97
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,fleury,Blue,Fensterlos,-0.0954,-0.545,0.473,2.219,8.835,-2.0,-0.7677,0.7541,-2.375,-0.083,64.926,10.33
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,fleury,Gold,Fensterlos,-0.1452,-0.108,1.078,1.998,-2.483,-2.0,-0.8403,0.9561,7.4844,-0.083,-7.374,11.81
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,gesamt,Blue,Fensterlos,-3.1788,0.6045,1.343,1.015,-5.058,1.0,2.4812,-0.423,11.1406,-0.0867,38.313,13.94
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,gesamt,Gold,Fensterlos,-3.5954,0.9635,2.633,0.553,-7.563,2.0,2.7277,-0.9576,23.3438,-0.12,843.811,22.2
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,nah,Blue,Fensterlos,-0.0082,-0.109,-0.001,4.182,11.298,5.0,0.1392,0.1294,2.1406,0.0,114.328,10.77
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,nah,Gold,Fensterlos,-0.0972,-0.2005,2.257,6.309,8.423,14.0,-0.0374,1.2471,8.75,-0.0367,477.478,11.36
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,schwenk,Blue,Fensterlos,-0.0629,-0.188,-0.801,-0.587,4.972,-2.0,-0.9415,0.7404,13.3906,-0.083,-449.962,12.02
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,schwenk,Gold,Fensterlos,-0.0326,-0.228,2.258,2.645,6.298,4.0,-0.9785,0.8126,11.9375,-0.083,90.4,18.69
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,spaet,Blue,Fensterlos,1.0525,-0.122,-1.816,-2.396,2.448,-18.0,0.0663,-0.677,34.5313,0.0,170.113,20.52
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,spaet,Gold,Fensterlos,0.6224,0.32,-1.159,-0.977,10.012,-22.0,0.1409,-0.7481,14.4844,0.0,1272.428,14.33
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,spar,Blue,Fensterlos,0.027,0.051,2.425,5.044,10.745,-7.0,0.8391,3.1923,1.2813,0.0,28.601,6.47
+docs/Landschaft/Basis/Mediane.csv,Fensterlos,adaptiv,spar,Gold,Fensterlos,0.0177,0.029,3.481,6.111,13.563,-8.0,1.0465,5.1051,36.9844,0.0,70.229,15.08

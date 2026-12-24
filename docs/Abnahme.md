@@ -1,3 +1,407 @@
+# Landschaften in Serre und Verdun
+
+**Verdun erreichte mit dem neuen Gelände auf diesem M2 Pro alle
+48 Ziele im [Vollbild mit Ton](#vollbild-mit-ton).** Bei der Fahrt
+mit Drehung und Beschuss dauerten zwei von 2.880 Bildabständen
+mindestens 25 ms. Die [Kontrolle ohne Fenster](#getrennte-kontrolle-ohne-fenster)
+erreichte 18 von 48 Zielen.
+
+Für [#286](https://github.com/dr-dimitri/redoubt/issues/286) zeigen die
+[48 Bildpaare aus Serre](Landkarten.md#48-bildpaare) den Westweg, die
+Gehölze und den Zugang zu B aus beiden Richtungen. Die
+[Spielprobe ohne Ortsnamen](Landkarten.md#spielprobe-ohne-ortsnamen)
+beschreibt die sechs Zuordnungen und die leicht zu verwechselnde Leiter.
+Die [Übersichten und Ortsbelege](Landkarten.md#übertragung-auf-die-anderen-sechs-orte)
+decken die Übertragung auf die anderen Karten ab.
+
+| Verdun | Vorher | Nachher |
+| --- | --- | --- |
+| Fleury, Zoom 10 | ![Mauern und Gräben vor dem Umbau](Landschaft/vorher/Verdun-Blue-10-Feld.webp) | ![Feuchter Lehm, Fahrspuren und Mauerreste](Landschaft/nachher/Verdun-Blue-10-Feld.webp) |
+| Waldreste bei (104,50), Zoom 9 | ![Alte Gehölzform](Landschaft/vorher/Waldreste-Blue-9-Feld.webp) | ![Gebrochene Stämme und unterschiedliche Trichterränder](Landschaft/nachher/Waldreste-Blue-9-Feld.webp) |
+
+Diese Standbilder stammen aus der freien Übung bei Schritt 0. Die
+Zeitmessung beginnt in einem laufenden Gefecht. In beiden Fällen wählt
+das [Kartenprofil](../Core/Landscapes.cs) dieselben Bodenmaterialien,
+zerschossenen Baumkronen und Stümpfe. Die bewegliche Kamera durchläuft
+die [Detailstufen](Gelaende.md#gehölze-grasnarbe-und-hinterland)
+automatisch.
+
+## Bild und Spielregeln
+
+[Prüfprotokoll](Landschaft/Pruefung.txt) · [Kameras](Landschaft/Kameras.csv) ·
+[Serre wiederholen](Landkarten.md#bildvergleich-wiederholen)
+
+Im lokalen Metal-Export mit 3.456 × 2.168 Pixeln wurden pro Vergleich
+35.292 Punkte der unteren Bedienleiste geprüft. Sie waren jeweils
+identisch. Die Tabelle zeigt den mittleren absoluten Abstand je
+Farbkanal im Spielfeld vor der JPEG-Kompression. Zwei Drittel sind die
+untere Grenze der automatischen Regelung. Die halbe Auflösung ist eine
+zusätzliche Kontrolle.
+
+| Seite | Zoom | Volle Auflösung | Adaptive Untergrenze | RGB-Abstand bei ⅔ | Gegenprobe bei ½ |
+| --- | --- | --- | --- | ---: | ---: |
+| Britisch | 2 | [Nativ](Landschaft/Qualitaet/Blue-2-nativ.jpg) | [Adaptiv](Landschaft/Qualitaet/Blue-2-adaptiv.jpg) | 2,867 | 3,321 |
+| Britisch | 10 | [Nativ](Landschaft/Qualitaet/Blue-10-nativ.jpg) | [Adaptiv](Landschaft/Qualitaet/Blue-10-adaptiv.jpg) | 4,442 | 6,090 |
+| Britisch | Übersicht | [Nativ](Landschaft/Qualitaet/Blue-Karte-nativ.jpg) | [Adaptiv](Landschaft/Qualitaet/Blue-Karte-adaptiv.jpg) | 1,084 | 1,261 |
+| Deutsch | 2 | [Nativ](Landschaft/Qualitaet/Gold-2-nativ.jpg) | [Adaptiv](Landschaft/Qualitaet/Gold-2-adaptiv.jpg) | 2,686 | 3,071 |
+| Deutsch | 10 | [Nativ](Landschaft/Qualitaet/Gold-10-nativ.jpg) | [Adaptiv](Landschaft/Qualitaet/Gold-10-adaptiv.jpg) | 4,373 | 5,999 |
+| Deutsch | Übersicht | [Nativ](Landschaft/Qualitaet/Gold-Karte-nativ.jpg) | [Adaptiv](Landschaft/Qualitaet/Gold-Karte-adaptiv.jpg) | 1,060 | 1,248 |
+
+- Alle 18 Karten- und Seitenkombinationen einschließlich der
+  Serre-Varianten bestanden den Qualitätsvergleich. Die Prüfung umfasst
+  Zielmarken, Rückprojektion, Kamerawechsel, Wetter und Pause.
+- Die [Randprobe](../Game/BorderCheck.cs) prüft beide Seiten an allen
+  sieben Orten. Das letzte Feld lässt sich anklicken und auf der Minikarte
+  anwählen. Ein Klick drei Felder weiter liegt außerhalb. Randscrollen und
+  die zentrierte Übersicht bleiben erhalten. Bei Serre durchläuft die
+  Kamera an drei Stellen je Seite jeweils 65 Winkel und Bildhöhen
+  zwischen 2 und 18. Die angeklickte Zelle bleibt unter dem Zielpunkt.
+  Die Kontrolle erfasst 101 Grabenfelder und 34 Leitern. Die Flaggen der
+  vier Gebäudetypen stimmen bei vier Schadensständen und drei Detailstufen
+  mit der jeweiligen Seite überein. Das importierte Ruinenmodell hat
+  kein Flaggentuch.
+- Ein verdeckter Marsch über 24 Schritte und die Gegenprobe ohne Befehl
+  ergeben für beide Beobachter identische Bodenspuren und Baumpositionen.
+  Nur eigene und beobachtete Figuren gelangen in die Darstellung und
+  können Schatten werfen. Bäume außerhalb der Karte werfen keine Schatten.
+- Der [Vergleich im Spielkern](../Checks/LandscapeChecks.cs) entfernt
+  in der Gegenprobe das gesamte Landschaftsprofil. Für beide Sieger
+  stimmen Bewegung, Sichtmasken, Kontakte, Treffer, Punkte und Ergebnis
+  bis zum Ende überein. Die Prüfung vergleicht Deckung und Begehbarkeit
+  aller Zellen zu Beginn und bei Treffern.
+- Gegenüber dem Ausgangsstand stimmen die Protokolle von
+  `--landkarten`, `--mulde` und `--mit-spielen` byteweise überein,
+  darunter 406 Zeilen des Spieltests. Alle zwölf Kombinationen aus
+  Seite, Zoom und Auswahl in `--hangtest` ergeben dieselben Standorte
+  und Treffer bei Schritt 106. Die gesonderte Geländekante bei (22,16)
+  bleibt auf die Übung Mulde begrenzt.
+- Die [beiden weiteren Fronttests](front.py) verwendeten noch alte
+  Startschritte. In beiden Exporten begann die Messung mit 46 Trupps
+  in Beaumont-Hamel bei B in Schritt 781 und in Pozières bei A in
+  Schritt 771. Nach 480 Bildern endeten sie bei 813 und 803.
+  Die [Tests des Messskripts](../Checks/test_front.py) prüfen diese
+  Szenen einschließlich der aufsummierten CPU- und GPU-Zeit.
+
+### Kartenwechsel
+
+In zwei Läufen der fensterlosen Metal-Testvorlage brach Godot mit
+`EXC_BAD_ACCESS` ab. Betroffen waren `--landkarten --alle-orte` und die
+Bildserie mit `--blickpunkte` nach dem Uschok-Pass. Beide Stapelspuren
+führten von `Window::_update_viewport_size` über `Viewport::_set_size`
+zu `TextServerAdvanced::_unreference_oversampling_level`. Beim Wechsel
+zwischen Menü und Spielfeld gibt Godot die Rasterdaten der alten
+Schriftgröße frei. Die [Schriften des HUD](../Game/Hud.cs) bleiben
+deshalb über die gesamte Folge von Partien erhalten. Die Schriftgrößen
+und die Skalierung der Oberfläche bleiben gleich. Mit dem neuen
+Export entstanden alle 128 Aufnahmen. Beide vollständigen Wiederholungen
+der Kartenprobe sowie die Ebenen-, Qualitäts- und Randprüfungen liefen
+ohne erneuten Absturz durch.
+
+In der Ebenenprüfung meldete die .NET-Brücke einmal
+`Handle is not initialized` in `ScriptManagerBridge.SetGodotObjectPtr`.
+Alle 18 Fälle endeten mit `EBENEN OK`. Zwei vollständige Wiederholungen
+derselben Prüfung mit demselben Export liefen ohne Meldung. Die Ursache
+der einzelnen Meldung bleibt offen.
+
+Die Vergleichsläufe für die beiden Spielfeldkameras in Verdun bestanden
+mit ausgeklappter und eingeklappter Oberfläche, bei Drehung und in der
+Nahsicht. Die größte mittlere Abweichung im eingeschwungenen Bild lag
+bei 0,7464 Stufen je Farbkanal. Das erste Bild unmittelbar nach dem
+Drehen wich auf französischer Seite um 2,2167 Stufen ab, auf deutscher
+um 2,2241.
+
+## Messreihe für das neue Gelände
+
+Die Messungen vom 24. Dezember 2026 liefen auf dem MacBook Pro mit
+M2 Pro, 19 GPU-Kernen und 16 GB gemeinsamem Speicher. Beide Stände
+verwenden Godot 4.8 .NET, arm64, Forward+, Metal, die reguläre
+Bedienoberfläche und 3.456 × 2.168 Ausgabepixel.
+
+### Vollbild mit Ton
+
+Die [neue Landschaft](https://github.com/dr-dimitri/redoubt/commit/7c0c8bb9096ffa9c8a525f8abaa106562c06164d2d1bb384c36a980b35c83eae)
+lief im regulären signierten macOS-Export mit Ton. Für den direkten
+Vergleich gelten die [Vollbildwerte aus #285](Kamerafahrt/Mediane.csv).
+Zwischen dessen [gemessenem Stand](https://github.com/dr-dimitri/redoubt/commit/b6083a75df0bf90d0590924142bbac9d07c7f7df7bf396fd00df29b1868ddd8a)
+und dem [Ausgangsstand von #286](https://github.com/dr-dimitri/redoubt/commit/d3bd4724d25d441f096a8742b53c129a6b114efadfd7bd47d4eabfa8f2f7ec79)
+blieben Spiel, Kern und Messcode unverändert. Damit sind die Referenz
+und der unmittelbare Vorgänger dieselbe Fassung.
+
+Je Zelle steht Frankreich vor Deutschland. Die kurzen Szenen zeigen
+den Median von drei abwechselnden Durchgängen je Seite. GPU-Zeit, P95,
+P99 und die Anzahl der Abstände ab 25 ms beziehen sich auf #286.
+Die [Grenzwerte](#messung-und-grenzwerte) gelten pro Lauf und Seite.
+Die 48 Kurzproben, zwei Dauerläufe und sechs nativen Kontrollen enthalten
+mit dem Vorlauf 41.960 Bilder. Für alle stimmen Spielschritt, Zoom,
+Winkel, Figurenstufe und sichtbare Explosionen mit der Referenz überein.
+
+| Verdun | FPS #285 | FPS #286 | GPU in ms | P95 in ms | P99 in ms | ≥ 25 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fleury, Zoom 10 | 60,03 / 60,01 | 60,02 / 59,99 | 10,12 / 10,15 | 21,19 / 21,46 | 21,96 / 22,18 | 3 / 3 |
+| Beide Batterien | 60,04 / 60,04 | 60,01 / 60,03 | 10,84 / 10,82 | 20,86 / 21,29 | 21,95 / 22,56 | 2 / 3 |
+| Übersicht | 60,02 / 60,00 | 60,01 / 60,02 | 12,72 / 12,45 | 19,13 / 18,25 | 20,56 / 19,41 | 1 / 0 |
+| Schwenk | 60,05 / 60,01 | 60,03 / 60,02 | 10,34 / 10,39 | 19,02 / 19,01 | 20,78 / 20,94 | 2 / 1 |
+| Fahrt mit Feuer | 60,03 / 59,97 | 60,00 / 59,98 | 12,42 / 12,55 | 18,17 / 17,68 | 20,43 / 21,21 | 0 / 0 |
+| Nahsicht, Zoom 2 | 60,04 / 60,01 | 60,03 / 59,97 | 10,90 / 8,05 | 20,25 / 20,75 | 21,71 / 21,43 | 2 / 2 |
+| Späte Stellung | 53,49 / 52,72 | 53,20 / 51,86 | 16,30 / 17,08 | 24,21 / 24,92 | 31,56 / 34,23 | 12 / 19 |
+| Energiesparen | 30,02 / 30,01 | 30,01 / 30,02 | 16,41 / 16,62 | 34,52 / 34,36 | 36,73 / 36,28 | 240 / 239 |
+| Dauerlauf | 59,99 / 59,99 | 59,97 / 59,98 | 11,62 / 10,92 | 16,81 / 17,70 | 18,35 / 19,92 | 0 / 1 |
+
+**Alle 48 Kurzproben erreichten ihr Szenenziel.** Die 36 Standardläufe
+lagen zwischen 59,97 und 60,05 FPS. Von 17.280 Bildabständen dauerten
+59 mindestens 25 ms (0,34 %). Zuvor waren es 67 (0,39 %). Der längste
+Abstand betrug 40,62 ms. In Fleury kostete die Darstellung im Mittel
+je Lauf 10,12 bis 10,17 ms GPU-Zeit bei einem 3D-Faktor von 0,75.
+Die Übersicht blieb bei voller Auflösung. Die späte Stellung erreichte
+51,64 bis 53,26 FPS bei einem Ziel von 40. Im Energiesparmodus dauert
+ein reguläres Bild bereits 33,33 ms. Die separate
+[40-FPS-Probe](Landschaft/Anzeige/40FPS.txt) ergab 40,02 FPS und
+erneut 32 Spielschritte in 320 Bildern.
+
+**Kamerafahrt mit Beschuss.** Über alle sechs Fahrten dauerten zwei
+von 2.880 Bildabständen mindestens 25 ms, zuvor 17. Bis zum ersten
+Frontbild vergingen im Median 50,65 statt 44,70 ms. Während der
+Drehung erreichte die Kamera 59,89 FPS, zuvor 60,00 FPS. Beim Abstieg
+zur Nahsicht sank der Median der jeweils längsten Abstände von 31,95
+auf 24,40 ms. Die CPU-Zeit je Bild sank über die ganze Fahrt von
+7,71 bzw. 7,40 ms auf 6,74 bzw. 6,44 ms. Im Gegenzug brauchte die GPU
+rund 0,7 ms mehr. Der mittlere 3D-Faktor lag bei rund 0,68.
+
+**Kontrolle mit fester nativer Auflösung und vollen Ferndetails.**
+Die Übersicht erreichte 59,99 bzw. 60,02 FPS. Fleury fiel von 59,97
+bzw. 59,95 auf 58,47 bzw. 58,15 FPS, die Fahrt von 36,94 bzw.
+36,71 auf 32,19 bzw. 32,00 FPS. Damit verfehlten vier der sechs
+Kontrollen die Ziele. Besonders bei der Drehung braucht das neue
+Gelände die automatische Anpassung der Auflösung und der Ferndetails.
+
+**Aufbau und Speicher.** Bei 42 Starts ohne geladenen Spielstand stieg
+die Zeit vom Beginn des Kartenaufbaus bis zum ersten Bild im Median
+von 2.894 auf 3.010 ms. Der residente Prozessspeicher stieg dabei von
+1.209 auf 1.218 MiB und am Ende der Läufe von 1.417 auf 1.421 MiB.
+
+**Dauerlauf.** In jeweils 120 simulierten Sekunden wiederholte die
+Kamera die Fahrt 15-mal. Von 14.400 Abständen dauerte einer mindestens 25 ms,
+zuvor waren es 46. Die zweite Fahrt war mit 59,52 bzw. 59,77 FPS die
+langsamste. Die letzte erreichte beidseits 60,00 FPS. Am Ende belegte
+das Spiel 1.420 bzw. 1.419 MiB, zuvor jeweils 1.416 MiB. Die Messung
+erlaubt keine Aussage über längere Sitzungen oder die Chiptemperatur.
+
+Die [Einzelläufe](Landschaft/Anzeige/Laeufe.csv) und
+[Mediane](Landschaft/Anzeige/Mediane.csv) enthalten auch CPU-Zeit,
+Speicher, Ladezeit, 3D-Faktor und längsten Bildabstand. Die
+[Fahrtabschnitte](Landschaft/Anzeige/Abschnitte.csv) zeigen den ersten
+Aufbau, beide Drehungen und die einzelnen Wiederholungen im Dauerlauf.
+Die [Bildfolge](Landschaft/Anzeige/Bilder.csv.gz) enthält die Rohwerte.
+Die [Differenzen](Landschaft/Anzeige/Differenzen.csv) weisen die
+Abweichungen zur Vollbildreferenz und zur getrennten fensterlosen
+Kontrolle aus.
+
+**Anzeigewechsel.** Der [Anzeigetest](../Game/ExportCheck.cs) prüfte
+die Auswahl von 60, 40 und 30 FPS, Leerlauf und erneute Bewegung.
+Mit F11 wechselte das pausierte Spiel zwischen dem Fenster mit
+1.024 × 640 Pixeln und dem Vollbild. Die Kantenglättung wechselte
+von MSAA 2× zu FXAA. Pause und Spielschritt blieben erhalten.
+Nach dem Fortsetzen stimmten Simulationstakt und Rückprojektion.
+Das [Prüfprotokoll](Landschaft/Pruefung.txt) endet mit `ANZEIGE OK`.
+
+## Getrennte Kontrolle ohne Fenster
+
+Während einer Bildschirmsperre meldete macOS 1.280 × 800 oder ein
+maximiertes Fenster mit 3.456 × 1.922 Pixeln. Diese Starts gingen in
+keine Reihe ein. Die folgenden Kontrollen liefen in signierten
+Exportkopien mit Metal ohne Bildschirm- und Tonausgabe. Sie messen den
+Abstand fertiger Bilder in Godot einschließlich aller Kamerabewegungen.
+Der direkte Vergleich verwendet den
+[Vorgänger mit Aufnahmefunktion](https://github.com/dr-dimitri/redoubt/commit/0c2fdeb774dae200b1cd74b9f5e2c9802ae26ef8315d098c24f4832735ceeedd)
+in derselben fensterlosen Testvorlage. Aus dem Vergleich zwischen den
+beiden Ausgabearten lässt sich der Einfluss des Geländes allein nicht
+bestimmen.
+
+Je Zelle steht Frankreich vor Deutschland. Nur die erste Zahlenspalte
+stammt aus dem Vollbild. Die übrigen Werte gelten für die fensterlosen
+Läufe. GPU-Zeit, P99 und die Zahl der langen Abstände beziehen sich auf
+das neue Gelände. Für jede kurze Szene liegen in beiden Fassungen drei
+abwechselnde Läufe pro Seite vor. Die Tabelle zeigt jeweils den Median.
+Der Dauerlauf umfasst 7.200 Bilder pro Seite, die Energiesparprobe 240
+und die übrigen Kurzproben 480.
+
+| Verdun | FPS #285 Vollbild | FPS Vorgänger | FPS neu | GPU in ms | P99 in ms | ≥ 25 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fleury, Zoom 10 | 60,03 / 60,01 | 60,00 / 59,93 | 59,94 / 59,88 | 8,60 / 10,11 | 30,39 / 29,08 | 22 / 15 |
+| Beide Batterien | 60,04 / 60,04 | 59,96 / 60,00 | 59,94 / 59,88 | 10,77 / 10,79 | 30,87 / 29,50 | 24 / 19 |
+| Übersicht | 60,02 / 60,00 | 60,01 / 59,94 | 60,01 / 60,01 | 12,46 / 12,35 | 23,53 / 21,35 | 2 / 2 |
+| Schwenk | 60,05 / 60,01 | 59,97 / 59,98 | 59,89 / 59,89 | 10,30 / 10,34 | 30,20 / 29,65 | 19 / 13 |
+| Fahrt mit Feuer | 60,03 / 59,97 | 57,27 / 57,75 | 57,36 / 57,96 | 12,30 / 12,42 | 24,85 / 23,23 | 4 / 1 |
+| Nahsicht, Zoom 2 | 60,04 / 60,01 | 59,88 / 59,97 | 59,90 / 59,86 | 11,08 / 10,40 | 31,70 / 29,81 | 19 / 23 |
+| Späte Stellung | 53,49 / 52,72 | 47,93 / 46,85 | 49,64 / 48,70 | 16,27 / 16,96 | 42,06 / 36,23 | 57 / 78 |
+| Energiesparen | 30,02 / 30,01 | 30,00 / 30,00 | 30,00 / 30,01 | 16,20 / 16,30 | 43,10 / 41,92 | 222 / 231 |
+| Dauerlauf | 59,99 / 59,99 | 59,37 / 59,17 | 58,91 / 58,39 | 10,68 / 11,53 | 23,87 / 23,86 | 37 / 32 |
+
+### Ziele und verbleibende Ruckler
+
+Alle sechs Übersichten erfüllten beide Zeitziele bei voller Auflösung.
+In Fleury, unter Beschuss, beim Schwenk und in der Nahsicht blieb die
+Bildrate im Zielbereich. In jeder dieser Proben dauerten mehr als vier
+Bildabstände mindestens 25 ms. Der GPU-Mittelwert in Fleury lag zwischen
+8,41 und 10,12 ms. Die Fahrt mit Drehung und Beschuss blieb in allen
+sechs Läufen unter 58,8 FPS.
+
+Alle sechs späten Stellungen erreichten mindestens 40 FPS, alle sechs
+Energiesparläufe 30 FPS innerhalb der Toleranz. Damit erfüllten
+18 von 48 Kurzproben die [Grenzwerte](#messung-und-grenzwerte).
+Der [40-FPS-Lauf](Landschaft/Verdun/40FPS.txt) ergab 40,01 FPS bei
+denselben 32 Spielschritten in 320 Bildern.
+
+Die längste Pause zwischen zwei fertigen Bildern im Standardtest betrug
+101,66 ms beim ersten deutschen Schwenk in Bild 26. Der protokollierte
+GPU-Wert dieses Bildes lag bei 3,89 ms. Die Ursache des langen Abstands
+ist daraus nicht abzulesen. Von 17.280 Abständen in den 36 Standardläufen
+waren 498 mindestens 25 ms lang (2,88 %). Beim Vorgänger
+waren es 330 (1,91 %). Er bestand 23 der 48 Kurzproben.
+Der erste Start des deutschen Schwenks brach vor dem Messfenster bei
+der Prüfung des Infanteriesymbols ab. Der wiederholte Start bestand
+die Prüfung. Sein langer Bildabstand ist in der Auswertung enthalten.
+
+### Anpassung an die GPU-Last
+
+Im [ersten Durchgang mit dem neuen Boden](Landschaft/Zwischenstand/Laeufe.csv)
+ersetzte die Regelung nach einigen Sekunden die vorberechnete
+Übersicht durch das vereinfachte 3D-Netz. Die GPU-Zeit stieg dabei von
+rund 12 auf 16 ms. Die Bildrate sank im Mittel auf 56,83 bzw. 56,34 FPS.
+Die Regelung lässt der ruhenden Ansicht jetzt mehr Zeit, solange
+die beiden Beleuchtungsbilder gültig sind. Beim Drehen unter hoher Last
+laufen die Schatten und die Modelle einzelner Erdschollen mit der
+Entfernung aus. Die Bildrate der Fahrt stieg von 54,68 bzw. 54,74 FPS
+auf 57,36 bzw. 57,96 FPS. Der Vorgänger erreichte unter denselben
+Bedingungen 57,27 bzw. 57,75 FPS.
+
+**Laden und Speicher.** Bei den 42 Starts ohne geladenen Spielstand
+vergingen im Median 3.124 ms bis zum ersten Bild. Der Prozess belegte
+dabei 1.138 MiB, am Ende 1.341 MiB. Beim Vorgänger waren es
+3.137 ms, 1.129 und 1.334 MiB.
+Die Vollbildreferenz aus #285 lag bei 2.894 ms, 1.209 und 1.417 MiB.
+Die Messung beginnt in `Main._Ready` und schließt den Anwendungsstart
+und den Wechsel ins Vollbild aus.
+
+**Fahrt und native Kontrolle.** Das erste Frontbild der Fahrt dauerte
+im Median 59,03 ms, beim Vorgänger 56,94 ms. Im Drehabschnitt
+stieg die Bildrate von 52,28 auf 53,86 FPS. Beim Abstieg zur Nahsicht
+sank der Median der jeweils längsten Abstände von 29,59 auf
+23,65 ms. Mit fester voller Auflösung und allen Ferndetails
+erreichte Fleury 52,30 bzw. 52,35 FPS, die Übersicht 60,01 bzw. 60,00 FPS
+und die Fahrt 28,22 bzw. 28,32 FPS. Die adaptive Auflösung und die
+Reduktion ferner Details helfen vor allem bei Bewegung.
+
+**Dauerlauf.** Die französische Seite lag mit 58,91 FPS innerhalb der
+Toleranz, die deutsche mit 58,39 FPS darunter. Von je 7.200 Bildabständen
+dauerten 37 bzw. 32 mindestens 25 ms. Die jeweils zweite Fahrt war mit
+55,16 bzw. 55,93 FPS die langsamste. Die letzte erreichte 59,43 bzw.
+58,93 FPS. Über 15 Fahrten in 120 simulierten Sekunden war kein
+anhaltender Einbruch zu erkennen. Am Ende belegte der Prozess 1.342
+bzw. 1.345 MiB. Beim Vorgänger waren es 1.064 bzw. 917 MiB, jeweils
+weniger als bei dessen erstem Bild. Die beiden Stichproben zum
+residenten Speicher geben keinen Aufschluss über zwischenzeitliche
+Freigaben oder Auslagerungen.
+
+### Vergleichsdaten
+
+- **Neues Gelände** mit [Einzelläufen](Landschaft/Verdun/Laeufe.csv),
+  [Medianen](Landschaft/Verdun/Mediane.csv), [Fahrtabschnitten](Landschaft/Verdun/Abschnitte.csv),
+  [Bildfolge](Landschaft/Verdun/Bilder.csv.gz) und den
+  [Differenzen zu beiden Referenzen](Landschaft/Verdun/Differenzen.csv).
+  Jede Differenz ist der neue Messwert abzüglich des angegebenen
+  Vergleichswerts in derselben Einheit.
+- **Vorgänger ohne Fenster** mit [56 Einzelläufen](Landschaft/Basis/Laeufe.csv),
+  [Medianen](Landschaft/Basis/Mediane.csv), [Abschnitten](Landschaft/Basis/Abschnitte.csv),
+  [Bildfolge](Landschaft/Basis/Bilder.csv.gz),
+  [40-FPS-Probe](Landschaft/Basis/40FPS.txt) und
+  [Vergleich zum Vollbild](Landschaft/Basis/Differenzen.csv).
+  Ein Start der deutschen nativen Fleury-Kontrolle brach vor dem
+  Messfenster bei der Prüfung des Infanteriesymbols ab. Der wiederholte
+  Start bestand die Prüfung. Alle vollständigen Messungen blieben erhalten.
+- **Zwischenstand vor der Lastanpassung** mit
+  [Medianen](Landschaft/Zwischenstand/Mediane.csv),
+  [Abschnitten](Landschaft/Zwischenstand/Abschnitte.csv),
+  [Bildfolge](Landschaft/Zwischenstand/Bilder.csv.gz) und
+  [Vergleich zum Vorgänger](Landschaft/Zwischenstand/Differenzen.csv).
+- **Zwischenstand vor der Korrektur des Schriftwechsels** mit
+  [Einzelläufen](Landschaft/VorSchriftwechsel/Laeufe.csv),
+  [Medianen](Landschaft/VorSchriftwechsel/Mediane.csv),
+  [Abschnitten](Landschaft/VorSchriftwechsel/Abschnitte.csv),
+  [Bildfolge](Landschaft/VorSchriftwechsel/Bilder.csv.gz),
+  [40-FPS-Probe](Landschaft/VorSchriftwechsel/40FPS.txt) und
+  [Vergleich zum Vorgänger](Landschaft/VorSchriftwechsel/Differenzen.csv).
+  In dieser Reihe erreichten 18 von 48 Kurzproben das Ziel. Die
+  Bildrate betrug in der Übersicht
+  zweimal 60,01 FPS und in der Fahrt 57,19 bzw. 57,64 FPS. Die Zeiten
+  bleiben von der Messreihe des Endstands getrennt.
+- **Frühe Vollbildprobe** vor der letzten Überarbeitung von Boden,
+  Kartenrand und Lastregelung. Die
+  [zehn Einzelläufe](Landschaft/Vollbild/Laeufe.csv) auf beiden Seiten
+  bestanden ihre [Szenenziele](Landschaft/Vollbild/Mediane.csv). Die Fahrt lag bei 60,00 und 59,99 FPS.
+  Diese [Abschnitte](Landschaft/Vollbild/Abschnitte.csv) und
+  [Bildfolgen](Landschaft/Vollbild/Bilder.csv.gz) gehen nicht in die
+  Mediane des Endstands ein.
+
+## Messreihe wiederholen
+
+Die [Testszene und die Grenzwerte](#messung-und-grenzwerte) bleiben
+unverändert. Der signierte Export für den Bildschirm entsteht mit
+`python3 build.py macos`. Die [Befehle aus #285](#verdun-reproduzieren)
+gelten mit einem neuen Protokollordner und folgender Reihenfolge.
+Ohne `--offscreen` verlangt das Skript zwei bestätigte Vollbildausgaben.
+
+```sh
+ordner=build/286/Wiederholung
+app=build/Redoubt.app/Contents/MacOS/Redoubt
+python3 Checks/verdun_frames.py --logs "$ordner" messen adaptiv --prepare \
+    --scenes gesamt fahrt fleury schwenk feuer nah spaet spar
+python3 Checks/verdun_frames.py --logs "$ordner" messen lang --rounds 1 --scenes lang
+python3 Checks/verdun_frames.py --logs "$ordner" messen nativ --native --rounds 1 --scenes fleury gesamt fahrt
+"$app" --fullscreen --max-fps 40 -- --benchmark --verdun --front --vergleich --spielrate --bildfolge \
+    > "$ordner/fps40.log"
+"$app" --fullscreen -- --anzeigetest
+python3 Checks/verdun_frames.py --logs "$ordner" auswerten adaptiv lang nativ \
+    --dest "$ordner/Auswertung" --reference docs/Kamerafahrt/Mediane.csv \
+    --reference docs/Landschaft/Basis/Mediane.csv
+```
+
+Die separate [fensterlose Metal-Vorlage](#messung-wiederholen)
+wird wie dort unter 1 und 3 beschrieben gebaut. Dafür die aktuelle App
+kopieren und die Testvorlage einsetzen. Die Spielressourcen und die
+.NET-Assembly der signierten Testkopie sind bytegleich mit dem regulären
+Export. Beide enthalten bereits die Messfunktion.
+
+```sh
+ordner=build/286/Nachher
+testapp=build/286/Test.app
+python3 Checks/verdun_frames.py --logs "$ordner" messen adaptiv --prepare --app "$testapp" --offscreen \
+    --scenes gesamt fahrt fleury schwenk feuer nah spaet spar
+python3 Checks/verdun_frames.py --logs "$ordner" messen lang --rounds 1 --scenes lang --app "$testapp" --offscreen
+python3 Checks/verdun_frames.py --logs "$ordner" messen nativ --native --rounds 1 --scenes fleury gesamt fahrt --app "$testapp" --offscreen
+"$testapp/Contents/MacOS/Redoubt" --headless --rendering-method forward_plus --rendering-driver metal \
+    --windowed --resolution 3456x2168 --max-fps 40 -- --benchmark --verdun --front --vergleich --spielrate --bildfolge \
+    > "$ordner/fps40.log"
+python3 Checks/verdun_frames.py --logs "$ordner" auswerten adaptiv lang nativ --offscreen \
+    --dest build/286/Auswertung --reference docs/Kamerafahrt/Mediane.csv \
+    --reference docs/Landschaft/Basis/Mediane.csv
+```
+
+Nach einem abgebrochenen Start das unvollständige Protokoll separat
+aufbewahren. Bei unveränderter App und gleichen Startbedingungen prüft
+`--resume` die vorhandenen Protokolle und überspringt vollständige Läufe.
+Für eine andere App ein neues Verzeichnis verwenden.
+
+Die [Auswertung](../Checks/verdun_frames.py) prüft die Kennzeichnung des
+Ausgabemodus, die Auflösung, die Szenendaten und bei vorliegenden
+Bildfolgen auch den gesamten Vorlauf. Für jedes Bild müssen Spielschritt,
+Zoom, Winkel, Figurenstufe und Anzahl sichtbarer Explosionen mit der
+Referenz übereinstimmen. Die Bildzeiten und der tatsächlich gewählte
+3D-Faktor dürfen sich unterscheiden. Die
+[Regressionstests](../Checks/test_verdun_frames.py) für falsche Ausgabemodi,
+vertauschte Bilder, verkürzte Folgen und die native Kontrolle laufen mit
+`python3 -B -m unittest Checks.test_verdun_frames`.
+
 # Kamerafahrt und Bildqualität
 
 Für [#285](https://github.com/dr-dimitri/redoubt/issues/285) dient Serre als
