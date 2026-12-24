@@ -42,6 +42,8 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | [Hauptmenü und Kartenwahl](Startbilder.md) | [Navigation und Einstellungen](../Game/MenuNavigation.cs), [Darstellung](../Game/TitleScreen.cs), [Druckstruktur](../Game/Letterpress.gdshader), [Geländefoto](../Game/FieldPhoto.gdshader) | [TitleCheck.cs](../Game/TitleCheck.cs) |
 | F2, Zielanzeigen, Punktestand | [AutonomyPanel.cs](../Game/AutonomyPanel.cs), [Objectives.cs](../Game/Objectives.cs), [Hud.cs](../Game/Hud.cs) | [AutonomyCheck.cs](../Game/AutonomyCheck.cs) |
 | Gesamtansicht in Verdun | [FieldViewport.cs](../Game/FieldViewport.cs), [Overview.cs](../Game/Overview.cs), [Overview.gdshader](../Game/Overview.gdshader) | [Bildvergleich](../Game/FieldViewportCheck.cs), [Frontmessung](../Game/FrontCheck.cs), [Abnahme](Abnahme.md#verdun-in-der-gesamtansicht) |
+| Adaptive 3D-Auflösung und Schwenks | [FieldQuality.cs](../Game/FieldQuality.cs), [GroundRelief.cs](../Game/GroundRelief.cs), [Landscape.cs](../Game/Landscape.cs) | [Qualitätsprüfung](../Game/QualityCheck.cs), [Serre und Verdun](Abnahme.md#kamerafahrt-und-bildqualität) |
+| Bildzeiten und späte Verdun-Partie | [FrontTrace.cs](../Game/FrontTrace.cs), [VerdunLoad.cs](../Checks/VerdunLoad.cs) | [Messreihe](../Checks/verdun_frames.py), `--rundfahrt`, `--spaetlast`, `--dauerlauf` |
 | [Kartenprofile und Abnahme](Landkarten.md) | [Scenery.cs](../Core/Scenery.cs), [Landscapes.cs](../Core/Landscapes.cs), [Fields.cs](../Game/Fields.cs) | [LandscapeChecks.cs](../Checks/LandscapeChecks.cs), [LandscapeCheck.cs](../Game/LandscapeCheck.cs) |
 | Lagekarte, Sicht und Nachschub | [Topography.cs](../Game/Topography.cs), [MapLayers.cs](../Game/MapLayers.cs), [Delivery.cs](../Game/Delivery.cs) | [LayerCheck.cs](../Game/LayerCheck.cs), [DrillCheck.cs](../Game/DrillCheck.cs) |
 | Gelände, Licht und Vegetation | [Landscape.cs](../Game/Landscape.cs), [TerrainModels.cs](../Game/TerrainModels.cs), [Trenchwork.cs](../Game/Trenchwork.cs), [Main.cs](../Game/Main.cs) | [Benchmark.cs](../Game/Benchmark.cs), [Herkunft der Texturen](Gelaende.md) |
@@ -1822,21 +1824,44 @@ Kopfzeile und die einklappbare Seitenleiste. Die Kamera im `SubViewport`
 teilt sich die Welt mit der Fensterkamera. Bei orthografischer Projektion
 bleibt die Höhe pro physischem Pixel gleich. Der Versatz der Bildmitten
 verschiebt die Kamera entlang ihrer lokalen Achsen. Das Fenster zeichnet
-die Textur im Maßstab 1:1 und darüber die Bedienelemente. Eingaben,
+die Textur in den Ausschnitt und darüber die Bedienelemente. Eingaben,
 Truppmarkierungen, Sichtmaske und Detailstufen verwenden weiterhin
 die Projektion des ganzen Fensters.
 
-Die Randbreite für die Umgebungsverdeckung richtet sich nach dem
+Bei der nativen Kontrolle (`--nativ-3d`) richtet sich die Randbreite nach dem
 Radius im [WorldEnvironment](../Game/Main.cs) und der kleinsten
 orthografischen Größe im jeweiligen Zoombereich ab 5, 10 und 20.
 Für die Kantenglättung kommen 21 physische Pixel hinzu. Dadurch bleiben
 die Puffer beim Schwenken und innerhalb eines Zoombereichs gleich groß.
-Unter Zoom 5, bei Pause, auf der taktischen Karte, bei ausgeblendeter
+Bei der nativen Kontrolle unter Zoom 5, bei Pause, auf der taktischen Karte, bei ausgeblendeter
 Oberfläche oder während eines Fensterwechsels übernimmt die Fensterkamera.
 Prüfe bei Änderungen an den Leisten auch `RenderArea`, `InField` und die
 Bedingungen für den Ausschnitt.
 
-In Verdun übernimmt [Overview.cs](../Game/Overview.cs) ab Kameragröße 90
+Mit 30, 40 oder 60 FPS bleibt der Ausschnitt über die Zoomstufen hinweg
+gleich groß. Ein Rand von 48 Ausgabepixeln schützt die untere Kante.
+Die interne Breite folgt der kleineren Vorgabe von Fenster und
+[Lastregelung](../Game/FieldQuality.cs). Für die Höhe gilt das
+Seitenverhältnis der ganzzahlig gerundeten logischen Fensterfläche,
+die Godot auch für Klicks und Zielmarken verwendet. Dadurch bleibt die
+Projektion an den Rändern selbst bei gebrochener Skalierung deckungsgleich.
+
+Die Regelung wertet jeweils acht gültige GPU-Zeiten des Spielfelds aus.
+Oberhalb von 72 % des Bildbudgets blendet sie entfernte Halme und
+Steine mit ihren Schatten früher aus. In Verdun verwendet sie ab Zoom 38
+größere Kacheln mit jedem zweiten Höhenpunkt und ohne eigenen
+Schattenwurf. Die Normalen stammen aus dem feinen Raster. Einschläge
+erneuern in beiden Netzen nur die betroffenen Kacheln samt Rand.
+Bleibt die Last hoch, fällt die Auflösung in Zwölfteln bis auf 8/12.
+Nach einem Wechsel überspringt die Regelung fünf verzögerte GPU-Werte.
+Sobald die ruhende Verdun-Übersicht erstmals beide Beleuchtungsbilder
+mischt, beginnt ein neues Messfenster. So senken die einmaligen Kosten
+der beiden Aufnahmen die Auflösung einer danach günstigen Ansicht
+nicht. Die Frontmessung protokolliert diese Bilder weiterhin.
+Erst zwölf Messfenster unter 42 % bei gleichbleibendem Winkel und Zoom
+geben wieder eine Stufe frei. Das Spieltempo bestimmt weiter `Session`.
+
+Bei voller Detailstufe übernimmt [Overview.cs](../Game/Overview.cs) in Verdun ab Kameragröße 90
 die ruhende Gesamtansicht bei trockenem, klarem Wetter. Nach drei ruhigen
 Bildern zeichnen zwei zusätzliche Kameras einmalig die Landschaft im
 Wolkenschatten und im Sonnenlicht. Beide verwenden das vollständige
@@ -1858,16 +1883,19 @@ mit `--verdun --front --vergleich --uebersicht --feldtest` im Benchmark.
 Gegenprobe ab und lässt den 3D-Ausschnitt bestehen.
 
 Bei ruhender Kamera berechnet [GroundRelief.cs](../Game/GroundRelief.cs)
-nach zwölf Bildern die Helligkeiten beider Bodentexturen, die feine
+nach zwölf Bildern (bei reduzierten Details nach 40 Bildern) die Helligkeiten beider Bodentexturen, die feine
 Erdstruktur und die Geländehöhe einmal für den aktuellen Bildausschnitt.
 Die Kacheln teilen sich das vorhandene Geländenetz und eine RGBA16F-Textur
 in voller Auflösung der aktiven Kamera. Bei 3456 × 2168 braucht die
 Textur rund 57 MiB, bei 3236 × 2028 rund 50 MiB.
 Die Farbtexturen, Wolken, Pfützen und Spuren bleiben dynamisch. Prüfe
-beim Vergleich besonders steile Kraterränder und Grabenseiten. Bei
-abweichender Höhe, während der Fahrt, mit MSAA oder über 80 MiB
-Texturgröße berechnet [Ground.gdshader](../Game/Ground.gdshader)
-das Relief direkt.
+beim Vergleich besonders steile Kraterränder und Grabenseiten. Beim
+Schwenk liefert der Abstand zur Aufnahmekamera entlang ihrer beiden
+Bildachsen die Verschiebung der Textur. Neu aufgedeckte Streifen und
+Punkte mit abweichender Höhe berechnet [Ground.gdshader](../Game/Ground.gdshader)
+direkt. Bei Drehung, Zoom, Seiten- und Wetterwechsel, MSAA, ungültiger
+Projektion oder über 80 MiB Texturgröße entfällt die Wiederverwendung.
+Der Uschok-Pass verwendet durchgehend den eigenen Schneeshader.
 
 Bei Änderungen am Relief die Achsen, Ausgangshöhen, Datierung, Rechte
 und die Überhöhung wie in den [Somme-Profilen](Hoehenprofile.md)
