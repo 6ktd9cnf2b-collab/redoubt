@@ -119,6 +119,110 @@ internal static partial class PlatoonChecks
             "J verfolgt einen nicht mehr sichtbaren Gegner");
     }
 
+    private static void SupportSeparatedSquads(Side side)
+    {
+        var flat=new Relief(0,1,new float[2,2]);
+        Cell front=new(14,9), threat=new(17,9);
+        foreach (var command in new[]{"F","Rechtsklick","Sammeln","Marsch"})
+        foreach (var level in Enum.GetValues<Autonomy>())
+        {
+            var game=Field(hollow:flat);
+            var session=new Session(()=>game,side,Difficulty.Normal);
+            int lead=Add(game,Kind.Infantry,front,side);
+            int left=Add(game,Kind.Infantry,new(6,7),side);
+            int right=Add(game,Kind.Infantry,new(6,11),side);
+            int patrol=Add(game,Kind.Infantry,new(4,14),side);
+            int[] team=[lead,left,right,patrol];
+            int enemy=Add(game,Kind.Infantry,threat,side.Other());
+            string label=$"Getrennter Zug · {side} · {command} · {level}";
+            Piece Unit(int id)=>session.View.Own.Single(p=>p.Id==id);
+            Require(game.Enlist(side,team)==null && Unit(lead).Sees(threat,0) &&
+                !Unit(left).Sees(threat,0) && !Unit(right).Sees(threat,0),label+" · nur Spitze sieht Gegner");
+            game.SetAutonomy(side,level,team);
+            game.Order(side,[patrol],OrderKind.Patrol,point:new(4,14),end:new(7,14));
+            session.Select(team,false);
+            if (command=="F") session.Order(team,OrderKind.Attack);
+            if (command=="Rechtsklick") session.Command(threat);
+            if (command=="Marsch") session.Order(team,OrderKind.Advance,point:front);
+            var order=session.View.Platoons.Single().Order;
+            if (command is "F" or "Rechtsklick")
+            {
+                Require(order?.Task==Mission.Attack && Unit(left).Assignment?.ReferenceId==enemy &&
+                    Unit(right).Assignment?.ReferenceId==enemy,label+" · Angriff erreicht Nachzügler nicht");
+                session.Order(team,OrderKind.Stop);
+                Step(game,3);
+                Require(session.Release()==3 && Unit(left).Assignment?.ReferenceId==enemy &&
+                    Unit(right).Assignment?.ReferenceId==enemy,label+" · nach Halt fortsetzen");
+            }
+            session.Select([],false);
+            Step(game,5);
+            Require(Unit(lead).Firing(game.Tick) && Unit(left).Cell.X>6 && Unit(right).Cell.X>6 &&
+                Unit(left).LastAttack<0 && Unit(right).LastAttack<0,label+" · Nachrücken ohne Blindfeuer");
+            Step(game,30);
+            Require(Unit(left).LastAttack>0 && Unit(right).LastAttack>0 &&
+                Unit(patrol).Assignment?.Kind==OrderKind.Patrol,label+" · gemeinsames Feuer und Einzelauftrag");
+            if (command is "Sammeln" or "Marsch")
+                Require(session.View.Platoons.Single().Order==order,label+" · Zugauftrag ersetzt");
+        }
+
+        var woods=Field(terrain:rows=>rows[9][15]='T',hollow:flat);
+        int scout=Add(woods,Kind.Infantry,new(17,6),side);
+        int sniper=Add(woods,Kind.Sniper,new(12,9),side);
+        Add(woods,Kind.Infantry,threat,side.Other());
+        Piece Shooter()=>woods.Observe(side).Own.Single(p=>p.Id==sniper);
+        Require(woods.Enlist(side,[scout,sniper])==null && !Shooter().Sees(threat,0) &&
+            Shooter().Stats.Reaches(Shooter().Cell,threat) &&
+            woods.Order(side,[sniper],OrderKind.Attack)=="Kein sichtbarer Gegner erreichbar",
+            "Einzelangriff hinter einem Baum");
+        woods.Order(side,[scout,sniper],OrderKind.Attack);
+        Step(woods,20);
+        Require(Shooter().LastAttack>0 && Shooter().Sees(threat,woods.Tick),
+            "Scharfschütze in Reichweite sucht keine freie Schusslinie");
+
+        var field=Field(hollow:flat);
+        int first=Add(field,Kind.Infantry,new(6,7),side);
+        int second=Add(field,Kind.Infantry,new(6,11),side);
+        int point=Add(field,Kind.Infantry,front,side);
+        Add(field,Kind.Infantry,threat,side.Other());
+        int[] group=[first,second,point];
+        Piece Rear()=>field.Observe(side).Own.Single(p=>p.Id==first);
+        Require(field.Enlist(side,[first,second])==null && field.Enlist(side,[point])==null &&
+            field.Observe(side).Contacts.Any(p=>p.Cell==threat) &&
+            field.DirectPlatoon(side,1,Mission.Attack)!=null,"Fremder Zug meldet Kontakt");
+        Step(field,4);
+        Require(Rear().Cell.X==6,"Fremder Kontakt zieht den Zug ab");
+        Require(field.Disband(side,2)==null && field.Enlist(side,group)==null,"Spitze dem Zug zuordnen");
+        field.Order(side,[point],OrderKind.Hold);
+        Step(field,4);
+        Require(Rear().Cell.X>6 && field.Observe(side).Own.Single(p=>p.Id==point).Cell==front,
+            "Angegriffenen Einzelposten unterstützen, ohne ihn abzuziehen");
+        foreach (var command in new[]{OrderKind.Stop,OrderKind.Hold})
+        {
+            field.Order(side,group,command);
+            var here=Rear().Cell;
+            Step(field,5);
+            Require(Rear().Cell==here,"Nachrücken trotz "+command);
+            if (command==OrderKind.Stop) Require(field.Release(side,group)==2,"Zug ohne Einzelposten freigeben");
+        }
+        Require(field.DirectPlatoon(side,1,Mission.Attack)==null && Rear().Assignment is PlatoonAttack &&
+            field.Detach(side,1,[point])==null,"Einzigen Beobachter aus dem angreifenden Zug lösen");
+        Step(field,3);
+        Require(field.Observe(side).Contacts.Any(p=>p.Cell==threat) &&
+            field.Observe(side).Platoons.Single().Order?.Task==Mission.Hold && Rear().Target==null,
+            "Zug verfolgt den Kontakt eines ausgeschiedenen Beobachters");
+
+        var plain=Field();
+        int back=Add(plain,Kind.Infantry,new(6,7),side);
+        int ahead=Add(plain,Kind.Infantry,front,side);
+        int target=Add(plain,Kind.Infantry,threat,side.Other());
+        Add(plain,Kind.Infantry,new(6,3),side);
+        int other=Add(plain,Kind.Infantry,new(6,1),side.Other());
+        Require(plain.Enlist(side,[back,ahead])==null && plain.Observe(side).Contacts.Any(p=>p.Id==other) &&
+            plain.DirectPlatoon(side,1,Mission.Attack)==null &&
+            plain.Observe(side).Members(1).All(p=>p.Assignment?.ReferenceId==target),
+            "F zieht den hinteren Trupp zu einem näheren Kontakt außerhalb des Zugs");
+    }
+
     private static void ReinforceFront(Side side)
     {
         Cell goal=new(12,9), threat=new(14,9);

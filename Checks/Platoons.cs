@@ -8,7 +8,7 @@ internal static partial class PlatoonChecks
         if (!ok) throw new Exception("Zug · "+detail);
     }
 
-    private static Battle Field(int height=17,int seed=1916,Action<char[][]>? terrain=null)
+    private static Battle Field(int height=17,int seed=1916,Action<char[][]>? terrain=null,Relief? hollow=null)
     {
         var rows = Enumerable.Repeat(new string('.',32),height).Select(s=>s.ToCharArray()).ToArray();
         rows[0][0]='H'; rows[0][31]='Q';
@@ -19,7 +19,8 @@ internal static partial class PlatoonChecks
             rows[i][31]='D';
         }
         terrain?.Invoke(rows);
-        var game = new Battle(new Scenario("Test","1916","Test","B","G",rows.Select(r=>new string(r)).ToArray()),seed);
+        var game = new Battle(new Scenario("Test","1916","Test","B","G",
+            rows.Select(r=>new string(r)).ToArray(),null,hollow:hollow),seed);
         foreach (var side in new[]{Blue,Gold}) game.SetAutonomy(side,Autonomy.Manual);
         return game;
     }
@@ -65,6 +66,7 @@ internal static partial class PlatoonChecks
             HoldAndResume(side);
             ReplaceRetreat(side);
             AttackAndSecure(side);
+            SupportSeparatedSquads(side);
             ReinforceFront(side);
             MixedAttack(side);
         }

@@ -19,8 +19,6 @@ public sealed partial class Battle
     {
         if (task==Mission.Attack)
         {
-            // Use the ordinary F rules for each weapon, including visibility,
-            // reachable targets and preference for nearby flamethrowers.
             bool accepted=false;
             foreach (var unit in members.Where(p=>p.Id==guide.Id || p.CanFollowPlatoon))
                 if (AttackTarget(unit,view,point,platoon:true))
@@ -89,7 +87,7 @@ public sealed partial class Battle
         {
             var view=Observe(unit.Side);
             var enemy=view.Contacts.FirstOrDefault(p=>p.Id==pause.Enemy);
-            if (enemy!=null && CanAttack(unit,enemy,view)) AttackEnemy(unit,enemy,platoon:true);
+            if (enemy!=null && CanAttack(unit,enemy,view,platoon:true)) AttackEnemy(unit,enemy,platoon:true);
         }
     }
 }

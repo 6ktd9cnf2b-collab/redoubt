@@ -63,6 +63,19 @@ public sealed partial class Battle
                 continue;
             }
             if (piece.Waiting && piece.Assignment is RetreatToPost) continue;
+            // Reaching weapon range behind a ridge or smoke is not enough.
+            if (piece.Assignment is PlatoonAttack attack && piece.Stats.Reaches(piece.Cell,goal))
+            {
+                var view=View(piece.Side);
+                var enemy=view.Contacts.FirstOrDefault(p=>p.Id==attack.Enemy);
+                if (enemy==null) continue;
+                if (!ClearSight(piece,enemy))
+                {
+                    if (PlatoonSees(piece,enemy,view) && FiringRoute(piece,enemy,view) is {Length:>0} approach)
+                        plans.Add(new(piece,approach));
+                    continue;
+                }
+            }
             // An in-range attack from cover must never become a move order
             // when the opponent leaves the cell or is removed.
             if (piece.WindowOrder)
