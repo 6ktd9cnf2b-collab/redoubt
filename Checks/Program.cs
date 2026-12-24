@@ -3,6 +3,11 @@ using Redoubt;
 if (args is ["--landkarten"]) { LandscapeChecks.Run(); return; }
 
 if (args is ["--verdun-datei"]) { VerdunSaveChecks.Run(); return; }
+if (args is ["--verdun-last",var perspective,var destination])
+{
+    VerdunLoad.Save(Enum.Parse<Side>(perspective),destination);
+    return;
+}
 if (args is ["--verdun-spaet",var lateSeed,var lateSide]) { VerdunSaveChecks.Late(int.Parse(lateSeed),Enum.Parse<Side>(lateSide)); return; }
 if (args is ["--verdun-bilanz",var seedText,var army,var orders]) { VerdunTrial.Run(int.Parse(seedText),Enum.Parse<Side>(army),Enum.Parse<Difficulty>(orders)); return; }
 if (args is ["--verdun-beschuss"]) { FrontChecks.Stress(); return; }

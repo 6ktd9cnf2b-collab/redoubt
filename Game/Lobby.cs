@@ -180,10 +180,12 @@ public partial class Lobby : Control
             {
                 difficulty = Difficulty.Schwer;
                 if (!args.Contains("--grabenfilm"))
-                    frontDeadline = Time.GetTicksMsec()+(args.Contains("--verdun") ? 150_000UL : 60_000UL);
+                    frontDeadline = Time.GetTicksMsec()+(args.Contains("--dauerlauf") ? 480_000UL :
+                        args.Contains("--verdun") ? 150_000UL : 60_000UL);
             }
             Choose(args.Contains("--pozieres") ? 1 : 0);
-            if ((args.Contains("--kontextleiste") || args.Contains("--verdun")) && args.Contains("--deutsch")) SetSide(Side.Gold);
+            if ((args.Contains("--kontextleiste") || args.Contains("--verdun") || args.Contains("--serre")) &&
+                args.Contains("--deutsch")) SetSide(Side.Gold);
             if (front && args.Contains("--serre"))
             {
                 SetMode(2);
@@ -704,6 +706,12 @@ public partial class Lobby : Control
         bool verdunBenchmark=flags.Contains("--benchmark") && flags.Contains("--verdun");
         if (verdunBenchmark && flags.Contains("--verdun-lang") && flags.Contains("--verdun-neustart"))
             saved=VerdunFiles.Read((int)side,out slot);
+        if (verdunBenchmark && flags.Contains("--front") && flags.Contains("--spaetlast"))
+        {
+            saved=VerdunFiles.ReadLate(side,out slot);
+            if (slot.Side!=side || slot.Tick!=120*VerdunTrial.Minute || saved.View.ShellCraters.Count==0)
+                throw new InvalidOperationException("Falscher Prüfstand für Verdun");
+        }
         bool verdun=verdunBenchmark || saved!=null || (connection!=null ? connection.Settings.Map.IsVerdun :
             !journalMode && lesson==null && comparison==null && Map.IsVerdun);
         game = new Main { CameraShake=cameraShake && !stress && !verdunBenchmark, Connection=connection, Comparison=comparison,
