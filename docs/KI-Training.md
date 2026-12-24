@@ -365,7 +365,7 @@ sandbox-exec -p '(version 1)(allow default)(deny network*)' build/ohne/Redoubt.a
 python3 InferenceChecks/measure.py build/mit/Redoubt.app build/bildzeiten
 ```
 
-Ohne Apple Silicon beim C#-Test `--metal` weglassen. Der Exporttest nutzt
+Für einen reinen CPU-Test in C# `--metal` weglassen. Der Exporttest nutzt
 `user://ki-test.cfg` getrennt von den Spieleinstellungen in `user://ki.cfg`.
 Für eine neue Messreihe ein leeres Verzeichnis verwenden. Das Skript startet
 die App seriell mit `--benchmark --macbook --kompakt --front --vergleich`

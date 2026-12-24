@@ -10,6 +10,7 @@ on:
       - .github/release.py
       - build.py
       - Game/export_presets.cfg
+      - Game/project.godot
       - Game/Redoubt.entitlements.plist
       - Game/Network*.cs
       - Game/Redoubt.csproj
@@ -27,8 +28,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macOS-Universal
-            runner: macos-26-intel
+          - platform: macOS-arm64
+            runner: macos-26
             python: python3
           - platform: Windows-x64
             runner: windows-2025
@@ -78,7 +79,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum Redoubt-macOS-Universal.zip Redoubt-Windows-x64.zip > SHA256SUMS.txt
+          sha256sum Redoubt-macOS-arm64.zip Redoubt-Windows-x64.zip > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --draft --title "Redoubt $GITHUB_REF_NAME" --generate-notes \
-            Redoubt-macOS-Universal.zip Redoubt-Windows-x64.zip SHA256SUMS.txt
+            Redoubt-macOS-arm64.zip Redoubt-Windows-x64.zip SHA256SUMS.txt

@@ -39,7 +39,7 @@ def download(name, expected):
 
 def install_godot():
     if MAC:
-        archive = download("macos.x86_64.zip", "f3f4ef15a630ca09ab8fb10d33aa962e157e7a0db3b4ee4ed3131322905ea635")
+        archive = download("macos.arm64.zip", "71418f020fb7e90fdf87c8ff5c2dc9c260b650bde52fada4ba55d191cb9e6f22")
         run("ditto", "-x", "-k", archive, WORK)
         editor = WORK / "Godot_mono.app/Contents/MacOS/Godot"
         data = Path.home() / "Library/Application Support"
@@ -61,23 +61,21 @@ def install_godot():
     return editor
 
 
-def check_runtime(paths):
-    # Check what actually shipped, including both halves of a universal app.
+def check_runtime(path):
+    # Check the runtime in the unpacked release.
     metadata = subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--retry", "3",
         "https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json"])
     current = json.loads(metadata)["latest-runtime"]
-    for path in paths:
-        frameworks = json.loads(path.read_text(encoding="utf-8"))["runtimeOptions"]["includedFrameworks"]
-        runtime = next(f["version"] for f in frameworks if f["name"] == "Microsoft.NETCore.App")
-        if runtime != current:
-            raise RuntimeError(f"{path} enthält .NET {runtime}, erwartet {current}")
-        print(f"{path.parent.name} · .NET {runtime}")
+    frameworks = json.loads(path.read_text(encoding="utf-8"))["runtimeOptions"]["includedFrameworks"]
+    runtime = next(f["version"] for f in frameworks if f["name"] == "Microsoft.NETCore.App")
+    if runtime != current:
+        raise RuntimeError(f"{path} enthält .NET {runtime}, erwartet {current}")
+    print(f"{path.parent.name} · .NET {runtime}")
 
 
 def test_mac(app, test, success, *args):
     # The sandbox cannot write a log in the runner's checkout. Read stdout.
-    # The 17 network cases alone play 17 × 18 quarter-second turns in real
-    # time. Allow for scene changes and handshakes on the Intel runner too.
+    # Each network case plays in real time, with its own scene and handshake.
     timeout = 240 if test == "--netzwerktest" else 120
     try:
         result = subprocess.run([app / "Contents/MacOS/Redoubt", "--headless", "--", test, *args],
@@ -120,13 +118,12 @@ def export(editor):
     unpacked = WORK / "unpacked"
     if MAC:
         finish_mac(output)
-        archive = WORK / "Redoubt-macOS-Universal.zip"
+        archive = WORK / "Redoubt-macOS-arm64.zip"
         run("ditto", "-c", "-k", "--norsrc", "--keepParent", output, archive)
         run("ditto", "-x", "-k", archive, unpacked)
         app = unpacked / "Redoubt.app"
-        verify_mac(app)
-        check_runtime([app / f"Contents/Resources/data_Redoubt_macos_{arch}/Redoubt.runtimeconfig.json"
-                       for arch in ("arm64", "x86_64")])
+        data = verify_mac(app)
+        check_runtime(data / "Redoubt.runtimeconfig.json")
         test_mac(app, "--pakettest", "PAKETTEST OK")
     else:
         archive = WORK / "Redoubt-Windows-x64.zip"
@@ -136,7 +133,7 @@ def export(editor):
         if list(unpacked.rglob("*.dylib")):
             raise RuntimeError("Mac-Bibliothek im Windows-Paket")
         config, = unpacked.rglob("Redoubt.runtimeconfig.json")
-        check_runtime([config])
+        check_runtime(config)
         log = WORK / "pakettest.log"
         run(game, "--headless", "--log-file", log, "--", "--pakettest", cwd=unpacked, timeout=120)
         report = log.read_text(encoding="utf-8")

@@ -37,14 +37,4 @@
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == 'createdump'" />
     </ItemGroup>
   </Target>
-  <!-- Godot inspects Mach-O headers before sandbox signing. Each runtime
-       directory needs only its own slice of the universal Metal library. -->
-  <Target Name="PublishMetalSlice" AfterTargets="Publish" Condition="'$(GodotTargetPlatform)' == 'macos'">
-    <PropertyGroup>
-      <MetalArch Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">arm64</MetalArch>
-      <MetalArch Condition="'$(RuntimeIdentifier)' == 'osx-x64'">x86_64</MetalArch>
-      <MetalFile>$(PublishDir)/libRedoubtMetal.dylib</MetalFile>
-    </PropertyGroup>
-    <Exec Command="xcrun lipo &quot;$(MetalFile)&quot; -thin $(MetalArch) -output &quot;$(MetalFile)&quot;" />
-  </Target>
 </Project>
