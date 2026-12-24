@@ -336,6 +336,13 @@ Leitung wieder her. So lassen sich die Folgen im selben Versuch vergleichen.
 Die [Übungsregeln](Spielhandbuch.md#verbindung-zu-b) gelten ausschließlich
 in dieser Aufstellung.
 
+Die [Bildfolge der Verbindungsübung](Beschuss.md#verbindung-zu-b) zeigt
+die Arbeit in drei sichtbaren Stufen. Helles Holz kennzeichnet die laufende
+Arbeit des eigenen Pioniers. Erst mit dem Abschluss gelten wieder Schutz und
+Lieferweg. Die Bauabschnitte, die Trocknungszeit des Auswurfs und die Auswahl
+der liegen gebliebenen Ausrüstung dienen der Lesbarkeit. Sie stellen keine
+zeitlich oder örtlich belegte Abfolge bei Serre dar.
+
 ### Feuerunterstützung westlich von Serre
 
 Für den Abschnitt der 94. Brigade stehen zwei Zeiten nebeneinander.

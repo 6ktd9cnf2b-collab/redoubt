@@ -139,6 +139,14 @@ Felder am Zugang sind als Graben nutzbar. Deren Besitz steuert die
 gemeinsame Flagge wie am Gefechtsstand. Beschädigung bei Spielbeginn
 und flaggenlose Ruinen sind in drei Detailstufen darstellbar. Die Stufen
 und die Besetzung am Zugang sind unten beschrieben.
+Die [Bildfolge von Douaumont](Beschuss.md#gebäude-und-schnee) ordnet
+Dachplatten, Bögen und Kuppeln den vorhandenen Schadensstufen zu.
+Die Lage der Bruchstücke und die Reihenfolge der Einbrüche sind eine
+Spielabstraktion. In Vaux und Souville bleibt die große Kuppel bis zur
+Ruine als Orientierungspunkt stehen. Die Markierungen der einzelnen
+Bauteile in [Forts.glb](../Game/Workshop/Forts.glb) dienen der Darstellung.
+Der Schadensstand kommt weiterhin aus dem Sektorbericht.
+
 Im Wald ersetzen abgebrochene Stämme die Kronen. Die Gürtel dichter
 Trichter, die Feuerbuchten und die erhaltenen Grasinseln helfen dabei,
 einen Flankenwechsel aus der Übersicht zu planen.

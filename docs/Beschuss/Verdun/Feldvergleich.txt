@@ -1,0 +1,71 @@
+feld1
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+BILDAUSGABE Windowed (3456, 2168)
+SCHADENSFLÄCHE Gefecht · 0/1 · 1301 Felder
+FELD Gefecht (0, 0), (3456, 1984), RGB 0,6564, Rand 0,1050, erstes Bild 0,6564
+SCHADENSFLÄCHE Fahrt · 0/1 · 1301 Felder
+FELD Fahrt (0, 0), (3456, 1984), RGB 0,6564, Rand 0,1050, erstes Bild 0,4434
+SCHADENSFLÄCHE Eingeklappt · 0/1 · 1301 Felder
+FELD Eingeklappt (0, 0), (3456, 1984), RGB 0,7466, Rand 0,2467, erstes Bild 0,5415
+SCHADENSFLÄCHE Übersicht · 0/1 · 1301 Felder
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,6564, Rand 0,1050, erstes Bild 0,4434
+FELD Nah (0, 0), (3456, 2144), RGB 0,4630, Rand 0,3624, erstes Bild 0,4632
+SCHADENSFLÄCHE Gedreht · 0/1 · 1301 Felder
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,6350, Rand 0,0983, erstes Bild 2,2174
+SPIELFELD OK
+BILDAUSGABE Windowed (3456, 2168)
+FRONT Verdun (3456, 2168), Graben C, 48 Trupps zu Beginn, bis 34 im Bild, 32 Schritte, Median 16,76 ms, P95 22,20 ms, P99 27,58 ms, P95 bei Simulationsschritt 31,32 ms, CPU 4,10 ms, Renderer 0,87 ms, GPU 13,22 ms, vollständig
+FRONTDATEN {"map":"Verdun","width":3456,"height":2168,"zone":"C","force":48,"platoons":false,"visible":34,"zoom":135.79767,"start":21,"tick":53,"fixedClock":true,"omit":"nichts","active":48,"calls":0,"dispatches":0,"evaluation":0,"metal":0,"LoadMs":0,"ReferenceOnly":false,"Version":"","Actual":"Klassisch","rssMiB":1335.09375,"images":480,"fps":57.76641116663243,"pan":false,"bytes":50897,"options":[],"canvas":null,"median":16.762500000000003,"p95":22.205,"p99":27.576,"step95":31.318,"cpu":4.100864583333333,"renderCpu":0.8662375000615915,"gpu":13.222727098315953,"longest":35.041,"over25":14,"atLeast25":14,"tour":false,"late":false,"seed":23061916,"side":"Blue","lead":55,"peakBlasts":15,"mInstructionsPerSec":1716.9199629524749,"mCyclesPerSec":691.5768183151295,"energyMjPerSec":591.9633333722454,"fieldX":0,"fieldY":0,"fieldWidth":3456,"fieldHeight":1984,"fieldGpu":12.083643764257431,"fieldCpu":0.6850708336258928}
+feld2
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+BILDAUSGABE Windowed (3456, 2168)
+FELD Gefecht (0, 0), (3456, 2040), RGB 0,5661, Rand 0,3464, erstes Bild 0,5661
+FELD Fahrt (0, 0), (3456, 2040), RGB 0,5767, Rand 0,3692, erstes Bild 0,5774
+FELD Eingeklappt (0, 0), (3456, 2040), RGB 0,6189, Rand 0,4713, erstes Bild 0,6193
+SCHADENSFLÄCHE Übersicht · 0/0 · 1228 Felder
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,6558, Rand 0,1050, erstes Bild 0,4426
+FELD Nah (0, 0), (3456, 2144), RGB 0,4627, Rand 0,3628, erstes Bild 0,4630
+SCHADENSFLÄCHE Gedreht · 0/0 · 1228 Felder
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,6334, Rand 0,0983, erstes Bild 2,2248
+SPIELFELD OK
+BILDAUSGABE Windowed (3456, 2168)
+FRONT Verdun (3456, 2168), Graben C, 48 Trupps zu Beginn, bis 12 im Bild, 32 Schritte, Median 20,29 ms, P95 24,84 ms, P99 30,01 ms, P95 bei Simulationsschritt 32,95 ms, CPU 3,18 ms, Renderer 0,56 ms, GPU 17,64 ms, vollständig
+FRONTDATEN {"map":"Verdun","width":3456,"height":2168,"zone":"C","force":48,"platoons":false,"visible":12,"zoom":10,"start":21,"tick":53,"fixedClock":true,"omit":"nichts","active":48,"calls":0,"dispatches":0,"evaluation":0,"metal":0,"LoadMs":0,"ReferenceOnly":false,"Version":"","Actual":"Klassisch","rssMiB":1339.171875,"images":480,"fps":48.32069478716348,"pan":false,"bytes":29579,"options":[],"canvas":null,"median":20.2895,"p95":24.836,"p99":30.007,"step95":32.945,"cpu":3.17855,"renderCpu":0.5556229162185142,"gpu":17.63942497757574,"longest":43.656,"over25":22,"atLeast25":22,"tour":false,"late":false,"seed":23061916,"side":"Gold","lead":55,"peakBlasts":7,"mInstructionsPerSec":791.6330961324123,"mCyclesPerSec":399.74776134247816,"energyMjPerSec":273.4756719395285,"fieldX":0,"fieldY":0,"fieldWidth":3456,"fieldHeight":2040,"fieldGpu":17.177370810508727,"fieldCpu":0.36792708256592355}
+Feld-Blue
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+STARTBILD 4641.157 1166.62
+BILDAUSGABE Windowed (3456, 2168)
+SCHADENSFLÄCHE Gefecht · 1259/15 · 5691 Felder
+FELD Gefecht (0, 0), (3456, 1984), RGB 0,7358, Rand 0,1916, erstes Bild 0,5094
+SCHADENSFLÄCHE Fahrt · 1259/15 · 5691 Felder
+FELD Fahrt (0, 0), (3456, 1984), RGB 0,7358, Rand 0,1916, erstes Bild 0,5094
+SCHADENSFLÄCHE Eingeklappt · 1259/15 · 5691 Felder
+FELD Eingeklappt (0, 0), (3456, 1984), RGB 0,8277, Rand 0,4952, erstes Bild 0,6234
+SCHADENSFLÄCHE Übersicht · 1259/15 · 5691 Felder
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,7358, Rand 0,1916, erstes Bild 0,5094
+FELD Nah (0, 0), (3456, 2144), RGB 0,5420, Rand 0,3919, erstes Bild 0,5421
+SCHADENSFLÄCHE Gedreht · 1259/15 · 5691 Felder
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,6383, Rand 0,1040, erstes Bild 2,1009
+SPIELFELD OK
+BILDAUSGABE Windowed (3456, 2168)
+FRONT Verdun (3456, 2168), Graben C, 50 Trupps zu Beginn, bis 3 im Bild, 32 Schritte, Median 36,82 ms, P95 48,00 ms, P99 57,10 ms, P95 bei Simulationsschritt 66,44 ms, CPU 3,40 ms, Renderer 0,43 ms, GPU 31,62 ms, vollständig
+FRONTDATEN {"map":"Verdun","width":3456,"height":2168,"zone":"C","force":50,"platoons":false,"visible":3,"zoom":2,"start":28803,"tick":28835,"fixedClock":true,"omit":"nichts","active":50,"calls":0,"dispatches":0,"evaluation":0,"metal":0,"LoadMs":0,"ReferenceOnly":false,"Version":"","Actual":"Klassisch","rssMiB":1342.75,"images":480,"fps":28.59005976037243,"pan":false,"bytes":92238,"options":[],"canvas":null,"median":36.8155,"p95":47.997,"p99":57.101,"step95":66.443,"cpu":3.400597916666667,"renderCpu":0.43011874947696926,"gpu":31.616122955083846,"longest":73.431,"over25":393,"atLeast25":393,"tour":false,"late":true,"seed":1916,"side":"Blue","lead":55,"peakBlasts":16,"mInstructionsPerSec":504.5535837282534,"mCyclesPerSec":267.2784784394021,"energyMjPerSec":196.07143345556378,"fieldX":0,"fieldY":0,"fieldWidth":0,"fieldHeight":0,"fieldGpu":0,"fieldCpu":0}
+Feld-Gold
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+STARTBILD 4773.829 1175.61
+BILDAUSGABE Windowed (3456, 2168)
+SCHADENSFLÄCHE Gefecht · 1259/15 · 5509 Felder
+FELD Gefecht (0, 0), (3456, 1984), RGB 0,7365, Rand 0,1964, erstes Bild 0,5089
+SCHADENSFLÄCHE Fahrt · 1259/15 · 5509 Felder
+FELD Fahrt (0, 0), (3456, 1984), RGB 0,7365, Rand 0,1964, erstes Bild 0,5089
+SCHADENSFLÄCHE Eingeklappt · 1259/15 · 5509 Felder
+FELD Eingeklappt (0, 0), (3456, 1984), RGB 0,8289, Rand 0,4952, erstes Bild 0,6246
+SCHADENSFLÄCHE Übersicht · 1259/15 · 5509 Felder
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,7365, Rand 0,1964, erstes Bild 0,5089
+FELD Nah (0, 0), (3456, 2144), RGB 0,9488, Rand 0,5997, erstes Bild 0,9489
+SCHADENSFLÄCHE Gedreht · 1259/15 · 5509 Felder
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,6407, Rand 0,1067, erstes Bild 2,1158
+SPIELFELD OK
+BILDAUSGABE Windowed (3456, 2168)
+FRONT Verdun (3456, 2168), Graben C, 50 Trupps zu Beginn, bis 2 im Bild, 32 Schritte, Median 37,80 ms, P95 45,97 ms, P99 52,79 ms, P95 bei Simulationsschritt 57,22 ms, CPU 3,37 ms, Renderer 0,47 ms, GPU 32,02 ms, vollständig
+FRONTDATEN {"map":"Verdun","width":3456,"height":2168,"zone":"C","force":50,"platoons":false,"visible":2,"zoom":2,"start":28803,"tick":28835,"fixedClock":true,"omit":"nichts","active":50,"calls":0,"dispatches":0,"evaluation":0,"metal":0,"LoadMs":0,"ReferenceOnly":false,"Version":"","Actual":"Klassisch","rssMiB":1343.6875,"images":480,"fps":28.268632812897987,"pan":false,"bytes":79760,"options":[],"canvas":null,"median":37.804,"p95":45.971,"p99":52.787,"step95":57.218,"cpu":3.371175,"renderCpu":0.46533125136047604,"gpu":32.02285000681877,"longest":72.139,"over25":416,"atLeast25":417,"tour":false,"late":true,"seed":1916,"side":"Gold","lead":55,"peakBlasts":19,"mInstructionsPerSec":473.18576537706133,"mCyclesPerSec":266.2781828404569,"energyMjPerSec":187.49997399874707,"fieldX":0,"fieldY":0,"fieldWidth":0,"fieldHeight":0,"fieldGpu":0,"fieldCpu":0}

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Redoubt · Beschussfolgen</title>
+<style>
+  :root { color-scheme:dark; --paper:#f5efdf; --warm:#f0c183; --muted:#b8c2bc; --line:#46514a }
+  * { box-sizing:border-box }
+  [hidden] { display:none !important }
+  body { margin:auto; max-width:1420px; background:#101715; color:var(--paper);
+    font:16px/1.45 system-ui,sans-serif; padding:clamp(12px,2.4vw,36px) }
+  header, nav, footer, .transport, #compare { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem }
+  header, footer { justify-content:space-between }
+  header { padding-bottom:1.2rem }
+  h1 { font:normal clamp(1.7rem,3vw,2.4rem)/1.2 Georgia,serif; margin:.18rem 0 0 }
+  small, #number { font-size:.78rem; color:var(--warm); letter-spacing:.14em; text-transform:uppercase }
+  select, button { appearance:auto; color:inherit; font:inherit; font-size:.94rem; cursor:pointer;
+    background:#202b27; border:1px solid var(--line); border-radius:4px; padding:.48rem .7rem }
+  button:hover, select:hover { border-color:var(--warm) }
+  :focus-visible { outline:3px solid #8ce2de; outline-offset:3px }
+  :disabled { opacity:.5; cursor:default }
+  main { display:grid; grid-template-columns:minmax(0,1fr) clamp(270px,24vw,320px); gap:clamp(1rem,2vw,2rem) }
+  #stage { aspect-ratio:8/5; position:relative; overflow:hidden; background:#1b2220; --split:50% }
+  #stage.comparing { cursor:ew-resize; touch-action:pan-y; user-select:none }
+  #stage.comparing img { pointer-events:none }
+  #stage img { display:block; width:200%; height:calc(var(--rows) * 100%); position:absolute; inset:0 }
+  #before { position:absolute; inset:0; clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+  #line { position:absolute; top:0; bottom:0; left:var(--split); border-left:2px solid white;
+    box-shadow:0 0 4px #000b; pointer-events:none }
+  #compare { color:var(--muted); font-size:.9rem; margin:.85rem 0 }
+  #split { flex:1; min-width:90px; accent-color:var(--warm); cursor:ew-resize }
+  #toggle[aria-pressed=true] { background:var(--paper); color:#17201d }
+  #number, #times { font-variant-numeric:tabular-nums }
+  #times { display:grid; gap:1px; border-block:1px solid var(--line) }
+  #times button { display:flex; justify-content:space-between; gap:.6rem; padding:.65rem .6rem;
+    background:transparent; color:var(--muted); border:0; border-radius:0; text-align:left }
+  #times button:hover { background:#24312b }
+  #times button[aria-current=step] { background:#f0c183; color:#15201b }
+  #times span { font-size:.87rem; align-self:center; white-space:nowrap }
+  aside p { font-size:.87rem; color:var(--muted); margin:.7rem 0 }
+  #caption { font-size:1.09rem; max-width:72ch; min-height:3em; margin:.8rem 0 }
+  #error { color:var(--warm) }
+  footer { margin-top:.85rem; gap:.7rem }
+  a { color:var(--warm); text-underline-offset:.2em }
+  @media(max-width:900px) {
+    main { grid-template-columns:1fr; gap:.7rem }
+    #times { grid-template-columns:1fr 1fr }
+  }
+  @media(max-width:580px) {
+    select { flex-grow:1 }
+    #times { grid-template-columns:1fr }
+    #caption { font-size:1rem }
+    #compare { font-size:.78rem }
+  }
+</style>
+<header>
+  <div><small>Redoubt · Bildvergleich</small><h1>Beschussfolgen</h1></div>
+  <nav aria-label="Ansicht">
+    <select id="scene" aria-label="Bildfolge">
+      <option value="Serre">Serre · Graben B</option>
+      <option value="Regen">Serre · Wetter</option>
+      <option value="Verbindung">Serre · Pioniere</option>
+      <option value="Geraet">Serre · Ausrüstung</option>
+      <option value="Pozieres">Pozières · Dorfhaus</option>
+      <option value="Douaumont">Verdun · Douaumont</option>
+      <option value="Uschok">Uschok-Pass · Schnee</option>
+    </select>
+    <select id="side" aria-label="Blickrichtung">
+      <option value="Blue">Blaue Seite</option><option value="Gold">Goldene Seite</option>
+    </select>
+    <select id="zoom" aria-label="Zoom"></select>
+  </nav>
+</header>
+<main>
+  <section aria-label="Spielaufnahme">
+    <noscript>Die Auswahl braucht JavaScript. Alle Aufnahmen sind in Beschuss.md verlinkt.</noscript>
+    <p id="error" hidden role="alert">Bild fehlt. Öffne diese Datei im lokalen Projekt neben dem Ordner Bilder.</p>
+    <div id="stage">
+      <img id="image" alt="Gewählter Zustand">
+      <div id="before" hidden><img id="original" alt="Ausgangslage"></div>
+      <div id="line" hidden></div>
+    </div>
+    <div id="compare" hidden>
+      <label for="split">Ausgangslage</label>
+      <input id="split" type="range" min="0" max="100" value="50" aria-label="Anteil der Ausgangslage links">
+      <span>Gewähltes Bild</span>
+    </div>
+    <footer>
+      <div class="transport">
+        <button id="prev" aria-label="Vorheriges Bild">←</button>
+        <output id="number"></output>
+        <button id="next" aria-label="Nächstes Bild">→</button>
+      </div>
+      <button id="toggle" aria-pressed="false">Mit Beginn vergleichen</button>
+    </footer>
+    <p id="caption" aria-live="polite"></p>
+  </section>
+  <aside>
+    <div id="times" role="group" aria-label="Zeitpunkte"></div>
+    <p id="source"></p>
+    <p>Mit ← und → blätterst du durch die Folge. Der Vergleich zeigt links die Ausgangslage und rechts das gewählte Bild.</p>
+    <a id="sheet">Ganze Folge öffnen</a>
+  </aside>
+</main>
+<script>
+  const get = id => document.getElementById(id);
+  const sequences = {
+    Serre: [
+      ['Intakter Graben','0 s','Bei B stehen Leitern zwischen den Sandsäcken. Die Verschalung ist intakt.'],
+      ['Marsch','16 s','Nach vier Märschen erkennst du eine ausgetretene Spur. Für dieses Bild folgt die Kamera dem Weg.'],
+      ['Bresche','17,75 s','Der erste Treffer bricht die mittlere Leiter und die Wand auf. Hier geht der Grabenschutz verloren.'],
+      ['Erste Mulde','20,75 s','Eine Granate trifft das Nachbarfeld. Helle Kreide markiert den Rand des neuen Trichters.'],
+      ['Zweiter Treffer','23,375 s','Das gleiche Feld wird erneut getroffen. Der Auswurf reicht weiter. Es bleibt bei einem Trichter.'],
+      ['Rauch','26,25 s','Die drei Rauchwolken treiben mit dem Wind. Wo sich dichter Rauch überlagert, kann die Sichtlinie abreißen.'],
+      ['Freie Sicht','36 s','Der Trichter bietet 20 % Schutz. Daneben ist die Bresche passierbar, aber ungeschützt. Bei Zoom 10 siehst du die übrigen Ausstiege.'],
+      ['Alter Rand','60 s','Der Rand trocknet ab. Trichter und Bresche haben weiterhin dieselbe taktische Wirkung.']
+    ],
+    Regen: [
+      ['Vor dem Regen','78,75 s','Die Trupps marschieren wiederholt auf derselben Strecke. Der geprüfte Schritt dauert 0,75 Sekunden.'],
+      ['Regen','84,75 s','Die ausgetretene Spur ist schlammig. Der geprüfte Schritt dauert jetzt eine Sekunde.'],
+      ['Aufklaren','110,5 s','Der Weg glänzt noch. Der Trupp braucht bereits wieder 0,75 Sekunden für den Schritt.'],
+      ['Trocken','122,75 s','Der Glanz ist verschwunden. Wiederholte Märsche halten die Spur offen.']
+    ],
+    Verbindung: [
+      ['Lücke','0 s','Drei Grabenfelder fehlen. Der Pionier benötigt 12 Sekunden für den Ausbau.'],
+      ['Offen','12 s','Der Graben ist wieder durchgängig. Die acht Schuss sollen bei 30 Sekunden eintreffen.'],
+      ['Verschüttet','12 s','Die Mitte bricht ein. Die Lieferung hat keinen Ankunftstermin mehr.'],
+      ['Umleitung','15 s','Der Umweg steht fest. Nach einem Schuss der Feldhaubitze liegen noch 22 Schuss im Vorrat.'],
+      ['Warten','30 s','Zum regulären Termin sind die 22 Schuss noch nicht aufgefüllt.'],
+      ['Lieferung','40 s','Der Vorrat steigt um acht auf 30 Schuss. Der Pionier beginnt mit der Reparatur.'],
+      ['Abstützung','44 s','Helle Bretter markieren die Baustelle. Der Graben bietet hier noch keinen Schutz.'],
+      ['Repariert','46 s','Der Weg ist wieder frei. Die nächste direkte Lieferung ist bei 60 Sekunden fällig.']
+    ],
+    Geraet: [
+      ['Geschütz','vorher','Das Geschütz steht auf seinen Rädern. Die Mannschaft bedient die Waffe.'],
+      ['Verlust','0 s','Das Geschütz kippt. Ein Trupp verliert auf dem Nachbarfeld sein Gepäck.'],
+      ['Zusammenbruch','1,6 s','Die Lafette liegt auf der Seite. Das Wrack zerfällt.'],
+      ['Reste','3,2 s','Das gebrochene Rad liegt flach. Die Ausrüstung gibt keine Deckung und blockiert keinen Weg.']
+    ],
+    Pozieres: [
+      ['Intakt','150 Punkte','Das Haus mit dem roten Dach bietet einer Besatzung 50 % Schutz. Das Nachbarhaus dient zum Vergleich.'],
+      ['Dachschaden','120 Punkte','Im Dach fehlen erste Ziegel. Der Schutz sinkt auf 45 %.'],
+      ['Wandschaden','82 Punkte','Sparren und Mauerwerk sind freigelegt. Die Besatzung hat noch 40 % Schutz.'],
+      ['Ausgebrannt','41 Punkte','Die Besatzung hat noch 30 % Schutz.'],
+      ['Einsturz','0 Punkte','Dach und Wände brechen ein. Das Haus kann nicht mehr besetzt werden.'],
+      ['Ruine','danach','Die niedrigen Trümmer geben einem Fußtrupp 20 % Schutz.']
+    ],
+    Douaumont: [
+      ['Intakt','Vergleich','Hier ist das Werk zum Vergleich unversehrt dargestellt. In der Verdun-Partie beginnt es bereits beschädigt.'],
+      ['Beschädigt','20 Punkte','Erste Kuppeln sind getroffen. Bei besetztem, angebundenem Zugang gibt es 20 zusätzliche Schutzpunkte.'],
+      ['Schwer beschädigt','15 Punkte','Weitere Kuppeln sinken ein. Der Schutz am Zugang nimmt ab.'],
+      ['Ausgebrannt','10 Punkte','Die letzten Bögen sind eingebrochen. Die Flagge zeigt weiter die kontrollierende Seite.'],
+      ['Einsturz','0 Punkte','Der Mast fällt weg. Die Ruine bietet keinen zusätzlichen Schutz mehr.'],
+      ['Ruine','danach','Der Zugang bleibt eroberbar. Der Transport durch ein zerstörtes Werk dauert zehn Sekunden länger.']
+    ],
+    Uschok: [
+      ['Schneefeld','0 s','Die Schneedecke ist noch geschlossen.'],
+      ['Aufwurf','1,25 s','Der Treffer schleudert helle Krusten über den Rand.'],
+      ['Freie Sicht','12,25 s','Nach dem Abziehen des Rauchs tritt der dunkle Grund hervor.'],
+      ['Alter Rand','35 s','Die frischen Spuren am Rand klingen ab. Die Mulde bleibt bestehen.']
+    ]
+  };
+  let index, compare = false;
+  function show(n) {
+    const scene = get('scene').value, steps = sequences[scene];
+    index = (n + steps.length) % steps.length;
+    const [label,time,note] = steps[index];
+    const path = 'Bilder/' + scene + '-' + get('side').value + '-' + get('zoom').value + '.webp';
+    if (get('image').getAttribute('src') !== path) {
+      get('error').hidden = true;
+      get('stage').style.setProperty('--rows', steps.length / 2);
+      get('image').src = get('original').src = get('sheet').href = path;
+    }
+    get('image').style.transform = 'translate(' + (-50 * (index % 2)) + '%, ' +
+      (-100 * Math.floor(index / 2) / (steps.length / 2)) + '%)';
+    get('image').alt = get('scene').selectedOptions[0].text + ' · ' + label + ' · ' + time;
+    get('caption').textContent = note;
+    get('number').textContent = (index + 1) + ' / ' + steps.length;
+    Array.from(get('times').children).forEach((button, i) =>
+      button.setAttribute('aria-current', i === index ? 'step' : 'false'));
+    const aligned = index > 0 && !(scene === 'Serre' && index === 1);
+    get('toggle').disabled = !aligned;
+    get('toggle').setAttribute('aria-pressed', compare && aligned);
+    get('stage').classList.toggle('comparing', compare && aligned);
+    for (const id of ['compare','line','before']) get(id).hidden = !(compare && aligned);
+  }
+  function selectScene() {
+    const scene = get('scene').value;
+    const sizes = scene === 'Serre' ? [2,10,0] : scene === 'Douaumont' ? [6,10] : [2,10];
+    const current = Number(get('zoom').value || sizes[0]);
+    get('zoom').replaceChildren(...sizes.map(s => new Option(s ? 'Zoom ' + s : 'Übersicht', s)));
+    if (sizes.includes(current)) get('zoom').value = current;
+    get('times').replaceChildren(...sequences[scene].map(([label, time], i) => {
+      const button = document.createElement('button'), stamp = document.createElement('span');
+      stamp.textContent = time;
+      button.append(label, stamp);
+      button.onclick = () => show(i);
+      return button;
+    }));
+    get('source').textContent = ['Serre','Verbindung','Regen'].includes(scene)
+      ? 'Spielablauf aus der Übung in Serre.' : 'Gezielt gesetzte Zustände für den Bildvergleich.';
+    show(scene === 'Serre' ? 6 : 0);
+  }
+  get('image').onerror = () => { get('error').hidden = false; };
+  get('prev').onclick = () => show(index - 1);
+  get('next').onclick = () => show(index + 1);
+  get('scene').onchange = selectScene;
+  get('side').onchange = get('zoom').onchange = () => show(index);
+  get('toggle').onclick = () => { compare = !compare; show(index); };
+  get('split').oninput = () => get('stage').style.setProperty('--split', get('split').value + '%');
+  function moveSplit(event) {
+    const stage = get('stage');
+    if (!stage.hasPointerCapture(event.pointerId)) return;
+    const bounds = stage.getBoundingClientRect();
+    get('split').value = 100 * (event.clientX - bounds.left) / bounds.width;
+    get('split').oninput();
+  }
+  get('stage').onpointerdown = event => {
+    if (get('before').hidden || !event.isPrimary || event.button !== 0) return;
+    get('stage').setPointerCapture(event.pointerId);
+    moveSplit(event);
+  };
+  get('stage').onpointermove = moveSplit;
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches('select,input')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    show(index + (event.key === 'ArrowLeft' ? -1 : 1));
+    if (get('times').contains(event.target)) get('times').children[index].focus();
+  });
+  selectScene();
+</script>
+</html>

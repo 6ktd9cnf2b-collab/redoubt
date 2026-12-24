@@ -211,6 +211,13 @@ stehen unter der [MIT-Lizenz](../LICENSE).
   in [Models.glb](../Game/Workshop/Models.glb). Bei einer Kameragröße
   unter 3,8 nutzt Godot die feinen Modelle, ab 10 die einfachsten.
   Die Kleidung folgt den bisherigen Bewegungen der Figuren.
+* [aftermath.py](../art/aftermath.py) liefert zwölf Modelle in
+  [Aftermath.glb](../Game/Workshop/Aftermath.glb). Lafette, Gepäck und
+  gebrochene Leiter haben je drei Detailstufen. Dazu kommen eine Abstützung,
+  ein Kreidesplitter und ein Stück Schneekruste. Die nach einem Treffer
+  absinkenden Bauteile der [Verduner Werke](Verdun-1916.md#werke-und-zugänge)
+  stammen aus [forts.py](../art/forts.py). Die [Bildfolgen und der
+  Rechtenachweis](Beschuss.md#herkunft-und-rechte) gehören zur Abnahme von #288.
 * [effects.py](../art/effects.py) erzeugt 50 Modelle für
   [Effects.glb](../Game/Workshop/Effects.glb). Dazu gehören je drei
   Detailstufen von Bajonett, Dachrauch und Dunst sowie je vier Explosionsformen
@@ -301,7 +308,21 @@ Bodendreiecke, auf denen die Trupps stehen. So liegen die Ränder auch
 bei benachbarten Trichtern am Hang auf. Die Höhenprofile, Feldmitten,
 Deckung und Ausstiegszeiten bleiben erhalten.
 
-[Scars.cs](../Game/Scars.cs) schreibt Spuren in eine Textur mit acht Bildpunkten pro Feld und Achse. Rot steht für beobachtete Einschläge. Im grünen Kanal summieren sich die Schritte der Trupps. Wiederholte Märsche treten das Gras nieder und legen den Boden frei. Ein Wegstück erscheint nur, wenn der Spieler denselben Trupp in zwei unmittelbar aufeinanderfolgenden Schritten sehen konnte. Dadurch hinterlässt ein im Nebel verschwundener Trupp keinen verräterischen Weg bis zu seinem nächsten Auftauchen. Beim Neustart verschwinden alle Spuren. Sie verleihen keine Deckung.
+[Scars.cs](../Game/Scars.cs) schreibt Spuren in eine Textur mit acht
+Bildpunkten pro Feld und Achse. Rot hält die Überlagerung der Auswurfzonen
+fest, Grün die Schritte, Blau Brandspuren und Alpha die Frische der Erde.
+In Verdun beanspruchen die vier Kanäle zusammen 4.147.200 Byte je Kopie.
+Die Ränder benachbarter Mulden teilen sich den höheren der beiden Wälle.
+Zur Nachbarmulde hin sinkt er ab. Neue Mulden verändern nur die umliegenden
+Geländestücke und ihre Normalen. Bei einem zweiten Treffer bleibt das
+Höhenfeld erhalten. Die Oberfläche verändert sich weiter.
+
+Wiederholte Märsche treten das Gras nieder. Regen füllt die ausgetretenen
+Rinnen. Ein Wegstück erscheint nur, wenn derselbe Trupp in zwei unmittelbar
+aufeinanderfolgenden Schritten sichtbar war. Ein im Nebel verschwundener
+Trupp hinterlässt also keinen Weg bis zum nächsten Sichtkontakt. Bei F3 und
+Neustart löscht das Spiel die persönlichen Spuren. Welche Schäden tatsächlich
+Deckung bieten, zeigt der [Vergleich am Hang](Beschuss.md#taktische-folgen).
 
 Gras und Figuren teilen sich den Zentimetermaßstab
 `Troops.Centimetre`. Als Obergrenzen für die Darstellung gelten 20 cm

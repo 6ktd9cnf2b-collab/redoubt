@@ -397,9 +397,18 @@ Klicks zur Karte durch.
 
 ![Der zweite Zug rückt am Hang aus dem Graben vor.](screenshots/spiel/serre-hang-nachher.png)
 
-Ein frischer Einschlag hinterlässt am Trichter einen hellen Erdsaum.
-Der aufgewühlte Boden allein bietet keinen Schutz. Der Rauch kann die
-Sicht vorübergehend einschränken. Beim Drehen der Karte wandern die
+Ein frischer Trichter hat einen hellen Saum und eine dunkle, feuchte Mulde.
+Nach weiteren Treffern reicht der Auswurf über den ersten Rand hinaus.
+Deckung bietet die Mulde. Verstreute Ausrüstung, ein liegendes Geschützrad
+und dunkle Marschspuren bieten keinen Schutz. Der Rauch kann die Sicht
+vorübergehend einschränken.
+
+Am Graben zeigen zerbrochene Sprossen und lose Bretter die Bresche. Hier
+kommst du heraus, verlierst aber den Grabenschutz. Über eine intakte
+Leiter kannst du den Abschnitt weiterhin verlassen. Die
+[Bildfolge bei B](Beschuss.md#serre-mit-startwert-1916) zeigt beide Stellen.
+
+Beim Drehen der Karte wandern die
 Geräusche mit ihrer Quelle. Während eines Zurufs werden Schüsse und
 Explosionen kurz leiser.
 

@@ -1,0 +1,199 @@
+Stand,Szene,Seite,Lauf,Ausgabe,Abschnitt,images,fps,median,p95,p99,longest,atLeast25,gpu
+adaptiv,fahrt,Blue,1,Vollbild,Erstes Frontbild,1,19.793,50.523,50.523,50.523,50.523,1,0.0
+adaptiv,fahrt,Blue,1,Vollbild,Vorlauf,55,57.355,16.561,23.733,50.523,50.523,2,10.739
+adaptiv,fahrt,Blue,1,Vollbild,Aufstieg,105,60.058,16.651,18.04,18.772,20.936,0,11.034
+adaptiv,fahrt,Blue,1,Vollbild,Drehung,60,59.915,16.6655,18.176,19.286,19.286,0,14.116
+adaptiv,fahrt,Blue,1,Vollbild,Halt Übersicht,30,60.044,16.657,18.464,19.11,19.11,0,14.218
+adaptiv,fahrt,Blue,1,Vollbild,Rückdrehung,60,60.008,16.6585,18.113,19.426,19.426,0,13.313
+adaptiv,fahrt,Blue,1,Vollbild,Abstieg,90,60.043,16.648,18.226,23.642,23.642,0,10.358
+adaptiv,fahrt,Blue,1,Vollbild,Halt Nahsicht,30,59.935,16.734,17.615,17.838,17.838,0,9.822
+adaptiv,fahrt,Blue,1,Vollbild,Rückkehr,105,59.714,16.674,18.358,21.136,24.506,0,10.711
+adaptiv,fahrt,Blue,2,Vollbild,Erstes Frontbild,1,20.08,49.802,49.802,49.802,49.802,1,0.0
+adaptiv,fahrt,Blue,2,Vollbild,Vorlauf,55,57.277,16.556,23.637,49.802,49.802,2,10.701
+adaptiv,fahrt,Blue,2,Vollbild,Aufstieg,105,60.231,16.613,18.316,19.371,21.432,0,11.378
+adaptiv,fahrt,Blue,2,Vollbild,Drehung,60,59.909,16.6615,18.277,19.257,19.257,0,14.113
+adaptiv,fahrt,Blue,2,Vollbild,Halt Übersicht,30,60.048,16.68,18.566,18.983,18.983,0,14.227
+adaptiv,fahrt,Blue,2,Vollbild,Rückdrehung,60,60.05,16.6695,17.764,18.343,18.343,0,13.291
+adaptiv,fahrt,Blue,2,Vollbild,Abstieg,90,60.017,16.652,18.87,23.949,23.949,0,10.328
+adaptiv,fahrt,Blue,2,Vollbild,Halt Nahsicht,30,59.94,16.692,18.007,18.295,18.295,0,9.83
+adaptiv,fahrt,Blue,2,Vollbild,Rückkehr,105,59.814,16.663,18.055,21.474,22.203,0,10.705
+adaptiv,fahrt,Blue,3,Vollbild,Erstes Frontbild,1,19.741,50.656,50.656,50.656,50.656,1,0.0
+adaptiv,fahrt,Blue,3,Vollbild,Vorlauf,55,57.306,16.578,23.887,50.656,50.656,2,10.711
+adaptiv,fahrt,Blue,3,Vollbild,Aufstieg,105,60.129,16.658,18.154,19.27,20.963,0,11.193
+adaptiv,fahrt,Blue,3,Vollbild,Drehung,60,59.907,16.655,18.349,18.593,18.593,0,14.111
+adaptiv,fahrt,Blue,3,Vollbild,Halt Übersicht,30,60.055,16.6785,18.374,19.035,19.035,0,14.197
+adaptiv,fahrt,Blue,3,Vollbild,Rückdrehung,60,60.041,16.6265,17.911,19.621,19.621,0,13.255
+adaptiv,fahrt,Blue,3,Vollbild,Abstieg,90,60.029,16.6565,18.154,24.508,24.508,0,10.352
+adaptiv,fahrt,Blue,3,Vollbild,Halt Nahsicht,30,59.921,16.677,17.833,17.914,17.914,0,9.896
+adaptiv,fahrt,Blue,3,Vollbild,Rückkehr,105,59.819,16.644,18.188,21.46,22.577,0,10.706
+adaptiv,fahrt,Gold,1,Vollbild,Erstes Frontbild,1,19.216,52.04,52.04,52.04,52.04,1,0.0
+adaptiv,fahrt,Gold,1,Vollbild,Vorlauf,55,56.645,16.603,23.338,52.04,52.04,2,11.971
+adaptiv,fahrt,Gold,1,Vollbild,Aufstieg,105,60.183,16.664,17.523,18.235,25.657,1,12.01
+adaptiv,fahrt,Gold,1,Vollbild,Drehung,60,60.002,16.6685,17.234,18.392,18.392,0,14.11
+adaptiv,fahrt,Gold,1,Vollbild,Halt Übersicht,30,60.061,16.7035,17.578,17.607,17.607,0,14.121
+adaptiv,fahrt,Gold,1,Vollbild,Rückdrehung,60,59.975,16.657,17.529,17.765,17.765,0,13.203
+adaptiv,fahrt,Gold,1,Vollbild,Abstieg,90,60.074,16.652,18.011,23.244,23.244,0,10.694
+adaptiv,fahrt,Gold,1,Vollbild,Halt Nahsicht,30,59.937,16.701,17.705,17.9,17.9,0,10.074
+adaptiv,fahrt,Gold,1,Vollbild,Rückkehr,105,59.682,16.68,17.905,21.371,24.818,0,10.798
+adaptiv,fahrt,Gold,2,Vollbild,Erstes Frontbild,1,20.299,49.263,49.263,49.263,49.263,1,0.0
+adaptiv,fahrt,Gold,2,Vollbild,Vorlauf,55,57.454,16.521,23.688,49.263,49.263,2,11.825
+adaptiv,fahrt,Gold,2,Vollbild,Aufstieg,105,60.062,16.649,17.732,18.529,21.852,0,11.917
+adaptiv,fahrt,Gold,2,Vollbild,Drehung,60,59.9,16.6515,17.868,18.786,18.786,0,13.946
+adaptiv,fahrt,Gold,2,Vollbild,Halt Übersicht,30,60.053,16.6575,17.499,17.672,17.672,0,14.111
+adaptiv,fahrt,Gold,2,Vollbild,Rückdrehung,60,60.015,16.662,17.122,18.991,18.991,0,13.181
+adaptiv,fahrt,Gold,2,Vollbild,Abstieg,90,60.068,16.661,18.738,23.142,23.142,0,10.681
+adaptiv,fahrt,Gold,2,Vollbild,Halt Nahsicht,30,59.741,16.6725,17.542,17.832,17.832,0,10.09
+adaptiv,fahrt,Gold,2,Vollbild,Rückkehr,105,59.777,16.673,18.297,21.639,23.467,0,10.787
+adaptiv,fahrt,Gold,3,Vollbild,Erstes Frontbild,1,20.616,48.505,48.505,48.505,48.505,1,0.0
+adaptiv,fahrt,Gold,3,Vollbild,Vorlauf,55,57.224,16.585,24.172,48.505,48.505,2,11.818
+adaptiv,fahrt,Gold,3,Vollbild,Aufstieg,105,60.251,16.637,17.733,19.041,21.539,0,11.916
+adaptiv,fahrt,Gold,3,Vollbild,Drehung,60,59.911,16.6515,17.995,18.178,18.178,0,13.939
+adaptiv,fahrt,Gold,3,Vollbild,Halt Übersicht,30,60.065,16.661,17.482,17.599,17.599,0,14.122
+adaptiv,fahrt,Gold,3,Vollbild,Rückdrehung,60,60.042,16.645,17.481,17.863,17.863,0,13.168
+adaptiv,fahrt,Gold,3,Vollbild,Abstieg,90,60.007,16.624,18.191,23.62,23.62,0,10.685
+adaptiv,fahrt,Gold,3,Vollbild,Halt Nahsicht,30,59.964,16.667499999999997,17.948,18.673,18.673,0,10.103
+adaptiv,fahrt,Gold,3,Vollbild,Rückkehr,105,59.779,16.679,17.966,20.987,23.215,0,10.812
+adaptiv,feuer,Blue,1,Vollbild,Erstes Frontbild,1,19.734,50.673,50.673,50.673,50.673,1,0.0
+adaptiv,feuer,Blue,1,Vollbild,Vorlauf,55,57.34,16.583,23.687,50.673,50.673,2,10.765
+adaptiv,feuer,Blue,2,Vollbild,Erstes Frontbild,1,19.342,51.7,51.7,51.7,51.7,1,0.0
+adaptiv,feuer,Blue,2,Vollbild,Vorlauf,55,57.208,16.581,23.783,51.7,51.7,2,10.727
+adaptiv,feuer,Blue,3,Vollbild,Erstes Frontbild,1,19.811,50.477,50.477,50.477,50.477,1,0.0
+adaptiv,feuer,Blue,3,Vollbild,Vorlauf,55,57.13,16.584,24.899,50.477,50.477,2,10.798
+adaptiv,feuer,Gold,1,Vollbild,Erstes Frontbild,1,19.349,51.681,51.681,51.681,51.681,1,0.0
+adaptiv,feuer,Gold,1,Vollbild,Vorlauf,55,57.425,16.564,23.486,51.681,51.681,2,10.716
+adaptiv,feuer,Gold,2,Vollbild,Erstes Frontbild,1,20.045,49.887,49.887,49.887,49.887,1,0.0
+adaptiv,feuer,Gold,2,Vollbild,Vorlauf,55,57.051,16.65,24.055,49.887,49.887,2,10.826
+adaptiv,feuer,Gold,3,Vollbild,Erstes Frontbild,1,20.518,48.737,48.737,48.737,48.737,1,0.0
+adaptiv,feuer,Gold,3,Vollbild,Vorlauf,55,57.685,16.5,23.358,48.737,48.737,2,10.695
+adaptiv,fleury,Blue,1,Vollbild,Erstes Frontbild,1,20.379,49.07,49.07,49.07,49.07,1,0.0
+adaptiv,fleury,Blue,1,Vollbild,Vorlauf,55,57.778,16.593,21.442,49.07,49.07,2,10.711
+adaptiv,fleury,Blue,2,Vollbild,Erstes Frontbild,1,20.438,48.929,48.929,48.929,48.929,1,0.0
+adaptiv,fleury,Blue,2,Vollbild,Vorlauf,55,57.656,16.476,22.117,48.929,48.929,2,10.738
+adaptiv,fleury,Blue,3,Vollbild,Erstes Frontbild,1,20.019,49.952,49.952,49.952,49.952,1,0.0
+adaptiv,fleury,Blue,3,Vollbild,Vorlauf,55,57.537,16.576,20.238,49.952,49.952,2,10.715
+adaptiv,fleury,Gold,1,Vollbild,Erstes Frontbild,1,20.221,49.453,49.453,49.453,49.453,1,0.0
+adaptiv,fleury,Gold,1,Vollbild,Vorlauf,55,57.554,16.555,20.939,49.453,49.453,2,11.861
+adaptiv,fleury,Gold,2,Vollbild,Erstes Frontbild,1,20.226,49.442,49.442,49.442,49.442,1,0.0
+adaptiv,fleury,Gold,2,Vollbild,Vorlauf,55,57.497,16.492,21.636,49.442,49.442,2,10.793
+adaptiv,fleury,Gold,3,Vollbild,Erstes Frontbild,1,20.767,48.154,48.154,48.154,48.154,1,0.0
+adaptiv,fleury,Gold,3,Vollbild,Vorlauf,55,57.576,16.623,21.631,48.154,48.154,2,10.796
+adaptiv,gesamt,Blue,1,Vollbild,Erstes Frontbild,1,20.516,48.742,48.742,48.742,48.742,1,0.0
+adaptiv,gesamt,Blue,1,Vollbild,Vorlauf,55,44.985,16.672,78.777,101.927,101.927,6,15.733
+adaptiv,gesamt,Blue,2,Vollbild,Erstes Frontbild,1,20.394,49.035,49.035,49.035,49.035,1,0.0
+adaptiv,gesamt,Blue,2,Vollbild,Vorlauf,55,45.456,16.653,73.608,101.837,101.837,6,15.681
+adaptiv,gesamt,Blue,3,Vollbild,Erstes Frontbild,1,18.242,54.819,54.819,54.819,54.819,1,0.0
+adaptiv,gesamt,Blue,3,Vollbild,Vorlauf,55,45.172,16.634,77.152,101.448,101.448,6,15.753
+adaptiv,gesamt,Gold,1,Vollbild,Erstes Frontbild,1,21.078,47.442,47.442,47.442,47.442,1,0.0
+adaptiv,gesamt,Gold,1,Vollbild,Vorlauf,55,45.655,16.643,71.151,101.452,101.452,6,15.691
+adaptiv,gesamt,Gold,2,Vollbild,Erstes Frontbild,1,20.375,49.08,49.08,49.08,49.08,1,0.0
+adaptiv,gesamt,Gold,2,Vollbild,Vorlauf,55,45.544,16.633,72.838,101.508,101.508,6,15.849
+adaptiv,gesamt,Gold,3,Vollbild,Erstes Frontbild,1,20.752,48.189,48.189,48.189,48.189,1,0.0
+adaptiv,gesamt,Gold,3,Vollbild,Vorlauf,55,45.611,16.643,71.829,101.221,101.221,6,15.84
+adaptiv,nah,Blue,1,Vollbild,Erstes Frontbild,1,17.64,56.688,56.688,56.688,56.688,1,0.0
+adaptiv,nah,Blue,1,Vollbild,Vorlauf,55,57.504,16.658,23.552,56.688,56.688,2,11.079
+adaptiv,nah,Blue,2,Vollbild,Erstes Frontbild,1,18.084,55.297,55.297,55.297,55.297,1,0.0
+adaptiv,nah,Blue,2,Vollbild,Vorlauf,55,57.563,16.659,22.431,55.297,55.297,2,11.035
+adaptiv,nah,Blue,3,Vollbild,Erstes Frontbild,1,18.413,54.308,54.308,54.308,54.308,1,0.0
+adaptiv,nah,Blue,3,Vollbild,Vorlauf,55,57.514,16.675,22.572,54.308,54.308,2,11.02
+adaptiv,nah,Gold,1,Vollbild,Erstes Frontbild,1,17.681,56.559,56.559,56.559,56.559,1,0.0
+adaptiv,nah,Gold,1,Vollbild,Vorlauf,55,57.672,16.674,22.539,56.559,56.559,2,10.998
+adaptiv,nah,Gold,2,Vollbild,Erstes Frontbild,1,17.472,57.233,57.233,57.233,57.233,1,0.0
+adaptiv,nah,Gold,2,Vollbild,Vorlauf,55,57.369,16.664,22.311,57.233,57.233,2,11.056
+adaptiv,nah,Gold,3,Vollbild,Erstes Frontbild,1,17.81,56.149,56.149,56.149,56.149,1,0.0
+adaptiv,nah,Gold,3,Vollbild,Vorlauf,55,57.877,16.658,21.157,56.149,56.149,2,11.032
+adaptiv,schwenk,Blue,1,Vollbild,Erstes Frontbild,1,20.064,49.841,49.841,49.841,49.841,1,0.0
+adaptiv,schwenk,Blue,1,Vollbild,Vorlauf,55,56.659,17.206,20.456,49.841,49.841,2,11.227
+adaptiv,schwenk,Blue,2,Vollbild,Erstes Frontbild,1,19.985,50.037,50.037,50.037,50.037,1,0.0
+adaptiv,schwenk,Blue,2,Vollbild,Vorlauf,55,57.086,16.675,21.521,50.037,50.037,2,10.839
+adaptiv,schwenk,Blue,3,Vollbild,Erstes Frontbild,1,19.889,50.279,50.279,50.279,50.279,1,0.0
+adaptiv,schwenk,Blue,3,Vollbild,Vorlauf,55,57.319,16.571,20.697,50.279,50.279,2,10.76
+adaptiv,schwenk,Gold,1,Vollbild,Erstes Frontbild,1,18.724,53.408,53.408,53.408,53.408,1,0.0
+adaptiv,schwenk,Gold,1,Vollbild,Vorlauf,55,57.388,16.529,20.478,53.408,53.408,2,10.734
+adaptiv,schwenk,Gold,2,Vollbild,Erstes Frontbild,1,20.442,48.918,48.918,48.918,48.918,1,0.0
+adaptiv,schwenk,Gold,2,Vollbild,Vorlauf,55,57.085,16.526,22.334,48.918,48.918,2,10.808
+adaptiv,schwenk,Gold,3,Vollbild,Erstes Frontbild,1,19.971,50.073,50.073,50.073,50.073,1,0.0
+adaptiv,schwenk,Gold,3,Vollbild,Vorlauf,55,57.607,16.592,21.404,50.073,50.073,2,10.717
+adaptiv,spaet,Blue,1,Vollbild,Erstes Frontbild,1,26.539,37.68,37.68,37.68,37.68,1,0.0
+adaptiv,spaet,Blue,1,Vollbild,Vorlauf,55,58.187,16.626,28.909,49.114,49.114,3,11.152
+adaptiv,spaet,Blue,2,Vollbild,Erstes Frontbild,1,27.049,36.97,36.97,36.97,36.97,1,0.0
+adaptiv,spaet,Blue,2,Vollbild,Vorlauf,55,58.614,16.545,29.518,46.033,46.033,3,11.078
+adaptiv,spaet,Blue,3,Vollbild,Erstes Frontbild,1,27.493,36.373,36.373,36.373,36.373,1,0.0
+adaptiv,spaet,Blue,3,Vollbild,Vorlauf,55,58.554,16.359,30.094,46.439,46.439,3,11.065
+adaptiv,spaet,Gold,1,Vollbild,Erstes Frontbild,1,27.626,36.198,36.198,36.198,36.198,1,0.0
+adaptiv,spaet,Gold,1,Vollbild,Vorlauf,55,58.214,16.517,31.308,42.042,42.042,3,11.975
+adaptiv,spaet,Gold,2,Vollbild,Erstes Frontbild,1,26.597,37.598,37.598,37.598,37.598,1,0.0
+adaptiv,spaet,Gold,2,Vollbild,Vorlauf,55,58.139,16.001,31.618,37.598,37.598,5,11.951
+adaptiv,spaet,Gold,3,Vollbild,Erstes Frontbild,1,26.428,37.839,37.839,37.839,37.839,1,0.0
+adaptiv,spaet,Gold,3,Vollbild,Vorlauf,55,58.138,16.137,32.623,37.839,37.839,3,11.944
+adaptiv,spar,Blue,1,Vollbild,Erstes Frontbild,1,20.444,48.915,48.915,48.915,48.915,1,0.0
+adaptiv,spar,Blue,1,Vollbild,Vorlauf,55,30.425,33.608,39.346,48.915,48.915,50,15.55
+adaptiv,spar,Blue,2,Vollbild,Erstes Frontbild,1,20.038,49.906,49.906,49.906,49.906,1,0.0
+adaptiv,spar,Blue,2,Vollbild,Vorlauf,55,30.391,33.621,38.103,49.906,49.906,51,15.518
+adaptiv,spar,Blue,3,Vollbild,Erstes Frontbild,1,20.269,49.336,49.336,49.336,49.336,1,0.0
+adaptiv,spar,Blue,3,Vollbild,Vorlauf,55,30.414,33.414,43.514,49.336,49.336,51,15.619
+adaptiv,spar,Gold,1,Vollbild,Erstes Frontbild,1,20.828,48.012,48.012,48.012,48.012,1,0.0
+adaptiv,spar,Gold,1,Vollbild,Vorlauf,55,30.419,33.399,41.884,48.012,48.012,49,15.598
+adaptiv,spar,Gold,2,Vollbild,Erstes Frontbild,1,20.372,49.086,49.086,49.086,49.086,1,0.0
+adaptiv,spar,Gold,2,Vollbild,Vorlauf,55,30.39,33.484,42.26,49.086,49.086,51,15.841
+adaptiv,spar,Gold,3,Vollbild,Erstes Frontbild,1,20.094,49.767,49.767,49.767,49.767,1,0.0
+adaptiv,spar,Gold,3,Vollbild,Vorlauf,55,30.293,33.336,41.005,49.767,49.767,52,16.062
+lang,lang,Blue,1,Vollbild,Erstes Frontbild,1,19.932,50.17,50.17,50.17,50.17,1,0.0
+lang,lang,Blue,1,Vollbild,Vorlauf,55,57.213,16.659,23.345,50.17,50.17,2,11.82
+lang,lang,Blue,1,Vollbild,1,480,59.998,16.6705,18.041,21.127,23.742,0,11.869
+lang,lang,Blue,1,Vollbild,2,480,59.981,16.659,17.739,20.048,23.9,0,12.43
+lang,lang,Blue,1,Vollbild,3,480,60.037,16.6615,17.756,18.925,23.408,0,11.054
+lang,lang,Blue,1,Vollbild,4,480,60.009,16.671,18.0,20.532,23.89,0,10.891
+lang,lang,Blue,1,Vollbild,5,480,59.998,16.662,17.774,21.35,24.192,0,10.869
+lang,lang,Blue,1,Vollbild,6,480,59.993,16.671,17.692,22.063,23.908,0,10.941
+lang,lang,Blue,1,Vollbild,7,480,59.991,16.6695,17.373,23.046,26.907,1,10.941
+lang,lang,Blue,1,Vollbild,8,480,59.987,16.6705,17.092,19.454,24.363,0,10.667
+lang,lang,Blue,1,Vollbild,9,480,59.999,16.6635,17.112,23.282,26.317,1,10.765
+lang,lang,Blue,1,Vollbild,10,480,60.007,16.665,17.083,22.906,26.517,1,10.568
+lang,lang,Blue,1,Vollbild,11,480,60.01,16.67,17.42,23.701,26.577,4,10.677
+lang,lang,Blue,1,Vollbild,12,480,59.99,16.6695,17.381,25.02,26.422,5,10.545
+lang,lang,Blue,1,Vollbild,13,480,60.007,16.673,18.055,23.282,26.253,3,10.369
+lang,lang,Blue,1,Vollbild,14,480,60.008,16.6645,17.236,23.584,26.274,3,10.383
+lang,lang,Blue,1,Vollbild,15,480,60.0,16.664,17.722,22.089,23.98,0,10.482
+lang,lang,Gold,1,Vollbild,Erstes Frontbild,1,19.783,50.548,50.548,50.548,50.548,1,0.0
+lang,lang,Gold,1,Vollbild,Vorlauf,55,57.175,16.532,24.902,50.548,50.548,2,11.801
+lang,lang,Gold,1,Vollbild,1,480,59.997,16.6565,17.965,21.187,23.331,0,11.904
+lang,lang,Gold,1,Vollbild,2,480,59.98,16.667,17.69,20.18,24.374,0,12.465
+lang,lang,Gold,1,Vollbild,3,480,60.005,16.6635,17.603,19.193,24.668,0,10.904
+lang,lang,Gold,1,Vollbild,4,480,60.008,16.671,18.144,19.515,24.295,0,11.371
+lang,lang,Gold,1,Vollbild,5,480,59.999,16.6615,17.534,18.951,26.414,1,11.092
+lang,lang,Gold,1,Vollbild,6,480,60.001,16.664,17.405,22.199,24.632,0,10.529
+lang,lang,Gold,1,Vollbild,7,480,60.0,16.667,17.518,23.275,24.386,0,10.434
+lang,lang,Gold,1,Vollbild,8,480,60.001,16.673000000000002,17.702,20.657,24.629,0,10.61
+lang,lang,Gold,1,Vollbild,9,480,60.001,16.6615,17.361,18.735,25.553,2,10.619
+lang,lang,Gold,1,Vollbild,10,480,60.007,16.6695,17.416,19.091,24.792,0,10.779
+lang,lang,Gold,1,Vollbild,11,480,60.004,16.6685,17.407,19.401,25.525,1,10.905
+lang,lang,Gold,1,Vollbild,12,480,60.032,16.6655,17.544,19.755,24.931,0,11.091
+lang,lang,Gold,1,Vollbild,13,480,59.999,16.664,17.553,21.861,24.763,0,11.167
+lang,lang,Gold,1,Vollbild,14,480,60.005,16.662,17.556,19.992,24.672,0,11.25
+lang,lang,Gold,1,Vollbild,15,480,59.972,16.658,17.652,21.669,25.629,1,11.079
+nativ,fahrt,Blue,1,Vollbild,Erstes Frontbild,1,20.159,49.606,49.606,49.606,49.606,1,0.0
+nativ,fahrt,Blue,1,Vollbild,Vorlauf,55,56.836,16.278,18.691,49.606,49.606,2,15.949
+nativ,fahrt,Blue,1,Vollbild,Aufstieg,105,34.128,23.698,50.409,50.904,50.955,49,28.619
+nativ,fahrt,Blue,1,Vollbild,Drehung,60,19.453,51.342,52.636,53.649,53.649,60,51.081
+nativ,fahrt,Blue,1,Vollbild,Halt Übersicht,30,39.841,16.6725,100.297,103.901,103.901,5,20.596
+nativ,fahrt,Blue,1,Vollbild,Rückdrehung,60,25.415,42.253,51.701,52.413,52.413,51,38.776
+nativ,fahrt,Blue,1,Vollbild,Abstieg,90,45.127,21.7855,24.97,36.881,36.881,4,20.819
+nativ,fahrt,Blue,1,Vollbild,Halt Nahsicht,30,48.019,20.886499999999998,22.23,23.534,23.534,0,20.348
+nativ,fahrt,Blue,1,Vollbild,Rückkehr,105,42.676,23.017,27.48,27.859,27.92,34,23.412
+nativ,fahrt,Gold,1,Vollbild,Erstes Frontbild,1,19.746,50.643,50.643,50.643,50.643,1,0.0
+nativ,fahrt,Gold,1,Vollbild,Vorlauf,55,56.893,16.246,19.112,50.643,50.643,2,15.912
+nativ,fahrt,Gold,1,Vollbild,Aufstieg,105,34.127,23.532,50.305,50.658,51.017,49,28.568
+nativ,fahrt,Gold,1,Vollbild,Drehung,60,19.416,51.6145,52.729,53.118,53.118,60,51.146
+nativ,fahrt,Gold,1,Vollbild,Halt Übersicht,30,39.664,16.525,101.398,105.912,105.912,5,21.169
+nativ,fahrt,Gold,1,Vollbild,Rückdrehung,60,25.321,42.5185,52.03,52.932,52.932,51,38.913
+nativ,fahrt,Gold,1,Vollbild,Abstieg,90,40.891,23.668,29.328,49.961,49.961,37,22.93
+nativ,fahrt,Gold,1,Vollbild,Halt Nahsicht,30,43.125,23.500500000000002,25.013,25.516,25.516,2,22.791
+nativ,fahrt,Gold,1,Vollbild,Rückkehr,105,36.275,26.878,33.936,35.145,35.527,64,27.735
+nativ,fleury,Blue,1,Vollbild,Erstes Frontbild,1,20.362,49.111,49.111,49.111,49.111,1,0.0
+nativ,fleury,Blue,1,Vollbild,Vorlauf,55,57.444,16.238,18.397,49.111,49.111,2,15.836
+nativ,fleury,Gold,1,Vollbild,Erstes Frontbild,1,20.801,48.075,48.075,48.075,48.075,1,0.0
+nativ,fleury,Gold,1,Vollbild,Vorlauf,55,57.24,16.219,18.347,48.075,48.075,2,15.891
+nativ,gesamt,Blue,1,Vollbild,Erstes Frontbild,1,20.76,48.17,48.17,48.17,48.17,1,0.0
+nativ,gesamt,Blue,1,Vollbild,Vorlauf,55,45.472,16.677,72.613,102.087,102.087,6,15.747
+nativ,gesamt,Gold,1,Vollbild,Erstes Frontbild,1,21.147,47.288,47.288,47.288,47.288,1,0.0
+nativ,gesamt,Gold,1,Vollbild,Vorlauf,55,45.408,16.658,73.185,101.414,101.414,6,15.643
