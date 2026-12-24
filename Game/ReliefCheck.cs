@@ -31,7 +31,7 @@ internal sealed partial class Landscape
             for (int i=0; i<batch.InstanceCount; i++)
             {
                 var placed = batch.GetInstanceTransform(i);
-                if (node.GetParent()==verge)
+                if (node.GetParent()==verge && map==Somme.TrenchMaps[1])
                 {
                     var c=map.Zones[2].Cell;
                     var root=placed.Origin;

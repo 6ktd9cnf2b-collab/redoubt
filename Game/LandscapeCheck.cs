@@ -39,6 +39,7 @@ public partial class Lobby
             var impact=view with { Tick=1, ShellCraters=[new(6,1)] };
             sample.Update(impact,view);
             sample.Update(view,impact);
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
             using var picture=GetViewport().GetTexture().GetImage();
             var colours=new System.Collections.Generic.HashSet<Color>();
             for (int y=0;y<picture.GetHeight();y+=16)
@@ -59,6 +60,8 @@ public partial class Lobby
             await Frame();
             var args=OS.GetCmdlineUserArgs();
             bool all=args.Contains("--alle-orte");
+            bool views=args.Contains("--blickpunkte");
+            bool edges=args.Contains("--randprobe");
             if (args.Contains("--klein"))
             {
                 GetWindow().Mode=Window.ModeEnum.Windowed;
@@ -66,7 +69,7 @@ public partial class Lobby
                 await Frame();
             }
             Require(sounds.IsTest && RenderingServer.GetRenderingDevice()!=null,"Metal für Kartenvergleich erforderlich");
-            Engine.MaxFps=0;
+            Engine.MaxFps=views ? 30 : 0;
             if (args.Contains("--muster"))
             {
                 await CheckSampleField();
@@ -89,6 +92,7 @@ public partial class Lobby
             })
             {
                 if (setup==4 && !args.Contains("--ebenen")) continue;
+                if ((views || edges) && (setup==3 || !all && map!=Somme.Serre)) continue;
                 if (args.Contains("--nachschub") && setup!=4 && !map.IsVerdun) continue;
                 if (!all && map!=Somme.Serre && map!=Somme.Longueval) continue;
                 Choose(Practice.Maps.ToList().IndexOf(map));
@@ -105,7 +109,9 @@ public partial class Lobby
                     await Frame();
                     GD.Print(FormattableString.Invariant($"START {key}-{army},{Stopwatch.GetElapsedTime(start).TotalMilliseconds:F1}"));
                     string label=key+"-"+army;
-                    if (args.Contains("--qualitaetstest")) await active.CheckQuality(null);
+                    if (edges) await active.CheckBorders(key,centre);
+                    else if (views) await active.LandscapeViews(key,centre);
+                    else if (args.Contains("--qualitaetstest")) await active.CheckQuality(null);
                     else if (args.Contains("--ebenen")) await active.CheckMapLayers(label,centre,name=>Capture(name,true));
                     else await active.CompareLandscape(label,centre,name=>Capture(name));
                     // Finish any pending drawing before changing the canvas
@@ -124,6 +130,71 @@ public partial class Lobby
 
 public partial class Main
 {
+    // Keep the orders and light identical for all angles, including the
+    // unlabelled views. The overview always fits the board about its centre.
+    internal async Task LandscapeViews(string key,Cell centre)
+    {
+        var path=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--aufnahme="))?.Split('=',2)[1];
+        byte[]? previous=null;
+        async Task Draw() => await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        async Task Frame(string name,bool labels)
+        {
+            hud.Visible=labels;
+            hud.QueueRedraw();
+            for (int i=0;i<12;i++) await Draw();
+            using var frame=GetViewport().GetTexture().GetImage();
+            var pixels=frame.GetData();
+            if (previous!=null && previous.AsSpan().SequenceEqual(pixels))
+                throw new Exception($"Unverändertes Bild nach HUD-Wechsel bei {name}");
+            previous=pixels;
+            if (path!=null && frame.SaveWebp($"{path}/{name}-{(labels ? "Spiel" : "Feld")}.webp",true,.93f)!=Error.Ok)
+                throw new Exception($"Aufnahme fehlt für {name}");
+        }
+        async Task Site(string name,Cell target,float angle,params int[] zooms)
+        {
+            RotateMap(angle+(Player==Side.Gold ? Mathf.Pi : 0)-yaw);
+            foreach (int zoom in zooms)
+            {
+                camera.Size=zoom==0 ? overview : zoom;
+                focus=new(target.X,0,target.Y);
+                Aim();
+                _Process(0);
+                var label=$"{name}-{Player}-{zoom}";
+                await Frame(label,true);
+                await Frame(label,false);
+                hud.Show();
+                GD.Print(FormattableString.Invariant($"BLICK {label},{view.Tick},{focus.X:F2},{focus.Z:F2},{yaw:F4},{camera.Size:F2},{Location.Landscape.Light},{view.Own.Length},{view.Contacts.Length}"));
+            }
+        }
+        double speed=Engine.TimeScale;
+        try
+        {
+            Resume();
+            Engine.TimeScale=0;
+            if (key=="Serre")
+            {
+                await Site("Westweg",new(13,17),-1.32f,2,9,10,0);
+                await Site("Gehoelze",new(17,17),-1.49f,2,9,10,0);
+                await Site("GrabenB",centre,InitialYaw,2,9,10,0);
+                await Site("John",new(15,3),InitialYaw,10);
+                await Site("Matthew",new(18,31),InitialYaw,10);
+                await Site("Grenze",new(0,19),-.6f,10);
+                var order=new Random(1916+(int)Player);
+                Cell[] sites=[new(18,16),new(28,18),centre];
+                order.Shuffle(sites);
+                for (int i=0;i<sites.Length;i++)
+                    await Site($"Probe{i+1}",sites[i],-.49f,10);
+            }
+            else
+            {
+                await Site(key,centre,InitialYaw,10,0);
+                if (Location.IsVerdun) await Site("Waldreste",new(104,50),InitialYaw,9);
+                if (key=="Pozieres") await Site("Hof",new(18,6),InitialYaw,9);
+            }
+        }
+        finally { Engine.TimeScale=speed; hud.Show(); }
+    }
+
     internal async Task CompareLandscape(string key,Cell centre,Func<string,Task> capture)
     {
         Resume();

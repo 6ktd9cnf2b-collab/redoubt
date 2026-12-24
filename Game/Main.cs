@@ -155,7 +155,7 @@ public partial class Main : Node3D
             MapLight.Winter => (new Vector3(-29,-54,0),2.02f,"fff1de","bcd7ff",.69f,"bacfe6",.17f,.86f,1.08f),
             MapLight.Overcast => (new Vector3(-31,-55,0),1.92f,"ffebce","cbd2d7",.59f,"d8c6a9",.20f,.83f,1.095f),
             // Morning sun from the east, across the exposed slope above Railway Hollow.
-            MapLight.Dawn => (new Vector3(-28,77,0),2.08f,"ffe0b6","c4d6eb",.64f,"dac6ac",.10f,.96f,1.085f),
+            MapLight.Dawn => (new Vector3(-24,77,0),2.82f,"ffdbac","c1d5ed",.54f,"e4c59c",.15f,.89f,1.09f),
             _ when lowSun => (new Vector3(-21,-117,0),3.37f,"ffd39a","cdd3e0",.49f,"e6bb91",.21f,.90f,1.07f),
             _ when ridge => (new Vector3(-27,-126,0),2.95f,"ffe0b0","c6dcfa",.56f,"d9bea0",.21f,.94f,1.085f),
             MapLight.Village => (new Vector3(-46,-37,0),1.51f,"ffecd3","cad9ec",.59f,"dbc4a6",.16f,.95f,1.085f),
@@ -190,9 +190,8 @@ public partial class Main : Node3D
         landscape = new Landscape(Location);
         landscape.Build(this);
         if (Location.IsWinter) landscape.WinterLight(atmosphere.Environment);
+        landscape.BackgroundFog(atmosphere.Environment);
         troops = new Troops(this, landscape, camera);
-        interfaceFont.BaseFont = ThemeDB.FallbackFont;
-        platoonFont.BaseFont = ThemeDB.FallbackFont;
         SetupField(args);
         AddChild(hud);
         hud.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -469,6 +468,7 @@ public partial class Main : Node3D
         {
             Motion?.Invoke();
             camera.Transform = transform;
+            landscape.BackgroundEye(transform.Origin);
         }
         AimListener();
         UpdateCursor(fieldOnly:true,cameraMoved:true);

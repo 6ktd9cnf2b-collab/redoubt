@@ -67,7 +67,8 @@ internal sealed partial class Landscape
         }
         if (map!=Somme.TrenchMaps[1])
         {
-            if (gardenPieces.Count!=0 || scenery.Any(s=>s.Prefix.StartsWith("Spoil")))
+            if (gardenPieces.Any(p=>p.A!=p.B) || scenery.Any(s=>s.Prefix.StartsWith("Spoil") &&
+                (s.Prefix!="Spoil2L" || boardedSites.Count==0)))
                 throw new Exception("Gärten oder Aushub außerhalb der Grabenkarte Pozières");
             return;
         }
@@ -208,11 +209,12 @@ internal sealed partial class Landscape
         foreach (var breaches in new[] { lost, map.Board.Trenches.Except(lost).ToHashSet(), new HashSet<Cell>() })
         {
             UpdateBanks(breaches);
-            foreach (float span in new[]{2f,6f,12f})
+            foreach (float span in new[]{2f,6f,9f,10f,12f,19f,10f})
             {
                 Detail(span);
                 foreach (var (prefix,meshes,batches) in scenery)
-                    if (batches.Any(b=>b.Mesh!=meshes[(int)FigureMesh.Detail(span)]))
+                    if (batches.Any(b=>b.Mesh!=meshes[(int)(Landmark(prefix) ?
+                        FigureMesh.LandmarkDetail(span) : FigureMesh.Detail(span))]))
                         throw new Exception($"Falsche Detailstufe bei {prefix}");
                 foreach (var (cell,group) in parts)
                 {
@@ -234,6 +236,34 @@ internal sealed partial class Landscape
 
 public partial class Main
 {
+    private static Piece WorkSample(int id,Kind kind,Cell at,Side side) => new(id,side,kind,at,kind.Info().Health);
+
+    private BattleView CheckBuildingFlags(BattleView start,Side side)
+    {
+        var sample=new Cell(18,12);
+        var state=start;
+        troops.Reset();
+        var buildings = new[]{ WorkSample(17,Kind.Barracks,sample,side),WorkSample(18,Kind.HQ,new(16,12),side),
+            WorkSample(19,Kind.Factory,new(20,12),side) with { Opposite=new(21,13) },
+            WorkSample(20,Kind.Airfield,new(23,12),side) };
+        foreach (int percent in new[]{20,50,80,100})
+        foreach (float span in new[]{12f,6f,2f})
+        {
+            var pieces = buildings.Select(p=>p with { Health=p.Health*percent/100 }).ToArray();
+            state = side==Player ? start with { Own=pieces } : start with { Contacts=pieces };
+            troops.Update(state,true,.016f,span);
+            foreach (var building in buildings)
+            {
+                var model = troops.InspectionModel(building.Id);
+                var flag = model.GetInstanceShaderParameter("ensign");
+                if (flag.VariantType!=Variant.Type.Int || flag.AsInt32()!=(int)Location.Ensign(side) ||
+                    model.GetInstanceShaderParameter("drift").AsVector3().IsZeroApprox())
+                    throw new Exception($"Flagge von {building.Kind} für {side} bei Zoom {span} falsch");
+            }
+        }
+        return state;
+    }
+
     private async Task CheckWorks(string? output)
     {
         SetProcess(false);
@@ -245,7 +275,6 @@ public partial class Main
         landscape.CheckEquipment(view);
         var start = session.View with { Own=[], Contacts=[] };
         landscape.CheckGardens(start);
-        Piece Item(int id,Kind kind,Cell at,Side side) => new(id,side,kind,at,kind.Info().Health);
         async Task Shot(string title,Cell at,float height,float size,Vector3 offset)
         {
             if (output==null) return;
@@ -264,10 +293,10 @@ public partial class Main
         foreach (var side in Enum.GetValues<Side>())
         {
             troops.Reset();
-            var service = new[]{Item(20,Kind.Pioneer,sample,side),
-                Item(21,Kind.Infantry,new(17,12),side),
-                Item(22,Kind.Sniper,new(19,12),side),
-                Item(23,Kind.Medic,new(18,13),side)};
+            var service = new[]{WorkSample(20,Kind.Pioneer,sample,side),
+                WorkSample(21,Kind.Infantry,new(17,12),side),
+                WorkSample(22,Kind.Sniper,new(19,12),side),
+                WorkSample(23,Kind.Medic,new(18,13),side)};
             view = side==Player ? start with { Own=service } : start with { Contacts=service };
             foreach (float span in new[]{10f,5f,2f})
             {
@@ -278,25 +307,7 @@ public partial class Main
             }
             await Shot($"Sanitaeter-{side}",new(18,13),.27f,.87f,side==Side.Blue ? new(-2,3,-7) : new(-2,3,7));
             await Shot($"Zug-{side}",sample,.27f,.87f,new(3,4,7));
-            troops.Reset();
-            var buildings = new[]{ Item(17,Kind.Barracks,sample,side),Item(18,Kind.HQ,new(16,12),side),
-                Item(19,Kind.Factory,new(20,12),side) with { Opposite=new(21,13) },
-                Item(20,Kind.Airfield,new(23,12),side) };
-            foreach (int percent in new[]{20,50,80,100})
-            foreach (float span in new[]{12f,6f,2f})
-            {
-                var pieces = buildings.Select(p=>p with { Health=p.Health*percent/100 }).ToArray();
-                view = side==Player ? start with { Own=pieces } : start with { Contacts=pieces };
-                troops.Update(view,true,.016f,span);
-                foreach (var building in buildings)
-                {
-                    var model = troops.InspectionModel(building.Id);
-                    var flag = model.GetInstanceShaderParameter("ensign");
-                    if (flag.VariantType!=Variant.Type.Int || flag.AsInt32()!=(int)Location.Ensign(side) ||
-                        model.GetInstanceShaderParameter("drift").AsVector3().IsZeroApprox())
-                        throw new Exception($"Flagge von {building.Kind} für {side} bei Zoom {span} falsch");
-                }
-            }
+            view=CheckBuildingFlags(start,side);
             await Shot($"Flaggen-{side}",new(17,12),.51f,2.52f,new(2,4,8));
             await Shot($"Kaserne-{side}",sample,.41f,1.26f,new(4,4,8));
         }
@@ -315,14 +326,14 @@ public partial class Main
         {
             troops.Reset();
             Cell[] cells = [new(17,12),sample,new(19,12),new(19,13),new(18,11)];
-            view = start with { Own=cells.Select((c,i)=>Item(30+i,type,c,Player)).ToArray() };
+            view = start with { Own=cells.Select((c,i)=>WorkSample(30+i,type,c,Player)).ToArray() };
             await Shot(type.ToString(),sample,.154f,2.23f,new(4,4,8));
         }
         troops.Reset();
-        view = start with { Own=[Item(30,Kind.Balloon,sample,Player)] };
+        view = start with { Own=[WorkSample(30,Kind.Balloon,sample,Player)] };
         await Shot("Ballon",sample,2.07f,1.85f,new(1,3,8));
         troops.Reset();
-        view = start with { Own=[Item(30,Kind.Pioneer,sample,Player)] };
+        view = start with { Own=[WorkSample(30,Kind.Pioneer,sample,Player)] };
         await Shot("Pioniere",sample,.25f,.81f,new(5,3,4));
     }
 }

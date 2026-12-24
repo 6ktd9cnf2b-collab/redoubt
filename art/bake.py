@@ -32,7 +32,19 @@ def relief(name, size):
 
         return (row(iy)*(1-ty) + row(iy+1)*ty).astype(np.float32)
 
-    if name == "Timber":
+    if name == "CutSod":
+        # Undercut plates of turf, compressed clay and exposed chalk chips.
+        # Warp periodic coordinates before carving the seams between plates.
+        x = u+.017*noise(7, 9)+.004*noise(38, 42)
+        y = v+.027*noise(9, 6)+.006*noise(32, 29)
+        seam = noise(21, 33, x, y)+.34*noise(52, 74, x, y)
+        cuts = np.exp(-13*seam**2)
+        root = noise(72, 17, x, y)
+        grit = noise(174, 178)+.52*noise(376, 326)
+        h = (.28*noise(9, 14)+.46*np.tanh(seam*2.7)-.56*cuts
+             +.18*root+.097*grit+.29*np.maximum(0, grit-1.1))
+        scale = .0032
+    elif name == "Timber":
         # Long fissures bend around a pair of tight knots.
         y = v + .011*noise(4, 8) + .002*noise(8, 39)
         knots = 0
@@ -209,5 +221,5 @@ def bake(name, size):
 
 if __name__ == "__main__":
     for tile, width in [('Linen',512), ('Timber',1024), ('Loam',1024),
-                        ('Bark',1024), ('Sward',1024), ('Planks',1024)]:
+                        ('Bark',1024), ('Sward',1024), ('Planks',1024), ('CutSod',1024)]:
         bake(tile, width)

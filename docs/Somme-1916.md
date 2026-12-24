@@ -170,6 +170,41 @@ Punkte, der Auftrag nach Verlusten und die Aufstellung der drei Züge im Heft
 liegen in den [Aufgabendefinitionen](../Core/Exercises.cs). In der
 Kampagne startet jede Seite mit der regulären Aufstellung der freien Übung.
 
+### Geländevergleich für die drei Blickpunkte
+
+**Belegt.** Auf [Negativ 464, 29. Juni](https://www.pals.org.uk/popups/aerial4.htm)
+liegen zwischen den gezackten Linien ungleich verteilte, teils eng
+benachbarte Einschläge. Helle Auswürfe wechseln mit dunkleren Streifen.
+Die Bildunterschrift ordnet den Ausschnitt Mark und Matthew zu. Eine
+Farbe oder Bodenfeuchte lässt sich aus dem Grauwert allein nicht ableiten.
+Die Reihenfolge John, Luke, Mark, Matthew von Nord nach Süd ergibt sich aus
+[Jackson, Karte 7.20 Uhr, Quadrate 23 und 29](https://pals.org.uk/map0720.htm)
+und [Hébuterne 57D NE 3/4, Stand 16. Oktober, westlich von 29](https://www.pals.org.uk/popups/serre.htm).
+Die auf dem späteren Blatt ergänzten Friedhofswege fehlen im Spiel.
+Das [Tagebuch vom 1. Juli, erster Absatz](https://pals.org.uk/pals_diary.htm)
+grenzt die Bereitstellung zwischen Mark und Matthew ein. [Rickman,
+Absätze zu X Company und 7.20 Uhr](https://www.pals.org.uk/rickman.htm)
+nennt beschädigte Abschnitte und das Vorgehen ins Vorfeld. Das erklärt
+die offene Fläche vor der ersten Linie. Die Angriffszeit 7.30 Uhr im
+Tagebuch bezieht sich auf den befohlenen Angriff.
+
+**Rekonstruktion.** [Masefield, S. 32–33, Absätze zum Geländerand und
+zur hellen Brustwehr](https://www.gutenberg.org/cache/epub/20616/pg20616-images.html)
+und [Jackson, Weg durch den Park zum Railway Hollow Cemetery](https://www.pals.org.uk/visit.htm)
+begründen den Wechsel von der Senke zum offenen, zerschossenen Hang.
+Kühler feuchter Lehm am Tiefpunkt, trockene Schollen, Grasinseln und die
+Verteilung der Kreide an der Schulter sind bildliche Annäherungen.
+Die genaue Höhe, Baumart und Zahl abgebrochener Äste bleiben offen.
+
+**Spielbarkeit.** Das Raster dreht und verdichtet die schräge Linie.
+Die vier unterschiedlichen Kronenumrisse und die Aussparungen an den
+Leitern erleichtern die Orientierung aus beiden Richtungen. Der Zugang zu
+B gehört zur Grabenherrschaft. Die zusätzliche Kante der Übung Mulde
+bleibt dort aus. Jenseits des Spielrandes läuft nur die Landschaft aus.
+Der Hintergrund rekonstruiert weder weitere Stellungen noch das Dorf.
+Alle Entwürfe sind eigenständig. Die historischen Bilder dienen nur
+dem Vergleich.
+
 ### Zugbuch und Gefechtsbild am Hang
 
 Der [Eintrag des 11th East Lancashire Regiment vom 1. Juli](https://pals.org.uk/pals_diary.htm)

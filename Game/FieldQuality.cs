@@ -19,7 +19,7 @@ internal sealed class FieldQuality
         skip=5;
     }
 
-    internal void Measure(double milliseconds,int fps,bool moving)
+    internal void Measure(double milliseconds,int fps,bool moving,bool composite)
     {
         if (skip>0) { skip--; return; }
         if (!double.IsFinite(milliseconds) || milliseconds<=0 || fps is not (30 or 40 or 60)) return;
@@ -28,7 +28,11 @@ internal sealed class FieldQuality
         double load=total*fps/(1000*count);
         total=0;
         count=0;
-        if (load>.72)
+        // Discarding the light exposures redraws the entire horizon. A
+        // settled composite needs no reserve for a changing projection.
+        // Still leave 16% for the native canvas and frame-to-frame variation.
+        double limit=composite && !moving ? .84 : .72;
+        if (load>limit)
         {
             spare=0;
             if (!Reduced) Reduced=true;

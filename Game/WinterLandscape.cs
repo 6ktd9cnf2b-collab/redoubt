@@ -245,6 +245,7 @@ internal sealed partial class Landscape
             winterSky.FogDepthBegin = 45-6*strength;
             winterSky.FogDepthEnd = 73-12*strength;
             winterSky.FogDensity = .17f+.29f*strength;
+            BackgroundFog(winterSky);
         }
         if (strength<=0) return false;
         snow.SetShaderParameter("anchor",new Vector2(centre.X,centre.Z));

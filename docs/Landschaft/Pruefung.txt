@@ -1,0 +1,373 @@
+Apple M2 Pro · macOS arm64 · Godot 4.8 .NET · Forward+ und Metal für die Bildtests
+
+pakettest · Offizieller Export ohne Fenster
+BODENKLÄNGE OK
+BEFEHLSRUFE OK
+PAKETTEST OK
+
+walzentest · Offizieller Export ohne Fenster
+BEFEHLE OK · Beaumont-Hamel · Blue
+BEFEHLE OK · Pozières · Blue
+BEFEHLE OK · Uschok-Pass · Blue
+BEFEHLE OK · Beaumont-Hamel · Gold
+BEFEHLE OK · Pozières · Gold
+BEFEHLE OK · Uschok-Pass · Gold
+BATTERIEN OK · B1, B2, B0, Planung, Fabrik, Zusammenführung, Ballon
+WALZENTEST OK · (1280, 800) · Minimized · headless
+
+gefechtstest · Offizieller Export ohne Fenster
+GEFECHTE OK
+
+feld1 · Fensterlose Metal-Testvorlage
+BILDPRÜFUNG headless · (3456, 2168)
+BILDAUSGABE Windowed (3456, 2168)
+TRUPPSYMBOLE OK
+FIGUREN OK
+WINTERTRUPPEN UND GEBIRGSKANONE OK
+STELLUNGEN UND BALLONE OK
+FLUGMODELLE UND BEFESTIGUNGEN OK
+GEBÄUDE UND RUINEN OK
+BLENDER-MODELLE UND MATERIALIEN OK
+BODENSPUREN OK
+FELD Gefecht (0, 0), (3456, 1984), RGB 0,6561, Rand 0,1050, erstes Bild 0,6561
+FELD Fahrt (0, 0), (3456, 1984), RGB 0,6561, Rand 0,1050, erstes Bild 0,4432
+FELD Eingeklappt (0, 0), (3456, 1984), RGB 0,7464, Rand 0,2467, erstes Bild 0,5414
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,6561, Rand 0,1050, erstes Bild 0,4432
+FELD Nah (0, 0), (3456, 2144), RGB 0,4621, Rand 0,3634, erstes Bild 0,4622
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,6346, Rand 0,0983, erstes Bild 2,2167
+SPIELFELD OK
+BILDAUSGABE Windowed (3456, 2168)
+
+feld2 · Fensterlose Metal-Testvorlage
+BILDPRÜFUNG headless · (3456, 2168)
+BILDAUSGABE Windowed (3456, 2168)
+TRUPPSYMBOLE OK
+FIGUREN OK
+WINTERTRUPPEN UND GEBIRGSKANONE OK
+STELLUNGEN UND BALLONE OK
+FLUGMODELLE UND BEFESTIGUNGEN OK
+GEBÄUDE UND RUINEN OK
+BLENDER-MODELLE UND MATERIALIEN OK
+BODENSPUREN OK
+FELD Gefecht (0, 0), (3456, 1984), RGB 0,6554, Rand 0,1050, erstes Bild 0,6554
+FELD Fahrt (0, 0), (3456, 1984), RGB 0,6555, Rand 0,1050, erstes Bild 0,4426
+FELD Eingeklappt (0, 0), (3456, 1984), RGB 0,7454, Rand 0,2468, erstes Bild 0,5403
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,6555, Rand 0,1050, erstes Bild 0,4426
+FELD Nah (0, 0), (3456, 2144), RGB 0,4621, Rand 0,3635, erstes Bild 0,4623
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,6334, Rand 0,0983, erstes Bild 2,2241
+SPIELFELD OK
+BILDAUSGABE Windowed (3456, 2168)
+
+zoom · Fensterlose Metal-Testvorlage
+BILDPRÜFUNG headless · (1440, 900)
+BILDAUSGABE Windowed (1440, 900)
+TRUPPSYMBOLE OK
+FIGUREN OK
+WINTERTRUPPEN UND GEBIRGSKANONE OK
+STELLUNGEN UND BALLONE OK
+FLUGMODELLE UND BEFESTIGUNGEN OK
+GEBÄUDE UND RUINEN OK
+BLENDER-MODELLE UND MATERIALIEN OK
+BODENSPUREN OK
+ZOOMFAHRT Beaumont-Hamel bei 3,8, RMS am Wechsel 22,6298, Median 22,5449, Maximum 23,4249
+ZOOMFAHRT Beaumont-Hamel bei 10, RMS am Wechsel 12,3460, Median 12,2849, Maximum 12,6705
+ZOOMFAHRT Beaumont-Hamel bei 25, RMS am Wechsel 7,9239, Median 7,9239, Maximum 7,9402
+
+rand · Fensterlose Metal-Testvorlage
+GRABENAUSSTATTUNG OK · 101 Felder, 34 Leitern
+GRAS OK · 41321 Büschel bis 18,8 cm, 5226 mit Ähren bis 24,8 cm, 57116 zusätzliche Pflanzen (0 bei C)
+GEBÄUDEFLAGGEN OK · Serre Blue
+RAND OK Serre Blue
+GRABENAUSSTATTUNG OK · 101 Felder, 34 Leitern
+GRAS OK · 41321 Büschel bis 18,8 cm, 5226 mit Ähren bis 24,8 cm, 57116 zusätzliche Pflanzen (0 bei C)
+GEBÄUDEFLAGGEN OK · Serre Gold
+RAND OK Serre Gold
+GEBÄUDEFLAGGEN OK · Longueval Blue
+RAND OK Longueval Blue
+GEBÄUDEFLAGGEN OK · Longueval Gold
+RAND OK Longueval Gold
+GEBÄUDEFLAGGEN OK · Beaumont Blue
+RAND OK Beaumont Blue
+GEBÄUDEFLAGGEN OK · Beaumont Gold
+RAND OK Beaumont Gold
+GEBÄUDEFLAGGEN OK · Pozieres Blue
+RAND OK Pozieres Blue
+GEBÄUDEFLAGGEN OK · Pozieres Gold
+RAND OK Pozieres Gold
+GEBÄUDEFLAGGEN OK · Lochnagar Blue
+RAND OK Lochnagar Blue
+GEBÄUDEFLAGGEN OK · Lochnagar Gold
+RAND OK Lochnagar Gold
+GEBÄUDEFLAGGEN OK · Uschok Blue
+RAND OK Uschok Blue
+GEBÄUDEFLAGGEN OK · Uschok Gold
+RAND OK Uschok Gold
+GEBÄUDEFLAGGEN OK · Verdun Blue
+RAND OK Verdun Blue
+GEBÄUDEFLAGGEN OK · Verdun Gold
+RAND OK Verdun Gold
+LANDKARTEN OK
+
+qualitaet · Fensterlose Metal-Testvorlage
+QUALITÄT Blue 2 8/12 · RGB 2,041, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 3,413, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,051, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+QUALITÄT Gold 2 8/12 · RGB 2,010, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 3,452, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,036, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold
+QUALITÄT Blue 2 8/12 · RGB 1,479, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 2,605, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,041, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+QUALITÄT Gold 2 8/12 · RGB 1,462, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,622, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,029, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold
+QUALITÄT Blue 2 8/12 · RGB 1,721, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 2,800, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,132, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+QUALITÄT Gold 2 8/12 · RGB 1,572, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,813, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,139, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold
+QUALITÄT Blue 2 8/12 · RGB 1,313, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,814, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,062, 35292 HUD-Punkte identisch
+QUALITÄT OK Longueval Blue
+QUALITÄT Gold 2 8/12 · RGB 1,474, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,694, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,039, 35292 HUD-Punkte identisch
+QUALITÄT OK Longueval Gold
+QUALITÄT Blue 2 8/12 · RGB 1,623, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,950, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,979, 35292 HUD-Punkte identisch
+QUALITÄT OK Beaumont-Hamel Blue
+QUALITÄT Gold 2 8/12 · RGB 1,637, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,009, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,924, 35292 HUD-Punkte identisch
+QUALITÄT OK Beaumont-Hamel Gold
+QUALITÄT Blue 2 8/12 · RGB 1,056, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,959, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 0,886, 35292 HUD-Punkte identisch
+QUALITÄT OK Pozières Blue
+QUALITÄT Gold 2 8/12 · RGB 1,138, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,966, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 0,854, 35292 HUD-Punkte identisch
+QUALITÄT OK Pozières Gold
+QUALITÄT Blue 2 8/12 · RGB 2,281, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,710, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,016, 35292 HUD-Punkte identisch
+QUALITÄT OK La Boisselle Blue
+QUALITÄT Gold 2 8/12 · RGB 1,986, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 1,811, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,020, 35292 HUD-Punkte identisch
+QUALITÄT OK La Boisselle Gold
+QUALITÄT Blue 2 8/12 · RGB 0,464, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 1,212, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,292, 35292 HUD-Punkte identisch
+QUALITÄT OK Uschok-Pass Blue
+QUALITÄT Gold 2 8/12 · RGB 1,218, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,283, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,246, 35292 HUD-Punkte identisch
+QUALITÄT OK Uschok-Pass Gold
+QUALITÄT Blue 2 8/12 · RGB 1,590, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 2,749, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,213, 35292 HUD-Punkte identisch
+QUALITÄT OK Verdun Blue
+QUALITÄT Gold 2 8/12 · RGB 1,155, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 2,779, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,414, 35292 HUD-Punkte identisch
+QUALITÄT OK Verdun Gold
+LANDKARTEN OK
+
+serie · Fensterlose Metal-Testvorlage
+BILDPRÜFUNG headless · (3456, 2168)
+BILDAUSGABE Windowed (3456, 2168)
+TRUPPSYMBOLE OK
+FIGUREN OK
+WINTERTRUPPEN UND GEBIRGSKANONE OK
+STELLUNGEN UND BALLONE OK
+FLUGMODELLE UND BEFESTIGUNGEN OK
+GEBÄUDE UND RUINEN OK
+BLENDER-MODELLE UND MATERIALIEN OK
+BODENSPUREN OK
+QUALITÄT Blue 2 8/12 · RGB 2,867, 35292 HUD-Punkte identisch
+QUALITÄT Blue 2 6/12 · RGB 3,321, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 4,442, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 6/12 · RGB 6,090, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,084, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 6/12 · RGB 1,261, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+BILDAUSGABE Windowed (3456, 2168)
+
+serieGold · Fensterlose Metal-Testvorlage
+BILDPRÜFUNG headless · (3456, 2168)
+BILDAUSGABE Windowed (3456, 2168)
+TRUPPSYMBOLE OK
+FIGUREN OK
+WINTERTRUPPEN UND GEBIRGSKANONE OK
+STELLUNGEN UND BALLONE OK
+FLUGMODELLE UND BEFESTIGUNGEN OK
+GEBÄUDE UND RUINEN OK
+BLENDER-MODELLE UND MATERIALIEN OK
+BODENSPUREN OK
+QUALITÄT Gold 2 8/12 · RGB 2,686, 35292 HUD-Punkte identisch
+QUALITÄT Gold 2 6/12 · RGB 3,071, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 4,373, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 6/12 · RGB 5,999, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,060, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 6/12 · RGB 1,248, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold
+BILDAUSGABE Windowed (3456, 2168)
+
+uebung · Fensterlose Metal-Testvorlage
+BLENDER-MODELLE UND MATERIALIEN OK
+GRAS OK · 38954 Büschel bis 19,2 cm, 4618 mit Ähren bis 24,2 cm, 182 zusätzliche Pflanzen (0 bei C)
+HÖHENPROFIL OK La Boisselle · 13680 Feldmitten, 2340 Bauecken
+FELDWAHL UND WEG OK · Blue
+GRAS OK · 38954 Büschel bis 19,2 cm, 4618 mit Ähren bis 24,2 cm, 182 zusätzliche Pflanzen (0 bei C)
+HÖHENPROFIL OK La Boisselle · 13680 Feldmitten, 2340 Bauecken
+FELDWAHL UND WEG OK · Gold
+LA BOISSELLE OK
+
+karten · Fensterlose Metal-Testvorlage
+BLENDER-MODELLE UND MATERIALIEN OK
+GRAS OK · 36164 Büschel bis 18,6 cm, 4149 mit Ähren bis 23,4 cm, 2400 zusätzliche Pflanzen (0 bei C)
+HÖHENPROFIL OK Longueval · 13680 Feldmitten, 2340 Bauecken
+FELDWAHL UND WEG OK · Blue
+GRAS OK · 36164 Büschel bis 18,6 cm, 4149 mit Ähren bis 23,4 cm, 2400 zusätzliche Pflanzen (0 bei C)
+HÖHENPROFIL OK Longueval · 13680 Feldmitten, 2340 Bauecken
+FELDWAHL UND WEG OK · Gold
+BLENDER-MODELLE UND MATERIALIEN OK
+GRAS OK · 41600 Büschel bis 18,8 cm, 5002 mit Ähren bis 24,7 cm, 57692 zusätzliche Pflanzen (0 bei C)
+HÖHENPROFIL OK Serre · 16800 Feldmitten, 2800 Bauecken
+FELDWAHL UND WEG OK · Blue
+GRAS OK · 41600 Büschel bis 18,8 cm, 5002 mit Ähren bis 24,7 cm, 57692 zusätzliche Pflanzen (0 bei C)
+HÖHENPROFIL OK Serre · 16800 Feldmitten, 2800 Bauecken
+FELDWAHL UND WEG OK · Gold
+ÜBUNGSKARTEN OK
+
+ebenen · Fensterlose Metal-Testvorlage
+EBENEN OK · Verbindung-Blue
+EBENEN OK · Verbindung-Gold
+EBENEN OK · Mulde-Blue
+EBENEN OK · Mulde-Gold
+EBENEN OK · Serre-Blue
+EBENEN OK · Serre-Gold
+EBENEN OK · Longueval-Blue
+EBENEN OK · Longueval-Gold
+EBENEN OK · Beaumont-Blue
+EBENEN OK · Beaumont-Gold
+EBENEN OK · Pozieres-Blue
+EBENEN OK · Pozieres-Gold
+EBENEN OK · Lochnagar-Blue
+EBENEN OK · Lochnagar-Gold
+EBENEN OK · Uschok-Blue
+EBENEN OK · Uschok-Gold
+EBENEN OK · Verdun-Blue
+EBENEN OK · Verdun-Gold
+LANDKARTEN OK
+
+landkarten · Fensterlose Metal-Testvorlage
+LANDKARTEN OK
+
+muster · Fensterlose Metal-Testvorlage
+MUSTERKARTE OK
+
+hang · Fensterlose Metal-Testvorlage
+HANG Blue-10-frei · (39,18) · 94 · (1408, 880) · 10
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Blue-10-Zug · (39,18) · 94 · (1408, 880) · 10
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Blue-2-frei · (39,18) · 94 · (1408, 880) · 2
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Blue-2-Zug · (39,18) · 94 · (1408, 880) · 2
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Blue-0-frei · (39,18) · 94 · (1408, 880) · 65,12012
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Blue-0-Zug · (39,18) · 94 · (1408, 880) · 65,12012
+TREFFER Blue · (30,17) · 106 · 1/1/4
+HANG Gold-10-frei · (43,20) · 94 · (1408, 880) · 10
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANG Gold-10-Zug · (43,20) · 94 · (1408, 880) · 10
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANG Gold-2-frei · (43,20) · 94 · (1408, 880) · 2
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANG Gold-2-Zug · (43,20) · 94 · (1408, 880) · 2
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANG Gold-0-frei · (43,20) · 94 · (1408, 880) · 65,12012
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANG Gold-0-Zug · (43,20) · 94 · (1408, 880) · 65,12012
+TREFFER Gold · (52,19) · 106 · 1/1/4
+HANGTEST OK · (1024, 640) · Windowed
+
+ausstattung · Fensterlose Metal-Testvorlage
+BILDPRÜFUNG headless · (1440, 900)
+BILDAUSGABE Windowed (1440, 900)
+TRUPPSYMBOLE OK
+FIGUREN OK
+WINTERTRUPPEN UND GEBIRGSKANONE OK
+STELLUNGEN UND BALLONE OK
+FLUGMODELLE UND BEFESTIGUNGEN OK
+GEBÄUDE UND RUINEN OK
+BLENDER-MODELLE UND MATERIALIEN OK
+BODENSPUREN OK
+GRAS OK · 27079 Büschel bis 18,4 cm, 2694 mit Ähren bis 23,1 cm, 33256 zusätzliche Pflanzen (1059 bei C)
+HÖHENPROFIL OK Pozières · 12160 Feldmitten, 2080 Bauecken
+GRABENAUSSTATTUNG OK · 85 Felder, 30 Leitern
+AUSHUB OK · Spoil0L · 45 Gruppen
+AUSHUB OK · Spoil1L · 45 Gruppen
+AUSHUB OK · Spoil2L · 44 Gruppen
+GARTENMAUERN UND TRÜMMER OK · 378 Gruppen einschließlich Aushub
+GEBÄUDEFLAGGEN OK · Pozières
+BILDAUSGABE Windowed (1440, 900)
+
+blick · Fensterlose Metal-Testvorlage
+LANDKARTEN OK
+
+Kartenprofile und Übung Mulde · Ausgabe wie im Ausgangsstand
+Kartenprofile, Freiflächen und unveränderter Gefechtsverlauf geprüft
+MULDE Blue Wahl Hang · Sicht ab – · Plan/Ist 31/31 · offen 9
+MULDE Blue Wahl Hang · Sicht ab 4 · Plan/Ist 31/31 · offen 9
+MULDE Blue Wahl Mulde · Sicht ab – · Plan/Ist 82/82 · offen 4
+MULDE Blue Wahl Mulde · Sicht ab 60 · Plan/Ist 82/82 · offen 4
+MULDE Blue KI Mulde · Sicht ab – · Plan/Ist 82/82 · offen 4
+MULDE Blue KI Mulde · Sicht ab 60 · Plan/Ist 82/82 · offen 4
+MULDE Gold Wahl Hang · Sicht ab – · Plan/Ist 31/31 · offen 9
+MULDE Gold Wahl Hang · Sicht ab 4 · Plan/Ist 31/31 · offen 9
+MULDE Gold Wahl Mulde · Sicht ab – · Plan/Ist 82/82 · offen 4
+MULDE Gold Wahl Mulde · Sicht ab 60 · Plan/Ist 82/82 · offen 4
+MULDE Gold KI Mulde · Sicht ab – · Plan/Ist 82/82 · offen 4
+MULDE Gold KI Mulde · Sicht ab 60 · Plan/Ist 82/82 · offen 4
+
+Weitere Kontrollen
+
+landkarten · 48 von 48 Prüfungen · LANDKARTEN OK
+landkarten2 · 48 von 48 Prüfungen · LANDKARTEN OK
+ebenen · 18 von 18 Prüfungen · LANDKARTEN OK
+ebenen3 · 18 von 18 Prüfungen · LANDKARTEN OK
+
+Vergleich der Fronttests · Karte, Graben, Anfang, Ende, Trupps, sichtbar, Bilder, Startwert
+Beaumont-Hamel · B · 781 · 813 · 46 · 15 · 480 · 1916
+Pozières · A · 771 · 803 · 46 · 15 · 480 · 1916
+
+Bytegleiche Ausgaben vor und nach der Änderung · Zeilen · SHA-256
+--landkarten · 1 · 0897ffc4e8c32083a6ffc67108b15e32f3f499a0a1e64a1ffea9547f4bf4943c
+--mulde · 12 · dd0acf243b2fd5814cf1fa96d6a1b8ea57e89d0c00973d546ef383936a8ee858
+--mit-spielen · 406 · 69d1746afe31485ccae98c0b6d2ee3e9ec47dc049d57c1ef0f0054f5d5199962
+
+Übereinstimmende Dateien in Testkopie und regulärem Export · SHA-256
+Redoubt.pck · 05c1a44c4dd82f1a79970cbbcb65e9107951e0339eff5226ff11e5ac430fc00f
+data_Redoubt_macos_arm64/Redoubt.dll · e7e634b90d28a3d479e1e5499205511d3a6ee90ec03844c91ff2cbaa4cf29b8b
+
+Anzeigewechsel im signierten Export mit Ton · --anzeigetest
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+ANZEIGE Windowed (1024, 640) · MSAA Msaa2X, Bildschirm-AA Disabled, 3D-Faktor 1
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+LEERLAUF UND BEWEGUNG OK
+ANZEIGE Windowed (1024, 640) · MSAA Msaa2X, Bildschirm-AA Disabled, 3D-Faktor 1
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+ANZEIGE OK

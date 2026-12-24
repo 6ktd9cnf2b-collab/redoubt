@@ -58,7 +58,8 @@ public partial class Main
                     from state in new[] {"","Ruin"}
                     select $"{kind}{side}{state}{{0}}")
             .Concat(Enumerable.Range(0,16).SelectMany(i=>new[]{"Wire"+i+"L{0}","Sandbags"+i+"L{0}"}))
-            .Concat(Enumerable.Range(0,9).Select(i=>"Tree"+i+"L{0}"))
+            .Concat(Enumerable.Range(0,14).Select(i=>"Tree"+i+"L{0}"))
+            .Append("RushL{0}")
             .Concat(Enumerable.Range(0,3).Select(i=>"Fleury"+i+"L{0}"))
             .Concat(Enumerable.Range(0,5).Select(i=>"Rim"+i+"L{0}"))
             .Append("ScrubL{0}")
@@ -77,6 +78,7 @@ public partial class Main
                 previous = count;
             }
         }
+        Check("Hinterland");
         foreach (string name in new[]{"Turf","Blades","Ears","BentGrass","MeadowFlower","Flint","Bowl0","Bowl1","Bowl2","Bowl3","Bowl4","Clod","Splinter","BrickChip","Tracer"})
             Check(name);
         foreach (var kind in Troops.BurstKinds)
@@ -97,7 +99,7 @@ public partial class Main
             }
         }
         Check("Snowflake");
-        foreach (string name in new[]{"FortStone","Loam","Timber","Linen","Sward","Bark","Planks","Drift","Slate"})
+        foreach (string name in new[]{"FortStone","Loam","CutSod","Timber","Linen","Sward","Bark","Planks","Drift","Slate"})
         {
             using var image = Workshop.Bake(name).GetImage();
             int width = name=="Linen" ? 512 : 1024;

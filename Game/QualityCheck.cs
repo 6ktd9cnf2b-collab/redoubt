@@ -4,6 +4,16 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 
+internal sealed partial class Landscape
+{
+    internal void CheckDistantRims(bool visible)
+    {
+        if (distantRims==null || distantRims.Visible!=visible || newRims.Visible!=visible ||
+            localRims!.Visible || buried!=(visible ? 0 : 1))
+            throw new Exception("Falsche Fernstufe der Trichterränder");
+    }
+}
+
 internal sealed partial class Troops
 {
     internal bool OnlyObserved(BattleView state) =>
@@ -15,9 +25,9 @@ public partial class Main
     private static void CheckFeedback()
     {
         var control=new FieldQuality();
-        void Feed(double cost,int frames)
+        void Feed(double cost,int frames,bool composite=false)
         {
-            for (int i=0;i<frames;i++) control.Measure(cost,60,false);
+            for (int i=0;i<frames;i++) control.Measure(cost,60,false,composite);
         }
         Feed(double.NaN,16);
         Feed(38,5);
@@ -25,7 +35,9 @@ public partial class Main
         Feed(38,5);
         Feed(10,8);
         if (control.Reduced) throw new Exception("Einmalige Aufnahme als Dauerlast gewertet");
-        Feed(22,8);
+        Feed(13,24,true);
+        if (control.Reduced) throw new Exception("Ruhende Übersicht trotz GPU-Reserve verworfen");
+        Feed(16,8,true);
         if (!control.Reduced || control.Scale!=FieldQuality.Native)
             throw new Exception("Ferne Details müssen zuerst weichen");
         Feed(22,48);
@@ -34,6 +46,9 @@ public partial class Main
         Feed(4,720);
         if (control.Reduced || control.Scale!=FieldQuality.Native)
             throw new Exception("Detailstufen kehren nicht zurück");
+        control=new FieldQuality();
+        Feed(13,8);
+        if (!control.Reduced) throw new Exception("Reserve der Übersicht außerhalb der Übersicht");
     }
 
     internal void CheckProjection()
@@ -82,6 +97,7 @@ public partial class Main
         {
             Resume();
             if (Player==Redoubt.Side.Gold && yaw==InitialYaw) RotateMap(Mathf.Pi);
+            var sun=GetChildren().OfType<DirectionalLight3D>().Single();
             foreach (float span in new[]{2f,10f,overview})
             {
                 Center(Location.Zones[Location.Zones.Count/2].Cell);
@@ -92,12 +108,18 @@ public partial class Main
                 string label=span==overview ? "Karte" : span.ToString();
                 testScale=FieldQuality.Native;
                 await Draw(16);
+                if (!sun.ShadowEnabled || sun.ShadowOpacity!=1)
+                    throw new Exception($"Schatten bei {span} nicht wiederhergestellt");
+                if (Location.IsVerdun && span==overview) landscape.CheckDistantRims(true);
                 using var original=Capture(label+"-nativ");
                 var area=window.GetFinalTransform()*hud.GetGlobalTransformWithCanvas()*RenderArea;
                 async Task Compare(int level,string suffix)
                 {
                     testScale=level;
                     await Draw(44);
+                    if (span>=Overview.MinimumSpan && sun.ShadowEnabled || span<=10 && !sun.ShadowEnabled)
+                        throw new Exception($"Falsche Schattenstufe bei {span}");
+                    if (Location.IsVerdun && span==overview) landscape.CheckDistantRims(false);
                     using var reduced=Capture(label+suffix);
                     int n=0,controls=0;
                     double error=0;

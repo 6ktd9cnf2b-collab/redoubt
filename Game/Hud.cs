@@ -4,6 +4,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+// Keep the same font resources across battles. A resize between the lobby
+// and the field releases Godot's previous glyph cache on the main thread.
+// The outgoing game's fonts must not be finalized during that handover.
+internal sealed class FieldFonts
+{
+    internal readonly Font Interface=new FontVariation { BaseFont=ThemeDB.FallbackFont,VariationEmbolden=-.14f };
+    internal readonly Font Platoon=new FontVariation { BaseFont=ThemeDB.FallbackFont,VariationEmbolden=-.32f };
+    internal readonly Font Display=new SystemFont { FontNames=["Iowan Old Style","Georgia","Times"] };
+}
+
 public partial class Main
 {
     private bool PracticeObjectives => Practice && Location.TrenchVictory;
@@ -11,7 +21,10 @@ public partial class Main
     private float Header => FireDrill || HollowDrill || LinkDrill ? 134 : Exercise!=null ? 118 : Stage!=null || FrontMode || Location.IsJournal ? 104 : 62;
     private const float Deck = 94;
     private float DeckTop => Size.Y-Deck;
-    private readonly FontVariation interfaceFont = new() { VariationEmbolden = -.14f };
+    internal FieldFonts Fonts { get; init; } = null!;
+    private Font interfaceFont => Fonts.Interface;
+    private Font platoonFont => Fonts.Platoon;
+    private Font displayType => Fonts.Display;
     private static readonly Color Ink = new("151e20");
     private static readonly Color Brass = new("e8bd78");
     private static readonly Color Ivory = new("f4eddc");
@@ -36,7 +49,6 @@ public partial class Main
     private Rect2 DeckButton(float x,float width) => new(x-(SquadStrip ? 9 : 0),
         CardDeckTop+(TrainingAnchor()!=null ? 3 : SquadStrip ? 38 : 28),width,22);
 
-    private readonly FontVariation platoonFont = new() { VariationEmbolden = -.32f };
     private void PlatoonText(string text,float x,float y,int size,Color color,bool center=false,float maxWidth=-1)
     {
         if (center) x-=platoonFont.GetStringSize(text,fontSize:size).X/2;
@@ -119,16 +131,17 @@ public partial class Main
         int w = board.Width + 2 * border, h = board.Height + 2 * border;
         if (fogView == null || !ReferenceEquals(fogView, view) && !view.SameObservers(fogView))
         {
-            Color distant = new("181e1c"), hidden = new("11202773");
+            Color distant = new("181e1c00"), hidden = new("11202773");
             if (fog == null)
             {
-                // Only the outside apron fades into the environment.
+                // Preserve the full visibility mask through the outermost
+                // tile. Beyond it the terrain itself fades to the horizon.
                 using var background = Image.CreateEmpty(w,h,false,Image.Format.Rgba8);
                 background.Fill(distant);
-                for (int ring=4; ring>=0; ring--)
+                for (int ring=border-1; ring>=0; ring--)
                 {
                     var area = new Rect2I(border-ring,border-ring,board.Width+2*ring,board.Height+2*ring);
-                    background.FillRect(area,hidden.Lerp(distant,Mathf.SmoothStep(0,5,ring)));
+                    background.FillRect(area,hidden.Lerp(distant,Mathf.SmoothStep(1,border-1,ring)));
                 }
                 fogPixels = background.GetData();
                 visibility = new bool[board.Width*board.Height];

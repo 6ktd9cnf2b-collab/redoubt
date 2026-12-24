@@ -50,7 +50,8 @@ internal sealed class Overview
     // The ordinary camera sees all layers. Only the settled view restricts
     // it to layer 1. Layers 2 and 4 correspond to Weather.gdshaderinc.
     private const uint Live=1, Shade=2, Sun=4;
-    internal const uint TerrainLayers=Live|Shade|Sun;
+    internal const uint StaticLayers=Shade|Sun;
+    internal const uint TerrainLayers=Live|StaticLayers;
     private const int Settle=3;
     private readonly Landscape landscape;
     private readonly SubViewport field;
@@ -215,7 +216,7 @@ internal sealed class Overview
                         break;
                     }
             if (last[i]==visible) continue;
-            node.Layers=visible ? TerrainLayers : Shade|Sun;
+            node.Layers=visible ? TerrainLayers : StaticLayers;
             last[i]=visible;
         }
         using var img=Image.CreateFromData(w,h,false,Image.Format.R8,active);

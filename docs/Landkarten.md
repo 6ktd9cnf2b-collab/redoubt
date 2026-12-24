@@ -1,5 +1,145 @@
 # Landkarten gestalten und vergleichen
 
+## Serre im Spielzoom
+
+[Auftrag #286](https://github.com/dr-dimitri/redoubt/issues/286) ·
+[Quellen und Rekonstruktion](Somme-1916.md#serre-und-railway-hollow--1-juli-1916-morgens) ·
+[Modelle und Rechte](Gelaende.md#gehölze-grasnarbe-und-hinterland) ·
+[Messungen in Verdun](Abnahme.md#landschaften-in-serre-und-verdun)
+
+Am Morgen des 1. Juli 1916 blickt man vom westlichen Weg durch die
+Gehölzlücken zur britischen Front. Dahinter wechselt die feuchtere
+Grasnarbe zu einer offenen Steigung mit hellen Abbrüchen und dunklen
+Einschlägen. Der kurze, mit Holz verkleidete Graben B liegt bei (41,19).
+Das Dorf Serre bleibt außerhalb des Bildes. Die höhere Geländekante bei
+(22,16) gilt weiterhin nur in der Übung „Mulde“.
+
+| Blick durch die Gehölze vor der Änderung | Derselbe Blick bei Zoom 10 nach der Änderung |
+| --- | --- |
+| ![Luke und Mark vor der Änderung](Landschaft/vorher/Gehoelze-Blue-10-Feld.webp) | ![Freier Durchgang zwischen Luke und Mark](Landschaft/nachher/Gehoelze-Blue-10-Feld.webp) |
+
+Die vier Formen helfen beim Orientieren. Die Größe einzelner Bäume und
+die genaue Lage einer Kronenlücke sind gestalterische Entscheidungen.
+Im Norden stehen die hohen Stämme von John
+([vorher](Landschaft/vorher/John-Blue-10-Feld.webp) · [nachher](Landschaft/nachher/John-Blue-10-Feld.webp)).
+Im Bild oben stehen links die breiten Kronen von Luke, rechts die lichten
+Gabeln von Mark. Das niedrigere Gehölz Matthew liegt am abknickenden
+Südweg ([vorher](Landschaft/vorher/Matthew-Blue-10-Feld.webp) · [nachher](Landschaft/nachher/Matthew-Blue-10-Feld.webp)).
+Am [westlichen Rand](Landschaft/nachher/Grenze-Blue-10-Feld.webp) bleibt
+die Grenze als feine Linie sichtbar. Im [Ausgangsbild](Landschaft/vorher/Grenze-Blue-10-Feld.webp)
+endet die dichte Bodenfläche hinter dem Hauptquartier.
+
+### 48 Bildpaare
+
+[Ausgangsstand mit Aufnahmefunktion](https://github.com/dr-dimitri/redoubt/commit/0c2fdeb774dae200b1cd74b9f5e2c9802ae26ef8315d098c24f4832735ceeedd)
+und [neuer Stand](https://github.com/dr-dimitri/redoubt/commit/7c0c8bb9096ffa9c8a525f8abaa106562c06164d2d1bb384c36a980b35c83eae)
+verwenden dieselbe freie Übung mit Grabenherrschaft,
+Unterstützung, Startwert 1916 und Schritt 0. Jede Seite hat ein
+Hauptquartier und drei Züge zu zwölf Trupps. Das gegnerische Hauptquartier
+ist bekannt. Es gibt keine Marschbefehle. Die Zeit steht während der
+Aufnahme still. Das Morgenlicht fällt in beiden Fassungen von Osten ein.
+Für den flacheren Einfall ändert sich die X-Drehung von −28° auf −24°,
+die Y-Drehung bleibt bei 77°. Die Lichtenergie steigt von 2,08 auf 2,82,
+das Umgebungslicht sinkt von 0,64 auf 0,54. Der [Lichtaufbau](../Game/Main.cs)
+gehört zum Bildvergleich.
+
+| Blick | Feldmitte | Britischer Winkel in rad | Deutscher Winkel in rad | Bildhöhe der Übersicht in Feldern |
+| --- | --- | ---: | ---: | ---: |
+| Westweg über Railway Hollow | (13,17) | −1,3200 | 1,8216 | 84,22 |
+| Gehölze am Anstieg | (17,17) | −1,4900 | 1,6516 | 80,49 |
+| Zugang zu B | (41,19) | −0,1550 | 2,9866 | 63,72 |
+
+Die Übersicht zentriert die ganze Karte bei (41,5 / 19,5).
+Die [Kameradaten](Landschaft/Kameras.csv) enthalten die tatsächlichen
+Werte je Aufnahme. Bei allen 58 gemeinsamen Kameraeinstellungen stimmen
+Schritt, Blickpunkt, Winkel, Bildhöhe, Lichtprofil und Anzahl der
+Einheiten und Kontakte vor und nach der Änderung überein. „Ohne HUD“
+entfernt die Ortsnamen und die Bedienflächen. Die im 3D-Raum gezeichneten
+Truppringe bleiben erhalten.
+
+| Blick | Zoom | Britisch mit HUD | Britisch ohne HUD | Deutsch mit HUD | Deutsch ohne HUD |
+| --- | ---: | --- | --- | --- | --- |
+| Westweg | 2 | [vorher](Landschaft/vorher/Westweg-Blue-2-Spiel.webp) · [nachher](Landschaft/nachher/Westweg-Blue-2-Spiel.webp) | [vorher](Landschaft/vorher/Westweg-Blue-2-Feld.webp) · [nachher](Landschaft/nachher/Westweg-Blue-2-Feld.webp) | [vorher](Landschaft/vorher/Westweg-Gold-2-Spiel.webp) · [nachher](Landschaft/nachher/Westweg-Gold-2-Spiel.webp) | [vorher](Landschaft/vorher/Westweg-Gold-2-Feld.webp) · [nachher](Landschaft/nachher/Westweg-Gold-2-Feld.webp) |
+| Westweg | 9 | [vorher](Landschaft/vorher/Westweg-Blue-9-Spiel.webp) · [nachher](Landschaft/nachher/Westweg-Blue-9-Spiel.webp) | [vorher](Landschaft/vorher/Westweg-Blue-9-Feld.webp) · [nachher](Landschaft/nachher/Westweg-Blue-9-Feld.webp) | [vorher](Landschaft/vorher/Westweg-Gold-9-Spiel.webp) · [nachher](Landschaft/nachher/Westweg-Gold-9-Spiel.webp) | [vorher](Landschaft/vorher/Westweg-Gold-9-Feld.webp) · [nachher](Landschaft/nachher/Westweg-Gold-9-Feld.webp) |
+| Westweg | 10 | [vorher](Landschaft/vorher/Westweg-Blue-10-Spiel.webp) · [nachher](Landschaft/nachher/Westweg-Blue-10-Spiel.webp) | [vorher](Landschaft/vorher/Westweg-Blue-10-Feld.webp) · [nachher](Landschaft/nachher/Westweg-Blue-10-Feld.webp) | [vorher](Landschaft/vorher/Westweg-Gold-10-Spiel.webp) · [nachher](Landschaft/nachher/Westweg-Gold-10-Spiel.webp) | [vorher](Landschaft/vorher/Westweg-Gold-10-Feld.webp) · [nachher](Landschaft/nachher/Westweg-Gold-10-Feld.webp) |
+| Westweg | Übersicht | [vorher](Landschaft/vorher/Westweg-Blue-0-Spiel.webp) · [nachher](Landschaft/nachher/Westweg-Blue-0-Spiel.webp) | [vorher](Landschaft/vorher/Westweg-Blue-0-Feld.webp) · [nachher](Landschaft/nachher/Westweg-Blue-0-Feld.webp) | [vorher](Landschaft/vorher/Westweg-Gold-0-Spiel.webp) · [nachher](Landschaft/nachher/Westweg-Gold-0-Spiel.webp) | [vorher](Landschaft/vorher/Westweg-Gold-0-Feld.webp) · [nachher](Landschaft/nachher/Westweg-Gold-0-Feld.webp) |
+| Gehölze | 2 | [vorher](Landschaft/vorher/Gehoelze-Blue-2-Spiel.webp) · [nachher](Landschaft/nachher/Gehoelze-Blue-2-Spiel.webp) | [vorher](Landschaft/vorher/Gehoelze-Blue-2-Feld.webp) · [nachher](Landschaft/nachher/Gehoelze-Blue-2-Feld.webp) | [vorher](Landschaft/vorher/Gehoelze-Gold-2-Spiel.webp) · [nachher](Landschaft/nachher/Gehoelze-Gold-2-Spiel.webp) | [vorher](Landschaft/vorher/Gehoelze-Gold-2-Feld.webp) · [nachher](Landschaft/nachher/Gehoelze-Gold-2-Feld.webp) |
+| Gehölze | 9 | [vorher](Landschaft/vorher/Gehoelze-Blue-9-Spiel.webp) · [nachher](Landschaft/nachher/Gehoelze-Blue-9-Spiel.webp) | [vorher](Landschaft/vorher/Gehoelze-Blue-9-Feld.webp) · [nachher](Landschaft/nachher/Gehoelze-Blue-9-Feld.webp) | [vorher](Landschaft/vorher/Gehoelze-Gold-9-Spiel.webp) · [nachher](Landschaft/nachher/Gehoelze-Gold-9-Spiel.webp) | [vorher](Landschaft/vorher/Gehoelze-Gold-9-Feld.webp) · [nachher](Landschaft/nachher/Gehoelze-Gold-9-Feld.webp) |
+| Gehölze | 10 | [vorher](Landschaft/vorher/Gehoelze-Blue-10-Spiel.webp) · [nachher](Landschaft/nachher/Gehoelze-Blue-10-Spiel.webp) | [vorher](Landschaft/vorher/Gehoelze-Blue-10-Feld.webp) · [nachher](Landschaft/nachher/Gehoelze-Blue-10-Feld.webp) | [vorher](Landschaft/vorher/Gehoelze-Gold-10-Spiel.webp) · [nachher](Landschaft/nachher/Gehoelze-Gold-10-Spiel.webp) | [vorher](Landschaft/vorher/Gehoelze-Gold-10-Feld.webp) · [nachher](Landschaft/nachher/Gehoelze-Gold-10-Feld.webp) |
+| Gehölze | Übersicht | [vorher](Landschaft/vorher/Gehoelze-Blue-0-Spiel.webp) · [nachher](Landschaft/nachher/Gehoelze-Blue-0-Spiel.webp) | [vorher](Landschaft/vorher/Gehoelze-Blue-0-Feld.webp) · [nachher](Landschaft/nachher/Gehoelze-Blue-0-Feld.webp) | [vorher](Landschaft/vorher/Gehoelze-Gold-0-Spiel.webp) · [nachher](Landschaft/nachher/Gehoelze-Gold-0-Spiel.webp) | [vorher](Landschaft/vorher/Gehoelze-Gold-0-Feld.webp) · [nachher](Landschaft/nachher/Gehoelze-Gold-0-Feld.webp) |
+| Graben B | 2 | [vorher](Landschaft/vorher/GrabenB-Blue-2-Spiel.webp) · [nachher](Landschaft/nachher/GrabenB-Blue-2-Spiel.webp) | [vorher](Landschaft/vorher/GrabenB-Blue-2-Feld.webp) · [nachher](Landschaft/nachher/GrabenB-Blue-2-Feld.webp) | [vorher](Landschaft/vorher/GrabenB-Gold-2-Spiel.webp) · [nachher](Landschaft/nachher/GrabenB-Gold-2-Spiel.webp) | [vorher](Landschaft/vorher/GrabenB-Gold-2-Feld.webp) · [nachher](Landschaft/nachher/GrabenB-Gold-2-Feld.webp) |
+| Graben B | 9 | [vorher](Landschaft/vorher/GrabenB-Blue-9-Spiel.webp) · [nachher](Landschaft/nachher/GrabenB-Blue-9-Spiel.webp) | [vorher](Landschaft/vorher/GrabenB-Blue-9-Feld.webp) · [nachher](Landschaft/nachher/GrabenB-Blue-9-Feld.webp) | [vorher](Landschaft/vorher/GrabenB-Gold-9-Spiel.webp) · [nachher](Landschaft/nachher/GrabenB-Gold-9-Spiel.webp) | [vorher](Landschaft/vorher/GrabenB-Gold-9-Feld.webp) · [nachher](Landschaft/nachher/GrabenB-Gold-9-Feld.webp) |
+| Graben B | 10 | [vorher](Landschaft/vorher/GrabenB-Blue-10-Spiel.webp) · [nachher](Landschaft/nachher/GrabenB-Blue-10-Spiel.webp) | [vorher](Landschaft/vorher/GrabenB-Blue-10-Feld.webp) · [nachher](Landschaft/nachher/GrabenB-Blue-10-Feld.webp) | [vorher](Landschaft/vorher/GrabenB-Gold-10-Spiel.webp) · [nachher](Landschaft/nachher/GrabenB-Gold-10-Spiel.webp) | [vorher](Landschaft/vorher/GrabenB-Gold-10-Feld.webp) · [nachher](Landschaft/nachher/GrabenB-Gold-10-Feld.webp) |
+| Graben B | Übersicht | [vorher](Landschaft/vorher/GrabenB-Blue-0-Spiel.webp) · [nachher](Landschaft/nachher/GrabenB-Blue-0-Spiel.webp) | [vorher](Landschaft/vorher/GrabenB-Blue-0-Feld.webp) · [nachher](Landschaft/nachher/GrabenB-Blue-0-Feld.webp) | [vorher](Landschaft/vorher/GrabenB-Gold-0-Spiel.webp) · [nachher](Landschaft/nachher/GrabenB-Gold-0-Spiel.webp) | [vorher](Landschaft/vorher/GrabenB-Gold-0-Feld.webp) · [nachher](Landschaft/nachher/GrabenB-Gold-0-Feld.webp) |
+
+### Spielprobe ohne Ortsnamen
+
+Die [Aufnahmefunktion](../Game/LandscapeCheck.cs) mischt je Seite drei
+Ausschnitte bei Zoom 10. Gesucht sind die Mulde, die offene Steigung
+und der Zugang zu B. Für die eigene Sichtprüfung wurden die Bilder vor
+dem Abgleich mit den protokollierten Koordinaten betrachtet.
+
+| Seite | Bild 1 | Bild 2 | Bild 3 |
+| --- | --- | --- | --- |
+| Britisch | [Aufnahme 1](Landschaft/nachher/Probe1-Blue-10-Feld.webp) | [Aufnahme 2](Landschaft/nachher/Probe2-Blue-10-Feld.webp) | [Aufnahme 3](Landschaft/nachher/Probe3-Blue-10-Feld.webp) |
+| Deutsch | [Aufnahme 1](Landschaft/nachher/Probe1-Gold-10-Feld.webp) | [Aufnahme 2](Landschaft/nachher/Probe2-Gold-10-Feld.webp) | [Aufnahme 3](Landschaft/nachher/Probe3-Gold-10-Feld.webp) |
+
+<details>
+<summary>Zuordnung und mögliche Verwechslungen</summary>
+
+Britisch ergab sich die Reihenfolge B, Anstieg, Mulde. Deutsch war es
+Mulde, Anstieg, B. Keine der sechs Zuordnungen musste nach dem Abgleich
+geändert werden. Die Mulde (18,16) liegt zwischen den Gehölzen am langen
+Graben. Am Anstieg (28,18) läuft das Grün zwischen den Trichtern aus.
+Die einzelne Leiter am unteren Rand des zweiten deutschen Bildes kann
+zu einer Verwechslung mit B führen. Erst der kurze Knick mit
+durchgehender Verschalung und Leitern an beiden Enden kennzeichnet B.
+Die Probe mit Kenntnis der Karte sagt wenig darüber aus, wie schnell
+neue Spieler die Stellung finden. Eine unabhängige Testperson war
+nicht beteiligt.
+
+</details>
+
+### Übertragung auf die anderen sechs Orte
+
+Die Aufnahmen zeigen in der freien Übung jeweils die alliierte Seite bei
+Schritt 0, Startwert 1916 und −0,155 rad. Für Pozières und den Uschok-Pass
+gilt Aufstellung 1, sonst Aufstellung 0. Die [Quellen zu Serre und Longueval](#ausgangslage-für-serre-und-longueval)
+und die [Belege für die übrigen Orte](#zeitfenster-und-gestaltung-der-übrigen-ausschnitte)
+grenzen das Zeitfenster und die belegten Geländeformen ein. Einzelne
+Schäden, Feldgrenzen und die Verteilung der Halme sind Rekonstruktionen.
+
+| Ort, Blick und Beleg | Vergleich im Spiel |
+| --- | --- |
+| [Longueval](Somme-1916.md#longueval-und-delville-wood--15-juli-1916-morgens), Kreuzung (50,18), Zoom 10. Die Divisionsgeschichte S. 120–124 und der Delville Wood Trust beschreiben die Schneisen. | Zwischen den ausladenden nördlichen und den höheren südlichen Kronen bleibt die Kreuzung offen ([vorher](Landschaft/vorher/Longueval-Blue-10-Feld.webp) · [nachher](Landschaft/nachher/Longueval-Blue-10-Feld.webp)). |
+| [Pozières](Somme-1916.md#pozières--23-juli-1916-tagesverlauf), Graben C (40,22), Zoom 10. Der Hofvergleich bei (18,6) verwendet Zoom 9. AWM Blatt 38 und EZ0095 zeigen unterschiedliche Zeitstände. | Der erste Hof grenzt an Verschalung und Fahrspuren ([vorher](Landschaft/vorher/Pozieres-Blue-10-Feld.webp) · [nachher](Landschaft/nachher/Pozieres-Blue-10-Feld.webp)). Der zweite zeigt aufgerissene Dächer, Zaun und Mauerreste ([vorher](Landschaft/vorher/Hof-Blue-9-Feld.webp) · [nachher](Landschaft/nachher/Hof-Blue-9-Feld.webp)). Die vorhandenen vier Hausformen variieren in Dachneigung, Traufhöhe, Ziegeln, hellen Putzflächen, Läden und Scheunentoren. |
+| [Beaumont-Hamel](Somme-1916.md#beaumont-hamel--1-juli-1916-vormittag), offene Schulter (55,16), Zoom 10. Regimentsmuseum, Topografie und Karte vom 30. Juli. | Der Helligkeitswechsel setzt die Kreidefläche von der Senke ab ([vorher](Landschaft/vorher/Beaumont-Blue-10-Feld.webp) · [nachher](Landschaft/nachher/Beaumont-Blue-10-Feld.webp)). |
+| [La Boisselle](Somme-1916.md#la-boisselle--1-juli-1916-vormittag), Lochnagar (42,20), Zoom 10. Lochnagar Crater Foundation, Auswurf und Detonation. | Der große Auswurfring hebt sich von den unregelmäßigen kleinen Granattrichtern ab ([vorher](Landschaft/vorher/Lochnagar-Blue-10-Feld.webp) · [nachher](Landschaft/nachher/Lochnagar-Blue-10-Feld.webp)). |
+| [Uschok-Pass](Uschok-Gelaende.md), Sattel (41,16), Zoom 10. Österreichisches Staatsarchiv, KA BS Galizien 1114 und 767. | Der Schnee läuft über den Rand hinaus. Dunkle Fahrspuren und der Waldsaum begrenzen die Passage ([vorher](Landschaft/vorher/Uschok-Blue-10-Feld.webp) · [nachher](Landschaft/nachher/Uschok-Blue-10-Feld.webp)). |
+| [Verdun](Verdun-1916.md), Fleury (76,57), Zoom 10 und Waldreste (104,50), Zoom 9. Michelin S. 78–79 und Forzy bei Vaux-Chapitre. | In Fleury sind Mauerreste, Radspuren und Grabenwände zu sehen ([vorher](Landschaft/vorher/Verdun-Blue-10-Feld.webp) · [nachher](Landschaft/nachher/Verdun-Blue-10-Feld.webp)). Östlich stehen die gebrochenen Stämme aus `Tree13L1` neben dem Trichterfeld ([vorher](Landschaft/vorher/Waldreste-Blue-9-Feld.webp) · [nachher](Landschaft/nachher/Waldreste-Blue-9-Feld.webp)). Die Dichte folgt dem Profil. |
+
+Die Übersichten am [Uschok-Pass](Landschaft/nachher/Uschok-Blue-0-Feld.webp)
+und in [Verdun mit Minikarte](Landschaft/nachher/Verdun-Blue-0-Spiel.webp)
+zeigen den Übergang von der letzten Spielzelle zum Gelände außerhalb
+der Karte. Die Bäume jenseits der Linie sind reine Kulisse.
+
+### Bildvergleich wiederholen
+
+`SPIEL` bezeichnet den [fensterlosen Metal-Export](Abnahme.md#messung-wiederholen).
+Für jede Fassung ein leeres Zielverzeichnis verwenden. Die WebP-Dateien
+kommen direkt aus dem Spiel bei 1.440 × 900 und voller 3D-Auflösung.
+Alle drei Hauptblicke werden mit und ohne HUD gespeichert.
+
+```sh
+bilder="$HOME/Library/Containers/org.redoubt.game/Data/Pruefungen/Feld286/nachher"
+mkdir -p "$bilder"
+"$SPIEL" --headless --rendering-method forward_plus --rendering-driver metal \
+    --windowed --resolution 1440x900 -- --landkarten --blickpunkte --nativ-3d \
+    --alle-orte --aufnahme="$bilder"
+"$SPIEL" --headless --rendering-method forward_plus --rendering-driver metal \
+    --windowed --resolution 1440x900 -- --landkarten --alle-orte --randprobe
+```
+
 ## Ausgangslage für Serre und Longueval
 
 Ergänzung zum [Dossier der Somme](Somme-1916.md) für #261.

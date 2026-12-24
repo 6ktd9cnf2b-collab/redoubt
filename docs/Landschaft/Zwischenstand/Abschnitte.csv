@@ -1,0 +1,47 @@
+Stand,Szene,Seite,Lauf,Ausgabe,Abschnitt,images,fps,median,p95,p99,longest,atLeast25,gpu
+adaptiv,fahrt,Blue,1,Fensterlos,Erstes Frontbild,1,15.267,65.5,65.5,65.5,65.5,1,0.0
+adaptiv,fahrt,Blue,1,Fensterlos,Vorlauf,55,55.732,18.187,26.527,65.5,65.5,3,11.185
+adaptiv,fahrt,Blue,1,Fensterlos,Aufstieg,105,55.403,17.663,21.858,26.132,30.094,3,11.817
+adaptiv,fahrt,Blue,1,Fensterlos,Drehung,60,46.543,21.099,27.187,28.084,28.084,4,16.382
+adaptiv,fahrt,Blue,1,Fensterlos,Halt Übersicht,30,48.408,20.539,24.083,25.992,25.992,1,16.368
+adaptiv,fahrt,Blue,1,Fensterlos,Rückdrehung,60,52.716,19.048,21.832,26.95,26.95,1,14.203
+adaptiv,fahrt,Blue,1,Fensterlos,Abstieg,90,60.396,16.229,20.127,22.716,22.716,0,11.169
+adaptiv,fahrt,Blue,1,Fensterlos,Halt Nahsicht,30,60.08,16.6935,20.552,23.819,23.819,0,10.92
+adaptiv,fahrt,Blue,1,Fensterlos,Rückkehr,105,56.878,17.614,20.766,23.387,24.981,0,12.945
+adaptiv,fahrt,Gold,1,Fensterlos,Erstes Frontbild,1,15.725,63.595,63.595,63.595,63.595,1,0.0
+adaptiv,fahrt,Gold,1,Fensterlos,Vorlauf,55,55.856,17.126,27.051,63.595,63.595,3,10.975
+adaptiv,fahrt,Gold,1,Fensterlos,Aufstieg,105,55.86,17.314,21.309,25.368,32.645,2,11.774
+adaptiv,fahrt,Gold,1,Fensterlos,Drehung,60,47.112,20.954500000000003,24.634,27.912,27.912,3,16.373
+adaptiv,fahrt,Gold,1,Fensterlos,Halt Übersicht,30,48.744,20.351,23.439,26.335,26.335,1,16.383
+adaptiv,fahrt,Gold,1,Fensterlos,Rückdrehung,60,53.678,18.713,21.722,23.571,23.571,0,14.198
+adaptiv,fahrt,Gold,1,Fensterlos,Abstieg,90,58.465,16.939,21.353,27.546,27.546,1,11.649
+adaptiv,fahrt,Gold,1,Fensterlos,Halt Nahsicht,30,60.015,16.509,18.88,23.205,23.205,0,11.039
+adaptiv,fahrt,Gold,1,Fensterlos,Rückkehr,105,56.988,17.476,20.232,22.872,23.306,0,13.057
+adaptiv,feuer,Blue,1,Fensterlos,Erstes Frontbild,1,16.612,60.196,60.196,60.196,60.196,1,0.0
+adaptiv,feuer,Blue,1,Fensterlos,Vorlauf,55,56.141,17.714,26.734,60.196,60.196,3,11.137
+adaptiv,feuer,Gold,1,Fensterlos,Erstes Frontbild,1,15.933,62.761,62.761,62.761,62.761,1,0.0
+adaptiv,feuer,Gold,1,Fensterlos,Vorlauf,55,56.012,17.143,27.596,62.761,62.761,4,10.907
+adaptiv,fleury,Blue,1,Fensterlos,Erstes Frontbild,1,15.931,62.769,62.769,62.769,62.769,1,0.0
+adaptiv,fleury,Blue,1,Fensterlos,Vorlauf,55,55.877,18.244,24.918,62.769,62.769,2,10.889
+adaptiv,fleury,Gold,1,Fensterlos,Erstes Frontbild,1,16.411,60.933,60.933,60.933,60.933,1,0.0
+adaptiv,fleury,Gold,1,Fensterlos,Vorlauf,55,56.142,18.075,25.49,60.933,60.933,3,11.136
+adaptiv,gesamt,Blue,1,Fensterlos,Erstes Frontbild,1,10.841,92.239,92.239,92.239,92.239,1,0.0
+adaptiv,gesamt,Blue,1,Fensterlos,Vorlauf,55,43.401,16.407,92.239,128.171,128.171,5,15.813
+adaptiv,gesamt,Gold,1,Fensterlos,Erstes Frontbild,1,10.584,94.484,94.484,94.484,94.484,1,0.0
+adaptiv,gesamt,Gold,1,Fensterlos,Vorlauf,55,43.044,16.399,94.484,124.751,124.751,6,15.917
+adaptiv,nah,Blue,1,Fensterlos,Erstes Frontbild,1,14.91,67.069,67.069,67.069,67.069,1,0.0
+adaptiv,nah,Blue,1,Fensterlos,Vorlauf,55,58.006,16.025,24.231,67.069,67.069,2,11.217
+adaptiv,nah,Gold,1,Fensterlos,Erstes Frontbild,1,15.1,66.227,66.227,66.227,66.227,1,0.0
+adaptiv,nah,Gold,1,Fensterlos,Vorlauf,55,58.08,16.14,26.722,66.227,66.227,3,11.249
+adaptiv,schwenk,Blue,1,Fensterlos,Erstes Frontbild,1,15.393,64.963,64.963,64.963,64.963,1,0.0
+adaptiv,schwenk,Blue,1,Fensterlos,Vorlauf,55,56.086,17.885,25.023,64.963,64.963,3,11.07
+adaptiv,schwenk,Gold,1,Fensterlos,Erstes Frontbild,1,15.496,64.532,64.532,64.532,64.532,1,0.0
+adaptiv,schwenk,Gold,1,Fensterlos,Vorlauf,55,55.694,17.454,22.726,64.532,64.532,2,11.047
+adaptiv,spaet,Blue,1,Fensterlos,Erstes Frontbild,1,27.15,36.832,36.832,36.832,36.832,1,0.0
+adaptiv,spaet,Blue,1,Fensterlos,Vorlauf,55,57.635,16.174,33.902,57.84,57.84,4,11.366
+adaptiv,spaet,Gold,1,Fensterlos,Erstes Frontbild,1,23.891,41.856,41.856,41.856,41.856,1,0.0
+adaptiv,spaet,Gold,1,Fensterlos,Vorlauf,55,56.897,16.274,34.174,49.588,49.588,4,12.151
+adaptiv,spar,Blue,1,Fensterlos,Erstes Frontbild,1,16.236,61.592,61.592,61.592,61.592,1,0.0
+adaptiv,spar,Blue,1,Fensterlos,Vorlauf,55,30.172,33.311,42.414,61.592,61.592,50,15.882
+adaptiv,spar,Gold,1,Fensterlos,Erstes Frontbild,1,15.103,66.21,66.21,66.21,66.21,1,0.0
+adaptiv,spar,Gold,1,Fensterlos,Vorlauf,55,30.118,33.218,42.188,66.21,66.21,50,15.883
