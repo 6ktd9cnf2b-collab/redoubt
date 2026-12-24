@@ -241,6 +241,8 @@ public partial class Main
         const int lead=55;
         var trace=args.Contains("--bildfolge") ? new FrameSample[lead+frames.Length] : null;
         troops.TraceAnimation=trace!=null;
+        damageTick=view.Tick;
+        memoryTick=-1;
         ulong warm=Time.GetTicksUsec();
         for (int i=0;i<lead;i++)
         {
@@ -392,6 +394,16 @@ public partial class Main
         else if (args.Contains("--feldtest"))
         {
             SetProcess(false);
+            if (late)
+            {
+                // The saved camera starts at zoom 2, outside the cropped
+                // viewport. Keep it throughout timing, then compare the map.
+                camera.Size=overview;
+                Aim();
+                troops.Update(view,false,0,overview);
+                hud.QueueRedraw();
+                for (int i=0;i<3;i++) await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            }
             await CheckFieldViewport(output);
         }
         else if (output!=null)

@@ -35,6 +35,7 @@ internal sealed partial class Landscape(Scenario map)
     private const int BroadSpan=16*Subdivisions;
     private readonly Dictionary<(int X,int Z),ArrayMesh> broad = [];
     private bool reduced;
+    internal bool Reduced => reduced;
     private float[] heights = [];
     private Color[] surfaces = [];
     private Vector2[] tracks = [];
@@ -258,7 +259,7 @@ internal sealed partial class Landscape(Scenario map)
         PrepareTrenches();
         foreach (var cell in map.Board.Cells().Where(map.Crater)) PrepareCrater(cell);
         soil = GrainMaterial(map.IsWinter ? "res://Snow.gdshader" : "res://Ground.gdshader");
-        marks.Fill(Colors.Black);
+        marks.Fill(new Color(0,0,0,0));
         scorch = ImageTexture.CreateFromImage(marks);
         soil.SetShaderParameter("scorch",scorch);
         soil.SetShaderParameter("loam",Workshop.Bake("Loam"));
@@ -394,6 +395,7 @@ internal sealed partial class Landscape(Scenario map)
             mud = Math.Max(mud,bare);
             spoil = 1.24f*(1-Mathf.SmoothStep(.49f,1.52f,Math.Abs(radius-LargeCrater.Crest+.08f)));
         }
+        float ridge=0, hollow=0;
         for (int j = cell.Y - 1; j <= cell.Y + 1; j++)
         for (int i = cell.X - 1; i <= cell.X + 1; i++)
         {
@@ -421,12 +423,16 @@ internal sealed partial class Landscape(Scenario map)
             }
             var bowl = craters[c];
             var stamp = bowl.Sample(dx,dz);
-            height = Mathf.Lerp(height,CraterFloor(c),Math.Max(-stamp.X,0)) +
-                Scenario.CraterDepth*Math.Max(stamp.X,0);
+            // The higher lip survives at a seam. Do not accumulate a
+            // double ridge or raise the floor beneath a neighbouring bowl.
+            ridge=Math.Max(ridge,stamp.X);
+            hollow=Math.Max(hollow,-stamp.X);
+            height=Mathf.Lerp(height,CraterFloor(c),Math.Max(-stamp.X,0));
             mud = Math.Max(mud,stamp.Y);
             spoil = Math.Max(spoil,stamp.Z);
             if (bowl.Wet && !map.IsWinter) pool = Math.Max(pool,stamp.W);
         }
+        height+=Scenario.CraterDepth*ridge*(1-Mathf.SmoothStep(0,.47f,hollow));
         if (segments.TryGetValue(cell, out var samples))
         {
             float edge = float.MaxValue;

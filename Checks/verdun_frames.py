@@ -30,6 +30,27 @@ KEYS = ["Stand", "Szene", "Seite", "Lauf"]
 TRACE = ["Bild", "Tick", "Zoom", "Winkel", "Detail", "Breite", "Höhe", "Faktor", "Abstand",
          "Renderer", "GPU", "Explosionen"]
 COUNTS = ["Trupps", "Figuren", "Gehend", "Bedienungen", "AnimationMs"]
+DAMAGE = ["Effekte", "Materialreste", "Trichter", "Breschen", "Texel", "Abschnitte", "LiveFelder", "SpeicherMiB"]
+
+
+def damage(log, trace, lead):
+    rows = [line[8:].split(",") for line in log.read_text().splitlines() if line.startswith("SCHADEN ")]
+    if len(rows) != len(trace):
+        raise ValueError(f"Unvollständige Schadensfolge {log}")
+    result = []
+    for row, frame in zip(rows, trace):
+        if len(row) != 1+len(DAMAGE) or row[0] != frame[0]:
+            raise ValueError(f"Verschobene Schadensfolge {log}")
+        counts = tuple(map(int, row[1:-1]))
+        memory = float(row[-1])
+        if min(counts) < 0 or counts[-1] == 0 or not math.isfinite(memory) or memory <= 0:
+            raise ValueError(f"Ungültige Schadensmessung {log}")
+        result.append((*counts, memory))
+    samples = result[lead:]
+    stats = {key: max(row[i] for row in samples) for i, key in enumerate(DAMAGE)}
+    stats.update(MinLiveFelder=min(row[-2] for row in samples), EndeMiB=samples[-1][-1],
+                 TexelGesamt=sum(row[4] for row in samples), AbschnitteGesamt=sum(row[5] for row in samples))
+    return result, stats
 
 
 def figures(log, trace, lead):
@@ -192,6 +213,8 @@ def report(args):
                      "force", "peakBlasts"]
     if args.figures:
         fields.extend([*COUNTS, "AnimationP99", "AnimationMax"])
+    if args.damage:
+        fields.extend([*DAMAGE, "MinLiveFelder", "EndeMiB", "TexelGesamt", "AbschnitteGesamt"])
     def write(writer, key, row):
         writer.writerow([*key, *(round(row[k], 4) for k in fields), int(goal(key[1], row))])
     with (dest / "Laeufe.csv").open("w") as results, (dest / "Abschnitte.csv").open("w") as parts, \
@@ -200,7 +223,8 @@ def report(args):
         runs, sections, frames = (csv.writer(f, lineterminator="\n") for f in (results, parts, data))
         runs.writerow([*KEYS, "Ausgabe", *fields, "Ziel"])
         sections.writerow([*KEYS, "Ausgabe", "Abschnitt", *keys[:7], "gpu"])
-        frames.writerow([*KEYS, "Ausgabe", *TRACE, *(COUNTS if args.figures else [])])
+        frames.writerow([*KEYS, "Ausgabe", *TRACE, *(COUNTS if args.figures else []),
+                         *(DAMAGE if args.damage else [])])
         for name in args.names:
             logs = sorted((args.logs / name).glob("*.log"))
             if not logs:
@@ -220,10 +244,14 @@ def report(args):
                 if args.figures:
                     counts, stats = figures(log, trace, lead)
                     d.update(stats)
+                if args.damage:
+                    effects, stats = damage(log, trace, lead)
+                    d.update(stats)
                 groups.setdefault(key[:3], []).append(d)
                 write(runs, key, d)
                 for i, row in enumerate(trace, 1-lead):
-                    frames.writerow([*key, i, *row, *(counts[i+lead-1] if args.figures else [])])
+                    frames.writerow([*key, i, *row, *(counts[i+lead-1] if args.figures else []),
+                                     *(effects[i+lead-1] if args.damage else [])])
                 segment(sections, key, "Erstes Frontbild", trace[:1])
                 segment(sections, key, "Vorlauf", trace[:lead])
                 if scene == "fahrt":
@@ -271,6 +299,7 @@ if __name__ == "__main__":
     table.add_argument("names", nargs="+")
     table.add_argument("--dest", type=Path, required=True)
     table.add_argument("--reference", type=Path, action="append")
+    table.add_argument("--damage", action="store_true", help="Effekte, geänderte Flächen und Speicher je Bild")
     table.add_argument("--figures", action="store_true", help="Sichtbare Figuren und Animationszeit je Bild")
     table.add_argument("--offscreen", action="store_true", help="Nur fensterlose Metal-Protokolle auswerten")
     table.set_defaults(action=report)

@@ -469,6 +469,45 @@ internal sealed partial class Landscape
         if (niches.Count>0) Fit(root,"AmmoNiche",surface,niches);
         Fit(root,"Ladder",timber,ladders);
         Fit(root,"Breach",surface,fill,fill:true);
+        var brokenRails=ladders.Select(l=>new Fitting(l.Cell,new(
+            l.Transform.Basis.Rotated(Vector3.Up,.43f),
+            l.Transform.Origin+Vector3.Up*(Scenario.TrenchDepth-.034f)),Colors.White)).ToList();
+        Fit(root,"SnappedRails",surface,brokenRails,fill:true);
+        banks=root;
+    }
+
+    private Node3D banks=null!;
+    private readonly List<MeshInstance3D> shoring=[];
+    private (TrenchWork? Work,int Stage) repair;
+
+    private void ShowWork(BattleView view)
+    {
+        // Only the player's own work site is reported. Until completion
+        // the break is still passable and offers no intact parapet.
+        var line=view.Connection;
+        var work=line?.Work;
+        int stage=work==null ? 0 : 3-Math.Clamp((3*(line!.Finish-view.Tick)-1)/
+            (work.Seconds*Battle.TicksPerSecond),0,2);
+        if (repair==(work,stage)) return;
+        repair=(work,stage);
+        int used=0;
+        if (work!=null)
+            foreach (var site in work.Sites)
+            {
+                if (used==shoring.Count)
+                {
+                    var node=new MeshInstance3D { Mesh=Workshop.Fragment("Shoring") };
+                    banks.AddChild(node);
+                    shoring.Add(node);
+                }
+                var path=courses[site];
+                var sample=path[path.Count/2];
+                var pose=Facing(sample.Across*Rear(site,sample)).ScaledLocal(new(.38f+.21f*stage,1,1));
+                var brace=shoring[used++];
+                brace.Transform=new(pose,new(site.X,map.Grade(site.X,site.Y)-.159f+.047f*stage,site.Y));
+                brace.Show();
+            }
+        for (int i=used;i<shoring.Count;i++) shoring[i].Hide();
     }
 
     private void UpdateBanks(IReadOnlySet<Cell> breaches)

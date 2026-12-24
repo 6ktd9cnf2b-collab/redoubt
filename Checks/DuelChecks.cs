@@ -135,6 +135,11 @@ internal static class DuelChecks
                     foreach (var link in new[]{a,b})
                     {
                         var s=link.Session;
+                        // Identical external battery on each peer. Only orders
+                        // and the usual check values travel over the wire.
+                        s.Match.ScheduleImpact(host,expected.Zones[0].Cell,7);
+                        s.Match.ScheduleImpact(host,expected.Board.Cells().First(c=>expected.Terrain(c)=='p'),8);
+                        for (int shot=0;shot<12;shot++) s.Match.ScheduleImpact(host,Verdun.Forts[0].Center,9+shot);
                         Require(!s.Match.Rules.Computer && s.View.VerdunStatus!=null,"Verdun im Duell");
                         s.Order(s.View.Members(1).Select(p=>p.Id).ToArray(),OrderKind.Capture,6);
                         Require(s.Submit(new(PlayerAction.Relieve,2,1))==null &&
@@ -147,6 +152,13 @@ internal static class DuelChecks
                         b.Complete(first[2..]);
                         Require(a.Session.Match.Checksum()==b.Session.Match.Checksum(),"Verdun nicht synchron");
                     }
+                    var firstView=a.Session.View;
+                    var secondView=b.Session.View;
+                    Require(firstView.ShellCraters.Count>0 && firstView.Breaches.Contains(expected.Zones[0].Cell) &&
+                        firstView.Board.RuinedWorks.Contains(Verdun.Forts[0].Center) &&
+                        firstView.ShellCraters.SetEquals(secondView.ShellCraters) &&
+                        firstView.Breaches.SetEquals(secondView.Breaches) &&
+                        firstView.Board.RuinedWorks.SetEquals(secondView.Board.RuinedWorks),"Beschussfolgen im Duell");
                 }
                 else if (expected.IsWinter) ReplayWinter(offer);
                 else if (host==Side.Blue) Replay(offer);

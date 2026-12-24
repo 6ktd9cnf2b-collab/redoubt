@@ -67,7 +67,7 @@ void fragment() {
         float mud = smoothstep(0.13, 0.89, COLOR.g + (earth - 0.5) * 1.07);
         float grass = (somme_ridge ? smoothstep(.15,.64,COLOR.a + (earth-.5)*.88)
                                    : smoothstep(.21,.71,COLOR.a + (earth-.5)*1.12)) * (1.0 - mud);
-        vec3 wear = texture(scorch,(p+.5)/extent).rgb;
+        vec4 wear = texture(scorch,(p+.5)/extent);
         // Tracks wear off. A still background must be clean after they fade.
         if (CAMERA_VISIBLE_LAYERS==2u || CAMERA_VISIBLE_LAYERS==4u) wear.g = 0.;
         float trail = smoothstep(.034,.65,wear.g*(.68+grain*.7));
@@ -221,7 +221,11 @@ void fragment() {
             float lip = smoothstep(.02,.23,mark) * (1.-smoothstep(.26,.65,mark));
             float chips = smoothstep(.19,.81,earth+.57*(grain-.5));
             soil = mix(soil,vec3(.39,.30,.195)+scan*.63,lip*(.29+.48*chips));
-            soil *= 1.-.33*smoothstep(.55,.95,mark);
+            float fresh=wear.a*smoothstep(.01,.13,mark);
+            float inside=smoothstep(.36,.79,mark);
+            soil+=vec3(.49,.46,.39)*chalk*lip*fresh*(.35+1.12*chips);
+            soil*=1.-inside*(.08+.43*fresh);
+            wet=max(wet,inside*fresh);
         }
         float flecks = smoothstep(.56,.93,grain)*.38;
         float exposed = (1.-grass*.81)*fine;
@@ -259,6 +263,10 @@ void fragment() {
         }
         float rain=front_weather.x;
         if (rain>0.) {
+            // Saturation follows the simulation clock during rain and drying.
+            float rut_water=trail*rain*(1.-mark);
+            soil=mix(soil,vec3(.066,.041,.023)*(.52+grain),.88*rut_water);
+            puddle=max(puddle,rut_water*smoothstep(.38,.81,earth+.28*grain)*.67);
             float level_ground=smoothstep(.957,.998,dot(NORMAL,up));
             float basin=(1.-shoulder.r)*level_ground*(1.-grass)*(1.-COLOR.r);
             float water=smoothstep(.39,.73,basin*(1.16-.74*grain)+COLOR.b*.4);
@@ -299,7 +307,8 @@ void fragment() {
             soil=mix(soil,soil*.50+(scan+.19)*vec3(.92,.84,.68)*(.64+.55*grain),rim*limit*.84);
             soil*=.49+.51*rim;
         }
-        ROUGHNESS=clamp(ROUGHNESS+(.14*seam-.13*pressed-.11*damp)*(1.-puddle),.16,.98);
+        float gleam=wear.a*smoothstep(.22,.64,mark);
+        ROUGHNESS=clamp(ROUGHNESS+(.14*seam-.13*pressed-.11*damp-.23*gleam)*(1.-puddle),.16,.98);
         vec3 lit=soil*sky*light*(1.-wear.b*.77);
         // A thin, antialiased boundary stays at the last playable half-cell.
         float line=max(.016,.54*footprint);

@@ -5,6 +5,17 @@ using System;
 internal sealed partial class Troops
 {
     internal bool TraceAnimation;
+    internal int ActiveEffects
+    {
+        get
+        {
+            int active=shownBursts+ShownShots+smoke.Count+debris.Count+collapses.Count+gunWrecks.Count+
+                falling.Count+plumes.VisibleInstanceCount+clods.VisibleInstanceCount+splinters.VisibleInstanceCount+
+                fires.VisibleInstanceCount+rounds.VisibleInstanceCount;
+            foreach (var batch in fragments.Values) active+=batch.VisibleInstanceCount;
+            return active;
+        }
+    }
     private long AnimationTicks;
     internal readonly record struct Counts(int Squads,int Figures,int Walking,int Crews,double Milliseconds);
 
@@ -64,15 +75,37 @@ public partial class Main
 
     // Capture numbers only. Formatting and writing during the benchmark
     // would distort the very frame intervals we are trying to measure.
+    private int memoryTick=-1, damageTick=-1;
+    private double workingMiB;
+    private readonly record struct DamageSample(int Active,int Remnants,int Craters,int Breaches,
+        int Texels,int Patches,int Live,double Memory);
+
+    private DamageSample DamageNow()
+    {
+        // RSS includes native allocations. Query it once per simulated
+        // second, keeping the value until the next sample.
+        int second=view.Tick/Battle.TicksPerSecond;
+        if (second!=memoryTick)
+        {
+            memoryTick=second;
+            workingMiB=System.Environment.WorkingSet/1048576d;
+        }
+        bool changed=damageTick!=view.Tick;
+        damageTick=view.Tick;
+        int live=backdrop?.Active==true ? backdrop.LiveCells : view.Board.Width*view.Board.Height;
+        return new(troops.ActiveEffects,troops.Remnants,view.ShellCraters.Count,view.Breaches.Count,
+            changed ? landscape.Painted : 0,changed ? landscape.ChangedPatches : 0,live,workingMiB);
+    }
+
     private readonly record struct FrameSample(int Tick,float Zoom,float Angle,int Level,
-        Vector2I Size,float Scale,double Interval,double Cpu,double Gpu,int Blasts,Troops.Counts Units);
+        Vector2I Size,float Scale,double Interval,double Cpu,double Gpu,int Blasts,Troops.Counts Units,DamageSample Damage);
 
     private FrameSample Sample(double interval,double cpu,double gpu)
     {
         var size=fieldRect.HasArea() ? fieldViewport!.Size : GetWindow().Size;
         float factor=fieldRect.HasArea() ? size.X/(float)fieldRect.Size.X : GetWindow().Scaling3DScale;
         return new(view.Tick,camera.Size,yaw,(int)FigureMesh.Detail(camera.Size),
-            size,factor,interval,cpu,gpu,view.Explosions.Count,troops.CountFigures(Size,FieldBounds,VisibleRail));
+            size,factor,interval,cpu,gpu,view.Explosions.Count,troops.CountFigures(Size,FieldBounds,VisibleRail),DamageNow());
     }
 
     private static void ReportTrace(FrameSample[] trace)
@@ -84,6 +117,9 @@ public partial class Main
             var a=f.Units;
             GD.Print(FormattableString.Invariant(
                 $"TRUPP {f.Tick},{a.Squads},{a.Figures},{a.Walking},{a.Crews},{a.Milliseconds:F5}"));
+            var d=f.Damage;
+            GD.Print(FormattableString.Invariant(
+                $"SCHADEN {f.Tick},{d.Active},{d.Remnants},{d.Craters},{d.Breaches},{d.Texels},{d.Patches},{d.Live},{d.Memory:F2}"));
         }
     }
 }

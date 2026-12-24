@@ -6,6 +6,9 @@ shader_type spatial;
 uniform sampler2D loam : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D soil_scan : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float chalk;
+uniform sampler2D scorch : repeat_disable, filter_linear;
+uniform vec2 extent;
+varying vec2 strike;
 uniform float burial=0.;
 varying vec3 world;
 varying float raised;
@@ -13,6 +16,9 @@ varying float raised;
 void vertex() {
     raised = VERTEX.y;
     world = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+    strike=textureLod(scorch,(world.xz+.5)/extent,0.).ra;
+    // Unseat the crest facing the second bowl, leaving the far lip intact.
+    raised*=1.-.91*smoothstep(.34,.87,strike.x);
     // A displaced debris slot has been shrunk and moved below ground.
     // Reproject only the live instances onto the current height field.
     if (MODEL_MATRIX[1].y>.01) {
@@ -45,8 +51,11 @@ void fragment() {
             colour += vec3(.14,.11,.08)*fleck*chalk;
         }
     }
+    float fresh=strike.y*smoothstep(.015,.16,strike.x);
+    colour*=1.+fresh*mix(-.36,.41*chalk,crest);
     ALBEDO = colour * (.37+earth.b*.96+.43*grit) * landscape_light(world.xz,CAMERA_VISIBLE_LAYERS);
     float relief = earth.b + .21*grit;
     NORMAL = normalize(NORMAL + vec3(-dFdx(relief),dFdy(relief),0.)*(somme_ridge ? .23+.46*fine : .63));
     ROUGHNESS = somme_ridge ? mix(.48,.92,crest) : mix(.62,.95,smoothstep(.0,.032,raised));
+    ROUGHNESS-=.19*fresh*(1.-crest);
 }

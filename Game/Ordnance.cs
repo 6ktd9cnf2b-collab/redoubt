@@ -116,12 +116,10 @@ internal sealed partial class Troops
     // Use visible destruction events, never the disappearance of a contact.
     private void ShatterGun(BattleView view,Impact hit,Side side,FigureMesh.Quality detail)
     {
-        var node = new MeshInstance3D
-        {
-            Position=Point(view,hit.At), Rotation=new(0,side==Side.Blue ? -Mathf.Pi/2 : Mathf.Pi/2,0),
-            Mesh=meshes.Get(hit.Kind,side,detail,damage:Condition.Ruin,french:view.Map.IsVerdun && side==Side.Blue)
-        };
-        holder.AddChild(node);
+        if (gunWrecks.Count>=32) return;
+        var mesh=meshes.Get(hit.Kind,side,detail,damage:Condition.Ruin,french:view.Map.IsVerdun && side==Side.Blue);
+        var node=Reuse(spareGuns,mesh,Point(view,hit.At));
+        node.Rotation=new(0,side==Side.Blue ? -Mathf.Pi/2 : Mathf.Pi/2,0);
         node.SetInstanceShaderParameter(Damage,.83f);
         gunWrecks.Add((node,0));
     }
@@ -134,7 +132,7 @@ internal sealed partial class Troops
             age+=dt;
             if (age>=2.4f)
             {
-                node.QueueFree();
+                Recycle(node,spareGuns);
                 gunWrecks.RemoveAt(i);
             }
             else
