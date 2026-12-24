@@ -41,8 +41,9 @@ public sealed partial class Battle
         return null;
     }
 
-    private static bool SupportsAttack(Piece unit,Platoon? group) =>
-        unit.Kind==Kind.Medic && unit.CanFollowPlatoon && group?.Order?.Task==Mission.Attack;
+    private static bool SupportsFront(Piece unit,Platoon? group) =>
+        unit.Kind==Kind.Medic && unit.CanFollowPlatoon &&
+        (group?.Order?.Task==Mission.Attack || group?.AidContact is Cell ally && ally!=unit.Cell);
 
     // The guide may be far behind the fight. Follow the attacker closest
     // to his target, even before anyone needs treatment.
@@ -73,7 +74,7 @@ public sealed partial class Battle
             bool direct = medic.PatientOrder!=null;
             bool standing = medic.CanRelease;
             var group = medic.PlatoonNumber is int n ? platoons[(int)medic.Side][n] : null;
-            var front=SupportsAttack(medic,group) ? AttackFront(medic,group!) : null;
+            var front=SupportsFront(medic,group) ? group!.AidContact ?? AttackFront(medic,group) : null;
             // From a cover post, automatic treatment is limited to neighbours.
             bool covering=front==null && medic.CanFollowPlatoon &&
                 group?.Order?.Task is Mission.Cover or Mission.Hold or Mission.Attack;
@@ -94,7 +95,7 @@ public sealed partial class Battle
             var view = Observe(medic.Side);
             var blocked = Blocked(medic,view);
             HashSet<Cell>? passage=null;
-            // On attack the radius limits patient selection. A trailing
+            // At the front the radius limits patient selection. A trailing
             // medic must still be able to approach from outside that radius.
             bool mobile=retreat || front!=null;
             var safe=SafeSupportRoute(view,avoidShells:mobile);

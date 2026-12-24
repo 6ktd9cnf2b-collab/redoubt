@@ -108,6 +108,7 @@ public sealed partial class Battle
             {
                 var members = PlatoonMembers(side,group.Number).OrderBy(p=>p.Id).ToArray();
                 var current=WithAnchor(group,members);
+                if (current.AidContact!=null) current=current with { AidContact=null };
                 if (!pieces[current.Leader!.Value].CanTakeMission)
                 {
                     groups[group.Number]=current;
@@ -241,8 +242,13 @@ public sealed partial class Battle
                 bool Separated(Piece p) => !p.Cell.Within(guide.Cell,Platoon.Radius) ||
                     p.Joining && !p.Cell.Within(guide.Cell,4);
                 bool spread=members.Any(p=>Available(p) && Separated(p));
-                var fight=together ? SupportContact(enemies.Where(p=>!p.Carrier && OnApproach(p) &&
-                    (order==null || spread || p.Cell.Within(order.Goal,Platoon.Radius))),members) : null;
+                var (fight,aid)=together ? SupportContact(enemies.Where(p=>!p.Carrier && p.Ready(Tick)),members,
+                    p=>OnApproach(p) && (order==null || spread || p.Cell.Within(order.Goal,Platoon.Radius))) : default;
+                if (aid!=null)
+                {
+                    current=current with { AidContact=aid };
+                    groups[current.Number]=current;
+                }
                 bool reinforce=together && order!=null && contact!=null && OnApproach(contact) &&
                     members.Any(p=>Available(p) && p.Stats.Power>0 && CanEngage(p,contact));
                 var escort = contact==null ? null : members.Where(p=>p.Id!=guide.Id && p.Id!=guard?.Id && !p.Kind.SupportRole() &&
@@ -283,7 +289,8 @@ public sealed partial class Battle
                 foreach (var member in members.Where(p=>p.Id!=guide.Id)
                     .OrderBy(p=>p.Id==guard?.Id ? 0 : p.Id==support?.Id ? 1 : 2))
                 {
-                    if (!Available(member) || !conducting || member.Treating!=null && member.Cell.Within(guide.Cell,AidRadius))
+                    if (!Available(member) || !conducting || SupportsFront(member,current) ||
+                        member.Treating!=null && member.Cell.Within(guide.Cell,AidRadius))
                     {
                         SetStation(member,null,false);
                         continue;
@@ -450,7 +457,7 @@ public sealed partial class Battle
             return cost;
         }
         Func<Cell,bool>? limit = unit.Joining ? Allowed : null;
-        if (unit.SupportingRetreat || SupportsAttack(unit,group))
+        if (unit.SupportingRetreat || SupportsFront(unit,group))
             limit=SafeSupportRoute(view);
         else if (!unit.Joining && unit.Kind==Kind.Medic && unit.PatientOrder==null &&
             unit.AidBase is Cell home && (unit.Treating!=null || unit.PlatoonNumber==null ||
