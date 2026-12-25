@@ -1,0 +1,41 @@
+Checks --mit-spielen
+VERDUN OK
+VERDUN FRONT OK
+ÜBUNGSSPIELE OK
+Alle Prüfungen bestanden.
+
+--verdun-datei
+VERDUN DATEI · Freie Regeln OK
+VERDUN DATEI Blue OK
+VERDUN DATEI Gold OK
+
+--netzwerk
+Netzwerk · TLS, Einladung, Zustimmung, gemeinsamer Start, Zeitgrenzen und Abbruch geprüft
+
+Python
+Ran 19 tests in 0.012s
+OK
+
+--pakettest
+PAKETTEST OK
+
+--gefechtstest
+GEFECHTE OK
+
+--walzentest
+BATTERIEN OK · B1, B2, B0, Planung, Fabrik, Zusammenführung, Ballon
+WALZENTEST OK · (1280, 800) · Minimized · headless
+
+--zugbuchtest --angriffsplan
+ANGRIFF Blue OK
+ANGRIFF Gold OK
+
+--anzeigetest
+ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800)
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+ANZEIGE Windowed (1024, 640) · MSAA Msaa2X, Bildschirm-AA Disabled, 3D-Faktor 1
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+LEERLAUF UND BEWEGUNG OK
+ANZEIGE Windowed (1024, 640) · MSAA Msaa2X, Bildschirm-AA Disabled, 3D-Faktor 1
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+ANZEIGE OK

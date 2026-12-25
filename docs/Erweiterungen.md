@@ -45,7 +45,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | F2, Zielanzeigen, Punktestand | [AutonomyPanel.cs](../Game/AutonomyPanel.cs), [Objectives.cs](../Game/Objectives.cs), [Hud.cs](../Game/Hud.cs) | [AutonomyCheck.cs](../Game/AutonomyCheck.cs) |
 | Gesamtansicht in Verdun | [FieldViewport.cs](../Game/FieldViewport.cs), [Overview.cs](../Game/Overview.cs), [Overview.gdshader](../Game/Overview.gdshader) | [Bildvergleich](../Game/FieldViewportCheck.cs), [Frontmessung](../Game/FrontCheck.cs), [Abnahme](Abnahme.md#verdun-in-der-gesamtansicht) |
 | Adaptive 3D-Auflösung und Schwenks | [FieldQuality.cs](../Game/FieldQuality.cs), [GroundRelief.cs](../Game/GroundRelief.cs), [Landscape.cs](../Game/Landscape.cs) | [Qualitätsprüfung](../Game/QualityCheck.cs), [Serre und Verdun](Abnahme.md#kamerafahrt-und-bildqualität) |
-| Bildzeiten und späte Verdun-Partie | [FrontTrace.cs](../Game/FrontTrace.cs), [VerdunLoad.cs](../Checks/VerdunLoad.cs) | [Messreihe](../Checks/verdun_frames.py), `--rundfahrt`, `--spaetlast`, `--dauerlauf` |
+| Bildzeiten und späte Verdun-Partie | [Main.cs](../Game/Main.cs), [FrontTrace.cs](../Game/FrontTrace.cs), [VerdunLoad.cs](../Checks/VerdunLoad.cs) | [Messreihe](../Checks/verdun_frames.py), [Nahsicht](Abnahme.md#nahsicht-in-verdun), `--rundfahrt`, `--spaetlast`, `--dauerlauf` |
 | [Beschussfolgen](Beschuss.md) | [Scars.cs](../Game/Scars.cs), [GroundEffects.cs](../Game/GroundEffects.cs), [Explosions.cs](../Game/Explosions.cs), [Trenchwork.cs](../Game/Trenchwork.cs), [Remnants.cs](../Game/Remnants.cs), [aftermath.py](../art/aftermath.py), [forts.py](../art/forts.py) | [Serre](../Checks/DamageDrill.cs), [Spuren und Last](../Game/DamageCheck.cs), [Gegenproben](../Game/DamageSitesCheck.cs), [Messreihen](../Checks/verdun_frames.py), `--beschussfolge` |
 | [Truppbewegungen in Serre](Trupps.md) | [SquadMotion.cs](../Game/SquadMotion.cs), [Troops.cs](../Game/Troops.cs), [Uniform.gdshader](../Game/Uniform.gdshader), [drill.py](../art/drill.py) | [Befehle](../Checks/SquadDrill.cs), [Regeln](../Checks/SquadChecks.cs), [Bildfolgen](../Game/SquadCheck.cs), `--hangtest --truppfolge` |
 | [Kartenprofile und Abnahme](Landkarten.md) | [Scenery.cs](../Core/Scenery.cs), [Landscapes.cs](../Core/Landscapes.cs), [Fields.cs](../Game/Fields.cs) | [LandscapeChecks.cs](../Checks/LandscapeChecks.cs), [LandscapeCheck.cs](../Game/LandscapeCheck.cs) |
@@ -2338,6 +2338,19 @@ mit den Leuchtspuren. `--benchmark --effekte` prüft Blitz, Leuchtspur
 und Sichtschutz. `--benchmark --waffen` prüft die Geschütze und MG.
 
 ## Bildzeiten vergleichen
+
+Für Verdun prüfe die [Vollbildreihe](Abnahme.md#nahsicht-in-verdun)
+und die einzelnen Bildabstände. Die erste Verdun-Partie im Prozess
+bereitet während des Ladens die KI und den Beschuss in einer eigenen
+Sitzung vor. Die Zeit dafür gehört zur Ladezeit. Miss jeden Lauf in
+einem frischen Prozess und behalte auch die langsamen Einzelwerte.
+
+Mit `--qualitaetstest` vergleicht der Metal-Export in Serre und Verdun
+bei Zoom 2 und 10 das statische Bodenrelief mit einer zweiten Aufnahme
+aller Geländeteile. Die Zeilen `RELIEF` nennen die Anzahl der gezeichneten
+Teile. Beide HDR-Puffer müssen vor der Beleuchtung bytegleich sein.
+Die Projektion nutzt die aktuellen Grenzen der Geländeteile nach
+Einschlägen. Die Übersicht zeichnet weiterhin die gesamte Fläche.
 
 Für den Bildvergleich an Graben C in Pozières prüft der Lauf zuerst,
 ob bei maximalem Zoomabstand alle Feldmitten sichtbar sind. Er speichert

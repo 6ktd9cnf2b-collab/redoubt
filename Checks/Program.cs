@@ -386,6 +386,18 @@ static string Run(int seed, Difficulty difficulty, Side ai)
 
 static void CheckRules()
 {
+    // Both starts of a detour reach the slow cell, but only the direct
+    // diagonal can improve its cost. Price the squad spacing just once.
+    var slow=new Cell(1,1);
+    var board=new Board(3,2,[],travel:(_,to)=>to==slow ? 6 : 3);
+    int probes=0;
+    var path=board.WeightedRoute(new(0,0),new(2,0),new HashSet<Cell>(),new HashSet<Cell>(),cell=>
+    {
+        if (cell==slow) probes++;
+        return 0;
+    });
+    Require(path is [{ X:1,Y:0 },{ X:2,Y:0 }] && probes==1,"Unnötige Prüfung eines langsameren Wegs");
+
     var field = new Board(9, 3, [new(2, 0), new(2, 1), new(2, 2)]);
     Match Create(int rivalX) => new(field, [new Zone(new(3, 0)), new Zone(new(0, 2))],
         [new Squad(0, Side.Blue, new(1, 0)), new Squad(1, Side.Gold, new(rivalX, 0))], 4);

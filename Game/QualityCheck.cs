@@ -6,6 +6,21 @@ using System.Threading.Tasks;
 
 internal sealed partial class Landscape
 {
+    // Measure the actual HDR bake, before filtering, lighting or JPEG encoding.
+    internal async Task CheckRelief(string label,Func<int,Task> draw)
+    {
+        if (baked==null || visibleTiles==0 || visibleTiles==reliefTiles.Count)
+            throw new Exception($"Geländeausschnitt fehlt bei {label}");
+        using var reduced=relief.GetTexture().GetImage();
+        foreach (var (_,item) in reliefTiles) RenderingServer.CanvasItemSetVisible(item,true);
+        relief.RenderTargetUpdateMode=SubViewport.UpdateMode.Once;
+        await draw(2);
+        using var full=relief.GetTexture().GetImage();
+        if (!reduced.GetData().AsSpan().SequenceEqual(full.GetData()))
+            throw new Exception($"Geländeausschnitt weicht bei {label} vom vollständigen Relief ab");
+        GD.Print($"RELIEF {label} · {visibleTiles}/{reliefTiles.Count} Teile · {full.GetSize()} identisch");
+    }
+
     internal void CheckDistantRims(bool visible)
     {
         if (distantRims==null || distantRims.Visible!=visible || newRims.Visible!=visible ||
@@ -140,6 +155,8 @@ public partial class Main
                         throw new Exception("Spielfeld fehlt oder Bildabweichung zu groß");
                 }
                 await Compare(FieldQuality.Minimum,"-adaptiv");
+                if ((Location.IsSerre || Location.IsVerdun) && span<=10 && window.Msaa3D==Viewport.Msaa.Disabled)
+                    await landscape.CheckRelief($"{Location.Name} {Player} {label}",Draw);
                 // Negative control below the shipping range, only for the
                 // paired Serre captures used to decide the lower bound.
                 if (output!=null) await Compare(FieldQuality.Native/2,"-halb");

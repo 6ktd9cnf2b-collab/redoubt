@@ -7,6 +7,8 @@ internal sealed partial class Landscape
         (int)Mesh.ArrayFormat.FormatCustom0Shift);
 
     private SubViewport relief = null!;
+    private readonly List<(ArrayMesh Mesh,Rid Item)> reliefTiles=[];
+    private int visibleTiles;
     private ShaderMaterial bakeRelief = null!;
     private (Transform3D, float, Vector2I, Viewport.Msaa) reliefProjection;
     private Transform3D? baked;
@@ -35,7 +37,9 @@ internal sealed partial class Landscape
             relief.AddChild(sheet);
             // The vertex shader projects the mesh. Its XY bounds in world
             // units are unrelated to the part of the screen it covers.
-            RenderingServer.CanvasItemSetCustomRect(sheet.GetCanvasItem(),true,new Rect2(0,0,1,1));
+            var item=sheet.GetCanvasItem();
+            RenderingServer.CanvasItemSetCustomRect(item,true,new Rect2(0,0,1,1));
+            reliefTiles.Add((tile,item));
         }
         soil.SetShaderParameter("relief",relief.GetTexture());
     }
@@ -97,8 +101,28 @@ internal sealed partial class Landscape
     {
         bakeRelief.SetShaderParameter("overview",overview);
         relief.Size = size;
-        bakeRelief.SetShaderParameter("world_to_clip",camera.GetCameraProjection() *
-            new Projection(camera.GetCameraTransform().AffineInverse()));
+        var projection=camera.GetCameraProjection();
+        var clip=projection*new Projection(camera.GetCameraTransform().AffineInverse());
+        bakeRelief.SetShaderParameter("world_to_clip",clip);
+        // The shader projects XYZ, so canvas culling by XY would be wrong.
+        // Re-read the mesh bounds after damage and keep a one-pixel margin.
+        // Set visibility on the retained commands before this single draw.
+        bool cull=!overview && projection.IsOrthogonal();
+        var transform=(Transform3D)clip;
+        float right=1+2f/size.X, top=1+2f/size.Y;
+        visibleTiles=0;
+        foreach (var (mesh,item) in reliefTiles)
+        {
+            bool visible=true;
+            if (cull)
+            {
+                var box=transform*mesh.GetAabb();
+                visible=box.Position.X<=right && box.End.X>=-right &&
+                    box.Position.Y<=top && box.End.Y>=-top;
+            }
+            RenderingServer.CanvasItemSetVisible(item,visible);
+            if (visible) visibleTiles++;
+        }
         bakeRelief.SetShaderParameter("pixels",new Vector2(size.X,size.Y));
         relief.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
     }
