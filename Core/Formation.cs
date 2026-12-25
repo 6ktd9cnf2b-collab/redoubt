@@ -344,6 +344,16 @@ public sealed partial class Battle
                     var best=post ?? ranked.FirstOrDefault(member.Cell);
                     if (post==null && current.AtPosition && !Reachable(best))
                         best=ranked.FirstOrDefault(Reachable,member.Cell);
+                    else if (!LegacyTrenches && post==null && !current.AtPosition && member.Waiting && best!=member.Cell &&
+                        board.Trenches.Contains(member.Cell) && order?.Task is Mission.Position or Mission.Patrol or Mission.Capture)
+                    {
+                        // A post across the bank can be unreachable. The file
+                        // may share a trench while approaching another post.
+                        var obstacles=TravelObstacles(view,member);
+                        bool InReach(Cell c) => c==member.Cell || board.Route(member.Cell,c,obstacles,breaches,
+                            allowed:passing==null ? null : passing.Clear)!=null;
+                        if (!InReach(best)) best=ranked.FirstOrDefault(InReach,member.Cell);
+                    }
                     reserved.Add(best);
                     assigned.Add((best,member.Kind));
                     SetStation(member,best,false);
@@ -475,6 +485,19 @@ public sealed partial class Battle
         var first=Blocked(unit,view);
         Cell[]? Route(HashSet<Cell> obstacles) => view.Board.WeightedRoute(unit.Cell,goal,obstacles,view.Breaches,
             Cost,limit,enterHouse:view.StandingHouse(goal),firstStep:first);
+        if (!view.LegacyTrenches && view.Board.Trenches.Count>0 && (limit==null || contact?.Bypass==true && !unit.Joining) &&
+            group?.Leader==unit.Id && group.Order?.Goal==goal &&
+            group.Order.Task is Mission.Position or Mission.Patrol or Mission.Capture)
+        {
+            // Use the same costs on entry and exit. A moving follower's
+            // spacing cost must not send the guide back down the ladder.
+            var shared=TravelObstacles(view,unit);
+            if (view.Board.Trenches.Contains(unit.Cell))
+                return TrenchRoute(view,unit,goal,shared,first,limit);
+            var spaced=Route(occupied) ?? Route(shared);
+            bool entering=spaced is { Length:>0 } && view.Board.Trenches.Contains(spaced[0]);
+            return TrenchRoute(view,unit,goal,shared,first,limit,entering) ?? spaced;
+        }
         return Route(occupied) ?? Route(TravelObstacles(view,unit));
     }
 

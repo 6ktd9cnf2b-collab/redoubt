@@ -2,6 +2,8 @@ namespace Redoubt;
 
 public partial record BattleView
 {
+    internal bool LegacyTrenches { get; init; }
+
     // A confirmed order replaces the piece even when reissued at the same target.
     // Observe also copies units under shell fire to hide the reaction deadline.
     internal IEnumerable<int> ChangedRecipients(BattleView before,IReadOnlySet<int> ids)
@@ -85,7 +87,8 @@ public sealed partial class Battle
             Points = Map.TrenchVictory ? [.. points[(int)side]] : [],
             RivalPoints = Map.TrenchVictory ? [.. points[(int)side.Other()]] : [],
             BunkerHits = new Dictionary<Cell,int>(bunkerHits),
-            Board = board, ShellCraters = shellCraters, UnlimitedSupply = Rules.UnlimitedSupply,
+            Board = board, LegacyTrenches=LegacyTrenches,
+            ShellCraters = shellCraters, UnlimitedSupply = Rules.UnlimitedSupply,
             Ammunition = ammunition[(int)side],
             Connection=connections?[(int)side],
             Incoming = [..incoming],

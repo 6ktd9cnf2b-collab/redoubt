@@ -2090,6 +2090,13 @@ unbewaffnete Einheiten und Hindernisse lösen keinen Kampfhalt aus.
 Ist der Weg tatsächlich versperrt, muss der Trupp ausweichen oder
 den Durchgang freikämpfen.
 
+Blockiert ein sichtbarer Gegner den direkten Grabenweg, rückt die
+Zugspitze in Schussweite. Sie nutzt einen kurzen freien Weg am Gegner
+vorbei, wenn es einen gibt. Sonst geht es weiter, sobald der Weg frei ist.
+Bei einer Umgehung hält der Zug auch nach Sichtverlust bis zu drei
+Sekunden am Umweg fest. So kann er eine Leiter passieren, ohne bei
+jedem erneuten Sichtkontakt umzukehren.
+
 Ein ausdrücklicher Angriff gilt dem gewählten Gegner. Auf dem Marsch
 haben Gegner am nächsten Schritt Vorrang vor anderen Bedrohungen
 für den eigenen Trupp und seine Kameraden. Im Zielgraben kämpfen
@@ -2121,6 +2128,12 @@ Ist der Ausgang blockiert, warten die Nachfolgenden. Bei gleichem Vorrang
 kommt zuerst an die Reihe, wer länger auf das Feld wartet. Bei Gegenverkehr
 können zwei eigene Trupps die Plätze tauschen, wenn beide den Schritt
 gehen dürfen. Häuser, Geschütze und Gegner sperren den Durchgang.
+Auch mit Wachen zwischen sich können zwei Trupps nach zwei Sekunden
+Wartezeit im selben Graben aneinander vorbeigehen. Sie sichern sich
+gegenseitig freie Ausgänge und passieren die Wachen im normalen Tempo.
+Ein freier Trupp am Ausgang macht bei Bedarf einen Schritt zur Seite.
+Trupps mit **S** oder **V** behalten ihren Platz.
+
 Schickst du einen einzelnen Trupp per Rechtsklick zu einem eigenen
 Geschütz in Stellung, genügt auch ein diagonal benachbartes Feld.
 Von dort kann der Trupp seinen nächsten Wegpunkt anlaufen.

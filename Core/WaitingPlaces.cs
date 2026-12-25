@@ -135,6 +135,16 @@ public sealed partial class Battle
                     pieces[unit.Id]=WaitAt(unit,end,route.Length==0 ? unit.Cell : route[^1]);
                 continue;
             }
+            // After a halt is lifted, both squads can be waiting on
+            // each other's destination. Release the two marches together.
+            if (!LegacyTrenches && unit.Target==null && unit.Passage==null && board.Trenches.Contains(unit.Cell) &&
+                board.Trenches.Contains(goal) && pieces.Values.FirstOrDefault(p=>p.Id!=unit.Id && p.Side==unit.Side &&
+                    p.Cell==goal && p.WaitFor==unit.Cell && p.Target==null && p.Passage==null) is { } other)
+            {
+                pieces[other.Id]=other with { Target=unit.Cell, WaitFor=null, Waiting=false };
+                pieces[unit.Id]=unit with { Target=goal, WaitFor=null, Waiting=false };
+                continue;
+            }
             if (!pieces.Values.Any(p=>p.Side==unit.Side && p.Id!=unit.Id &&
                 (HoldsPlace(p,goal) || p.Kind!=Kind.Biplane && p.Occupies(goal) ||
                     p.Target==goal && Leaving(p))))

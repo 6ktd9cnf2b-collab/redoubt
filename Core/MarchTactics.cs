@@ -148,7 +148,13 @@ public sealed partial class Battle
                 return AssessContact(interrupted,guide,members,view,order,threats,detour);
             }
         }
-        if (target==null) return Tick-active.Seen>=ContactGrace ? Recall(group) : group;
+        if (target==null)
+        {
+            // An unopposed detour must survive more than one walking
+            // step out of sight or the guide can turn back every time.
+            int grace=!LegacyTrenches && active.Bypass ? 3*ContactGrace : ContactGrace;
+            return Tick-active.Seen>=grace ? Recall(group) : group;
+        }
         if (active.Bypass)
         {
             if (!members.Any(p=>p.Cell.Within(target.Cell,Platoon.Radius)) &&
