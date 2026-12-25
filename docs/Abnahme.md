@@ -6300,6 +6300,109 @@ Die Release-Builds von `Checks`, `InferenceChecks` und dem Spiel liefen
 ohne Warnungen. Alle 16 Python-Tests bestanden. Die [Aufrufe](KI-Studie.md#reproduktion-auf-macos)
 trennen die lokale Prüfung von der Auslieferung.
 
+# Wegsuche in Trainingspartien
+
+**Acht parallele Partien bleiben auf dem M2 Pro eine gute Wahl.**
+Am 25. Dezember 2026 erreichte die neue Wegsuche damit 49,29 statt
+37,93 Partien/s in der Simulation. Zehn parallele Partien brachten
+weitere 0,9 %. Der Rechner hatte acht Leistungs- und vier Effizienzkerne
+sowie 16 GiB RAM und lief unter macOS 27.3.
+
+## Parallelität und Simulation
+
+Für den direkten Vergleich spielten beide Fassungen dieselben Aufträge
+mit denselben Eingangsgewichten nach. Nach vier Aufwärmblöcken folgten
+die Blöcke 7 bis 26 der ersten Trainingsreihe. Die Reihenfolge der fünf
+Varianten wechselte pro Block. Gemessen wurde die Zeit in C# für je
+640 Partien einschließlich der Ausgabe der Lernbeispiele (`PlaySeconds`).
+
+| Fassung | Maximal parallele Partien | Sekunden | Partien/s |
+| --- | ---: | ---: | ---: |
+| `172cc70` | 8 | 16,87 | 37,93 |
+| Neue Wegsuche | 8 | 12,98 | 49,29 |
+| Neue Wegsuche | 10 | 12,87 | 49,75 |
+| Neue Wegsuche | 12 | 12,90 | 49,61 |
+| Neue Wegsuche | 16 | 13,19 | 48,53 |
+
+Bei acht Arbeitern war jeder der 20 Blöcke mit der neuen Wegsuche
+schneller. Zusammen brauchten sie 23 % weniger Zeit.
+
+In kürzeren Trainingsläufen mit je 384 Partien einschließlich Lernen
+und Sichern stieg der Durchsatz von 10,70 Partien/s mit einem Arbeiter
+auf 23,58 mit vier und 27,36 mit sechs. Die beiden Läufe mit acht
+Arbeitern erreichten 27,11 und 30,11 Partien/s, die mit zehn 30,31 und
+30,51. Die Streuung ist bereits größer als der kleine Vorsprung von
+zehn Arbeitern im direkten Vergleich.
+
+## Vergleich mit den trainierten Modellen aus #84
+
+Eine zweite Messung nutzte die eingefrorenen Modelle aus der
+[Studie](KI-Studie.md) und die aktuellen Spielregeln. Je Rolle liefen
+zwei Aufwärmblöcke und neun Messblöcke zu je 32 Partien. Die drei
+Varianten wechselten die Reihenfolge pro Block. Die Werte sind Partien/s
+einschließlich der JSON-Protokolle, ohne Lernschritt.
+
+| Rolle | `172cc70`, 8 Arbeiter | Neue Wegsuche, 8 Arbeiter | Neue Wegsuche, 10 Arbeiter |
+| --- | ---: | ---: | ---: |
+| Gegner mit den drei klassischen Ausnahmen | 32,60 | 49,38 | 50,19 |
+| Freie eigene Trupps auf Stufe 4 | 33,52 | 38,99 | 39,52 |
+| Beide Rollen zusammen | 33,05 | 43,57 | 44,22 |
+
+Die 576 Partien der beiden Modelle und 576 weitere Partien mit
+klassischer Zielwahl verwendeten die zwölf Validierungsstartwerte
+von 860016 bis 860117. Ergebnisse, Verläufe, Rückmeldungen und
+Entscheidungsprotokolle entsprachen in jedem Fall der gespeicherten
+Partie vor der Änderung. Die Modellgewichte blieben unverändert.
+
+## Training mit acht parallelen Partien
+
+Über je zwei längere Läufe pro Fassung stieg der Durchsatz von
+**22,66 auf 34,40 Partien/s**. Gemessen wurde die Blockzeit einschließlich
+Lernen und Sichern in der Reihenfolge alt, neu, neu, alt. Python-Start
+und abschließender ONNX-Export liegen außerhalb dieser Zeit. Die
+Laufzeiten schwanken mit der Systemlast und der Anlaufzeit von C#.
+
+| Fassung | Partien | Blockzeit in s | Partien/s | Median je Partie in ms | P95 in ms | Wegsuche je Partie in ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `172cc70`, erster Lauf | 1.152 | 51,02 | 22,58 | 240,6 | 669,7 | 173,5 |
+| Neue Wegsuche, erster Lauf | 1.152 | 33,78 | 34,10 | 155,4 | 472,3 | 93,9 |
+| Neue Wegsuche, zweiter Lauf | 1.152 | 33,20 | 34,69 | 164,6 | 432,5 | 95,4 |
+| `172cc70`, zweiter Lauf | 1.152 | 50,64 | 22,75 | 243,2 | 695,1 | 174,1 |
+
+Alle vier Läufe verwendeten dieselben 1.152 Partien mit insgesamt
+6.466.934 Wegsuchen. Die Suche nach Sammelplätzen und Feuerstellungen
+verwendet bei festen Schrittpreisen zwei bereits sortierte Warteschlangen.
+Ziele, Hindernisse und belegte Ecken werden je Suche auf dem Raster
+markiert. Bei der Prüfung auf Feindfeuer und Einschläge entfallen
+kurzlebige Funktionen pro Feld. Die mittlere Speicheranforderung pro
+Partie sank von 79,4 auf 71,9 MiB. Das ist die Summe der Zuteilungen
+über die Partie.
+
+Die 1.349.452 protokollierten Entscheidungen pro Lauf, die Verläufe,
+Ergebnisse und binären Lernbeispiele stimmten in allen vier Reihen
+überein. Das galt auch für die Gewichte nach jedem der 36 Blöcke und
+für die ONNX-Datei. Keine Partie überschritt das Zeitlimit.
+
+Für die Wiederholung die [Trainingsumgebung](KI-Training.md#einrichtung-auf-macos)
+und pro Lauf ein neues Verzeichnis verwenden. Die Zeiten gelten für
+Schema 1 mit beiden Rollen, Seiten, Eröffnungen und Siegarten auf
+Beaumont-Hamel und Pozières.
+
+```sh
+python Training/run.py train build/wege-1152 --games 1152 --block 32 --workers 8 \
+  --seed 20000 --last-seed 99999 --profiles Leicht Normal Schwer --device cpu
+```
+
+## Spiel und Export
+
+`./pruefen.sh`, die 17 Python-Tests und der lokale Netzwerkvergleich
+bestanden. Das Protokoll von `--serre-reaktion` mit dem Gegnermodell
+stimmte mit dem alten Stand überein. Im signierten arm64-Export liefen
+Gefechts- und Zugbuchtest fehlerfrei. Beim ersten Pakettest meldete die
+Godot-Brücke einmal `Handle is not initialized`. Alle 41 Fälle liefen
+bis zum Ende. Zwei Wiederholungen mit derselben App blieben ohne
+Meldung. Die Ursache ist offen.
+
 # Durchsatz des KI-Trainings
 
 **Für #84 empfehlen sich acht parallele Simulationen auf der CPU und

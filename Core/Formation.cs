@@ -202,10 +202,9 @@ public sealed partial class Battle
                         .SelectMany(p=>Board.Cardinal(p.Cell)).ToHashSet();
                     if (exits.Contains(centre) && !guide.Garrisoned)
                     {
-                        var threats=Threats(view);
+                        var clear=SafeSupportRoute(view);
                         destination=board.PassingPlaces(centre,occupied,breaches)
-                            .Where(c=>!exits.Contains(c) && !reserved.Contains(c) &&
-                                !threats.Any(t=>t.Threatens(c)) && !view.Incoming.Any(s=>s.Threatens(c)))
+                            .Where(c=>!exits.Contains(c) && !reserved.Contains(c) && clear(c))
                             .Select(c=>(Cell?)c).FirstOrDefault();
                     }
                 }
@@ -394,13 +393,12 @@ public sealed partial class Battle
     {
         var blocked = Blocked(unit,view);
         var allies = view.Own.Where(p=>p.Kind.GroundTroop() && p.Id!=unit.Id).ToArray();
-        var threats = Threats(view);
-        bool Clear(Cell c) => !threats.Any(t=>t.Threatens(c)) && !view.Incoming.Any(s=>s.Threatens(c));
+        var clear = SafeSupportRoute(view);
         var goals = Nearby(centre,3).Where(c=>board.Open(c) && !reserved.Contains(c) &&
-            !blocked.Contains(c) && Clear(c)).ToHashSet();
+            !blocked.Contains(c) && clear(c)).ToHashSet();
         var spaced = goals.Where(c=>!allies.Any(p=>Crowding(unit.Kind,c,p.Kind,p.Cell)>=3) &&
             !reserved.Any(p=>Crowding(unit.Kind,c,Kind.Infantry,p)>=3)).ToHashSet();
-        Cell? Find(HashSet<Cell> candidates) => board.Closest(unit.Cell,candidates,blocked,breaches,unit.Garrisoned,Clear);
+        Cell? Find(HashSet<Cell> candidates) => board.Closest(unit.Cell,candidates,blocked,breaches,unit.Garrisoned,clear);
         var place = Find(spaced) ?? Find(goals);
         // A manned ladder may be the only way back. Share a stationary
         // guard's tile en route, leaving the moving column and goals clear.
@@ -408,13 +406,13 @@ public sealed partial class Battle
         {
             var passage=TravelObstacles(view,unit);
             foreach (var ally in allies.Where(Leaving)) passage.Add(ally.Cell);
-            place=board.Closest(unit.Cell,goals,passage,breaches,unit.Garrisoned,Clear);
+            place=board.Closest(unit.Cell,goals,passage,breaches,unit.Garrisoned,clear);
         }
         bool waiting = place==null;
         if (waiting && !view.Cover(unit.Cell))
         {
             // Wait nearby, without committing to a second long journey.
-            bool Local(Cell c) => c.Within(unit.Cell,2) && Clear(c);
+            bool Local(Cell c) => c.Within(unit.Cell,2) && clear(c);
             var shelter = Nearby(unit.Cell,2).Where(c=>board.Open(c) && view.Cover(c) &&
                 !blocked.Contains(c) && !reserved.Contains(c)).ToHashSet();
             place = board.Closest(unit.Cell,shelter,blocked,breaches,unit.Garrisoned,Local);
@@ -443,7 +441,6 @@ public sealed partial class Battle
         // checks the actual last step. Ordinary formation posts must be free.
         if (occupied.Contains(goal) && !(group?.Leader==unit.Id && group.Order?.Goal==goal &&
             group.Order.Task is Mission.Position or Mission.Patrol)) return null;
-        var threats = Threats(view);
         var contact=group?.Contact;
         bool returning=group?.Returning?.Includes(unit)==true;
         var leap=!unit.Joining && group?.Bound is { } bound && (unit.Id==group.Leader || bound.Includes(unit.Id))
@@ -456,8 +453,6 @@ public sealed partial class Battle
         // every step. Include the whole formation and its neighbours.
         var friends = view.Own.Where(p=>p.Id!=unit.Id && p.Kind.GroundTroop() &&
             (area==null ? p.Cell.Within(unit.Cell,7) : p.Cell.Within(area.Goal,Platoon.Radius+3))).ToArray();
-        bool Allowed(Cell c) => !threats.Any(p=>p.Threatens(c)) &&
-            (!unit.Joining || !view.Incoming.Any(s=>s.Threatens(c)));
         int Cost(Cell c)
         {
             int cost = 0;
@@ -476,20 +471,26 @@ public sealed partial class Battle
             }
             return cost;
         }
-        Func<Cell,bool>? limit = unit.Joining ? Allowed : null;
-        if (unit.SupportingRetreat || SupportsFront(unit,group))
+        Func<Cell,bool>? limit = null;
+        if (unit.Joining || unit.SupportingRetreat || SupportsFront(unit,group))
             limit=SafeSupportRoute(view);
-        else if (!unit.Joining && unit.Kind==Kind.Medic && unit.PatientOrder==null &&
+        else if (unit.Kind==Kind.Medic && unit.PatientOrder==null &&
             unit.AidBase is Cell home && (unit.Treating!=null || unit.PlatoonNumber==null ||
                 view.Platoons.Any(g=>g.Number==unit.PlatoonNumber && g.Leader==null)))
-            limit = c=>c.Within(home,AidRadius) && Allowed(c);
+        {
+            var clear=SafeSupportRoute(view,avoidShells:false);
+            limit = c=>c.Within(home,AidRadius) && clear(c);
+        }
         // A detour outside the formation would trigger reunion and
         // release the post. Use the same boundary for movement and preview.
         else if (area!=null)
             limit = c=>c.Within(area.Goal,Platoon.Radius);
         else if (leap!=null)
-            limit=c=>BoundStep(view,leap,c) && (unit.Id!=group?.Leader || Allowed(c));
-        else if (!unit.Joining && contact!=null && unit.Treating==null && unit.PatientOrder==null)
+        {
+            var clear=unit.Id==group?.Leader ? SafeSupportRoute(view,avoidShells:false) : null;
+            limit=c=>BoundStep(view,leap,c) && (clear==null || clear(c));
+        }
+        else if (contact!=null && unit.Treating==null && unit.PatientOrder==null)
             limit=contact.Includes(unit) ? c=>c==goal && view.Board.Adjacent(unit.Cell,c) : contact.Clear;
         var first=Blocked(unit,view);
         Cell[]? Route(HashSet<Cell> obstacles) => view.Board.WeightedRoute(unit.Cell,goal,obstacles,view.Breaches,

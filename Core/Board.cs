@@ -156,25 +156,68 @@ public sealed class Board
         return costs;
     }
 
+    [Flags]
+    private enum Mark : byte { Occupied = 1, FirstStep = 2, Goal = 4 }
+
+    // Project the snapshot onto the same indices as the links. A custom
+    // comparer can make several board cells match a single set entry.
+    private void MarkCells(Mark[] marks, IReadOnlySet<Cell> source, Mark flag)
+    {
+        if (source is HashSet<Cell> cells && cells.Comparer == EqualityComparer<Cell>.Default)
+        {
+            foreach (var c in cells)
+                if (Contains(c)) marks[Index(c)] |= flag;
+        }
+        else
+            foreach (var c in Cells())
+                if (source.Contains(c)) marks[Index(c)] |= flag;
+    }
+
     // Reuse storage only. Nested searches (e.g. from a penalty callback)
     // get a separate queue. No board, route or observation survives a call.
     private sealed class SearchBuffer(int size) : IDisposable
     {
         [ThreadStatic] private static SearchBuffer? spare;
         public readonly int[] Previous = new int[size], Costs = new int[size];
-        public readonly bool[] Occupied = new bool[size];
-        public readonly PriorityQueue<(int Index,int Cost),(int Estimate,int Offset,int Sequence)> Queue = new();
+        public readonly Mark[] Marks = new Mark[size];
+        private readonly PriorityQueue<(int Index,int Cost),(int Estimate,int Offset,int Sequence)> queue = new();
+        private readonly Queue<(int Index,int Cost)> straight = new(), diagonal = new();
+        private bool twoPrices;
+        private int sequence;
 
-        public static SearchBuffer Rent(int count)
+        public static SearchBuffer Rent(int count, bool twoPrices)
         {
             var buffer = spare;
             spare = null;
-            return buffer != null && buffer.Costs.Length >= count ? buffer : new(count);
+            if (buffer == null || buffer.Costs.Length < count) buffer = new(count);
+            buffer.twoPrices = twoPrices;
+            buffer.sequence = 0;
+            return buffer;
+        }
+
+        // Dijkstra visits parents in cost order. Adding the same step price
+        // preserves that order, so each stream is already sorted. At equal
+        // cost the diagonal came from the cheaper parent and was queued first.
+        public void Enqueue(int index, int cost, int step = StepCost, int estimate = 0, int offset = 0)
+        {
+            if (twoPrices)
+                (step == DiagonalCost ? diagonal : straight).Enqueue((index,cost));
+            else
+                queue.Enqueue((index,cost),(cost+estimate,offset,sequence++));
+        }
+
+        public bool TryDequeue(out (int Index,int Cost) item)
+        {
+            if (!twoPrices) return queue.TryDequeue(out item,out _);
+            return diagonal.TryPeek(out var d) && (!straight.TryPeek(out var s) || d.Cost <= s.Cost)
+                ? diagonal.TryDequeue(out item) : straight.TryDequeue(out item);
         }
 
         public void Dispose()
         {
-            Queue.Clear();
+            queue.Clear();
+            straight.Clear();
+            diagonal.Clear();
             spare = this;
         }
     }
@@ -193,35 +236,26 @@ public sealed class Board
             return null;
 
         int count = neighbors.Length;
-        using var buffer = SearchBuffer.Rent(count);
+        using var buffer = SearchBuffer.Rent(count, goals != null && travel == null && penalty == null);
         var previous = buffer.Previous;
         var costs = buffer.Costs;
         Array.Fill(costs,int.MaxValue,0,count);
-        var taken = buffer.Occupied;
-        if (occupied != null)
-        {
-            Array.Clear(taken,0,count);
-            if (occupied is HashSet<Cell> cells && cells.Comparer == EqualityComparer<Cell>.Default)
-            {
-                foreach (var c in cells)
-                    if (Contains(c)) taken[Index(c)] = true;
-            }
-            else
-                foreach (var c in Cells()) taken[Index(c)] = occupied.Contains(c);
-        }
+        var marks = buffer.Marks;
+        Array.Clear(marks,0,count);
+        if (occupied != null) MarkCells(marks,occupied,Mark.Occupied);
+        if (firstStep != null) MarkCells(marks,firstStep,Mark.FirstStep);
+        if (goals != null) MarkCells(marks,goals,Mark.Goal);
         int first = Index(start), last = Index(target);
-        var queue = buffer.Queue;
-        int serial = 0;
         costs[first] = 0;
-        queue.Enqueue((first,0),(0,0,serial++));
-        while (queue.TryDequeue(out var item,out _))
+        buffer.Enqueue(first,0);
+        while (buffer.TryDequeue(out var item))
         {
             var (index,cost) = item;
             if (cost>budget) break; // Only the multi-goal Dijkstra search has a finite budget.
             if (cost != costs[index])
                 continue;
             var current = new Cell(index % Width, index / Width);
-            if (goals != null ? goals.Contains(current) : index == last || reach > 0 && current.Within(target, reach))
+            if (goals != null ? (marks[index] & Mark.Goal) != 0 : index == last || reach > 0 && current.Within(target, reach))
             {
                 if (distances == null)
                 {
@@ -238,6 +272,10 @@ public sealed class Board
             }
 
             bool confined = trench[index] && !Exit(current, breaches);
+            // A shared cell needs the same corner clearance on exit as
+            // the first step, otherwise the file can get stuck.
+            var corners = index == first || (marks[index] & Mark.FirstStep) != 0
+                ? Mark.Occupied | Mark.FirstStep : Mark.Occupied;
             foreach (var link in neighbors[index])
             {
                 int n = link.Index;
@@ -246,12 +284,8 @@ public sealed class Board
                 // testing sight, clearance or spacing against other squads.
                 int total = cost + link.Cost;
                 if (costs[n] <= total || confined && !trench[n] ||
-                    occupied != null && (n != last && taken[n] ||
-                        link.CornerA >= 0 && (taken[link.CornerA] || taken[link.CornerB])) ||
-                    // Enter a shared cell only if the step out of it also
-                    // clears both corners. Otherwise the file can get stuck.
-                    link.CornerA>=0 && firstStep!=null && (index==first || firstStep.Contains(current)) &&
-                        !CornerClear(current,next,firstStep) ||
+                    n != last && (marks[n] & Mark.Occupied) != 0 ||
+                    link.CornerA >= 0 && ((marks[link.CornerA] | marks[link.CornerB]) & corners) != 0 ||
                     allowed != null && !allowed(next))
                     continue;
                 if (penalty != null)
@@ -269,7 +303,7 @@ public sealed class Board
                     estimate = StepCost * Math.Max(dx,dy) + (DiagonalCost-StepCost) * Math.Min(dx,dy);
                     offset = Math.Abs((target.X-start.X)*(next.Y-start.Y) - (target.Y-start.Y)*(next.X-start.X));
                 }
-                queue.Enqueue((n,total),(total+estimate,offset,serial++));
+                buffer.Enqueue(n,total,link.Cost,estimate,offset);
             }
 
             // Closed houses are only reachable as final goals through a
@@ -278,17 +312,17 @@ public sealed class Board
                 continue;
             foreach (var door in Cardinal(current))
             {
-                if (goals == null ? door != target : !goals.Contains(door))
-                    continue;
-                if (!Contains(door) || Open(door) || goals != null && occupied?.Contains(door) == true ||
-                    allowed != null && !allowed(door))
-                    continue;
+                if (!Contains(door)) continue;
                 int n = Index(door);
+                if (goals == null ? n != last : (marks[n] & (Mark.Goal | Mark.Occupied)) != Mark.Goal)
+                    continue;
+                if (Open(door) || allowed != null && !allowed(door))
+                    continue;
                 if (costs[n] <= cost + StepCost)
                     continue;
                 previous[n] = index;
                 costs[n] = cost + StepCost;
-                queue.Enqueue((n,costs[n]),(costs[n],0,serial++));
+                buffer.Enqueue(n,costs[n]);
             }
         }
         return null;

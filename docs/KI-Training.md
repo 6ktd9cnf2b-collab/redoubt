@@ -111,9 +111,27 @@ vorher festgeschriebenen Version zurückgehalten.
 
 ## Durchsatz auf dem M2 Pro
 
-**Für #84 empfehlen sich acht parallele Simulationen auf der CPU,
+`--workers` begrenzt die gleichzeitig laufenden Partien in
+[`SelfPlay`](../Checks/SelfPlay.cs). Innerhalb einer Partie bleibt die
+Reihenfolge der Simulationsschritte fest. Der Lernschritt beginnt erst,
+wenn alle Partien des Blocks abgeschlossen sind. Deshalb für einen
+Vergleich die Blockgröße beibehalten. Eine Änderung von `--block` kann
+die gelernten Gewichte verändern.
+
+Mit `--workers 8 --block 32` erreichte der Trainer nach der
+[Optimierung der Wegsuche](Abnahme.md#wegsuche-in-trainingspartien)
+34,40 Partien/s. In der Simulation brachten zehn Arbeiter gegenüber
+acht bei den Trainingspartien 0,9 % mehr Durchsatz und mit den beiden
+festen Modellen aus #84 zusammen 1,5 %. Wir behalten deshalb die acht
+Arbeiter und 32 Partien pro Block der [Studie](../Training/study.py)
+bei. Der einfache Aufruf von `run.py` verwendet vier Arbeiter und vier
+Partien pro Block.
+
+### Messung für die frühere Studie
+
+**Für #84 wurden acht parallele Simulationen auf der CPU,
 32 Partien pro Block, ein durchgehender C#-Prozess und die binäre
-Übergabe.** Auf dem M2 Pro mit 16 GiB erreichte diese Einstellung
+Übergabe gewählt.** Auf dem M2 Pro mit 16 GiB erreichte diese Einstellung
 31,51 Partien/s und einen Median von 120,6 ms. Mit zwölf Arbeitern
 waren es 31,72 Partien/s bei 158,7 ms. Die [Abnahme](Abnahme.md#durchsatz-des-ki-trainings)
 enthält die Messreihe aus #83.

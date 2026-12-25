@@ -339,8 +339,18 @@ public sealed partial class Battle
     internal static Func<Cell,bool> SafeSupportRoute(BattleView view,bool avoidShells=true)
     {
         var threats=Threats(view);
-        return c=>!threats.Any(t=>t.Threatens(c)) &&
-            (!avoidShells || !view.Incoming.Any(s=>s.Threatens(c)));
+        var shells=avoidShells ? view.Incoming : [];
+        if (threats.Length==0 && shells.Length==0) return static _=>true;
+        // The search calls this for every candidate step. Capture only
+        // the two lists from the snapshot, never a new predicate per cell.
+        return c=>
+        {
+            foreach (var t in threats)
+                if (t.Threatens(c)) return false;
+            foreach (var s in shells)
+                if (s.Threatens(c)) return false;
+            return true;
+        };
     }
 
     // Off-map shells are private to the simulation. Never publish a warning

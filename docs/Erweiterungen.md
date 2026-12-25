@@ -39,7 +39,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Belastungstest an der Front | [FrontDeployment.cs](../Checks/FrontDeployment.cs), [FrontCheck.cs](../Game/FrontCheck.cs) | [Posting.cs](../Checks/Posting.cs), `--benchmark --front --vergleich` |
 | Computergegner | [BattlePlanner.cs](../Core/BattlePlanner.cs), [Strategy.cs](../Core/Strategy.cs), [Hinterhalt](../Core/AmbushPlanner.cs) | [League.cs](../Checks/League.cs), [Control.cs](../Checks/Control.cs), [Hinterhalt](../Checks/AmbushPlanner.cs) |
 | Zielwahl und [lokales KI-Training](KI-Training.md) | [TargetChoice.cs](../Core/TargetChoice.cs), [SelfPlay.cs](../Checks/SelfPlay.cs), [Trainer](../Training/run.py) | [Zielwahl](../Checks/TargetChecks.cs), [Serien und Wiederaufnahme](../Training/test_series.py) |
-| Karten, Wertung und Wege | [Scenario.cs](../Core/Scenario.cs), [Control.cs](../Core/Control.cs), [Board.cs](../Core/Board.cs) | [Control.cs](../Checks/Control.cs) |
+| Karten, Wertung und Wege | [Scenario.cs](../Core/Scenario.cs), [Control.cs](../Core/Control.cs), [Board.cs](../Core/Board.cs) | [Control.cs](../Checks/Control.cs), [Wegkosten und Gleichstände](../Checks/TargetChecks.cs) |
 | Direktes 1 gegen 1 | [Netzwerkprotokoll](Netzwerk.md), [Duel.cs](../Core/Network/Duel.cs), [NetworkMenu.cs](../Game/NetworkMenu.cs) | [Protokoll](../Checks/DuelChecks.cs), [Verbindung](../Checks/DuelNetwork.cs), [Bedienung](../Game/NetworkCheck.cs) |
 | Menü, Tastatur und Maus | [Lobby.cs](../Game/Lobby.cs), [Main.cs](../Game/Main.cs), [OrderBar.cs](../Game/OrderBar.cs) | [ExportCheck.cs](../Game/ExportCheck.cs) |
 | [Hauptmenü und Kartenwahl](Startbilder.md) | [Navigation und Einstellungen](../Game/MenuNavigation.cs), [Darstellung](../Game/TitleScreen.cs), [Druckstruktur](../Game/Letterpress.gdshader), [Geländefoto](../Game/FieldPhoto.gdshader) | [TitleCheck.cs](../Game/TitleCheck.cs) |
@@ -435,6 +435,17 @@ ihre Posten von der Grabensohle aus erreichen können. Für die Zugspitze
 verwendet `FormationRoute` am Graben und an besetzten Leitern die
 Wegkosten des Geländes. So kehrt die Spitze beim Aufschließen der
 Begleiter nicht zur Leiter zurück.
+
+Bei der Suche nach dem nächsten von mehreren Posten verwendet
+[`Board.Search`](../Core/Board.cs) Dijkstra. Bei festen Kosten von 20 für
+gerade und 28 für diagonale Schritte genügt pro Schrittart eine Warteschlange.
+Bei gleichen Gesamtkosten kam der diagonale Schritt vom günstigeren
+Vorgänger und damit zuerst in die Warteschlange. Diese Reihenfolge
+entscheidet auch über gleich weit entfernte Feuerstellungen. Für
+variable Geländekosten und A* bleibt die gemeinsame Prioritätswarteschlange.
+`--zielwahl` vergleicht die Wege beider Verfahren bei proportionalen
+Schrittpreisen. Der [Trainingsvergleich](KI-Training.md#durchsatz-auf-dem-m2-pro)
+prüft auch vollständige Partien.
 
 `TrenchRoute` nutzt die sichtbaren Kontakte der eigenen Seite. Steht ein
 Gegner direkt im Weg, reicht der Marschweg zunächst nur bis vor dessen

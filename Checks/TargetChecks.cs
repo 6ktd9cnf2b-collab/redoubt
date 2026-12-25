@@ -46,6 +46,7 @@ internal static class TargetChecks
         Check(Same([first],[Walk(new(2,2))]) && !Same([first],[Walk(new(3,2))]),
             "Wegvergleich bei unabhängigen Partien");
         RouteReuse();
+        NearestPosts();
         HistoryChecks();
         var field=new Scenario("Wege","1916","Prüffeld","Blau","Gold",
             "HAAA..T......DDDQ",
@@ -253,6 +254,52 @@ internal static class TargetChecks
         for (int i=1;i<=21;i++) audit.Idle(0,i);
         audit.Idle(0,23);
         Check(audit is { Avoidable:1,Timely:1,Stuck:1,LongIdle:1 },"Zählregel für freie Trupps");
+    }
+
+    private static void NearestPosts()
+    {
+        Cell start=new(0,0), right=new(2,1), down=new(1,2);
+        var goals=new HashSet<Cell> { right,down };
+        var empty=new HashSet<Cell>();
+        var board=new Board(6,5,[]);
+        // Both posts cost 48. The diagonal from (0,1) was offered before
+        // either straight step from (1,1), even though right comes first.
+        bool Clear(Cell c) => c!=new Cell(1,0);
+        var path=board.NearestRoute(start,goals,empty,empty,false,allowed:Clear);
+        Check(path!=null && path.SequenceEqual([new Cell(0,1),down]),"Gleich teure Sammelplätze");
+        var costs=board.CostsTo(start,goals,empty,empty,false,47);
+        Check(costs.Count==0 && board.CostsTo(start,goals,empty,empty,false,48)
+            .SequenceEqual([new KeyValuePair<Cell,int>(right,48),new(down,48)]),"Reihenfolge an der Wegkostengrenze");
+
+        var shared=new HashSet<Cell> { new(2,0) };
+        Check(board.Route(start,right,firstStep:shared) is { Length:2 },"Freie Ecke nach dem ersten Schritt");
+        shared.Add(new(1,0));
+        Check(board.Route(start,right,firstStep:shared) is { Length:3 },"Gesperrte Ecke beim Verlassen des Durchgangs");
+
+        Cell house=new(1,0);
+        var village=new Board(4,3,[house]);
+        var posts=new HashSet<Cell> { house, new(3,1), new(4,-1) };
+        var taken=new HashSet<Cell> { house };
+        Check(village.NearestRoute(start,posts,taken,empty,false,includeHouses:true)?[^1]==new Cell(3,1) &&
+            village.NearestRoute(start,posts,empty,empty,false,includeHouses:true)?[^1]==house,
+            "Belegtes Haus, freier Eingang oder Ziel außerhalb der Karte");
+
+        // Scaling both step prices by 2.5 forces the general search with
+        // the same shortest paths, including all ties and unreachable posts.
+        Cell[] walls=[new(2,2),new(2,3)];
+        Cell[] trenches=[new(3,1),new(3,2),new(3,3)];
+        board=new Board(6,5,walls,trenches);
+        var scaled=new Board(6,5,walls,trenches,travel:(from,to)=>from.Distance(to)==1 ? 5 : 7);
+        var occupied=new HashSet<Cell> { new(1,1),new(3,3) };
+        goals=[new(5,2),new(0,3)];
+        foreach (var breach in new[] { empty,new HashSet<Cell> { new(3,1) } })
+        foreach (var cell in board.Cells().Where(board.Open))
+        {
+            var expected=scaled.NearestRoute(cell,goals,occupied,breach,false);
+            var actual=board.NearestRoute(cell,goals,occupied,breach,false);
+            Check(expected==null ? actual==null : actual!=null && actual.SequenceEqual(expected),
+                $"Abweichender Weg zum nächsten Posten von {cell}");
+        }
     }
 
     private static void RouteReuse()
