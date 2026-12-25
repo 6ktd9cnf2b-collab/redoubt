@@ -18,6 +18,7 @@ public sealed partial class Session
     private readonly List<StepOrder> followups=[];
     // RecordedBattle must replay the original orders even after a recipient was lost.
     internal bool LegacyRoutes { get; init; }
+    internal bool LegacyDrafts { get; init; }
     public bool Planning { get; private set; }
     public int DraftCount => drafts.Count;
     public string? PlanFeedback { get; private set; }
@@ -143,6 +144,9 @@ public sealed partial class Session
         {
             ids.IntersectWith(view.Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id));
             if (ids.Count==0) return "Einen Bodentrupp wählen";
+            // A rejected draft must not hide an existing route or consume Undo.
+            if (!LegacyDrafts && (OrderKind)command.Value is OrderKind.Advance or OrderKind.Patrol &&
+                Battle.MarchError(view,command.Point!.Value,command.End) is string error) return error;
         }
         var formations=command.Action is PlayerAction.Target or PlayerAction.Order ?
             Battle.CompletePlatoons(view,ids) : [];

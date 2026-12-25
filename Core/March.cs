@@ -44,7 +44,7 @@ public sealed partial class Battle
         return sites;
     }
 
-    private string March(Piece[] group, BattleView view, Cell first, Cell? second, HashSet<Cell>? rallyPoints=null)
+    internal static string? MarchError(BattleView view,Cell first,Cell? second)
     {
         if (PointError(view,first) is string startError)
             return startError;
@@ -53,13 +53,18 @@ public sealed partial class Battle
         if (second == first)
             return "Zwei verschiedene Patrouillenpunkte wählen";
 
+        return second is Cell other && PatrolPath(view,first,other)==null ?
+            "Kein begehbarer Hin- und Rückweg" : null;
+    }
+
+    private string March(Piece[] group, BattleView view, Cell first, Cell? second, HashSet<Cell>? rallyPoints=null)
+    {
+        if (MarchError(view,first,second) is string error) return error;
         var units = group.Where(p => p.Kind.GroundTroop()).ToArray();
         // Validate the itinerary independently of momentary congestion.
         var fixedSites = FixedSites(view);
         bool Reachable(Cell from, Cell to, bool leave = false) =>
             board.Route(from,to,fixedSites,breaches,leaveHouse:leave) != null;
-        if (second is Cell other && PatrolPath(view,first,other)==null)
-            return "Kein begehbarer Hin- und Rückweg";
 
         var taken = view.Own.Where(p => p.Kind != Kind.Biplane && !units.Contains(p) && !Leaving(p)).OccupiedCells();
         taken.UnionWith(fixedSites);

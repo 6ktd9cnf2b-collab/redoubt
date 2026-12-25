@@ -78,6 +78,7 @@ internal static partial class TrafficChecks
             TrenchDeparture(side);
             TrenchDetour(side);
             TrenchPatrol(side);
+            LadderUnderFire(side);
             TrenchRelief(side);
             TrenchBypass(side);
             TrenchColumn(side);
