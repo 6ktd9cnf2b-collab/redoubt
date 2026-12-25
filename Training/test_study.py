@@ -184,6 +184,32 @@ class StudyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 targets.main(self.root)
 
+    def test_mixed_comparison(self):
+        baseline, mixed = self.root/"original", self.root/"mixed"
+        with patch.object(targets, "GAMES", 12), patch.object(targets, "STARTS", 2):
+            targets.main(baseline)
+            targets.main(mixed, mixed=True, previous=baseline)
+            models = read(mixed/"models.json")
+            report = read(mixed/"comparison.json")
+            for role in ROLES:
+                for arm in (targets.SMALL, targets.LARGE):
+                    training = models[role][arm]["Training"]
+                    self.assertEqual([training[f"Variant{i}"] for i in range(4)], [6, 2, 2, 2])
+                    self.assertNotIn("ByVariant", report["Results"][role][arm])
+                    variants = report["Variants"][role][arm]["ByVariant"]
+                    self.assertEqual(set(variants), {"1", "2", "3"})
+                    for v, entry in variants.items():
+                        self.assertEqual(entry["Games"], 16)
+                        old = report["Variants"][role]["previous-"+arm]["ByVariant"][v]
+                        self.assertAlmostEqual(entry["MinusPrevious"]["Sieg"][0],
+                                               entry["Total"]["Wins"] - old["Total"]["Wins"])
+            file = mixed/"delegated"/targets.LARGE/"block-0000001/result.json"
+            block = read(file)
+            block["Games"][0]["Adjustment"] += .25
+            save(file, block)
+            with self.assertRaises(ValueError):
+                targets.main(mixed, mixed=True, previous=baseline)
+
     def test_validation_isolation(self):
         args = fixtures(self.root, "delegated", "Validation", 4, lesson="wettlauf")
         Study("delegated").execute(args)

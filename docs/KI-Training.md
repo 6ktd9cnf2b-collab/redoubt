@@ -113,6 +113,85 @@ Die [Abnahme](Abnahme.md#zielwahl-mit-48-eingaben-und-40000-trainingspartien)
 enthält die Messwerte und die zusätzliche Gegenprobe mit den archivierten
 Modellen aus #84.
 
+## Rollenspezifische Lernziele und gemischte Szenarien
+
+Für den zweiten Größenvergleich bleiben Netzgrößen, 48 Eingaben,
+Trainingsstarts, Lernrate und 10.000 Partien pro Rolle und Größe
+gleich. `--mixed` ändert die Trainingslagen und die Rückmeldung. Für
+einen direkten Vergleich mit den vier Vorgängern gibt `--previous`
+deren Serienverzeichnis an. Ohne diesen Schalter entfällt die Gegenprobe.
+
+```sh
+DOTNET_TieredCompilation=0 python Training/targets.py build/vergleich-gemischt \
+  --mixed --previous build/vergleich-zielwahl
+```
+
+### Trainingslagen
+
+Die [Paarung](../Training/series.py) wechselt die Variante jeweils
+nach einer frühen und einer späten Eröffnung pro Karte, Siegbedingung
+und Profil. Blau und Gold erhalten stets dieselbe Lage. Wie im ersten
+Vergleich trifft die frühe Eröffnung im Training auf die klassische
+Planung, die späte auf den Spiegelgegner. Ihre Effekte lassen sich
+daher im Training nicht getrennt schätzen.
+
+| Variante | Partien pro Modell | Computergegner | Eigene Trupps auf Stufe 4 |
+| --- | ---: | --- | --- |
+| 0 | 5.000 | Standard | Standard |
+| 1 | 1.666 | MG-Sektoren | MG-Sektoren |
+| 2 | 1.666 | MG-Sektoren und Wetter auf niedriger Stufe | MG-Sektoren und Pioniere |
+| 3 | 1.668 | MG-Sektoren und Durchgänge | MG-Sektoren, Pioniere und Durchgänge |
+
+Die [Simulation](../Checks/SelfPlay.cs) verwendet die vorhandenen
+[freien Regeln](Spielhandbuch.md#freie-regeln). Für die Varianten 2
+und 3 auf Stufe 4 ersetzt die [Eröffnung](../Checks/League.cs) in
+jedem der beiden Achterzüge einen Infanterietrupp durch einen Pionier.
+Die Simulation löst die Züge wie bisher nach der Ausbildung auf.
+In den Varianten 1 bis 3 zählen Beschussdruck, Pioniere und aktive
+Pioniere je Entscheidung der gewerteten Seite einmal, unabhängig von
+der Zahl der Optionen. Diese Zähler dienen ausschließlich der Kontrolle.
+
+### Rückmeldung am Partieende
+
+Die [Zielfunktion](../Training/study.py) verwendet den Ausgang
+`R` (+1, 0 oder −1), die Zahl angekommener Trupps `Z`, die freien
+Truppschritte `F` und den Leerlaufanteil `L` ab dem ersten freien
+Schritt ohne Aufgabe und Ziel. Auf Stufe 4 zählen außerdem
+[vermeidbare Wechsel](KI-Studie.md#zählweise-und-freigabe) `A` und
+der Anteil `S` der Entscheidungen mit Festhalten ohne Fortschritt.
+Die Nenner für Schritte und Entscheidungen betragen mindestens eins.
+
+- Gegner erhalten `0,90 R + 0,06 min(1, Z/5) − 0,04 L`.
+- Stufe 4 erhält `0,75 R + 0,07 min(1, Z/20) − 0,09 L − 0,07 A/(A + 0,05 F) − 0,02 min(1, 100 S)`.
+
+Ein Sieg bleibt selbst mit allen Abzügen besser als ein Unentschieden.
+Bei 50 vermeidbaren Wechseln je 1.000 freie Truppschritte greift der
+halbe Wechselabzug. Er steigt auch darüber noch an. Rechtzeitige
+Zielwechsel bleiben frei. Der Binärtrainer erhält die Differenz zu `R`
+als `Adjustment`. Die Prüfung berechnet für jede Partie den Wert erneut.
+
+### Vergleich mit dem Vorgänger
+
+Die 40 neuen Validierungsstarts von 890016 bis 890397 mit den Resten
+16 und 17 bei Division durch 20 werden je zweimal genutzt. Ein Durchgang
+verwendet Standardregeln, der zweite rotiert die drei Zusatzvarianten.
+Von den 24 Partien je Startwert entfallen im zweiten Durchgang je acht
+auf jede Variante. Jede Kombination aus Karte, Siegbedingung, Seite und
+Profil kommt über alle Startwerte je Variante 12- oder 14-mal vor.
+
+Mit Vorgängern umfasst jeder Durchgang elf Reihen zu je 960 Partien.
+Pro Rolle spielen die klassische Planung, beide Vorgänger und die
+beiden neuen Netze gegen die klassische Gegenseite. Die neuen
+Gegnernetze treten zusätzlich direkt gegeneinander an. Alle Reihen
+verwenden denselben Simulator. Die alten Modellkennungen stehen in
+`previous.json`. In `comparison.json` enthält `Results` die Standardwerte
+und `Variants` die Zusatzlagen, aufgeschlüsselt unter `ByVariant`.
+`MinusPrevious` vergleicht jeweils die gleiche Netzgröße mit dem
+Vorgänger. Die gepaarten Intervalle halten je Startwert alle 24 bzw.
+acht Partien zusammen. Beide Änderungen am Training wirken gemeinsam.
+Die [Abnahme](Abnahme.md#rollenziele-und-zusätzliche-trainingslagen)
+enthält die Ergebnisse und die Prüfung der Zwischenstände.
+
 ## Eine Serie planen und fortsetzen
 
 Der folgende Befehl zeigt die Aufteilung der 100.000 abgeschlossenen

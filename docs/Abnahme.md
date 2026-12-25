@@ -6300,6 +6300,127 @@ Die Release-Builds von `Checks`, `InferenceChecks` und dem Spiel liefen
 ohne Warnungen. Alle 16 Python-Tests bestanden. Die [Aufrufe](KI-Studie.md#reproduktion-auf-macos)
 trennen die lokale Prüfung von der Auslieferung.
 
+# Rollenziele und zusätzliche Trainingslagen
+
+**Das große Netz für eigene Trupps ist der aussichtsreichste Kandidat.**
+Es verbessert die Siegquote gegenüber seinem gleich großen Vorgänger
+unter beiden Regelwerken. Die Leerlaufgrenze auf Gold bleibt verletzt.
+Das kleine Netz für eigene Trupps verschlechtert sich deutlich. Die
+Gegnernetze erreichen das Ziel von 60 % Siegen gegen die klassische KI
+weiterhin nicht. Daher bleibt die klassische Planung aktiv.
+
+## Umfang und Kontrolle
+
+Am 25. und 26. Dezember 2026 liefen auf dem M2 Pro vier Trainingsreihen
+mit Stand `8ed05a1`. Der [Versuchsaufbau](KI-Training.md#rollenspezifische-lernziele-und-gemischte-szenarien)
+erklärt die getrennten Lernziele, die vier Varianten und die Paarung.
+Alle 40.000 Partien endeten regulär. Die Prüfung aller 1.252 Blöcke
+bestätigte die vorgesehenen Startwerte, Seiten und Rückmeldungen.
+
+| Rolle | Parameter | Modellkennung gekürzt | Lernentscheidungen | Mit Beschussdruck | Von Pionieren | Davon Pionier aktiv |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Gegner | 818 | `044e1d2a64` | 820.358 | 2.403 | 29.649 | 5.307 |
+| Gegner | 5.282 | `b49fc979c9` | 798.414 | 1.352 | 26.280 | 5.456 |
+| Stufe 4 | 818 | `b064df8565` | 20.327.515 | 50.978 | 793.674 | 227.129 |
+| Stufe 4 | 5.282 | `cd2e3084e4` | 19.572.703 | 46.909 | 784.531 | 432.086 |
+
+Die drei letzten Spalten zählen nur die 5.000 Partien mit Zusatzregeln
+je Modell. Bei jedem Netz änderten sich die Eingangsgewichte aller 21
+zuletzt ergänzten Merkmale. Die Blöcke 2, 83, 166 und 250 ergaben beim
+Nachspielen dieselben Entscheidungen, Rückmeldungen und binären Beispiele.
+In diesen 512 Partien mit 576.866 Entscheidungen kamen bei allen vier
+Netzen alle 21 Merkmale vor. Das belegt die Abdeckung der Trainingslagen.
+Die Spielstärke muss sich gesondert im Vergleich zeigen.
+
+In 672 wiederholten Standardpartien des vorherigen Vergleichs blieben
+Verläufe, Rückmeldungen, Entscheidungen und komprimierte Protokolle
+identisch. Die Spielkernprüfungen mit Partien, die Zielwahl und alle
+22 Python-Tests bestanden. Bei allen vier neuen Netzen betrug die
+maximale absolute Abweichung zwischen ONNX auf der CPU und Metal
+weniger als 0,000002.
+
+## Vergleich der vier Endstände mit ihren Vorgängern
+
+Die 21.120 Vergleichspartien verteilen sich auf 22 Reihen zu je 960
+Partien. Jede Reihe nutzt dieselben 40 neuen Startwerte. Die Vorgänger
+aus dem [ersten Größenvergleich](#zielwahl-mit-48-eingaben-und-40000-trainingspartien)
+spielten erneut auf diesen Startwerten. Alle Angaben in der Tabelle
+zählen Siege gegen die klassische Gegenseite. Die eigene Seite auf
+Stufe 4 verwendet eine feste Spieleröffnung. Die Quoten beider Rollen
+sind daher getrennt zu lesen.
+
+| Rolle und Regeln | Klassisch | Klein vorher | Klein neu | Groß vorher | Groß neu |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gegner, Standard | 479 | 468 | 466 | 482 | 480 |
+| Gegner, Zusatzvarianten | 480 | 477 | 465 | 477 | 482 |
+| Stufe 4, Standard | 223 | 217 | 102 | 214 | 240 |
+| Stufe 4, Zusatzvarianten | 219 | 206 | 98 | 192 | 222 |
+
+**Computergegner.** Im direkten Duell der neuen Netze gewann das
+große unter Standardregeln 497 Partien, das kleine 461. Zwei endeten
+unentschieden. Die Differenz betrug +3,75 Prozentpunkte mit einem
+gepaarten 95-%-Intervall von +1,25 bis +6,46. Mit Zusatzregeln lautete
+die Bilanz 485 zu 475 (+1,04 Punkte, Intervall −2,08 bis +3,96).
+Gegen die klassische KI lag das große Netz in beiden Durchgängen
+innerhalb von 0,21 Prozentpunkten der klassischen Referenz.
+
+**Stufe 4, großes Netz.** Gegenüber dem Vorgänger stieg die Siegquote
+unter Standardregeln um 2,71 Prozentpunkte (Intervall +0,94 bis +4,38),
+mit Zusatzregeln um 3,13 (+1,46 bis +4,79). In Pozières auf Blau im
+Grabenmodus gegen Schwer gewann das neue Netz 34 von 40 Standardpartien,
+der Vorgänger 11 und die klassische KI 19. Diese einzelne Teilgruppe
+erklärt 23 der 26 zusätzlichen Siege gegenüber dem Vorgänger.
+
+| Stufe 4 | Leerlauf | Ankünfte je Partie | Vermeidbare Wechsel je 1.000 freie Truppschritte |
+| --- | ---: | ---: | ---: |
+| Standard, klassisch | 12,90 % | 15,55 | 0,1025 |
+| Standard, groß vorher | 11,72 % | 15,54 | 0,0033 |
+| Standard, groß neu | 11,88 % | 15,91 | 0,0349 |
+| Standard, klein neu | 10,19 % | 15,91 | 2,2337 |
+| Zusatzvarianten, klassisch | 12,25 % | 15,12 | 0,1334 |
+| Zusatzvarianten, groß vorher | 11,08 % | 15,11 | 0,0084 |
+| Zusatzvarianten, groß neu | 10,68 % | 15,28 | 0,0465 |
+| Zusatzvarianten, klein neu | 10,29 % | 15,50 | 2,1843 |
+
+Gegenüber der klassischen Planung vermied das große Netz 66,0 % bzw.
+65,2 % der vermeidbaren Wechsel je 1.000 freie Truppschritte. Sein
+Vorgänger wechselte noch seltener. Auf Gold nahm der Leerlauf unter
+Standardregeln gegenüber klassisch in Beaumont-Hamel um 0,84 und in
+Pozières um 0,35 Prozentpunkte zu. In Beaumont-Hamel auf Gold waren
+es mit Zusatzregeln +1,24 Punkte. Die [Freigabekriterien](KI-Studie.md#zählweise-und-freigabe)
+verlangen auf jeder Karte für jede Seite höchstens so viel Leerlauf
+wie bei klassischer Planung.
+
+## Späte Zielwechsel beim kleinen Netz auf Stufe 4
+
+Nach dem auffälligen Endergebnis folgte eine separate Diagnose an
+zehn weiteren Validierungsstarts von 892016 bis 892097. In den
+2.160 Partien unter Standardregeln wurden sieben gespeicherte Stände,
+der kleine Vorgänger und die klassische Planung jeweils in den
+gleichen 240 Lagen geprüft. Der Hauptvergleich verwendet weiterhin
+den Stand nach genau 10.000 Partien.
+
+| Trainingspartien | Siege aus 240 | Vermeidbare Wechsel je 1.000 freie Truppschritte |
+| --- | ---: | ---: |
+| 1.600 | 41 | 0,083 |
+| 3.200 | 46 | 0,025 |
+| 4.800 | 49 | 0,013 |
+| 6.400 | 47 | 0,302 |
+| 8.000 | 8 | 6,135 |
+| 9.600 | 26 | 3,325 |
+| 10.000 | 28 | 2,095 |
+| Kleiner Vorgänger | 53 | 0,037 |
+| Klassisch | 60 | 0,100 |
+
+Der Einbruch zwischen 6.400 und 8.000 Partien fällt mit stark
+zunehmenden Wechseln zusammen. Für weitere Läufe empfiehlt sich,
+Zwischenstände regelmäßig anhand eigener Validierungslagen zu prüfen
+und neben der Siegquote die Wechselrate je Seite zu beobachten.
+Je Rolle und Größe gab es hier nur einen Trainingsstart. Die Intervalle
+erfassen die Streuung der geprüften Lagen bei festen Gewichten. Wie
+viel die Lernziele und wie viel die neuen Szenarien jeweils beitragen,
+bleibt wegen der gemeinsamen Änderung offen.
+
 # Zielwahl mit 48 Eingaben und 40.000 Trainingspartien
 
 **Die klassische Planung bleibt aktiv.** Das größere Gegnernetz gewinnt
