@@ -48,11 +48,17 @@ internal static class Interventions
         void Send(Piece unit, int zone)
         {
             sent.Add(unit.Id);
+            // Until the second recruit arrives, selecting the first
+            // already addresses the entire platoon.
+            var group=Battle.SelectedPlatoon(view,new HashSet<int>{unit.Id});
             var feedback = battle.Order(t.Player,[unit.Id],OrderKind.Capture,zone);
             view = session.View;
             var ordered = view.Own.Single(p=>p.Id==unit.Id);
-            if (ordered.Assignment is { Kind:OrderKind.Capture } order && order.ReferenceId==zone &&
-                ordered.Duty==null && ordered.Response==null && ordered.Automatic==null)
+            bool assigned=group==null
+                ? ordered.Assignment is { Kind:OrderKind.Capture } order && order.ReferenceId==zone
+                : ordered.CanTakeMission && view.Platoons.Single(p=>p.Identity==group.Identity).Order is
+                    { Task:Mission.Capture } job && job.Zone==zone;
+            if (assigned && ordered.Duty==null && ordered.Response==null && ordered.Automatic==null)
                 accepted++;
             else if (ordered!=unit || feedback!="Kein freier Platz an der Kontrollzone")
                 throw new InvalidOperationException($"{t} · Schritt {view.Tick} · {unit.Id} · {feedback}");
@@ -60,6 +66,7 @@ internal static class Interventions
         while (!view.Finished && view.Tick<900*Battle.TicksPerSecond)
         {
             League.PlayerOpening(battle,t.Player,t.Level);
+            view=session.View;
             if (view.Tick==0 || t.All)
             {
                 foreach (var unit in view.Own.Where(p=>p.Kind.GroundTroop() && p.Ready(view.Tick) && !sent.Contains(p.Id))

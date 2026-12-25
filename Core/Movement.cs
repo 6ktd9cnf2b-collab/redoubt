@@ -2,6 +2,48 @@ namespace Redoubt;
 
 public sealed partial class Battle
 {
+    // At the edge of sight a detour back to the last ladder can hide
+    // the blocker and send the column straight back on the next step.
+    // Approach along the trench, stopping short of the first opponent.
+    private static Cell[]? TrenchRoute(BattleView view,Piece unit,Cell goal,HashSet<Cell> obstacles,
+        IReadOnlySet<Cell> corners,Func<Cell,bool>? limit,bool enteringTrench=false)
+    {
+        var board=view.Board;
+        bool inTrench=board.Trenches.Contains(unit.Cell);
+        var sites=obstacles;
+        HashSet<Cell>? enemies=null;
+        if (limit==null && unit.Kind.Captures() && !unit.Carrier)
+        {
+            foreach (var other in view.Contacts)
+                if (other.Kind.GroundTroop() && !other.Garrisoned)
+                    (enemies??=[]).Add(other.Cell);
+            if (enemies!=null)
+            {
+                sites=new HashSet<Cell>(obstacles);
+                sites.ExceptWith(enemies);
+            }
+        }
+        Cell[]? Route(HashSet<Cell> blocked) => board.Route(unit.Cell,goal,blocked,view.Breaches,
+            leaveHouse:unit.Garrisoned,allowed:limit,firstStep:corners);
+        var direct=Route(sites);
+        if (direct==null) return null;
+        int contact=enemies==null ? -1 : Array.FindIndex(direct,enemies.Contains);
+        if (contact>=0)
+        {
+            // Once in range, prefer a short passage beside the defender.
+            // Stepping out of the trench and back in costs two extra steps.
+            if (unit.Stats.Reaches(unit.Cell,direct[contact]) && !enemies!.Contains(goal) &&
+                Route(obstacles) is { } around && around.Length<=direct.Length+2)
+                return around;
+            return inTrench || board.Trenches.Contains(goal) || board.Trenches.Contains(direct[contact])
+                ? direct[..contact] : null;
+        }
+        // Keep ordinary spacing in the open. A manned ladder on this
+        // route must stay passable even when the guide has left the trench.
+        return inTrench || enteringTrench || direct.Any(c=>board.Trenches.Contains(c) && corners.Contains(c))
+            ? direct : null;
+    }
+
     private void Move()
     {
         ContinuePassages();
@@ -149,7 +191,8 @@ public sealed partial class Battle
             var limit = piece.Automatic?.RouteLimit(View(piece.Side),piece);
             // A route must not bend around an unseen ambush. The actual
             // step below still checks physical occupancy and blocked corners.
-            var known=ClearLineRequired || Options.Passages ? TravelObstacles(View(piece.Side),piece) :
+            bool bySight=ClearLineRequired || Options.Passages;
+            var known=bySight ? TravelObstacles(View(piece.Side),piece) :
                 TravelObstacles(board,piece,Tick,pieces.Values);
             // Try another approach before giving up a reserved trench seat.
             if (piece.Assignment is RetreatToPost && queue.TryGetValue(id,out var delay) &&
@@ -165,6 +208,10 @@ public sealed partial class Battle
                 piece.Cell.Within(goal,Platoon.Radius+piece.Stats.Range)
                 ? board.Route(piece.Cell,goal,Blocked(piece,View(piece.Side)),breaches,piece.Stats.Range,piece.Garrisoned)
                 : null;
+            if (!LegacyTrenches && bySight && piece.Kind.Captures() && !piece.Carrier &&
+                (Walk(piece) || piece.Assignment is MarchOrder) && piece.WaitFor==null &&
+                !enemyGoal && (board.Trenches.Contains(piece.Cell) || board.Trenches.Contains(goal)))
+                path=TrenchRoute(View(piece.Side),piece,goal,known,corners,limit);
             path ??= piece.Assignment is RetreatToPost
                 ? RetreatPath(View(piece.Side),piece,goal,known)
                 : piece.Assignment is TrenchOrder

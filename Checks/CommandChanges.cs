@@ -97,7 +97,15 @@ internal static class CommandChanges
             {
                 var prior = ordered.Own.FirstOrDefault(p=>p.Id==unit.Id);
                 if (prior?.Halted==true || prior?.Assignment?.Kind==OrderKind.Hold && prior.Directed)
-                    Require(unit.CanRelease && (unit.Cell==prior.Cell || prior.Passage?.Steps[0]==unit.Cell) && unit.Duty==null,"S oder V übergangen");
+                {
+                    // A completed D also posts a platoon member. Only D can
+                    // seek a replacement after this step destroyed the shelter.
+                    bool lostCover=prior.HoldingCover && unit.Assignment?.Kind==OrderKind.Cover &&
+                        (ordered.StandingHouse(unit.Cell) && view.Ruin(unit.Cell) ||
+                            !ordered.Breaches.Contains(unit.Cell) && view.Breaches.Contains(unit.Cell));
+                    Require((unit.CanRelease || lostCover) && (unit.Cell==prior.Cell ||
+                        prior.Passage?.Steps[0]==unit.Cell) && unit.Duty==null,"S oder V übergangen");
+                }
                 if (prior?.Assignment?.Kind==OrderKind.Patrol)
                     Require(unit.Assignment?.Kind==OrderKind.Patrol,"Patrouille beendet");
                 if (unit.Directed)

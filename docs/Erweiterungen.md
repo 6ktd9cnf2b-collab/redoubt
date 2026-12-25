@@ -15,7 +15,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Simulationsschritt und Bewegung | [Battle.cs](../Core/Battle.cs), [Movement.cs](../Core/Movement.cs), [Session.cs](../Core/Session.cs) | [Scenarios.cs](../Checks/Scenarios.cs), [Traffic.cs](../Checks/Traffic.cs) |
 | Sicht, Zielwahl und Gefechte | [Observation.cs](../Core/Observation.cs), [Combat.cs](../Core/Combat.cs) | [Combat.cs](../Checks/Combat.cs), [Pozieres.cs](../Checks/Pozieres.cs) |
 | Eingabe, Empfänger und Befehlsfolgen | [PlayerCommand.cs](../Core/PlayerCommand.cs), [SessionCommands.cs](../Core/SessionCommands.cs), [CommandTarget.cs](../Core/CommandTarget.cs), [OrderPlan.cs](../Core/OrderPlan.cs) | [OrderPlan.cs](../Checks/OrderPlan.cs), [DuelChecks.cs](../Checks/DuelChecks.cs) |
-| Marsch, Warteplätze und Grabenangriff | [Traffic.cs](../Core/Traffic.cs), [WaitingPlaces.cs](../Core/WaitingPlaces.cs), [Assault.cs](../Core/Assault.cs), [TrenchSweep.cs](../Core/TrenchSweep.cs) | [Traffic.cs](../Checks/Traffic.cs), [MarchCombat.cs](../Checks/MarchCombat.cs), [Assaults.cs](../Checks/Assaults.cs), [TrenchSweep.cs](../Checks/TrenchSweep.cs) |
+| Marsch, Warteplätze und Grabenangriff | [Traffic.cs](../Core/Traffic.cs), [Movement.cs](../Core/Movement.cs), [Formation.cs](../Core/Formation.cs), [WaitingPlaces.cs](../Core/WaitingPlaces.cs), [Assault.cs](../Core/Assault.cs), [TrenchSweep.cs](../Core/TrenchSweep.cs) | [Traffic.cs](../Checks/Traffic.cs), [TrenchTraffic.cs](../Checks/TrenchTraffic.cs), [MarchCombat.cs](../Checks/MarchCombat.cs), [Assaults.cs](../Checks/Assaults.cs), [TrenchSweep.cs](../Checks/TrenchSweep.cs) |
 | Übungsaufstellung und Seitenwechsel | [Practice.cs](../Core/Practice.cs), [Session.cs](../Core/Session.cs), [Main.cs](../Game/Main.cs) | [Practice.cs](../Checks/Practice.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
 | Feuerwalze in der freien Übung | [RollingFire.cs](../Core/RollingFire.cs), [Suppression.cs](../Core/Suppression.cs), [RollingPanel.cs](../Game/RollingPanel.cs) | [Spielkern](../Checks/RollingFire.cs), [Bedienung](../Game/RollingCheck.cs) |
 | [Freie Regeln](Spielhandbuch.md#freie-regeln) | [Standorte](../Core/RuleSites.cs), [Zeitablauf](../Core/Pozieres.cs), [Häuser](../Core/Facilities.cs), [MG](../Core/MachineGuns.cs), [Pioniere](../Core/Passages.cs), [KI](../Core/PozieresPlanner.cs) | [Karten und Spielweisen](../Checks/VariantChecks.cs), [Pozières](../Checks/Pozieres.cs), [Vergleich](../Checks/PozieresComparison.cs), [Metal](../Game/PozieresCheck.cs) |
@@ -410,6 +410,14 @@ bleibt stehen. Prüfe mit `--marsch` auch Gegenverkehr und geschützte Ziele.
 Sekunden vor demselben Feld wartet. Kann ein freier Trupp am Ende eines
 besetzten Durchgangs Platz machen, sucht der ankommende Trupp einen Weg
 um die Wache herum.
+Im Graben darf der freie Trupp am Ausgang selbst einen sicheren
+Nachbarschritt machen. Bei Gegenverkehr prüft `Opposite` den gesamten
+gemeinsamen Grabenweg in beiden Richtungen. Nur wenn beide Trupps
+jetzt aufbrechen dürfen und der Abschnitt frei von Reservierungen ist,
+sichern sie sich gegenseitig ihre Startfelder als Ausgänge.
+Warten nach einem aufgehobenen Halt beide auf das Feld des jeweils
+anderen, aktiviert `UpdateWaitingPlaces` beide Marschziele zusammen.
+
 Geschütze können um einen Stau herumfahren. Bei direktem Gegenverkehr
 lässt `GiveWay` eines der beiden auf ein freies Feld ausweichen. Die
 reguläre Fahrzeit und die Geländeregeln gelten auch für diesen Schritt.
@@ -421,7 +429,22 @@ gewichtet die Wegsuche für Nachzügler den Abstand zu Kameraden
 geringer. Die Prüfung auf bekannte Gefahren und die Abstände am Ziel
 bleiben erhalten. Die Posten müssen innerhalb des Zugradius erreichbar
 sein. Ein Umweg nach außen würde erneut das Sammeln auslösen.
-Die Fälle stehen in [Traffic.cs](../Checks/Traffic.cs).
+Bei einer wartenden Kolonne prüft `ArrangeFormations`, ob die Trupps
+ihre Posten von der Grabensohle aus erreichen können. Für die Zugspitze
+verwendet `FormationRoute` am Graben und an besetzten Leitern die
+Wegkosten des Geländes. So kehrt die Spitze beim Aufschließen der
+Begleiter nicht zur Leiter zurück.
+
+`TrenchRoute` nutzt die sichtbaren Kontakte der eigenen Seite. Steht ein
+Gegner direkt im Weg, reicht der Marschweg zunächst nur bis vor dessen
+Feld. In Waffenreichweite darf ein freier Umweg bis zu zwei Schritte
+länger sein. Das reicht für den Ausstieg und den Wiedereinstieg.
+Die nächste Wegsuche berücksichtigt erneut die tatsächliche Belegung.
+Bei einer angeordneten Umgehung bleibt der sichere Korridor verbindlich.
+`PlanContact` lässt einen reinen Umweg bei Sichtverlust bis zu drei
+Sekunden weiterlaufen. Für eine Sicherung bleibt es bei einer Sekunde.
+Die Fälle stehen in [Traffic.cs](../Checks/Traffic.cs) und
+[TrenchTraffic.cs](../Checks/TrenchTraffic.cs).
 
 `FightOnMarch` prüft Sicht und Waffenreichweite vor dem Schritt zu
 `Target` oder `Station`. Vor der Wegsuche steht für alle Trupps in
@@ -2573,7 +2596,9 @@ Abschnitt in `Value`. `Relieve` trägt die Zugnummer in `Value` und den
 Abschnitt in `Option`. `CancelRelief` beendet die Anforderung. Alle vier
 Befehle laufen über `Session.Submit` und werden außerhalb Verduns abgewiesen.
 Neue Befehlsaufzeichnungen mit `RecordedBattle` verwenden für Verdun
-Regelversion 5 und für die Somme-Karten Regelversion 6. `LegacyMovement`
+Regelversion 6 und für die Somme-Karten Regelversion 7. `LegacyTrenches`
+erhält bis Verdun 5 und Somme 6 die früheren Regeln für Grabenwege,
+Umgehungen, Posten und Durchgänge. `LegacyMovement`
 erhält in Verdun 3 und 4 sowie an der Somme 4 und 5 die bisherige
 Behandlung von Marschzielen, Gegenverkehr und Folgeaufträgen.
 Für Verdun 3 und Somme 4 erhält `LegacyRoutes` zusätzlich die damaligen

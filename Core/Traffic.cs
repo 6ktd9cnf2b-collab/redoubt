@@ -162,23 +162,26 @@ public sealed partial class Battle
             }
         } while (progress);
 
-        queue=[];
+        var waiting=new Dictionary<int,(Cell Next,int Since)>();
         foreach (var plan in plans)
         {
             var unit=plan.Unit;
             if (!ReferenceEquals(pieces[unit.Id],unit)) continue;
-            if (StartPassage(plan,occupied,reserved)) continue;
-            queue[unit.Id]=(plan.Next,Since(plan));
+            if (StartPassage(plan,plans,occupied,reserved)) continue;
+            waiting[unit.Id]=(plan.Next,Since(plan));
             if (unit.Station!=null && !unit.Waiting) pieces[unit.Id]=unit with { Waiting=true };
         }
+        queue=waiting;
     }
 
     // First give the column a chance to move normally. Only a squad
     // passing through may share a cell, never two squads ending there.
-    private bool StartPassage(MovePlan plan,HashSet<Cell> occupied,HashSet<Cell> reserved)
+    private bool StartPassage(MovePlan plan,List<MovePlan> plans,HashSet<Cell> occupied,HashSet<Cell> reserved)
     {
         var mover=plan.Unit;
         if (!mover.Kind.GroundTroop() || plan.Path.Length<2 || !occupied.Contains(plan.Next)) return false;
+        bool stalled=!LegacyTrenches && Stalled(mover,plan.Next);
+        bool exchange=stalled && board.Trenches.Contains(mover.Cell) && !reserved.Contains(mover.Cell);
         var corners=ImmutableArray.CreateBuilder<Cell>();
         var from=mover.Cell;
         for (int i=0;i<plan.Path.Length;i++)
@@ -196,23 +199,58 @@ public sealed partial class Battle
             }
             if (!occupied.Contains(next))
             {
-                var passage=new TroopPassage(ImmutableArray.Create(plan.Path,1,i),corners.ToImmutable());
-                StepTroop(mover,plan.Next,occupied,false);
-                pieces[mover.Id]=pieces[mover.Id] with { Passage=passage };
-                if (reserved.Contains(mover.Cell)) occupied.Add(mover.Cell);
-                reserved.Add(plan.Next);
-                passage.Reserve(reserved);
-                passage.Reserve(occupied);
+                BeginPassage(plan,i,corners.ToImmutable(),occupied,reserved);
                 return true;
             }
             var other=pieces.Values.FirstOrDefault(p=>p.Cell==next && p.Kind.GroundTroop());
             if (other==null || other.Side!=mover.Side || !other.Ready(Tick) || other.Garrisoned) return false;
+            exchange=exchange && board.Trenches.Contains(next) && !reserved.Contains(next);
+            if (exchange && i>0 && Leaving(other) &&
+                plans.Find(p=>ReferenceEquals(p.Unit,other)) is { Unit:not null } reverse &&
+                Opposite(plan,reverse,i))
+            {
+                BeginPassage(plan,i,[],occupied,reserved);
+                BeginPassage(reverse,i,[],occupied,reserved);
+                return true;
+            }
+            if (stalled && i==plan.Path.Length-1 && board.Trenches.Contains(next) &&
+                !reserved.Contains(next) && other.MoveAt<=Tick &&
+                (Walk(mover) || mover.Assignment is MarchOrder) && CanYield(board,mover,other,Tick) &&
+                MakeRoom(other,plan,plans,occupied,reserved))
+            {
+                BeginPassage(plan,i,corners.ToImmutable(),occupied,reserved);
+                return true;
+            }
             // Do not overtake the file and reserve its next step from under it.
             if (Leaving(other) && !other.FightingOnMarch && (other.Target ?? other.Station) is Cell goal &&
-                i+1<plan.Path.Length && goal.Distance(plan.Path[i+1])<goal.Distance(next)) return false;
+                i+1<plan.Path.Length && goal.Distance(plan.Path[i+1])<goal.Distance(next) &&
+                !(stalled && other.Waiting)) return false;
             from=next;
         }
         return false;
+    }
+
+    // Both exits become vacant on this tick. Only an exact reverse route
+    // through the same trench can use the two reservations together.
+    private static bool Opposite(MovePlan plan,MovePlan reverse,int exit)
+    {
+        if (reverse.Path.Length<=exit || reverse.Path[exit]!=plan.Unit.Cell) return false;
+        for (int i=0;i<exit;i++)
+            if (reverse.Path[i]!=plan.Path[exit-1-i]) return false;
+        return true;
+    }
+
+    private void BeginPassage(MovePlan plan,int exit,ImmutableArray<Cell> corners,HashSet<Cell> occupied,
+        HashSet<Cell> reserved)
+    {
+        var mover=plan.Unit;
+        var passage=new TroopPassage(ImmutableArray.Create(plan.Path,1,exit),corners);
+        StepTroop(mover,plan.Next,occupied,false);
+        pieces[mover.Id]=pieces[mover.Id] with { Passage=passage };
+        if (reserved.Contains(mover.Cell)) occupied.Add(mover.Cell);
+        reserved.Add(plan.Next);
+        passage.Reserve(reserved);
+        passage.Reserve(occupied);
     }
 
     // A halt or a new order must not leave the squad on top of a comrade.
@@ -273,6 +311,8 @@ public sealed partial class Battle
             .Where(c=>!reserved.Contains(c) && Safe(c) && !request.Path.Contains(c))
             .OrderBy(c=>from.Distance(c)).ThenBy(Crowd).ThenBy(c=>TravelTicks(from,c))
             .Cast<Cell?>().FirstOrDefault();
+        // A guard at the far exit cannot swap with the distant entrance.
+        if (place==null && from!=request.Next) return false;
         if (place==null && !mover.Garrisoned && board.Trenches.Contains(from)==board.Trenches.Contains(mover.Cell) &&
             Safe(mover.Cell))
             place=mover.Cell;

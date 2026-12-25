@@ -16,7 +16,8 @@ public sealed class RecordedBattle
     private sealed record Save(int Format,int Rules,Site Site,Side Side,Difficulty Level,int Seed,
         int Tick,Input[] Inputs,int[] Selection);
     private const int Format=1;
-    private static int Rules(Site map) => map==Site.Verdun ? 5 : 6;
+    private static int Rules(Site map) => map==Site.Verdun ? 6 : 7;
+    private static int TrafficRules(Site map) => map==Site.Verdun ? 5 : 6;
     private static int OldestRules(Site map) => map==Site.Verdun ? 3 : 4;
     private static readonly JsonSerializerOptions options=new()
     {
@@ -48,7 +49,8 @@ public sealed class RecordedBattle
             Site.Pozieres=>Somme.TrenchMaps[1], Site.Serre=>Somme.SerreSections,
             _=>throw new ArgumentOutOfRangeException(nameof(site))
         };
-        session=new(()=>new Battle(map,seed) { LegacyMovement=rules<Rules(site) },player,difficulty)
+        session=new(()=>new Battle(map,seed)
+            { LegacyMovement=rules<TrafficRules(site), LegacyTrenches=rules<Rules(site) },player,difficulty)
             { LegacyRoutes=rules==OldestRules(site) };
     }
 
