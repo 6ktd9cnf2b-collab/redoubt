@@ -1,0 +1,14 @@
+QUALITÄT Blue 2 8/12 · RGB 2,869, 35292 HUD-Punkte identisch
+QUALITÄT Blue 2 6/12 · RGB 3,319, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 4,446, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 6/12 · RGB 6,089, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,084, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 6/12 · RGB 1,263, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+QUALITÄT Gold 2 8/12 · RGB 2,692, 35292 HUD-Punkte identisch
+QUALITÄT Gold 2 6/12 · RGB 3,081, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 4,381, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 6/12 · RGB 6,001, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,059, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 6/12 · RGB 1,249, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold

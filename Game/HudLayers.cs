@@ -76,6 +76,8 @@ public partial class Main
         Layer(deck,DrawDeck);
         Layer(cards,DrawBuildingMenu);
         Layer(dialogs,DrawOverlays);
+        Layer(attackLayer,DrawAttack);
+        Layer(historyLayer,DrawHistory);
     }
 
     private void PaintLayer(CanvasItem layer, Action draw)
@@ -137,6 +139,8 @@ public partial class Main
         bool showDeck = normal && TrainingPost==null;
         Refresh(deck,showDeck);
         Refresh(cards,normal && !PlannerOpen && BuildingMenu!=null);
+        Refresh(attackLayer,normal && !Stopped && (attackOpen && session.Planning || !Coordinated && session.Opportunity(view)!=null));
+        Refresh(historyLayer,historyOpen);
         Refresh(dialogs,!normal || WheelOpen || actions.Visible || AutonomyOpen || ConfirmingRestart || PlannerOpen);
     }
 
@@ -145,7 +149,7 @@ public partial class Main
     private void RefreshField(bool cameraMoved)
     {
         if (canvasProbe?.Frozen==true) return;
-        if (Inspecting || Tactical || expanded!=null || Stopped)
+        if (Inspecting || Tactical || expanded!=null || Stopped || session.Planning && attackOpen)
         {
             hud.QueueRedraw();
             return;

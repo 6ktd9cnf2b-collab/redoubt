@@ -285,6 +285,16 @@ den Einfluss des Weges. Sie weist keiner Einheit einen historischen
 Marsch zu. [Höhenraster und Übertragungsgrenzen](Hoehenprofile.md#sichtversuch-in-serre)
 und [Vergleichsläufe](Abnahme.md#wege-durch-railway-hollow) ergänzen die Karte.
 
+**Angriffsplan.** Die Übung verlegt dieselbe Geländekante um acht
+Felder nach Osten. Vom Start (28,10) führt der gedeckte Weg der Spitze
+über (27,16) nach B (41,19). Der Posten (33,16) macht die Sicht auf den
+Hang vergleichbar. Die Reserve beginnt bei (29,24). Die zwei
+Angriffszüge, die versetzte Kante, die spiegelbildlichen Batterien,
+die Reaktion der Verteidiger und die Übernahme der Trupps in eine spätere
+Verteidigung sind fiktive Übungsbedingungen. Beide Seiten nutzen den
+Westhang, um bei gleichem Gelände den Einfluss des Plans zu prüfen.
+Die [Wegübung](Spielhandbuch.md#durch-die-mulde) bleibt unverändert.
+
 ### Verbindungsgräben, Munition und Nachrichten
 
 **Arbeit im Frühjahr.** Für das 11. Bataillon East Lancashire Regiment

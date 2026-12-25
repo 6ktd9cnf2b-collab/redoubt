@@ -1,3 +1,152 @@
+# Angriffsplan in Serre und Leistung in Verdun
+
+**47 von 48 Kurzläufen bestanden.** Die Mediane aller acht Szenen für
+beide Seiten und beide Dauerläufe erreichten die Ziele aus
+[#285](https://github.com/dr-dimitri/redoubt/issues/285). Eine deutsche
+Nahsicht hatte bei 59,98 FPS fünf statt höchstens vier Bildabstände ab
+25 ms. Bei fester nativer Auflösung erfüllten zwei der sechs Kontrollläufe
+die Ziele.
+
+Die [Spielanleitung](Spielhandbuch.md#angriffsplan-in-serre) führt durch
+die beiden Einsätze. Die [Ergebnisse in Serre](Angriff.md) vergleichen
+Hang, Mulde und Finte auf beiden Seiten. In der [späten Phase von Verdun](Angriff.md#verdun-nach-zwei-stunden)
+ergeben sich aus acht gespeicherten Lagen 16 mögliche Verläufe.
+Der [freiwillige Spieltest](Spieltest.md#serre--wege-reserve-und-rückkehrer)
+und die automatischen Messungen beantworten unterschiedliche Fragen.
+
+## Serre als Bildreferenz für den Angriff
+
+Nach einer ersten Bildprobe mit der Rückmeldung „unklar“ nennen die
+[Wege](Angriff/Plan.png) auf der Karte ihre Ankunftszeit und die bekannten
+Gefahren. Der [Rückblick](Angriff/Rueckblick.png) zeigt, wie viele Trupps
+einsatzbereit sind und wann eine Ablösung einspringt. Die [Bedienprobe](../Game/AttackCheck.cs)
+startete für jede Seite die Übung, plante Marsch, Feuer und Reserve,
+öffnete die Zeitleiste und wechselte mit den Rückkehrern zur eigenen Linie.
+Die gespeicherten Berichte blieben beim Lesen gleich. Die Kampagnensterne
+änderten sich durch den Abschluss der Übung nicht.
+
+Die [Qualitätsprüfung](Angriff/Serre/Qualitaet.txt) lief ohne Fenster mit
+Metal und 3.456 × 2.168 Ausgabepixeln. Sie vergleicht die gerenderten
+Farben vor der JPEG-Kompression. Die Werte zeigen die mittlere Abweichung
+je Farbkanal in Stufen von 0 bis 255. Bei jeder Aufnahme blieben alle
+35.292 geprüften Punkte der Bedienoberfläche identisch. 8/12 ist die
+adaptive Untergrenze der 3D-Auflösung pro Achse. 6/12 dient als Gegenprobe.
+
+| Seite | Zoom | Volle Auflösung | Adaptive Untergrenze | RGB bei 8/12 | RGB bei 6/12 |
+| --- | --- | --- | --- | ---: | ---: |
+| Blau | 2 | [Nativ](Angriff/Serre/Blue-2-nativ.jpg) | [Adaptiv](Angriff/Serre/Blue-2-adaptiv.jpg) | 2,869 | 3,319 |
+| Blau | 10 | [Nativ](Angriff/Serre/Blue-10-nativ.jpg) | [Adaptiv](Angriff/Serre/Blue-10-adaptiv.jpg) | 4,446 | 6,089 |
+| Blau | Übersicht | [Nativ](Angriff/Serre/Blue-Karte-nativ.jpg) | [Adaptiv](Angriff/Serre/Blue-Karte-adaptiv.jpg) | 1,084 | 1,263 |
+| Gold | 2 | [Nativ](Angriff/Serre/Gold-2-nativ.jpg) | [Adaptiv](Angriff/Serre/Gold-2-adaptiv.jpg) | 2,692 | 3,081 |
+| Gold | 10 | [Nativ](Angriff/Serre/Gold-10-nativ.jpg) | [Adaptiv](Angriff/Serre/Gold-10-adaptiv.jpg) | 4,381 | 6,001 |
+| Gold | Übersicht | [Nativ](Angriff/Serre/Gold-Karte-nativ.jpg) | [Adaptiv](Angriff/Serre/Gold-Karte-adaptiv.jpg) | 1,059 | 1,249 |
+
+Der [Vergleich des Spielfeldausschnitts](Angriff/Verdun/Feldvergleich.txt)
+prüfte zusätzlich die beiden späten Verdun-Stände mit Schwenk,
+Größenwechsel, Übersicht, Nahsicht, Drehung und Pause. Die fensterlosen
+Bildzeiten gehen in keine der folgenden FPS-Angaben ein.
+
+## Verdun mit Angriffsplan und Zugbuch
+
+Der [geprüfte Stand](https://github.com/dr-dimitri/redoubt/commit/3d238738379d406696ba7e9fc5258f228d8110e59c31b93c03f795a8d38dd550)
+lief als signierter arm64-Export am 25. Dezember 2026 auf einem MacBook Pro
+mit M2 Pro, 19 GPU-Kernen und 16 GB gemeinsamem Speicher unter macOS 27.3
+(26C62). Godot 4.8 .NET verwendete Forward+ und Metal im Vollbild mit
+3.456 × 2.168 Pixeln, Ton und regulärer Bedienoberfläche.
+Bei neun der 56 Starts meldete das System nach vier Sekunden nur
+1.280 × 800 Pixel. Der Export wiederholte den Vollbildwechsel vor dem
+Kartenaufbau. Alle Läufe bestätigten die volle Größe am Anfang und Ende.
+Der getrennte F11-Test wechselte zweimal zwischen Fenster und Vollbild.
+Die neue Aufzeichnung lief in der Partie mit. Die gesonderte
+[Messung im Spielkern](Angriff.md#kosten-der-spielregeln-auf-dem-m2-pro)
+weist Wegberechnung, KI, Aufzeichnung und Speicher in jedem Drittel aus.
+
+Der Vergleich umfasst die [Referenz #285](Kamerafahrt/Mediane.csv), den
+[Vorgänger #288](Beschuss/Verdun/Mediane.csv) und [#289](Angriff/Verdun/Mediane.csv).
+Für alle 41.960 Bilder einschließlich Vorlauf stimmten Spielschritt,
+Zoom, Drehung, Figurendetail und Zahl der sichtbaren Explosionen überein. In jeder Zelle steht Frankreich vor Deutschland. Die kurzen
+Szenen zeigen je Seite den Median aus drei Läufen. Die Dauerläufe
+bestehen je Seite aus 7.200 Bildabständen. Die letzten drei Spalten
+gelten für #289. Die [Grenzwerte](#messung-und-grenzwerte) gelten pro
+Lauf. Beim 60-FPS-Ziel dürfen höchstens vier von 480 Abständen mindestens
+25 ms dauern. Im Sparmodus dauert schon ein reguläres Bild 33,33 ms.
+
+| Szene | FPS #285 | FPS #288 | FPS #289 | P95 in ms | P99 in ms | ≥ 25 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fleury, Zoom 10 | 60,03 / 60,01 | 60,02 / 59,97 | 60,01 / 60,02 | 20,95 / 21,39 | 22,53 / 21,89 | 3 / 3 |
+| Beide Batterien | 60,04 / 60,04 | 60,02 / 60,01 | 60,03 / 60,03 | 21,40 / 21,26 | 22,19 / 22,39 | 2 / 2 |
+| Übersicht | 60,02 / 60,00 | 60,01 / 60,02 | 60,01 / 60,01 | 19,14 / 18,23 | 20,76 / 19,16 | 1 / 0 |
+| Schwenk | 60,05 / 60,01 | 60,03 / 60,03 | 60,01 / 60,01 | 19,18 / 19,04 | 21,61 / 21,01 | 2 / 2 |
+| Fahrt mit Feuer | 60,03 / 59,97 | 59,99 / 59,98 | 59,96 / 59,98 | 18,26 / 17,68 | 20,98 / 20,43 | 0 / 0 |
+| Nahsicht, Zoom 2 | 60,04 / 60,01 | 60,01 / 59,97 | 60,01 / 59,99 | 21,02 / 20,00 | 22,03 / 21,84 | 2 / 3 |
+| Späte Stellung | 53,49 / 52,72 | 59,39 / 58,65 | 59,65 / 58,62 | 20,70 / 20,41 | 30,70 / 26,64 | 9 / 5 |
+| Energiesparen | 30,02 / 30,01 | 30,01 / 30,00 | 30,01 / 30,01 | 37,62 / 37,13 | 38,03 / 38,68 | 239 / 240 |
+| Dauerlauf | 59,99 / 59,99 | 60,00 / 60,00 | 60,00 / 60,00 | 17,61 / 17,64 | 21,16 / 20,20 | 13 / 2 |
+
+**Standardbetrieb.** Die 36 Läufe erreichten 59,95 bis 60,07 FPS. Von
+17.280 Bildabständen dauerten 66 mindestens 25 ms (0,38 %). Bei #288
+waren es 65. Der längste Abstand betrug 40,18 ms. In Fleury lag die
+mittlere GPU-Zeit bei 8,54 bis 10,13 ms je Bild und damit unter 13 ms.
+Alle sechs Kamerafahrten mit Feuer bestanden. In der deutschen Nahsicht
+lagen in den drei Läufen 3, 5 und 3 Abstände bei mindestens 25 ms.
+Im zweiten Lauf betraf das die Bilder 2, 51, 141, 291 und 407. Der längste
+dieser Abstände betrug 37,89 ms. Eine eindeutige Ursache lässt sich
+aus den Messwerten nicht bestimmen.
+
+**Hohe Last und Bildratenwahl.** Die späte Stellung erreichte 58,25 bis
+59,72 FPS bei einem Ziel von mindestens 40 FPS. Der zusätzliche Lauf
+mit Begrenzung auf 40 FPS erreichte 40,01 FPS. Bei 30, 40 und 60 FPS
+vergingen in Fleury jeweils 32 Spielschritte.
+
+**Dauerlauf.** Die erste und letzte von 15 Fahrten erreichten in
+Frankreichs Ansicht 59,98 und 60,00 FPS, in der deutschen 59,93 und
+60,00 FPS. Der Prozess belegte jeweils am Ende dieser Fahrten
+1.422,31 und 1.423,64 MiB bzw. 1.423,20 und 1.424,58 MiB. Insgesamt
+dauerten 15 von 14.400 Abständen mindestens 25 ms. In diesem Zeitraum
+zeigte sich kein fortlaufender Rückgang der Bildrate.
+
+**Feste native Auflösung.** Die Übersicht bestand mit 60,01 FPS auf
+beiden Seiten. Fleury erreichte nur 57,99 / 57,49 FPS und 16,75 / 16,92 ms
+GPU-Zeit. Die Fahrt mit Feuer erreichte 33,49 / 31,84 FPS. Die adaptive
+Auflösung bleibt auf diesem Mac besonders für die Kamerafahrt wichtig.
+
+## Messdaten zum Angriffsplan
+
+- [Alle Läufe mit Zielprüfung](Angriff/Verdun/Laeufe.csv) ·
+  [Mediane](Angriff/Verdun/Mediane.csv) · [Abschnitte und Übergänge](Angriff/Verdun/Abschnitte.csv) ·
+  [Einzelbilder samt Vorlauf](Angriff/Verdun/Bilder.csv.gz) ·
+  [Differenzen zu #285 und #288](Angriff/Verdun/Differenzen.csv)
+- [40-FPS-Probe](Angriff/Verdun/40FPS.txt) · [Prüfprotokoll](Angriff/Pruefung.txt) ·
+  [Aufstellung und Befehle](Angriff.md#versuche-wiederholen)
+- [Zugbuch und Spielstandversionen](Erweiterungen.md#angriffsplan-und-zeitaufträge).
+  Die älteren Berichte und Spielstände blieben lesbar. Das Netzwerkprotokoll
+  ist unverändert. Die 416 Zeilen der Vergleichspartien mit `--mit-spielen`
+  stimmten byteweise mit #288 überein.
+- Die fensterlose Metal-Testvorlage und der reguläre Export hatten dieselben
+  Spieldaten. SHA-256 für `Redoubt.pck` war
+  `b1077ec01005cfaa906aa34f879c3be42f211c962bd60af8cd5411724e2a8dbb`,
+  für `Redoubt.dll` `0ad9622ef74e1abe15bd2d862fc221a1aabe01b2b56856ef60a62fcc9dc7a46b`.
+
+Die [Anleitung zur Bildprüfung](#messung-wiederholen) beschreibt die
+fensterlose Metal-Vorlage. Den [Serre-Vergleich](../Game/QualityCheck.cs)
+mit `--benchmark --serre --front --vergleich --qualitaetstest --aufnahme=<Ordner>`
+und einmal zusätzlich mit `--deutsch` aufrufen. Für die Vollbildmessung den geprüften Export
+unter `build/Redoubt.app` und einen frischen Messordner verwenden.
+
+```sh
+ordner=build/289/Anzeige
+python3 -B Checks/verdun_frames.py --logs "$ordner" messen adaptiv \
+    --scenes gesamt fahrt fleury schwenk feuer nah spaet spar
+python3 -B Checks/verdun_frames.py --logs "$ordner" messen lang --rounds 1 --scenes lang
+python3 -B Checks/verdun_frames.py --logs "$ordner" messen nativ --native --rounds 1 --scenes fleury gesamt fahrt
+spiel=build/Redoubt.app/Contents/MacOS/Redoubt
+"$spiel" --fullscreen --max-fps 40 -- --benchmark --verdun --front --vergleich --spielrate --bildfolge > "$ordner/fps40.log"
+"$spiel" --fullscreen -- --anzeigetest
+python3 -B Checks/verdun_frames.py --logs "$ordner" auswerten adaptiv lang nativ \
+    --figures --damage --dest "$ordner/Auswertung" --reference docs/Kamerafahrt/Mediane.csv \
+    --reference docs/Beschuss/Verdun/Mediane.csv
+```
+
 # Beschussfolgen in Serre und Verdun
 
 **48 von 48 Kurzproben in Verdun erreichten die Ziele aus

@@ -1,0 +1,90 @@
+Checks --mit-spielen
+ÜBUNGSSPIELE OK
+Alle Prüfungen bestanden.
+
+--mulde
+MULDE Blue Wahl Hang · Sicht ab – · Plan/Ist 31/31 · offen 9
+MULDE Blue Wahl Hang · Sicht ab 4 · Plan/Ist 31/31 · offen 9
+MULDE Blue Wahl Mulde · Sicht ab – · Plan/Ist 82/82 · offen 4
+MULDE Blue Wahl Mulde · Sicht ab 60 · Plan/Ist 82/82 · offen 4
+MULDE Gold Wahl Hang · Sicht ab – · Plan/Ist 31/31 · offen 9
+MULDE Gold Wahl Hang · Sicht ab 4 · Plan/Ist 31/31 · offen 9
+MULDE Gold Wahl Mulde · Sicht ab – · Plan/Ist 82/82 · offen 4
+MULDE Gold Wahl Mulde · Sicht ab 60 · Plan/Ist 82/82 · offen 4
+
+--feuerwalze
+WALZE Blue Follow Result { Arrival = 69, Lost = 7, Spent = 16, Recovery = 24, FirstSeen = , SecondColumn = , Wounds = 38, Near = 23 } Result { Arrival = 0, Lost = 3, Spent = 0, Recovery = , FirstSeen = 72, SecondColumn = 88, Wounds = 18, Near = 11 }
+WALZE Gold Follow Result { Arrival = 96, Lost = 7, Spent = 16, Recovery = 24, FirstSeen = , SecondColumn = , Wounds = 54, Near = 26 } Result { Arrival = 0, Lost = 3, Spent = 0, Recovery = , FirstSeen = 36, SecondColumn = 88, Wounds = 31, Near = 20 }
+
+--verbindung
+VERBINDUNG Blue Umleitung · 30 s 22, 40 s 30 · Meldung 15/23 s
+VERBINDUNG Blue Reparatur · 30 s 30, 40 s 30 · Meldung 15/23 s
+VERBINDUNG Gold Umleitung · 30 s 22, 40 s 30 · Meldung 15/23 s
+VERBINDUNG Gold Reparatur · 30 s 30, 40 s 30 · Meldung 15/23 s
+
+--zugbuch
+Reserve · B nach 45 oder 68,25 s
+ZUGBUCH OK
+
+--spielstand
+SPIELSTÄNDE OK
+
+--verdun-datei
+VERDUN DATEI · Freie Regeln OK
+VERDUN DATEI Blue OK
+VERDUN DATEI Gold OK
+
+--netzwerk
+Netzwerk · TLS, Einladung, Zustimmung, gemeinsamer Start, Zeitgrenzen und Abbruch geprüft
+
+--varianten
+VARIANTEN OK · alle Feldzüge und Aufgaben
+
+python3 -B -m unittest discover -s Checks
+Ran 19 tests in 0.014s
+OK
+
+macOS arm64 · --headless -- --zugbuchtest --angriffsplan
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+ANGRIFF Blue OK
+ANGRIFF Gold OK
+
+--gefechtstest
+GEFECHTE OK
+
+--hangtest
+HANGTEST OK · (1024, 640) · Minimized
+
+--kartentest
+KARTEN OK
+
+--muldenprobe
+MULDENPROBE OK · (1280, 800) · Minimized · headless
+
+--pakettest
+PAKETTEST OK
+
+--walzentest
+WALZENTEST OK · (1280, 800) · Minimized · headless
+
+--zugbuchtest
+ZUGBUCHTEST OK · Angriff, Rückzug, Ablösung, Reserve, Wiederholung, Speichern und Laden
+
+Metal ohne Fenster · --zugbuchtest --angriffsplan --bildtest
+Godot Engine v4.8.stable.mono.custom_build - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 Pro (Apple8)
+ANGRIFF Blue OK
+ANGRIFF Gold OK
+
+Metal ohne Fenster · --bedienung --fensterstart --randlos=1408x880
+EINSTIEG automatisiert · (1408, 880) · Tastatur · 4,02 s bis Bestätigung · direkter Start, 0 falsche Menüwechsel
+BEDIENUNG OK
+
+macOS arm64 · --fullscreen -- --anzeigetest
+ANZEIGE WIEDERHOLUNG Nach 4 s erwartet Fullscreen (3456, 2170), erhalten Fullscreen (1280, 800)
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+ANZEIGE Windowed (1024, 640) · MSAA Msaa2X, Bildschirm-AA Disabled, 3D-Faktor 1
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+ANZEIGE Windowed (1024, 640) · MSAA Msaa2X, Bildschirm-AA Disabled, 3D-Faktor 1
+ANZEIGE Fullscreen (3456, 2168) · MSAA Disabled, Bildschirm-AA Fxaa, 3D-Faktor 1
+ANZEIGE OK

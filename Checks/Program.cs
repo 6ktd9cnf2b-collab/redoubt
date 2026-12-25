@@ -1,9 +1,11 @@
 using Redoubt;
 
+if (args is ["--angriffsplan"]) { AttackChecks.Reference(); return; }
 if (args is ["--beschussfolge"]) { DamageDrill.Check(); ExplosionChecks.Check(); return; }
 if (args is ["--truppfolge"]) { SquadChecks.Run(); return; }
 if (args is ["--landkarten"]) { LandscapeChecks.Run(); return; }
 
+if (args is ["--verdun-reserve",var trialRow,var directory]) { VerdunReserve.Run(int.Parse(trialRow),directory); return; }
 if (args is ["--verdun-datei"]) { VerdunSaveChecks.Run(); return; }
 if (args is ["--verdun-last",var perspective,var destination])
 {
@@ -56,30 +58,35 @@ if (args is ["--kartenuebungen"])
 
 if (args is ["--zugbuch"])
 {
+    AttackChecks.History();
     JournalChecks.Run();
     return;
 }
 
 if (args is ["--verbindung"])
 {
+    AttackChecks.Opportunities();
     ConnectionChecks.Run();
     return;
 }
 
 if (args is ["--mulde"])
 {
+    PlatoonChecks.TimedMarch();
     HollowChecks.Run();
     return;
 }
 
 if (args is ["--feuerwalze"])
 {
+    PlatoonChecks.TimedFire();
     RollingChecks.Run();
     return;
 }
 
 if (args is ["--serre-abnahme"])
 {
+    AttackChecks.Reference();
     SerreTrial.Reference(Console.WriteLine);
     return;
 }

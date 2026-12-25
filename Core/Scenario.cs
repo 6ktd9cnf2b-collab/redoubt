@@ -483,6 +483,7 @@ public static partial class Somme
     public static readonly Scenario SerreSections = Serre.WithObjectives(
         (5,[36,36,37,37,36,36,37]),(16,[41,42,42,41,41,40,40]),(29,[45,44,44,45,46,46,45]));
     public static readonly Scenario SerreHollow = SerreSections.WithHollow();
+    public static readonly Scenario SerreAttack = SerreSections.WithHollow(new(33,16));
     public static readonly Scenario SerreConnection = SerreSections.WithConnection();
     public static IReadOnlyList<Scenario> Maps { get; } = [Beaumont, Pozieres];
     public static IReadOnlyList<Scenario> PracticeMaps { get; } = [.. Maps, LaBoisselle, Longueval, Serre];

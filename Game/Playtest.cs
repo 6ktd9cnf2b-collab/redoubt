@@ -30,6 +30,15 @@ public partial class Main
             inputs.Add(new(tick,action,units,feedback,target,end,leaders));
         }
 
+        private int rejected,edits;
+
+        internal void Plan(int tick,string action,IEnumerable<int> ids,string? error,Cell target)
+        {
+            if (error!=null && !error.Contains("vorgemerkt",StringComparison.Ordinal)) rejected++;
+            else if (action is "Gestrichen" or "Verschoben") edits++;
+            Record(tick,action,ids,error ?? "Vorgemerkt",target);
+        }
+
         internal void Save(BattleView view, string reason)
         {
             if (view.Tick==0 && inputs.Count==0) return;
@@ -44,6 +53,10 @@ public partial class Main
             {
                 Scripted = scripted, Map = view.Map.Name, Player = view.Side, session.Difficulty,
                 Serre=serre,
+                Attack=session.Match.DrillAttacker!=null && session.Match.Journal!=null,
+                RejectedPlans=rejected, PlanEdits=edits, Restart=reason=="Neustart",
+                LongestInputGap=inputs.Select(i=>i.Tick).Prepend(0).Append(view.Tick)
+                    .Zip(inputs.Select(i=>i.Tick).Append(view.Tick),(a,b)=>b-a).Max(),
                 session.Match.Seed, InitialLevel = (int)initial+1, FinalLevel = (int)view.DefaultAutonomy+1,
                 Battle.TicksPerSecond, view.Tick, Result = view.Finished ? view.Outcome : reason,
                 FirstCapture = captures.FirstOrDefault()?.Tick,

@@ -270,7 +270,7 @@ public sealed partial class Battle
                 if (guide.DefenceHouse && destination==centre) destination = order?.Goal;
                 if (destination is Cell march && march!=centre && !march.Within(centre,1))
                 {
-                    var route = board.Route(centre,march,FixedSites(view),breaches,leaveHouse:guide.Garrisoned,
+                    var route = OnCourse(view,current,guide,march) ?? board.Route(centre,march,FixedSites(view),breaches,leaveHouse:guide.Garrisoned,
                         allowed:passing==null ? null : passing.Clear);
                     if (route is { Length:>0 }) centre = route[Math.Min(1,route.Length-1)];
                 }
@@ -413,6 +413,7 @@ public sealed partial class Battle
     public static Cell[]? FormationRoute(BattleView view, Piece unit, Cell goal)
     {
         var group=unit.PlatoonNumber is int n ? view.Platoons.FirstOrDefault(g=>g.Number==n) : null;
+        if (OnCourse(view,group,unit,goal) is {} course) return course;
         if (group?.Order?.Sweep!=null && unit.Treating==null && !unit.Joining)
             return AssaultPath(view,unit,goal,TravelObstacles(view,unit));
         // Keep tactical spacing on open ground. Share a passage when

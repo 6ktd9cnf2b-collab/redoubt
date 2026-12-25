@@ -19,6 +19,8 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Übungsaufstellung und Seitenwechsel | [Practice.cs](../Core/Practice.cs), [Session.cs](../Core/Session.cs), [Main.cs](../Game/Main.cs) | [Practice.cs](../Checks/Practice.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
 | Feuerwalze in der freien Übung | [RollingFire.cs](../Core/RollingFire.cs), [Suppression.cs](../Core/Suppression.cs), [RollingPanel.cs](../Game/RollingPanel.cs) | [Spielkern](../Checks/RollingFire.cs), [Bedienung](../Game/RollingCheck.cs) |
 | [Freie Regeln](Spielhandbuch.md#freie-regeln) | [Standorte](../Core/RuleSites.cs), [Zeitablauf](../Core/Pozieres.cs), [Häuser](../Core/Facilities.cs), [MG](../Core/MachineGuns.cs), [Pioniere](../Core/Passages.cs), [KI](../Core/PozieresPlanner.cs) | [Karten und Spielweisen](../Checks/VariantChecks.cs), [Pozières](../Checks/Pozieres.cs), [Vergleich](../Checks/PozieresComparison.cs), [Metal](../Game/PozieresCheck.cs) |
+| Angriffsplan, Wege und Zeitaufträge | [MarchRoutes](../Core/MarchRoutes.cs), [TimedOrders](../Core/TimedOrders.cs), [Formation](../Core/Formation.cs), [AttackPanel](../Game/AttackPanel.cs) | [Zeitaufträge](../Checks/TimedOrders.cs), [Bedienung](../Game/AttackCheck.cs) |
+| Reserve, Zwischenziele und Zuggeschichte | [Coordinated](../Core/Coordinated.cs), [FieldLog](../Core/FieldLog.cs), [SerreJournal](../Core/SerreJournal.cs), [FieldHistory](../Game/FieldHistory.cs) | [Serre](../Checks/AttackChecks.cs), [Verdun](../Checks/VerdunReserve.cs) |
 | Wege und Versorgung in Serre | [Hollow.cs](../Core/Hollow.cs), [Connection.cs](../Core/Connection.cs), [DrillPanel.cs](../Game/DrillPanel.cs) | [Mulde](../Checks/HollowChecks.cs), [Verbindung](../Checks/ConnectionChecks.cs), [Bedienung](../Game/DrillCheck.cs) |
 | Übungsheft und Auswertung | [Lessons.cs](../Core/Lessons.cs), [Attempt.cs](../Core/Attempt.cs), [LessonMenu.cs](../Game/LessonMenu.cs), [LessonPanel.cs](../Game/LessonPanel.cs) | [Kernprüfung](../Checks/Lessons.cs), [Exportprüfung](../Game/LessonCheck.cs) |
 | Bajonett und Nahkampf | [Bayonets.cs](../Core/Bayonets.cs), [Combat.cs](../Core/Combat.cs), [FigureMesh.cs](../Game/FigureMesh.cs) | [Initiative.cs](../Checks/Initiative.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
@@ -1126,6 +1128,38 @@ Modellübergabe der freien Trupps bleibt unverändert.
   die Eröffnung für beide Seiten (`EarlySpecialists`). Diese Wahl verbraucht
   keine Zufallszahlen aus der Simulation. Prüfe beide Varianten, bevor du
   aus einem Einzelergebnis Rückschlüsse auf die Schwierigkeit ziehst.
+
+## Angriffsplan und Zeitaufträge
+
+Die Serre-Aufstellung hat die zusätzliche Übungsnummer 5 nach den
+Kartenvarianten. Die bisherigen Nummern bleiben erhalten. Die
+[Spielanleitung](Spielhandbuch.md#angriffsplan-in-serre) erklärt den Ablauf.
+Für einen Marsch vergleicht `Battle.Compare` die eigene Sicht. Zur
+Ausführung bindet `Session` die Entscheidung an Zugidentität, Spitze,
+Ausgangspunkt und Weg. Die Marschregeln bleiben für Begleiter und neue
+Gefechtslagen zuständig. Feuer auf einen beobachteten Kontakt entfällt bei
+Zielverlust. Frei gewählte Feldziele erlauben weiterhin Feuer ohne Sicht.
+`ReserveWatch` liest die eigene Beobachtung der verteidigenden Seite
+und die acht Sekunden lang gültigen Meldungen des Serre-Beobachters.
+Zwischenziele lesen ausschließlich den eigenen Lagebericht und öffentliche
+Fristen. Sie ändern weder die Aufträge noch die Siegprüfung.
+
+Das Zugbuch schreibt mit Zeitleiste **Version 3**. Die älteren Versionen
+1 und 2 behalten ihre frühere Ersatzberechnung. Für alte Berichte werden
+keine Beobachtungen erfunden. Die beiden zusätzlichen Dateien heißen
+`serre-angriff-Blue-zugbuch.json` und `serre-angriff-Gold-zugbuch.json`.
+Die Grenze beträgt 2 MiB. Verdun liest die bisherigen Spielstände 1 und 2
+und schreibt bei Zeitaufträgen, einem gespeicherten Marschweg oder
+Momentaufnahmen Version 3. Pro Seite und Einsatz hält die Sitzung
+höchstens 128 Einträge in eigener Sicht. F3 beginnt eine neue Sicht.
+Die Zeitleiste speichert keine fremden Aufträge. Aufzeichnungsbefehle,
+Duellkennung und Protokoll bleiben gleich.
+
+Prüfe `--mulde`, `--feuerwalze`, `--verbindung`, `--serre-abnahme`,
+`--zugbuch`, `--verdun-datei`, `--spielstand` und `--netzwerk` in Checks.
+`--angriffsplan` gibt nur den neuen Serre-Vergleich als CSV aus.
+Der Export spielt mit `--headless -- --zugbuchtest --angriffsplan`
+beide Seiten über die Bedienoberfläche bis zur Folgeaufstellung.
 
 ## Zugbuch und Bildvergleich in Serre
 

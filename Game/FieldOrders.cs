@@ -164,6 +164,7 @@ public partial class Main
 
     private void PlanClick()
     {
+        if (cursor.X<PlanButtonAt(0).Position.X) { OpenAttack(); return; }
         for (int i=0;i<4;i++)
             if (PlanButtonAt(i).HasPoint(cursor))
             {
@@ -186,6 +187,7 @@ public partial class Main
     private void EndPlan(bool apply)
     {
         appendDraft=false;
+        attackOpen=false;
         session.FinishPlan(apply);
         CancelPlot();
         view=session.View;
@@ -196,7 +198,7 @@ public partial class Main
     private void DrawPlanning()
     {
         Plate(PlanBar,6);
-        Text("PAUSE",PlanBar.Position.X+14,28,13,Brass);
+        Text("Plan   F6",PlanBar.Position.X+14,28,13,Brass);
         Text($"{session.DraftCount} geplant",PlanBar.Position.X+14,45,12,Ivory);
         string[] labels=["Anhängen","Zurück","Verwerfen","Weiter"];
         for (int i=0;i<4;i++)

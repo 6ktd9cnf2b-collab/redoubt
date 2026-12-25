@@ -7,6 +7,8 @@ public sealed partial class Session
     private sealed record StepOrder(Side Side,PlayerCommand Command,bool Append,bool Mini,
         TargetAction? Intent,int? Contact,int[] Formations)
     {
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public Dispatch? Timed { get; init; }
         public IEnumerable<int> Recipients(BattleView view) => Command.Ids.Concat(
             view.Platoons.Where(g=>Formations.Contains(g.Identity))
                 .SelectMany(g=>view.Members(g.Number).Select(p=>p.Id)));
@@ -35,14 +37,16 @@ public sealed partial class Session
         foreach (var step in drafts)
         {
             var command=step.Command;
-            if (command.Action==PlayerAction.Retreat)
+            if (command.Action==PlayerAction.CeaseFire)
+                RemoveFire(route,view.Side,command.Value==0 ? null : command.Ids.ToHashSet());
+            else if (command.Action==PlayerAction.Retreat)
                 TrimSteps(route,view,RetreatTargets(view),RetreatFormations(view));
             else if (command.Action is PlayerAction.Defend or PlayerAction.Relieve)
                 TrimSteps(route,view,[],view.Platoons.Where(g=>g.Number==command.Value).Select(g=>g.Identity));
             else if (command.Action is PlayerAction.Target or PlayerAction.Order or PlayerAction.Assist or PlayerAction.Rejoin)
             {
                 if (!step.Append) TrimSteps(route,view,command.Ids,step.Formations);
-                route.Add(step);
+                if (step.Timed?.Cancelled!=true) route.Add(step);
             }
         }
         return route;
@@ -87,9 +91,17 @@ public sealed partial class Session
         Planning=false;
         Match.Paused=false;
         PlanFeedback=null;
+        if (apply && drafts.Count>0)
+            History.Record(View,"Planwechsel · "+string.Join(" + ",drafts.Select(s=>s.Timed is {} d ?
+                d.Name+(d.Cancelled ? " gestrichen" : $" +{(d.Due-Match.Tick)/(double)Battle.TicksPerSecond:0.##} s → {d.Goal}") : "Befehl")));
         if (apply)
             foreach (var step in drafts)
-                if (step.Append) followups.Add(step);
+                if (step.Timed!=null)
+                {
+                    ReplaceSteps(step.Command.Ids,step.Formations);
+                    if (!step.Timed.Cancelled) followups.Add(step);
+                }
+                else if (step.Append) followups.Add(step);
                 else ExecuteStep(step);
         drafts.Clear();
     }
@@ -152,7 +164,7 @@ public sealed partial class Session
             var ids=step.Command.Ids.Except(replaced).ToArray();
             var remaining=step.Formations.Except(groups).ToArray();
             if (ids.Length==step.Command.Ids.Length && remaining.Length==step.Formations.Length) continue;
-            if (ids.Length==0 && remaining.Length==0) { route.RemoveAt(i); continue; }
+            if (step.Timed!=null || ids.Length==0 && remaining.Length==0) { route.RemoveAt(i); continue; }
             // Removing the foot troops changes a combined move to a gun
             // relocation. Keep the intent check against later changes on the map.
             var intent=step.Intent;
@@ -202,6 +214,14 @@ public sealed partial class Session
             bool waiting=ids.Any(taken.Contains);
             taken.UnionWith(ids);
             if (waiting) continue;
+            if (step.Timed is {} order)
+            {
+                if (order.Due>view.Tick) continue;
+                followups.Remove(step);
+                var issuer=step.Side==Player ? this : new Session(()=>Match,step.Side,Difficulty);
+                issuer.DispatchNow(step);
+                continue;
+            }
             if (step.Formations.All(id=>view.Platoons.Any(g=>g.Identity==id)) && Busy(view,step)) continue;
             followups.Remove(step);
             if (step.Side==Player) ExecuteStep(step);
@@ -223,20 +243,20 @@ public sealed partial class Session
         if (step.Formations.Any(id=>!view.Platoons.Any(g=>g.Identity==id)) ||
             command.Ids.Length>0 && ids.Count==0)
         {
-            PlanFeedback="Auftrag entfällt · Einheit oder Zug ausgefallen";
+            Feedback("Auftrag entfällt · Einheit oder Zug ausgefallen");
             return;
         }
         if (step.Intent!=null && command.Point is Cell at &&
             (view.PlanCommand(ids,at,command.Value==1).Action!=step.Intent ||
              step.Contact is int contact && !view.Contacts.Any(p=>p.Id==contact && p.Occupies(at))))
         {
-            PlanFeedback="Ziel geändert · Auftrag entfällt";
+            Feedback("Ziel geändert · Auftrag entfällt");
             return;
         }
         try
         {
             executingStep=step.Append;
-            PlanFeedback=Execute(command with { Units=[..ids] },step.Mini);
+            Feedback(Execute(command with { Units=[..ids] },step.Mini));
         }
         finally
         {

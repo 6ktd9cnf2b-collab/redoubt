@@ -6,6 +6,8 @@ public enum Mission { Position, Defend, Capture, Patrol, Retreat, Assault, Cover
 
 public sealed record PlatoonOrder(Mission Task, Cell Goal, Cell? Return = null, int Zone = -1)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<Cell>? Course { get; init; }
     internal TrenchSweep? Sweep { get; init; }
 
     public static Mission? MissionFor(OrderKind? kind) => kind switch

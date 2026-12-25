@@ -156,7 +156,7 @@ public partial class Main
     {
         float stock=SupplyPlate.Position.X+11, ammo=AmmunitionArea.Position.X+12;
         Plate(SupplyPlate);
-        if (session.Match.Journal is { } run)
+        if (!Coordinated && session.Match.Journal is { } run)
         {
             Title("Einsatzstärke",stock,30,16,Ivory);
             Text("Kein Zukauf",stock,47,12,Brass);

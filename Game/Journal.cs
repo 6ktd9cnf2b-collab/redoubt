@@ -12,8 +12,19 @@ public partial class Lobby
     private FieldExercises JournalExercises => FieldExercises.For(Practice.Maps[journalSite]);
     private SerreJournal journal=new();
     private readonly string journalTestFile=$"user://zugbuch-test-{Guid.NewGuid():N}.json";
+    private Side? attackSide;
+    private string JournalKey => attackSide is {} army ? $"serre-angriff-{army}" : JournalExercises.Key;
     private string JournalPath => ProjectSettings.GlobalizePath(sounds.IsTest ?
-        journalTestFile+"."+JournalExercises.Key : $"user://{JournalExercises.Key}-zugbuch.json");
+        journalTestFile+"."+JournalKey : $"user://{JournalKey}-zugbuch.json");
+
+    private void OpenAttackJournal()
+    {
+        if (attackSide==side) return;
+        journalSite=Practice.Maps.ToList().IndexOf(Somme.Serre);
+        attackSide=side;
+        journalLoaded=false;
+        ReadJournal();
+    }
     private bool journalLoaded, journalReadError;
 
     private void ReadJournal()
@@ -23,7 +34,7 @@ public partial class Lobby
         try
         {
             if (!File.Exists(JournalPath)) return;
-            if (new FileInfo(JournalPath).Length<=2048 && SerreJournal.Decode(File.ReadAllText(JournalPath)) is { } saved)
+            if (new FileInfo(JournalPath).Length<=SerreJournal.FileLimit && SerreJournal.Decode(File.ReadAllText(JournalPath)) is { } saved)
                 journal=saved;
             else journalReadError=true;
         }
@@ -55,6 +66,7 @@ public partial class Lobby
             // for ordinary starts, especially duels and network checks.
             if (!journalLoaded || index!=journalSite)
             {
+                attackSide=null;
                 journalSite=index;
                 ReadJournal();
                 journalLoaded=true;
@@ -87,6 +99,7 @@ public partial class Lobby
 
 public partial class Main
 {
+    internal SerreJournal? Archive { get; set; }
     internal JournalReport? Checkpoint { get; init; }
     internal Func<JournalRun,string>? FinishJournal;
     private static string Marks(IEnumerable<JournalUnit> members)
@@ -95,9 +108,26 @@ public partial class Main
         return marks.Length==0 ? "–" : marks;
     }
 
+    private static string NextDuty(JournalReport report)
+    {
+        int fit=report.Units.Count(p=>p.Available);
+        if (report.NeedsRelief && fit>=6) return "Alter Bericht · Ablösung für 12 s, dann folgt der Zug";
+        return report.NeedsRelief ?
+            $"{fit} von {report.Units.Length} einsatzbereit · Unter 6 übernehmen T20–22 für 12 s" :
+            $"{fit} von {report.Units.Length} einsatzbereit · Ab 6 startet dein Zug sofort";
+    }
+
     private void DrawJournalStrip(JournalRun run)
     {
         Plate(MissionPlate);
+        if (Coordinated)
+        {
+            Title("Angriffsplan",24,88,18,Brass);
+            Text($"B halten   {run.Held/4} / 30 s    ·    Noch {300-view.Tick/4} s",178,88,16,Ivory);
+            string next=session.NextDispatch is {} entry ? $"{entry.Name} in {Span(entry.Due-view.Tick)}   ·   " : "";
+            Text(next+(session.Opportunity(view) ?? "F6   Planen     ·     F7   Rückblick"),456,88,15,Mine,maxWidth:Size.X-470);
+            return;
+        }
         Title(run.Defending ? "2/2   ·   Eigene Linie" : "1/2   ·   Am Hang",24,88,18,Brass);
         string task=!run.Defending ? "B einnehmen   ·   T zieht den Zug zurück" :
             run.Delayed && view.Tick<JournalRun.JoinAt ? $"Ablösung hält B · Zug in {Seconds(JournalRun.JoinAt-view.Tick)}" :
@@ -112,6 +142,15 @@ public partial class Main
     {
         void Row(string s,int y,Color color,int size=16) => Text(s,c.X,c.Y+y,size,color,true,maxWidth:665);
         var report=run.Report;
+        if (Coordinated && report==null)
+        {
+            Title("Serre   ·   Angriffsplan",c.X,c.Y-78,30,Ivory,true);
+            Row("Nimm B in fünf Minuten und halte den Graben 30 Sekunden.",-36,Brass,18);
+            Row("Zug 1 kommt vom Hang. Zug 2 bleibt als Reserve im Süden.",-6,Ivory);
+            Row("F6   Weg, Feuerwalze und Abmarsch planen      ·      F7   Rückblick",22,Mine);
+            Row("Verluste bestimmen den nächsten Einsatz. R wiederholt die Aufstellung.",52,Muted,15);
+            return;
+        }
         Title(report==null ? run.Defending ? "II   ·   Die eigene Linie" : "I   ·   Am Hang" :
             $"Gefechtsbericht   ·   {report.Result}",c.X,c.Y-83,30,Ivory,true);
         Line(c+new Vector2(-313,-65),c+new Vector2(313,-65),Hairline);
@@ -121,8 +160,7 @@ public partial class Main
             Row($"Ausgefallen {report.Lost}    {Marks(report.Units.Where(p=>p.Lost))}",-18,Enemy);
             Row($"Davon verwundet    {Marks(report.Units.Where(p=>p.Wounded))}",5,Ivory);
             Row(run.Defending ? $"Zwei Einsätze    {Marks(report.Units.Where(p=>p.Tours==2))}" :
-                report.NeedsRelief ? "Drei Trupps lösen dich ab. Dein Zug folgt nach 12 s." :
-                "Dein Zug steht sofort als Reserve für die eigene Linie bereit.",32,Brass,17);
+                NextDuty(report),32,Brass,17);
             Row(run.Defending ? recordMessage : recordMessage+"   ·   Weiter auch ohne Sieg",61,Muted,15);
             return;
         }

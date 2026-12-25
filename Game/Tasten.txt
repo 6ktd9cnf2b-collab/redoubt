@@ -72,6 +72,8 @@ F1|Tastenübersicht
 F2|Autonomie ändern (1 bis 4, 0 erbt)
 F3|Übung · Wechsel nach Planung
 F4|Ton und Lautstärke
+F6|Angriffsplan in der Pause
+F7|Zugbuch und Rückblick
 F11|Vollbild umschalten
 Leertaste|Pause, Befehle planen, fortsetzen
 Esc|Abbrechen, abwählen oder Pause

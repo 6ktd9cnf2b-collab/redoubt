@@ -849,6 +849,7 @@ Mit den Pfeilen neben **Variante** oder **Aufstellung** änderst du die Auswahl.
 | Ort | Auswahl |
 | --- | --- |
 | Beaumont-Hamel, Pozières und Serre | **Grundkarte** mit A und B oder [**Grabenabschnitte** mit A, B und C](screenshots/spiel/serre-uebung.png). Einen Abschnitt übernimmst du nach zehn Sekunden allein im Graben. |
+| Serre | [**Angriffsplan**](#angriffsplan-in-serre) verbindet Wegwahl, Feuerwalze und Reserve mit einem zweiten Einsatz im Zugbuch. |
 | Somme und Uschok-Pass | **B · adaptiv** und **B · fester Plan** starten ein Gefecht gegen den Computer. |
 | Somme und Uschok-Pass | In der [**Feuerwalze**](#feuerwalze-in-serre) greift die Startseite mit einem Zug und zwei Feldhaubitzen B an. |
 | Somme und Uschok-Pass | In [**Mulde**](#durch-die-mulde) vergleichst du zwei Marschwege. In [**Verbindung**](#verbindung-zu-b) entscheidet der Zustand des Grabens, wann Munition und Meldungen ankommen. |
@@ -905,6 +906,72 @@ bleiben die Baugebiete, Bauzeiten und die Dauer der Ausbildung erhalten.
 Am Uschok-Pass gibt es keinen Bau und keine Nachbestellungen.
 **R** stellt die gewählte Aufstellung wieder her und wechselt zurück zur
 Startseite. Über die **Leertaste** und **Zur Auswahl** kommst du ins Hauptmenü.
+
+#### Angriffsplan in Serre
+
+Wähle **Üben → Serre → Variante → Angriffsplan**, eine Seite und die
+Schwierigkeit. Nach **Übung starten → Losspielen** steht die Uhr. Beide
+Seiten können denselben Angriff vom Westhang aus versuchen. Gewinne
+Graben B innerhalb von fünf Minuten und halte ihn **30 Sekunden am
+Stück**. Die zehn Sekunden für die Einnahme liegen davor. Eine verlorene
+Stellung setzt die Haltezeit zurück. Der Versuch verändert weder die
+Kampagnensterne noch Bestzeiten des Übungshefts.
+
+![Serre mit beiden Marschwegen für Zug 1](Angriff/Plan.png)
+
+**Erster Versuch mit der Mulde**
+
+1. Lass **Zug 1**, **Ziel B** und **Start +0 s** stehen. Die goldene Linie
+   verläuft über den Hang, die hellblaue durch die Mulde. Vergleiche die
+   geschätzte Ankunft der Spitze und die Anzahl gefährdeter Felder.
+   Rot kennzeichnet bekannte Gefahr. **!** steht für einen beobachteten
+   Gegner oder ankommenden Beschuss, **P** für Sicht vom markierten
+   Übungsposten. Das Quadrat bedeutet Deckung, der Wellenstrich langsames
+   Gelände. Gestrichelte Abschnitte liegen außerhalb deiner Sicht.
+   **Keine bekannte Gefahr** lässt offen, was im ungesehenen Teil wartet.
+2. Klicke **Mulde**, dann **+5** und **Walze auf B**. Die beiden
+   Feldgeschütze bestreichen vier Linien. Die Zahlen auf der Karte zeigen
+   die Reihenfolge. Acht Schüsse kosten 16 Munition. Zwischen Abschuss
+   und Einschlag liegen 1,5 Sekunden. **Langsam** verdoppelt vor dem
+   Einplanen die Zeit zwischen den Linien. Die Warnung prüft die jetzigen
+   eigenen Stellungen und den erwarteten Weg der Spitzen. Folgetrupps,
+   Streuung und Kampfpausen können das Ergebnis ändern.
+3. Klicke auf **Zug 1 ›**, um zu Zug 2 zu wechseln. Klicke erneut **+5**
+   und dann **Direkt**. Damit rückt die Reserve nach zehn Sekunden zu B.
+   Die Zeiten zählen ab dem Fortsetzen der Partie. Über die Zeile **1/3**
+   blätterst du durch die Empfänger. Wähle eine neue Startzeit und
+   **Auf Start verschieben** oder **Streichen**. **Zurück** oben nimmt
+   die letzte Änderung zurück. **Verwerfen** erhält den bisherigen Plan.
+4. Bestätige mit **Weiter** oder der **Leertaste**. Bei Sichtkontakt dürfen
+   Trupps kämpfen oder Schutz suchen. Mit **F6** öffnest du die Planung
+   wieder. Ein Gegenbefehl oder Rückzug kann einen Marsch aufheben.
+   **Walze stoppen** und **Weiter** beenden das weitere Feuer. Bereits
+   abgeschossene Granaten schlagen noch ein.
+5. Drücke **F7**. Klicke auf die Zeitleiste oder einen Eintrag und springe
+   mit den Pfeiltasten zwischen Planwechsel, Weg, Feuer, Kontakt und
+   Besitzwechsel. Hellblau zeigt die eigene Aufstellung, rot die damals
+   sichtbaren Kontakte und goldene Punkte den befohlenen Weg. Der Abstand
+   der Punkte auf der Zeitleiste entspricht den Einträgen. Bei langen
+   Partien bleiben Stichproben der älteren Ereignisse erhalten.
+6. Wähle nach Abschluss **Zur Verteidigung**. Die Kennungen T01 bis T08
+   verbinden die beiden Berichte. Ab einem Viertel der vollen Stärke
+   kehrt ein Trupp zurück. Ersatz ergänzt auf mindestens fünf. Sind
+   weniger als sechs ursprüngliche Trupps einsatzbereit, halten T20 bis T22
+   die Stellung, bis dein Zug nach zwölf Sekunden eintrifft.
+   [Die Regeln des Zugbuchs](#zugbuch-an-der-somme-und-am-uschok-pass)
+   gelten auch hier. Jede Seite hat ein eigenes Berichtspaar. Beim
+   nächsten Öffnen des Angriffsplans kannst du **Letzter Bericht** lesen
+   oder direkt zur Verteidigung gehen. Erst der Abschluss eines neuen
+   Angriffs ersetzt das Paar.
+
+**Zweiter Versuch mit einer Finte.** Wiederhole den Angriff mit **R**.
+Wähle für Zug 1 über **Ziel B ›** die Nordflanke A und **Direkt**.
+Beobachte, wie viele Gegner sich nach Norden bewegen. Schicke Zug 2 zu B
+oder sichere mit ihm die Flanke. Befiehl Zug 1 nach etwa 20 Sekunden per
+Rechtsklick auf B den Wechsel. Vergleiche im Rückblick den Zeitpunkt der
+Einnahme und die Stärke der Rückkehrer. Hinweise auf eine freie Flanke,
+unterbrochenen Nachschub oder die verbleibende Haltezeit sind Empfehlungen.
+Du behältst deine Befehle und das bisherige Siegesziel.
 
 #### Durch die Mulde
 
@@ -1223,6 +1290,18 @@ oder drücke **Esc**, um abzubrechen.
 Drücke im **Einzelspiel** die **Leertaste** und wähle **Befehle planen**.
 Du kannst bei stehender Spielzeit zwischen Trupps und Zügen wechseln.
 In gewerteten Übungen zählt die Planung als Hilfe.
+
+**F6** öffnet im Einzelspiel direkt den [Angriffsplan](#angriffsplan-in-serre).
+Klicke in der Planungsleiste auf **Plan F6**, um das Fenster ein- oder
+auszublenden. Wähle einen vollständigen Zug für den Wegvergleich oder
+eine Batterie für einen Feuerstoß. Je nach Gelände und bekannter Gefahr
+gibt es nur einen sinnvollen Weg. **Umschalt + Linksklick** setzt bei
+geöffnetem Fenster ein beliebiges Ziel. Die Walze gibt es in den dafür
+vorbereiteten Übungen. Der Start lässt sich um bis zu 60 Sekunden
+verschieben, bei der Walze um 59. Plane vor dem Bestätigen pro Empfänger
+einen Zeitauftrag. Für mehrere Ziele nacheinander nutze **Anhängen**.
+**F7** zeigt die eigene bisherige Sicht im Rückblick. Im direkten
+1 gegen 1 läuft die Uhr ohne lokale Planungs- oder Rückblickpause weiter.
 
 1. Gib ein Ziel vor. Für einen weiteren Wegpunkt halte beim Rechtsklick
    oder Doppelklick **Umschalt** oder schalte oben **Anhängen** ein.
