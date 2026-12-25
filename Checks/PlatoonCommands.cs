@@ -223,6 +223,61 @@ internal static partial class PlatoonChecks
             "F zieht den hinteren Trupp zu einem näheren Kontakt außerhalb des Zugs");
     }
 
+    private static void AidAfterRecall(Side side,bool interrupt)
+    {
+        var map=Somme.Pozieres;
+        var game=new Battle(map,1916,true,map.Starts.Where(p=>p.Kind==Kind.HQ));
+        int x=side==Blue ? 23 : 52;
+        int guide=Add(game,Kind.Infantry,new(x,4),side);
+        int medic=Add(game,Kind.Medic,new(x,5),side);
+        Require(game.Enlist(side,[guide,medic])==null && game.DirectPlatoon(side,1,Mission.Retreat)==null,
+            "Rückzug zum Sanitätsposten");
+        Step(game,125);
+        Piece Unit(int id)=>game.Observe(side).Own.Single(p=>p.Id==id);
+        var post=Unit(medic).Cell;
+        Require(Unit(medic) is { SupportingRetreat:true,Automatic.Trench:true,Target:null },"Sanitätsposten");
+        Cell Behind(int dx,int dy)=>new(post.X+(side==Blue ? -dx : dx),post.Y+dy);
+        int safe=Add(game,Kind.Infantry,Behind(2,0),side,136);
+        int severe=Add(game,Kind.Infantry,Behind(3,-2),side,110);
+        int mg=Add(game,Kind.Nest,Behind(6,-2),side.Other());
+        game.Order(side,[safe,severe],OrderKind.Stop);
+        bool treated=false;
+        for (int i=1;i<=180;i++)
+        {
+            if (i==24) Require(game.Dismantle(side.Other(),mg)==null,"Feuerbereich freigeben");
+            game.Advance();
+            var view=game.Observe(side);
+            var helper=Unit(medic);
+            string label=$"Pozières 1916 {side} · Schritt {game.Tick} · Sanitäter {helper.Cell}";
+            if (helper.Treating!=null)
+            {
+                var reserved=new HashSet<Cell>();
+                Battle.ReservePlaces(helper,reserved);
+                Require(reserved.Contains(post) && !view.Own.Any(p=>p.Id!=medic && p.Cell==post),label+" · Posten");
+            }
+            if (i<24)
+            {
+                var gun=view.Contacts.Single(p=>p.Id==mg);
+                Require(!gun.Threatens(helper.Cell) && Board.Cardinal(Unit(severe).Cell).All(gun.Threatens) &&
+                    helper.Treating!=severe && (i!=1 || helper.Treating==safe),label+" · bekannter Feuerbereich");
+                continue;
+            }
+            if (helper.Treating!=severe) continue;
+            Require(Unit(safe).Health==140,label+" · erster Patient");
+            if (!Unit(severe).ReceivingAid(helper,game.Tick)) continue;
+            treated=true;
+            if (!interrupt) continue;
+            int health=Unit(severe).Health;
+            game.Order(side,[medic],OrderKind.Stop);
+            Step(game,16);
+            Require(Unit(medic) is { Halted:true,Treating:null } && Unit(medic).Cell==helper.Cell &&
+                Unit(severe).Health==health,label+" · S unterbricht Hilfe");
+            return;
+        }
+        Require(treated && !interrupt && Unit(severe).Health==140 && Unit(medic).Cell==post &&
+            Unit(medic) is { Treating:null,Automatic.MedicPost:null },"Versorgung und Rückkehr");
+    }
+
     private static void AidOnContact(Side side)
     {
         foreach (var level in Enum.GetValues<Autonomy>())

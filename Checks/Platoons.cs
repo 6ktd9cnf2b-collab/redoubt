@@ -59,6 +59,8 @@ internal static partial class PlatoonChecks
             Withdrawal(side);
             AllFoot(side);
             AidOnRetreat(side);
+            AidAfterRecall(side,false);
+            AidAfterRecall(side,true);
             ReturnToLine(side);
             TemporaryCover(side);
             CoverPriority(side);

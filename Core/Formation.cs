@@ -149,6 +149,15 @@ public sealed partial class Battle
                 }
                 if (order?.Task==Mission.Retreat)
                 {
+                    // Recruits arriving after the recall have no withdrawal order.
+                    // Keep following the guide until the column reaches its post.
+                    if (!LegacyReplacements)
+                        foreach (var recruit in members.Where(p=>p.Joining && p.Id!=guide.Id && Available(p)))
+                        {
+                            if (!recruit.Cell.Within(guide.Cell,4)) Assemble(recruit,guide.Cell,view,reserved);
+                            else if (guide.Target!=null) SetStation(recruit,recruit.Cell,true);
+                            else SetStation(recruit,null,false);
+                        }
                     groups[current.Number]=ArrangeRetreat(current,guide,members,view);
                     continue;
                 }

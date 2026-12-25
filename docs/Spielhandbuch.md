@@ -1617,7 +1617,8 @@ selbst zum Zug. Die Zusammenlegung kostet keinen Nachschub.
 
 Der aufnehmende Zug behält Nummer, Auftrag, Folgebefehle und Taktik.
 Die Meldung zeigt die beteiligten Zugnummern, den übernommenen Auftrag
-und die frei gewordenen Plätze oder den Grund für die Ablehnung.
+und die frei gewordenen Plätze. Bleiben mehrere Züge übrig, nennt sie
+auch den Grund, der eine weitere Übernahme verhindert.
 
 ![Die Züge 1 und 2 sind in Zug 3 aufgegangen. Seine zwölf Trupps sammeln sich. Zwei Zugplätze sind wieder frei.](screenshots/spiel/zug-zusammengelegt.png)
 

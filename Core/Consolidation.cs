@@ -20,7 +20,8 @@ public sealed partial class Battle
                 var destinations=changes.GroupBy(c=>(c.Target,c.Order)).Select(g=>
                     $"{string.Join("+",g.Select(c=>c.Source))} → {g.Key.Target} ({g.Key.Order})");
                 string freed=changes.Count==1 ? "1 Platz frei" : $"{changes.Count} Plätze frei";
-                return $"{string.Join(" · ",destinations)} · {freed} · 0 Nachschub";
+                string remaining=view.Platoons.Length>1 ? " · "+reason : "";
+                return $"{string.Join(" · ",destinations)} · {freed} · 0 Nachschub{remaining}";
             }
             var (source,target,recruits,slots)=pair;
             foreach (var member in recruits)

@@ -2596,7 +2596,10 @@ Abschnitt in `Value`. `Relieve` trägt die Zugnummer in `Value` und den
 Abschnitt in `Option`. `CancelRelief` beendet die Anforderung. Alle vier
 Befehle laufen über `Session.Submit` und werden außerhalb Verduns abgewiesen.
 Neue Befehlsaufzeichnungen mit `RecordedBattle` verwenden für Verdun
-Regelversion 7 und für die Somme-Karten Regelversion 8. Die Planung prüft
+Regelversion 8 und für die Somme-Karten Regelversion 9. Ersatz folgt
+jetzt auch während eines Rückzugs dem aktuellen Bezugstrupp. Für frühere
+Aufzeichnungen bewahrt `LegacyReplacements` die alte Aufstellung.
+Seit Verdun 7 und Somme 8 prüft die Planung
 Marschziele und Patrouillen vor der Aufnahme in den Entwurf. Dadurch
 verdeckt ein abgelehntes Ziel keine Folgewege und belegt keinen Schritt
 beim Rückgängigmachen. `LegacyDrafts` erhält die frühere Reihenfolge

@@ -34,12 +34,62 @@ internal static partial class PlatoonChecks
             $"Serre {side} · {(sheltered ? "Mulde" : "Hang")} · tatsächlicher Weg und Ankunft der Spitze");
     }
 
+    private static void LossBeforeDeparture(Side side,Autonomy level,bool replace)
+    {
+        var battle=Field();
+        battle.SetAutonomy(side,level);
+        int guide=Add(battle,Kind.Infantry,new(10,9),side,1);
+        int other=Add(battle,Kind.Infantry,new(10,10),side,1);
+        var s=new Session(()=>battle,side,Difficulty.Normal);
+        string label=$"1916 · {side} · {level} · Neubildung {replace}";
+        Require(battle.Enlist(side,[guide,other])==null && battle.SetTactic(side,1,MarchTactic.Closed)==null,label);
+        var original=s.View.Platoons.Single();
+        s.BeginPlan();
+        s.Select([guide,other],false);
+        Require(s.PlanMarch(new(21,9),false,5)==null && s.Agenda is [{ Due:20,Leader:var id }] && id==guide,label);
+        if (replace) s.Command(new(23,9),append:true);
+        s.FinishPlan(true);
+        for (int i=0;i<18;i++) s.Step();
+        void Eliminate(int y)
+        {
+            int mg=Add(battle,Kind.Nest,new(10,y),side.Other());
+            s.Step();
+            Require(battle.Dismantle(side.Other(),mg)==null,label);
+        }
+        Eliminate(8);
+        var next=s.View.Platoons.Single();
+        Require(battle.Tick==19 && next.Leader==other && next.Identity==original.Identity &&
+            next.Tactic==original.Tactic && next.Order==null && s.View.Members(1).Single().Id==other &&
+            s.Agenda.Single().Leader==guide,label+" · eine Viertelsekunde vor Fälligkeit");
+        if (!replace)
+        {
+            s.Step();
+            s.Step();
+            Require(s.Agenda.Length==0 && s.PlanFeedback?.Contains("Spitze ausgefallen")==true &&
+                s.View.Platoons.Single().Order==null && !s.Waypoints.Any(),label+" · alter Zeitauftrag");
+        }
+        Require(battle.DirectPlatoon(side,1,Mission.Hold)==null,label+" · letzter Überlebender");
+        Eliminate(11);
+        Require(s.View.Platoons.Length==0,label+" · Ausfall");
+        int fresh=Add(battle,Kind.Infantry,new(16,12),side);
+        Require(battle.Enlist(side,[fresh])==null,label+" · neuer Zug");
+        s.Select([fresh],false);
+        for (int i=0;i<5;i++)
+        {
+            s.Step();
+            Require(s.View.Platoons.Single() is { Number:1,Order:null } group && group.Identity!=original.Identity &&
+                group.Leader==fresh && !s.Waypoints.Any() && s.Agenda.Length==0,label+" · geerbter Auftrag");
+        }
+    }
+
     internal static void TimedMarch()
     {
         foreach (var side in new[]{Blue,Gold})
         {
             ClearApproach(side,false);
             ClearApproach(side,true);
+            foreach (var level in Enum.GetValues<Autonomy>())
+                foreach (bool replace in new[]{false,true}) LossBeforeDeparture(side,level,replace);
             Session March(out int leader,int health=140)
             {
                 var field=Field();

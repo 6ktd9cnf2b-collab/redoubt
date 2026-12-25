@@ -16,6 +16,7 @@ internal static partial class PlatoonChecks
             int c=Add(game,Kind.Infantry,new(12,1),side,60);
             Require(game.Enlist(side,[a,b,c])==null,"Zug bilden");
             Require(session.View.Platoons.Single().Leader==a,"Bezugstrupp vor dem Ausfall");
+            Require(game.SetTactic(side,1,MarchTactic.Closed)==null,"Geschlossener Zug");
             var identity=session.View.Platoons.Single().Identity;
             Require(game.DirectPlatoon(side,1,job,new(16,3),zone:0)==null,"Auftrag vor Verlust");
             game.Order(side,[c],OrderKind.Stop);
@@ -24,12 +25,16 @@ internal static partial class PlatoonChecks
             Add(game,Kind.Nest,new(11,5),side.Other());
             game.Advance();
             var group=session.View.Platoons.Single();
-            Require(group.Identity==identity && group.Leader==b && group.Order?.Task==job &&
-                session.View.Own.Single(p=>p.Id==c).Halted && session.Waypoints.Any(),
+            Require(game.Tick==1 && group.Identity==identity && group.Leader==b && group.Order?.Task==job &&
+                group.Tactic==MarchTactic.Closed && group.Strength.Length==3 && !session.View.Members(1).Any(p=>p.Id==a) &&
+                session.View.Own.Single(p=>p.Id==c) is { Halted:true,Cell:{ X:12,Y:1 } } &&
+                session.Waypoints.SequenceEqual([new Cell(20,3)]) && group.Status(session.View)!="Sammeln",
                 $"Auftrag nach Verlust · {side} · {level} · {job}");
             Require(game.DirectPlatoon(side,1,Mission.Hold)==null,"Sofort befehlsfähig");
             session.Step();
-            Require(session.View.Platoons.Single().Order?.Goal==new Cell(20,3),"Folgeauftrag nach Verlust");
+            Require(session.View.Platoons.Single() is { Tactic:MarchTactic.Closed,Order.Task:Mission.Position } nextOrder &&
+                nextOrder.Order.Goal==new Cell(20,3) && nextOrder.Identity==identity && !session.Waypoints.Any() &&
+                session.View.Members(1).All(p=>!p.Halted),"Folgeauftrag nach Verlust");
             session.Command(new(21,3),append:true);
             game.Disband(side,1);
             int d=Add(game,Kind.Infantry,new(14,1),side);
