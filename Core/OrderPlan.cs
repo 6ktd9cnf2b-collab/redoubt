@@ -139,6 +139,11 @@ public sealed partial class Session
             ids.IntersectWith(view.Own.Where(Battle.CanRetreat).Select(p=>p.Id));
             if (ids.Count==0) return Battle.NoRetreatUnit;
         }
+        else if (!Match.LegacyMovement && command.Action==PlayerAction.Order && Battle.GroundOrder((OrderKind)command.Value))
+        {
+            ids.IntersectWith(view.Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id));
+            if (ids.Count==0) return "Einen Bodentrupp wählen";
+        }
         var formations=command.Action is PlayerAction.Target or PlayerAction.Order ?
             Battle.CompletePlatoons(view,ids) : [];
         foreach (var group in formations) ids.ExceptWith(view.Members(group.Number).Select(p=>p.Id));
@@ -187,7 +192,7 @@ public sealed partial class Session
     }
 
     // Only the platoon owns its route. Personal orders never cancel it.
-    private static bool Busy(BattleView view,StepOrder step)
+    private bool Busy(BattleView view,StepOrder step)
     {
         var ids=view.CompleteBatteries(step.Command.Ids);
         foreach (var group in view.Platoons)
@@ -195,7 +200,13 @@ public sealed partial class Session
             if (!step.Formations.Contains(group.Identity)) continue;
             int id=group.Leader!.Value;
             var members=view.Members(group.Number).ToArray();
-            if (!members.Any(p=>p.CanTakeMission)) return true;
+            // A personal march ends in a post. If everyone has finished,
+            // the next platoon order can release those posts itself.
+            if (!members.Any(p=>p.CanTakeMission))
+            {
+                if (!Match.LegacyMovement && members.Any(p=>p.CanStartMission)) continue;
+                return true;
+            }
             var guide=members.Single(p=>p.Id==id);
             if (guide.Halted || group.Order is { } job && job.Task switch
             {

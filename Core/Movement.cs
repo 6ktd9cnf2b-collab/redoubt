@@ -130,8 +130,12 @@ public sealed partial class Battle
             bool enemyGoal = piece.Assignment?.Kind==OrderKind.Attack || opponent!=null &&
                 (!ClearLineRequired || Spots(piece,opponent));
             bool close = opponent!=null && ApproachForMelee(piece,opponent);
+            // A direct move can also approach a stationary ally diagonally.
+            // A platoon station or an explicit waiting place still needs its own field.
+            bool beside=piece.Cell.Within(goal,1) || !LegacyMovement && occupant?.Side==piece.Side &&
+                Walk(piece) && board.Adjacent(piece.Cell,goal);
             if (goal == piece.Cell || piece.Assignment is not MarchOrder and not AmbushOrder && piece.Assignment?.Kind != OrderKind.Retreat &&
-                occupied.Contains(goal) && !enemyGoal && piece.Cell.Within(goal, 1) && piece.WaitFor==null &&
+                occupied.Contains(goal) && !enemyGoal && beside && piece.WaitFor==null &&
                 !(occupant!=null && CanPass(board,piece,occupant,Tick,share:false)))
             {
                 pieces[piece.Id] = piece with { Target = null };
@@ -171,6 +175,12 @@ public sealed partial class Battle
                 path=board.Route(piece.Cell,goal,null,breaches,reach,piece.Garrisoned,piece.Entering,limit);
             if (path is {Length:>0})
             {
+                // A guard may only yield on the last step. Reach that step
+                // from the side if a shared passage has no free exit.
+                if (path.Length>1 && Stalled(piece,path[0]) && (Walk(piece) || piece.Assignment is MarchOrder) &&
+                    occupant!=null && CanYield(board,piece,occupant,Tick))
+                    path=board.Route(piece.Cell,goal,Blocked(piece,View(piece.Side)),breaches,
+                        leaveHouse:piece.Garrisoned) ?? path;
                 if (piece.Assignment?.Kind==OrderKind.Retreat && PauseRetreat(piece,path[0]))
                     pieces[id]=piece with { MoveAt=Tick+1 };
                 else plans.Add(CoveredStep(piece,goal,path,corners) ??

@@ -60,20 +60,22 @@ public sealed partial class Battle
         return blocked.Contains(goal) ? null : view.Board.Route(start,goal,blocked,allowed:GunPath(view.Map,gun),firstStep:GunObstacles(view));
     }
 
+    private static Cell GunPost(Piece gun) => gun.Assignment is GunMove ? gun.Target ?? gun.Cell : gun.Cell;
+
     private Cell? GunPosition(Piece gun)
     {
         var view = Observe(gun.Side);
         var line = Map.Lines[(int)gun.Side];
         var blocked = GunObstacles(view);
         var peers = view.Own.Where(p=>p.Id!=gun.Id && p.Kind.Artillery())
-            .Select(p=>p.Assignment is GunMove ? p.Target ?? p.Cell : p.Cell).ToArray();
+            .Select(GunPost).ToArray();
         var reserved = view.Own.Where(p=>p.Kind==Kind.Factory).SelectMany(p=>Exits(p.Area))
             .Concat(peers).ToHashSet();
         reserved.UnionWith(Reserved(gun));
         var leader=view.Own.FirstOrDefault(p=>p.Id!=gun.Id && p.BatteryNumber==gun.BatteryNumber);
         if (leader!=null)
         {
-            var goal=leader.Assignment is GunMove ? leader.Target ?? leader.Cell : leader.Cell;
+            var goal=GunPost(leader);
             var near=Nearby(goal,2).Where(c=>GunGround(board,Map,shellCraters,c) && !blocked.Contains(c) &&
                     !reserved.Contains(c)).OrderBy(c=>c.Distance(goal)).ThenBy(c=>c.Distance(gun.Cell))
                 .Where(c=>board.Route(gun.Cell,c,blocked,allowed:GunPath(Map,gun))!=null)
@@ -99,7 +101,9 @@ public sealed partial class Battle
         return reachable.Keys.MinBy(c=>(-Spacing(c),sites[c],reachable[c],c.X,c.Y));
     }
 
-    public string Relocate(Side side, IEnumerable<int> ids, Cell goal)
+    public string Relocate(Side side, IEnumerable<int> ids, Cell goal) => Relocate(side,ids,goal,false);
+
+    internal string Relocate(Side side,IEnumerable<int> ids,Cell goal,bool alongsideTroops)
     {
         if (Paused || Finished) return "Partie angehalten";
         var view = Observe(side);
@@ -110,8 +114,11 @@ public sealed partial class Battle
         if (GunDestinationError(view,selected,goal) is string error) return error;
         var blocked = GunObstacles(view);
         var reserved = new HashSet<Cell>();
+        // The infantry or its guide must reach the waypoint before the
+        // selection can continue. Deploy the battery around that field.
+        if (alongsideTroops) reserved.Add(goal);
         var moves = new List<Piece>();
-        var candidates = Nearby(goal,Math.Max(1,(int)Math.Ceiling(Math.Sqrt(guns.Length))))
+        var candidates = Nearby(goal,(int)Math.Ceiling(Math.Sqrt(guns.Length+reserved.Count)))
             .OrderBy(c=>c.Distance(goal)).ToArray();
         foreach (var gun in guns)
         {
@@ -131,7 +138,11 @@ public sealed partial class Battle
             }
         }
         if (moves.Count!=guns.Length) return "Kein freier Fahrweg für die ganze Auswahl";
-        foreach (var move in moves) pieces[move.Id]=move;
+        foreach (var move in moves)
+        {
+            pieces[move.Id]=move;
+            if (!LegacyMovement) queue.Remove(move.Id);
+        }
         return $"Geschütze verlegen   ·   {moves.Count} von {guns.Length} bestätigt";
     }
 
@@ -150,10 +161,38 @@ public sealed partial class Battle
         blocked.UnionWith(Map.RoughGround);
         blocked.UnionWith(shellCraters);
         if (!blocked.Contains(goal) && board.Route(gun.Cell,goal,blocked,allowed:GunPath(Map,gun),firstStep:occupied) is {Length:>0} path)
+        {
+            // A squad with a movement order can itself be stuck in traffic.
+            if (path.Length>1 && Stalled(gun,path[0]) && pieces.Values.Any(p=>p.Side==gun.Side &&
+                p.Cell==path[0] && queue.TryGetValue(p.Id,out var wait) && wait.Next!=gun.Cell))
+            {
+                blocked.Add(path[0]);
+                path=board.Route(gun.Cell,goal,blocked,allowed:GunPath(Map,gun),firstStep:occupied) ?? path;
+            }
             plans.Add(new(gun,path));
+        }
         else
             pieces[gun.Id] = gun with { Target=null, MoveAt=Map.IsWinter ? Tick+RollTicks : gun.MoveAt,
                 Assignment=order.Automatic ? order : null };
+    }
+
+    // Two guns cannot swap or share a field. Move just one off the line
+    // so the other can leave, even when it occupies the first gun's goal.
+    private bool GiveWay(Piece gun,MovePlan oncoming,HashSet<Cell> occupied)
+    {
+        var reserved=Reserved(gun);
+        var allowed=GunPath(Map,gun);
+        var from=oncoming.Unit.Cell;
+        foreach (var step in Board.Cardinal(gun.Cell))
+        {
+            if (occupied.Contains(step) || reserved.Contains(step) || oncoming.Path.Contains(step) ||
+                !GunGround(board,Map,shellCraters,step) || allowed?.Invoke(step)==false ||
+                incoming.Any(s=>s.Threatens(step))) continue;
+            if (from.X!=gun.Cell.X && from.Y!=gun.Cell.Y && (step.X==from.X || step.Y==from.Y)) continue;
+            StepGun(gun,step,occupied);
+            return true;
+        }
+        return false;
     }
 
     private void StepGun(Piece gun,Cell next,HashSet<Cell> occupied)

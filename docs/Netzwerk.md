@@ -62,7 +62,7 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 20](../Core/Network/DuelSettings.cs) verwendet Little Endian.
+[Version 21](../Core/Network/DuelSettings.cs) verwendet Little Endian.
 Beide Seiten brauchen dieselbe Version. Zugaufträge beziehen sich auf die
 vollständige Auswahl. Die Prüfsumme umfasst die dauerhafte Zugkennung,
 den aktuellen Bezugstrupp und den Zähler für neue Züge.
@@ -88,7 +88,10 @@ Ab Version 18 rücken getrennte Zugmitglieder bei eigenem Feindkontakt
 und auf Angriffsbefehl zur Unterstützung nach. Ab Version 19 folgen
 Sanitäter beim Angriff der Zugspitze und behandeln dort Verwundete.
 Ab Version 20 rücken sie auch ohne Angriffsbefehl zu einem Zugmitglied
-mit Feindkontakt auf. Der Aufbau der Befehlspakete bleibt gleich.
+mit Feindkontakt auf. Version 21 trennt die Zielplätze von Fußtrupps
+und Geschützen, regelt das Nachrücken bei gemeinsamen Warteplätzen
+und erlaubt das Ausweichen bei blockierten Durchgängen und Gegenverkehr.
+Der Aufbau der Befehlspakete bleibt gleich.
 
 Das Angebot enthält sieben Bytes. Auf Version, Ort, Spielweise und Gastgeberseite
 folgen die Stufen für Beschuss (0 bis 5) und Wetter (0 bis 3) sowie ein Byte mit

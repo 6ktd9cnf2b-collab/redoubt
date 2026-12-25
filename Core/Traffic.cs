@@ -85,6 +85,9 @@ public sealed partial class Battle
     // over. A new order, departure or loss cannot leave a permanent lock.
     private Dictionary<int,(Cell Next,int Since)> queue = [];
 
+    private bool Stalled(Piece unit,Cell next) => !LegacyMovement && queue.TryGetValue(unit.Id,out var wait) &&
+        wait.Next==next && Tick-wait.Since>=2*TicksPerSecond;
+
     private void MoveColumn(List<MovePlan> plans,HashSet<Cell> occupied)
     {
         if (plans.Count==0)
@@ -131,6 +134,14 @@ public sealed partial class Battle
                 {
                     if (reserved.Contains(next) || reserved.Contains(unit.Cell)) continue;
                     var guard=pieces.Values.FirstOrDefault(p=>p.Side==unit.Side && p.Kind.GroundTroop() && p.Cell==next);
+                    if (guard==null && unit.Kind.Artillery() && Stalled(unit,next) &&
+                        first.TryGetValue((unit.Side,unit.Cell),out var other) && other.Unit.Kind.Artillery() &&
+                        other.Unit.Cell==next && ReferenceEquals(pieces[other.Unit.Id],other.Unit) &&
+                        GiveWay(unit,other,occupied))
+                    {
+                        progress=true;
+                        continue;
+                    }
                     if (guard==null || guard.MoveAt>Tick) continue;
                     if (unit.Kind.GroundTroop() && plan.Path.Length>1 && !Leaving(guard)) continue;
                     if (CanYield(board,unit,guard,Tick))

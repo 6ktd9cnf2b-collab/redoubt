@@ -84,11 +84,29 @@ public sealed partial class Battle
         if (group?.Leader!=guide.Id || group.Order?.Course is not {} course || group.Order.Goal!=goal) return null;
         int i=course.IndexOf(guide.Cell);
         if (i<0 || i+1>=course.Length) return null;
-        var next=course[i+1];
-        if (!view.Board.Adjacent(guide.Cell,next) ||
-            view.Contacts.Any(p=>p.Occupies(next)) ||
-            view.Own.Any(p=>p.Id!=guide.Id && p.Occupies(next) && !p.Kind.GroundTroop())) return null;
-        return course.AsSpan()[(i+1)..].ToArray();
+        // Check the whole passage up to its first free exit. A squad beside
+        // the course can block a diagonal even when the next field is empty.
+        var occupied=Blocked(guide,view);
+        bool detour=false;
+        for (int j=i+1;j<course.Length;j++)
+        {
+            var from=course[j-1];
+            var next=course[j];
+            if (!view.Board.Adjacent(from,next)) return null;
+            if (!view.Board.CornerClear(from,next,occupied)) detour=true;
+            if (!occupied.Contains(next))
+            {
+                if (!detour) break;
+                // Rejoin at the exit. A long detour around friendly guards
+                // could send the guide back onto the previous course field.
+                var path=view.Board.Route(guide.Cell,next,TravelObstacles(view,guide),view.Breaches,
+                    leaveHouse:guide.Garrisoned,firstStep:occupied);
+                return path==null ? null : [..path,..course.AsSpan()[(j+1)..]];
+            }
+            if (view.Contacts.Any(p=>p.Occupies(next)) ||
+                view.Own.Any(p=>p.Occupies(next) && !p.Kind.GroundTroop())) return null;
+        }
+        return detour ? null : course.AsSpan()[(i+1)..].ToArray();
     }
 
     internal string? Follow(BattleView view,Platoon group,ImmutableArray<Cell> course)

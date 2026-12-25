@@ -137,6 +137,81 @@ internal static partial class PlatoonChecks
             "Der Zug marschiert weiter, die persönliche Patrouille läuft parallel");
     }
 
+    private static void MixedMarch(Side side)
+    {
+        for (int groups=0;groups<=2;groups++)
+        {
+            var battle=Field();
+            var run=new Session(()=>battle,side,Difficulty.Normal);
+            int foot=Add(battle,Kind.Infantry,new(6,3),side);
+            int gun=Add(battle,Kind.Field,new(12,8),side);
+            var ids=new List<int>{foot,gun};
+            if (groups>0) Require(battle.Enlist(side,[foot])==null,"Zug mit begleitendem Geschütz");
+            if (groups==2)
+            {
+                int second=Add(battle,Kind.Infantry,new(12,4),side);
+                Require(battle.Enlist(side,[second])==null,"Zweiter Zug vor dem Geschütz");
+                ids.Add(second);
+            }
+            Cell first=new(12,9), last=new(20,9);
+            run.Select(ids,false);
+            run.Command(first);
+            run.Command(last,append:true);
+            Piece Unit(int id) => run.View.Own.Single(p=>p.Id==id);
+            bool visited=false;
+            for (int tick=0;tick<150;tick++)
+            {
+                run.Step();
+                if (Unit(foot).Cell==first && Unit(gun).Cell.Within(first,2)) visited=true;
+                Require(TrafficChecks.SeparateStops(run.View.Own,battle.Tick),"Mischgruppe auf demselben Platz");
+            }
+            Require(visited && !run.Waypoints.Any() && Unit(foot).Cell==last && ids.All(id=>Unit(id).Cell.Within(last,2)) &&
+                Unit(gun).Assignment==null,"Geschütz blockiert den Marsch zum nächsten Wegpunkt · Züge "+groups);
+        }
+    }
+
+    private static void GroundWaypoints(Side side)
+    {
+        var battle=Field();
+        int foot=Add(battle,Kind.Infantry,new(5,5),side);
+        int gun=Add(battle,Kind.Field,new(5,12),side);
+        var run=new Session(()=>battle,side,Difficulty.Normal);
+        run.Order([gun],OrderKind.Barrage,point:new(13,12));
+        Require(run.View.Own.Single(p=>p.Id==gun).Assignment is FireOrder,"Laufendes Trommelfeuer");
+        Cell goal=new(11,5);
+        run.BeginPlan();
+        Require(run.Order([gun],OrderKind.Advance,point:goal,append:true)=="Einen Bodentrupp wählen" &&
+            run.DraftCount==0,"Marsch ohne Empfänger angenommen");
+        run.Order([foot,gun],OrderKind.Advance,point:goal,append:true);
+        run.Select([gun],false);
+        Require(!run.Waypoints.Any(),"Fußweg der Batterie zugeordnet");
+        run.FinishPlan(true);
+        for (int tick=0;tick<32;tick++) run.Step();
+        Require(run.View.Own.Single(p=>p.Id==foot).Cell==goal &&
+            run.View.Own.Single(p=>p.Id==gun).Assignment is FireOrder,
+            "Angehängter Fußmarsch wartet auf Dauerfeuer");
+    }
+
+    private static void MarchFromPosts(Side side)
+    {
+        var battle=Field();
+        int a=Add(battle,Kind.Infantry,new(6,3),side);
+        int b=Add(battle,Kind.Infantry,new(7,4),side);
+        Require(battle.Enlist(side,[a,b])==null,"Zug vor Einzelaufträgen");
+        var run=new Session(()=>battle,side,Difficulty.Normal);
+        run.Select([a,b],false);
+        run.Order([a],OrderKind.Advance,point:new(9,3));
+        run.Order([b],OrderKind.Advance,point:new(10,4));
+        Cell goal=new(17,6);
+        run.Command(goal,append:true);
+        run.Step();
+        Require(run.View.Members(1).All(p=>p.Assignment is MarchOrder) && run.Waypoints.Any(),
+            "Laufende Einzelmärsche abgebrochen");
+        for (int tick=0;tick<80;tick++) run.Step();
+        Require(!run.Waypoints.Any() && run.View.Members(1).Any(p=>p.Cell==goal) &&
+            run.View.Members(1).All(p=>!p.CanRelease),"Abgeschlossene Einzelmärsche blockieren den Zug");
+    }
+
     private static void MixedRetreat(Side side)
     {
         var battle=Field();
@@ -168,6 +243,9 @@ internal static partial class PlatoonChecks
             SharedWaypoints(side);
             PatrolAndWaypoints(side);
             MixedRetreat(side);
+            MixedMarch(side);
+            GroundWaypoints(side);
+            MarchFromPosts(side);
         }
         AnchorLoss();
         MixedRoutes();

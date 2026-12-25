@@ -34,7 +34,7 @@ internal static class RecordedChecks
     {
         var payload=System.Text.Json.Nodes.JsonNode.Parse(data.AsSpan(32))!;
         if (payload["Rules"]!.GetValue<int>()!=current) throw new Exception("Unerwartete Regelversion");
-        Invalid(WithRules(data,current-2));
+        Invalid(WithRules(data,current-3));
         Invalid(WithRules(data,current+1));
     }
 
@@ -61,6 +61,26 @@ internal static class RecordedChecks
         }
     }
 
+    private static void MarchFromPosts(Side side)
+    {
+        var game=new RecordedBattle(RecordedBattle.Site.Verdun,side,Difficulty.Normal,1916);
+        var ids=game.View.Members(1).Select(p=>p.Id).ToArray();
+        foreach (int id in ids) game.Send(Edit.Command,new(PlayerAction.Order,(int)OrderKind.Hold,Units:[id]));
+        var goal=game.View.Map.Zones[0].Cell;
+        game.Send(Edit.Append,new(PlayerAction.Order,(int)OrderKind.Advance,Units:ids,Point:goal));
+        var data=game.SaveGame();
+        foreach (int rules in new[]{3,4,5})
+        {
+            var run=RecordedBattle.Load(WithRules(data,rules));
+            run.Step();
+            if ((run.View.Platoons.Single(p=>p.Number==1).Order?.Goal==goal)!=(rules==5))
+                throw new Exception($"Wegpunkt nach Einzelposten mit Regelversion {rules}");
+            var saved=run.SaveGame();
+            if (!saved.SequenceEqual(WithRules(saved,rules))) throw new Exception("Regelversion beim Speichern geändert");
+            Equal(run,RecordedBattle.Load(saved));
+        }
+    }
+
     private static void Invalid(byte[] data)
     {
         try { RecordedBattle.Load(data); }
@@ -74,6 +94,7 @@ internal static class RecordedChecks
         foreach (var side in Enum.GetValues<Side>())
         {
             SharedRoute(side);
+            MarchFromPosts(side);
             var original=new RecordedBattle(RecordedBattle.Site.Verdun,side,Difficulty.Normal,236);
             var view=original.View;
             var ids=view.Members(3).Select(p=>p.Id).ToArray();
@@ -125,7 +146,7 @@ internal static class RecordedChecks
             }
             Equal(original,copy);
             byte[] data=original.SaveGame();
-            CheckRules(data,4);
+            CheckRules(data,5);
             Invalid(data[..^1]);
             data[^2]^=1;
             Invalid(data);
@@ -143,7 +164,8 @@ internal static class RecordedChecks
         old.Step();
         old.Send(Edit.Pause);
         var saved=old.SaveGame();
-        CheckRules(saved,5);
+        CheckRules(saved,6);
+        Equal(old,RecordedBattle.Load(WithRules(saved,5)));
         Equal(old,RecordedBattle.Load(WithRules(saved,4)));
         var again=RecordedBattle.Load(saved);
         Equal(old,again);

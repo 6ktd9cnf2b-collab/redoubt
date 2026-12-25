@@ -68,6 +68,10 @@ internal static partial class TrafficChecks
             SharedCrossing(side);
             FullPassage(side);
             BlockedExit(side);
+            OccupiedExit(side);
+            OncomingGuns(side);
+            PlannedCorner(side);
+            SharedStop(side);
             Priority(side);
             Clearing(side);
             Enemy(side);
@@ -89,6 +93,7 @@ internal static partial class TrafficChecks
             CatchUp(side);
             ReachablePost(side);
             OccupiedDestination(side);
+            BesideGun(side);
             RejoinThroughGuard(side);
             GroupApproach(side);
             IndependentCover(side);
@@ -97,6 +102,137 @@ internal static partial class TrafficChecks
         }
         ContactCourse(false);
         Console.WriteLine("Marsch · Leitern, Durchgang, Platzmachen, Feindkontakt und geschützte Ziele bestanden.");
+    }
+
+    private static void OccupiedExit(Side side)
+    {
+        var game=Course(side);
+        Cell start=new(9,6), crossing=new(10,6), goal=new(11,6);
+        int walker=Place(game,side,start), guard=Place(game,side,crossing);
+        game.Order(side,[guard],OrderKind.Stop);
+        game.Command(side,[walker],goal);
+        int idle=Place(game,side,goal);
+        Step(game,side,48);
+        Check(Unit(game,side,walker).Cell==goal && Unit(game,side,guard).Cell==crossing &&
+            Unit(game,side,idle).Cell.Distance(goal)==1,"Kein Umweg zum belegten Ausgang");
+    }
+
+    private static void OncomingGuns(Side side)
+    {
+        foreach (bool narrow in new[]{false,true})
+        {
+            var game=Course(side);
+            int east=Place(game,side,new(10,6),Kind.Field), west=Place(game,side,new(13,6),Kind.Field);
+            Cell a=narrow ? new(12,6) : new(15,6), b=new(8,6);
+            game.Relocate(side,[east],a);
+            game.Relocate(side,[west],b);
+            Step(game,side);
+            Check(Unit(game,side,east).Cell==new Cell(11,6) && Unit(game,side,west).Cell==new Cell(12,6),
+                "Geschütze im Gegenverkehr aufstellen");
+            int earliest=Unit(game,side,east).MoveAt+2*Battle.TicksPerSecond;
+            if (narrow)
+                foreach (var post in new Cell[]{new(12,5),new(12,7),new(13,6)})
+                    game.Order(side,[Place(game,side,post)],OrderKind.Hold);
+            bool detour=false;
+            for (int i=0;i<96;i++)
+            {
+                var previous=Unit(game,side,east);
+                var other=Unit(game,side,west);
+                Step(game,side);
+                foreach (var gun in new[]{previous,other})
+                {
+                    var now=Unit(game,side,gun.Id);
+                    detour|=now.Cell.Y!=6;
+                    if (gun.Cell==now.Cell) continue;
+                    Check(game.Tick>=earliest && gun.MoveAt<=game.Tick && game.Map.Board.Adjacent(gun.Cell,now.Cell) &&
+                        now.MoveAt==game.Tick+2*game.Map.TravelTicks(gun.Cell,now.Cell),"Fahrzeit beim Ausweichen");
+                }
+            }
+            Check(detour && Unit(game,side,east).Cell==a && Unit(game,side,west).Cell==b,
+                "Entgegenkommende Geschütze blockieren sich");
+        }
+    }
+
+    private static void PlannedCorner(Side side)
+    {
+        foreach (bool throughGuard in new[]{false,true})
+        {
+            var game=Course(side);
+            var run=new Session(()=>game,side,Difficulty.Normal);
+            Cell start=new(6,3), goal=new(12,9);
+            int guide=Place(game,side,start);
+            Check(game.Enlist(side,[guide])==null,"Zug für den Zeitauftrag");
+            run.Select([guide],false);
+            run.BeginPlan();
+            Check(run.PlanMarch(goal,false,0)==null,"Diagonalen Marsch planen");
+            var course=run.Agenda.Single().Course;
+            run.FinishPlan(true);
+            // A corner can also be blocked at the exit of a shared cell.
+            if (throughGuard) game.Order(side,[Place(game,side,course[1])],OrderKind.Hold);
+            Cell corner=throughGuard ? new(8,4) : new(7,3);
+            int guard=Place(game,side,corner);
+            game.Order(side,[guard],OrderKind.Hold);
+            var previous=start;
+            for (int tick=0;tick<64 && previous!=goal;tick++)
+            {
+                run.Step();
+                var now=Unit(game,side,guide).Cell;
+                Check(game.Map.Board.CornerClear(previous,now,new HashSet<Cell>{corner}) &&
+                    SeparateStops(run.View.Own,game.Tick),"Gesperrte Ecke überquert");
+                previous=now;
+            }
+            Check(previous==goal && Unit(game,side,guard).Cell==corner,
+                "Zeitauftrag bleibt trotz Umweg an einer besetzten Ecke stehen");
+        }
+
+        var field=Course(side);
+        var march=new Session(()=>field,side,Difficulty.Normal);
+        int leader=Place(field,side,new(9,5));
+        Check(field.Enlist(side,[leader])==null,"Zug vor dem Durchgang");
+        Cell[] posts=[new(13,4),new(13,6),new(14,5),new(15,5)];
+        foreach (var post in posts) field.Order(side,[Place(field,side,post)],OrderKind.Hold);
+        march.Select([leader],false);
+        march.BeginPlan();
+        Cell end=new(20,6);
+        Check(march.PlanMarch(end,false,0)==null,"Weg durch die Wachen");
+        march.FinishPlan(true);
+        for (int i=0;i<64;i++)
+        {
+            march.Step();
+            Check(SeparateStops(march.View.Own,field.Tick),"Besetzter Ausgang des Umwegs");
+        }
+        Check(Unit(field,side,leader).Cell==end,"Zug pendelt vor der besetzten Ecke");
+    }
+
+    private static void SharedStop(Side side)
+    {
+        foreach (bool advance in new[]{false,true})
+        {
+            var game=Course(side);
+            var run=new Session(()=>game,side,Difficulty.Normal);
+            Cell first=new(12,9), last=new(20,9);
+            int guard=Place(game,side,first);
+            game.Order(side,[guard],OrderKind.Hold);
+            int[] ids=[Place(game,side,new(6,3)),Place(game,side,new(5,5))];
+            run.Select(ids,false);
+            if (advance) run.Order(ids,OrderKind.Advance,point:first);
+            else run.Command(first);
+            run.Command(last,append:true);
+            for (int i=0;i<48;i++) run.Step();
+            Check(ids.All(id=>Unit(game,side,id) is { Waiting:true } p && p.WaitFor==first) &&
+                run.Waypoints.SequenceEqual([last]),"Gemeinsamen Wartepunkt übersprungen");
+            game.Command(side,[guard],new(14,11));
+            bool visited=false;
+            for (int i=0;i<80;i++)
+            {
+                run.Step();
+                visited|=ids.Any(id=>Unit(game,side,id).Cell==first);
+                Check(SeparateStops(run.View.Own,game.Tick),"Doppelbelegung nach Freigabe");
+            }
+            Check(visited && !run.Waypoints.Any() && ids.All(id=>Unit(game,side,id) is
+                { Target:null,WaitFor:null,Waiting:false,Assignment:null } p && p.Cell.Within(last,2)),
+                "Nachrücker blockieren den gemeinsamen Folgeauftrag");
+        }
     }
 
     private static void Ladder(Side side,bool reversed)
@@ -426,6 +562,29 @@ internal static partial class TrafficChecks
         var member=Unit(game,side,troop);
         Check(!member.Waiting && member.Station==member.Cell && member.Cell.Within(goal,Platoon.Radius),
             "Unzugänglicher Platz blockiert die Aufstellung am Ziel");
+    }
+
+    private static void BesideGun(Side side)
+    {
+        foreach (var start in new Cell[]{new(6,9),new(6,3)})
+        {
+            var game=Course(side);
+            var run=new Session(()=>game,side,Difficulty.Normal);
+            Cell goal=new(12,9), last=new(18,9);
+            int troop=Place(game,side,start), gun=Place(game,side,goal,Kind.Field);
+            run.Select([troop],false);
+            run.Command(goal);
+            run.Command(last,append:true);
+            bool beside=false;
+            for (int i=0;i<80;i++)
+            {
+                run.Step();
+                beside|=game.Map.Board.Adjacent(Unit(game,side,troop).Cell,goal);
+                Check(SeparateStops(run.View.Own,game.Tick),"Trupp und Geschütz auf demselben Feld");
+            }
+            Check(beside && Unit(game,side,gun).Cell==goal && Unit(game,side,troop).Cell==last &&
+                !run.Waypoints.Any(),"Einzelmarsch endet am eigenen Geschütz vor dem Folgeauftrag");
+        }
     }
 
     private static void OccupiedDestination(Side side)

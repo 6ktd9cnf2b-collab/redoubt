@@ -207,8 +207,11 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
     {
         if (target == null)
             return Match.Command(Player,ids,null) ?? "Angehalten";
-        var plan=View.PlanCommand(ids,target.Value,attackBuilding);
-        string? moved=plan.Guns.Length>0 ? Match.Relocate(Player,plan.Guns,target.Value) : null;
+        var view=View;
+        var plan=view.PlanCommand(ids,target.Value,attackBuilding);
+        bool alongside=!Match.LegacyMovement && plan.Guns.Length>0 && (plan.Action==TargetAction.Position ||
+            plan.Action==TargetAction.Move && view.Own.Any(p=>plan.Participants.Contains(p.Id) && p.Kind.GroundTroop()));
+        string? moved=plan.Guns.Length>0 ? Match.Relocate(Player,plan.Guns,target.Value,alongside) : null;
         if (plan.Action==TargetAction.Relocate) return moved!;
         if (plan.Action==TargetAction.Storm)
             return Match.Order(Player,plan.Participants,OrderKind.Assault,point:target);

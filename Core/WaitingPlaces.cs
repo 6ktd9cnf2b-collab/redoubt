@@ -64,6 +64,24 @@ public sealed partial class Battle
         unit.Directed && unit.Assignment==null && unit.WaitFor==null && !unit.Entering &&
         !unit.WindowOrder && unit.RepairOrder==null;
 
+    // Only one squad can end a shared march on the released field. The
+    // others already have distinct places around it. A patrol still needs
+    // its actual turning point, and a doorway admits only one squad.
+    private void KeepWaitingPlaces(Piece first,Cell goal)
+    {
+        static bool Final(Piece p) => p.Assignment is null or MarchOrder { Second:null,Via:null };
+        if (!board.Open(goal) || !Final(first)) return;
+        foreach (var other in pieces.Values)
+        {
+            if (other.Side!=first.Side || other.Id==first.Id || other.WaitFor!=goal || !Final(other)) continue;
+            pieces[other.Id]=other with
+            {
+                WaitFor=null, Waiting=false,
+                Assignment=other.Target is Cell end && other.Assignment is MarchOrder ? new MarchOrder(end,null) : null
+            };
+        }
+    }
+
     // Resolve shared right-click destinations on the first movement tick.
     // Keep an attack focused on the same enemy, including building attacks.
     private void SpreadMarches()
@@ -121,6 +139,7 @@ public sealed partial class Battle
                 (HoldsPlace(p,goal) || p.Kind!=Kind.Biplane && p.Occupies(goal) ||
                     p.Target==goal && Leaving(p))))
             {
+                if (!LegacyMovement) KeepWaitingPlaces(unit,goal);
                 pieces[unit.Id]=unit with { Target=goal, WaitFor=null, Waiting=false,
                     Entering=houses.GetValueOrDefault(goal)>0 };
                 continue;
