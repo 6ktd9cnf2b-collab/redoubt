@@ -11,6 +11,28 @@ die freiwillige Rückmeldung.
 
 ![Wegvergleich in Serre](Angriff/Plan.png)
 
+## Warnungen unter Zeitdruck
+
+Bei [#300](https://github.com/dr-dimitri/redoubt/issues/300) gingen beide
+Züge vor dem ersten Takt direkt auf B, Zug 1 sofort und Zug 2 nach 12 s.
+Mit Walze nach 14 s, Startwert 1916 auf Normal, fehlte der Hinweis in
+13 von 18 gefährdeten Schritten bei Blau und 5 von 11 bei Gold. Jetzt
+warnt F6 in allen 18 bzw. 11 Schritten vor dem Geschoss im Flug. Den
+ersten davon (57 bzw. 87) prüft der [Bedientest](../Game/AttackCheck.cs)
+auch unmittelbar nach dem Feuerstopp. Die Walze feuert nicht weiter.
+Bei Feuer nach 3 s und ohne Walze war kein Trupp durch einen eigenen
+Einschlag gefährdet. Vormerkung und Vorschau tragen eigene Hinweise.
+
+In der Kampagne prüft die [Grenzprobe](../Checks/SerreTrial.cs) mit
+Startwert 1926 die Frist auf beiden Seiten. Bei umkämpftem B ohne
+Fortschritt bleiben in Schritt 1061 noch 139 Schritte. Für Einnahme und
+Halten braucht man mindestens 159. Der Zeithinweis ersetzt dann den
+Reservetipp. Mit 39 von 40 Einnahmeschritten in Schritt 1080 reicht
+die Zeit genau, mit 38 fehlt eine Viertelsekunde. Die Übernahme zählt
+als erster Halteschritt. Die 28 Vergleichsgefechte aus `--angriffsplan`
+und das Protokoll von `--mit-spielen` blieben gegenüber dem Ausgangsstand
+2c5cc8e bytegleich.
+
 ## Drei Entscheidungen vor B
 
 Beide Seiten beginnen mit fünf Trupps im ersten Zug, drei in Reserve

@@ -44,6 +44,49 @@ public partial class Lobby
                 await Frame();
                 Press(Key.Enter);
                 Require(s.Planning && s.Player==army && s.Match.Map==Battle.AttackGround,"Angriff in Pause");
+                void Tap(int x,int y) => Click(active.AttackBox.Position+new Vector2(x,y));
+                void AdvanceTo(int tick)
+                {
+                    for (int i=s.Match.Tick;i<tick;i++) active._Process(Session.StepSeconds);
+                    Require(s.Match.Tick==tick,"Angriff · Schritt "+tick);
+                }
+                var b=s.View.Map.Zones[1].Cell;
+                void CheckShell()
+                {
+                    var v=s.View;
+                    var warning=s.Danger(v,s.ScheduleFor(v),s.FirePreview(v,b,0,true));
+                    Require(s.Planning && v.Own.Any(v.OwnBlastRisk) && Main.FireNotice(warning).Contains("im Flug"),
+                        $"F6 · {army} · Schritt {v.Tick} · {warning}");
+                }
+                foreach (int number in new[]{1,2})
+                {
+                    s.Select(s.View.Members(number).Select(p=>p.Id),false);
+                    Require(s.PlanMarch(b,false,number==1 ? 0 : 12)==null,"Direktmarsch nach B");
+                }
+                Require(s.PlanFire(b,14,true)==null,"Feuer nach 14 Sekunden");
+                Tap(307,388);
+                AdvanceTo(army==Side.Blue ? 57 : 87);
+                Press(Key.F6);
+                CheckShell();
+                await Picture("Einschlag");
+                Tap(55,266);
+                Tap(307,388);
+                Press(Key.F6);
+                CheckShell();
+                Require(s.Match.ActiveBarrage(army)==null,"Feuerstopp übernommen");
+                await Picture("Stopp");
+                Tap(307,388);
+                AdvanceTo(s.Match.Tick+Battle.WarningTicks);
+                Require(s.Danger(s.View,s.Agenda,s.FirePreview(s.View,b,0,true))==FireDanger.None,
+                    "Entwarnung nach letztem Einschlag");
+                active.ResetSerreTest();
+                Press(Key.Enter);
+                Tap(307,388);
+                AdvanceTo(1061);
+                Require(s.Opportunity(s.View)?.Contains("reicht nicht mehr")==true,"Haltefrist");
+                await Picture("Frist");
+                active.ResetSerreTest();
+                Press(Key.Enter);
                 var behind=s.View.Board.Cells().Select(active.Screen).First(p=>
                     active.AttackBox.Grow(-16).HasPoint(p) && active.FieldArea.HasPoint(p));
                 PointOrder(behind);
@@ -61,7 +104,6 @@ public partial class Lobby
                 PointOrder(free);
                 Require(active.PointerOrder!=null,"F6 beendet die vorherige Zielwahl");
                 await Picture("Plan");
-                void Tap(int x,int y) => Click(active.AttackBox.Position+new Vector2(x,y));
                 Tap(47,188);
                 Tap(309,110);
                 Tap(55,266);

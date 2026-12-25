@@ -2,6 +2,8 @@ using System.Collections.Immutable;
 
 namespace Redoubt;
 
+public enum FireDanger { None, Preview, Planned, Rolling, Incoming }
+
 public sealed record Dispatch(int Due,int Number,int Leader,Cell Goal,ImmutableArray<Cell> Course,
     int Cost,int Duration,bool Rolling,bool Slow,bool Sheltered,int Strength,bool Cancelled=false)
 {
@@ -151,7 +153,7 @@ public sealed partial class Session
             return null;
         }
         if (!view.UnlimitedAmmunition && view.Ammunition<order.Cost) return "Zu wenig Munition";
-        if (order.Rolling) return Match.CheckRolling(new(Player,order.Due+1,false,order.Slow) { Target=order.Goal });
+        if (order.Rolling) return BarrageError(order);
         if (step.Contact is int contact && !view.Contacts.Any(p=>p.Id==contact && p.Occupies(order.Goal)))
             return "Zielkontakt verloren";
         var ids=step.Command.Ids;
@@ -191,6 +193,21 @@ public sealed partial class Session
             }
         }
         return false;
+    }
+
+    public string? BarrageError(Dispatch order) =>
+        Match.CheckRolling(new(Player,order.Due+1,false,order.Slow) { Target=order.Goal });
+
+    public FireDanger Danger(BattleView view,Dispatch[] orders,Dispatch? preview)
+    {
+        if (view.Own.Any(view.OwnBlastRisk)) return FireDanger.Incoming;
+        if (Match.ActiveBarrage(view.Side) is {} line && view.Own.Any(p=>line.AtRisk(p,view.Tick)))
+            return FireDanger.Rolling;
+        if (orders.Any(o=>o.Fire && OwnRisk(view,o,orders))) return FireDanger.Planned;
+        if (preview!=null && (!preview.Rolling || BarrageError(preview)==null) &&
+            OwnRisk(view,preview,orders))
+            return FireDanger.Preview;
+        return FireDanger.None;
     }
 
     private void DispatchNow(StepOrder step)

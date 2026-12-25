@@ -18,9 +18,11 @@ internal static class SerreTrial
         // Real movement and capture ticks without the changing computer
         // opening. Each sentry waits one cell outside a different end of B.
         var b=Stage.Map.Zones[1];
-        foreach (string test in new[]{"Leer","Abbruch","Wechsel","Gleichstand","Frist","Zu spät"})
+        foreach (string test in new[]{"Umkämpft","Leer","Abbruch","Wechsel","Gleichstand","Frist","Zu spät"})
         {
             var game=Stage.Create(player,1926);
+            var session=new Session(()=>game,player,Difficulty.Normal);
+            bool TooLate()=>session.Opportunity(session.View)?.Contains("reicht nicht mehr")==true;
             var run=game.Campaign!;
             var ledger=run.Serre!;
             Action<bool> Sentry(Side side,Cell target)
@@ -41,14 +43,33 @@ internal static class SerreTrial
                 Require(game.Tick==tick,$"{test} · Takt {tick}");
                 inspect?.Invoke(game.Observe(player),run);
             }
+            if (test=="Umkämpft")
+            {
+                Until(1060);
+                own(true);
+                rival(true);
+                Until(1061);
+                Require(session.View.Captures[1].Contested && TooLate() &&
+                    session.Opportunity(session.View)!.Contains("Einnahme und"),
+                    $"Schritt 1061 {player} · {session.Opportunity(session.View)}");
+                continue;
+            }
             bool limit=test is "Frist" or "Zu spät";
             int first=limit ? 1081+(test=="Zu spät" ? 1 : 0) : 615;
             Until(first-Battle.CaptureTicks);
             own(true);
+            if (limit)
+            {
+                Until(1080);
+                Require(session.View.Captures[1].Ticks==(first==1081 ? 39 : 38) && TooLate()==(first==1082),
+                    $"Schritt 1080 {player} · {test} · {session.Opportunity(session.View)}");
+            }
             Until(first);
             Require(ledger.Owner==player && ledger.ChangedAt==first && run.Held==1,"erster Haltetakt");
             if (limit)
             {
+                Require(TooLate()==(first==1082) && session.Opportunity(session.View)?.Contains("Einnahme")==false,
+                    "Zeit nach der Übernahme · "+test);
                 Until(1200);
                 Require(game.Finished && run.Held==1200-first+1 && run.Stars==(first==1081 ? 1 : 0),"Frist");
             }
