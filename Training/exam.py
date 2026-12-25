@@ -21,13 +21,13 @@ REFERENCE = "a06acd6a04fe6bc5019b8e7ea09f1845be330a43b691f36ee35f03fa94917bfd"
 RUNS = ("klassisch", "block3125", "kandidat", "klassisch-gegen-3125", "kandidat-gegen-3125")
 
 
-def check_segment(path, result, totals, seen):
+def check_segment(path, result, totals, seen, *, max_ticks=7200):
     """Check all generations, not just the end-of-phase summary."""
     config = read(path/"config.json")
     design = config["design"]
     require(design["Role"] == result["Role"] and design["Phase"] == result["Phase"]
             and design["Arm"] == result["Arm"] and design["Source"] == source()
-            and config["games"] == result["Full"] and config["block"] == 32 and config["max_ticks"] == 7200
+            and config["games"] == result["Full"] and config["block"] == 32 and config["max_ticks"] == max_ticks
             and config["roles"] == [result["Role"]] and config["study"] and config["version"] == 2
             and config["command"] == "train" and config["transport"] == "binary", path)
     counts = Counter()

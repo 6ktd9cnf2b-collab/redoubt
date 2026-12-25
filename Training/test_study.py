@@ -3,7 +3,9 @@ import collections
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
+import targets
 from exam import RUNS, fingerprint, report
 from series import pair, save, seed_at
 from study import LESSONS, PHASES, ROLES, TRIALS, Study, checked, fixtures, group, read, train_args
@@ -119,6 +121,33 @@ class StudyTests(unittest.TestCase):
             self.assertEqual(len(weights.get("Middle", [])), 0 if arm == "tactical" else 32)
             self.assertEqual(weights["Features"][26:28], ["stalled", "infantry"])
             self.assertEqual(weights["Features"][-1], "threatened_route")
+
+    def test_tactical_comparison(self):
+        with patch.object(targets, "GAMES", 4), patch.object(targets, "STARTS", 2):
+            targets.main(self.root)
+            report = read(self.root/"comparison.json")["Results"]
+            for role in ROLES:
+                results = report[role]
+                self.assertEqual("direct" in results, role == "opponent")
+                small, large = results[targets.SMALL], results[targets.LARGE]
+                if role == "opponent":
+                    direct = results["direct"]
+                    outcomes = direct["Outcomes"]
+                    margin = outcomes.get("Sieg", 0) - outcomes.get("Niederlage", 0)
+                    self.assertAlmostEqual(direct["WinMargin"][0], 100*margin/direct["Games"])
+                self.assertGreater(large["InferenceUsPerChoice"], 0)
+                self.assertEqual(large["Games"], 48)
+                self.assertEqual(len(small["Cells"]), 24)
+                for field, column in (("Sieg", "Wins"), ("Vermeidbar", "Avoidable"), ("Leerlauf", "Idle")):
+                    self.assertAlmostEqual(large["MinusSmall"][field][0],
+                                           large["Total"][column] - small["Total"][column])
+            # An edited pairing must not silently become a new comparison.
+            file = self.root/"opponent"/targets.SMALL/"block-0000001/result.json"
+            block = read(file)
+            block["Games"][0]["Result"]["Job"]["PolicySeed"] += 1
+            save(file, block)
+            with self.assertRaises(ValueError):
+                targets.main(self.root)
 
     def test_validation_isolation(self):
         args = fixtures(self.root, "delegated", "Validation", 4, lesson="wettlauf")

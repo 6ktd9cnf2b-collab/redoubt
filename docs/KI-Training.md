@@ -12,7 +12,9 @@ beschreibt die [Studie zu #84](KI-Studie.md) die Aufteilung der 300.000
 Partien, Eingabeschema 2, Auswahl, Wiederanlauf und Abschlussprüfung.
 Die [Abnahme](Abnahme.md#getrennte-zielwahl-nach-300000-trainingspartien--15-dezember-2026)
 enthält die beiden Freigabeentscheidungen und die gemessenen Grenzen.
-Die folgenden Aufrufe für einzelne Serien verwenden weiterhin Schema 1.
+Die Aufrufe mit `run.py train` verwenden weiterhin Schema 1. Der
+[Vergleich der Netzgrößen](#vergleich-mit-10000-partien-je-rolle-und-netzgröße)
+verwendet 48 Eingaben aus der eigenen Sicht.
 
 ## Einrichtung auf macOS
 
@@ -48,6 +50,68 @@ einem Laufzeitfehler im Metal-Lernschritt spielt er denselben Block mit
 dem vorherigen Optimiererstand auf der CPU nach. Das tatsächliche Gerät,
 die vom Metal-Treiber belegten Bytes und ein etwaiger Wechsel stehen
 im Abschnitt `Training` der jeweiligen `result.json`.
+
+## Vergleich mit 10.000 Partien je Rolle und Netzgröße
+
+Auf Wunsch des Auftraggebers trainiert [targets.py](../Training/targets.py)
+**vier unabhängige Modelle mit je 10.000 abgeschlossenen Partien**.
+Computergegner und freie eigene Trupps auf Stufe 4 erhalten je ein kleines
+und ein großes Netz. Für die Wiederholung im Projektstamm die obige
+Umgebung aktivieren und ein neues Verzeichnis wählen.
+
+```sh
+DOTNET_TieredCompilation=0 python Training/targets.py build/vergleich-zielwahl
+```
+
+Ein erneuter Aufruf im selben Verzeichnis setzt einen unterbrochenen
+Lauf mit unverändertem Programmstand am letzten vollständigen Block fort.
+Der Vergleich nutzt die Vorversuchsbedingungen der [Studie](KI-Studie.md)
+mit [Schema 3](#eingabeschema-3). Beide Größen lernen von Grund auf mit
+denselben Paarungen ab 120000, gleicher Lernrate 0,006 und je einem
+Zufallsstart pro Rolle (426 bzw. 427). Die Lernseite spielt gegen die
+klassische Planung oder eine Kopie des eigenen Netzes vom Blockanfang.
+Es gibt keine Zusatzaufgaben oder Zusatzbelohnungen. 312 Blöcke mit je
+32 Partien und ein letzter mit 16 ergeben 313 Lernschritte. Bis zu acht
+Partien laufen gleichzeitig auf der CPU. Die Zeitgrenze liegt bei 14.400
+Simulationsschritten pro Partie.
+
+Wie in der Studie gelten die Standardregeln der beiden Somme-Karten.
+Die optionalen MG-Feuersektoren sind ausgeschaltet. Dadurch bleibt
+`suppressed` in diesen Partien null. Die [Zielwahltests](../Checks/TargetChecks.cs)
+prüfen diese Eingabe und das Drehen des Feuersektors getrennt.
+
+Der Vergleich prüft alle Trainingsblöcke und rekonstruiert die Paarungen.
+Er bricht bei ausgetauschten Paaren ab. Die vier Endstände
+werden vor der Validierung in `models.json` festgehalten. Für jedes
+Netz liegen `candidate.onnx`, `candidate.json` und die Zwischenstände im
+Verzeichnis der Rolle (`opponent` oder `delegated`) unter `tactical` oder
+`tactical-deep`. Die Gewichte in `block-0000313/weights.json` dienen
+der Simulation. Die Modelle bleiben lokale Prüfkandidaten.
+
+Die Validierung verwendet 40 Startwerte von 880016 bis 880397 mit den
+Resten 16 und 17 bei Division durch 20. Jeder Wert durchläuft beide
+Karten, Siegarten, Seiten und alle drei Profile. Je Rolle spielen die
+klassische Planung und beide Modelle jeweils 960 Partien gegen die
+klassische Gegenseite. Die beiden Gegnernetze treten außerdem in 960
+Partien direkt gegeneinander an, mit dem großen Netz auf der gewerteten
+Seite. Die eigene Stufe 4 hat eine separate Spieleröffnung. Die 6.720
+Vergleichspartien liefern keine Lernbeispiele. Die reservierten
+Abschlusstests der Studie bleiben unberührt.
+
+`comparison.json` enthält die Ergebnisse insgesamt und je Kombination.
+`InferenceUsPerChoice` ist die mittlere Rechenzeit der C#-Netzauswertung
+in Mikrosekunden je eigener Zielwahl gegen die klassische Gegenseite.
+`MinusClassic` und `MinusSmall` geben die Differenz und die Grenzen eines
+gepaarten 95-%-Bootstrap-Intervalls an. Im direkten Duell erfasst
+`WinMargin` die Siegquote des großen Netzes abzüglich der des kleinen
+in Prozentpunkten. Jede der 10.000 Wiederholungen
+zieht vollständige Startwerte mit Zurücklegen. Die 24 Partien eines
+Werts bleiben zusammen. Das Intervall erfasst die Streuung über die
+Validierungslagen bei festen Gewichten. Für die Streuung über neue
+Trainingsstarts wären weitere Läufe nötig.
+Die [Abnahme](Abnahme.md#zielwahl-mit-48-eingaben-und-40000-trainingspartien)
+enthält die Messwerte und die zusätzliche Gegenprobe mit den archivierten
+Modellen aus #84.
 
 ## Eine Serie planen und fortsetzen
 
@@ -164,8 +228,9 @@ Beim Training schreibt C# standardmäßig nur die Beispiele des aktuellen
 Modells als temporäre Binärdateien. Das Format `RDB1` beginnt mit diesen vier
 ASCII-Zeichen. Jeder Satz enthält drei 32-Bit-Ganzzahlen für eigene Seite
 (0 oder 1), Anzahl der Optionen und Auswahlindex. Es folgen der Lagewert,
-fünf Wahrscheinlichkeiten und fünf Eingabezeilen mit je 24 Werten als
-`float32`. Alle Zahlen verwenden Little Endian. Ungenutzte Plätze sind
+fünf Wahrscheinlichkeiten und fünf Eingabezeilen mit je 24, 27 oder 48
+Werten als `float32` gemäß dem Eingabeschema des Lerners. Alle Zahlen
+verwenden Little Endian. Ungenutzte Plätze sind
 null. Python liest höchstens eine Lerngruppe auf einmal und entfernt die
 zusätzlichen Spalten bis zur größten tatsächlich angebotenen Auswahl
 dieser Gruppe. Die abschließende JSON-Zeile mit dem Ergebnis wird gegen
@@ -313,18 +378,56 @@ Der Kern akzeptiert nur eine endliche Zahl je zulässiger Option. Bei
 Gleichstand gewinnt die erste. Nach einer Änderung der Sicht, des Auftrags,
 der Stufe oder des Bewerters während der Berechnung verfällt die Zuteilung.
 
+## Eingabeschema 3
+
+Die ersten 27 Spalten bleiben identisch mit
+[Schema 2](KI-Studie.md#eingaben-und-lernschritt). Der C#-Prozess meldet
+die Versionen 1, 2 und 3 beim Start getrennt. Bestehende Modelle lesen
+weiter ihren bisherigen Ausschnitt. Die Versionsnummer der Übungsaufgabe
+ist unabhängig vom Eingabeschema.
+
+[TargetChoice](../Core/TargetChoice.cs) ergänzt für jede angebotene
+Option folgende Werte. Kennzeichen sind 0 oder 1. Die Zählwerte für
+Gefahren, Ziele und Unterstützung werden bei vier begrenzt und durch vier
+geteilt. Als Bedrohung zählen sichtbare einsatzbereite Trupps, die Gebiete
+einnehmen können, sowie einsatzbereite MG-Nester. Die Reichweitenprüfung
+beachtet Feuersektor und Nebel. Sie schätzt die Lage bei der Planung,
+ohne einen Treffer oder freie Sicht bei der Ankunft vorauszusetzen.
+
+| Spalten ab 0 | Inhalt |
+| --- | --- |
+| 27–30 | Je ein Kennzeichen für Infanterie, Scharfschütze, Flammenwerfer und Pionier |
+| 31–32 | Bodenreichweite geteilt durch fünf und verbleibende Zeit bis zum nächsten Schuss relativ zur Nachladezeit, begrenzt auf 0 bis 1 |
+| 33–37 | Eignung zum Grabensturm, aktives Bajonett, abgelaufene Wartezeit für Handgranaten bei berechtigter Infanterie, aktiver Pionier und Verlangsamung durch Beschussdruck |
+| 38–40 | Deckung am Standort, Deckung am Ziel und Anteil der Wegfelder mit Deckung |
+| 41–43 | Anzahl der Bedrohungen in Reichweite des Standorts bzw. des Ziels und Ziel im Feuerbereich eines sichtbaren MG-Nests |
+| 44 | Anzahl der sichtbaren Bedrohungen innerhalb der eigenen Bodenreichweite vom Ziel aus |
+| 45–46 | Einsatzbereite eigene Kampftrupps oder MG-Nester, die das Ziel abdecken bzw. höchstens drei Felder entfernt stehen. Der betrachtete Trupp und Einheiten im Unterstand zählen nicht mit. |
+| 47 | Anteil der Wegfelder in Reichweite mindestens einer sichtbaren Bedrohung |
+
+Die Weganteile beziehen sich auf den bereits geprüften Weg einschließlich
+Zielfeld und ohne Startfeld. Bei einem Ziel am Standort und bei Abwarten
+gelten die aktuellen Standortwerte. Abwarten lässt einen laufenden Auftrag
+bestehen. Die Merkmale beschreiben Fähigkeiten und die sichtbare Lage.
+Die Zulässigkeit konkreter Spezialbefehle prüft weiterhin der Spielkern.
+
 ## Lernschritt und Export
 
-Eine vollständig verbundene Schicht mit 16 Tanh-Neuronen speist zwei
-Ausgänge je Alternative. `logit` ist der unnormierte Auswahlwert. Softmax
+Das kleine Netz verwendet eine vollständig verbundene Schicht mit
+16 Tanh-Neuronen, das große zwei Schichten mit 64 und 32 Tanh-Neuronen.
+Bei 48 Eingaben sind das einschließlich der beiden Ausgänge und aller
+Bias-Werte 818 bzw. 5.282 lernbare Parameter.
+
+Je Alternative ist `logit` der unnormierte Auswahlwert. Softmax
 über die zulässigen Optionen liefert die Wahrscheinlichkeiten. `value`
 liegt durch Tanh zwischen −1 und 1. Sein Mittel über dieselben Optionen
 schätzt die Lage. Für die anfängliche Orientierung erhalten die Merkmale
 klassische Wahl, Abwarten und Beibehalten Startgewichte, die mitlernen.
 
-Die aktuelle Version spielt gegen sich selbst, die klassische KI und ab
-der zweiten Generation auch gegen den vorherigen Stand. Nur die aktuelle
-Version im Training zieht aus der Verteilung. Ein eigener Startwert
+Bei `run.py train` spielt die aktuelle Version gegen sich selbst, die
+klassische KI und ab der zweiten Generation auch gegen den vorherigen
+Stand. Nur die aktuelle Version im Training zieht aus der Verteilung.
+Ein eigener Startwert
 `PolicySeed` je Partie trennt das Ziehen vom Spielzufall. Beim Vergleich
 und bei älteren Gegnern gewinnt immer der größte Auswahlwert.
 Im Diagnoseformat protokolliert das [C#-Werkzeug](../Checks/SelfPlay.cs) je Entscheidung die
@@ -347,14 +450,14 @@ Standard ist 0.
 Seite und Partie, multipliziert die negative Log-Wahrscheinlichkeit der
 gewählten Aktion mit dem Vorteil gegenüber der Lageschätzung und ergänzt
 den halben quadratischen Schätzfehler. Ein Adam-Schritt pro Block
-aktualisiert beide Schichten. `state.pt` enthält Gewichte, Optimierer,
+aktualisiert alle Schichten. `state.pt` enthält Gewichte, Optimierer,
 Zufallszustand, vorherige Version, Serienposition und den Verweis auf
 die gesicherte Konfiguration samt Aufteilung. `weights.json` dient der
 C#-Simulation. Das Werkzeug prüft Wahrscheinlichkeiten und Lagewerte
 während des Lernens gegen die protokollierten C#-Werte.
 
 `candidate.onnx` verwendet Opset 17 mit `options[N,24]` bei Schema 1
-oder `options[N,27]` bei Schema 2 und zwei Ausgaben
+oder `options[N,27]` bei Schema 2 bzw. `options[N,48]` bei Schema 3 und zwei Ausgaben
 der Länge N. `candidate.json` enthält Prüfsumme, Schema, Konfiguration,
 Herkunft, Rechte und Vergleichswerte. `LICENSE` liegt daneben. Für 32
 feste Eingabezeilen prüft ONNX Runtime auf der CPU beide Ausgaben gegen

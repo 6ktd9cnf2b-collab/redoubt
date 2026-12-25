@@ -6300,6 +6300,121 @@ Die Release-Builds von `Checks`, `InferenceChecks` und dem Spiel liefen
 ohne Warnungen. Alle 16 Python-Tests bestanden. Die [Aufrufe](KI-Studie.md#reproduktion-auf-macos)
 trennen die lokale Prüfung von der Auslieferung.
 
+# Zielwahl mit 48 Eingaben und 40.000 Trainingspartien
+
+**Die klassische Planung bleibt aktiv.** Das größere Gegnernetz gewinnt
+das direkte Duell gegen das kleine. Gegen die klassische KI erreicht es
+fast genau deren Ergebnis. Auf Stufe 4 gewinnt das kleine Netz häufiger
+als das große, das große wechselt seltener unnötig das Ziel. Keine der
+vier Varianten erfüllt alle [Kriterien der jeweiligen Rolle](KI-Studie.md#zählweise-und-freigabe).
+
+## Training und Abdeckung
+
+Am 25. Dezember 2026 liefen auf dem M2 Pro vier unabhängige
+[Trainingsreihen](KI-Training.md#vergleich-mit-10000-partien-je-rolle-und-netzgröße)
+mit dem Spielkern aus `b589f63`. Beide Größen erhielten je Rolle die
+gleichen 5.000 Seitenpaare. Je 5.000 Partien gingen gegen die klassische
+Planung und 5.000 gegen eine Kopie des eigenen Netzes. Alle 1.252
+Blöcke bestanden die Paarungsprüfung. Keine Partie musste ersetzt werden.
+
+| Rolle | Parameter | Modellkennung gekürzt | Partien | Lernentscheidungen | Blockzeit in s |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Gegner | 818 | `c8e7daba6e` | 10.000 | 819.539 | 245,7 |
+| Gegner | 5.282 | `e72607001c` | 10.000 | 812.194 | 253,7 |
+| Stufe 4 | 818 | `0f8ed0702d` | 10.000 | 21.361.583 | 359,1 |
+| Stufe 4 | 5.282 | `569cdd34be` | 10.000 | 21.069.731 | 397,3 |
+
+Die Blockzeiten enthalten Simulation, Lernen und Sichern mit acht
+parallelen Partien. Während eines Teils der Läufe liefen weitere
+Prüfungen. Auch die Zahl der Entscheidungen hängt vom Spielverlauf ab.
+
+Beim Nachspielen der Blöcke 2, 83, 166 und 250 aller vier Modelle
+stimmten Ergebnisse, Entscheidungen und binäre Lernbeispiele überein.
+Die 512 Partien umfassten 579.177 Entscheidungen mit 1.780.804 Optionen.
+Alle 21 [neuen Eingaben](KI-Training.md#eingabeschema-3) lagen zwischen
+0 und 1. Bei den Gegnern änderten sich die Eingangsgewichte von 20,
+auf Stufe 4 von 18 dieser Merkmale. Die Standardpartien verwenden
+keinen Beschussdruck durch optionale MG-Feuersektoren. Die feste
+[Spielereröffnung](../Checks/League.cs) auf Stufe 4 bildet außerdem keine
+Pioniere aus. Die Gewichte für diese drei Eingaben blieben dort über
+alle 313 Lernschritte auf ihren Startwerten.
+
+## Vergleich auf 40 getrennten Startwerten
+
+Jede Zeile umfasst dieselben 960 Lagen der jeweiligen Rolle gegen die
+klassische Gegenseite. Die Spieleröffnung von Stufe 4 unterscheidet
+sich vom Spiel zweier Computergegner. Die Siegquoten sind daher
+innerhalb einer Rolle zu vergleichen. Bei den Gegnern endeten je zwei
+Partien unentschieden, auf Stufe 4 keine.
+
+| Rolle | Zielwahl | Siege | Siegquote | Leerlauf | Ankünfte je Partie | Vermeidbare Wechsel je 1.000 freie Truppschritte |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Gegner | Klassisch | 479 | 49,90 % | 2,15 % | 2,83 | 0,6829 |
+| Gegner | Archiv #84 | 429 | 44,69 % | 2,08 % | 2,85 | 0,2748 |
+| Gegner | Klein | 467 | 48,65 % | 2,00 % | 2,86 | 0,0548 |
+| Gegner | Groß | 478 | 49,79 % | 2,15 % | 2,83 | 0,6620 |
+| Stufe 4 | Klassisch | 225 | 23,44 % | 13,17 % | 15,53 | 0,1002 |
+| Stufe 4 | Archiv #84 | 237 | 24,69 % | 12,01 % | 15,74 | 0,0029 |
+| Stufe 4 | Klein | 229 | 23,85 % | 12,26 % | 15,62 | 0,0328 |
+| Stufe 4 | Groß | 214 | 22,29 % | 11,67 % | 15,48 | 0,0035 |
+
+Der [Größenvergleich](../Training/targets.py) umfasst 6.720 Partien
+einschließlich des direkten Duells. Die Gegenprobe mit den archivierten
+Modellen aus #84 umfasste weitere 2.880. Sie verwendete die gleichen
+Startwerte und die aktuellen Spielregeln. Das Gegnernetz aus #84
+spielte einmal mit den [drei festgelegten Ausnahmen](KI-Studie.md#festgelegte-gegnerwahl-nach-der-gegenprobe)
+wie in der Tabelle und einmal ohne Ausnahmen (439 Siege). Die
+Auswertung prüfte jede der 960 Partien mit Ausnahmen gegen den jeweils
+zuständigen Einzellauf. Keine der 9.600 Partien überschritt die Zeitgrenze.
+
+**Computergegner.** Im direkten Duell gewann das große Netz 491-mal,
+das kleine 467-mal. Zwei Partien endeten unentschieden. Die Differenz
+der Siegquoten betrug +2,50 Prozentpunkte mit einem 95-%-Intervall von
++0,63 bis +4,38. Gegen die klassische Planung lagen die Netze
+1,15 Prozentpunkte auseinander (+0,21 bis +2,08 zugunsten des großen).
+Das große Netz wich in nur 24 von 74.542 Entscheidungen von der
+klassischen Wahl ab. 946 Verläufe waren identisch, nur eine Partie
+wechselte von Sieg zu Niederlage. Beide Netze verfehlten die geforderten
+60 % Siege. Das kleine verlor in vier der 24 Teilgruppen mehr als fünf
+Prozentpunkte gegenüber der klassischen Planung.
+
+**Stufe 4.** Gegenüber dem kleinen Netz verlor das große 1,56
+Prozentpunkte Siegquote (−2,92 bis −0,10). Der Leerlauf sank um 0,59
+Prozentpunkte (−0,88 bis −0,31) und je Partie erreichten 0,14 Trupps
+weniger ihr Ziel (−0,23 bis −0,05). Gegenüber klassisch lag die Rate
+vermeidbarer Wechsel beim kleinen Netz um 67,3 %, beim großen um 96,5 %
+niedriger. Auf Gold nahm der Leerlauf gegenüber klassisch in
+Beaumont-Hamel um 2,80 bzw. 1,01 Prozentpunkte zu, in Pozières um
+1,95 bzw. 0,72. Im Grabenmodus von Pozières gegen Schwer auf Blau
+gewannen beide Netze nur 14 von 40 Partien, klassisch 28. Diese
+Teilgruppe ist ein Ansatzpunkt für eine gezielte Nachprüfung.
+
+**Rechenaufwand.** Die C#-Simulation benötigte gegen die klassische
+Gegenseite im Mittel 3,04 bzw. 16,30 µs je Zielwahl des kleinen und
+großen Gegnernetzes. Bei Stufe 4 waren es 1,85 bzw. 12,18 µs. Das
+betrifft die Auswertung der Optionen im Simulator. Die Spielzeit und
+die Bildrate lassen sich daraus allein nicht ableiten.
+
+Die Intervalle beruhen auf 10.000 gepaarten Ziehungen ganzer Startwerte.
+Je Rolle und Größe gab es nur einen Trainingslauf. Andere Trainingsstarts
+können zu anderen Ergebnissen führen. Auch der Einfluss der 21 neuen
+Eingaben allein bleibt offen. Gegenüber #84 unterscheiden sich
+Trainingsumfang, Lernziel und Auswahl des Endstands. Die für die
+Abschlussprüfung reservierten Partien wurden nicht verwendet.
+
+## Kompatibilität und Export
+
+1.152 gespeicherte Vergleichspartien mit klassischer Planung und den
+Modellen aus #84 ergaben dieselben Entscheidungen, Rückmeldungen,
+Verläufe und komprimierten Protokolle wie vor der Erweiterung.
+Alle vier neuen ONNX-Dateien bestanden die Rollen- und Geräteprüfungen.
+Die größte absolute Abweichung lag beim Vergleich von PyTorch und ONNX
+unter 0,000001 und zwischen CPU und Metal unter 0,000002. Die Dateien
+umfassen 4.721 bzw. 22.828 Bytes. Alle 19 Python-Tests, der Spielkern
+mit Partien, Spielstände, Netzwerk und Zielwahl bestanden. Der signierte
+arm64-Export ohne eingebettetes Modell bestand den Paket-, Gefechts-
+und Zugbuchtest ohne Fenster.
+
 # Wegsuche in Trainingspartien
 
 **Acht parallele Partien bleiben auf dem M2 Pro eine gute Wahl.**

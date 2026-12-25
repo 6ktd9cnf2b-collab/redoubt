@@ -48,7 +48,7 @@ kernel void redoubt_targets(constant float *w [[buffer(0)]],
 
 extern "C" void *CreateNetwork(const float *parameters, int size, int width, int hidden) {
     @autoreleasepool {
-        if (!parameters || (width!=24 && width!=27) || (hidden!=16 && hidden!=64) ||
+        if (!parameters || (width!=24 && width!=27 && width!=48) || (hidden!=16 && hidden!=64) ||
             size!=(width+1)*hidden+(hidden==64 ? 65*32+66 : 34)) return nullptr;
         id<MTLDevice> device = MTLCreateSystemDefaultDevice();
         if (!device) return nullptr;
