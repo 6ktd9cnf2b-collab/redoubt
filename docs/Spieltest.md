@@ -31,7 +31,7 @@ offenlassen.
 
 ## Serre · Wege, Reserve und Rückkehrer
 
-**Erste freiwillige Bildprobe zu [#289](https://github.com/dr-dimitri/redoubt/issues/289).**
+**Erste freiwillige Bildprobe zu #289.**
 Eine anonyme Antwort lautete „unklar“. Die Person sah zuerst den
 Angriffsplan, danach die frühere Wegübung und einen Bericht. Gefragt
 wurde nach dem riskanteren Weg und dem Grund für die nächste Aufstellung.
@@ -110,7 +110,7 @@ Besitzwechsel und der Sieggrund den Verlauf erklären.
 
 ## Züge nach Verlusten
 
-**Offene Spielprobe zu [#222](https://github.com/dr-dimitri/redoubt/issues/222).**
+**Offene Spielprobe zu #222.**
 Für diese Fassung liegen noch keine Beobachtungen von Testpersonen vor.
 Die [automatischen Vergleichsläufe](Abnahme.md#reorganisation-nach-verlusten--222)
 sind getrennt ausgewertet.
@@ -136,7 +136,7 @@ Entscheidung nach Verlusten offenlassen.
 
 ## Warum steht mein Zug hier?
 
-**Offene Spielprobe zu [#196](https://github.com/dr-dimitri/redoubt/issues/196).**
+**Offene Spielprobe zu #196.**
 Nach freiwilliger Zustimmung zwei Durchgänge über **Kampagnen → Zugbuch
 · Serre** spielen lassen. Ein Durchgang beginnt mit frühem Rückzug, einer
 mit einem entschlossenen Angriff auf B. Reihenfolge zwischen Personen
@@ -157,7 +157,7 @@ Bislang liegen keine Aussagen von Testpersonen vor.
 
 ## Planwechsel in Serre
 
-**Stand zu [#192](https://github.com/dr-dimitri/redoubt/issues/192) am 21. Dezember 2026.**
+**Stand zu #192 am 21. Dezember 2026.**
 Freiwillige Partien und Interviews stehen aus. Die [automatischen
 Durchläufe](Abnahme.md#serre-im-spieltest-und-feuerwalze) prüfen die Technik.
 Ob jemand die Gegenreaktion erkennt, kann nur die Person selbst erklären.
@@ -181,7 +181,7 @@ python3 docs/spieltest.py --serre "$ziel" > build/S01.csv
 
 Diese beiden Aufrufe zeigen die beiden möglichen Schalter. Für jeden Block
 die passende Kombination einsetzen. Ohne `--deutsch` führt man die Briten.
-**A** übernimmt die [frühere Zugverteilung](https://github.com/dr-dimitri/redoubt/blob/9e9e389eac16ca6604f1aa16b505975236bca927109771ae6402d975172bdb68/Core/BattlePlanner.cs#L85-L97)
+**A** übernimmt die frühere Zugverteilung (`9e9e389eac16:Core/BattlePlanner.cs`, Zeilen 85–97)
 auf A, B und C. **B** verwendet die adaptive Planung. Diese Buchstaben
 bleiben der Testleitung vorbehalten. Die Bezeichnung des Grabens B gilt
 in beiden Varianten. Alle übrigen Regeln, Startwert 1916, Stufe Schwer,
@@ -262,7 +262,7 @@ und erfordert zusätzlich `--abnahme` beim Auslesen.
 
 ### Getrennter Verständlichkeitstest zur Feuerwalze
 
-Auch für [#193](https://github.com/dr-dimitri/redoubt/issues/193) stehen die
+Auch für #193 stehen die
 Spielerrunden aus. Erst nach dem KI-Vergleich die [freie Übung](Spielhandbuch.md#feuerwalze-in-serre)
 auf beiden Seiten spielen lassen. Vor Freigabe den erwarteten ersten und
 letzten Einschlag und gefährdete eigene Trupps zeigen lassen. Nach Abbruch

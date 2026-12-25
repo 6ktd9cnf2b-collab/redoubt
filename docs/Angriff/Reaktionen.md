@@ -1,6 +1,6 @@
 # Wann reagiert die Reserve?
 
-Bei [#302](https://github.com/dr-dimitri/redoubt/issues/302) blieb die
+Bei #302 blieb die
 Reserve in der Übung bei B, solange nur ein Späher sichtbar war. Die
 zweite Sichtung bei A in Schritt 8 löste den Marsch aus. Ohne neue
 Meldung hielt der Auftrag bis Schritt 39. In Schritt 40 kehrte die

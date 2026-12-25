@@ -2,7 +2,7 @@
 
 Der normale [macOS-Export](../README.md#eigene-app-exportieren) läuft
 auf Apple Silicon. Er enthält die Änderungen an der
-Oberfläche aus [#104](https://github.com/dr-dimitri/redoubt/issues/104)
+Oberfläche aus #104
 und rendert die Welt mit einem [SubViewport](../Game/FieldViewport.cs).
 Dafür genügt das offizielle Godot 4.8 .NET. Zum Vergleich mit der
 bisherigen Fensterkamera dient `--vollbild-3d`.
@@ -56,7 +56,7 @@ signieren, prüfen und bei jedem Engine-Wechsel pflegen.
 
 ## Was sich am Rendern ändert
 
-- [#98](https://github.com/dr-dimitri/redoubt/issues/98) mit `--scissor`.
+- #98 mit `--scissor`.
   [FrameOptions.cs](../Game/FrameOptions.cs) übergibt den sichtbaren
   Feldausschnitt vor jedem opaken Durchgang.
   Die Suche entlang einer Kante in Godots [FXAA-Shader](https://github.com/dr-dimitri/godot/blob/6b1d9928daae3867beddb1110a99468b4b09cf34/servers/rendering/renderer_rd/shaders/effects/tonemap.glsl#L752-L790)
@@ -67,7 +67,7 @@ signieren, prüfen und bei jedem Engine-Wechsel pflegen.
   Tiefen, Normalen, Schatten, transparente Effekte und FXAA bleiben erhalten.
   Pause, taktische Karte, Schlachtfeldansicht, unsichtbare Leisten,
   Größenwechsel und ungültige Grenzen führen zur vollen Fläche.
-- [#101](https://github.com/dr-dimitri/redoubt/issues/101) mit `--kompakt-ao`.
+- #101 mit `--kompakt-ao`.
   Nur SSAO Low in halber Größe mittelt vier bereits weichgezeichnete
   Schichten an ihren Texelzentren. Die abschließende lineare Abtastung mit
   begrenzten Randkoordinaten übernimmt Forward+. Das Endergebnis belegt bei
@@ -76,7 +76,7 @@ signieren, prüfen und bei jedem Engine-Wechsel pflegen.
   legt ihn mit dem passenden Format neu an. Die SSAO-Debugansicht tastet
   ebenfalls linear ab. Zusätzliche Effekte, die eine bildschirmgroße
   R8-Textur voraussetzen, schließen diese Option aus.
-- [#104](https://github.com/dr-dimitri/redoubt/issues/104) mit
+- #104 mit
   `--join-outlines`. Der Fork schreibt Mitte und beide geglätteten Kanten
   derselben Linie direkt in einen gemeinsamen Dreiecksstreifen. Doppelte
   Endpunkte verbinden die Streifen ohne sichtbare Dreiecke und erhalten

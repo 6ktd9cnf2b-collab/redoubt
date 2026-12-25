@@ -40,19 +40,15 @@ Der [Leitfaden für Erweiterungen](docs/Erweiterungen.md) beschreibt den Spielke
 
 ## Offene Fragen
 
-- Kläre offene Fragen, bevor du die davon betroffenen Entscheidungen umsetzt. Prüfe zuerst die Projektvorgaben, die zugehörigen Issues und bei historischen Fragen die Quellen.
-- Bleibt eine Frage offen, frage den Auftraggeber gezielt nach und halte die Entscheidung im zugehörigen Issue oder in der Projektdokumentation fest. Arbeite an unabhängigen Aufgaben weiter.
+- Kläre offene Fragen, bevor du die davon betroffenen Entscheidungen umsetzt. Prüfe zuerst die Projektvorgaben, die lokale Projektdokumentation und bei historischen Fragen die Quellen.
+- Bleibt eine Frage offen, frage den Auftraggeber gezielt nach und halte die Entscheidung in der lokalen Projektdokumentation fest. Arbeite an unabhängigen Aufgaben weiter.
 
-## GitHub-Releases und zentrale CI
+## Lokale Entwicklung und Review
 
-- **Erstelle einen GitHub-Release nur auf ausdrückliche Anfrage des Auftraggebers.** Nur dann darfst du die Version erhöhen, einen Release-Tag setzen und den [Release-Workflow](.github/workflows/release.yml) für diesen Tag manuell starten. Befolge die [Release-Anleitung](docs/Erweiterungen.md#release-auf-github).
-- **Verzichte ansonsten auf die zentrale CI.** Prüfe Änderungen lokal. Starte für normale Commits, Pushes, Pull Requests und Merges keine GitHub Actions und warte nicht auf zentrale Prüfungen. Auch ein Tag allein löst keinen Build aus.
+- Arbeite ausschließlich im lokalen Git-Repository. Verwende keine Remotes, GitHub-Dienste oder zentrale CI.
+- Erhöhe die Version und setze lokale Release-Tags nur auf ausdrückliche Anfrage des Auftraggebers.
 
-## Git und Review
-
-1. Wechsle vor jeder Umsetzung auf `main` und aktualisiere ihn mit `git pull --ff-only origin main`. Lege vom aktualisierten `main` einen eigenen Branch mit dem Präfix `codex/` an und führe die Änderung dort durch.
+1. Prüfe den Arbeitsbaum und erhalte vorhandene Änderungen. Wechsle auf den lokalen Branch `main` und lege davon einen Arbeitsbranch mit dem Präfix `codex/` an.
 2. Prüfe nach jeder Änderung den vollständigen Diff auf Fehler, unbeabsichtigte Änderungen und die Einhaltung dieser Vorgaben. Führe die für die Änderung relevanten Tests lokal aus. Prüfe bei Änderungen an Rendering oder Export auch den macOS-Build.
-3. Behebe alle im Review festgestellten Fehler auf demselben Branch. Wiederhole die betroffenen Prüfungen und schließe das Review vor dem Push ab.
-4. Pushe den geprüften Branch und erstelle einen Pull Request für `main`. Füge für jedes vollständig umgesetzte Issue eine eigene Zeile mit `Closes #<Nummer>` in die Beschreibung ein, damit GitHub das Issue beim Merge automatisch schließt.
-5. Merge den Pull Request in `main`. Prüfe auf GitHub, ob der Merge erfolgreich war und alle vollständig umgesetzten Issues geschlossen sind.
-6. Wechsle zurück auf `main`, aktualisiere ihn mit `git pull --ff-only origin main` und lösche anschließend den lokalen Arbeitsbranch.
+3. Behebe alle im Review festgestellten Fehler auf demselben Branch. Wiederhole die betroffenen Prüfungen und committe die geprüften Änderungen lokal.
+4. Wechsle zurück auf `main` und führe den Arbeitsbranch mit `git merge --ff-only <Arbeitsbranch>` zusammen. Prüfe den Stand und lösche anschließend den integrierten Arbeitsbranch mit `git branch -d <Arbeitsbranch>`.

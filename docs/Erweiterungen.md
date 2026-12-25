@@ -2,7 +2,7 @@
 
 Dieser Leitfaden richtet sich an Entwickler und LLMs. Lies zuerst
 [AGENTS.md](../AGENTS.md), die [Spielregeln](Spielhandbuch.md) und die zum
-Auftrag gehörenden Issues. Die Dossiers zur [Somme](Somme-1916.md), zu [Verdun](Verdun-1916.md) und zum [Karpatenwinter](Karpatenwinter-1915.md) enthalten
+Auftrag gehörenden lokalen Unterlagen. Die Dossiers zur [Somme](Somme-1916.md), zu [Verdun](Verdun-1916.md) und zum [Karpatenwinter](Karpatenwinter-1915.md) enthalten
 die historischen Belege und die Entscheidungen des Auftraggebers.
 Für die Bewegung gelten die Regeln zum [gemeinsamen Marsch](Somme-1916.md#gemeinsamer-marsch--17-dezember-2026)
 und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke--17-dezember-2026).
@@ -11,7 +11,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 
 | Aufgabe | Einstieg | Gegenprobe |
 | --- | --- | --- |
-| macOS-Export und Windows-Vorschau | [Exportprofile](../Game/export_presets.cfg), [lokaler Build](../build.py), [Metal-Bibliothek](../Inference/Inference.csproj) | [Paketprüfung](../.github/release.py), [Release-Workflow](../.github/workflows/release.yml) |
+| macOS-Export | [Exportprofile](../Game/export_presets.cfg), [lokaler Build](../build.py), [Metal-Bibliothek](../Inference/Inference.csproj) | [Prüfen auf macOS](#prüfen-auf-macos) |
 | Simulationsschritt und Bewegung | [Battle.cs](../Core/Battle.cs), [Movement.cs](../Core/Movement.cs), [Session.cs](../Core/Session.cs) | [Scenarios.cs](../Checks/Scenarios.cs), [Traffic.cs](../Checks/Traffic.cs) |
 | Sicht, Zielwahl und Gefechte | [Observation.cs](../Core/Observation.cs), [Combat.cs](../Core/Combat.cs) | [Combat.cs](../Checks/Combat.cs), [Pozieres.cs](../Checks/Pozieres.cs) |
 | Eingabe, Empfänger und Befehlsfolgen | [PlayerCommand.cs](../Core/PlayerCommand.cs), [SessionCommands.cs](../Core/SessionCommands.cs), [CommandTarget.cs](../Core/CommandTarget.cs), [OrderPlan.cs](../Core/OrderPlan.cs) | [OrderPlan.cs](../Checks/OrderPlan.cs), [DuelChecks.cs](../Checks/DuelChecks.cs) |
@@ -1737,60 +1737,12 @@ im Spiel, prüft Kameradrehung, Draufsicht, Zoom, Pegel, Pause und die
 schreibt das Spiel `Raumklang.wav` aus seinem eigenen Ausgang in den
 vorhandenen Ordner. Dafür braucht es ein Stereogerät und ein Spielfenster.
 
-## Release auf GitHub
-
-Starte die zentrale CI nur für einen ausdrücklich angeforderten
-GitHub-Release. Prüfe gewöhnliche Änderungen lokal. Pushes, Pull Requests,
-Merges und Tags starten keine Workflows. Es gibt keinen Zeitplan.
-
-Der [Workflow](../.github/workflows/release.yml) baut `Redoubt-macOS-arm64.zip`
-auf einem Mac mit Apple Silicon. Die [Netzwerkprüfung](../.github/workflows/network.yml)
-nutzt ebenfalls den [ARM64-Runner `macos-26`](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
-Für Windows x64 gibt es zusätzlich einen Vorschau-Export.
-Das [macOS-Profil](../Game/export_presets.cfg) legt mit
-`binary_format/architecture` die Architektur fest. Der ARM64-Export
-benötigt den [Texturimport für ETC2 und ASTC](../Game/project.godot).
-
-Die CI ermittelt das aktuelle stabile .NET-10-SDK und hält diese Version
-für den Lauf fest. [Die Paketprüfung](../.github/release.py) vergleicht
-die tatsächlich eingebettete Laufzeit mit [Microsofts Versionsliste](https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json).
-Bereits installierte Apps erhalten Korrekturen erst mit einem neuen Export.
-Prüfe vor der Freigabe zusätzlich den Patchstand von Godot und den nativen
-Bibliotheken.
-
-1. Für das angeforderte Release die vier Versionsfelder in den
-   [Exportprofilen](../Game/export_presets.cfg) gemeinsam aktualisieren.
-   Für den Tag `vX.Y.Z` verwendet macOS `X.Y.Z` und Windows `X.Y.Z.0`.
-   Nach dem Merge den Tag auf dem geprüften Stand von `main` anlegen und pushen.
-2. Den Workflow mit `gh workflow run release.yml --ref vX.Y.Z` für den
-   tatsächlichen Tag manuell starten. Nur Tags mit dem Präfix `v` aktivieren
-   die Tests und den Paketbau. Der Release-Workflow ruft die Netzwerkprüfung
-   auf und wartet auf alle drei Plattformen.
-3. Nach erfolgreichen Tests baut der Workflow die beiden Pakete. Das
-   [Build-Skript](../.github/release.py) prüft die SHA-256-Werte der
-   Godot-Downloads, exportiert das Spiel und entpackt das fertige ZIP.
-   Der Aufruf `--headless -- --pakettest` startet darin drei Gefechtsmodi
-   auf je zwei Karten, die fünf Somme-Missionen und alle elf freien
-   Aufstellungen auf sechs Karten.
-   Auf dem Mac prüft [`verify_mac`](../build.py) die Signatur, die Rechte
-   und die einzige enthaltene .NET-Laufzeit. Die ausführbare Datei und
-   alle dynamischen Bibliotheken müssen ausschließlich arm64 enthalten.
-4. Nach beiden erfolgreichen Paketprüfungen erstellt der Workflow einen
-   Release-Entwurf mit den ZIPs und `SHA256SUMS.txt`. Vor der Veröffentlichung
-   die Grafik auf dem Mac prüfen und die Release-Hinweise um Testumfang
-   und bekannte Einschränkungen ergänzen. Die Windows-Grafik und die
-   Bildzeiten lassen sich aus dem Test ohne Bildausgabe nicht beurteilen.
-
 ## Prüfen auf macOS
 
 `./pruefen.sh` baut das Spiel in Debug und führt die Release-Prüfungen
 mit `--mit-spielen` aus. Das verbindet den Standardlauf mit Startwert 1916
 und `--spiele`. Für gezielte Prüfungen verwende etwa `--befehlsfolgen`,
 `--uebungsheft` oder `--zuege`. `--netzwerk` prüft zusätzlich echte Verbindungen.
-Beim angeforderten Release prüft die [Testmatrix](../.github/workflows/network.yml)
-das Netzwerk auf macOS, Windows und Linux. Auf macOS und Windows läuft
-zusätzlich `--mit-spielen`, auf macOS auch der Test der Trainingsauswertung
-nach einer Zeitüberschreitung.
 
 Nach Änderungen an [SelfPlay.cs](../Checks/SelfPlay.cs) prüft
 `python Training/test_series.py -v` mit der [Trainingsumgebung](KI-Training.md)
@@ -2528,7 +2480,7 @@ zusätzlich den Energiezähler des Prozesses in Millijoule pro Sekunde
 leer. Die Zeit allein gibt bei wechselndem CPU-Takt keinen Aufschluss über
 die Energie. Die GPU-Zeit enthält keine Angabe in Watt.
 
-Für das Ziel aus [#97](https://github.com/dr-dimitri/redoubt/issues/97)
+Für das Ziel aus #97
 müssen die Mediane beider Zeiten auf jeder Karte auf höchstens 70 % des
 Ausgangswerts sinken. Wechsle zwischen beiden Exporten ab und prüfe auch
 P95, P99 und die Bilder mit Simulationsschritt.

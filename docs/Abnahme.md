@@ -8,7 +8,7 @@ langen Bildabständen. Zwei der sechs zusätzlichen Kontrollläufe mit
 fester nativer Auflösung bestanden.
 
 Die Messreihe vom 25. Dezember 2026 vergleicht den
-[geprüften Stand](https://github.com/dr-dimitri/redoubt/commit/76d27e657a27f972bd989df0eb2029b6112ceb1865be450bba20ece07c52d770)
+geprüften Stand (`76d27e657a27`)
 mit dem [Angriffsplan aus #289](Angriff/Verdun/Mediane.csv) und der
 [Referenz aus #285](Kamerafahrt/Mediane.csv). Auf dem MacBook Pro mit
 M2 Pro, 19 GPU-Kernen, 16 GB und macOS 27.3 (26C62) lief der signierte
@@ -166,7 +166,7 @@ Prüfung des Spielfeldausschnitts nach Schwenk, Drehung und Pause.
 
 **47 von 48 Kurzläufen bestanden.** Die Mediane aller acht Szenen für
 beide Seiten und beide Dauerläufe erreichten die Ziele aus
-[#285](https://github.com/dr-dimitri/redoubt/issues/285). Eine deutsche
+#285. Eine deutsche
 Nahsicht hatte bei 59,98 FPS fünf statt höchstens vier Bildabstände ab
 25 ms. Bei fester nativer Auflösung erfüllten zwei der sechs Kontrollläufe
 die Ziele.
@@ -212,7 +212,7 @@ Bildzeiten gehen in keine der folgenden FPS-Angaben ein.
 
 ## Verdun mit Angriffsplan und Zugbuch
 
-Der [geprüfte Stand](https://github.com/dr-dimitri/redoubt/commit/3d238738379d406696ba7e9fc5258f228d8110e59c31b93c03f795a8d38dd550)
+Der geprüfte Stand (`3d238738379d`)
 lief als signierter arm64-Export am 25. Dezember 2026 auf einem MacBook Pro
 mit M2 Pro, 19 GPU-Kernen und 16 GB gemeinsamem Speicher unter macOS 27.3
 (26C62). Godot 4.8 .NET verwendete Forward+ und Metal im Vollbild mit
@@ -314,7 +314,7 @@ python3 -B Checks/verdun_frames.py --logs "$ordner" auswerten adaptiv lang nativ
 # Beschussfolgen in Serre und Verdun
 
 **48 von 48 Kurzproben in Verdun erreichten die Ziele aus
-[#285](https://github.com/dr-dimitri/redoubt/issues/285).**
+#285.**
 In der späten Stellung stieg der Median gegenüber #287 von 52,89 auf
 **59,39 FPS** für Frankreich und von 51,80 auf **58,65 FPS** für
 Deutschland. Beide Dauerläufe erreichten 60,00 FPS. Bei fest erzwungener
@@ -330,7 +330,7 @@ stehen unter den Ergebnissen.
 
 ## Verdun unter Beschuss
 
-Der [gemessene Stand](https://github.com/dr-dimitri/redoubt/commit/fb258fa97e02f78017aac8652b8a7c81dd0057fb56d6a86b08bd6d0c69bff5cc)
+Der gemessene Stand (`fb258fa97e02`)
 lief am 24. Dezember 2026 auf dem MacBook Pro mit M2 Pro, 19 GPU-Kernen und 16 GB
 gemeinsamem Speicher unter macOS 27.3 (26C62). Die 56 Messläufe verwenden
 den signierten arm64-Export mit Godot 4.8 .NET, Metal, Forward+, HUD und
@@ -526,8 +526,8 @@ feldvergleich --spaetlast --bildfolge --deutsch
 # Truppbewegungen in Serre und Verdun
 
 **48 von 48 Kurzproben in Verdun erreichten die Ziele aus
-[#285](https://github.com/dr-dimitri/redoubt/issues/285).**
-Die [Serre-Probe](Trupps.md) zu [#287](https://github.com/dr-dimitri/redoubt/issues/287)
+#285.**
+Die [Serre-Probe](Trupps.md) zu #287
 zeigt Vorrücken, Sichern, Beschuss, Grabenwechsel, Behandlung und
 Waffenbedienung auf beiden Seiten. Die Rückmeldung zur unbeschrifteten
 Probe war „unklar“. Die [Überarbeitung](Trupps.md#lesbarkeit-ohne-beschriftung)
@@ -540,7 +540,7 @@ weitere Person bestätigt.
 
 ## Verdun mit bewegten Trupps
 
-Der [gemessene Stand](https://github.com/dr-dimitri/redoubt/commit/f57e6232391e2de1a7436970846dd0dfbbb9ecd578c2817d8028b3b15c29b3a2)
+Der gemessene Stand (`f57e6232391e`)
 lief am 24. Dezember 2026 auf dem MacBook Pro mit M2 Pro, 19 GPU-Kernen
 und 16 GB gemeinsamem Speicher. Der signierte arm64-Export mit
 Godot 4.8 .NET, Metal und Forward+ lief in echtem Vollbild mit Ton,
@@ -724,7 +724,7 @@ mit Drehung und Beschuss dauerten zwei von 2.880 Bildabständen
 mindestens 25 ms. Die [Kontrolle ohne Fenster](#getrennte-kontrolle-ohne-fenster)
 erreichte 18 von 48 Zielen.
 
-Für [#286](https://github.com/dr-dimitri/redoubt/issues/286) zeigen die
+Für #286 zeigen die
 [48 Bildpaare aus Serre](Landkarten.md#48-bildpaare) den Westweg, die
 Gehölze und den Zugang zu B aus beiden Richtungen. Die
 [Spielprobe ohne Ortsnamen](Landkarten.md#spielprobe-ohne-ortsnamen)
@@ -837,11 +837,11 @@ Bedienoberfläche und 3.456 × 2.168 Ausgabepixel.
 
 ### Vollbild mit Ton
 
-Die [neue Landschaft](https://github.com/dr-dimitri/redoubt/commit/7c0c8bb9096ffa9c8a525f8abaa106562c06164d2d1bb384c36a980b35c83eae)
+Die neue Landschaft (`7c0c8bb9096f`)
 lief im regulären signierten macOS-Export mit Ton. Für den direkten
 Vergleich gelten die [Vollbildwerte aus #285](Kamerafahrt/Mediane.csv).
-Zwischen dessen [gemessenem Stand](https://github.com/dr-dimitri/redoubt/commit/b6083a75df0bf90d0590924142bbac9d07c7f7df7bf396fd00df29b1868ddd8a)
-und dem [Ausgangsstand von #286](https://github.com/dr-dimitri/redoubt/commit/d3bd4724d25d441f096a8742b53c129a6b114efadfd7bd47d4eabfa8f2f7ec79)
+Zwischen dessen gemessenem Stand (`b6083a75df0b`)
+und dem Ausgangsstand von #286 (`d3bd4724d25d`)
 blieben Spiel, Kern und Messcode unverändert. Damit sind die Referenz
 und der unmittelbare Vorgänger dieselbe Fassung.
 
@@ -930,7 +930,7 @@ keine Reihe ein. Die folgenden Kontrollen liefen in signierten
 Exportkopien mit Metal ohne Bildschirm- und Tonausgabe. Sie messen den
 Abstand fertiger Bilder in Godot einschließlich aller Kamerabewegungen.
 Der direkte Vergleich verwendet den
-[Vorgänger mit Aufnahmefunktion](https://github.com/dr-dimitri/redoubt/commit/0c2fdeb774dae200b1cd74b9f5e2c9802ae26ef8315d098c24f4832735ceeedd)
+Vorgänger mit Aufnahmefunktion (`0c2fdeb774da`)
 in derselben fensterlosen Testvorlage. Aus dem Vergleich zwischen den
 beiden Ausgabearten lässt sich der Einfluss des Geländes allein nicht
 bestimmen.
@@ -1122,7 +1122,7 @@ vertauschte Bilder, verkürzte Folgen und die native Kontrolle laufen mit
 
 # Kamerafahrt und Bildqualität
 
-Für [#285](https://github.com/dr-dimitri/redoubt/issues/285) dient Serre als
+Für #285 dient Serre als
 Bildreferenz. Alle Zeitziele beziehen sich auf Verdun im lokalen signierten
 arm64-Export auf dem MacBook Pro mit M2 Pro, 19 GPU-Kernen und 16 GB
 gemeinsamem Speicher. Godot 4.8 .NET zeichnet mit Forward+ und Metal im
@@ -1194,7 +1194,7 @@ Die Messung erfasst weder die Chiptemperatur noch längere Spielsitzungen.
 
 ## Messung und Grenzwerte
 
-Der [Ausgangsstand](https://github.com/dr-dimitri/redoubt/commit/3f2a943760679ca951683796cfc77a36dbf8ca674b09e52481cd9a80ecf63a8d)
+Der Ausgangsstand (`3f2a94376067`)
 ergänzt den Renderer von `dae20ed` um die Messinstrumente. Er läuft
 mit nativer 3D-Auflösung. Die [Einzelläufe](Kamerafahrt/Laeufe.csv)
 enthalten auch die Zielverfehlungen. Die [Mediane](Kamerafahrt/Mediane.csv)
@@ -1202,7 +1202,7 @@ gelten je Szene, Stand und Seite. `Blue` spielt in Verdun Frankreich,
 in Serre Großbritannien. `Gold` spielt jeweils Deutschland.
 
 Die drei Läufe je Seite und Szene stehen unter `vorher` und
-[`adaptiv`](https://github.com/dr-dimitri/redoubt/commit/b6083a75df0bf90d0590924142bbac9d07c7f7df7bf396fd00df29b1868ddd8a).
+`adaptiv` (`b6083a75df0b`).
 In jeder Runde wechseln sich die Seiten ab. Der `zwischenstand`
 zeigt einen zusätzlichen Durchgang vor der Korrektur der Lastregelung
 in der ruhenden Übersicht. Dort kostete der Wechsel von den vorberechneten
@@ -2198,8 +2198,8 @@ bleibt Gegenstand der Tests mit Personen.
 
 # Serre · Zugbuch und Gefecht am Hang
 
-Die Prüfungen zu [#196](https://github.com/dr-dimitri/redoubt/issues/196)
-und [#197](https://github.com/dr-dimitri/redoubt/issues/197) liefen
+Die Prüfungen zu #196
+und #197 liefen
 fensterlos. Der [historische Abschnitt](Somme-1916.md#zugbuch-und-gefechtsbild-am-hang)
 und das [Spielhandbuch](Spielhandbuch.md#zugbuch-an-der-somme-und-am-uschok-pass) trennen den
 belegten Einsatz des Bataillons von der fiktiven Zuggeschichte.
@@ -2313,8 +2313,8 @@ endeten ohne Fehler oder Warnung.
 # Wege durch Railway Hollow
 
 **Technische Abnahme vom 21. Dezember 2026.** Die Versuche zu
-[#194](https://github.com/dr-dimitri/redoubt/issues/194) und
-[#195](https://github.com/dr-dimitri/redoubt/issues/195) liefen
+#194 und
+#195 liefen
 fensterlos. [Schauplatz und Quellen](Somme-1916.md#mulde-und-sicht-am-gegenhang),
 [Höhenraster](Hoehenprofile.md#sichtversuch-in-serre) und
 [Bedienung](Spielhandbuch.md#durch-die-mulde) beschreiben den Umfang.
@@ -2406,8 +2406,8 @@ Ein sichtbarer Fensterwechsel und eine Befragung waren nicht Teil der Prüfung.
 
 **Technische Abnahme vom 21. Dezember 2026.** Alle folgenden Läufe wurden
 ohne sichtbares Fenster gesteuert. Die [freiwilligen Partien und Interviews](Spieltest.md#planwechsel-in-serre)
-zu [#192](https://github.com/dr-dimitri/redoubt/issues/192) und der Verständlichkeitstest
-zu [#193](https://github.com/dr-dimitri/redoubt/issues/193) stehen aus.
+zu #192 und der Verständlichkeitstest
+zu #193 stehen aus.
 
 ## Gleiche Eröffnung im KI-Vergleich
 
@@ -2477,7 +2477,7 @@ durch eigene Artillerie, Druck ohne Verwundung, Rauch, Widerruf vor
 Feuerbeginn, laufende Geschosse, Richtungswechsel, Munitionsmangel,
 Feuerstopp, Einzelbefehl und Rückzug ab.
 
-**Getrennter Blick auf die Gegnerplanung aus [#183](https://github.com/dr-dimitri/redoubt/issues/183).**
+**Getrennter Blick auf die Gegnerplanung aus #183.**
 Der Prüfer übergibt jede Spielsekunde nur die sichtbaren Kontakte der
 Verteidigung an den Planer auf Schwer. Die drei eigenen Kampagnenzüge
 bleiben an ihren Startpositionen, alle Gräben neutral. Kein empfohlener
@@ -2526,8 +2526,8 @@ Ein echter macOS-Fensterwechsel war kein Teil des Versuchs.
 
 **In allen zwölf Partien stimmten Spielkern und Export überein.**
 Die [Partieprotokolle](Serre-191-Partien.csv) enthalten fünf Siege und
-sieben Niederlagen. Die Prüfung zu [#190](https://github.com/dr-dimitri/redoubt/issues/190)
-und [#191](https://github.com/dr-dimitri/redoubt/issues/191) lief ohne Fenster.
+sieben Niederlagen. Die Prüfung zu #190
+und #191 lief ohne Fenster.
 Zum Einsatz kamen ein Apple M2 Pro mit macOS 27.3 (26C62), Godot 4.8 .NET
 (`6b1d9928d`) und das .NET SDK 10.0.405. Die reguläre signierte App lief
 mit `--headless`. Für die Bilder und Zeitmessungen renderte eine getrennte
@@ -2708,7 +2708,7 @@ bleibt in der Messreihe. Die Ergebnisse gelten für diese Folge und dieses Gerä
 **Mit der gestaffelten B-Eröffnung auf Schwer gewann die Spielerseite
 83 von 200 Referenzpartien und 78 von 200 unabhängigen Partien.**
 Mit der festen Zugverteilung aus [#184](Serre-184.csv)
-waren es 189 und 186. Das Prüfziel aus [#189](https://github.com/dr-dimitri/redoubt/issues/189)
+waren es 189 und 186. Das Prüfziel aus #189
 ist für beide Seiten gegenüber dieser Ausgangslage erreicht.
 Die Ergebnisse messen die angegebenen Befehlsfolgen. Eine menschliche
 Siegquote lässt sich daraus nicht ableiten.
@@ -2861,9 +2861,9 @@ bricht bei einem abgelehnten Befehl ab.
 
 | Spielkern | 200 Referenzpartien | 1.200 unabhängige Partien |
 | --- | --- | --- |
-| [Fest mit Beobachter aus #185](https://github.com/dr-dimitri/redoubt/commit/b6f7ab79b3c2a11676971db4a4e553033cce55eaa012c5c81d72383ebed77cbf) | [CSV](Serre-189-referenz-fest.csv) | [CSV](Serre-189-abschluss-fest.csv) |
-| [Zwischenstand #187](https://github.com/dr-dimitri/redoubt/commit/3ee013151075d23263449f810c0d139a1148c4985ffa5594ba18600a40ac0548) | [CSV](Serre-189-referenz-187.csv) | [CSV](Serre-189-abschluss-187.csv) |
-| [Neu, vor dem Abschlusstest festgeschrieben](https://github.com/dr-dimitri/redoubt/commit/564a0d1f0dd790853abaf2b2c86ac582748ce6521aa59deaba41e3163e8af404) | [CSV](Serre-189-referenz-neu.csv) | [CSV](Serre-189-abschluss-neu.csv) |
+| Fest mit Beobachter aus #185 (`b6f7ab79b3c2`) | [CSV](Serre-189-referenz-fest.csv) | [CSV](Serre-189-abschluss-fest.csv) |
+| Zwischenstand #187 (`3ee013151075`) | [CSV](Serre-189-referenz-187.csv) | [CSV](Serre-189-abschluss-187.csv) |
+| Neu, vor dem Abschlusstest festgeschrieben (`564a0d1f0dd7`) | [CSV](Serre-189-referenz-neu.csv) | [CSV](Serre-189-abschluss-neu.csv) |
 
 Die Referenz enthält nur BBB auf Schwer mit den Startwerten 1916 bis
 1935. Auf dem festen Stand entsprechen Sterne, Verluste und Endtakt
@@ -2927,7 +2927,7 @@ cmp docs/Serre-189-Bilanz.csv "$out/Serre-189-Bilanz.csv"
 
 # Serre · Zugverteilung und Reserve · 21. Dezember 2026
 
-Auf [Stand 47b9e9d](https://github.com/dr-dimitri/redoubt/commit/47b9e9d617916fb090425499c5aaecaa4b86898e0420442bea66e4e4fe4d87b4)
+Auf Stand 47b9e9d
 gewann die Spielerseite mit drei gestaffelten Aufträgen auf B **64 von
 200 Partien** auf Schwer. Mit der festen Verteilung waren es 189.
 Die [neue Messreihe](Serre-187-Serie.csv) wiederholt die
@@ -2952,13 +2952,13 @@ verteilte Eröffnung mit Startwert 1924 und einer Sekunde Abstand. Das
 Deutsche Reich übernahm B in Takt 308, die KI holte B in Takt 391 nach
 83 Haltetakten zurück.
 
-Das sind feste Befehlsfolgen. Die [Abstimmung in #189](https://github.com/dr-dimitri/redoubt/issues/189)
+Das sind feste Befehlsfolgen. Die Abstimmung in #189
 muss die frühen Ankünfte und die Erfolgsaussichten beider Seiten getrennt
 untersuchen. Die dafür zurückgelegten Startwerte blieben unberührt.
 
 ## Zugaufträge im Vergleich
 
-Der [Prüfstand b6f7ab7](https://github.com/dr-dimitri/redoubt/commit/b6f7ab79b3c2a11676971db4a4e553033cce55eaa012c5c81d72383ebed77cbf)
+Der Prüfstand b6f7ab7
 enthält die fünf Tests mit der bisherigen KI. Der [neue Lauf](../Checks/SerreEngagement.cs)
 verwendet dieselben Spielerbefehle auf Schwer. Alle Zahlen für die
 Befehlszeitpunkte sind Simulationstakte, vier Takte ergeben eine Sekunde.
@@ -3021,7 +3021,7 @@ dotnet "$checks" --serre-serie > build/serre-serie.csv
 
 # Serre · Angriff auf Graben B · 21. Dezember 2026
 
-Auf [Stand 9e9e389](https://github.com/dr-dimitri/redoubt/commit/9e9e389eac16ca6604f1aa16b505975236bca927109771ae6402d975172bdb68)
+Auf Stand 9e9e389
 gewann die Spielerseite **189 von 200 Partien** mit drei Zugbefehlen auf B.
 Mit je einem Zug auf A, B und C gewann sie **42 von 200 Partien**. Alle
 42 Siege der verteilten Eröffnung entfielen auf das Deutsche Reich.
@@ -3900,7 +3900,7 @@ beziehungsweise 33,2 % weniger CPU-Instruktionen pro Sekunde.
 Die GPU-Zeit blieb bei 60 FPS nahezu gleich, der Schätzwert für die
 Leistungsaufnahme der GPU lag in beiden Einzelläufen höher.
 Die GPU-Ersparnis hängt damit wesentlich von der Bildrate ab. Das frühere Ziel aus
-[#97](https://github.com/dr-dimitri/redoubt/issues/97), bei 60 FPS beide
+#97, bei 60 FPS beide
 Zeiten je Bild um 30 % zu senken, bleibt offen.
 
 ## Messverfahren
@@ -4755,7 +4755,7 @@ die erneute Zielwahl auf Stufe 4 ab.
 
 **Mit dem offiziellen Godot spart Redoubt seit Beginn der Messreihe
 4,5 bis 10,4 % GPU-Zeit. Die CPU-Zeit reicht von 4,4 % weniger bis
-0,8 % mehr. Keine Szene erreicht 30 % Einsparung.** Das Ziel aus [#97](https://github.com/dr-dimitri/redoubt/issues/97)
+0,8 % mehr. Keine Szene erreicht 30 % Einsparung.** Das Ziel aus #97
 gilt für CPU und GPU getrennt auf beiden Karten.
 
 ## Welche Fläche die Engine zeichnet
@@ -4967,7 +4967,7 @@ Diese Einzelstarts dienen zur Funktionsprüfung.
 
 # Figuren im Gefecht · 17. Dezember 2026
 
-**Das Ziel aus [#97](https://github.com/dr-dimitri/redoubt/issues/97)
+**Das Ziel aus #97
 bleibt in allen vier Szenen offen.** Mit allen Änderungen seit Beginn
 der Messreihe spart der Standardexport bei fester Kamera in
 Beaumont-Hamel 5,4 % CPU- und 2,9 % GPU-Zeit. In Pozières steigt
@@ -4978,7 +4978,7 @@ Der optionale Fork spart über alle Szenen 9,7 bis 13,4 % GPU-Zeit
 gegenüber der ursprünglichen Referenz. Auch mit ihm wird die
 Schwelle von 30 % auf keiner Karte erreicht.
 
-Für [#102](https://github.com/dr-dimitri/redoubt/issues/102) speichert
+Für #102 speichert
 jede Figur die zuletzt übertragenen Werte für Körper, Hüften und Knie.
 Der Vergleich erfolgt in C# ohne Toleranz. Bei einer neuen Detailstufe,
 geänderter Ausrüstung, beim Eintritt ins Haus und beim Wiedererscheinen
@@ -5235,9 +5235,9 @@ um höchstens eine Stufe. Die Prüfung aller vier Puffergrößen bestand.
 
 # Oberfläche und Metal-Renderer · 17. Dezember 2026
 
-Für [#98](https://github.com/dr-dimitri/redoubt/issues/98),
-[#101](https://github.com/dr-dimitri/redoubt/issues/101) und
-[#104](https://github.com/dr-dimitri/redoubt/issues/104) wurden drei
+Für #98,
+#101 und
+#104 wurden drei
 signierte macOS-Exporte in wechselnder Reihenfolge gestartet.
 
 - **#105** ist die bisherige App aus `dd1f65b`.
@@ -5266,7 +5266,7 @@ Die [Einzelmessungen](Renderer-97.csv) enthalten die Startreihenfolge,
 die Bildabstände und den Speicher. Die CPU-Zeit zählt alle Threads,
 die GPU-Zeit nur das Spielfenster. Beide sind in Millisekunden pro Bild
 angegeben und überlappen sich. Das Ziel aus
-[#97](https://github.com/dr-dimitri/redoubt/issues/97) ist jeweils
+#97 ist jeweils
 70 % des Medians der [Referenzläufe mit `1d3c453`](Gefecht-97.csv)
 bei gleicher Kamerabewegung. Diese Referenz stammt aus der vorigen Serie
 auf demselben Gerät. Der Vergleich mit den ursprünglich in #97 genannten
@@ -5501,7 +5501,7 @@ In der freien Übung mit bewegten Trupps erreichten die Übersichten
 
 # Rechenzeit im laufenden Gefecht · 17. Dezember 2026
 
-Für [#97](https://github.com/dr-dimitri/redoubt/issues/97) liefen der
+Für #97 liefen der
 Ausgangsstand `1d3c453` und der gemeinsame Stand von #100, #103 und #99
 abwechselnd als signierte macOS-Exporte auf einem Apple M2 Pro. Für die
 Referenz wurde nur der Fronttest um Kamerafahrt und Allokationsmessung
@@ -7234,7 +7234,7 @@ erfordert weiterhin menschliche Vergleichspaare.
 
 # Übungskarte La Boisselle · 14. Dezember 2026
 
-Für [#52](https://github.com/dr-dimitri/redoubt/issues/52) wurden beide
+Für #52 wurden beide
 Startseiten im [C#-Kern](../Checks/LaBoisselle.cs) und im
 [signierten macOS-Export](../Game/LaBoisselleCheck.cs) geprüft.
 Nach dem [Bauen](Erweiterungen.md#prüfen-auf-macos) im Projektstamm
@@ -7735,7 +7735,7 @@ Durchläufe desselben Exports mit Bildschirmaufnahmen endeten jeweils mit
 `ZUGMENÜ OK` und `ABNAHME OK` ohne Warnung oder Fehler. Die Ursache der
 einzelnen Meldung ist offen.
 
-**Offen in [#41](https://github.com/dr-dimitri/redoubt/issues/41).**
+**Offen in #41.**
 Die [paarweisen Spieltests mit Personen](Spieltest.md#vergleich-mit-und-ohne-zugführung-für-41)
 stehen aus. Aus den automatischen Befehlsfolgen lässt sich die angestrebte
 Einsparung von mindestens 40 Prozent der manuellen Einzelbefehle bei
@@ -7778,7 +7778,7 @@ Browser öffnen. Die [CSV](screenshots/ausbau/werte.csv) enthält alle
 
 ## Vergleichsbedingungen
 
-Der [Vergleichsstand](https://github.com/dr-dimitri/redoubt/commit/ba6f769709038177dbc00cd3daa2b65edb758b32768ad589219c770bc0eb9274)
+Der Vergleichsstand (`ba6f76970903`)
 enthält die Grafik des ersten Prototyps und die erweiterte Messroutine.
 Beide macOS-Exporte verwenden Godot 4.8 .NET, Forward+, Metal 4.0, FXAA
 und volle 3D-Auflösung. Die [Testaufrufe](Erweiterungen.md#modelle-und-texturen-aus-blender-erneuern)
@@ -7863,7 +7863,7 @@ Die [CSV](screenshots/blender/werte.csv) enthält alle 72 Einzelmessungen.
 ## Messung auf dem M2 Pro
 
 Beide Fassungen liefen als macOS-Release in Godot 4.8 .NET mit Metal 4.0,
-Forward+, FXAA und voller 3D-Auflösung. Der [Vergleichsstand](https://github.com/dr-dimitri/redoubt/commit/b616968eb18be53c6d557fd523a46a40135977b5590ffd9cb6e8f6b475196818)
+Forward+, FXAA und voller 3D-Auflösung. Der Vergleichsstand (`b616968eb18b`)
 ergänzt die Messung am bisherigen Renderer. Die
 [Startbefehle](Erweiterungen.md#modelle-und-texturen-aus-blender-erneuern)
 schalten die Bildbegrenzung für den Test aus. Ein reguläres laufendes
@@ -7974,10 +7974,10 @@ in Beaumont-Hamel und **13,77 / 14,43 / 15,38 ms** in Pozières
 unterschiedlichen Durchsatzes fallen bei 480 Bildern im Vollbild 29 bzw. 27
 und im Fenster 20 bzw. 19 Simulationsschritte an.
 
-## Messaufbau für [#14](https://github.com/dr-dimitri/redoubt/issues/14)
+## Messaufbau für #14
 
 Mac mit Apple M2 Pro, Godot 4.8 .NET, Metal 4.0, Forward+, macOS-Release.
-Der [Vergleichsstand](https://github.com/dr-dimitri/redoubt/commit/7421f2a090c12775a472ede30bb3dbe9fa281ebf8ad471e50e8a761028db095d)
+Der Vergleichsstand (`7421f2a090c1`)
 enthält das Relief aus #13, die Startkontrolle und die Messinstrumente.
 Die [Testbefehle](Erweiterungen.md#bildzeiten-vergleichen) starten die
 App für jede Probe neu. Die Bildrate ist für den Durchsatztest unbegrenzt.
@@ -8148,7 +8148,7 @@ vorher zwischen 14,95 und 15,85 ms und nachher zwischen 10,42 und
 # Höhenprofile · 14. Dezember 2026
 
 [Belege, Messwerte, Rechte und Grenzen der Rekonstruktion](Hoehenprofile.md)
-für [#13](https://github.com/dr-dimitri/redoubt/issues/13).
+für #13.
 
 ## Grafikvergleich
 
@@ -8212,7 +8212,7 @@ Spielaufnahmen. Die zusätzlichen Ansichten bei Zoom 10 zeigen die
 # Spieltests zur Grabenherrschaft · 14. Dezember 2026
 
 Auf Wunsch des Auftraggebers entfällt am 14. Dezember 2026 für
-[#12](https://github.com/dr-dimitri/redoubt/issues/12) die Anforderung,
+#12 die Anforderung,
 Testpersonen einzubeziehen. Alle Ergebnisse stammen aus der Simulation
 und dem Eingabetest am Mac. Zur Orientierung unter Zeitdruck gibt es
 keine menschlichen Beobachtungen. Die [lokale Aufzeichnung](Spieltest.md)
@@ -8457,7 +8457,7 @@ Vollbildtests wurden ohne Bildausgabe abgebrochen. Nach einem Fensterlauf
 gelang die Wiederholung im nativen Vollbild. Die Ursache ist offen.
 In die Tabelle gingen nur Läufe mit der angegebenen Auflösung ein.
 Die weitere Messung und Optimierung ist in
-[Issue #14](https://github.com/dr-dimitri/redoubt/issues/14) beschrieben.
+Issue #14 beschrieben.
 
 ### Weitere Sicht- und Bedienprüfungen
 

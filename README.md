@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Echtzeittaktik für macOS</strong> &nbsp;·&nbsp; Windows-Vorschau &nbsp;·&nbsp; Einzelspieler und 1 gegen 1 &nbsp;·&nbsp; Spielbarer Prototyp<br>
-  <a href="#herunterladen-und-spielen"><strong>Herunterladen &amp; spielen</strong></a> &nbsp;·&nbsp;
+  <a href="#lokal-spielen"><strong>Lokal spielen</strong></a> &nbsp;·&nbsp;
   <a href="#auf-dem-mac-kompilieren">Kompilieren</a> &nbsp;·&nbsp;
   <a href="#fünf-orte-an-der-somme">Galerie</a> &nbsp;·&nbsp;
   <a href="#reichen-acht-punkte-vorsprung">Mitraten</a> &nbsp;·&nbsp;
@@ -274,22 +274,11 @@ damit die Aufgabe gelöst, obwohl du die Partie verlierst.
 [Befehlsleiste und Tasten](docs/Spielhandbuch.md#befehlsleiste) ·
 [Tastenbelegung als PDF](output/pdf/Redoubt-Tastenbelegung.pdf)
 
-## Herunterladen und spielen
+## Lokal spielen
 
-Unter macOS brauchst du einen Mac mit Apple Silicon. Sobald ein
-[Release](https://github.com/dr-dimitri/redoubt/releases/latest) vorliegt,
-findest du dort die ZIP-Dateien mit Godot und der .NET-Laufzeit.
-
-| Download | Start |
-| --- | --- |
-| [macOS · Apple Silicon](https://github.com/dr-dimitri/redoubt/releases/latest/download/Redoubt-macOS-arm64.zip) | ZIP entpacken, `Redoubt.app` nach **Programme** ziehen und öffnen. |
-| [Windows · x64 (Vorschau)](https://github.com/dr-dimitri/redoubt/releases/latest/download/Redoubt-Windows-x64.zip) | **Alle extrahieren** wählen und `Redoubt.exe` im entpackten Ordner starten. Lass die übrigen Dateien und den Datenordner daneben liegen. |
-
-Die Mac-App ist lokal signiert und nicht von Apple notarisiert. Beachte beim
-ersten Start [Apples Hinweise zu App-Warnungen](https://support.apple.com/de-de/102445).
-Die Windows-Version ist unsigniert. Die Grafikabnahme erfolgt auf Apple Silicon.
-Bei jedem GitHub-Release prüft die CI unter Windows den Spielstart und
-die Simulation ohne Bildausgabe.
+Öffne auf einem Mac mit Apple Silicon die Datei `build/Redoubt.app` im Finder.
+Falls die App noch fehlt, kannst du sie [aus dem lokalen Quellcode bauen](#auf-dem-mac-kompilieren)
+und [exportieren](#eigene-app-exportieren).
 
 ## Auf dem Mac kompilieren
 
@@ -302,24 +291,11 @@ Für den ersten Build aus dem Quellcode brauchst du eine Internetverbindung.
 - **[.NET 10 SDK](https://dotnet.microsoft.com/de-de/download/dotnet/10.0)** für macOS. Wähle unter **SDK** den Installer für **Arm64**.
 - **[Godot 4.8 .NET](https://godotengine.org/download/archive/4.8-stable/)** für macOS auf Apple Silicon mit C#-Unterstützung. Entpacke `Godot_mono.app`, verschiebe sie nach **Programme** und öffne sie einmal im Finder.
 
-### 2. Quellcode holen
+### 2. Projektordner öffnen
 
-Öffne ein neues Terminal und führe beide Befehle aus.
-
-```sh
-git clone https://github.com/dr-dimitri/redoubt.git
-cd redoubt
-```
-
-<details>
-<summary>Alternativ den Quellcode als ZIP herunterladen</summary>
-
-[Lade das ZIP-Archiv herunter](https://github.com/dr-dimitri/redoubt/archive/refs/heads/main.zip)
-und entpacke es. Tippe im Terminal `cd ` mit einem Leerzeichen am Ende,
-ziehe den Ordner `redoubt-main` hinein und drücke die Eingabetaste.
-Du siehst mit `ls` unter anderem `Game`, `Core` und `Inference`.
-
-</details>
+Tippe im Terminal `cd ` mit einem Leerzeichen am Ende, ziehe den lokalen
+Projektordner hinein und drücke die Eingabetaste. Mit `ls` siehst du unter
+anderem `Game`, `Core` und `Inference`.
 
 ### 3. Kompilieren und starten
 
@@ -391,7 +367,7 @@ kompilierst du das Spiel und prüfst die Regeln, das Übungsheft und die
 Für die gleichen Tests ohne Spielbuild genügt
 `dotnet run -c Release --project Checks -- --mit-spielen`.
 
-[Erweiterungen](docs/Erweiterungen.md) · [Release-Pipeline](docs/Erweiterungen.md#release-auf-github) ·
+[Erweiterungen](docs/Erweiterungen.md) · [Lokale Prüfungen](docs/Erweiterungen.md#prüfen-auf-macos) ·
 [Einzelprüfungen und weitere Tests](docs/Erweiterungen.md#prüfen-auf-macos) ·
 [Grafik und Messwerte](docs/Abnahme.md) · [Lokales KI-Training](docs/KI-Training.md)
 

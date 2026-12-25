@@ -116,7 +116,7 @@ vorher festgeschriebenen Version zurückgehalten.
 Übergabe.** Auf dem M2 Pro mit 16 GiB erreichte diese Einstellung
 31,51 Partien/s und einen Median von 120,6 ms. Mit zwölf Arbeitern
 waren es 31,72 Partien/s bei 158,7 ms. Die [Abnahme](Abnahme.md#durchsatz-des-ki-trainings)
-enthält die Messreihe aus [#83](https://github.com/dr-dimitri/redoubt/issues/83).
+enthält die Messreihe aus #83.
 Die folgende Serie prüft die bisherige Zielwahl mit den ersten
 3.072 Trainingspartien aus #30.
 Sie gehört zu keiner der Trainingsphasen von #84.

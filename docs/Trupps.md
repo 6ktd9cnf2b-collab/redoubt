@@ -3,13 +3,13 @@
 **[Spielprobe öffnen](Trupps/Serre.html)** · [Alle Bildfolgen](#bildfolgen) ·
 [Prüfprotokoll](Trupps/Pruefung.txt) · [Leistung in Verdun](Abnahme.md#truppbewegungen-in-serre-und-verdun)
 
-Öffne nach dem Herunterladen des Projekts `docs/Trupps/Serre.html` lokal
+Öffne im Projektordner `docs/Trupps/Serre.html` lokal
 im Browser. Die Pfeiltasten wechseln das Einzelbild. „Abspielen“ rückt
 alle 1,1 Sekunden ein Bild weiter. Die Aufnahmen liegen in der Partie
 unterschiedlich weit auseinander. Ohne JavaScript kannst du die sechs
 Bilder jeder Folge in der Tabelle zeilenweise von links nach rechts lesen.
 
-Für eine Spielprobe zu [#287](https://github.com/dr-dimitri/redoubt/issues/287)
+Für eine Spielprobe zu #287
 zuerst **Zoom 10** und **kein HUD** wählen. In Folge A geht es darum,
 wer zuerst vorrückt und wer sichert. Welche Aufgabe hat die einzelne
 Figur in B? Wann stockt der Angriff in C? Vergleiche bei D den Weg mit
@@ -136,7 +136,7 @@ Abstützen im Sichtkegel. Zwischen Zoom 3 und 6 läuft die Korrektur aus.
 In der Ferne bleibt die vorberechnete Bewegung erhalten.
 Der [Shader](../Game/Uniform.gdshader) hält das Gewehr starr und führt
 den freien Arm zum Handziel. Wie in
-[#102](https://github.com/dr-dimitri/redoubt/issues/102) merkt sich
+#102 merkt sich
 `SoldierPose` die zuletzt übertragenen Werte, jetzt auch das Handziel.
 Nur geänderte Werte gehen an Godot. Bei Modellwechsel und
 Wiedererscheinen werden alle Werte neu gesetzt.

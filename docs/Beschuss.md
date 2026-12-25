@@ -7,7 +7,7 @@ drei Merkmalen lässt sich die Lage nach dem Abziehen des Rauchs lesen.
 
 [Abnahme in Verdun](Abnahme.md#beschussfolgen-in-serre-und-verdun) ·
 [Prüfprotokoll](Beschuss/Pruefung.txt) ·
-[Aufgabe #288](https://github.com/dr-dimitri/redoubt/issues/288)
+Aufgabe #288
 
 ## Serre mit Startwert 1916
 

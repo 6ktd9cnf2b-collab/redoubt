@@ -4,7 +4,7 @@
 bei der Einnahme von Graben B.** Gold war mit später Reserve
 0,25 Sekunden schneller.
 Diese Beobachtung stammt aus dem [automatischen Vergleich](Angriff/Serre.csv)
-für [#289](https://github.com/dr-dimitri/redoubt/issues/289) mit dem
+für #289 mit dem
 Startwert 1916 auf Normal. Die [Anleitung](Spielhandbuch.md#angriffsplan-in-serre)
 beschreibt einen eigenen Versuch, der [Spieltest](Spieltest.md#serre--wege-reserve-und-rückkehrer)
 die freiwillige Rückmeldung.
@@ -18,7 +18,7 @@ Verdun möglich waren.
 
 ## Warnungen unter Zeitdruck
 
-Bei [#300](https://github.com/dr-dimitri/redoubt/issues/300) gingen beide
+Bei #300 gingen beide
 Züge vor dem ersten Takt direkt auf B, Zug 1 sofort und Zug 2 nach 12 s.
 Mit Walze nach 14 s, Startwert 1916 auf Normal, fehlte der Hinweis in
 13 von 18 gefährdeten Schritten bei Blau und 5 von 11 bei Gold. Jetzt

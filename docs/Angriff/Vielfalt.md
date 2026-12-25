@@ -9,9 +9,9 @@ Flankenwechsel vier Partien, die beim sofortigen Angriff verloren
 gingen. In die andere Richtung kippte das Ergebnis dreimal bei Blau
 und zweimal bei Gold.
 
-[Issue #303](https://github.com/dr-dimitri/redoubt/issues/303) untersucht
+Issue #303 untersucht
 diese Entscheidungen mit festen Eingaben. Die Proben liefen auf Apple
-Silicon auf [Stand 6e82a1c](https://github.com/dr-dimitri/redoubt/commit/6e82a1c677f0bd96bb867553f69d16965e5b0e90bc77fb8d0d929aac8bc16cd4).
+Silicon auf Stand 6e82a1c.
 Die [Paarvergleiche](Vielfalt/Vergleich.csv) zeigen für jede Seite und
 Stufe, wie oft eine Änderung bei gleichem Startwert besser, gleich oder
 schlechter abschnitt. Jede Größe wird einzeln gewertet. Eine frühere
@@ -45,7 +45,7 @@ außer beim Zielwechsel der Finte.
 
 Die ersten 288 Partien bestätigen die Siegzahlen und die auf zwei
 Stellen gerundeten mittleren Verluste der
-[Ausgangsmessung](https://github.com/dr-dimitri/redoubt/issues/303).
+Ausgangsmessung (#303).
 Die Gesamtverluste betragen 221, 122, 179 und 83 der jeweils 576
 ursprünglichen Trupps. Die Einnahmezeit umfasst nur Fälle mit Einnahme.
 Blau auf Leicht, Startwert 1919, eroberte B im Alleingang in Schritt
@@ -231,15 +231,15 @@ Zielwahl zählt nur die damalige eigene Sicht.
 
 ## Einordnung und Wiederholung
 
-- [#299](https://github.com/dr-dimitri/redoubt/issues/299) betrifft die
+- #299 betrifft die
   Annahme der Befehle. Alle 1.512 Aufträge der Übung und 742 tatsächlich
   erteilten Aufträge der Kampagnenprobe wurden bestätigt. Der Test bricht
   bei einer unerwarteten Ablehnung ab.
-- [#300](https://github.com/dr-dimitri/redoubt/issues/300) betrifft die
+- #300 betrifft die
   Anzeige. In jedem gefährdeten Schritt meldete die von F6 verwendete
   Prüffunktion einen bevorstehenden Einschlag. Der feste Ablauf reagiert
   weder auf Warnungen noch auf den Hinweis zur verbleibenden Zeit.
-- [#301](https://github.com/dr-dimitri/redoubt/issues/301) betrifft die
+- #301 betrifft die
   Zugstärke. Ausfälle, überlebende Verwundete, sofort einsatzbereite
   Trupps und der Preis für möglichen Ersatz sind getrennte Größen.
 - [#302](Reaktionen.md) prüft den Wissensstand der KI. Die Aufzeichnung

@@ -1,10 +1,10 @@
 # Direktes 1 gegen 1
 
 [Partie einrichten](Spielhandbuch.md#1-gegen-1-im-netzwerk) ·
-[Verbindungsaufbau](https://github.com/dr-dimitri/redoubt/issues/134) ·
-[Simulation](https://github.com/dr-dimitri/redoubt/issues/135) ·
-[Bedienung](https://github.com/dr-dimitri/redoubt/issues/136) ·
-[Plattformen](https://github.com/dr-dimitri/redoubt/issues/137)
+Verbindungsaufbau (#134) ·
+Simulation (#135) ·
+Bedienung (#136) ·
+Plattformen (#137)
 
 Zwei Rechner simulieren dieselbe Partie. Der Einladende bestimmt Karte,
 Modus, eigene Seite und freie Regeln. Den Startwert bilden beide gemeinsam. In die
@@ -290,10 +290,7 @@ Referenzen gemeinsam prüfen.
 Testadressen, prüft falsche Codehälften, Abbruch, Ablauf, einen zweiten
 Gast, Größenlimits und eine Partie bis zur gemeinsamen Ergebnisprüfung.
 Eine steuerbare Uhr prüft die Restfrist und mehrere kurze Verzögerungen.
-Bei einem ausdrücklich angeforderten [GitHub-Release](Erweiterungen.md#release-auf-github)
-führt die [Testmatrix](../.github/workflows/network.yml) dieselben Referenzen
-und Verbindungen auf jedem System getrennt aus. Sie ersetzt keinen Test
-zwischen physischen Rechnern in unterschiedlichen Netzen.
+Die lokale Prüfung ersetzt keinen Test zwischen physischen Rechnern in unterschiedlichen Netzen.
 
 [Der Godot-Test](../Game/NetworkCheck.cs) läuft im Editor und im
 Debug-Export innerhalb der macOS App Sandbox. Er bedient beide Rollen

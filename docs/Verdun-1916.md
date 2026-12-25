@@ -4,7 +4,7 @@
 
 ## Entscheidung und Zeitschnitt
 
-Für [#236](https://github.com/dr-dimitri/redoubt/issues/236) hat der Auftraggeber den Morgen
+Für #236 hat der Auftraggeber den Morgen
 des 23. Juni, alle sieben Orte und eine Schlacht ohne Zeitlimit gewählt.
 Sie endet durch den Besitz aller Schlüsselstellungen oder die Erschöpfung
 einer Seite. 120–180 Minuten sind ein Ziel für ausgeglichene Spielproben.

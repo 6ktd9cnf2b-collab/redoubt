@@ -6,7 +6,7 @@ Die ergänzende [Wiesentextur](../Game/Meadow.png) entstand am 14. Dezember 2026
 
 ## Gehölze, Grasnarbe und Hinterland
 
-Alle neuen Geometrien und Oberflächen für [#286](https://github.com/dr-dimitri/redoubt/issues/286)
+Alle neuen Geometrien und Oberflächen für #286
 sind eigene Arbeiten für Redoubt (dr-dimitri, 2026). Für die folgenden Dateien,
 ihre Godot-Importe und die [Spielaufnahmen](Landkarten.md#serre-im-spielzoom)
 gilt die [MIT-Lizenz](../LICENSE). Die Blender-Skripte können gemäß ihrem

@@ -2,7 +2,7 @@
 
 ## Serre im Spielzoom
 
-[Auftrag #286](https://github.com/dr-dimitri/redoubt/issues/286) ·
+Auftrag #286 ·
 [Quellen und Rekonstruktion](Somme-1916.md#serre-und-railway-hollow--1-juli-1916-morgens) ·
 [Modelle und Rechte](Gelaende.md#gehölze-grasnarbe-und-hinterland) ·
 [Messungen in Verdun](Abnahme.md#landschaften-in-serre-und-verdun)
@@ -31,8 +31,8 @@ endet die dichte Bodenfläche hinter dem Hauptquartier.
 
 ### 48 Bildpaare
 
-[Ausgangsstand mit Aufnahmefunktion](https://github.com/dr-dimitri/redoubt/commit/0c2fdeb774dae200b1cd74b9f5e2c9802ae26ef8315d098c24f4832735ceeedd)
-und [neuer Stand](https://github.com/dr-dimitri/redoubt/commit/7c0c8bb9096ffa9c8a525f8abaa106562c06164d2d1bb384c36a980b35c83eae)
+Ausgangsstand mit Aufnahmefunktion (`0c2fdeb774da`)
+und neuer Stand (`7c0c8bb9096f`)
 verwenden dieselbe freie Übung mit Grabenherrschaft,
 Unterstützung, Startwert 1916 und Schritt 0. Jede Seite hat ein
 Hauptquartier und drei Züge zu zwölf Trupps. Das gegnerische Hauptquartier
