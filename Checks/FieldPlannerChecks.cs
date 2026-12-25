@@ -44,6 +44,7 @@ internal static class FieldPlannerChecks
         {
             foreach (var level in Enum.GetValues<Difficulty>())
             {
+                FirstAnnouncement(side,level);
                 void Start(Battle battle)
                 {
                     var session=new Session(()=>battle,side,level);
@@ -106,6 +107,31 @@ internal static class FieldPlannerChecks
         Check(See(84,4,2).Urgent(0) && !new Battle(site).AssessField(view with
             { Tick=84, Contacts=Attack(view,0,4,2) },Difficulty.Schwer).Urgent(0),name+" Wiederholung und Neustart");
         Check(See(88,3,3,1).Weight[1]>0 && See(124,0,0).Weight[0]==0,name+" Richtungswechsel");
+    }
+
+    private static void FirstAnnouncement(Side side,Difficulty level)
+    {
+        var view=Battle.FrontMatch(Somme.TrenchMaps[0],1916).Observe(side);
+        foreach (var winner in Enum.GetValues<Side>())
+        {
+            var planner=new FieldPlanner();
+            var round=view.Front!;
+            for (int tick=0;tick<=MovingFront.Duration;tick++)
+            {
+                if (tick is 0 or 239 or 240 or 299 or 300)
+                {
+                    var sight=view with { Tick=tick,Front=round };
+                    var field=planner.Assess(sight,level,null);
+                    var plan=new Strategy(sight,level,false) { Field=field }.Plan().ToArray();
+                    int target=tick<240 ? 1 : 0;
+                    Check(round.Active==(tick<300 ? 1 : 0) && round.Next==(tick is >=240 and <300 ? 0 : (int?)null) &&
+                        field.Urgent(target) && !field.Urgent(1-target) && plan.Length>0 &&
+                        plan.All(d=>d.Duty.Zone==target),
+                        $"Beaumont 1916 {side} {level} · Schritt {tick} · nächste Runde trotz Stand für {winner}");
+                }
+                round=round.Step(tick<100 ? winner : null);
+            }
+        }
     }
 
     private static void Objectives(Side side)

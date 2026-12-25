@@ -52,6 +52,14 @@ internal static class SerrePlanChecks
             "Reihenfolge der Züge entscheidet Gleichstand");
         var calm=Apply(start,initial);
         Check(Plan(calm,planner).Count==0,"erneuter Marschbefehl trotz ruhiger Lage");
+        foreach (var level in Enum.GetValues<Difficulty>())
+        {
+            var steady=new SerrePlanner();
+            var opening=Apply(start,steady.Orders(start,level,0,1200));
+            for (int tick=16;tick<=160;tick+=16)
+                Check(steady.Orders(opening with { Tick=tick },level,0,1200-tick).Count==0,
+                    $"1916 {start.Side} {level} · Schritt {tick} · neue Befehle trotz unveränderter Lage");
+        }
         var post=initial.Single(o=>o.Zone<0);
         var joining=calm with { Own=calm.Own.Select(p=>p.PlatoonNumber==post.Number ? p with { Health=1 } : p).ToArray() };
         Check(Plan(joining).Count==0,"Reserve und Flanke in Ruhe vertauscht");

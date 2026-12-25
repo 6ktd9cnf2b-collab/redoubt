@@ -142,15 +142,24 @@ internal static class AttackChecks
             Require(s.Opportunity(s.View)?.Contains("schützen")==true,"Schutz während der Arbeit");
             for (int i=0;i<work.Seconds*4;i++) s.Step();
             Require(s.View.Connection!.Open && s.Opportunity(s.View)==null,"Zwischenziel erlischt");
-            var observer=new ReserveWatch();
-            var defense=Start(side).Match.Observe(side.Other());
-            var zone=defense.Map.Zones[0].Cell;
-            var troop=defense.Own.First(p=>p.Kind.Captures()) with { Id=101,Side=side,Cell=zone };
-            var pair=new[]{troop,troop with {Id=102,Cell=zone with {Y=zone.Y+1}}};
-            int Decision(int time,params Piece[] contacts) => observer.Decide(defense with { Tick=time,Contacts=contacts });
-            Require(Decision(0,troop)==1 && Decision(8,pair)==0 && Decision(16)==0 &&
-                Decision(40)==1 && Decision(48,pair)==0 && Decision(56,pair.Select(p=>p with
-                    { Cell=defense.Map.Zones[2].Cell }).ToArray())==2,"Späher, Finte, Abbruch, Flankenwechsel");
+            foreach (bool change in new[]{false,true})
+            {
+                var game=Start(side).Match;
+                var zone=game.Map.Zones[0].Cell;
+                var troop=new Piece(101,side,Kind.Infantry,zone,140);
+                Piece[] Pair(int i)=>[troop with { Cell=game.Map.Zones[i].Cell },
+                    troop with { Id=102,Cell=game.Map.Zones[i].Cell with { Y=game.Map.Zones[i].Cell.Y+1 } }];
+                foreach (int tick in new[]{0,8,16,24,32,39,40,48,56,64,80})
+                {
+                    var defense=game.Observe(side.Other());
+                    Piece[] contacts=tick==0 ? [troop] : tick==8 ? Pair(0) : change && tick>=24 ? Pair(2) : [];
+                    game.GuardApproaches(defense with { Tick=tick,Contacts=contacts },game.Watch!);
+                    var guards=game.Observe(side.Other()).Platoons;
+                    int expected=change && tick>=24 ? 2 : tick is >=8 and <40 ? 0 : 1;
+                    Require(guards[0].Order?.Zone==1 && guards[1].Order?.Zone==expected,
+                        $"Serre 1916 {side} · Schritt {tick} · Reserve {guards[1].Order?.Zone} statt {expected}");
+                }
+            }
         }
     }
 

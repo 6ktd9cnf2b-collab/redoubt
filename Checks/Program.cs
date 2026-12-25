@@ -91,9 +91,15 @@ if (args is ["--serre-abnahme"])
     return;
 }
 
+if (args is ["--serre-reaktion"] or ["--serre-reaktion","--modell",_])
+{
+    SerreReactions.Run(args.Length==3 ? args[2] : null);
+    return;
+}
+
 if (args is ["--serre-stufen",var series])
 {
-    SerreBalance.Run(series);
+    SerreBalance.Run(series,g=>g.Identity);
     return;
 }
 
