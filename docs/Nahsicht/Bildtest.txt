@@ -1,0 +1,69 @@
+serre · Blue
+BILDPRÜFUNG headless · (3456, 2168)
+BILDAUSGABE Windowed (3456, 2168)
+QUALITÄT Blue 2 8/12 · RGB 2,868, 35292 HUD-Punkte identisch
+RELIEF Serre Blue 2 · 4/40 Teile · (2304, 1306) identisch
+QUALITÄT Blue 2 6/12 · RGB 3,322, 35292 HUD-Punkte identisch
+QUALITÄT Blue 10 8/12 · RGB 4,442, 35292 HUD-Punkte identisch
+RELIEF Serre Blue 10 · 4/40 Teile · (2304, 1306) identisch
+QUALITÄT Blue 10 6/12 · RGB 6,089, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,084, 35292 HUD-Punkte identisch
+QUALITÄT Blue Karte 6/12 · RGB 1,263, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Blue
+BILDAUSGABE Windowed (3456, 2168)
+
+serre · Gold
+BILDPRÜFUNG headless · (3456, 2168)
+BILDAUSGABE Windowed (3456, 2168)
+QUALITÄT Gold 2 8/12 · RGB 2,693, 35292 HUD-Punkte identisch
+RELIEF Serre Gold 2 · 4/40 Teile · (2304, 1306) identisch
+QUALITÄT Gold 2 6/12 · RGB 3,081, 35292 HUD-Punkte identisch
+QUALITÄT Gold 10 8/12 · RGB 4,377, 35292 HUD-Punkte identisch
+RELIEF Serre Gold 10 · 6/40 Teile · (2304, 1306) identisch
+QUALITÄT Gold 10 6/12 · RGB 5,997, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,059, 35292 HUD-Punkte identisch
+QUALITÄT Gold Karte 6/12 · RGB 1,249, 35292 HUD-Punkte identisch
+QUALITÄT OK Serre Gold
+BILDAUSGABE Windowed (3456, 2168)
+
+verdun · Blue
+BILDPRÜFUNG headless · (3456, 2168)
+BILDAUSGABE Windowed (3456, 2168)
+QUALITÄT Blue 2 8/12 · RGB 1,640, 35292 HUD-Punkte identisch
+RELIEF Verdun Blue 2 · 5/1248 Teile · (2304, 1306) identisch
+QUALITÄT Blue 10 8/12 · RGB 2,858, 35292 HUD-Punkte identisch
+RELIEF Verdun Blue 10 · 31/1248 Teile · (2304, 1306) identisch
+QUALITÄT Blue Karte 8/12 · RGB 1,199, 35292 HUD-Punkte identisch
+QUALITÄT OK Verdun Blue
+BILDAUSGABE Windowed (3456, 2168)
+
+verdun · Gold
+BILDPRÜFUNG headless · (3456, 2168)
+BILDAUSGABE Windowed (3456, 2168)
+QUALITÄT Gold 2 8/12 · RGB 1,249, 35292 HUD-Punkte identisch
+RELIEF Verdun Gold 2 · 4/1248 Teile · (2304, 1306) identisch
+QUALITÄT Gold 10 8/12 · RGB 2,870, 35292 HUD-Punkte identisch
+RELIEF Verdun Gold 10 · 28/1248 Teile · (2304, 1306) identisch
+QUALITÄT Gold Karte 8/12 · RGB 1,407, 35292 HUD-Punkte identisch
+QUALITÄT OK Verdun Gold
+BILDAUSGABE Windowed (3456, 2168)
+
+Verdun · späte Stellung · Blue
+BILDPRÜFUNG headless · (3456, 2168)
+FELD Gefecht (0, 0), (3456, 1984), RGB 0,7358, Rand 0,1916, erstes Bild 0,5094
+FELD Fahrt (0, 0), (3456, 1984), RGB 0,7358, Rand 0,1916, erstes Bild 0,5094
+FELD Eingeklappt (0, 0), (3456, 1984), RGB 0,8277, Rand 0,4952, erstes Bild 0,6234
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,7358, Rand 0,1916, erstes Bild 0,5094
+FELD Nah (0, 0), (3456, 2144), RGB 0,5422, Rand 0,3922, erstes Bild 0,5422
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,6383, Rand 0,1040, erstes Bild 2,1008
+SPIELFELD OK
+
+Verdun · späte Stellung · Gold
+BILDPRÜFUNG headless · (3456, 2168)
+FELD Gefecht (0, 0), (3456, 1984), RGB 0,7363, Rand 0,1964, erstes Bild 0,5088
+FELD Fahrt (0, 0), (3456, 1984), RGB 0,7363, Rand 0,1964, erstes Bild 0,5088
+FELD Eingeklappt (0, 0), (3456, 1984), RGB 0,8291, Rand 0,4952, erstes Bild 0,6248
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,7363, Rand 0,1964, erstes Bild 0,5088
+FELD Nah (0, 0), (3456, 2144), RGB 0,9488, Rand 0,6007, erstes Bild 0,9490
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,6406, Rand 0,1067, erstes Bild 2,1158
+SPIELFELD OK
