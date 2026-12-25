@@ -92,6 +92,22 @@ public partial class Main : Node3D
         serrePrepared=true;
     }
 
+    // The first reassessment, artillery orders and impacts still compile
+    // generic code at run time, even in the ReadyToRun export. Exercise
+    // both staffs once while loading, isolated from the player's session.
+    private static bool verdunPrepared;
+    private static void PrepareVerdun()
+    {
+        if (verdunPrepared) return;
+        var opening=new Session(()=>new Battle(Verdun.Map,1916),Side.Blue,Difficulty.Schwer);
+        for (int i=0;i<10*Battle.TicksPerSecond && !opening.Ended;i++)
+        {
+            BattlePlanner.Play(opening.Match,opening.Player,opening.Difficulty);
+            opening.Step();
+        }
+        verdunPrepared=true;
+    }
+
     public override void _Ready()
     {
         ulong started=Time.GetTicksUsec();
@@ -134,7 +150,8 @@ public partial class Main : Node3D
         if (!Sounds.IsTest) platoonBook.Load();
         session.Match.Paused = Connection==null;
         view = session.View;
-        PrepareSerre();
+        if (Location.IsVerdun) PrepareVerdun();
+        else PrepareSerre();
         BeginPlaytest();
         lastCapture = new int[Location.Zones.Count];
         GetWindow().MouseExited += LeaveWindow;

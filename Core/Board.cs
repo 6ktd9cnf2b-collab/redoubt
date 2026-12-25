@@ -242,7 +242,10 @@ public sealed class Board
             {
                 int n = link.Index;
                 var next = link.Cell;
-                if (costs[n] <= cost + StepCost || confined && !trench[n] ||
+                // Penalties only add cost. Reject a dominated step before
+                // testing sight, clearance or spacing against other squads.
+                int total = cost + link.Cost;
+                if (costs[n] <= total || confined && !trench[n] ||
                     occupied != null && (n != last && taken[n] ||
                         link.CornerA >= 0 && (taken[link.CornerA] || taken[link.CornerB])) ||
                     // Enter a shared cell only if the step out of it also
@@ -251,11 +254,11 @@ public sealed class Board
                         !CornerClear(current,next,firstStep) ||
                     allowed != null && !allowed(next))
                     continue;
-                int total = cost + link.Cost;
                 if (penalty != null)
+                {
                     total += penalty(next) * 5;
-                if (total >= costs[n])
-                    continue;
+                    if (total >= costs[n]) continue;
+                }
                 previous[n] = index;
                 costs[n] = total;
                 int estimate = 0, offset = 0;

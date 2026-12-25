@@ -96,13 +96,13 @@ public partial class Main
         view.Ammunition != previous.Ammunition || !view.UnlimitedAmmunition && view.DeliverySeconds != previous.DeliverySeconds ||
         Location.TrenchVictory && (view.Score != previous.Score || view.RivalScore != previous.RivalScore ||
             lastCapture.Any(t => t > 0 && view.Tick - t == CaptureNoticeTicks)) ||
+        view.Contacts.Any(p => p.Kind != Kind.HQ) ||
         !view.Control.SequenceEqual(previous.Control) || view.Breaches.Count != previous.Breaches.Count ||
         view.ShellCraters!=previous.ShellCraters ||
         !view.Houses.SequenceEqual(previous.Houses) || !view.Wrecks.SequenceEqual(previous.Wrecks) ||
         !view.BunkerHits.SequenceEqual(previous.BunkerHits) ||
         !view.Captures.SequenceEqual(previous.Captures) || !view.Platoons.SequenceEqual(previous.Platoons) ||
         !view.Contacts.SequenceEqual(previous.Contacts) || !view.Own.SequenceEqual(previous.Own) ||
-        view.Contacts.Any(p => p.Kind != Kind.HQ) ||
         view.Own.Any(p => p.ReadyAt >= view.Tick || p.MoveAt >= view.Tick || p.WarningUntil >= view.Tick ||
             p.GrenadeAt >= view.Tick || p.FireAt >= view.Tick || p.Firing(previous.Tick) ||
             p.Response != null || p.Assignment != null ||

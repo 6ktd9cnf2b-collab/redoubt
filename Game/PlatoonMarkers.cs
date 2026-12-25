@@ -27,7 +27,16 @@ public partial class Main
         Markers.Clear();
         clustered.Clear();
         batteryLabels.Clear();
-        if (BatteryRows.Length==0 && (camera.Size<20 || view.Platoons.Length==0)) return;
+        // In close view only a visible battery can need label space.
+        // Avoid projecting every section of the map on each animation frame.
+        if (camera.Size<20 || view.Platoons.Length==0)
+        {
+            bool visibleBattery=false;
+            foreach (var battery in BatteryRows)
+                foreach (var gun in battery.Guns)
+                    if (InField(Marker(gun))) visibleBattery=true;
+            if (!visibleBattery) return;
+        }
         var reserved=new List<Rect2>();
         if (LeftEdge>0) reserved.Add(VisibleRail);
         for (int i=0;i<Location.Zones.Count;i++)
