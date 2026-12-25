@@ -22,13 +22,43 @@ internal static class RecordedChecks
         }
     }
 
+    private static byte[] WithRules(byte[] data,int rules)
+    {
+        var payload=System.Text.Json.Nodes.JsonNode.Parse(data.AsSpan(32))!;
+        payload["Rules"]=rules;
+        var other=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(payload);
+        return [..System.Security.Cryptography.SHA256.HashData(other),..other];
+    }
+
     private static void CheckRules(byte[] data,int current)
     {
         var payload=System.Text.Json.Nodes.JsonNode.Parse(data.AsSpan(32))!;
         if (payload["Rules"]!.GetValue<int>()!=current) throw new Exception("Unerwartete Regelversion");
-        payload["Rules"]=current-1;
-        var other=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(payload);
-        Invalid([..System.Security.Cryptography.SHA256.HashData(other),..other]);
+        Invalid(WithRules(data,current-2));
+        Invalid(WithRules(data,current+1));
+    }
+
+    private static void SharedRoute(Side side)
+    {
+        var game=new RecordedBattle(RecordedBattle.Site.Verdun,side,Difficulty.Normal,1916);
+        var view=game.View;
+        int[] ids=[..view.Members(1).Concat(view.Members(2)).Select(p=>p.Id)];
+        var goal=view.Map.Zones[2].Cell;
+        game.Send(Edit.Append,new(PlayerAction.Target,Units:ids,Point:goal));
+        game.Send(Edit.Command,new(PlayerAction.Disband,2));
+        var old=RecordedBattle.Load(WithRules(game.SaveGame(),3));
+        game.Step();
+        old.Step();
+        if (game.View.Platoons.Single(p=>p.Number==1).Order?.Goal!=goal ||
+            old.View.Platoons.Single(p=>p.Number==1).Order!=null)
+            throw new Exception("Gemeinsames Folgeziel nach Auflösung eines Zugs");
+        foreach (var run in new[]{game,old})
+        {
+            var copy=RecordedBattle.Load(run.SaveGame());
+            Equal(run,copy);
+            for (int i=0;i<16;i++) { run.Step(); copy.Step(); }
+            Equal(run,copy);
+        }
     }
 
     private static void Invalid(byte[] data)
@@ -43,6 +73,7 @@ internal static class RecordedChecks
         bool capturing=false;
         foreach (var side in Enum.GetValues<Side>())
         {
+            SharedRoute(side);
             var original=new RecordedBattle(RecordedBattle.Site.Verdun,side,Difficulty.Normal,236);
             var view=original.View;
             var ids=view.Members(3).Select(p=>p.Id).ToArray();
@@ -94,7 +125,7 @@ internal static class RecordedChecks
             }
             Equal(original,copy);
             byte[] data=original.SaveGame();
-            CheckRules(data,3);
+            CheckRules(data,4);
             Invalid(data[..^1]);
             data[^2]^=1;
             Invalid(data);
@@ -112,7 +143,8 @@ internal static class RecordedChecks
         old.Step();
         old.Send(Edit.Pause);
         var saved=old.SaveGame();
-        CheckRules(saved,4);
+        CheckRules(saved,5);
+        Equal(old,RecordedBattle.Load(WithRules(saved,4)));
         var again=RecordedBattle.Load(saved);
         Equal(old,again);
         old.Send(Edit.Resume);

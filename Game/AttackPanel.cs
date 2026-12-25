@@ -20,7 +20,7 @@ public partial class Main
 
     private void OpenAttack()
     {
-        if (session.Planning && attackOpen) { attackOpen=false; hud.QueueRedraw(); return; }
+        if (session.Planning && attackOpen) { attackOpen=false; UpdateCursor(); return; }
         if (!session.Planning) BeginPlan();
         if (!session.Planning) return;
         attackOpen=true;
@@ -29,14 +29,14 @@ public partial class Main
         slowLine=false;
         attackTarget=Location.Zones.Count==0 ? Location.Base(Player) : Location.Zones[Math.Min(1,Location.Zones.Count-1)].Cell;
         if (session.Selection.Count==0 && view.Platoons.Length>0) SelectColumn(0);
-        hud.QueueRedraw();
+        else Choose(null);
     }
 
     private void SelectColumn(int index)
     {
         var group=view.Platoons[index];
         session.Select(view.Members(group.Number).Select(p=>p.Id),false);
-        UpdateCursor();
+        Choose(null);
     }
 
     private int SelectedColumn() => Battle.CompletePlatoons(view,session.Selection) is [var chosen] ?
@@ -46,7 +46,9 @@ public partial class Main
     {
         Fill(box,box.HasPoint(cursor) ? Hover : lit ? Active : new Color("223032"));
         Frame(box,lit ? tint : Hairline);
-        Text(label,box.GetCenter().X,box.GetCenter().Y+5,14,tint,true);
+        int size=14;
+        while (size>11 && interfaceFont.GetStringSize(label,fontSize:size).X>box.Size.X-8) size--;
+        Text(label,box.GetCenter().X,box.GetCenter().Y+5,size,tint,true);
     }
 
     private static string Span(int ticks) => $"{ticks/(double)Battle.TicksPerSecond:0.##} s";
@@ -213,16 +215,19 @@ public partial class Main
             Row($"Flug {Span(Battle.WarningTicks)}   ·   Einschlag ab +{Span(fire.Impact-view.Tick)}",300,Ivory);
         }
         else Row("Geschütze auswählen und Ziel setzen.",300,Muted);
-        bool risk=queue.Any(o=>o.Fire && Session.OwnRisk(view,o,queue)) || !queue.Any(o=>o.Fire) && fire!=null && Session.OwnRisk(view,fire,queue);
-        Row(risk ? "Achtung · Eigene im möglichen Einschlag" : "Kein bekannter Eigenbeschuss · Streuung möglich",
-            320,risk ? Enemy : Muted);
+        bool risk=queue.Any(o=>o.Fire && Session.OwnRisk(view,o,queue));
+        bool previewRisk=!risk && !firing && fire!=null && Session.OwnRisk(view,fire,queue);
+        Row(risk ? "Achtung · Eigene im möglichen Einschlag" :
+            previewRisk ? "Vorschau · Eigene im möglichen Einschlag" : "Kein bekannter Eigenbeschuss · Streuung möglich",
+            320,risk || previewRisk ? Enemy : Muted);
         Line(a+new Vector2(14,332),a+new Vector2(342,332),Hairline);
         agendaIndex=Math.Clamp(agendaIndex,0,Math.Max(0,queue.Length-1));
         if (queue.Length>0)
         {
             var entry=queue[agendaIndex];
             string effect=entry.Fire ? $" · ab +{Span(entry.Impact-view.Tick)}" : entry.Sheltered ? " · gedeckt" : " · direkt";
-            Chip(AttackButton(14,341,328),$"{agendaIndex+1}/{queue.Length}  {entry.Name} → {GoalName(entry.Goal)}  +{Span(entry.Due-view.Tick)}{effect}  ›",Mine);
+            string label=session.DispatchLabel(view,entry);
+            Chip(AttackButton(14,341,328),$"{agendaIndex+1}/{queue.Length}  {label} → {GoalName(entry.Goal)}  +{Span(entry.Due-view.Tick)}{effect}  ›",Mine);
             Chip(AttackButton(14,378,153),"Auf Start verschieben",Ivory);
             Chip(AttackButton(174,378,88),"Streichen",Enemy);
         }
@@ -254,7 +259,7 @@ public partial class Main
             playtest?.Plan(view.Tick,action,session.Selection,message,attackTarget);
         }
         attackHint="";
-        if (Hit(272,8,70,25)) attackOpen=false;
+        if (Hit(272,8,70,25)) OpenAttack();
         else if (Hit(14,42,110) && view.Platoons.Length>0) SelectColumn((SelectedColumn()+1)%view.Platoons.Length);
         else if (Hit(131,42,97) && Location.Zones.Count>0)
         {
@@ -269,6 +274,7 @@ public partial class Main
             {
                 int k=Array.FindIndex(guns,g=>g.Guns.Any(p=>session.Selection.Contains(p.Id)));
                 session.Select(guns[(k+1)%guns.Length].Guns.Select(p=>p.Id),false);
+                Choose(null);
             }
         }
         else if (Hit(14,99,47)) startDelay=Math.Max(0,startDelay-5);
@@ -285,11 +291,17 @@ public partial class Main
         else if (Hit(269,378,73)) EndPlan(true);
         else if (session.ScheduleFor(view) is { Length:>0 } queue)
         {
-            agendaIndex=Math.Min(agendaIndex,queue.Length-1);
+            agendaIndex=Math.Clamp(agendaIndex,0,queue.Length-1);
             if (Hit(14,341,328)) agendaIndex=(agendaIndex+1)%queue.Length;
             else if (Hit(14,378,153) || Hit(174,378,88))
-                Result(Hit(174,378,88) ? "Gestrichen" : "Verschoben",
-                    session.Edit(queue[agendaIndex],startDelay,Hit(174,378,88)));
+            {
+                bool cancel=Hit(174,378,88);
+                var error=session.Edit(queue[agendaIndex],startDelay,cancel,out var replacement);
+                Result(cancel ? "Gestrichen" : "Verschoben",error);
+                // Sorting by start time can move the edited row past other orders.
+                if (replacement!=null)
+                    agendaIndex=Array.FindIndex(session.ScheduleFor(view),e=>ReferenceEquals(e,replacement));
+            }
         }
         hud.QueueRedraw();
         return true;

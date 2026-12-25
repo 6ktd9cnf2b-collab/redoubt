@@ -1100,11 +1100,15 @@ public partial class Main : Node3D
                 EndInspection();
             return;
         }
+        if (session.Planning && attackOpen)
+        {
+            if (button.ButtonIndex==MouseButton.Left && !button.CtrlPressed && AttackClick(button.ShiftPressed)) return;
+            if (AttackBox.HasPoint(cursor)) return;
+        }
         bool doubleTarget=DoubleTarget(button,first);
         bool right = doubleTarget || button.ButtonIndex == MouseButton.Right || button.ButtonIndex == MouseButton.Left && button.CtrlPressed;
         if (!right && button.ButtonIndex != MouseButton.Left)
             return;
-        if (session.Planning && attackOpen && !right && AttackClick(button.ShiftPressed)) return;
         if (session.Planning && PlanBar.HasPoint(cursor))
         {
             if (!right) PlanClick();
@@ -1270,7 +1274,7 @@ public partial class Main : Node3D
     private Rect2 RenderArea => new(0,0,Size.X,BottomEdge+5);
     private Rect2 FieldBounds => new(0,Header,Size.X,BottomEdge-Header);
     private bool InField(Vector2 p) => FieldBounds.HasPoint(p) && (p.X>=LeftEdge || !VisibleRail.HasPoint(p));
-    private bool OnMap(Vector2 p) => InField(p) &&
+    private bool OnMap(Vector2 p) => InField(p) && !(attackOpen && session.Planning && AttackBox.HasPoint(p)) &&
         (Inspecting || !FoldButton.HasPoint(p) && !MenuArea.HasPoint(p) && !OverBuildingMenu(p));
     internal Vector2 Screen(Cell cell) => camera.UnprojectPosition(new(cell.X, view.Ground(cell), cell.Y));
     internal Vector2 Marker(Piece p) => camera.UnprojectPosition(troops.Position(p, view));

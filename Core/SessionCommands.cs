@@ -28,7 +28,7 @@ public sealed partial class Session
             PlayerAction.Release => $"Freigegeben   ·   {Release(ids.ToHashSet())}",
             PlayerAction.Dismantle => Dismantle(ids[0]),
             PlayerAction.AimNest => Match.AimNest(Player,ids[0],point),
-            PlayerAction.OpenPassage => Match.OpenPassage(Player,ids,point!.Value),
+            PlayerAction.OpenPassage => OpenPassage(ids,point!.Value),
             PlayerAction.Build => Match.Build(Player,(Kind)value,point!.Value,end),
             PlayerAction.Line => Match.OrderLine(Player,(Kind)value,point!.Value,end!.Value),
             PlayerAction.Posture => Match.SetPosture(Player,ids,(Posture)value),
@@ -54,6 +54,15 @@ public sealed partial class Session
             PlayerAction.Relieve => RequestRelief(option,value),
             _ => throw new InvalidDataException("Unbekannter Spielerbefehl")
         };
+    }
+
+    private string? OpenPassage(int[] ids,Cell site)
+    {
+        var before=View;
+        var error=Match.OpenPassage(Player,ids,site);
+        if (error==null && followups.Count>0)
+            ReplaceSteps(View.ChangedRecipients(before,ids.ToHashSet()));
+        return error;
     }
 
     private string? RequestRelief(int zone,int number)

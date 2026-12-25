@@ -24,6 +24,20 @@ public sealed partial class Session
     public Dispatch[] ScheduleFor(BattleView view) => [..PreviewSteps(view).Where(s=>s.Side==Player && s.Timed!=null)
         .Select(s=>s.Timed!).OrderBy(d=>d.Due)];
 
+    public string DispatchLabel(BattleView view,Dispatch entry)
+    {
+        if (!entry.Fire || entry.Rolling || view.Side!=Player) return entry.Name;
+        var step=drafts.Concat(followups).FirstOrDefault(s=>s.Side==Player && ReferenceEquals(s.Timed,entry));
+        if (step==null) return entry.Name;
+        var batteries=view.Batteries.Where(b=>b.Guns.Any(p=>step.Command.Ids.Contains(p.Id))).Select(b=>b.Key).ToArray();
+        return batteries.Length switch
+        {
+            0 => entry.Name,
+            <=3 => "Stoß "+string.Join("+",batteries),
+            _ => $"Stoß {batteries[0]} + {batteries.Length-1} weitere"
+        };
+    }
+
     public string? PlanMarch(Cell goal,bool sheltered,int seconds)
     {
         if (!Planning || seconds is <0 or >60) return "In der Planung 0 bis 60 Sekunden wählen";
@@ -75,12 +89,34 @@ public sealed partial class Session
 
     // Every edit appends a replacement. Undo and discarding a whole pause
     // also work for already confirmed orders waiting on the clock.
-    public string? Edit(Dispatch entry,int seconds,bool cancel=false)
+    public string? Edit(Dispatch entry,int seconds,bool cancel=false) => Edit(entry,seconds,cancel,out _);
+
+    public string? Edit(Dispatch entry,int seconds,bool cancel,out Dispatch? replacement)
     {
-        if (!Planning || Pending.FirstOrDefault(s=>s.Timed==entry) is not {} step) return "Auftrag nicht mehr verfügbar";
+        replacement=null;
+        // Two batteries can have identical times, costs, strengths and targets.
+        if (!Planning || Pending.FirstOrDefault(s=>ReferenceEquals(s.Timed,entry)) is not {} step)
+            return "Auftrag nicht mehr verfügbar";
         if (!cancel && seconds is <0 or >60) return "0 bis 60 Sekunden wählen";
-        var changed=entry with { Due=View.Tick+seconds*Battle.TicksPerSecond,Cancelled=cancel };
-        return Stage(step with { Timed=changed },0);
+        var changed=entry with { Due=cancel ? entry.Due : View.Tick+seconds*Battle.TicksPerSecond,Cancelled=cancel };
+        var error=Stage(step with { Timed=changed,Append=!cancel },0);
+        if (error==null && !cancel) replacement=changed;
+        return error;
+    }
+
+    private static void ApplyTimed(List<StepOrder> route,BattleView view,StepOrder step)
+    {
+        // A time edit keeps the existing queue. Replace its one timed entry
+        // in place, ahead of any waypoints appended since the original plan.
+        if (step.Append)
+        {
+            int index=route.FindIndex(s=>s.Side==step.Side && s.Timed!=null &&
+                s.Formations.SequenceEqual(step.Formations) && s.Command.Ids.SequenceEqual(step.Command.Ids));
+            if (index>=0) route[index]=step with { Append=false };
+            return;
+        }
+        TrimSteps(route,view,step.Command.Ids,step.Formations);
+        if (!step.Timed!.Cancelled) route.Add(step);
     }
 
     private string? Stage(StepOrder step,int omitted)

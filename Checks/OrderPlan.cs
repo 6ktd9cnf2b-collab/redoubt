@@ -81,10 +81,94 @@ internal static partial class PlatoonChecks
         session.FinishPlan(false);
     }
 
+    private static void SharedWaypoints(Side side)
+    {
+        var battle=Field();
+        int a=Add(battle,Kind.Infantry,new(5,5),side);
+        int b=Add(battle,Kind.Infantry,new(6,5),side);
+        int other=Add(battle,Kind.Infantry,new(5,10),side);
+        var s=new Session(()=>battle,side,Difficulty.Normal);
+        Require(battle.Enlist(side,[a,b])==null,"Gemeinsamer Weg für Zug und freien Trupp");
+        Cell goal=new(15,9);
+        s.Select([a,b,other],false);
+        s.Command(goal,append:true);
+        s.Order([a,b],OrderKind.Hold);
+        s.Select([other],false);
+        Require(s.Waypoints.SequenceEqual([goal]),"Nur der Zug hat einen Gegenbefehl erhalten");
+        s.Step();
+        Require(s.View.Own.Single(p=>p.Id==other).Target==goal && s.View.Platoons.Single().Order?.Task==Mission.Hold,
+            "Freier Trupp führt den gemeinsamen Wegpunkt allein aus");
+
+        s.Order([other],OrderKind.Stop);
+        s.Release();
+        Require(battle.Enlist(side,[other])==null,"Zweiter Zug");
+        s.Order([a,b],OrderKind.Advance,point:new(9,5));
+        s.Select([a,b,other],false);
+        s.Command(goal,append:true);
+        Require(s.Submit(new(PlayerAction.Disband,2))==null && battle.Enlist(side,[other])==null,"Zugnummer neu vergeben");
+        s.Select([a,b],false);
+        s.Step();
+        Require(s.Waypoints.SequenceEqual([goal]) && s.View.Platoons[0].Order?.Goal==new Cell(9,5),
+            "Verbleibender Zug schließt seinen ersten Marsch ab");
+        for (int i=0;i<60 && s.Waypoints.Any();i++) s.Step();
+        Require(s.View.Platoons[0].Order?.Goal==goal && s.View.Platoons[1].Order==null,
+            "Gemeinsamer Wegpunkt bleibt nur beim ursprünglichen Zug");
+    }
+
+    private static void PatrolAndWaypoints(Side side)
+    {
+        var battle=Field();
+        int guide=Add(battle,Kind.Infantry,new(5,5),side);
+        int scout=Add(battle,Kind.Infantry,new(5,6),side);
+        var s=new Session(()=>battle,side,Difficulty.Normal);
+        Require(battle.Enlist(side,[guide,scout])==null,"Zug mit Patrouille");
+        s.Order([scout],OrderKind.Patrol,point:new(5,6),end:new(5,9));
+        s.Order([scout],OrderKind.Hold,append:true);
+        s.Select([guide,scout],false);
+        Cell first=new(9,5),second=new(14,5);
+        s.Command(first,append:true);
+        s.Command(second,append:true);
+        s.Step();
+        Require(s.View.Platoons.Single().Order?.Goal==first && s.Waypoints.SequenceEqual([second]),
+            "Persönliche Folge blockiert den ersten Wegpunkt des Zugs");
+        for (int i=0;i<60 && s.Waypoints.Any();i++) s.Step();
+        Require(s.View.Platoons.Single().Order?.Goal==second &&
+            s.View.Own.Single(p=>p.Id==scout).Assignment?.Kind==OrderKind.Patrol,
+            "Der Zug marschiert weiter, die persönliche Patrouille läuft parallel");
+    }
+
+    private static void MixedRetreat(Side side)
+    {
+        var battle=Field();
+        int foot=Add(battle,Kind.Infantry,new(10,6),side);
+        int gun=Add(battle,Kind.Field,new(5,9),side);
+        var s=new Session(()=>battle,side,Difficulty.Normal);
+        string refusal=s.Order([gun],OrderKind.Retreat);
+        s.BeginPlan();
+        s.Select([gun],false);
+        Require(s.Submit(new(PlayerAction.Order,(int)OrderKind.Retreat,Units:[gun]))==refusal && s.DraftCount==0,
+            "Kein Rückzug für ein einzelnes Geschütz");
+        Require(s.PlanFire(new(12,9),5)==null,"Feuerstoß vor dem Rückzug");
+        s.Order([foot,gun],OrderKind.Retreat);
+        Require(s.Agenda is [{ Fire:true }],"Rückzug lässt den Feuerstoß der Batterie im Plan");
+        s.FinishPlan(false);
+        s.Order([gun],OrderKind.Barrage,point:new(12,9));
+        s.Select([foot,gun],false);
+        s.Order(s.Selection,OrderKind.Retreat,append:true);
+        s.Step();
+        Require(s.View.Own.Single(p=>p.Id==gun).Assignment is FireOrder &&
+            s.View.Own.Single(p=>p.Id==foot).Withdrawing,"Angehängter Rückzug wartet nicht auf mitgewählte Geschütze");
+    }
+
     internal static void OrderPlans()
     {
         foreach (var side in new[]{Blue,Gold})
+        {
             CommandRecipients(side);
+            SharedWaypoints(side);
+            PatrolAndWaypoints(side);
+            MixedRetreat(side);
+        }
         AnchorLoss();
         MixedRoutes();
         var trench=Field(terrain:rows=>rows[5][6]='L');

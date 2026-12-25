@@ -213,7 +213,7 @@ public partial class Main
             { Kind:OrderKind.Stop, Scope:UnitScope.Artillery } => p.Assignment is FireOrder,
             { Kind:OrderKind.Capture } => p.Kind.Captures(),
             { Kind:OrderKind.Attack } => p.Stats.Power>0,
-            { Kind:OrderKind.Retreat } => p.Kind.GroundTroop() || p.Flight!=null,
+            { Kind:OrderKind.Retreat } => Battle.CanRetreat(p),
             _ => true
         }));
     }

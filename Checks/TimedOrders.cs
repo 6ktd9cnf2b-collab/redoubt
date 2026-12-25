@@ -64,6 +64,17 @@ internal static partial class PlatoonChecks
             }
             var run=March(out var guide);
             var expected=run.Agenda.Single();
+            var moved=March(out _);
+            moved.Select(moved.View.Members(1).Select(p=>p.Id),false);
+            Cell nextGoal=new(22,9);
+            moved.Command(nextGoal,append:true);
+            moved.BeginPlan();
+            Require(moved.Edit(moved.Agenda.Single(),2)==null &&
+                moved.Waypoints.SequenceEqual([expected.Goal,nextGoal]),"Verschieben erhält das angehängte Ziel");
+            moved.FinishPlan(true);
+            Require(moved.Waypoints.SequenceEqual([expected.Goal,nextGoal]),"Bestätigte Marschfolge");
+            for (int i=0;i<120 && moved.View.Platoons.Single().Order?.Goal!=nextGoal;i++) moved.Step();
+            Require(moved.View.Platoons.Single().Order?.Goal==nextGoal,"Folge nach verschobenem Abmarsch");
             run.BeginPlan();
             run.Edit(run.Agenda.Single(),0,true);
             run.FinishPlan(false);
@@ -111,6 +122,7 @@ internal static partial class PlatoonChecks
     {
         foreach (var side in new[]{Blue,Gold})
         {
+            SeparateSalvos(side);
             var field=Field();
             int gun=Add(field,Kind.Field,new(10,9),side);
             Add(field,Kind.Infantry,new(14,9),side);
@@ -152,5 +164,33 @@ internal static partial class PlatoonChecks
             var duel=new Duel(new DuelSettings(6,DuelMode.Verdun,side),side,1916);
             Require(!duel.Session.BeginPlan() && duel.Session.PlanFire(goal,0)!=null,"Keine lokale Duellpause");
         }
+    }
+
+    private static void SeparateSalvos(Side side)
+    {
+        var battle=Field();
+        int first=Add(battle,Kind.Field,new(5,8),side);
+        int second=Add(battle,Kind.Field,new(5,10),side);
+        var s=new Session(()=>battle,side,Difficulty.Normal);
+        Cell goal=new(12,9);
+        s.BeginPlan();
+        foreach (int id in new[]{first,second})
+        {
+            s.Select([id],false);
+            Require(s.PlanFire(goal,0)==null,"Gleichzeitige Feuerstöße");
+        }
+        var chosen=s.Agenda[1];
+        s.Select([first],false);
+        Require(s.DispatchLabel(s.View,s.Agenda[0])=="Stoß B1" && s.DispatchLabel(s.View,chosen)=="Stoß B2",
+            "Gleichzeitige Feuerstöße zeigen die jeweilige Batterie");
+        Require(s.Edit(chosen,2)==null && s.Edit(chosen,0,true)!=null,"Veralteter Eintrag darf keinen anderen Stoß streichen");
+        s.UndoDraft();
+        Require(s.Edit(chosen,0,true)==null && s.Waypoints.SequenceEqual([goal]),"Nur den zweiten Feuerstoß streichen");
+        s.UndoDraft();
+        Require(s.Edit(chosen,2)==null,"Zweiten Stoß verschieben");
+        s.FinishPlan(true);
+        s.Step();
+        Require(s.View.Own.Single(p=>p.Id==first).LastAttack==1 &&
+            s.View.Own.Single(p=>p.Id==second).LastAttack!=1,"Gleiche Feuerstöße behalten ihre Empfänger");
     }
 }

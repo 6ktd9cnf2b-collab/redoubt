@@ -48,6 +48,7 @@ internal static class VerdunSaveChecks
         catch (InvalidDataException e) when (e.Message=="Andere Spielstandversion") { }
         foreach (var side in Enum.GetValues<Side>())
         {
+            TimedDeparture(side);
             var training=new Session(()=>Practice.Create(Verdun.Map,1916),side,Difficulty.Normal);
             var network=new Duel(new DuelSettings(6,DuelMode.Verdun,side),side,1916);
             foreach (var forbidden in new[]{training,network.Session})
@@ -83,6 +84,36 @@ internal static class VerdunSaveChecks
             Equal(retreat,resumed);
             Console.WriteLine($"VERDUN DATEI {side} OK");
         }
+    }
+
+    private static void TimedDeparture(Side side)
+    {
+        var s=new Session(()=>new Battle(Verdun.Map,1916),side,Difficulty.Normal);
+        var view=s.View;
+        var group=view.Platoons.Single(p=>p.Number==1);
+        var scout=view.Members(1).First(p=>p.Id!=group.Leader);
+        var turn=Board.Cardinal(scout.Cell).First(c=>Battle.PatrolPath(view,scout.Cell,c)!=null &&
+            !view.Own.Any(p=>p.Occupies(c)));
+        s.Order([scout.Id],OrderKind.Patrol,point:scout.Cell,end:turn);
+        s.Order([scout.Id],OrderKind.Hold,append:true);
+        s.BeginPlan();
+        s.Select(view.Members(1).Select(p=>p.Id),false);
+        var goal=view.Map.Zones[2].Cell;
+        var next=view.Map.Zones[3].Cell;
+        if (s.PlanMarch(goal,false,5)!=null) throw new Exception("Abmarsch planen");
+        s.Order(s.Selection,OrderKind.Capture,3,append:true);
+        if (s.Edit(s.Agenda.Single(),0)!=null) throw new Exception("Abmarsch vorziehen");
+        s=Restore(s);
+        if (!s.RoutePreview.SequenceEqual([(goal,false),(next,true)])) throw new Exception("Geänderte Marschfolge laden");
+        s.FinishPlan(true);
+        s.Step();
+        var copy=Restore(s);
+        if (s.Agenda.Length!=0 || s.View.Platoons.Single(g=>g.Number==1).Order?.Course==null ||
+            s.View.Own.Single(p=>p.Id==scout.Id).Assignment?.Kind!=OrderKind.Patrol)
+            throw new Exception("Persönlicher Folgeauftrag blockiert pünktlichen Abmarsch");
+        s.Step();
+        copy.Step();
+        Equal(s,copy);
     }
 
     private static void FreeRules()

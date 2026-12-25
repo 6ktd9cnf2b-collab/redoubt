@@ -20,6 +20,9 @@ public sealed record Rearguard(int Started, int Number, ImmutableArray<int> Cove
 
 public sealed partial class Battle
 {
+    internal const string NoRetreatUnit="Rückzug nur für Fußtrupps oder Flugzeuge";
+    public static bool CanRetreat(Piece unit) => unit.Kind.GroundTroop() || unit.Flight!=null;
+
     // Shift+T is a direct order to every ready foot unit. Keep each guide
     // in charge of his own manoeuvre even when several platoons take part.
     public string RetreatAll(Side side)

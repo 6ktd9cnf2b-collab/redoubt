@@ -28,6 +28,7 @@ public partial record BattleView
 
 public sealed partial class Battle
 {
+    internal const string NoPassage="Kein freier Zugang für einen eigenen Pionier";
     private ImmutableDictionary<Cell,Obstacle> obstacles=ImmutableDictionary<Cell,Obstacle>.Empty;
     private void CreateObstacles()
     {
@@ -104,7 +105,7 @@ public sealed partial class Battle
         var selection=ids.ToHashSet();
         if (selection.Any(id=>!pieces.TryGetValue(id,out var p) || p.Side!=side) ||
             PreviewPassage(Observe(side),selection,site) is not { } work)
-            return "Kein freier Zugang für einen eigenen Pionier";
+            return NoPassage;
         ApplyCommand(side,[work.Crew],null);
         var crew=pieces[work.Crew];
         bool here=crew.Cell==work.Workplace;
