@@ -347,6 +347,10 @@ Marsch oder einer Verlegung, ob das Ziel noch zum Auftrag passt. Beim
 Warten auf frühere Befehle zählen für einen Zug nur Mitglieder, die
 den nächsten Auftrag antreten können. Für die Ausführung ermittelt
 `ExecuteStep` alle Mitglieder des Zugs unabhängig von der aktuellen Auswahl.
+Ist kein Zugmitglied frei, prüft `Busy` mit `CanStartMission`, ob der
+neue Auftrag einen Trupp aus seinem Einzelposten lösen darf.
+Bei `GroundOrder` nimmt `Schedule` nur die Fußtrupps der Auswahl auf.
+So verzögert ein laufender Feuerauftrag keinen Fußmarsch.
 Beim Rückzug ausgewählter Einheiten zählen nur Fußtrupps und Flugzeuge. Für einen
 Durchgang bindet die Planung den Pionier aus `Battle.PreviewPassage`.
 Nur bei erfolgreicher Zuweisung verliert er seine früheren Folgeziele.
@@ -380,6 +384,10 @@ einer Patrouille. `HoldsPlace` kennzeichnet die Plätze, vor denen ein
 ausdrücklicher Marsch auf einem Nachbarfeld warten soll. `Piece.WaitFor`
 behält dabei das ursprüngliche Ziel. `Target` zeigt während des Anmarschs
 auf den Warteplatz. Ein neuer Auftrag löst die Bindung in `ApplyCommand`.
+Bei einem gemeinsamen Marsch rückt nach der Freigabe ein Trupp auf
+das Zielfeld nach. `KeepWaitingPlaces` übernimmt für die anderen Trupps
+die schon verteilten Plätze als Marschziele. Hauszugänge und Wendepunkte
+von Patrouillen bleiben Einzelziele.
 
 `Battle.Move` führt begonnene Durchgänge fort und sammelt die nächsten
 Schritte der übrigen Einheiten.
@@ -397,6 +405,14 @@ und Ausbildung. Mehrere Trupps dürfen dasselbe Feld passieren, wenn jeder
 einen eigenen Ausgang hat. `ContinuePassages` geht pro fälligem Schritt
 ein Feld weiter, auch nach Halt oder Befehlswechsel. Der Verteidiger
 bleibt stehen. Prüfe mit `--marsch` auch Gegenverkehr und geschützte Ziele.
+
+`Stalled` prüft anhand von `queue`, ob eine Einheit seit mindestens zwei
+Sekunden vor demselben Feld wartet. Kann ein freier Trupp am Ende eines
+besetzten Durchgangs Platz machen, sucht der ankommende Trupp einen Weg
+um die Wache herum.
+Geschütze können um einen Stau herumfahren. Bei direktem Gegenverkehr
+lässt `GiveWay` eines der beiden auf ein freies Feld ausweichen. Die
+reguläre Fahrzeit und die Geländeregeln gelten auch für diesen Schritt.
 
 Bei `FormationRoute` darf ein Verwundeter den Platz seines mitlaufenden
 Sanitäters passieren. Sonst können beide einander bei jedem Schritt
@@ -538,8 +554,11 @@ Gebäudetyp, Besitz und Fertigstellung zusätzlich. Die direkte Bestellung
 beim Zug nutzt weiterhin die Kasernen. Für jedes Geschütz prüft
 `DeployGun` die freien Felder vor dem Tor. Die Fahrwege schließen
 `Scenario.RoughGround` auch an diagonalen Ecken aus. Ein Rechtsklick in
-`Session.Command` verlegt die Geschütze. Nur ein `FireOrder` kann im Stand
-einen Schuss auslösen. `InTransit` sperrt auch den Bauradius bis zum Ende
+`Session.Command` verlegt die Geschütze. Marschieren Fußtrupps mit,
+reserviert `Relocate` das gemeinsame Ziel für sie. Weitere Zugspitzen
+halten die mit `GunPost` ermittelten Geschützstellungen frei.
+Nur ein `FireOrder` kann im Stand einen Schuss auslösen.
+`InTransit` sperrt auch den Bauradius bis zum Ende
 des letzten Schritts. Das gilt bereits während der animierten Ausfahrt.
 
 `Flight.Field` bleibt vom Bau bis zum Verlust derselbe Platz. Kontakte
@@ -1147,8 +1166,11 @@ Kartenvarianten. Die bisherigen Nummern bleiben erhalten. Die
 [Spielanleitung](Spielhandbuch.md#angriffsplan-in-serre) erklärt den Ablauf.
 Für einen Marsch vergleicht `Battle.Compare` die eigene Sicht. Zur
 Ausführung bindet `Session` die Entscheidung an Zugidentität, Spitze,
-Ausgangspunkt und Weg. Die Marschregeln bleiben für Begleiter und neue
-Gefechtslagen zuständig. Feuer auf einen beobachteten Kontakt entfällt bei
+Ausgangspunkt und Weg. `OnCourse` prüft die diagonalen Ecken bis zum
+ersten freien Feld, auch hinter einer eigenen Wache. Bei einer belegten
+Ecke sucht die Spitze einen Umweg bis zu diesem Feld. Die Marschregeln
+bleiben für Begleiter und neue Gefechtslagen zuständig.
+Feuer auf einen beobachteten Kontakt entfällt bei
 Zielverlust. Frei gewählte Feldziele erlauben weiterhin Feuer ohne Sicht.
 `Session.Edit` erwartet den aktuellen `Dispatch` aus `ScheduleFor` oder
 `Agenda`. Zwei Batterien können wertgleiche Feueraufträge haben. Im
@@ -2551,10 +2573,13 @@ Abschnitt in `Value`. `Relieve` trägt die Zugnummer in `Value` und den
 Abschnitt in `Option`. `CancelRelief` beendet die Anforderung. Alle vier
 Befehle laufen über `Session.Submit` und werden außerhalb Verduns abgewiesen.
 Neue Befehlsaufzeichnungen mit `RecordedBattle` verwenden für Verdun
-Regelversion 4 und für die Somme-Karten Regelversion 5. Für die jeweiligen
-Vorgänger 3 und 4 behält `LegacyRoutes` die bisherige Behandlung gemeinsamer
-Wegpunkte und gemischter Rückzüge bei, auch beim Fortsetzen und erneuten
-Speichern. Das Dateiformat der Aufzeichnungen bleibt bei Version 1.
+Regelversion 5 und für die Somme-Karten Regelversion 6. `LegacyMovement`
+erhält in Verdun 3 und 4 sowie an der Somme 4 und 5 die bisherige
+Behandlung von Marschzielen, Gegenverkehr und Folgeaufträgen.
+Für Verdun 3 und Somme 4 erhält `LegacyRoutes` zusätzlich die damaligen
+Regeln für gemeinsame Wegpunkte und gemischte Rückzüge. Beim erneuten
+Speichern bleibt die Regelversion erhalten. Das Dateiformat der
+Aufzeichnungen bleibt bei Version 1.
 
 Die App nutzt für lange Einzelpartien einen eigenen direkten Zwischenstand
 in `user://Verdun/`. Partien mit ausgeschalteten Optionen behalten Format 1.

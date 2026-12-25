@@ -10,7 +10,7 @@ public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
 {
     public MatchOptions Options { get; init; }
     internal const int Length=7;
-    internal const byte Version=20;
+    internal const byte Version=21;
     private static readonly ImmutableArray<DuelMode> headquarters=[DuelMode.Headquarters];
     private static readonly ImmutableArray<DuelMode> sections=[DuelMode.Headquarters,DuelMode.Trenches,DuelMode.Front];
     private static readonly ImmutableArray<DuelMode> winter=[DuelMode.PassAttack,DuelMode.Supply,DuelMode.Withdrawal];

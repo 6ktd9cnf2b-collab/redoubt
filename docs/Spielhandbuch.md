@@ -1323,6 +1323,9 @@ Gibst du nur einem Zug einen anderen Befehl, behalten die übrigen Trupps
 das gemeinsame Ziel. Ändert sich ein geplantes Ziel, kann der Auftrag
 entfallen. Läuft ein einzelner Trupp noch Patrouille, kann der übrige
 Zug seine Wegpunkte und Zeitaufträge trotzdem ausführen.
+Auch wenn alle Trupps nach Einzelmärschen ihre Plätze halten, kann der
+Zug den nächsten gemeinsamen Wegpunkt anlaufen. Ein angehängter
+Fußmarsch wartet nicht auf mitgewählte Geschütze im Dauerfeuer.
 
 ![Planung in der Kopfzeile mit zwei nummerierten Zielen](screenshots/spiel/taktische-pause.png)
 
@@ -2118,6 +2121,9 @@ Ist der Ausgang blockiert, warten die Nachfolgenden. Bei gleichem Vorrang
 kommt zuerst an die Reihe, wer länger auf das Feld wartet. Bei Gegenverkehr
 können zwei eigene Trupps die Plätze tauschen, wenn beide den Schritt
 gehen dürfen. Häuser, Geschütze und Gegner sperren den Durchgang.
+Schickst du einen einzelnen Trupp per Rechtsklick zu einem eigenen
+Geschütz in Stellung, genügt auch ein diagonal benachbartes Feld.
+Von dort kann der Trupp seinen nächsten Wegpunkt anlaufen.
 
 **Daneben warten.** Halt, Stellung, gesicherte Deckung und Hausbesatzungen
 haben Vorrang. Schon auf dem Weg zur Deckung reserviert der Trupp seinen
@@ -2126,6 +2132,9 @@ ausdrücklich dasselbe Marschziel vor, führt der Weg zum nächsten freien,
 erreichbaren Nachbarfeld. Sind alle Nachbarfelder im Gelände belegt,
 warten weitere Trupps etwas weiter außen. Vor einem Haus bleibt der
 letzte Zugang frei. Sobald das Ziel frei wird, rückt der wartende Trupp nach.
+Warten mehrere Trupps vor demselben Marschziel, rückt einer auf das
+freie Feld vor. Die übrigen behalten ihre Plätze ringsum. Danach kann
+die Gruppe gemeinsam zum nächsten Wegpunkt aufbrechen.
 Mit einem neuen Befehl kannst du das Warten beenden.
 
 **Vorrücken** und **Patrouillieren** gelten für die ausgewählten
@@ -2385,8 +2394,12 @@ Ohne eigenen Befehl verteilen sich die Geschütze hinter dem eigenen Graben.
 Ist die vordere Linie abgeschnitten, nutzen sie erreichbare Plätze hinter der
 weiter hinten gelegenen Linie. Ein **Rechtsklick** auf freien Boden verlegt
 die Batterien mit halber Infanteriegeschwindigkeit. Die Geschütze beziehen
-freie Stellungen um das gewählte Ziel. Gräben einschließlich
-Leitern und Einbruchstellen, Trichter und die Talsenke sind gesperrt.
+freie Stellungen um das gewählte Ziel. Bei einem gemeinsamen Rechtsklick
+mit Fußtrupps bleibt das Zielfeld für die Fußtrupps frei. Treffen zwei
+eigene Geschütze im Gegenverkehr aufeinander, weicht nach zwei Sekunden
+eines auf ein freies, befahrbares Nachbarfeld aus, sofern es Platz hat.
+Gräben einschließlich Leitern und Einbruchstellen, Trichter und die
+Talsenke sind gesperrt.
 
 Geschütze feuern nur auf Befehl. **Angreifen** (**F**) nimmt das Feld
 eines sichtbaren Gegners in Reichweite unter Feuer. Findet keines der

@@ -5,6 +5,9 @@ public record Assignment(OrderKind Kind, int ReferenceId = -1);
 
 public sealed partial class Battle
 {
+    internal static bool GroundOrder(OrderKind kind) =>
+        kind is OrderKind.Capture or OrderKind.Cover or OrderKind.Advance or OrderKind.Patrol;
+
     // One command may cover troops, aircraft and fixed positions. Each
     // participant gets its own legal target from the same observation.
     public string Order(Side side, IEnumerable<int> ids, OrderKind kind, int? zone = null,
@@ -36,7 +39,8 @@ public sealed partial class Battle
                         var leader=view.Own.Single(p=>p.Id==formation.Leader);
                         var sites=FixedSites(view);
                         destination=Nearby(goal,Platoon.Radius).Where(c=>!goals.Contains(c) &&
-                            PointError(view,c)==null && !view.Own.Any(p=>HoldsPlace(p,c)))
+                            PointError(view,c)==null && !view.Own.Any(p=>HoldsPlace(p,c) ||
+                                !LegacyMovement && p.Kind.Artillery() && GunPost(p)==c))
                             .OrderBy(c=>c.Distance(goal)).ThenBy(c=>leader.Cell.Distance(c))
                             .Where(c=>board.Route(leader.Cell,c,sites,breaches,leaveHouse:leader.Garrisoned)!=null)
                             .Cast<Cell?>().FirstOrDefault();
@@ -134,8 +138,7 @@ public sealed partial class Battle
                 (personal>0 ? $" · {personal} mit Einzelauftrag unverändert" : "");
         }
 
-        if (kind is OrderKind.Capture or OrderKind.Cover or OrderKind.Advance or OrderKind.Patrol &&
-            !group.Any(p => p.Kind.GroundTroop()))
+        if (GroundOrder(kind) && !group.Any(p => p.Kind.GroundTroop()))
             return "Einen Bodentrupp wählen";
         if (kind is OrderKind.Advance or OrderKind.Patrol)
         {

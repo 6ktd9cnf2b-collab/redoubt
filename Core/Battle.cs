@@ -33,6 +33,8 @@ public sealed partial class Battle
 
     public Scenario Map { get; }
     public int Seed { get; }
+    // Older input recordings must reconstruct the original traffic and orders.
+    internal bool LegacyMovement { get; init; }
     public BattleRules Rules { get; }
     public int Tick { get; private set; }
     public bool Paused

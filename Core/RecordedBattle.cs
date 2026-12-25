@@ -16,14 +16,15 @@ public sealed class RecordedBattle
     private sealed record Save(int Format,int Rules,Site Site,Side Side,Difficulty Level,int Seed,
         int Tick,Input[] Inputs,int[] Selection);
     private const int Format=1;
-    private static int Rules(Site map) => map==Site.Verdun ? 4 : 5;
-    private static int LegacyRules(Site map) => map==Site.Verdun ? 3 : 4;
+    private static int Rules(Site map) => map==Site.Verdun ? 5 : 6;
+    private static int OldestRules(Site map) => map==Site.Verdun ? 3 : 4;
     private static readonly JsonSerializerOptions options=new()
     {
         UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,
         RespectRequiredConstructorParameters=true, MaxDepth=12
     };
     private readonly Site site;
+    private readonly int rules;
     private readonly Session session;
     private readonly List<Input> history=[];
     public BattleView View => session.View;
@@ -33,20 +34,22 @@ public sealed class RecordedBattle
     internal BattleView Inspect(Side side) => session.Match.Observe(side);
 
     public RecordedBattle(Site site,Side player,Difficulty difficulty,int seed)
-        : this(site,player,difficulty,seed,false) { }
+        : this(site,player,difficulty,seed,Rules(site)) { }
 
-    private RecordedBattle(Site site,Side player,Difficulty difficulty,int seed,bool legacyRoutes)
+    private RecordedBattle(Site site,Side player,Difficulty difficulty,int seed,int rules)
     {
         if (!Enum.IsDefined(player) || !Enum.IsDefined(difficulty))
             throw new ArgumentOutOfRangeException();
         this.site=site;
+        this.rules=rules;
         var map=site switch
         {
             Site.Verdun=>Verdun.Map, Site.Beaumont=>Somme.TrenchMaps[0],
             Site.Pozieres=>Somme.TrenchMaps[1], Site.Serre=>Somme.SerreSections,
             _=>throw new ArgumentOutOfRangeException(nameof(site))
         };
-        session=new(()=>new Battle(map,seed),player,difficulty) { LegacyRoutes=legacyRoutes };
+        session=new(()=>new Battle(map,seed) { LegacyMovement=rules<Rules(site) },player,difficulty)
+            { LegacyRoutes=rules==OldestRules(site) };
     }
 
     public void Step() => session.Step();
@@ -81,7 +84,6 @@ public sealed class RecordedBattle
 
     public byte[] SaveGame()
     {
-        int rules=session.LegacyRoutes ? LegacyRules(site) : Rules(site);
         var save=new Save(Format,rules,site,session.Player,session.Difficulty,session.Match.Seed,
             session.Match.Tick,[..history],[..session.Selection]);
         var payload=JsonSerializer.SerializeToUtf8Bytes(save,options);
@@ -96,11 +98,11 @@ public sealed class RecordedBattle
         Save? save;
         try { save=JsonSerializer.Deserialize<Save>(data[prefix..],options); }
         catch (JsonException ex) { throw new InvalidDataException("Ungültiges Speicherformat",ex); }
-        if (save==null || save.Format!=Format || save.Rules!=Rules(save.Site) && save.Rules!=LegacyRules(save.Site) ||
+        if (save==null || save.Format!=Format || save.Rules<OldestRules(save.Site) || save.Rules>Rules(save.Site) ||
             !Enum.IsDefined(save.Site) || !Enum.IsDefined(save.Side) || !Enum.IsDefined(save.Level) ||
             save.Inputs==null || save.Selection==null || save.Tick<0)
             throw new InvalidDataException("Unpassender Spielstand");
-        var restored=new RecordedBattle(save.Site,save.Side,save.Level,save.Seed,save.Rules==LegacyRules(save.Site));
+        var restored=new RecordedBattle(save.Site,save.Side,save.Level,save.Seed,save.Rules);
         void Until(int tick)
         {
             if (tick<restored.session.Match.Tick || tick>save.Tick)
