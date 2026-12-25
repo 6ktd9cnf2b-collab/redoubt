@@ -21,6 +21,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | [Freie Regeln](Spielhandbuch.md#freie-regeln) | [Standorte](../Core/RuleSites.cs), [Zeitablauf](../Core/Pozieres.cs), [Häuser](../Core/Facilities.cs), [MG](../Core/MachineGuns.cs), [Pioniere](../Core/Passages.cs), [KI](../Core/PozieresPlanner.cs) | [Karten und Spielweisen](../Checks/VariantChecks.cs), [Pozières](../Checks/Pozieres.cs), [Vergleich](../Checks/PozieresComparison.cs), [Metal](../Game/PozieresCheck.cs) |
 | Angriffsplan, Wege und Zeitaufträge | [MarchRoutes](../Core/MarchRoutes.cs), [TimedOrders](../Core/TimedOrders.cs), [Formation](../Core/Formation.cs), [AttackPanel](../Game/AttackPanel.cs) | [Zeitaufträge](../Checks/TimedOrders.cs), [Bedienung](../Game/AttackCheck.cs) |
 | Reserve, Zwischenziele und Zuggeschichte | [Coordinated](../Core/Coordinated.cs), [FieldLog](../Core/FieldLog.cs), [SerreJournal](../Core/SerreJournal.cs), [FieldHistory](../Game/FieldHistory.cs) | [Serre](../Checks/AttackChecks.cs), [Verdun](../Checks/VerdunReserve.cs) |
+| Taktische Vergleiche | [Angriffsvarianten](../Checks/AttackSeries.cs), [Kampagne](../Checks/SerreBalance.cs), [Verdun](../Checks/VerdunReserve.cs) | [Paarvergleich](../Checks/vielfalt.py), [Messreihen](Angriff/Vielfalt.md) |
 | Wege und Versorgung in Serre | [Hollow.cs](../Core/Hollow.cs), [Connection.cs](../Core/Connection.cs), [DrillPanel.cs](../Game/DrillPanel.cs) | [Mulde](../Checks/HollowChecks.cs), [Verbindung](../Checks/ConnectionChecks.cs), [Bedienung](../Game/DrillCheck.cs) |
 | Übungsheft und Auswertung | [Lessons.cs](../Core/Lessons.cs), [Attempt.cs](../Core/Attempt.cs), [LessonMenu.cs](../Game/LessonMenu.cs), [LessonPanel.cs](../Game/LessonPanel.cs) | [Kernprüfung](../Checks/Lessons.cs), [Exportprüfung](../Game/LessonCheck.cs) |
 | Bajonett und Nahkampf | [Bayonets.cs](../Core/Bayonets.cs), [Combat.cs](../Core/Combat.cs), [FigureMesh.cs](../Game/FigureMesh.cs) | [Initiative.cs](../Checks/Initiative.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
@@ -1222,6 +1223,11 @@ Duellkennung und Protokoll bleiben gleich.
 Prüfe `--mulde`, `--feuerwalze`, `--verbindung`, `--serre-abnahme`,
 `--zugbuch`, `--verdun-datei`, `--spielstand` und `--netzwerk` in Checks.
 `--angriffsplan` gibt nur den neuen Serre-Vergleich als CSV aus.
+`--serre-vergleich` bestätigt alle Zeitaufträge vor dem ersten Schritt.
+`--serre-aufholen` prüft die Lage bei gegnerischem Besitz von B nach Verlusten.
+Für die [vollständige Reihe](Angriff/Vielfalt.md) prüft
+`Checks/vielfalt.py` zusätzlich die Wiederholung der Kampagne und der
+späten Verdun-Befehle. Spielstände liegen je Revision getrennt.
 Der Export spielt mit `--headless -- --zugbuchtest --angriffsplan`
 beide Seiten über die Bedienoberfläche bis zur Folgeaufstellung.
 

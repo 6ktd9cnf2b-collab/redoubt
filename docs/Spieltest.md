@@ -1,5 +1,34 @@
 # Spieltests am Mac
 
+## Freiwillige Spielprobe zu #303
+
+**Stand der Rückmeldungen** — Bisher liegen für diese Probe weder
+beobachtete Partien noch Antworten vor. Die frühere Bildprobe zu #289
+und die [automatischen Durchgänge](Angriff/Vielfalt.md) zählen getrennt.
+
+Mit Einverständnis der Person eine Partie in Serre oder einen
+Spielstand in Verdun nach 120 Minuten anbieten. Vorher weder Wege noch
+Zeitpunkte oder die Ergebnisse der Vergleichsläufe zeigen. Nur bei
+Bedienproblemen helfen und die Hilfe festhalten. Die Person darf
+jederzeit aufhören. Nach dem Ergebnis Zeit lassen, ohne einen Neustart
+vorzuschlagen. Erst danach fragen.
+
+1. „Wie bist du vorgegangen? Hat sich dein Plan unterwegs geändert?
+   Was war in diesem Moment ausschlaggebend?“
+2. „Welche Möglichkeiten hast du in dieser Situation gesehen? Gab es
+   eine Zeit, in der du nichts tun wolltest oder konntest? Woran lag das?“
+3. „Was hast du nach der Partie gemacht? Was hat dich dazu bewogen,
+   noch einmal anzufangen, weiterzuspielen oder aufzuhören?“
+
+Pro Durchgang anonym Stand, Karte, Startwert, Seite, Stufe und
+Spielzeit festhalten. Bei einem Planwechsel den sichtbaren Anlass und
+die genannten Alternativen notieren. Bei einer Lücke ohne Eingabe die
+Aussage der Person mit dem Fortschritt der Spieluhr und der Annahme
+von Befehlen abgleichen. Bewusstes Warten, fehlende Optionen, Probleme
+mit der Bedienung und technischen Stillstand getrennt erfassen.
+Nur selbst gewählte Neustarts zählen. Unklare oder fehlende Angaben
+offenlassen.
+
 ## Serre · Wege, Reserve und Rückkehrer
 
 **Erste freiwillige Bildprobe zu [#289](https://github.com/dr-dimitri/redoubt/issues/289).**
