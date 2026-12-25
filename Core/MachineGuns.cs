@@ -25,6 +25,7 @@ public sealed record GunMount(Cell Facing,bool Fixed=false,Cell? TurningTo=null,
 public sealed partial record Piece
 {
     public GunMount? Mount { get; init; }
+    internal bool GroundThreat(int tick) => Ready(tick) && (Kind==Kind.Nest || Kind.Captures());
     internal int GroundRange => InFog ? Math.Min(Stats.Range,Sight) : Stats.Range;
     public bool InSector(Cell at) => Mount==null || GunMount.Covers(Mount.Facing,Cell,at);
     public bool Threatens(Cell at) => Stats.Reaches(Cell,at) && InSector(at) &&

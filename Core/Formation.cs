@@ -422,8 +422,7 @@ public sealed partial class Battle
         if (waiting) pieces[unit.Id] = pieces[unit.Id] with { Waiting=true };
     }
 
-    private static Piece[] Threats(BattleView view) => view.Contacts.Where(p=>p.Ready(view.Tick) &&
-        (p.Kind==Kind.Nest || p.Kind.Captures())).ToArray();
+    internal static Piece[] Threats(BattleView view) => view.Contacts.Where(p=>p.GroundThreat(view.Tick)).ToArray();
 
     // Shared by movement and the player's route preview. No unrestricted
     // fallback through a known danger area when a reunion is blocked.

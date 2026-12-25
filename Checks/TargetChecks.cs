@@ -61,6 +61,7 @@ internal static class TargetChecks
         {
             Reinforcements(field,side);
             TrenchOrders(side);
+            TacticalInputs(field,side);
         }
         foreach (var side in Enum.GetValues<Side>())
         foreach (int seed in new[]{1916,1917})
@@ -224,8 +225,11 @@ internal static class TargetChecks
 
     private static void HistoryChecks()
     {
-        Check(TargetChoice.Version==2 && TargetChoice.Schema(1).Length==24 &&
-            TargetChoice.Features.Take(24).SequenceEqual(TargetChoice.Original),"Eingabeschema");
+        Check(TargetChoice.Version==3 && TargetChoice.Schema(1).Length==24 &&
+            TargetChoice.Schema(2).Length==27 && TargetChoice.Features.Length==48 &&
+            TargetChoice.Features.Distinct().Count()==48 &&
+            TargetChoice.Features.Take(24).SequenceEqual(TargetChoice.Original) &&
+            TargetChoice.Features.Take(27).SequenceEqual(TargetChoice.Schema(2)),"Eingabeschema");
         var battle=new Battle(Somme.TrenchMaps[0],1916);
         var view=battle.Observe(Side.Blue);
         var unit=view.Own.First(p=>p.Kind.GroundTroop() && !p.Kind.SupportRole()) with
@@ -254,6 +258,57 @@ internal static class TargetChecks
         for (int i=1;i<=21;i++) audit.Idle(0,i);
         audit.Idle(0,23);
         Check(audit is { Avoidable:1,Timely:1,Stuck:1,LongIdle:1 },"Zählregel für freie Trupps");
+    }
+
+    private static void TacticalInputs(Scenario field,Side side)
+    {
+        var soldier=new Piece(8,side,Kind.Infantry,new(7,3),140) { ManualBayonet=true };
+        var goal=new Cell(11,3); // Nearest scoring cell, one step before the centre.
+        var friend=new Piece(9,side,Kind.Sniper,new(11,4),80) { Halted=true };
+        var nest=new Piece(10,side.Other(),Kind.Nest,new(13,3),100) { Mount=new(new(-1,0)) };
+        var view=field.Create().Observe(side) with
+        {
+            Own=[soldier,friend], Contacts=[nest], DefaultAutonomy=Autonomy.Independent,
+            ShellCraters=[goal,new(10,3)]
+        };
+        TargetChoice Read(BattleView state)
+        {
+            TargetChoice? seen=null;
+            new Strategy(state,Difficulty.Normal,true,record:(c,_)=>seen=c).Plan();
+            Check(seen?.Unit==8 && seen.Options.All(o=>o.Input.Length==48 && o.Input.Skip(27).All(x=>x is >=0 and <=1)),
+                $"Merkmale des freien Trupps {side}");
+            return seen!;
+        }
+        static float At(TargetOption option,string name) => option.Input[TargetChoice.Features.IndexOf(name)];
+        var choice=Read(view);
+        var post=choice.Options.Single(o=>o.Zone==1);
+        Check(post.Goal==goal && At(post,"infantry")==1 && At(post,"bayonet")==1 &&
+            At(post,"grenade_ready")==1 && At(post,"assault")==1 && At(post,"ground_range")==.6f,
+            $"Infanterie und verfügbare Fähigkeiten am Ziel {post.Goal}");
+        Check(At(post,"cover_goal")==1 && At(post,"cover_route")==.5f && At(post,"cover_here")==0 &&
+            At(post,"threats_goal")>0 && At(post,"mg_goal")==1 && At(post,"threatened_route")>0 &&
+            At(post,"support_goal")==.25f && At(post,"allies_goal")==.25f && At(post,"targets_goal")>0,
+            "Sichtbare Lage am Ziel und entlang des Weges");
+        var delayed=Read(view with
+        {
+            Own=[soldier with { GrenadeAt=view.Tick+1, FireAt=view.Tick+2 }],
+            OwnPressure=new Dictionary<int,Suppression> { [8]=new(Suppression.Threshold,view.Tick,true,false) }
+        }).Options.Single(o=>o.Zone==1);
+        Check(At(delayed,"grenade_ready")==0 && At(delayed,"shot_cooldown")==.5f &&
+            At(delayed,"suppressed")==1 && At(delayed,"support_goal")==0,"Druck und Nachladen");
+        var wait=choice.Options[^1];
+        Check(wait.Zone==-1 && At(wait,"cover_route")==0 && At(wait,"mg_goal")==0,"Abwarten am Standort");
+        var away=Read(view with { Contacts=[nest with { Mount=new(new(1,0)) }] }).Options.Single(o=>o.Zone==1);
+        Check(At(away,"mg_goal")==0 && At(away,"threatened_route")==0 && At(away,"targets_goal")>0,
+            "Feuersektor aus der eigenen Sicht");
+        foreach (var kind in new[]{Kind.Sniper,Kind.Flame,Kind.Pioneer})
+        {
+            var other=new Piece(8,side,kind,soldier.Cell,kind.Info().Health);
+            var option=Read(view with { Own=[other], Contacts=[] }).Options.Single(o=>o.Zone==1);
+            Check(At(option,kind.ToString().ToLowerInvariant())==1 && At(option,"grenade_ready")==0 &&
+                At(option,"pioneer_active")==(kind==Kind.Pioneer ? 1 : 0) && At(option,"support_goal")==0 &&
+                At(option,"threats_goal")==0 && At(option,"targets_goal")==0,"Spezialist ohne sichtbaren Gegner");
+        }
     }
 
     private static void NearestPosts()

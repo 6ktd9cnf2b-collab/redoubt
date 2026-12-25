@@ -12,9 +12,12 @@ public sealed partial class Battle
     private readonly Random grenadeRoll;
     private readonly List<Toss> throws = [];
 
+    internal static bool GrenadeReady(Scenario map,Piece actor,int tick) =>
+        !map.IsWinter && actor.Kind==Kind.Infantry && actor.GrenadeAt<=tick;
+
     private bool TryGrenade(Piece actor, Piece target, Piece[] units)
     {
-        if (Map.IsWinter || actor.Kind!=Kind.Infantry || !target.Kind.GroundTroop() || actor.GrenadeAt>Tick ||
+        if (!GrenadeReady(Map,actor,Tick) || !target.Kind.GroundTroop() ||
             !actor.Cell.Within(target.Cell,2))
             return false;
 

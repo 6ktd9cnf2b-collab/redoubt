@@ -106,6 +106,20 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises((ValueError, KeyError)):
             fingerprint(resumed)
 
+    def test_tactical_inputs(self):
+        for arm in ("tactical", "tactical-deep"):
+            path = self.root/arm
+            args = train_args(path, "opponent", arm, "pilot", 4, 120000)
+            Study("opponent", arm, "pilot").execute(args)
+            meta = fingerprint(path)
+            self.assertEqual(meta["Schema"], 3)
+            weights = read(path/meta["Checkpoint"]/"weights.json")
+            self.assertEqual(len(weights["Features"]), 48)
+            self.assertEqual(len(weights["Hidden"]), 16 if arm == "tactical" else 64)
+            self.assertEqual(len(weights.get("Middle", [])), 0 if arm == "tactical" else 32)
+            self.assertEqual(weights["Features"][26:28], ["stalled", "infantry"])
+            self.assertEqual(weights["Features"][-1], "threatened_route")
+
     def test_validation_isolation(self):
         args = fixtures(self.root, "delegated", "Validation", 4, lesson="wettlauf")
         Study("delegated").execute(args)

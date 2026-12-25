@@ -56,6 +56,8 @@ class Study:
             self.rivals["best"] = read(best / "weights.json")
 
     def schema(self, schema):
+        if self.arm in ("tactical", "tactical-deep"):
+            return schema["Tactical"]
         return schema if self.arm == "original" else schema["Extended"]
 
     def opponents(self, current):
@@ -96,7 +98,7 @@ class Study:
 
     def execute(self, args):
         args.study = True
-        args.deep = self.arm == "deep"
+        args.deep = self.arm in ("deep", "tactical-deep")
         args.design = dict(Role=self.role, Arm=self.arm, Phase=self.phase, Weak=self.weak,
                            Rivals={k: v["ID"] for k, v in self.rivals.items()}, Source=source(),
                            Parent=digest(self.parent/"state.pt") if self.parent else None)

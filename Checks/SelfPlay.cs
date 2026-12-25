@@ -23,7 +23,7 @@ internal static class SelfPlay
         // The training transport uses the learner's schema. Diagnostic logs
         // retain all observations even when replaying an older reference.
         public int Schema => Binary || Games.Any(j=>j.Explore) ? Models["current"].Version :
-            Study || Models.Values.Any(m=>m.Version==TargetChoice.Version) ? TargetChoice.Version : 1;
+            Math.Max(Study ? 2 : 1,Models.Values.Select(m=>m.Version).DefaultIfEmpty(1).Max());
     }
 
     // Schema 1 uses the original prefix, including for the frozen #30 baseline.
@@ -423,7 +423,8 @@ internal static class SelfPlay
             return;
         }
         Console.WriteLine(JsonSerializer.Serialize(new { Version=1,Features=TargetChoice.Original,
-            Extended=new { TargetChoice.Version,TargetChoice.Features } },json));
+            Extended=new { Version=2,Features=TargetChoice.Schema(2) },
+            Tactical=new { TargetChoice.Version,TargetChoice.Features } },json));
         while (Console.ReadLine() is string line) Execute(line);
     }
 

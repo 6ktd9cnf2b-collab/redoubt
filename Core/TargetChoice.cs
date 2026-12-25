@@ -35,18 +35,24 @@ public sealed record TargetChoice(int Tick, Side Side, bool Delegated, Difficult
     // The test runner can replay the allocation before the route review.
     // This diagnostic is neither a model input nor part of the JSON trace.
     internal int RankedZone { get; init; }
-    public const int Version=2;
+    public const int Version=3;
     public static ImmutableArray<string> Original { get; } = [
         "trench","delegated","difficulty","health","score","rival_score","rate","rival_rate",
         "seconds_left","rival_seconds_left","travel","assigned","owned","rival_owned",
         "claim","contested","contacts","inside","same_zone","keep","wait","reference",
         "priority","before_deadline"
     ];
-    public static ImmutableArray<string> Features { get; } =
+    private static ImmutableArray<string> History { get; } =
         [..Original,"order_age","progress","stalled"];
+    public static ImmutableArray<string> Features { get; } = [
+        ..History,"infantry","sniper","flame","pioneer","ground_range","shot_cooldown",
+        "assault","bayonet","grenade_ready","pioneer_active","suppressed","cover_here",
+        "cover_goal","cover_route","threats_here","threats_goal","mg_goal","targets_goal",
+        "support_goal","allies_goal","threatened_route"
+    ];
     public static ImmutableArray<string> Schema(int version) => version switch
     {
-        1=>Original, Version=>Features, _=>throw new InvalidDataException("Unbekanntes Eingabeschema.")
+        1=>Original, 2=>History, Version=>Features, _=>throw new InvalidDataException("Unbekanntes Eingabeschema.")
     };
 
     public int Select(ImmutableArray<float> scores)
@@ -98,12 +104,42 @@ internal sealed partial class Strategy
         return (delay==0 ? travel : Math.Max(0,travel-1)+delay)<=deadline;
     }
 
+    // Visible contacts belong to one planning pass, never to the route cache.
+    private Piece[]? targetThreats;
+
+    private static bool Exposed(Cell cell,Piece[] threats)
+    {
+        foreach (var enemy in threats)
+            if (enemy.Threatens(cell)) return true;
+        return false;
+    }
+
+    private (float Cover,float Exposed) RouteConditions(Piece unit,Cell goal,Piece[] threats)
+    {
+        // Destination already checked this path. A stationary option describes
+        // the current cell, including waiting with an outstanding order.
+        if (goal==unit.Cell || Routes.Route(unit,goal) is not { Length:>0 } path)
+            return (view.Cover(unit.Cell) ? 1 : 0,Exposed(unit.Cell,threats) ? 1 : 0);
+        int cover=0, exposed=0;
+        foreach (var cell in path)
+        {
+            if (view.Cover(cell)) cover++;
+            if (Exposed(cell,threats)) exposed++;
+        }
+        return ((float)cover/path.Length,(float)exposed/path.Length);
+    }
+
     // Keep the classical order of participants, defence and HQ assignments.
     // Re-evaluate the legal zone alternatives after each reservation.
     private TargetChoice Alternatives(Piece unit,int ranked,int reference,Cell goal,int ticks)
     {
         var options=ImmutableArray.CreateBuilder<TargetOption>();
         var journey=ObserveJourney(unit,unit.Duty?.Zone ?? -1);
+        var threats=targetThreats ??= Battle.Threats(view);
+        int here=0;
+        foreach (var enemy in threats)
+            if (enemy.Threatens(unit.Cell)) here++;
+        bool covered=view.Cover(unit.Cell), bayonet=view.BayonetActive(unit);
         int original=0;
         int ours=view.Control.Count(s=>s==view.Side), theirs=view.Control.Count(s=>s==view.Side.Other());
         int left=view.Map.TrenchVictory ? Seconds(view.Score,ours) : -1;
@@ -138,6 +174,25 @@ internal sealed partial class Strategy
             bool same=!wait && unit.Duty?.Zone==i;
             int contacts=zone==null ? 0 : view.Contacts.Count(p=>p.Kind.Captures() && p.Cell.Within(zone.Cell,5));
             int claim=capture.Claimant==null ? 0 : capture.Claimant==view.Side ? capture.Ticks : -capture.Ticks;
+            var at=wait ? unit.Cell : site;
+            var route=RouteConditions(unit,at,threats);
+            int danger=0, targets=0, support=0, allies=0;
+            bool mg=false;
+            foreach (var enemy in threats)
+            {
+                if (enemy.Threatens(at))
+                {
+                    danger++;
+                    if (enemy.Kind==Kind.Nest) mg=true;
+                }
+                if (at.Within(enemy.Cell,unit.GroundRange)) targets++;
+            }
+            foreach (var friend in view.Own)
+            {
+                if (friend.Id==unit.Id || !friend.GroundThreat(view.Tick) || friend.Underground(view.Tick)) continue;
+                if (friend.Threatens(at)) support++;
+                if (friend.Cell.Within(at,3)) allies++;
+            }
             options.Add(new(i,site,travel,[
                 view.Map.TrenchVictory ? 1 : 0, delegated ? 1 : 0, (int)difficulty/2f, (float)unit.Health/unit.Stats.Health,
                 (float)view.Score/Battle.VictoryScore, (float)view.RivalScore/Battle.VictoryScore, ours/3f, theirs/3f,
@@ -149,7 +204,15 @@ internal sealed partial class Strategy
                 !wait && BeforeDeadline(i,travel,rivalLeft) ? 1 : 0,
                 unit.Duty?.Kind==DutyKind.Zone ? Math.Min(1,(view.Tick-journey.Start)/120f) : 0,
                 (journey.Distance-journey.Best)/(float)Math.Max(1,journey.Distance),
-                Math.Min(1,journey.Stalled/3f)
+                Math.Min(1,journey.Stalled/3f),
+                unit.Kind==Kind.Infantry ? 1 : 0, unit.Kind==Kind.Sniper ? 1 : 0,
+                unit.Kind==Kind.Flame ? 1 : 0, unit.Kind==Kind.Pioneer ? 1 : 0,
+                unit.GroundRange/5f, Math.Clamp((unit.NextShot-view.Tick)/(float)Math.Max(1,unit.Stats.Cooldown),0,1),
+                Battle.CanAssault(unit.Kind) ? 1 : 0, bayonet ? 1 : 0,
+                Battle.GrenadeReady(view.Map,unit,view.Tick) ? 1 : 0, unit.PioneerActive(view.Tick) ? 1 : 0,
+                view.Pressure(unit).Slowed ? 1 : 0, covered ? 1 : 0, view.Cover(at) ? 1 : 0, route.Cover,
+                Math.Min(1,here/4f), Math.Min(1,danger/4f), mg ? 1 : 0, Math.Min(1,targets/4f),
+                Math.Min(1,support/4f), Math.Min(1,allies/4f), route.Exposed
             ]));
         }
     }
