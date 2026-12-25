@@ -108,7 +108,7 @@ public partial class Lobby
         }
         if (online && allKeys)
         {
-            string[] sessionKeys=[..keys[5].Where(row=>row.Split('|')[0] is not ("F3" or "R" or "Leertaste" or "Esc")),
+            string[] sessionKeys=[..keys[5].Where(row=>row.Split('|')[0] is not ("F3" or "F6" or "F7" or "R" or "Leertaste" or "Esc")),
                 "Leertaste|Verlassen oder weiterspielen","Esc|Abbrechen, abwählen oder Menü"];
             string[] selection=[..keys[1].Where(row=>!row.StartsWith("Umschalt + Ziel|"))];
             keys=[keys[0],selection,..keys[2..5],sessionKeys];

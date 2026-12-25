@@ -147,6 +147,7 @@ public partial class Lobby : Control
         DisplayOptions();
         if (args.Contains("--gefechtstest")) _ = CheckBattles();
         else if (args.Contains("--kartentest")) _ = CheckFields();
+        else if (args.Contains("--zugbuchtest") && args.Contains("--angriffsplan")) _ = CheckAttack();
         else if (args.Contains("--zugbuchtest")) _ = CheckJournal();
         else if (args.Contains("--variantentest")) _ = CheckVariants();
         else if (args.Contains("--pozierestest")) _ = CheckVillage();
@@ -701,6 +702,8 @@ public partial class Lobby : Control
         Hide();
         introActive=intro;
         bool training=!journalMode && lesson==null && connection==null && comparison==null && ContestSetup;
+        bool coordinated=training && AttackSetup;
+        if (coordinated) OpenAttackJournal();
         var flags=OS.GetCmdlineUserArgs();
         bool stress=flags.Contains("--benchmark") && flags.Contains("--front") &&
             (flags.Contains("--grossversuch") || flags.Contains("--vergleichsfeld"));
@@ -718,17 +721,18 @@ public partial class Lobby : Control
         game = new Main { CameraShake=cameraShake && !stress && !verdunBenchmark, Connection=connection, Comparison=comparison,
             Fonts=fieldFonts??=new(), DisplayFps=limitFrames ? activeFps : 0,
             Variants=saved?.Match.Options ?? connection?.Settings.Options ?? lesson?.Options ??
-                (journalMode || comparison!=null ? StandardRules : MatchRules),
+                (journalMode || coordinated || comparison!=null ? StandardRules : MatchRules),
             Location = verdun ? Verdun.Map : stress && flags.Contains("--grossversuch") ? LargeTrial.Terrain() :
                 journalMode ? checkpoint==null ? JournalExercises.Attack : JournalExercises.Defence :
                 comparison!=null ? Somme.SerreSections : connection?.Settings.Map ?? lesson?.Map ?? Map,
             Checkpoint=checkpoint, Loaded=saved, SavedSlot=slot,
-            InitialSide = journalMode ? Side.Blue : slot?.Side ?? connection?.Player ?? side,
+            Coordinated=coordinated, Archive=coordinated || journalMode ? journal : null,
+            InitialSide = journalMode ? attackSide ?? Side.Blue : slot?.Side ?? connection?.Player ?? side,
             Level = slot?.Level ?? lesson?.Start.Opponent ?? difficulty,
             Practice = !journalMode && !training && practice && lesson==null, PracticeSetup=practiceSetup, Exercise = lesson,
             RollingExercise=RollingSetup, FixedPlan=training && Drill==4,
             FrontMode = connection!=null ? connection.Settings.Mode==DuelMode.Front : !journalMode && moving && lesson==null,
-            Stage = journalMode ? null : training ? Exercises.Contest : comparison!=null ? SerreTrial.Stage :
+            Stage = journalMode ? null : coordinated ? Exercises.Contest with { Map=Battle.AttackGround } : training ? Exercises.Contest : comparison!=null ? SerreTrial.Stage :
                 connection!=null ? connection.Settings.Mission : campaign && lesson==null ? Stage : null,
             InitialAutonomy = defaultAutonomy, Policy=policy, Preferences=preferences, Sounds=sounds };
         UpdateScale();
@@ -737,9 +741,14 @@ public partial class Lobby : Control
         if (limitFrames) game.Motion += WakeDisplay;
         game.OpenSound += ToggleSound;
         game.FinishMission = training ? _=>"Übung ohne Kampagnenfortschritt" : comparison!=null ? _=>"Spieltest ohne Speicherung im Feldzug" : SaveCampaign;
-        if (journalMode)
+        if (journalMode || coordinated)
         {
-            game.FinishJournal=SaveJournal;
+            game.FinishJournal=entry=>
+            {
+                string message=SaveJournal(entry);
+                game.Archive=journal;
+                return message;
+            };
             game.NextMission+=()=>{ Return(); Launch(null,journalMode:true,checkpoint:journal.Attack); };
         }
         else game.NextMission += () => { Return(); missionIndex++; Refresh(); Start(); };

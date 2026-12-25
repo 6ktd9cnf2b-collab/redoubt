@@ -216,10 +216,11 @@ public sealed partial class Battle
 
 public sealed partial class Session
 {
-    private const int OriginalVersion=1, VariantVersion=2;
+    private const int OriginalVersion=1, VariantVersion=2, PlanVersion=3;
     public const int AutoInterval=15*60*Battle.TicksPerSecond;
     private sealed record FileState(int Version,VerdunSlot Slot,Battle.State World,int[] Selection,
-        bool Planning,StepOrder[] Drafts,StepOrder[] Followups);
+        bool Planning,StepOrder[] Drafts,StepOrder[] Followups,
+        [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] FieldMoment[]? History=null);
     private static readonly JsonSerializerOptions fileOptions=new()
     {
         TypeInfoResolver=new DefaultJsonTypeInfoResolver().WithAddedModifier(Battle.SaveContract),
@@ -233,7 +234,11 @@ public sealed partial class Session
             throw new InvalidOperationException("Nur im Verdun-Einzelspiel verfügbar");
         var slot=new VerdunSlot(Player,Difficulty,Match.Tick,now,camera);
         int version=Match.Options==default ? OriginalVersion : VariantVersion;
-        var data=new FileState(version,slot,Match.Snapshot(),[..Selection],Planning,[..drafts],[..followups]);
+        var state=Match.Snapshot();
+        if (History.Moments.Count>0 || drafts.Concat(followups).Any(s=>s.Timed!=null) || state.Sides.Any(s=>s.Groups.Any(g=>g.Order?.Course!=null)))
+            version=PlanVersion;
+        var data=new FileState(version,slot,state,[..Selection],Planning,[..drafts],[..followups],
+            History.Moments.Count>0 ? [..History.Moments] : null);
         var bytes=JsonSerializer.SerializeToUtf8Bytes(data,fileOptions);
         return [..SHA256.HashData(bytes),..bytes];
     }
@@ -247,7 +252,7 @@ public sealed partial class Session
                 !SHA256.HashData(bytes[prefix..]).AsSpan().SequenceEqual(bytes[..prefix]))
                 throw new InvalidDataException("Spielstand beschädigt");
             using var json=JsonDocument.Parse(bytes[prefix..].ToArray());
-            if (json.RootElement.GetProperty("Version").GetInt32() is not (OriginalVersion or VariantVersion))
+            if (json.RootElement.GetProperty("Version").GetInt32() is not (OriginalVersion or VariantVersion or PlanVersion))
                 throw new InvalidDataException("Andere Spielstandversion");
             var file=json.Deserialize<FileState>(fileOptions) ?? throw new InvalidDataException();
             slot=file.Slot;
@@ -259,12 +264,32 @@ public sealed partial class Session
                 throw new InvalidDataException();
             int seed=file.World.Seed;
             var options=file.World.Variants?.Options ?? default;
-            if (file.Version==OriginalVersion ? file.World.Variants!=null : options==default || !options.Valid(false))
+            if (file.Version==OriginalVersion && file.World.Variants!=null ||
+                file.Version==VariantVersion && options==default || !options.Valid(false))
                 throw new InvalidDataException();
+            foreach (var group in file.World.Sides.SelectMany(s=>s.Groups))
+                if (group.Order?.Course is {} course && (file.Version!=PlanVersion || course.Length<2 ||
+                    course[^1]!=group.Order.Goal || course.Any(c=>!Verdun.Map.Board.Contains(c))))
+                    throw new InvalidDataException();
             var result=new Session(()=>new Battle(Verdun.Map,seed).Configure(options),slot.Side,slot.Level);
             result.Match.Restore(file.World);
             result.Match.Paused=true;
             result.Planning=file.Planning;
+            foreach (var step in file.Drafts.Concat(file.Followups))
+                if (step.Timed is {} d && (file.Version!=PlanVersion || d.Rolling || d.Due<slot.Tick ||
+                    d.Due-slot.Tick>60*Battle.TicksPerSecond || !Verdun.Map.Board.Contains(d.Goal) ||
+                    step.Side!=slot.Side || d.Duration<0 || d.Cost<0 || d.Number is <0 or >Platoon.PerSide ||
+                    step.Command.Point!=d.Goal || step.Command.Action!=PlayerAction.Order ||
+                    d.Strength<=0 || d.Course.IsDefault || (d.Fire ? d.Course.Length!=0 || step.Command.Ids.Length!=d.Strength :
+                    d.Course.Length<2 || d.Course[^1]!=d.Goal || d.Course.Any(c=>!Verdun.Map.Board.Contains(c)))))
+                    throw new InvalidDataException();
+            if (file.History is {} saved)
+            {
+                if (file.Version!=PlanVersion || saved.Length>FieldLog.Limit ||
+                    saved.Any(m=>m==null || !m.Valid(file.Slot.Tick) || m.Owners.Length!=Verdun.Map.Zones.Count))
+                    throw new InvalidDataException();
+                result.History.Restore(saved);
+            }
             result.drafts.AddRange(file.Drafts);
             result.followups.AddRange(file.Followups);
             if (file.Selection.Any(id=>!result.View.Own.Any(p=>p.Id==id))) throw new InvalidDataException();

@@ -18,6 +18,7 @@ public sealed record JournalUnit(int Number,Kind Role,int Health,int Tours=0)
 
 public sealed record JournalReport(bool Won,bool Withdrawn,ImmutableArray<JournalUnit> Units)
 {
+    public ImmutableArray<FieldMoment> Moments { get; init; }=[];
     public int Saved => Units.Count(p=>!p.Lost);
     public int Lost => Units.Length-Saved;
     // A completed v1 attack must still reconstruct its original defence roster.
@@ -52,17 +53,28 @@ public sealed record SerreJournal(JournalReport? Attack=null,JournalReport? Defe
         return run.Previous==Attack ? this with { Defence=report } : this;
     }
 
-    public string Encode() => JsonSerializer.Serialize(new Save(2,Pack(Attack),Pack(Defence),Attack?.LegacyRelief==true));
-    private sealed record Save(int Version,int[]? Attack,int[]? Defence,bool LegacyRelief=false);
+    public const int FileLimit=2_097_152;
+    public string Encode()
+    {
+        bool history=Attack?.Moments.Length>0 || Defence?.Moments.Length>0;
+        return JsonSerializer.Serialize(new Save(history ? 3 : 2,Pack(Attack),Pack(Defence),Attack?.LegacyRelief==true,
+            history ? Attack?.Moments.ToArray() : null,history ? Defence?.Moments.ToArray() : null));
+    }
+    private sealed record Save(int Version,int[]? Attack,int[]? Defence,bool LegacyRelief=false,
+        FieldMoment[]? First=null,FieldMoment[]? Second=null);
     private static int[]? Pack(JournalReport? result) => result==null ? null :
         [result.Won ? 1 : result.Withdrawn ? 2 : 0,..result.Units.Select(p=>p.Health)];
 
     public static SerreJournal? Decode(string text)
     {
-        if (text.Length>2048) return null;
+        if (text.Length>FileLimit) return null;
         try
         {
-            if (JsonSerializer.Deserialize<Save>(text) is not { Version:1 or 2 } data) return null;
+            if (JsonSerializer.Deserialize<Save>(text) is not { Version:1 or 2 or 3 } data) return null;
+            bool Valid(FieldMoment[]? frames) => frames==null || frames.Length<=FieldLog.Limit &&
+                frames.All(m=>m!=null && m.Valid(300*Battle.TicksPerSecond));
+            if (data.Version==3 && (data.Attack==null || data.First==null || !Valid(data.First) ||
+                !Valid(data.Second) || data.Second!=null && data.Defence==null)) return null;
             if (data.Attack==null) return data.Defence==null ? new() : null;
             var first=Read(data.Attack,null,data.Version==1);
             if (first==null) return null;
@@ -71,8 +83,10 @@ public sealed record SerreJournal(JournalReport? Attack=null,JournalReport? Defe
                 if (first.Units[0].Available) return null;
                 first=first with { LegacyRelief=true };
             }
+            if (data.Version==3) first=first with { Moments=[..data.First!] };
             if (data.Defence==null) return new(first);
-            return Read(data.Defence,first,data.Version==1) is { } second ? new(first,second) : null;
+            return Read(data.Defence,first,data.Version==1) is { } second ?
+                new(first,data.Version==3 && data.Second!=null ? second with { Moments=[..data.Second] } : second) : null;
         }
         catch (JsonException) { return null; }
     }
@@ -98,6 +112,7 @@ public sealed record SerreJournal(JournalReport? Attack=null,JournalReport? Defe
 
 public sealed class JournalRun(JournalReport? previous)
 {
+    internal Side Side { get; init; }=Side.Blue;
     public JournalReport? Previous { get; }=previous;
     public ImmutableArray<JournalUnit> Team { get; }=SerreJournal.Roster(previous);
     public bool Defending => Previous!=null;
@@ -115,18 +130,18 @@ public sealed partial class Battle
 {
     public JournalRun? Journal { get; private init; }
 
-    public static Battle JournalBattle(JournalReport? previous=null,Scenario? terrain=null)
+    public static Battle JournalBattle(JournalReport? previous=null,Scenario? terrain=null,Side player=Side.Blue)
     {
         var map=terrain ?? (previous==null ? SerreJournal.Approach : SerreJournal.Front);
         var b=map.Zones[1].Cell;
-        var run=new JournalRun(previous);
+        var run=new JournalRun(previous) { Side=player };
         var game=new Battle(map,1916,new BattleRules(false,false,false,false),map.Starts.Where(p=>p.Kind==Kind.HQ))
             { Journal=run };
-        game.SetAutonomy(Side.Gold,Autonomy.Manual);
+        game.SetAutonomy(player.Other(),Autonomy.Manual);
         if (!run.Defending)
         {
             game.SendJournalTeam(run,new(b.X-16,b.Y));
-            foreach (int i in new[]{1,3,5}) game.Add(Side.Gold,Kind.Infantry,map.Zones[1].Section[i],0);
+            foreach (int i in new[]{1,3,5}) game.Add(player.Other(),Kind.Infantry,map.Zones[1].Section[i],0);
         }
         else
         {
@@ -145,7 +160,7 @@ public sealed partial class Battle
     private void SendJournalUnit(JournalRun run,JournalUnit entry,Cell at)
     {
         run.Ids.Add(entry.Number,nextId);
-        Add(Side.Blue,entry.Role,at,Tick,entry.Health);
+        Add(run.Side,entry.Role,at,Tick,entry.Health);
     }
 
     private void SendJournalTeam(JournalRun run,Cell start)
@@ -160,7 +175,7 @@ public sealed partial class Battle
             if (!sites.MoveNext()) throw new InvalidOperationException("Aufstellung am Graben");
             SendJournalUnit(run,item,sites.Current);
         }
-        if (Enlist(Side.Blue,Enumerable.Range(first,nextId-first)) is string error)
+        if (Enlist(run.Side,Enumerable.Range(first,nextId-first)) is string error)
             throw new InvalidOperationException(error);
     }
 
@@ -172,12 +187,19 @@ public sealed partial class Battle
         var occupied=pieces.Values.OccupiedCells();
         foreach (var cell in Nearby(origin,5).Where(c=>board.Open(c) && !occupied.Contains(c))
             .OrderBy(c=>c.Distance(origin)).Take(count))
-            Add(Side.Gold,Kind.Infantry,cell,Tick);
-        Order(Side.Gold,Enumerable.Range(first,nextId-first),OrderKind.Capture,1);
+            Add(Journal!.Side.Other(),Kind.Infantry,cell,Tick);
+        Order(Journal!.Side.Other(),Enumerable.Range(first,nextId-first),OrderKind.Capture,1);
     }
 
     private void UpdateJournal(JournalRun run)
     {
+        if (Watch!=null)
+        {
+            run.Held=Campaign!.Held;
+            if (Finished) run.Report=SerreJournal.Finish(run.Team,winner==run.Side,false,
+                i=>pieces.GetValueOrDefault(run.Ids[run.Team[i].Number])?.Health ?? 0);
+            return;
+        }
         if (run.Delayed && Tick==JournalRun.JoinAt)
         {
             var b=Map.Zones[1].Cell;
@@ -187,13 +209,13 @@ public sealed partial class Battle
         // The journal follows its named team, including any late relief.
         var live=run.Ids.Values.Where(pieces.ContainsKey).Select(id=>pieces[id]).ToArray();
         bool retired=!run.Defending && live.Length>0 && live.All(p=>p.Automatic?.AfterRetreat==true);
-        bool onPost=control[1]==Side.Blue && live.Any(p=>p.Kind.Captures() && !p.Underground(Tick) && Map.Zones[1].Contains(p.Cell));
+        bool onPost=control[1]==run.Side && live.Any(p=>p.Kind.Captures() && !p.Underground(Tick) && Map.Zones[1].Contains(p.Cell));
         run.Held=onPost ? run.Held+1 : 0;
-        bool success=run.Defending ? run.Held>=JournalRun.HoldTicks : control[1]==Side.Blue;
+        bool success=run.Defending ? run.Held>=JournalRun.HoldTicks : control[1]==run.Side;
         bool gone=live.Length==0 && (!run.Delayed || Tick>=JournalRun.JoinAt);
         if (!success && !retired && !gone && Tick<run.Limit*TicksPerSecond) return;
         Finished=true;
-        winner=success ? Side.Blue : Side.Gold;
+        winner=success ? run.Side : run.Side.Other();
         run.Report=SerreJournal.Finish(run.Team,success,!success && retired,
             i=>pieces.GetValueOrDefault(run.Ids[run.Team[i].Number])?.Health ?? 0);
     }

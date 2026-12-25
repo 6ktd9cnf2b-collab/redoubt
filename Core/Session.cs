@@ -40,6 +40,7 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
             return false;
         Attempt?.Assist();
         Player = Player.Other();
+        History=new();
         Attempt?.Inspect(View);
         Selection.Clear();
         return true;
@@ -55,6 +56,7 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
         var previous = Match;
         foreach (var side in Enum.GetValues<Side>()) previous.SetTargetEvaluator(side,null);
         Match = create();
+        History=new();
         Player = initialSide;
         if (Attempt is { } old)
         {
@@ -167,8 +169,16 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
         return StopBarrage(selectedOnly ? Selection : null);
     }
 
+    private static int RemoveFire(List<StepOrder> orders,Side side,IReadOnlySet<int>? scope) =>
+        orders.RemoveAll(s=>s.Side==side && s.Timed?.Fire==true && (scope==null || s.Command.Ids.Any(scope.Contains)));
+
     private string StopBarrage(IReadOnlySet<int>? scope)
     {
+        if (!Match.Paused && RemoveFire(followups,Player,scope)>0)
+        {
+            Match.StopBarrage(Player,scope);
+            return "Feuerplan abgebrochen · Geschosse im Flug bleiben wirksam";
+        }
         if (Attempt==null || Match.Paused) return Match.StopBarrage(Player,scope);
         var before=View;
         var ids=before.Own.Where(p=>p.Assignment is FireOrder && (scope==null || scope.Contains(p.Id)))
@@ -225,6 +235,7 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
     {
         if (Ended || Match.Paused || Attempt?.AwaitingPrediction==true)
             return;
+        if (Network==null && History.Moments.Count==0) History.Record(View);
         RunSteps();
         Attempt?.Prepare(Match);
         var active=Match;
@@ -233,6 +244,9 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
         active.Advance();
         if (active!=Match || active.Paused) return;
         var view = View;
+        if (Network==null) History.Record(view,PlanFeedback);
+        if (Match.Journal is { Report:{} report } journal)
+            journal.Report=report with { Moments=[..History.Moments] };
         if (Attempt is { } run)
         {
             run.Evaluate(Player==initialSide ? view : Match.Observe(initialSide),Match);

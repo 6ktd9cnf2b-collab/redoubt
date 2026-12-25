@@ -11,8 +11,9 @@ public partial class Lobby
         Practice.Variants(Practice.Maps[location]).Count;
     private int Drill => practice && !book ? practiceSetup-Layouts : -1;
     private bool RollingSetup => Drill==0;
-    private bool ContestSetup => Drill is 3 or 4;
-    private int PracticeCount => Practice.Maps[location].IsVerdun ? 1 : Layouts+Drills.Length;
+    private bool AttackSetup => Drill==5 && Practice.Maps[location].IsSerre;
+    private bool ContestSetup => Drill is 3 or 4 || AttackSetup;
+    private int PracticeCount => Practice.Maps[location].IsVerdun ? 1 : Layouts+Drills.Length+(Practice.Maps[location].IsSerre ? 1 : 0);
     private Button duelBack=null!;
     private readonly Button[] practiceSetups = new Button[Math.Max(2,CampaignMission.Winter.Count)+Drills.Length];
     private readonly TextureButton[] thumbnails = new TextureButton[Practice.Maps.Count];
@@ -23,13 +24,13 @@ public partial class Lobby
             var site=Practice.Maps[location];
             return Drill switch
             {
-                1=>Exercises.Hollow, 2=>Exercises.Connection, >=0=>Exercises.Sections,
+                5=>Battle.AttackGround, 1=>Exercises.Hollow, 2=>Exercises.Connection, >=0=>Exercises.Sections,
                 _=>book || site.IsWinter || practiceSetup==0 ? site : Practice.Variants(site)[practiceSetup]
             };
         }
     }
 
-    private string SetupName(int i) => i>=Layouts ? Drills[i-Layouts] :
+    private string SetupName(int i) => i==Layouts+5 ? "Angriffsplan" : i>=Layouts ? Drills[i-Layouts] :
         Map.IsWinter ? CampaignMission.Winter[i].Name : i==0 ? "Grundkarte" : "Gräben";
 
     // Entering from a campaign or a trench battle keeps the selected terrain.
@@ -136,6 +137,8 @@ public partial class Lobby
 
     private string PracticeDescription => Map.IsVerdun ?
         "Erkunde die sieben Stellungen. Wähle mit Tab die Wege für den Nachschub und wechsle mit F3 die Seite. Ohne Wertung und ohne Spielstände." :
+        AttackSetup ?
+        $"Zwei Züge und eine Batterie gegen den Computer ({difficulty}). Vergleiche Hang und Mulde, nimm B und halte den Graben 30 Sekunden." :
         ContestSetup ?
         $"Halte B 30 Sekunden gegen den Computer ({difficulty}). Drei Züge je Seite. Diese Übung verändert keine Kampagnensterne." :
         Map.IsHollow ?

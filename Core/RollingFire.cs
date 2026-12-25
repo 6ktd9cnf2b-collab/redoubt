@@ -56,19 +56,27 @@ public sealed partial class Battle
         if (match.Enlist(attacker,Enumerable.Range(first,8)) is string error)
             throw new InvalidOperationException(error);
         foreach (int y in new[]{-2,0,2}) Add(attacker,Kind.Sandbags,Place(12,y));
-        match.battery=[match.nextId,match.nextId+1];
-        var plan=new RollingFire(attacker,0,false,false) { Target=b };
-        var targets=Enumerable.Range(0,RollingFire.Steps).SelectMany(step=>plan.Line(step)).ToArray();
-        var gun=map.Info(Kind.Field);
-        foreach (int row in new[]{-1,2})
-            Add(attacker,Kind.Field,match.ExerciseSite(new(b.X+sign*7,b.Y+row),
-                c=>!map.RoughGround.Contains(c) && targets.All(t=>gun.Reaches(c,t))));
+        match.AddRollingBattery(attacker);
         foreach (var cell in map.Zones[1].Section.Skip(2).Take(3))
             Add(attacker.Other(),Kind.Infantry,cell);
         Add(attacker.Other(),Kind.Nest,Place(-1,0));
         match.OrganizeGuns();
         match.UpdateControl();
         return match;
+    }
+
+    private void AddRollingBattery(Side attacker)
+    {
+        var map=Map;
+        var b=map.Zones[1].Cell;
+        int sign=attacker==Side.Blue ? -1 : 1;
+        battery=[nextId,nextId+1];
+        var plan=new RollingFire(attacker,0,false,false) { Target=b };
+        var targets=Enumerable.Range(0,RollingFire.Steps).SelectMany(step=>plan.Line(step)).ToArray();
+        var gun=map.Info(Kind.Field);
+        foreach (int row in new[]{-1,2})
+            Add(attacker,Kind.Field,ExerciseSite(new(b.X+sign*7,b.Y+row),
+                c=>!map.RoughGround.Contains(c) && targets.All(t=>gun.Reaches(c,t))),0);
     }
 
     public string? CheckRolling(RollingFire plan)

@@ -17,7 +17,13 @@ public static partial class BattlePlanner
         int decision = game.Map.TrenchVictory ? game.Tick : game.Tick+1;
         if (!game.Rules.Computer || game.Paused || game.Finished || decision%interval != 0)
             return;
+        using var elapsed=SimulationProfile.Current?.Decisions.Measure();
         var view = game.Observe(side);
+        if (game.Watch is {} watch)
+        {
+            if (game.DrillAttacker!=side) game.GuardApproaches(view,watch);
+            return;
+        }
         if (game.Map.IsVerdun) { VerdunOrders(game,view,difficulty); return; }
         // Periodically reorganize depleted formations before issuing fresh orders.
         if (decision%(8*Battle.TicksPerSecond)==0 && !game.IsLesson && view.Platoons.Length>1 &&

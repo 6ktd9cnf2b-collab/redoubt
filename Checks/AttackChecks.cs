@@ -1,0 +1,144 @@
+using Redoubt;
+
+internal static class AttackChecks
+{
+    private static Session Start(Side side,int seed=1916,Difficulty level=Difficulty.Normal) =>
+        new(()=>Battle.Coordinated(side,seed),side,level);
+
+    private static void Require(bool ok,string? reason)
+    {
+        if (!ok) throw new Exception(reason);
+    }
+
+    private static void Choose(Session s,int number) => s.Select(s.View.Members(number).Select(p=>p.Id),false);
+    private static Cell B(Session s) => s.View.Map.Zones[1].Cell;
+
+    private static Session Trial(Side side,int seed,Difficulty level,string plan,int reserve,bool print=true,int? gunAt=null)
+    {
+        var s=Start(side,seed,level);
+        bool feint=plan=="Finte";
+        bool hollow=plan=="Mulde";
+        Require(s.BeginPlan(),"Planung");
+        Choose(s,1);
+        Require(s.PlanMarch(s.View.Map.Zones[feint ? 0 : 1].Cell,hollow,0)==null,plan);
+        Require(s.PlanFire(B(s),gunAt ?? (hollow ? 8 : 3),true)==null,"Batterie");
+        s.FinishPlan(true);
+        var b=s.View.Map.Zones[1];
+        int? contact=null,arrival=null,capture=null;
+        int risk=0,held=0;
+        bool reacted=false;
+        while (!s.Ended)
+        {
+            if (s.Match.Tick==32)
+            {
+                Require(s.BeginPlan(),"Gemeinsamer Zeitpunkt");
+                Choose(s,2);
+                Require(s.PlanMarch(B(s),false,reserve-8)==null,"Reserve");
+                s.FinishPlan(true);
+            }
+            s.Step();
+            var view=s.View;
+            if (view.Tick==81 && feint && view.Members(1).Any())
+            {
+                Choose(s,1);
+                s.Order(s.Selection,OrderKind.Capture,1);
+            }
+            if (s.PlanFeedback is {} msg && msg.Contains("entfällt")) throw new Exception(msg);
+            var team=view.Own.Where(p=>p.Kind.GroundTroop()).ToArray();
+            if (contact==null && team.Any(p=>view.Contacts.Any(t=>t.Kind.Captures() && p.Sees(t.Cell,view.Tick))))
+                contact=view.Tick;
+            if (team.Any(p=>b.Contains(p.Cell))) arrival??=view.Tick;
+            if (team.Any(view.OwnBlastRisk)) risk++;
+            if (view.Control[1]==side)
+            {
+                capture??=view.Tick;
+                held++;
+            }
+            if (feint && !reacted)
+                reacted=s.Match.Observe(side.Other()).Platoons.Any(g=>g.Number==2 && g.Order?.Zone==0);
+        }
+        var run=s.Match.Journal!;
+        var report=run.Report!;
+        int left=report.Units.Skip(5).Count(p=>!p.Lost);
+        string Time(int? ticks) => ticks.HasValue ? (ticks.Value/4d).ToString(System.Globalization.CultureInfo.InvariantCulture) : "-";
+        if (print) Console.WriteLine(FormattableString.Invariant($"{seed},{level},{side},{plan},{reserve},{gunAt ?? (hollow ? 8 : 3)},{Time(contact)},{Time(arrival)},{Time(capture)},{risk/4d},{report.Lost},{held/4d},{s.Match.Campaign!.Serre!.Longest/4d},{left},{report.NeedsRelief},{report.Won},{reacted}"));
+        return s;
+    }
+
+    internal static void Reference()
+    {
+        Console.WriteLine("seed,level,side,plan,reserveSeconds,fireSeconds,contactSeconds,entrySeconds,captureSeconds,riskSeconds,losses,heldSeconds,longestSeconds,reserveAlive,relief,win,reactedToFeint");
+        foreach (var side in Enum.GetValues<Side>())
+        {
+            foreach (var plan in new[]{"Hang","Mulde","Finte"})
+                Trial(side,1916,Difficulty.Normal,plan,12);
+            Trial(side,1916,Difficulty.Normal,"Hang",36);
+            Trial(side,1916,Difficulty.Normal,"Hang",12,gunAt:14);
+            foreach (var level in Enum.GetValues<Difficulty>())
+                foreach (var plan in new[]{"Hang","Mulde","Finte"})
+                    Trial(side,5072891+(int)level,level,plan,12);
+        }
+    }
+
+    internal static void Opportunities()
+    {
+        foreach (var side in Enum.GetValues<Side>())
+        {
+            var s=new Session(()=>Battle.ConnectionDrill(),side,Difficulty.Normal);
+            var view=s.View;
+            var work=SupplyLine.Preview(view)!;
+            Require(s.Opportunity(s.View)?.Contains("Verbindung")==true && s.Match.Dig(side,work)==null,"Lücke");
+            Require(s.Opportunity(s.View)?.Contains("schützen")==true,"Schutz während der Arbeit");
+            for (int i=0;i<work.Seconds*4;i++) s.Step();
+            Require(s.View.Connection!.Open && s.Opportunity(s.View)==null,"Zwischenziel erlischt");
+            var observer=new ReserveWatch();
+            var defense=Start(side).Match.Observe(side.Other());
+            var zone=defense.Map.Zones[0].Cell;
+            var troop=defense.Own.First(p=>p.Kind.Captures()) with { Id=101,Side=side,Cell=zone };
+            var pair=new[]{troop,troop with {Id=102,Cell=zone with {Y=zone.Y+1}}};
+            int Decision(int time,params Piece[] contacts) => observer.Decide(defense with { Tick=time,Contacts=contacts });
+            Require(Decision(0,troop)==1 && Decision(8,pair)==0 && Decision(16)==0 &&
+                Decision(40)==1 && Decision(48,pair)==0 && Decision(56,pair.Select(p=>p with
+                    { Cell=defense.Map.Zones[2].Cell }).ToArray())==2,"Späher, Finte, Abbruch, Flankenwechsel");
+        }
+    }
+
+    internal static void History()
+    {
+        var early=Trial(Side.Blue,1916,Difficulty.Normal,"Hang",12,false);
+        var late=Trial(Side.Blue,1916,Difficulty.Normal,"Hang",36,false);
+        var replay=Trial(Side.Blue,1916,Difficulty.Normal,"Hang",12,false);
+        var earlyBook=new SerreJournal().Record(early.Match.Journal!);
+        string record=earlyBook.Encode();
+        var loaded=SerreJournal.Decode(record)!;
+        Require(loaded.Encode()==record && new SerreJournal().Record(replay.Match.Journal!).Encode()==record,
+            "Wiedergabe mit identischem Startwert");
+        int Capture(Session s) => s.History.Moments.First(m=>m.Event.Contains("B erobert")).Tick;
+        string Prefix(Session s) => System.Text.Json.JsonSerializer.Serialize(s.History.Moments.Where(m=>m.Tick<32));
+        Require(Prefix(early)==Prefix(late) && Capture(early)<Capture(late),"Zeitpunkt der Reserve muss im Rückblick wirken");
+        foreach (string marker in new[]{"Kontakt","Feuer","Weg","Planwechsel","Zug 2","B erobert"})
+            Require(loaded.Attack!.Moments.Any(m=>m.Event.Contains(marker)),marker+" im Rückblick");
+        Console.WriteLine($"Reserve · B nach {Capture(early)/4d} oder {Capture(late)/4d} s");
+        early.Restart();
+        Require(early.Match.Tick==0 && early.Match.Seed==1916 && early.History.Moments.Count==0 &&
+            loaded.Encode()==record && early.Match.Journal!.Report==null,"Bericht bleibt erhalten");
+        foreach (var side in Enum.GetValues<Side>())
+        {
+            var follow=new Session(()=>Battle.JournalBattle(loaded.Attack,player:side),side,Difficulty.Normal);
+            while (!follow.Ended) follow.Step();
+            var next=loaded.Record(follow.Match.Journal!);
+            Require(next.Defence!=null && next.Defence.Units.Any(p=>p.Tours==2) &&
+                SerreJournal.Decode(next.Encode())?.Encode()==next.Encode(),"Zweiter Einsatz und Ablösung");
+            var v=new Session(()=>new Battle(Verdun.Map,1916),side,Difficulty.Normal);
+            v.BeginPlan();
+            Choose(v,1);
+            Require(v.PlanMarch(v.View.Map.Zones[2].Cell,false,1)==null,"Verdun-Marsch planen");
+            var copy=Session.LoadVerdun(VerdunSaveChecks.Bytes(v),out _);
+            v.FinishPlan(true);
+            copy.FinishPlan(true);
+            for (int i=0;i<15;i++) { v.Step(); copy.Step(); }
+            Require(v.View.Platoons.Any(p=>p.Order?.Course!=null) &&
+                VerdunSaveChecks.Bytes(v).SequenceEqual(VerdunSaveChecks.Bytes(copy)),"Verdun-Planversion");
+        }
+    }
+}

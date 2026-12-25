@@ -11,6 +11,8 @@ internal sealed class SimulationProfile : IDisposable
     private readonly SimulationProfile? previous = current;
     internal readonly Counter Paths = new(), Views = new(), Visibility = new();
 
+    internal readonly Counter Decisions=new(), Events=new();
+
     internal SimulationProfile() => current = this;
     public void Dispose() => current = previous;
 

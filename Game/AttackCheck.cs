@@ -1,0 +1,105 @@
+using Godot;
+using Redoubt;
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Side = Redoubt.Side;
+
+public partial class Lobby
+{
+    private async Task CheckAttack()
+    {
+        try
+        {
+            await Frame();
+            bool pictures=OS.GetCmdlineUserArgs().Contains("--bildtest");
+            Require(sounds.IsTest && DisplayServer.GetName()=="headless" &&
+                (!pictures || RenderingServer.GetRenderingDevice()!=null),"Fensterloser Angriffstest");
+            async Task Picture(string name)
+            {
+                if (!pictures) return;
+                await Drawn();
+                await Capture($"Angriff-{side}-{name}");
+            }
+            var stars=sommeStars.Concat(winterStars).ToArray();
+            foreach (var army in Enum.GetValues<Side>())
+            {
+                SetMode(2);
+                Choose(Practice.Maps.ToList().IndexOf(Somme.Serre));
+                side=army;
+                defaultAutonomy=Autonomy.Support;
+                difficulty=Difficulty.Normal;
+                practiceSetup=Layouts+5;
+                Refresh();
+                ShowPage(Page.Setup);
+                await Frame();
+                Require(AttackSetup && practiceSetups[practiceSetup].Text=="Angriffsplan","Serre · Aufstellung");
+                var start=title.FindChildren("*","TextureButton",owned:false).Cast<TextureButton>()
+                    .Single(b=>b.Visible && b.AccessibilityName=="Übung starten");
+                Click(start.GetGlobalTransform()*(start.Size*.5f));
+                var active=game ?? throw new Exception("Start");
+                active.SetProcess(false);
+                var s=active.Current;
+                await Frame();
+                Press(Key.Enter);
+                Require(s.Planning && s.Player==army && s.Match.Map==Battle.AttackGround,"Angriff in Pause");
+                await Picture("Plan");
+                void Tap(int x,int y) => Click(active.AttackBox.Position+new Vector2(x,y));
+                Tap(47,188);
+                Tap(309,110);
+                Tap(55,266);
+                Tap(62,55);
+                Tap(309,110);
+                Tap(53,155);
+                Require(s.Agenda is [{Sheltered:true},{Rolling:true},{Number:2}],"Drei Zeitaufträge");
+                await Picture("Befehle");
+                Tap(307,388);
+                Require(!s.Planning && !s.Match.Paused,"Plan starten");
+                for (int i=0;i<1201 && !s.Ended;i++)
+                {
+                    active._Process(Session.StepSeconds);
+                    if (i==32) await Picture("Feuer");
+                }
+                Require(s.Ended && s.Match.Journal!.Report!=null && File.Exists(JournalPath),"Einsatz abgeschlossen");
+                string saved=File.ReadAllText(JournalPath);
+                Require(SerreJournal.Decode(saved)?.Attack?.Moments.Length>0,"Zugbuch");
+                await Frame();
+                await Picture("Ende");
+                Press(Key.F7);
+                var capture=s.History.Moments.ToList().FindIndex(m=>m.Event.Contains("B erobert"));
+                if (capture>=0)
+                    Click(active.HistoryBox.Position+new Vector2(24+562f*capture/(s.History.Moments.Count-1),380));
+                else Click(active.HistoryBox.Position+new Vector2(700,107));
+                await Picture("Rueckblick");
+                Press(Key.F7);
+                Require(saved==File.ReadAllText(JournalPath),"Betrachten ändert den Bericht");
+                var next=active.FindChildren("*","Button",owned:false).Cast<Button>()
+                    .Single(b=>b.IsVisibleInTree() && b.Text=="Zur Verteidigung");
+                await Frame();
+                Click(next.GetGlobalTransform()*(next.Size*.5f));
+                await Frame();
+                Require(game!=active && game!.Current.Player==army &&
+                    game.Current.Match.Journal is { Defending:true } run &&
+                    run.Team.SequenceEqual(SerreJournal.Roster(journal.Attack)),"Folgeaufstellung");
+                await Picture("Linie");
+                Press(Key.F7);
+                Require(game!.HistoryMap.Zones[1].Cell==Battle.AttackGround.Zones[1].Cell &&
+                    game.HistoryMap.Zones[1].Cell!=game.Location.Zones[1].Cell,"Historische Position von B");
+                Press(Key.F7);
+                Return();
+                await Frame();
+                Require(stars.SequenceEqual(sommeStars.Concat(winterStars)),"Sterne unverändert");
+                GD.Print($"ANGRIFF {army} OK");
+            }
+            GetTree().Quit();
+        }
+        catch (Exception e) { GD.PrintErr(e); GetTree().Quit(1); }
+        finally
+        {
+            if (sounds.IsTest)
+                foreach (var army in Enum.GetValues<Side>())
+                    File.Delete(ProjectSettings.GlobalizePath($"{journalTestFile}.serre-angriff-{army}"));
+        }
+    }
+}

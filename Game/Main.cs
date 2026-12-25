@@ -57,6 +57,7 @@ public partial class Main : Node3D
     public bool Practice { get; init; }
     internal MatchOptions Variants { get; init; }
     internal int PracticeSetup { get; init; }
+    internal bool Coordinated { get; init; }
     internal bool RollingExercise { get; init; }
     internal bool FixedPlan { get; init; }
     private bool FireDrill => Practice && RollingExercise;
@@ -83,7 +84,7 @@ public partial class Main : Node3D
         // otherwise coincides with the first order during play.
         session.Select(view.Members(view.Platoons[0].Number).Select(p=>p.Id),false);
         if (serrePrepared) return;
-        var preview=new Session(()=>run.Mission.Create(InitialSide,1916,Comparison=='A' || FixedPlan),InitialSide,Level);
+        var preview=new Session(()=>Coordinated ? Battle.Coordinated(InitialSide) : run.Mission.Create(InitialSide,1916,Comparison=='A' || FixedPlan),InitialSide,Level);
         preview.Step();
         preview.Select(preview.View.Members(preview.View.Platoons[0].Number).Select(p=>p.Id),false);
         preview.Order(preview.Selection,OrderKind.Capture,1);
@@ -111,7 +112,8 @@ public partial class Main : Node3D
                     return LargeTrial.Create(Location,args.Contains("--doppelt") ? 48 : 24);
                 if (Location.IsVerdun) return Practice ? Redoubt.Practice.Create(Location,1916) :
                     new Battle(Location,args.Contains("--verdun-lang") ? 1916 : scripted ? 23061916 : System.Random.Shared.Next());
-                if (Location.IsJournal) return Battle.JournalBattle(Checkpoint,Location);
+                if (Coordinated) return Battle.Coordinated(InitialSide);
+                if (Location.IsJournal) return Battle.JournalBattle(Checkpoint,Location,InitialSide);
                 if (args.Contains("--hangtest")) return Redoubt.Practice.SerreAscent();
                 if (Comparison!=null || Stage?.Training==true) return Stage!.Create(InitialSide,1916,Comparison=='A' || FixedPlan);
                 if (FireDrill) return Battle.RailwayHollow(InitialSide,terrain:Location);
@@ -292,6 +294,13 @@ public partial class Main : Node3D
         ActionButton(Comparison!=null ? "Test beenden" : "Zur Auswahl", () => Back?.Invoke());
         if (!briefing && Connection==null && !session.Ended && session.Attempt?.AwaitingPrediction!=true)
             ActionButton("Befehle planen",BeginPlan);
+        if (view.Finished && Connection==null && session.History.Moments.Count>0)
+            ActionButton("Rückblick   F7",OpenHistory);
+        if (briefing && Coordinated && Archive?.Attack!=null)
+        {
+            ActionButton("Letzter Bericht",OpenHistory);
+            ActionButton("Zur Verteidigung",()=>NextMission?.Invoke());
+        }
         if (view.Finished && Exercise==null)
             ActionButton("Schlachtfeld", InspectRuins);
         if (CanSave && !briefing) ActionButton("Speichern",SaveChoices);
@@ -315,10 +324,12 @@ public partial class Main : Node3D
         if (session.Attempt?.AwaitingPrediction==true) return;
         if (disconnected!=null) return;
         leaveMenu=false;
+        bool plan=briefing && Coordinated;
         if (briefing && session.Match.Campaign?.Serre!=null) session.Selection.Clear();
         briefing = false;
         session.Match.Paused = false;
-        ShowActions();
+        if (plan) OpenAttack();
+        else ShowActions();
     }
 
     private void InspectRuins()
@@ -340,9 +351,11 @@ public partial class Main : Node3D
     private void Restart()
     {
         Inspecting = false;
+        attackOpen=false;
+        historyOpen=false;
         EndPlaytest("Neustart");
         session.Restart();
-        if (Comparison!=null)
+        if (Comparison!=null || Coordinated)
         {
             session.Match.SetAutonomy(Player,InitialAutonomy);
         }
@@ -367,7 +380,7 @@ public partial class Main : Node3D
         overview = 0;
         ResizeCamera();
         FocusExercise();
-        if (session.Attempt?.Lesson.Plan!=null || Location.IsJournal)
+        if (session.Attempt?.Lesson.Plan!=null || Location.IsJournal || Coordinated)
         {
             session.Match.Paused=true;
             briefing=true;
@@ -501,6 +514,7 @@ public partial class Main : Node3D
     public override void _Process(double delta)
     {
         if (fileDialog!=null) return;
+        if (historyOpen) return;
         CheckResult();
         if (heldOrder!=null && !WheelOpen)
         {
@@ -589,7 +603,7 @@ public partial class Main : Node3D
                     }
                     if (session.Match.Journal is { Report:not null } entry)
                         recordMessage=FinishJournal?.Invoke(entry) ?? "";
-                    if (duel==null && session.Match.Campaign is { Stars:>0 } completed)
+                    else if (duel==null && session.Match.Campaign is { Stars:>0 } completed)
                         recordMessage=FinishMission?.Invoke(completed) ?? "";
                     if (duel!=null)
                     {
@@ -814,6 +828,7 @@ public partial class Main : Node3D
     public override void _UnhandledInput(InputEvent input)
     {
         if (fileDialog!=null) return;
+        if (historyOpen) { HistoryInput(input); return; }
         if (CanSave && input is InputEventKey { Pressed:true,Echo:false,Keycode:Key.F5 })
         {
             SaveChoices();
@@ -869,6 +884,11 @@ public partial class Main : Node3D
             {
                 EndInspection();
                 return;
+            }
+            if (Connection==null && !Inspecting && !ConfirmingRestart && !AutonomyOpen)
+            {
+                if (key.Keycode==Key.F7) { OpenHistory(); return; }
+                if (key.Keycode==Key.F6 && !briefing && !session.Ended) { OpenAttack(); return; }
             }
             if (key.Keycode == Key.R)
             {
@@ -1067,6 +1087,7 @@ public partial class Main : Node3D
         bool right = doubleTarget || button.ButtonIndex == MouseButton.Right || button.ButtonIndex == MouseButton.Left && button.CtrlPressed;
         if (!right && button.ButtonIndex != MouseButton.Left)
             return;
+        if (session.Planning && attackOpen && !right && AttackClick(button.ShiftPressed)) return;
         if (session.Planning && PlanBar.HasPoint(cursor))
         {
             if (!right) PlanClick();

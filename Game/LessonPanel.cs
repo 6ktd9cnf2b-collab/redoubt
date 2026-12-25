@@ -21,6 +21,13 @@ public partial class Main
 
     private void FocusExercise()
     {
+        if (Coordinated)
+        {
+            camera.Size=Math.Min(24,overview);
+            focus=new(36,0,17);
+            Aim();
+            return;
+        }
         if (session.Match.Journal is { } run)
         {
             camera.Size=Math.Min(19,overview);
