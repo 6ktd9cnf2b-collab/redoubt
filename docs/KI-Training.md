@@ -192,6 +192,133 @@ acht Partien zusammen. Beide Änderungen am Training wirken gemeinsam.
 Die [Abnahme](Abnahme.md#rollenziele-und-zusätzliche-trainingslagen)
 enthält die Ergebnisse und die Prüfung der Zwischenstände.
 
+## Spielstärke des Computergegners
+
+Ziel des Auftraggebers sind **90 % gewonnene Partien gegen die bisherige
+klassische KI auf derselben Schwierigkeitsstufe**. Als Referenz dient
+der Spielkern von `3b04e82`. Die eigene Truppautonomie auf Stufe 4 und
+Partien gegen Menschen gehören nicht zu diesem Vergleich.
+
+Für den Anschluss an den [letzten Größenvergleich](Abnahme.md#rollenziele-und-zusätzliche-trainingslagen)
+zählen Beaumont-Hamel und Pozières unter Standardregeln, jeweils mit
+HQ-Sieg und Grabenherrschaft, beiden Seiten und allen drei Stufen.
+Jeder Startwert liefert 24 gleich gewichtete Partien. Nur die gewertete
+Seite wechselt den Planer. Ein Remis zählt nicht als Sieg. Die Ergebnisse
+je Stufe und für die einzelnen Kombinationen zeigen, wo die Gesamtquote
+Schwächen verdeckt.
+
+Das große Gegnernetz gewann im letzten Standardvergleich 480 von 960
+Partien. In den 480 HQ-Partien wich es bei keiner der 34.688 Entscheidungen
+von der klassischen Zielwahl ab. Die [Modellschnittstelle](../Core/TargetChoice.cs)
+bietet freien Trupps erreichbare Gebiete und Abwarten an. Über die erste
+Kaserne, die Zugstärke und den Angriff auf das HQ entscheiden weiterhin
+der [Computergegner](../Core/BattlePlanner.cs) und die [Strategie](../Core/Strategy.cs).
+
+### Eröffnungen unter Standardregeln
+
+Im lokalen Versuch auf Apple Silicon gewann der Versuchsgegner **2.280
+von 2.400 Partien (95,0 %)**. Die klassische Referenz gewann 1.200.
+Auf denselben Startwerten verwandelte die Auswahl 1.090 Niederlagen
+in Siege und verlor zehn zuvor gewonnene Partien. Es gab keine Remis.
+
+| Stufe gegen dieselbe Stufe | HQ | Grabenherrschaft | Beide Modi |
+| --- | ---: | ---: | ---: |
+| Leicht | 399/400 | 378/400 | 777/800 |
+| Normal | 389/400 | 379/400 | 768/800 |
+| Schwer | 343/400 | 392/400 | 735/800 |
+
+Die [24 Pläne und Ergebnisse](KI-Eroeffnungen.csv) zeigen die Grenzen
+des Mittelwerts. Auf Blau in Beaumont-Hamel stieg die Zahl der HQ-Siege
+auf Schwer von einem auf 55 je 100 Partien. Damit entfielen auf diese
+eine Kombination noch 45 der 120 Niederlagen.
+
+Die Auswahl verwendet Karte, Modus, eigene Seite und eigene Stufe.
+Sie kennt weder den Startwert noch verdeckte Informationen. Der Plan
+bestimmt die ersten beiden Kaufentscheidungen und in einem Fall auch
+den Zeitpunkt des HQ-Vorstoßes.
+
+1. Beim ersten regulären Kauftermin baut die KI eine Kaserne. Sie
+   sortiert die zulässigen Standorte wie in `BattlePlanner.Purchase`
+   nach Abstand zum Bauziel und dann zum eigenen HQ. A, B und C
+   bezeichnen die Zonen in Kartenreihenfolge. HQ steht für die eigene
+   Basis. Die Kaserne muss außerhalb der Zonen stehen.
+2. Bis die Kaserne bereit ist, wartet die KI mit weiteren Käufen.
+   Beim nächsten Kauftermin bestellt sie den ersten Zug als Ganzes.
+   Ausbildungszeiten, Kosten und verfügbare Mittel bleiben gleich.
+   Danach übernimmt wieder die klassische Einkaufsplanung.
+3. Bei „sofort“ entfällt für Zugkämpfer die Wartezeit bis zum ersten
+   eigenen Gebiet oder bis Sekunde 90. Die freien Trupps erhalten nach
+   der Heimverteidigung zuerst Aufträge gegen das HQ. Bei Bauziel
+   „klassisch“ bleibt der gesamte Plan unverändert.
+
+Die Vorauswahl verglich einschließlich der klassischen Planung 22
+HQ- und 16 Grabenvarianten auf zwölf Trainingsstarts ab 650000.
+Je Kombination spielten die vier erfolgreichsten Pläne auf 24 weiteren
+Trainingsstarts ab 651000. Die Summe der Siege aus beiden Reihen
+bestimmte den Plan. Die beiden Vorversuche mit sechs gemeinsamen
+Validierungsstarts ab 893016 zählten dabei nicht mit.
+
+Die Gegenprobe verwendete erst nach Festlegung der Pläne 100 neue
+Startwerte von 895016 bis 895997 mit Rest 16 oder 17 bei Division
+durch 20. Das 95-%-Intervall der Siegquote reicht von 94,17 bis 95,79 %
+(10.000 Bootstrap-Stichproben über vollständige Startwerte, Zufallsstart
+426). Eine Kontrolle mit 96 bekannten klassischen Partien reproduzierte
+Ausgang und Endzeitpunkt in allen Fällen.
+
+### Eröffnungen mit Zusatzregeln
+
+Die unveränderten Standardpläne gewannen in einer ersten Gegenprobe
+840 von 960 Partien (40 Startwerte ab 896016). In sechs Kombinationen
+blieben sie unter 32 Siegen aus 40 Partien. Für diese Kombinationen
+wurden die Eröffnungen je Regelvariante auf 16 Trainingsstarts ab
+652000, 652020 bzw. 652040 verglichen. Nur bei mehr Siegen erhielt ein neuer
+Plan den Vorzug. Die KI kann die gewählten Regeln bereits
+vor dem ersten Befehl sehen.
+
+Die Tabelle zeigt die Änderungen gegenüber der [Standardauswahl](KI-Eroeffnungen.csv).
+Jede Spalte verwendet MG-Sektoren. Die Zellen geben Bauziel und ersten
+Zug an. I steht für Infanterie und F für Flammenwerfer. „Sofort“ bedeutet
+den oben beschriebenen frühen HQ-Vorstoß. Ein Strich behält den Standardplan bei.
+
+| Ort, Modus, Seite und Stufe | Nur MG-Sektoren | Mit schwachem Wetter | Mit Durchgängen |
+| --- | --- | --- | --- |
+| Beaumont-Hamel, HQ, Blau, Normal | HQ, 3 I und 3 F | HQ, 6 F | – |
+| Beaumont-Hamel, HQ, Blau, Schwer | HQ, 6 F | HQ, 6 F | – |
+| Beaumont-Hamel, HQ, Gold, Normal | B, 6 F | – | B, 6 F |
+| Pozières, HQ, Blau, Schwer | B, 12 I, sofort | B, 12 I, sofort | B, 12 I, sofort |
+| Pozières, HQ, Gold, Normal | HQ, 12 I | B, 12 I, sofort | – |
+| Pozières, Graben, Gold, Normal | – | A, 12 I | A, 12 I |
+
+Die zweite Gegenprobe verwendete 60 neue Validierungsstarts ab
+897016 mit beiden Seiten. Die Varianten wechselten wie im
+[gemischten Vergleich](#vergleich-mit-dem-vorgänger). Pro Kombination
+entfielen 20 Partien auf jede Variante. In den 18 Kombinationen mit
+unveränderter Auswahl wurde jedes Ergebnis für beide Pläne gewertet.
+
+| Siege je 480 Partien | Klassisch | Standardplan | An Regeln angepasst |
+| --- | ---: | ---: | ---: |
+| Nur MG-Sektoren | 240 | 433 | 447 |
+| Mit schwachem Wetter | 240 | 392 | 448 |
+| Mit Durchgängen | 240 | 435 | 452 |
+
+Die angepassten Pläne gewannen **1.347 von 1.440 Partien (93,54 %)**.
+Das 95-%-Intervall beträgt 92,36 bis 94,65 %. Gegen denselben klassischen
+Gegner gewannen sie 87 Partien mehr als die Standardpläne. Der Zuwachs
+beträgt 6,04 Prozentpunkte (gepaartes 95-%-Intervall von 4,86 bis 7,29).
+Auf Leicht gab es 456 Siege, auf Normal 447 und auf Schwer 444 aus
+jeweils 480 Partien.
+
+### Grenzen des Versuchs
+
+Die Pläne sind auf einen festen Gegner zugeschnitten. Die Messung
+zeigt, was sich mit dessen bekannten Eröffnungen erreichen lässt.
+Sie prüft weder die Spielstärke gegen Menschen noch die Abstufung
+der neuen Pläne untereinander. Für eine Übernahme ins Spiel sollten
+besonders die wiederholten Eröffnungen mit sechs Flammenwerfertrupps
+gegen wechselnde Gegner geprüft werden. Der Spielkern bleibt unverändert.
+Die lokalen Versuchsprogramme, Startwerte und Einzelergebnisse liegen
+unter `build/ki-siegziel-3b04e82/`.
+
 ## Eine Serie planen und fortsetzen
 
 Der folgende Befehl zeigt die Aufteilung der 100.000 abgeschlossenen
