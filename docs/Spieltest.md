@@ -1,5 +1,51 @@
 # Spieltests am Mac
 
+## Serre · Wege, Reserve und Rückkehrer
+
+**Erste freiwillige Bildprobe zu [#289](https://github.com/dr-dimitri/redoubt/issues/289).**
+Eine anonyme Antwort lautete „unklar“. Die Person sah zuerst den
+Angriffsplan, danach die frühere Wegübung und einen Bericht. Gefragt
+wurde nach dem riskanteren Weg und dem Grund für die nächste Aufstellung.
+Die gemeinsame Antwort lässt offen, woran es im Einzelnen lag.
+Die Aufnahmen hatten verschiedene Auflösungen und Ausgangslagen. Eine
+Gegenreaktion ließ sich mit diesen Standbildern nicht prüfen.
+
+Seitdem tragen die [Linien auf der Karte](Angriff/Plan.png) ihren Namen,
+die Ankunftszeit und die Zahl der gefährdeten Felder. Bei unterschiedlichen
+Risiken steht auch der Zeitpreis der Mulde im Plan. Der
+[Bericht](Angriff/Rueckblick.png) nennt die Zahl einsatzbereiter
+Trupps und die Grenze für das sofortige Eintreffen. Die Wirkung dieser
+Änderungen ist offen.
+
+**Gegenprobe am Spiel.** Freiwilligen mit gleichem Eingabegerät,
+Zoom, Seite, Stufe Normal und Wert 1916 zwei Durchgänge anbieten. Zwischen
+Personen abwechselnd mit der bisherigen und mit der neuen Fassung
+beginnen. In der bisherigen Fassung die Übungen Mulde, B · adaptiv und
+Zugbuch in Serre getrennt anbieten. In der neuen Fassung dieselben
+Entscheidungen unter [Angriffsplan](Spielhandbuch.md#angriffsplan-in-serre)
+und im Folgeeinsatz beobachten. Die Aufstellungen unterscheiden sich.
+Siege und absolute Spielzeiten eignen sich daher nicht als direktes
+Maß für den Spielspaß.
+
+Vorab die freiwillige lokale Aufzeichnung erklären. Dafür gibt es
+`--spieltest=<Ordner>`. Ohne Zustimmung bleibt die Option aus.
+Beim ersten Versuch keine Bedienelemente erklären. Festhalten, welche
+Strecke riskanter erscheint, woran die Person die Reaktion der Gegenseite
+erkennt und welche Trupps sie für den zweiten Einsatz erwartet. Danach
+eine Wiederholung anbieten, ohne dazu aufzufordern.
+
+| Beobachtung | Auswertung | Bisherige volle Spielproben |
+| --- | --- | --- |
+| Fehlbefehl | Absicht erfragen. Abgelehnte Zeitaufträge separat unter `RejectedPlans` prüfen. | offen |
+| Planwechsel | Geändertes Ziel oder Timing mit Anlass notieren. `PlanEdits` zählt Verschieben und Streichen. | offen |
+| Leerlauf | `LongestInputGap` in Viertelsekunden mit der Person besprechen. Beobachten und Abwarten können bewusst sein. | offen |
+| Freiwilliger Neustart | Selbst gewählte Fortsetzung von vorgegebener Testwiederholung trennen. `Restart` hilft beim Zuordnen. | offen |
+
+Es liegen keine vollständigen freiwilligen Durchgänge in beiden
+Reihenfolgen vor. Die [automatischen Vergleiche](Angriff.md) beantworten
+Fragen zum Spielablauf. Aus ihnen lässt sich keine persönliche
+Spielpräferenz ableiten.
+
 ## Verdun · Entscheidungen im letzten Drittel
 
 **Automatischer Vergleich für #251.** In den [acht Partien](Verdun-251.csv)

@@ -1,0 +1,20 @@
+BILDAUSGABE Windowed (3456, 2168)
+FELD Gefecht (0, 0), (3456, 1984), RGB 0,7363, Rand 0,1916, erstes Bild 0,5097
+FELD Fahrt (0, 0), (3456, 1984), RGB 0,7363, Rand 0,1916, erstes Bild 0,5097
+FELD Eingeklappt (0, 0), (3456, 1984), RGB 0,8277, Rand 0,4952, erstes Bild 0,6236
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,7363, Rand 0,1916, erstes Bild 0,5097
+FELD Nah (0, 0), (3456, 2144), RGB 0,5421, Rand 0,3911, erstes Bild 0,5422
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,6386, Rand 0,1040, erstes Bild 2,1008
+SPIELFELD OK
+BILDAUSGABE Windowed (3456, 2168)
+FRONT Verdun (3456, 2168), Graben C, 50 Trupps zu Beginn, bis 3 im Bild, 32 Schritte, Median 38,78 ms, P95 53,28 ms, P99 64,77 ms, P95 bei Simulationsschritt 69,29 ms, CPU 4,21 ms, Renderer 0,51 ms, GPU 33,46 ms, vollständig
+BILDAUSGABE Windowed (3456, 2168)
+FELD Gefecht (0, 0), (3456, 1984), RGB 0,7365, Rand 0,1964, erstes Bild 0,5089
+FELD Fahrt (0, 0), (3456, 1984), RGB 0,7365, Rand 0,1964, erstes Bild 0,5089
+FELD Eingeklappt (0, 0), (3456, 1984), RGB 0,8290, Rand 0,4952, erstes Bild 0,6247
+FELD Übersicht (0, 0), (3456, 1984), RGB 0,7365, Rand 0,1964, erstes Bild 0,5089
+FELD Nah (0, 0), (3456, 2144), RGB 0,9489, Rand 0,5991, erstes Bild 0,9491
+FELD Gedreht (0, 0), (3456, 1984), RGB 0,6408, Rand 0,1067, erstes Bild 2,1158
+SPIELFELD OK
+BILDAUSGABE Windowed (3456, 2168)
+FRONT Verdun (3456, 2168), Graben C, 50 Trupps zu Beginn, bis 2 im Bild, 32 Schritte, Median 39,75 ms, P95 48,45 ms, P99 57,40 ms, P95 bei Simulationsschritt 65,79 ms, CPU 3,77 ms, Renderer 0,52 ms, GPU 33,79 ms, vollständig
