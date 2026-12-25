@@ -340,7 +340,18 @@ Ein Doppelklick auf einen eigenen Trupp wählt seinen Zug.
 [OrderPlan.cs](../Core/OrderPlan.cs) hält Entwürfe und Folgeaufträge lokal
 in der Sitzung. Nur das Einzelspiel unterstützt diese Planung. Prüfe bei
 neuen Auftragsarten die Abschlussbedingung in `Busy` und die erneute
-Zielprüfung. Führe `dotnet run --project Checks -- --befehlsfolgen` sowie
+Zielprüfung. Für gemeinsame Wegpunkte zählen die verbliebenen Empfänger.
+Ermittle die Züge über ihre Identität, da ihre Nummer neu vergeben werden
+kann. Prüfe nach dem Wegfall des letzten Zugs auch bei einem persönlichen
+Marsch oder einer Verlegung, ob das Ziel noch zum Auftrag passt. Beim
+Warten auf frühere Befehle zählen für einen Zug nur Mitglieder, die
+den nächsten Auftrag antreten können. Für die Ausführung ermittelt
+`ExecuteStep` alle Mitglieder des Zugs unabhängig von der aktuellen Auswahl.
+Beim Rückzug ausgewählter Einheiten zählen nur Fußtrupps und Flugzeuge. Für einen
+Durchgang bindet die Planung den Pionier aus `Battle.PreviewPassage`.
+Nur bei erfolgreicher Zuweisung verliert er seine früheren Folgeziele.
+
+Führe `dotnet run --project Checks -- --befehlsfolgen`, `--pozieres` sowie
 `--headless -- --walzentest` für die Klickfolge beider Seiten aus.
 [CommandCheck.cs](../Game/CommandCheck.cs) prüft dabei gemischte Auswahlen,
 Zughalt, Einzelhalt und die Kasernenvorschau in den Gefechten sowie die
@@ -1139,6 +1150,14 @@ Ausführung bindet `Session` die Entscheidung an Zugidentität, Spitze,
 Ausgangspunkt und Weg. Die Marschregeln bleiben für Begleiter und neue
 Gefechtslagen zuständig. Feuer auf einen beobachteten Kontakt entfällt bei
 Zielverlust. Frei gewählte Feldziele erlauben weiterhin Feuer ohne Sicht.
+`Session.Edit` erwartet den aktuellen `Dispatch` aus `ScheduleFor` oder
+`Agenda`. Zwei Batterien können wertgleiche Feueraufträge haben. Im
+Entwurf eines Zeitauftrags kennzeichnet `Append` eine Verschiebung. `ApplyTimed`
+ersetzt den bisherigen Eintrag derselben Empfänger in der Vorschau und
+beim Bestätigen an Ort und Stelle. Angehängte Wegpunkte bleiben dahinter.
+Zum fälligen Zeitpunkt prüft `DispatchNow` den Marsch auch dann, wenn
+ein Mitglied des Zugs noch persönliche Folgeaufträge hat.
+
 `ReserveWatch` liest die eigene Beobachtung der verteidigenden Seite
 und die acht Sekunden lang gültigen Meldungen des Serre-Beobachters.
 Zwischenziele lesen ausschließlich den eigenen Lagebericht und öffentliche
@@ -2531,10 +2550,11 @@ der Spielkern. `SupportSector` und `Divert` übergeben den nullbasierten
 Abschnitt in `Value`. `Relieve` trägt die Zugnummer in `Value` und den
 Abschnitt in `Option`. `CancelRelief` beendet die Anforderung. Alle vier
 Befehle laufen über `Session.Submit` und werden außerhalb Verduns abgewiesen.
-Für die Befehlsaufzeichnung `RecordedBattle` gilt auf den Somme-Karten
-Regelversion 4. Das automatische Nachrücken der Sanitäter bei Feindkontakt
-würde die Wiedergabe früherer Verläufe verändern. Verdun hat keine
-Sanitäter und behält Regelversion 3.
+Neue Befehlsaufzeichnungen mit `RecordedBattle` verwenden für Verdun
+Regelversion 4 und für die Somme-Karten Regelversion 5. Für die jeweiligen
+Vorgänger 3 und 4 behält `LegacyRoutes` die bisherige Behandlung gemeinsamer
+Wegpunkte und gemischter Rückzüge bei, auch beim Fortsetzen und erneuten
+Speichern. Das Dateiformat der Aufzeichnungen bleibt bei Version 1.
 
 Die App nutzt für lange Einzelpartien einen eigenen direkten Zwischenstand
 in `user://Verdun/`. Partien mit ausgeschalteten Optionen behalten Format 1.

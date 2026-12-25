@@ -176,7 +176,7 @@ public sealed partial class Battle
                 OrderKind.Cover => "Keine freie Deckung erreichbar",
                 OrderKind.Hold => "Bodentrupp oder Stellung wählen",
                 OrderKind.Capture => "Kein freier Platz an der Kontrollzone",
-                _ => group.Any(p => p.Kind.Mobile()) ? "Kein Rückzugsweg frei" : "Rückzug nur für mobile Einheiten"
+                _ => group.Any(CanRetreat) ? "Kein Rückzugsweg frei" : NoRetreatUnit
             };
         string label = kind switch
         {

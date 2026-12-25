@@ -940,8 +940,10 @@ Kampagnensterne noch Bestzeiten des Übungshefts.
    und dann **Direkt**. Damit rückt die Reserve nach zehn Sekunden zu B.
    Die Zeiten zählen ab dem Fortsetzen der Partie. Über die Zeile **1/3**
    blätterst du durch die Empfänger. Wähle eine neue Startzeit und
-   **Auf Start verschieben** oder **Streichen**. **Zurück** oben nimmt
-   die letzte Änderung zurück. **Verwerfen** erhält den bisherigen Plan.
+   **Auf Start verschieben** oder **Streichen**. Der verschobene Auftrag
+   bleibt ausgewählt und behält alle angehängten Wegpunkte. Bei einzelnen
+   Feuerstößen zeigt die Zeile die Batterie an. **Zurück** oben nimmt die
+   letzte Änderung zurück. **Verwerfen** erhält den bisherigen Plan.
 4. Bestätige mit **Weiter** oder der **Leertaste**. Bei Sichtkontakt dürfen
    Trupps kämpfen oder Schutz suchen. Mit **F6** öffnest du die Planung
    wieder. Ein Gegenbefehl oder Rückzug kann einen Marsch aufheben.
@@ -1317,7 +1319,10 @@ einen Zeitauftrag. Für mehrere Ziele nacheinander nutze **Anhängen**.
 
 Auch bei laufender Spielzeit kannst du mit **Umschalt** Wegpunkte
 anhängen. Ein neuer direkter Befehl ersetzt die Folge seiner Empfänger.
-Ändert sich ein geplantes Ziel, kann der Auftrag entfallen.
+Gibst du nur einem Zug einen anderen Befehl, behalten die übrigen Trupps
+das gemeinsame Ziel. Ändert sich ein geplantes Ziel, kann der Auftrag
+entfallen. Läuft ein einzelner Trupp noch Patrouille, kann der übrige
+Zug seine Wegpunkte und Zeitaufträge trotzdem ausführen.
 
 ![Planung in der Kopfzeile mit zwei nummerierten Zielen](screenshots/spiel/taktische-pause.png)
 

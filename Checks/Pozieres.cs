@@ -48,6 +48,7 @@ internal static class PozieresChecks
             Pressure(side);
             RebuiltWire(side);
             Passages(side);
+            PassageOrders(side);
         }
         Network();
         Console.WriteLine("POZIÈRES OK · Beschuss, Wetter, Einrichtungen, Sektoren, Pioniere und Duell");
@@ -497,6 +498,44 @@ internal static class PozieresChecks
         direct.Order(side,[gun.Id],OrderKind.Barrage,point:wire);
         Step(direct,7);
         Check(direct.Observe(side).Board.Open(wire) && Get(direct,worker).Assignment==null,"Artillerie beendet Arbeit");
+    }
+
+    private static void PassageOrders(Side side)
+    {
+        foreach (bool planning in new[]{false,true})
+        {
+            var game=Field(new(Passages:true));
+            int near=Add(game,side,Kind.Pioneer,new(39,21)).Id;
+            int far=Add(game,side,Kind.Pioneer,new(42,20)).Id;
+            int foot=Add(game,side,Kind.Infantry,new(43,20)).Id;
+            var session=new Session(()=>game,side,Difficulty.Normal);
+            var site=Map.Sites.Wire;
+            Cell goal=new(39,23);
+            int[] ids=[far,near,foot];
+            session.Order(ids,OrderKind.Advance,point:goal,append:true);
+            if (planning) session.BeginPlan();
+            var command=new PlayerCommand(PlayerAction.OpenPassage,Units:ids,Point:site);
+            session.Select([near],false);
+            Check(session.Submit(command)==null,"Gemischter Auftrag für einen Durchgang");
+            if (planning)
+            {
+                Check(session.Waypoints.SequenceEqual([site]),"Vorschau ersetzt nur den Weg des arbeitenden Pioniers");
+                session.UndoDraft();
+                Check(session.Waypoints.SequenceEqual([goal]),"Rücknahme stellt das Marschziel wieder her");
+                session.Submit(command);
+                session.Select([foot],false);
+                session.FinishPlan(true);
+            }
+            session.Select([near],false);
+            Check(!session.Waypoints.Any() && session.View.Own.Single(p=>p.Id==near).Assignment is PassageWork,
+                "Der beauftragte Pionier hat sein früheres Folgeziel abgelegt");
+            foreach (int id in new[]{far,foot})
+            {
+                session.Select([id],false);
+                Check(session.Submit(command)!=null && session.Waypoints.SequenceEqual([goal]),
+                    "Doppelauftrag abgewiesen, übrige Folgeziele bleiben erhalten");
+            }
+        }
     }
 
     private static void Network()

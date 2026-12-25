@@ -44,6 +44,22 @@ public partial class Lobby
                 await Frame();
                 Press(Key.Enter);
                 Require(s.Planning && s.Player==army && s.Match.Map==Battle.AttackGround,"Angriff in Pause");
+                var behind=s.View.Board.Cells().Select(active.Screen).First(p=>
+                    active.AttackBox.Grow(-16).HasPoint(p) && active.FieldArea.HasPoint(p));
+                PointOrder(behind);
+                Click(behind,MouseButton.Right);
+                Click(behind,ctrl:true);
+                Require(s.DraftCount==0 && active.PointerOrder==null,"Keine Kartenbefehle durch das Planfenster");
+                var free=ClearFields(active,s.View.Members(1).First())
+                    .Select(active.Screen).First(p=>!active.AttackBox.HasPoint(p));
+                Click(free,shift:true);
+                Click(free,shift:true,twice:true);
+                Require(s.DraftCount==0,"Umschalt-Doppelklick wählt nur das Planziel");
+                Press(Key.F6);
+                Press(Key.M);
+                Press(Key.F6);
+                PointOrder(free);
+                Require(active.PointerOrder!=null,"F6 beendet die vorherige Zielwahl");
                 await Picture("Plan");
                 void Tap(int x,int y) => Click(active.AttackBox.Position+new Vector2(x,y));
                 Tap(47,188);
@@ -54,6 +70,14 @@ public partial class Lobby
                 Tap(53,155);
                 Require(s.Agenda is [{Sheltered:true},{Rolling:true},{Number:2}],"Drei Zeitaufträge");
                 await Picture("Befehle");
+                Tap(309,110);
+                Tap(55,389);
+                Require(s.Agenda is [{Rolling:true},{Number:2},{Number:1}],"Zug 1 nach hinten verschieben");
+                Tap(201,389);
+                Require(s.Agenda is [{Rolling:true},{Number:2}],"Streichen bleibt beim verschobenen Zug");
+                Click(active.PlanControl(1));
+                Click(active.PlanControl(1));
+                Require(s.Agenda is [{Number:1,Due:0},{Rolling:true},{Number:2}],"Zeitänderungen zurücknehmen");
                 Tap(307,388);
                 Require(!s.Planning && !s.Match.Paused,"Plan starten");
                 for (int i=0;i<1201 && !s.Ended;i++)

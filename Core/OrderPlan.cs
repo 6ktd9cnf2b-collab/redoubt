@@ -9,12 +9,15 @@ public sealed partial class Session
     {
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Dispatch? Timed { get; init; }
-        public IEnumerable<int> Recipients(BattleView view) => Command.Ids.Concat(
+        public IEnumerable<int> Recipients(BattleView view,bool freeMembersOnly=false) => Command.Ids.Concat(
             view.Platoons.Where(g=>Formations.Contains(g.Identity))
-                .SelectMany(g=>view.Members(g.Number).Select(p=>p.Id)));
+                .SelectMany(g=>view.Members(g.Number)).Where(p=>!freeMembersOnly || p.CanStartMission)
+                .Select(p=>p.Id));
     }
     private readonly List<StepOrder> drafts=[];
     private readonly List<StepOrder> followups=[];
+    // RecordedBattle must replay the original orders even after a recipient was lost.
+    internal bool LegacyRoutes { get; init; }
     public bool Planning { get; private set; }
     public int DraftCount => drafts.Count;
     public string? PlanFeedback { get; private set; }
@@ -37,16 +40,19 @@ public sealed partial class Session
         foreach (var step in drafts)
         {
             var command=step.Command;
-            if (command.Action==PlayerAction.CeaseFire)
+            if (step.Timed!=null)
+                ApplyTimed(route,view,step);
+            else if (command.Action==PlayerAction.CeaseFire)
                 RemoveFire(route,view.Side,command.Value==0 ? null : command.Ids.ToHashSet());
             else if (command.Action==PlayerAction.Retreat)
                 TrimSteps(route,view,RetreatTargets(view),RetreatFormations(view));
             else if (command.Action is PlayerAction.Defend or PlayerAction.Relieve)
                 TrimSteps(route,view,[],view.Platoons.Where(g=>g.Number==command.Value).Select(g=>g.Identity));
-            else if (command.Action is PlayerAction.Target or PlayerAction.Order or PlayerAction.Assist or PlayerAction.Rejoin)
+            else if (command.Action is PlayerAction.Target or PlayerAction.Order or PlayerAction.Assist or
+                PlayerAction.Rejoin or PlayerAction.OpenPassage)
             {
                 if (!step.Append) TrimSteps(route,view,command.Ids,step.Formations);
-                if (step.Timed?.Cancelled!=true) route.Add(step);
+                route.Add(step);
             }
         }
         return route;
@@ -96,11 +102,7 @@ public sealed partial class Session
                 d.Name+(d.Cancelled ? " gestrichen" : $" +{(d.Due-Match.Tick)/(double)Battle.TicksPerSecond:0.##} s → {d.Goal}") : "Befehl")));
         if (apply)
             foreach (var step in drafts)
-                if (step.Timed!=null)
-                {
-                    ReplaceSteps(step.Command.Ids,step.Formations);
-                    if (!step.Timed.Cancelled) followups.Add(step);
-                }
+                if (step.Timed!=null) ApplyTimed(followups,View,step);
                 else if (step.Append) followups.Add(step);
                 else ExecuteStep(step);
         drafts.Clear();
@@ -127,6 +129,16 @@ public sealed partial class Session
         // selection happens to include an entire platoon.
         if (command.Action==PlayerAction.Assist)
             ids.IntersectWith(view.Own.Where(p=>p.Kind==(Kind)command.Value).Select(p=>p.Id));
+        else if (command.Action==PlayerAction.OpenPassage)
+        {
+            if (Battle.PreviewPassage(view,ids,command.Point!.Value) is not {} work) return Battle.NoPassage;
+            ids=[work.Crew];
+        }
+        else if (!LegacyRoutes && command.Action==PlayerAction.Order && (OrderKind)command.Value==OrderKind.Retreat)
+        {
+            ids.IntersectWith(view.Own.Where(Battle.CanRetreat).Select(p=>p.Id));
+            if (ids.Count==0) return Battle.NoRetreatUnit;
+        }
         var formations=command.Action is PlayerAction.Target or PlayerAction.Order ?
             Battle.CompletePlatoons(view,ids) : [];
         foreach (var group in formations) ids.ExceptWith(view.Members(group.Number).Select(p=>p.Id));
@@ -210,10 +222,13 @@ public sealed partial class Session
         foreach (var step in followups.ToArray())
         {
             var view=Match.Observe(step.Side);
-            var ids=step.Recipients(view).ToArray();
+            // A personal assignment keeps that squad out of a platoon move.
+            // Its own queue must not hold up the remaining members.
+            var ids=step.Recipients(view,freeMembersOnly:!LegacyRoutes).ToArray();
             bool waiting=ids.Any(taken.Contains);
             taken.UnionWith(ids);
-            if (waiting) continue;
+            // DispatchNow checks the guide and the route at the deadline.
+            if (waiting && step.Timed==null) continue;
             if (step.Timed is {} order)
             {
                 if (order.Due>view.Tick) continue;
@@ -222,7 +237,13 @@ public sealed partial class Session
                 issuer.DispatchNow(step);
                 continue;
             }
-            if (step.Formations.All(id=>view.Platoons.Any(g=>g.Identity==id)) && Busy(view,step)) continue;
+            if (LegacyRoutes && step.Formations.Any(id=>!view.Platoons.Any(g=>g.Identity==id)))
+            {
+                followups.Remove(step);
+                Feedback("Auftrag entfällt · Einheit oder Zug ausgefallen");
+                continue;
+            }
+            if (Busy(view,step)) continue;
             followups.Remove(step);
             if (step.Side==Player) ExecuteStep(step);
             else
@@ -240,14 +261,21 @@ public sealed partial class Session
         var view=View;
         var command=step.Command;
         var ids=view.CompleteBatteries(step.Recipients(view).Where(id=>view.Own.Any(p=>p.Id==id)));
-        if (step.Formations.Any(id=>!view.Platoons.Any(g=>g.Identity==id)) ||
-            command.Ids.Length>0 && ids.Count==0)
+        if (ids.Count==0 && (command.Ids.Length>0 || step.Formations.Length>0))
         {
             Feedback("Auftrag entfällt · Einheit oder Zug ausgefallen");
             return;
         }
-        if (step.Intent!=null && command.Point is Cell at &&
-            (view.PlanCommand(ids,at,command.Value==1).Action!=step.Intent ||
+        var intent=step.Intent;
+        if (!LegacyRoutes && intent is TargetAction.Position or TargetAction.Move &&
+            !view.Platoons.Any(g=>step.Formations.Contains(g.Identity)))
+        {
+            // The same ground waypoint is a personal move once the last
+            // formation is gone. Still reject a new contact or occupied site.
+            intent=view.Own.Any(p=>ids.Contains(p.Id) && !p.Kind.Artillery()) ? TargetAction.Move : TargetAction.Relocate;
+        }
+        if (intent!=null && command.Point is Cell at &&
+            (view.PlanCommand(ids,at,command.Value==1).Action!=intent ||
              step.Contact is int contact && !view.Contacts.Any(p=>p.Id==contact && p.Occupies(at))))
         {
             Feedback("Ziel geändert · Auftrag entfällt");
