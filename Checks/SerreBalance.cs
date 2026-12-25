@@ -1,6 +1,13 @@
 using System.Reflection;
 using Redoubt;
 
+// Keep the build stamp here so serre.py can still compile this file alone.
+internal static class CheckBuild
+{
+    internal static readonly string Revision=typeof(Battle).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[^1];
+}
+
 // This runner also compiles against the pre-adaptation Core. Only Play's
 // observer records the computer's orders. Player scripts receive its public
 // opponent view through Session, never the computer's orders or sightings.
@@ -9,8 +16,6 @@ internal static class SerreBalance
     private static readonly CampaignMission Stage=CampaignMission.All.Single(m=>m.Id==Chapter.Serre);
     // Pinned versions before #221 commanded each column through one additional officer.
     private static readonly bool Officers=Enum.IsDefined(typeof(Kind),"Officer");
-    private static readonly string Revision=typeof(Battle).Assembly
-        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[^1];
     private record Trial(int Seed,Side Side,Difficulty Level,string Plan,int Interval);
 
     internal static void Run(string series,Func<Platoon,int> key)
@@ -138,7 +143,7 @@ internal static class SerreBalance
         }
         if (!view.Finished) throw new InvalidOperationException($"Offene Partie · {trial}");
         int losses=start.Count-view.Own.Count(p=>start.Contains(p.Id));
-        return $"{Revision},{trial.Seed},{player},{trial.Level},{trial.Plan},{trial.Interval},"+
+        return $"{CheckBuild.Revision},{trial.Seed},{player},{trial.Level},{trial.Plan},{trial.Interval},"+
             $"{(view.Outcome=="Sieg" ? 1 : 0)},{game.Campaign!.Stars},{view.Tick},{losses},{changed},{returns},{exposed},"+
             $"{string.Join(' ',orders)},{string.Join(' ',log)},{string.Join(' ',control)},{entered},{opponentEntered}";
     }

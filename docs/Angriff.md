@@ -9,6 +9,11 @@ Startwert 1916 auf Normal. Die [Anleitung](Spielhandbuch.md#angriffsplan-in-serr
 beschreibt einen eigenen Versuch, der [Spieltest](Spieltest.md#serre--wege-reserve-und-rückkehrer)
 die freiwillige Rückmeldung.
 
+Der [Vergleich für #303](Angriff/Vielfalt.md) ändert jeweils eine
+Entscheidung bei gleicher Ausgangslage. Er trennt die Übung von der
+Kampagne und prüft außerdem, welche Befehle in ruhigen Phasen von
+Verdun möglich waren.
+
 ![Wegvergleich in Serre](Angriff/Plan.png)
 
 ## Warnungen unter Zeitdruck
