@@ -46,6 +46,22 @@ def feedback(game, arm, role):
     return (.1 if role == "opponent" else .2) * terms.get(arm, 0.)
 
 
+def objective(game, role):
+    """Bounded terminal reward. A win always outweighs the secondary objectives."""
+    result = game["Result"]
+    b, f = result["Behaviour"], game["Feedback"]
+    free = max(1, b["FreeTicks"])
+    idle = b["IdleTicks"] / free
+    if role == "opponent":
+        return .90*result["Reward"] + .06*min(1., b["Reached"]/5) - .04*idle
+    # During exploration avoidable changes are frequent. A hard cutoff
+    # would give almost every game the same penalty. Timely changes are free.
+    avoidable = f["Avoidable"] / (f["Avoidable"] + .05*free)
+    stuck = min(1., 100*f["Stuck"]/max(1, f["Choices"]))
+    return (.75*result["Reward"] + .07*min(1., b["Reached"]/20)
+            - .09*idle - .07*avoidable - .02*stuck)
+
+
 class Study:
     def __init__(self, role, arm="history", phase="validation", parent=None, archive=None, best=None, weak=()):
         self.role, self.arm, self.phase = role, arm, phase
@@ -88,8 +104,11 @@ class Study:
             elif (j["Delegated"] != (self.role == "delegated") or j["Model"] != "current"
                   or j["Rival"] == "current" or not 100000 <= j["Seed"] < 300000):
                 raise ValueError("Falsche Trainingsrolle oder Paarung.")
-            g["Adjustment"] = feedback(g, self.arm, self.role)
-            if self.phase != "pilot" and self.role == "delegated":
+            if self.phase == "mixed":
+                g["Adjustment"] = objective(g, self.role) - g["Result"]["Reward"]
+            else:
+                g["Adjustment"] = feedback(g, self.arm, self.role)
+            if self.phase not in ("pilot", "mixed") and self.role == "delegated":
                 # The single-factor trials above isolate each signal. The main
                 # autonomy objective also values continuity and prompt recovery.
                 g["Adjustment"] += sum(feedback(g, term, self.role) for term in
@@ -97,6 +116,8 @@ class Study:
             g["Weight"] = 2 if not j["Lesson"] and group(j) in self.weak else 1
 
     def execute(self, args):
+        if self.phase == "mixed" and args.transport != "binary":
+            raise ValueError("Die rollenbezogenen Lernziele erfordern den Binärtrainer.")
         args.study = True
         args.deep = self.arm in ("deep", "tactical-deep")
         args.design = dict(Role=self.role, Arm=self.arm, Phase=self.phase, Weak=self.weak,
@@ -122,7 +143,10 @@ def train_args(out, role, arm, phase, games, seed):
             "--random-seed", "426" if role == "opponent" else "427"]
     if arm in LESSONS:
         args += ["--exercises", arm]
-    return options(args)
+    parsed = options(args)
+    if phase == "mixed":
+        parsed.variants = [0, 1, 0, 2, 0, 3]
+    return parsed
 
 
 def fixtures(out, role, subset, count, model=None, rival=None, lesson=None, version=2):

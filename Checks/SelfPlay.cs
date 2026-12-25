@@ -14,7 +14,8 @@ internal static class SelfPlay
     private static readonly JsonSerializerOptions json=new() { Converters={new JsonStringEnumConverter()} };
     private sealed record Job(int Pair,Side Side,int Seed,int PolicySeed,int Map,bool Trenches,
         Difficulty Profile,Difficulty RivalProfile,bool Delegated,string Model,string Rival,bool Explore,
-        SampleSet Set,string? Lesson,int Version,bool Unbound,bool NoOpponent);
+        SampleSet Set,string? Lesson,int Version,bool Unbound,bool NoOpponent,
+        [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] int Variant=0);
 
     private sealed record Block(Job[] Games,Dictionary<string,Network> Models,int Workers,
         int MaxTicks,long BytesPerGame,int MemoryMiB,string Directory=".",bool LongFirst=false,bool Binary=false,
@@ -95,13 +96,22 @@ internal static class SelfPlay
     }
 
     // Extra audit counters never cross the boundary to a player or model.
-    internal sealed class Feedback
+    internal sealed class Feedback(bool tactical=false)
     {
+        private static readonly int suppressed=TargetChoice.Features.IndexOf("suppressed");
+        private static readonly int pioneer=TargetChoice.Features.IndexOf("pioneer");
+        private static readonly int active=TargetChoice.Features.IndexOf("pioneer_active");
         public int Avoidable { get; private set; }
         public int Timely { get; private set; }
         public int Stuck { get; private set; }
         public int LongIdle { get; private set; }
         public int Choices { get; private set; }
+        [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+        public int? Suppressed { get; private set; } = tactical ? 0 : null;
+        [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+        public int? Pioneer { get; private set; } = tactical ? 0 : null;
+        [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+        public int? PioneerActive { get; private set; } = tactical ? 0 : null;
         private readonly Dictionary<int,(int Tick,int Duration)> idle=[];
 
         public void Idle(int id,int tick)
@@ -115,6 +125,13 @@ internal static class SelfPlay
         {
             Choices++;
             var next=choice.Options[selected];
+            // These inputs describe the acting squad and are identical across options.
+            if (tactical)
+            {
+                if (next.Input[suppressed]>0) Suppressed++;
+                if (next.Input[pioneer]>0) Pioneer++;
+                if (next.Input[active]>0) PioneerActive++;
+            }
             foreach (var old in choice.Options)
             {
                 if (old.Input[18]==0) continue; // same_zone
@@ -305,6 +322,8 @@ internal static class SelfPlay
         {
             if (job.Explore && job.Set!=SampleSet.Training)
                 throw new ArgumentException("Exploration nur im Training.");
+            if (job.Variant is <0 or >3 || job.Variant!=0 && job.Lesson!=null)
+                throw new ArgumentException("Ungültige Variante der Trainingspartie.");
             Session? exercise=null;
             if (job.Lesson!=null)
             {
@@ -321,13 +340,16 @@ internal static class SelfPlay
                 throw new ArgumentException("Reservierter Startwert oder falsche Teilmenge.");
 
             var match=exercise?.Match ?? new Battle((job.Trenches ? Somme.TrenchMaps : Somme.Maps)[job.Map],job.Seed);
+            if (job.Variant!=0)
+                match.Configure(new(Sectors:true,Passages:job.Variant==3,
+                    Weather:job.Variant==2 && !job.Delegated ? Intensity.Low : Intensity.Off));
             var writing=Stopwatch.GetTimestamp();
             using var file=new FileStream(Path.Combine(block.Directory,path),FileMode.CreateNew,FileAccess.Write);
             using var gzip=block.Binary ? null : new GZipStream(file,CompressionLevel.Fastest,true);
             Stream log=gzip ?? (Stream)file;
             if (block.Binary) log.Write("RDB1"u8);
             using var decisions=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-            Feedback? feedback=block.Study ? new() : null;
+            Feedback? feedback=block.Study ? new(job.Variant!=0) : null;
             var trace=new Trace(block,job,log,file,decisions,feedback) { WriteMs=Stopwatch.GetElapsedTime(writing).TotalMilliseconds };
             match.RecordTarget=trace.Record;
             if (job.Model!="classic") match.SetTargetEvaluator(job.Side,trace.Evaluate);
@@ -343,7 +365,7 @@ internal static class SelfPlay
                 {
                     if (job.Delegated)
                     {
-                        League.PlayerOpening(match,job.Side);
+                        League.PlayerOpening(match,job.Side,pioneers:job.Variant>=2);
                         BattlePlanner.Play(match,job.Side.Other(),job.RivalProfile);
                     }
                     else

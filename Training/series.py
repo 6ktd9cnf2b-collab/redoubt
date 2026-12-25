@@ -122,7 +122,11 @@ def pair(args, index, generation, extra=None):
     lesson = extra or args.lesson
     train = args.command == "train"
     model = "current" if train or args.model else "classic"
+    variants = getattr(args, "variants", None)
+    variant = 0
     if lesson:
+        if variants:
+            raise ValueError("Keine Varianten bei Übungen.")
         role = "delegated"
         map_id = -1
         mode = "HQ" if lesson == "umweg" else "Graben"
@@ -141,6 +145,9 @@ def pair(args, index, generation, extra=None):
                  for site, mode, role in itertools.product(args.maps, args.modes, args.roles)
                  for profile in ([args.rival_profile] if role == "delegated" and args.rival_profile else args.profiles)]
         group, case = divmod(index, len(cases))
+        # Keep each side pair together. Rotate after both opening parities.
+        if variants:
+            variant = variants[(case + group//2) % len(variants)]
         site, mode, role, profile = cases[case]
         map_id = args.maps_catalog.index(site)
         # Rotate the parity of openings across the board, then reverse for
@@ -166,7 +173,7 @@ def pair(args, index, generation, extra=None):
                    Delegated=role == "delegated", Model=model, Rival=rival, Explore=train, Set=args.subset,
                    Lesson=lesson, Version=args.version if lesson else 0,
                    Unbound=lesson == "infanteriemassenangriff",
-                   NoOpponent=lesson == "umweg" or args.no_opponent)
+                   NoOpponent=lesson == "umweg" or args.no_opponent, **({"Variant": variant} if variant else {}))
 
 
 def series(args, generation, cursor, needed, stage, networks, remaining, failure, worker, pairing=None):

@@ -85,7 +85,8 @@ internal static class League
     }
 
     // Same player-managed economy for both the autonomous and directed series.
-    internal static void PlayerOpening(Battle match, Side side, Autonomy level = Autonomy.Independent)
+    internal static void PlayerOpening(Battle match, Side side, Autonomy level = Autonomy.Independent,
+        bool pioneers=false)
     {
         if (match.Tick==0)
         {
@@ -107,7 +108,8 @@ internal static class League
             return;
         var post = match.Observe(side).Own.Single(p=>p.Kind==Kind.Barracks);
         foreach (var kind in new[] { Kind.Sniper,Kind.Flame })
-            if (match.PlanPlatoon(side,post.Id,new([..Enumerable.Repeat(Kind.Infantry,5),
+            if (match.PlanPlatoon(side,post.Id,new([..Enumerable.Repeat(Kind.Infantry,4),
+                pioneers ? Kind.Pioneer : Kind.Infantry,
                 ..Enumerable.Repeat(kind,3)])) is string error)
                 throw new InvalidOperationException(error);
     }

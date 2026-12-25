@@ -8,7 +8,7 @@ from unittest.mock import patch
 import targets
 from exam import RUNS, fingerprint, report
 from series import pair, save, seed_at
-from study import LESSONS, PHASES, ROLES, TRIALS, Study, checked, fixtures, group, read, train_args
+from study import LESSONS, PHASES, ROLES, TRIALS, Study, checked, fixtures, group, objective, read, train_args
 from validation import Guarded, losses, seal, validation_args
 
 
@@ -52,6 +52,41 @@ class StudyTests(unittest.TestCase):
                 opponents[a["Map"], a["Trenches"], a["Profile"]].add(a["Rival"])
             self.assertEqual(len(opponents), 12)
             self.assertTrue(all(v == {"mirror", "classic", "archive", "best"} for v in opponents.values()))
+
+    def test_mixed_training(self):
+        for role in ROLES:
+            plan = Study(role, targets.SMALL, "mixed")
+            args = train_args(self.root, role, plan.arm, plan.phase, 10000, 120000)
+            cases = collections.defaultdict(collections.Counter)
+            total = collections.Counter()
+            for i in range(5000):
+                a, b = plan.pairing(args, i, i//16)
+                self.assertEqual(dict(a, Side="Gold", PolicySeed=b["PolicySeed"]), b)
+                v = a.get("Variant", 0)
+                total[v] += 2
+                cases[group(a), v][a["Rival"], a["Seed"] % 2] += 1
+            self.assertEqual(total[0], 5000)
+            self.assertEqual(sorted(total.values()), [1666, 1666, 1668, 5000])
+            self.assertEqual(len(cases), 48)
+            for c in cases.values():
+                self.assertEqual({r for r, _ in c}, {"mirror", "classic"})
+                self.assertEqual({e for _, e in c}, {0, 1})
+
+    def test_objectives(self):
+        def score(role, reward=1, idle=0, reached=3, avoidable=0, stuck=0, timely=0):
+            behaviour = dict(FreeTicks=1000, IdleTicks=idle, Reached=reached)
+            feedback = dict(Choices=200, Avoidable=avoidable, Stuck=stuck, Timely=timely)
+            return objective(dict(Result=dict(Reward=reward, Behaviour=behaviour), Feedback=feedback), role)
+
+        for role in ROLES:
+            self.assertLess(score(role, idle=1), score(role))
+            self.assertLess(score(role), score(role, reached=4))
+            self.assertEqual(score(role, timely=10), score(role))
+            self.assertLessEqual(score(role, reached=100), 1)
+            self.assertGreaterEqual(score(role, -1, 1000, 0, 200, 200), -1)
+            self.assertGreater(score(role, 1, 1000, 0, 200, 200), score(role, 0, reached=100))
+        self.assertLess(score("delegated", avoidable=85), score("delegated", avoidable=50))
+        self.assertLess(score("delegated", stuck=5), score("delegated"))
 
     def test_guard_validation(self):
         def jobs(start, n, weight=None):

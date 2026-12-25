@@ -289,11 +289,14 @@ internal static class TargetChecks
             At(post,"threats_goal")>0 && At(post,"mg_goal")==1 && At(post,"threatened_route")>0 &&
             At(post,"support_goal")==.25f && At(post,"allies_goal")==.25f && At(post,"targets_goal")>0,
             "Sichtbare Lage am Ziel und entlang des Weges");
-        var delayed=Read(view with
+        var audit=new SelfPlay.Feedback(tactical:true);
+        var delayedChoice=Read(view with
         {
             Own=[soldier with { GrenadeAt=view.Tick+1, FireAt=view.Tick+2 }],
             OwnPressure=new Dictionary<int,Suppression> { [8]=new(Suppression.Threshold,view.Tick,true,false) }
-        }).Options.Single(o=>o.Zone==1);
+        });
+        audit.Observe(delayedChoice,delayedChoice.Reference);
+        var delayed=delayedChoice.Options.Single(o=>o.Zone==1);
         Check(At(delayed,"grenade_ready")==0 && At(delayed,"shot_cooldown")==.5f &&
             At(delayed,"suppressed")==1 && At(delayed,"support_goal")==0,"Druck und Nachladen");
         var wait=choice.Options[^1];
@@ -304,11 +307,15 @@ internal static class TargetChecks
         foreach (var kind in new[]{Kind.Sniper,Kind.Flame,Kind.Pioneer})
         {
             var other=new Piece(8,side,kind,soldier.Cell,kind.Info().Health);
-            var option=Read(view with { Own=[other], Contacts=[] }).Options.Single(o=>o.Zone==1);
+            var specialist=Read(view with { Own=[other], Contacts=[] });
+            audit.Observe(specialist,specialist.Reference);
+            var option=specialist.Options.Single(o=>o.Zone==1);
             Check(At(option,kind.ToString().ToLowerInvariant())==1 && At(option,"grenade_ready")==0 &&
                 At(option,"pioneer_active")==(kind==Kind.Pioneer ? 1 : 0) && At(option,"support_goal")==0 &&
                 At(option,"threats_goal")==0 && At(option,"targets_goal")==0,"Spezialist ohne sichtbaren Gegner");
         }
+        Check(audit is { Choices:4, Suppressed:1, Pioneer:1, PioneerActive:1 },
+            $"Beschussdruck und Pioniere je Entscheidung für {side}");
     }
 
     private static void NearestPosts()
