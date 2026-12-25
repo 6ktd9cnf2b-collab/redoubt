@@ -34,7 +34,7 @@ internal static class RecordedChecks
     {
         var payload=System.Text.Json.Nodes.JsonNode.Parse(data.AsSpan(32))!;
         if (payload["Rules"]!.GetValue<int>()!=current) throw new Exception("Unerwartete Regelversion");
-        Invalid(WithRules(data,current-4));
+        Invalid(WithRules(data,current-5));
         Invalid(WithRules(data,current+1));
     }
 
@@ -69,7 +69,7 @@ internal static class RecordedChecks
         var goal=game.View.Map.Zones[0].Cell;
         game.Send(Edit.Append,new(PlayerAction.Order,(int)OrderKind.Advance,Units:ids,Point:goal));
         var data=game.SaveGame();
-        foreach (int rules in new[]{3,4,5,6})
+        foreach (int rules in new[]{3,4,5,6,7})
         {
             var run=RecordedBattle.Load(WithRules(data,rules));
             run.Step();
@@ -79,6 +79,25 @@ internal static class RecordedChecks
             var saved=run.SaveGame();
             if (!saved.SequenceEqual(WithRules(saved,rules))) throw new Exception("Regelversion beim Speichern geändert");
             Equal(run,RecordedBattle.Load(saved));
+        }
+    }
+
+    private static void UndoBlockedMarch(Side side)
+    {
+        var current=new RecordedBattle(RecordedBattle.Site.Verdun,side,Difficulty.Normal,1916);
+        var previous=RecordedBattle.Load(WithRules(current.SaveGame(),6));
+        foreach (var run in new[]{current,previous})
+        {
+            var ids=run.View.Members(1).Select(p=>p.Id).ToArray();
+            var goal=run.View.Map.Zones[2].Cell;
+            run.Send(Edit.BeginPlan);
+            run.Send(Edit.Command,new(PlayerAction.Order,(int)OrderKind.Advance,Units:ids,Point:goal));
+            run.Send(Edit.Command,new(PlayerAction.Order,(int)OrderKind.Advance,Units:ids,Point:run.View.Map.Base(side)));
+            run.Send(Edit.Undo);
+            run.Send(Edit.Apply);
+            if ((run.View.Platoons.Single(p=>p.Number==1).Order?.Goal==goal)!=(run==previous))
+                throw new Exception("Abgelehnter Marsch beim Rückgängigmachen");
+            Equal(run,RecordedBattle.Load(run.SaveGame()));
         }
     }
 
@@ -95,6 +114,7 @@ internal static class RecordedChecks
         foreach (var side in Enum.GetValues<Side>())
         {
             SharedRoute(side);
+            UndoBlockedMarch(side);
             MarchFromPosts(side);
             var original=new RecordedBattle(RecordedBattle.Site.Verdun,side,Difficulty.Normal,236);
             var view=original.View;
@@ -147,7 +167,7 @@ internal static class RecordedChecks
             }
             Equal(original,copy);
             byte[] data=original.SaveGame();
-            CheckRules(data,6);
+            CheckRules(data,7);
             Invalid(data[..^1]);
             data[^2]^=1;
             Invalid(data);
@@ -165,7 +185,8 @@ internal static class RecordedChecks
         old.Step();
         old.Send(Edit.Pause);
         var saved=old.SaveGame();
-        CheckRules(saved,7);
+        CheckRules(saved,8);
+        Equal(old,RecordedBattle.Load(WithRules(saved,7)));
         Equal(old,RecordedBattle.Load(WithRules(saved,6)));
         Equal(old,RecordedBattle.Load(WithRules(saved,5)));
         Equal(old,RecordedBattle.Load(WithRules(saved,4)));

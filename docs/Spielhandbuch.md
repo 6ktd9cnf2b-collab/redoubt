@@ -1311,7 +1311,9 @@ einen Zeitauftrag. Für mehrere Ziele nacheinander nutze **Anhängen**.
    kennzeichnet Folgeaufträge. Ein direkter Befehl ersetzt frühere
    Ziele derselben Empfänger. **Zurück** macht sie wieder sichtbar. Auf einem
    eigenen Zug bleibt **Umschalt + Rechtsklick** dem Unterstellen vorbehalten.
-2. **Zurück** entfernt den letzten geplanten Befehl. **Verwerfen**
+2. **Zurück** entfernt den letzten geplanten Befehl. Ein abgelehnter
+   Marsch auf einen eigenen Bau lässt deine bisherigen Wegpunkte
+   sichtbar und belegt keinen Eintrag in der Planung. **Verwerfen**
    verwirft den Entwurf und setzt das Spiel mit den bisherigen Aufträgen fort.
 3. **Weiter** oder die **Leertaste** übernimmt den Plan. Folgebefehle warten,
    bis der laufende Auftrag abgeschlossen ist. Eine Patrouille läuft

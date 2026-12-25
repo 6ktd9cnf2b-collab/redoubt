@@ -12,6 +12,8 @@ internal static partial class TrafficChecks
         {
             SearchBranches(side);
             AttackNest(side);
+            foreach (var level in new[]{Autonomy.Manual,Autonomy.Independent})
+            foreach (bool all in new[]{false,true}) AbortStorm(side,level,all);
             AnchorLossAtNest(side,true);
             AnchorLossAtNest(side,false);
         }

@@ -2,6 +2,52 @@ using Redoubt;
 
 internal static partial class TrafficChecks
 {
+    private static void LadderUnderFire(Side side)
+    {
+        var map=Somme.Pozieres;
+        var game=new Battle(map,1916,true,map.Starts.Where(p=>p.Kind==Kind.HQ));
+        var s=new Session(()=>game,side,Difficulty.Normal);
+        foreach (var army in Enum.GetValues<Side>()) game.SetAutonomy(army,Autonomy.Manual);
+        var line=map.Lines[(int)side];
+        var ladder=line.Front.Single(c=>c.Y==20);
+        Cell Ahead(int distance,int row)=>line.Behind(ladder,-distance) with { Y=row };
+        int guard=Place(game,side,ladder);
+        int outwards=Place(game,side,line.Front.Single(c=>c.Y==19));
+        int[] back=[Place(game,side,Ahead(7,20)),Place(game,side,Ahead(8,21)),Place(game,side,Ahead(8,22))];
+        Piece Read(int id)=>Unit(game,side,id);
+        Cell goal=Ahead(6,20);
+        string Trace()=>$"{map.Name} {side} {game.Seed} Schritt {game.Tick} · Halt {guard} {ladder}, "+
+            $"Marsch {outwards} → {goal}, Rückzug · "+string.Join(" ",back.Select(i=>$"{i}:{Read(i).Cell}>{Read(i).Target}"));
+        s.Order([guard],OrderKind.Stop);
+        s.Order([outwards],OrderKind.Advance,point:goal);
+        s.Order(back,OrderKind.Retreat);
+        var seats=back.Select(i=>Read(i).Target!.Value).ToArray();
+        Check(seats.Distinct().Count()==back.Length && seats.All(line.Front.Contains),Trace());
+        int gun=Place(game,side,Ahead(10,20),Kind.Field);
+        s.Order([gun],OrderKind.Salvo,point:seats[0]);
+        int rival=Place(game,side.Other(),seats[1],Kind.Medic);
+        var enemy=new Session(()=>game,side.Other(),Difficulty.Normal);
+        enemy.Order([rival],OrderKind.Hold);
+        bool passed=false;
+        void Advance()
+        {
+            s.Step();
+            passed|=Read(outwards).Cell==ladder;
+            Check(Read(guard).Halted && Read(guard).Cell==ladder && SeparateStops(s.View.Own,game.Tick),Trace());
+        }
+        for (int i=0;i<=Battle.WarningTicks;i++) Advance();
+        Check(passed && s.View.Breaches.Contains(seats[0]) && enemy.View.Own.Any(p=>p.Id==rival),Trace());
+        enemy.Order([rival],OrderKind.Advance,point:Ahead(12,23));
+        // Even a single-file queue gets a full crossing per squad and a post check per second.
+        int crossing=back.Append(outwards).Max(i=>Battle.ArrivalTicks(s.View,Read(i),
+            map.Board.Route(Read(i).Cell,i==outwards ? goal : ladder,breaches:s.View.Breaches)!));
+        int limit=(back.Length+1)*(crossing+Battle.TicksPerSecond);
+        for (int i=0;i<limit;i++) Advance();
+        Check(Read(outwards).Cell==goal && back.All(i=>Read(i).Automatic is { AfterRetreat:true,Trench:true } &&
+            !s.View.Breaches.Contains(Read(i).Cell)) && back.Select(i=>Read(i).Cell).Distinct().Count()==back.Length &&
+            !enemy.View.Own.Any(p=>p.Cell==seats[1]),Trace()+$" · Frist {limit} Schritte");
+    }
+
     private static Battle NarrowTrench(Side side) => Course(side,rows=>
     {
         for (int x=3;x<=26;x++) rows[6][x]='~';

@@ -96,6 +96,8 @@ public partial class Lobby
                     for (int i=match.Tick;i<tick;i++) active._Process(Session.StepSeconds);
                     Require(match.Tick==tick,"Spieluhr");
                 }
+                Until(21);
+                CheckMarchDuringFire(active);
                 Until(30);
                 session.Select(session.View.Members(1).Select(p=>p.Id),false);
                 Click(active.ZoneBadge(1),MouseButton.Right);
@@ -199,6 +201,8 @@ public partial class Lobby
 
 public partial class Main
 {
+    internal void PanForOrderCheck() => Pan(new(18,9));
+
     internal Vector2 BatteryMarker(int number)
     {
         GroupMarkers();
@@ -209,6 +213,32 @@ public partial class Main
 
 public partial class Lobby
 {
+    private void CheckMarchDuringFire(Main active)
+    {
+        var s=active.Current;
+        var squad=s.View.Members(1).ToArray();
+        s.Select(squad.Select(p=>p.Id),false);
+        Require(squad.Length==8 && s.View.Shots(0).Any(),"Acht Trupps während der Walze");
+        foreach (bool wide in new[]{false,true})
+        {
+            active.SerreCamera(wide,squad[0].Cell);
+            active.BeginPlan();
+            var target=ClearFields(active,squad[0]).First();
+            var point=active.Screen(target);
+            PointOrder(point);
+            active.PanForOrderCheck();
+            point=active.Screen(target);
+            CheckPointer(active,point,"Position");
+            Require(active.PointerOrder=="Position · 8 · Ersetzt","Marschvorschau · "+active.PointerOrder);
+            Click(point,MouseButton.Right);
+            Require(s.DraftCount==1 && s.Waypoints.SequenceEqual([target]) &&
+                active.OrderMessage.Contains("geplant") && s.Selection.SetEquals(squad.Select(p=>p.Id)),
+                $"Schwenk unter Beschuss {s.Player} Zoom {active.CameraState.Item2} · {target} · {active.OrderMessage}");
+            Click(active.PlanControl(2));
+            Require(!s.Planning && s.DraftCount==0 && !s.Waypoints.Any(),"Einzelnen Klick verwerfen");
+        }
+    }
+
     private void CheckBatteryKeys(Main active)
     {
         var session=active.Current;

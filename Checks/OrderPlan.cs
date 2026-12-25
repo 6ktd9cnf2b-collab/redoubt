@@ -246,6 +246,11 @@ internal static partial class PlatoonChecks
             MixedMarch(side);
             GroundWaypoints(side);
             MarchFromPosts(side);
+            foreach (var level in new[]{Autonomy.Manual,Autonomy.Independent})
+            {
+                PlanChange(side,level);
+                PauseMarch(side,level);
+            }
         }
         AnchorLoss();
         MixedRoutes();
