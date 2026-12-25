@@ -93,14 +93,18 @@ public sealed partial class Session
         if (Match.Journal is {Delayed:true} && v.Tick<JournalRun.JoinAt)
             return $"B sichern · in {Seconds(JournalRun.JoinAt-v.Tick)} s trifft der eigene Zug ein";
         if (Match.Campaign is not { Mission.Id:Chapter.Serre } run) return null;
+        int remaining=run.Mission.Limit*Battle.TicksPerSecond-v.Tick;
+        var deadline=SerreDeadline.ForAttack(v.Side,v.Control[1],v.Captures[1],run.Held);
+        if (deadline.Win>remaining) return run.Held>0
+            ? "B · Zeit reicht nicht mehr für die volle Haltezeit"
+            : "B · Zeit reicht nicht mehr für Einnahme und 30 s Halten";
         if (run.Held>0) return $"B halten · noch {Seconds(CampaignRun.SerreHoldTicks-run.Held)} s · Verlust setzt die Haltezeit zurück";
-        int window=run.Mission.Limit-Seconds(v.Tick+CampaignRun.SerreHoldTicks);
-        if (window<0) return "B · Zeit für 30 s ununterbrochenen Besitz reicht nicht mehr";
+        double window=(remaining-CampaignRun.SerreHoldTicks+1)/(double)Battle.TicksPerSecond;
         var b=v.Map.Zones[1].Cell;
         if (v.Contacts.Count(p=>p.Kind.Captures() && p.Cell.Y<b.Y-4)>=2)
-            return $"Nordflanke unter Druck · B binnen {window} s nehmen, solange Kräfte im Norden stehen";
+            return $"Nordflanke unter Druck · B binnen {window:0.##} s nehmen";
         if (v.Captures[1].Contested || v.Contacts.Any(p=>p.Cell.Within(b,5)))
-            return $"B umkämpft · Reserve prüfen · noch {window} s für die Einnahme vor der Haltefrist";
+            return $"B umkämpft · Reserve prüfen · noch {window:0.##} s für die Einnahme";
         return null;
     }
 }

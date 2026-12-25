@@ -80,6 +80,57 @@ internal static class AttackChecks
         }
     }
 
+    internal static void FireWarnings(Side side)
+    {
+        foreach (int start in new[]{-1,3,14})
+        foreach (bool stop in start==14 ? new[]{false,true} : new[]{false})
+        {
+            var s=Start(side);
+            s.BeginPlan();
+            Choose(s,1);
+            Require(s.PlanMarch(B(s),false,0)==null,"Hang");
+            Choose(s,2);
+            Require(s.PlanMarch(B(s),false,12)==null,"Reserve");
+            if (start>=0) Require(s.PlanFire(B(s),start,true)==null,"Feuerwalze");
+            s.FinishPlan(true);
+            int? first=null,ammunition=null;
+            int exposed=0;
+            while (!s.Ended)
+            {
+                s.Step();
+                var v=s.View;
+                bool threatened=v.Own.Any(v.OwnBlastRisk);
+                if (threatened) exposed++;
+                var risk=s.Danger(v,s.Agenda,null);
+                Require((risk==FireDanger.Incoming)==threatened,
+                    $"Serre 1916 {side} · Feuer +{start} · Schritt {v.Tick} · Einschlag {threatened}, Anzeige {risk}");
+                if (threatened && first==null)
+                {
+                    first=v.Tick;
+                    if (stop)
+                    {
+                        ammunition=v.Ammunition;
+                        s.BeginPlan();
+                        s.StopBarrage();
+                        s.FinishPlan(true);
+                        Require(s.Match.ActiveBarrage(side)==null && s.Danger(s.View,s.Agenda,null)==FireDanger.Incoming,
+                            "Warnung nach Feuerstopp");
+                    }
+                }
+                if (stop && first!=null && v.Tick==first+Battle.WarningTicks)
+                {
+                    Require(s.Match.Rolling==null && risk==FireDanger.None && v.Ammunition==ammunition &&
+                        !v.Incoming.Any(p=>p.Side==side),
+                        "Nach letztem Einschlag · keine neue Salve oder alte Warnung");
+                    break;
+                }
+                if (start<0) Require(risk==FireDanger.None,"Warnung ohne Schuss oder Entwurf");
+            }
+            Require(start==14 ? first==(side==Side.Blue ? 57 : 87) : first==null,"Erste Eigengefährdung");
+            if (start==14 && !stop) Require(exposed==(side==Side.Blue ? 18 : 11),"Dauer der Eigengefährdung");
+        }
+    }
+
     internal static void Opportunities()
     {
         foreach (var side in Enum.GetValues<Side>())

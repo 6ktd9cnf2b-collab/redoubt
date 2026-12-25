@@ -123,6 +123,7 @@ internal static partial class PlatoonChecks
         foreach (var side in new[]{Blue,Gold})
         {
             SeparateSalvos(side);
+            AttackChecks.FireWarnings(side);
             var field=Field();
             int gun=Add(field,Kind.Field,new(10,9),side);
             Add(field,Kind.Infantry,new(14,9),side);
@@ -130,8 +131,10 @@ internal static partial class PlatoonChecks
             var s=new Session(()=>field,side,Difficulty.Normal);
             s.Select([gun],false);
             s.BeginPlan();
+            var preview=s.FirePreview(s.View,new(15,9),3,false);
+            Require(s.Danger(s.View,[],preview)==FireDanger.Preview,"Unbestätigte Vorschau");
             Require(s.View.Contacts.Any(p=>p.Id==enemy) && s.PlanFire(new(15,9),3)==null,"Erkanntes Feuerziel");
-            Require(Session.OwnRisk(s.View,s.Agenda.Single(),s.Agenda),"Eigengefährdung im Zielraum");
+            Require(s.Danger(s.View,s.Agenda,preview)==FireDanger.Planned,"Eigengefährdung im Zielraum");
             s.FinishPlan(true);
             for (int i=0;i<13;i++) s.Step();
             Require(s.PlanFeedback?.Contains("Zielkontakt verloren")==true,"Verlorener Zielkontakt beendet den Auftrag");

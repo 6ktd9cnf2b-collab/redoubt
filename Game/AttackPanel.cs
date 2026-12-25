@@ -118,6 +118,15 @@ public partial class Main
         Text(danger,center.X,center.Y+16,15,edge,true);
     }
 
+    internal static string FireNotice(FireDanger danger) => danger switch
+    {
+        FireDanger.Incoming => "Geschoss im Flug · Eigene gefährdet",
+        FireDanger.Rolling => "Walze läuft · Eigene im Feuerbereich",
+        FireDanger.Planned => "Vorgemerkt · Eigene im Feuerbereich",
+        FireDanger.Preview => "Vorschau · Eigene im Feuerbereich",
+        _ => "Kein bekannter Eigenbeschuss · Streuung möglich"
+    };
+
     private void DrawAttack()
     {
         if (!attackOpen || !session.Planning)
@@ -204,22 +213,21 @@ public partial class Main
         Row("! Kontakt   P Posten   ≋ langsam   □ Deckung",223,Ivory);
         Row("? gestrichelt · unbekannt      Ankunft der Spitze",241,Muted);
         bool rolling=session.Match.DrillAttacker==Player;
-        bool firing=session.Match.Rolling?.Side==Player;
+        bool firing=session.Match.ActiveBarrage(Player)!=null;
         var fire=session.FirePreview(view,attackTarget,startDelay,rolling,slowLine);
         Chip(AttackButton(14,253,116),firing ? "Walze stoppen" : rolling ? "Walze auf B" : "Feuerstoß",firing ? Enemy : fire==null ? Muted : Brass);
         if (rolling) Chip(AttackButton(137,253,84),slowLine ? "Langsam" : "Normal",Ivory);
         if (firing) Row("Fliegende Geschosse bleiben wirksam.",300,Brass);
+        else if (session.Match.Rolling?.Side==Player) Row("Walze gestoppt.",300,Brass);
+        else if (fire is { Rolling:true } && session.BarrageError(fire) is string reason) Row(reason,300,Muted);
         else if (fire!=null)
         {
             Text($"{fire.Strength} Rohre · {fire.Cost} Mun.",a.X+227,a.Y+273,13,Brass);
             Row($"Flug {Span(Battle.WarningTicks)}   ·   Einschlag ab +{Span(fire.Impact-view.Tick)}",300,Ivory);
         }
         else Row("Geschütze auswählen und Ziel setzen.",300,Muted);
-        bool risk=queue.Any(o=>o.Fire && Session.OwnRisk(view,o,queue));
-        bool previewRisk=!risk && !firing && fire!=null && Session.OwnRisk(view,fire,queue);
-        Row(risk ? "Achtung · Eigene im möglichen Einschlag" :
-            previewRisk ? "Vorschau · Eigene im möglichen Einschlag" : "Kein bekannter Eigenbeschuss · Streuung möglich",
-            320,risk || previewRisk ? Enemy : Muted);
+        var danger=session.Danger(view,queue,fire);
+        Row(FireNotice(danger),320,danger==FireDanger.None ? Muted : Enemy);
         Line(a+new Vector2(14,332),a+new Vector2(342,332),Hairline);
         agendaIndex=Math.Clamp(agendaIndex,0,Math.Max(0,queue.Length-1));
         if (queue.Length>0)
@@ -283,7 +291,7 @@ public partial class Main
         else if (Hit(295,99,47)) startDelay=Math.Min(60,startDelay+5);
         else if (Hit(14,140,85) || Hit(14,175,85))
             Result("Marsch vorgemerkt",session.PlanMarch(attackTarget,Hit(14,175,85),startDelay));
-        else if (Hit(14,253,116) && session.Match.Rolling?.Side==Player)
+        else if (Hit(14,253,116) && session.Match.ActiveBarrage(Player)!=null)
             attackHint=session.StopBarrage();
         else if (Hit(14,253,116))
             Result("Feuer vorgemerkt",session.PlanFire(attackTarget,startDelay,session.Match.DrillAttacker==Player,slowLine));

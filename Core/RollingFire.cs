@@ -122,6 +122,9 @@ public sealed partial class Battle
     private bool OnLine(int id) => pieces.TryGetValue(id,out var p) &&
         p.Assignment is FireOrder order && order.Group==rollingGroup;
 
+    // A confirmed stop clears the assignments before the next simulation tick.
+    public RollingFire? ActiveBarrage(Side side) => Rolling?.Side==side && battery.All(OnLine) ? Rolling : null;
+
     // A replacement order or a lost gun ends the plan for the remaining
     // battery. Do not recall shots or touch any new orders or cooldowns.
     public void CancelRolling(Side side)

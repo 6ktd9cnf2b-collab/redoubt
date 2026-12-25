@@ -9,11 +9,14 @@ internal readonly record struct SerreOrder(int Tick,int Number,int Zone,Cell Goa
 // tick can interrupt a claim. Once B is lost, only a completed takeover counts.
 internal readonly record struct SerreDeadline(int Interrupt,int Win,int Progress)
 {
-    internal static SerreDeadline For(Side side,SerreSection b,int held)
+    internal static SerreDeadline For(Side side,SerreSection b,int held) =>
+        ForAttack(side.Other(),b.Owner,b.Capture,held);
+
+    internal static SerreDeadline ForAttack(Side attacker,Side? owner,CaptureState progress,int held)
     {
-        if (b.Owner==side.Other())
-            return new(0,CampaignRun.SerreHoldTicks-held,b.Capture.Claimant==side ? b.Capture.Ticks : 0);
-        int claim=Battle.CaptureTicks-(b.Capture.Claimant==side.Other() ? b.Capture.Ticks : 0);
+        if (owner==attacker)
+            return new(0,CampaignRun.SerreHoldTicks-held,progress.Claimant==attacker.Other() ? progress.Ticks : 0);
+        int claim=Battle.CaptureTicks-(progress.Claimant==attacker ? progress.Ticks : 0);
         return new(claim,claim+CampaignRun.SerreHoldTicks-1,0);
     }
 
