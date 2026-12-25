@@ -64,10 +64,11 @@ internal static partial class PlatoonChecks
             var blocked=SetUp(2,3,7);
             int held=blocked.Observe(side).Members(1).First().Id;
             blocked.Order(side,[held],OrderKind.Stop);
-            Require(blocked.Consolidate(side).Contains("2 → 3") &&
+            string partial=blocked.Consolidate(side);
+            Require(partial.Contains("2 → 3") && partial.Contains("gebunden") &&
                 blocked.Observe(side).Members(1).Single(p=>p.Id==held).Halted &&
                 blocked.Observe(side).Members(3).Count()==10 && blocked.Consolidate(side).Contains("gebunden"),
-                "Gebundenen kleinsten Zug überspringen");
+                "Gebundenen kleinsten Zug überspringen · "+partial);
 
             foreach (int reserved in new[]{2,3})
             {
@@ -86,9 +87,20 @@ internal static partial class PlatoonChecks
 
             var waiting=SetUp(2,3,7);
             Add(waiting,Kind.Barracks,new(14,9),side);
-            Require(waiting.TrainForPlatoon(side,1,Kind.Infantry)==null &&
-                waiting.Consolidate(side).Contains("2 → 3") && waiting.Observe(side).Pending(1,Kind.Infantry)==1,
+            Require(waiting.TrainForPlatoon(side,1,Kind.Infantry)==null,"Bestellung vorbereiten");
+            string transfer=waiting.Consolidate(side);
+            Require(transfer.Contains("2 → 3") && transfer.Contains("offene Bestellungen") &&
+                waiting.Observe(side).Pending(1,Kind.Infantry)==1,
                 "Bestellung des kleinen Zugs schützen");
+
+            var limited=SetUp(2,3,7);
+            Add(limited,Kind.Barracks,new(15,10),side);
+            Require(limited.TrainForPlatoon(side,3,Kind.Infantry,3)==null,"Drei Plätze im Zielzug");
+            string space=limited.Consolidate(side);
+            var view=limited.Observe(side);
+            Require(space.Contains("1 → 3") && space.Contains("freie Plätze") && view.Members(2).Count()==3 &&
+                view.Members(3).Count()==9 && view.Pending(3,Kind.Infantry)==3 &&
+                view.Platoons.Single(p=>p.Number==3).Strength.Length==12,"Teilübernahme mit Platzgrenze");
 
             var split=Field();
             for (int y=0;y<split.Map.Board.Height;y++)
@@ -101,6 +113,9 @@ internal static partial class PlatoonChecks
 
             CheckAssembly(side);
             CheckReplacements(side);
+            ReinforceRetreat(side,openAt:24);
+            ReinforceRetreat(side,openAt:64);
+            ReinforceRetreat(side,openAt:null);
             CompareReorganization(side);
         }
     }
@@ -192,6 +207,79 @@ internal static partial class PlatoonChecks
         Require(View().Platoons.Single().Order?.Task==Mission.Hold &&
             View().Members(1).All(p=>!p.Joining && !p.Waiting && p.Cell.Within(new(24,3),4)),
             "Ersatz und übernommener Trupp erreichen die Stellung");
+    }
+
+    private static void ReinforceRetreat(Side side,int? openAt)
+    {
+        var map=Somme.Pozieres;
+        var battle=new Battle(map,1916,false,map.Starts.Where(p=>p.Kind==Kind.HQ));
+        Cell At(int x,int y)=>new(side==Blue ? x : 75-x,y);
+        BattleView View()=>battle.Observe(side);
+        int school=Add(battle,Kind.Barracks,At(2,28),side);
+        int[] ranks=[27,35,43];
+        int[] team=[..Enumerable.Range(2,3).Select(y=>Add(battle,Kind.Infantry,At(23,y),side)),
+            ..ranks.Select(x=>Add(battle,Kind.Infantry,new(x,24),side,1))];
+        Require(battle.Enlist(side,team)==null,"Sechserzug in Pozières");
+        var guns=ranks.Select(x=>Add(battle,Kind.Nest,new(x,23),side.Other())).ToArray();
+        battle.Advance();
+        foreach (int gun in guns) Require(battle.Dismantle(side.Other(),gun)==null,"Ende des Überfalls");
+        var stats=Kind.Infantry.Info();
+        void Check(int arrived,int pending,int cost)
+        {
+            var v=View();
+            var group=v.Platoons.Single();
+            Require(group.Strength.Length==6 && v.Members(1).Count()==3+arrived &&
+                v.Pending(1,Kind.Infantry)==pending && v.Missing(group).Sum(b=>b.Count)==3-arrived-pending &&
+                v.Supply==Battle.StartingSupply+v.Tick/Battle.TicksPerSecond*Battle.BaseIncome-cost,
+                $"Pozières {side} · Schritt {v.Tick} · Bestand, Soll und Kosten · {v.Supply}");
+        }
+        Check(0,0,0);
+        Require(battle.Reinforce(side,1)==null,"Drei Ersatzplätze");
+        Check(0,3,stats.Cost);
+        Require(battle.Reinforce(side,1)=="Keine offenen Plätze" &&
+            battle.DirectPlatoon(side,1,Mission.Retreat)==null,"Rückruf während der Ausbildung");
+        Check(0,3,stats.Cost);
+        // A single visible field of fire closes the exit towards the line.
+        for (int y=21;y<=31;y++) Add(battle,Kind.Sandbags,At(6,y),side);
+        int block=Add(battle,Kind.Nest,At(2,20),side.Other());
+        Add(battle,Kind.Balloon,At(5,26),side);
+        Piece[] Recruits(BattleView v)=>v.Members(1).Where(p=>!team.Contains(p.Id)).ToArray();
+        while (battle.Tick<(openAt ?? 64))
+        {
+            battle.Advance();
+            int count=Math.Min(3,(battle.Tick-1)/stats.BuildTicks);
+            Check(count,3-count,Math.Min(3,count+1)*stats.Cost);
+            if (count==0) continue;
+            var v=View();
+            var fresh=Recruits(v);
+            var guide=v.Members(1).Single(p=>p.Id==v.Platoons.Single().Leader);
+            Require(v.Contacts.Any(p=>p.Id==block) && fresh.All(p=>p.Joining &&
+                !Battle.CanJoin(v,p,guide) && !v.Contacts.Single(t=>t.Id==block).Threatens(p.Cell)),
+                $"Sperre {side} · Schritt {v.Tick}");
+            if (count==1 && openAt==null)
+            {
+                Require(battle.CancelTraining(side,school,0,true),"Laufende Ausbildung stornieren");
+                Check(1,0,2*stats.Cost-stats.Cost/2);
+                Require(battle.Reinforce(side,1)==null,"Freie Plätze erneut bestellen");
+                Check(1,2,3*stats.Cost-stats.Cost/2);
+                Require(battle.Disband(side,1)==null && View().Training.Count==0 && View().Platoons.Length==0 &&
+                    View().Own.Single(p=>p.Id==fresh.Single().Id) is { PlatoonNumber:null,Joining:false } &&
+                    View().Supply==v.Supply,"Auflösen storniert nur offene Plätze und erhält den ersten Ersatz");
+                return;
+            }
+        }
+        var departure=View();
+        Require(openAt!=null && Recruits(departure).All(p=>p.Waiting) &&
+            battle.Reinforce(side,1)=="Keine offenen Plätze",
+            $"Pozières {side} · Ersatz wartet vor sichtbarer Sperre");
+        Require(battle.Dismantle(side.Other(),block)==null,"Sperre öffnen");
+        Step(battle,240);
+        var after=View();
+        var rally=after.Platoons.Single().Rally;
+        Require(!rally.Within(At(23,3),4) && (openAt!=24 || !rally.Within(departure.Platoons.Single().Rally,4)) &&
+            Recruits(after).Length==3 &&
+            Recruits(after).All(p=>!p.Joining && !p.Waiting && p.Cell.Within(rally,4)),
+            $"Pozières {side} · Rückzug nach {rally}, Ersatz "+string.Join(" ",Recruits(after).Select(p=>p.Cell)));
     }
 
     private static void CheckReplacements(Side side)

@@ -34,7 +34,7 @@ internal static class RecordedChecks
     {
         var payload=System.Text.Json.Nodes.JsonNode.Parse(data.AsSpan(32))!;
         if (payload["Rules"]!.GetValue<int>()!=current) throw new Exception("Unerwartete Regelversion");
-        Invalid(WithRules(data,current-5));
+        Invalid(WithRules(data,current-6));
         Invalid(WithRules(data,current+1));
     }
 
@@ -69,7 +69,7 @@ internal static class RecordedChecks
         var goal=game.View.Map.Zones[0].Cell;
         game.Send(Edit.Append,new(PlayerAction.Order,(int)OrderKind.Advance,Units:ids,Point:goal));
         var data=game.SaveGame();
-        foreach (int rules in new[]{3,4,5,6,7})
+        foreach (int rules in new[]{3,4,5,6,7,8})
         {
             var run=RecordedBattle.Load(WithRules(data,rules));
             run.Step();
@@ -167,7 +167,7 @@ internal static class RecordedChecks
             }
             Equal(original,copy);
             byte[] data=original.SaveGame();
-            CheckRules(data,7);
+            CheckRules(data,8);
             Invalid(data[..^1]);
             data[^2]^=1;
             Invalid(data);
@@ -185,7 +185,8 @@ internal static class RecordedChecks
         old.Step();
         old.Send(Edit.Pause);
         var saved=old.SaveGame();
-        CheckRules(saved,8);
+        CheckRules(saved,9);
+        Equal(old,RecordedBattle.Load(WithRules(saved,8)));
         Equal(old,RecordedBattle.Load(WithRules(saved,7)));
         Equal(old,RecordedBattle.Load(WithRules(saved,6)));
         Equal(old,RecordedBattle.Load(WithRules(saved,5)));

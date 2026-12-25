@@ -49,6 +49,7 @@ internal static class VerdunSaveChecks
         foreach (var side in Enum.GetValues<Side>())
         {
             TimedDeparture(side);
+            ChangeOfCommand(side);
             var training=new Session(()=>Practice.Create(Verdun.Map,1916),side,Difficulty.Normal);
             var network=new Duel(new DuelSettings(6,DuelMode.Verdun,side),side,1916);
             foreach (var forbidden in new[]{training,network.Session})
@@ -84,6 +85,38 @@ internal static class VerdunSaveChecks
             Equal(retreat,resumed);
             Console.WriteLine($"VERDUN DATEI {side} OK");
         }
+    }
+
+    private static void ChangeOfCommand(Side side)
+    {
+        var s=new Session(()=>new Battle(Verdun.Map,1916),side,Difficulty.Normal);
+        int Add(int y,int health)
+        {
+            s.Match.Add(side,Kind.Infantry,new(12,y),0,health);
+            return s.View.Own.Max(p=>p.Id);
+        }
+        int a=Add(12,1),b=Add(14,60);
+        if (s.Match.Enlist(side,[a,b])!=null) throw new Exception("Testzug Verdun");
+        var group=s.View.Platoons.Single(g=>g.Leader==a);
+        Cell first=new(23,12),second=new(27,12);
+        s.Select([a,b],false);
+        s.Command(first);
+        s.Command(second,append:true);
+        s.Match.Add(side.Other(),Kind.Infantry,new(11,12),0,1);
+        for (int i=0;i<3;i++) s.Step();
+        Platoon Current()=>s.View.Platoons.Single(g=>g.Identity==group.Identity);
+        if (Current().Leader!=b || Current().Order?.Goal!=first || !s.Waypoints.SequenceEqual([second]))
+            throw new Exception($"Verdun 1916 {side} · Schritt 3 · Führungswechsel");
+        var copy=Restore(s);
+        bool reached=false;
+        for (int i=0;i<120;i++)
+        {
+            s.Step();
+            copy.Step();
+            Equal(s,copy);
+            reached|=Current().Order?.Goal==second && !s.Waypoints.Any();
+        }
+        if (!reached || copy.Match.Tick!=123) throw new Exception("Folgeauftrag nach dem Laden");
     }
 
     private static void TimedDeparture(Side side)

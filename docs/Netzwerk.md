@@ -62,7 +62,7 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 22](../Core/Network/DuelSettings.cs) verwendet Little Endian.
+[Version 23](../Core/Network/DuelSettings.cs) verwendet Little Endian.
 Beide Seiten brauchen dieselbe Version. Zugaufträge beziehen sich auf die
 vollständige Auswahl. Die Prüfsumme umfasst die dauerhafte Zugkennung,
 den aktuellen Bezugstrupp und den Zähler für neue Züge.
@@ -94,6 +94,9 @@ und erlaubt das Ausweichen bei blockierten Durchgängen und Gegenverkehr.
 Ab Version 22 gelten auf beiden Rechnern dieselben neuen Regeln für
 den Marsch bei Sichtkontakt, die Postenwahl im Graben und den
 gleichzeitigen Durchgang in entgegengesetzte Richtungen.
+Ab Version 23 folgt während eines Rückzugs ausgebildeter Ersatz dem
+aktuellen Bezugstrupp, sobald ein sicherer Weg frei ist. Ein Rechner
+mit Version 22 würde ihn an der Kaserne stehen lassen.
 Der Aufbau der Befehlspakete bleibt gleich.
 
 Das Angebot enthält sieben Bytes. Auf Version, Ort, Spielweise und Gastgeberseite
