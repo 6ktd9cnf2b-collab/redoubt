@@ -32,7 +32,9 @@ def run(revision, series, output):
                         "Core", "Directory.Build.props", "Checks/Checks.csproj"], cwd=ROOT, check=True)
         subprocess.run(["tar", "-xf", "core.tar"], cwd=path, check=True)
         shutil.copyfile(ROOT / "Checks/SerreBalance.cs", path / "Checks/SerreBalance.cs")
-        (path / "Checks/Program.cs").write_text("SerreBalance.Run(args.Single());\n")
+        # The historical reference predates persistent platoon identities.
+        # Compare these builds by number on both sides of the paired study.
+        (path / "Checks/Program.cs").write_text("SerreBalance.Run(args.Single(), g=>g.Number);\n")
         subprocess.run(["dotnet", "build", "-c", "Release", "Checks",
                         "-p:SourceRevisionId=" + sha], cwd=path, check=True)
         raw = path / "result.csv"

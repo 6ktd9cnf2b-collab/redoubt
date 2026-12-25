@@ -1423,7 +1423,13 @@ nicht mehr, bleiben die Zugaufträge bestehen.
 protokolliert [fünf Vergleichslagen](Abnahme.md#zugaufträge-im-vergleich)
 je Seite. Die [Referenzserie](Abnahme.md#messreihe-wiederholen) vergleicht
 zwei Eröffnungen mit den Kampagnenregeln ohne Godot-Fenster.
-`--serre-stufen probe` spielt vier Entwicklungsstartwerte durch.
+`--serre-stufen probe` spielt vier Entwicklungsstartwerte durch. Die
+Zahlen in `KIPlan` bezeichnen dabei dauerhafte Zugkennungen. Nur der
+historische Paarvergleich in `Checks/serre.py` verwendet für beide
+Stände die damaligen Zugnummern, die nach Verlusten neu vergeben werden.
+Mit `--serre-reaktion` lassen sich [Sichtkontakt und Zielwechsel](Angriff/Reaktionen.md)
+für beide Seiten auf allen Stufen wiederholen. Optional vergleicht
+`--modell <weights.json>` die klassische und die gelernte Zielwahl.
 Die [unabhängige Serie](Abnahme.md#stufenvergleich-wiederholen)
 verwendet feste Git-Stände mit demselben Prüfprogramm.
 

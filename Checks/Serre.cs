@@ -19,6 +19,8 @@ internal static class SerreChecks
             Reports(empty);
             PublicControl(empty);
             HiddenOrders(side);
+            foreach (var level in Enum.GetValues<Difficulty>())
+                foreach (bool visible in new[]{false,true}) PairedSight(side,level,visible);
             SerreTrial.Boundaries(side);
             foreach (var level in Enum.GetValues<Autonomy>())
             {
@@ -195,6 +197,76 @@ internal static class SerreChecks
             Read(null,default,unit with { Kind=Kind.Medic }).Available==0,"verfügbare eigene Kräfte");
         Console.WriteLine($"SERRE {side} B · Einnahme 1/40 bis 39/40 · Druck {early.Pressure} bis {late.Pressure}"+
             $" · Unterstützung am Graben {near.Support}, auf Abstand {support.Support}");
+    }
+
+    private static void PairedSight(Side computer,Difficulty level,bool visible)
+    {
+        var player=computer.Other();
+        var mission=SerreTrial.Stage;
+        string trial=$"1916 · KI {computer} · {level} · {(visible ? "sichtbarer Trupp" : "verdeckter Zug")}";
+        Session Start(int zone,List<SerreOrder> log)
+        {
+            var s=new Session(()=>mission.Create(player,1916),player,level);
+            s.Match.Campaign!.RecordSerreOrder=log.Add;
+            if (visible)
+            {
+                var b=mission.Map.Zones[1].Cell;
+                s.Match.Add(computer,Kind.Balloon,new(41,15),0);
+                s.Match.Add(player,Kind.Infantry,b,0);
+                var unit=s.View.Own.Single(p=>p.Cell==b);
+                var goal=mission.Map.Zones[zone].Cell;
+                Check(s.Match.Command(player,[unit.Id],goal)==null && s.View.Own.Single(p=>p.Id==unit.Id).Target==goal &&
+                    s.Match.Observe(computer).Contacts.Single(p=>p.Id==unit.Id) is { Target:null,Assignment:null },
+                    trial+" · Schritt 0 · geheimes Ziel");
+            }
+            else
+            {
+                s.Order(s.View.Members(1).Select(p=>p.Id),OrderKind.Capture,zone);
+                Check(s.View.Platoons[0].Order?.Zone==zone,trial+" · Schritt 0 · Auftrag");
+            }
+            return s;
+        }
+        List<SerreOrder> a=[],b=[];
+        var left=Start(0,a);
+        var right=Start(2,b);
+        // Passage steps and corners are immutable arrays with distinct backing stores.
+        static bool Same(Piece[] x,Piece[] y) => x.Length==y.Length && x.Zip(y).All(pair=>
+            pair.First==pair.Second || System.Text.Json.JsonSerializer.Serialize(pair.First)==
+                System.Text.Json.JsonSerializer.Serialize(pair.Second));
+        bool split=false;
+        for (int tick=0;tick<=240;tick++)
+        {
+            var x=left.Match.Observe(computer);
+            var y=right.Match.Observe(computer);
+            string label=$"{trial} · Schritt {tick}";
+            if (!Same(x.Contacts,y.Contacts) || !x.Control.SequenceEqual(y.Control) ||
+                !x.Captures.SequenceEqual(y.Captures))
+            {
+                Check(visible ? tick>0 : tick>16 && split,label+" · kein verdeckter Vergleich");
+                return;
+            }
+            Check(Same(x.Own,y.Own) && x.Supply==y.Supply && x.Ammunition==y.Ammunition,
+                label+" · eigene Lage");
+            split|=!left.View.Own.Select(p=>p.Cell).SequenceEqual(right.View.Own.Select(p=>p.Cell));
+            // Compare decisions before movement could reveal the first different contact.
+            BattlePlanner.Play(left.Match,computer,level);
+            BattlePlanner.Play(right.Match,computer,level);
+            var first=left.Match.Campaign!.SerreReport(computer)!;
+            var second=right.Match.Campaign!.SerreReport(computer)!;
+            Check(first.Tick==second.Tick && first.Sections.SequenceEqual(second.Sections),label+" · Einschätzung");
+            if (!a.SequenceEqual(b))
+            {
+                int i=a.Zip(b).TakeWhile(p=>p.First==p.Second).Count();
+                throw new Exception($"{label} · Befehl {i+1} · A {a.ElementAtOrDefault(i)} / C {b.ElementAtOrDefault(i)}");
+            }
+            var u=left.Match.Observe(computer);
+            var v=right.Match.Observe(computer);
+            Check(Same(u.Own,v.Own) && u.Platoons.Select(g=>g.Order).SequenceEqual(v.Platoons.Select(g=>g.Order)),
+                label+" · erteilte Aufträge");
+            left.Match.Advance();
+            right.Match.Advance();
+        }
+        throw new Exception(trial+" · bis Schritt 240 ohne sichtbaren Unterschied");
     }
 
     private static void HiddenOrders(Side computer)

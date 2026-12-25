@@ -7,11 +7,13 @@ using Redoubt;
 internal static class SerreBalance
 {
     private static readonly CampaignMission Stage=CampaignMission.All.Single(m=>m.Id==Chapter.Serre);
+    // Pinned versions before #221 commanded each column through one additional officer.
+    private static readonly bool Officers=Enum.IsDefined(typeof(Kind),"Officer");
     private static readonly string Revision=typeof(Battle).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[^1];
     private record Trial(int Seed,Side Side,Difficulty Level,string Plan,int Interval);
 
-    internal static void Run(string series)
+    internal static void Run(string series,Func<Platoon,int> key)
     {
         int[] seeds=series switch
         {
@@ -30,14 +32,14 @@ internal static class SerreBalance
                    select new Trial(seed,side,level,plan,interval);
         Console.WriteLine("Stand,Startwert,Spieler,Stufe,Plan,Abstand,Sieg,Sterne,Takte,Verluste,KIWechsel,KurzZurueck,OhneSchutz,Befehle,KIPlan,BesitzB,SpielerInB,KIInB");
         int count=0;
-        foreach (var row in trials.AsParallel().AsOrdered().WithDegreeOfParallelism(8).Select(Play))
+        foreach (var row in trials.AsParallel().AsOrdered().WithDegreeOfParallelism(8).Select(t=>Play(t,key)))
         {
             Console.WriteLine(row);
             if (++count%100==0) Console.Error.WriteLine($"{series} · {count} Partien");
         }
     }
 
-    private static string Play(Trial trial)
+    private static string Play(Trial trial,Func<Platoon,int> key)
     {
         var player=trial.Side;
         var session=new Session(()=>Stage.Create(player,trial.Seed),player,trial.Level);
@@ -45,7 +47,7 @@ internal static class SerreBalance
         game.SetAutonomy(player,Autonomy.Support);
         var view=session.View;
         var start=view.Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id).ToHashSet();
-        if (start.Count!=36 || view.Platoons.Length!=3 || view.DefaultAutonomy!=Autonomy.Support ||
+        if (start.Count!=(Officers ? 39 : 36) || view.Platoons.Length!=3 || view.DefaultAutonomy!=Autonomy.Support ||
             view.Platoons.Any(p=>p.Tactic!=MarchTactic.Flexible || p.Leader==null))
             throw new InvalidOperationException($"Aufstellung · {trial}");
         List<string> orders=[],log=[],control=[];
@@ -57,7 +59,7 @@ internal static class SerreBalance
         {
             var leader=view.Platoons.Single(p=>p.Number==number).Leader;
             if (leader==null) throw new InvalidOperationException($"Zug fehlt · {trial} · {number}");
-            session.Select(view.Members(number).Select(p=>p.Id),false);
+            session.Select(Officers ? [leader.Value] : view.Members(number).Select(p=>p.Id),false);
             string feedback=session.Order(session.Selection,OrderKind.Capture,zone);
             var order=session.View.Platoons.Single(p=>p.Number==number).Order;
             if (order?.Zone!=zone || order.Task!=Mission.Capture || feedback!=$"{number}. Zug · {order.Label}")
@@ -119,14 +121,15 @@ internal static class SerreBalance
             {
                 if (group.Order is not { } job) continue;
                 string role=job.Zone<0 ? $"R{job.Goal.X}/{job.Goal.Y}" : ((char)('A'+job.Zone)).ToString();
-                if (roles.TryGetValue(group.Number,out var old))
+                int id=key(group);
+                if (roles.TryGetValue(id,out var old))
                 {
                     if (role==old.Last) continue;
                     changed++;
                     if (role==old.Previous && t-old.Since<=8*Battle.TicksPerSecond) returns++;
                 }
-                roles[group.Number]=(role,old.Last,t);
-                log.Add($"{t}:{group.Number}{role}:{b.Visible}/{b.Pressure}/{b.Capture.Ticks}");
+                roles[id]=(role,old.Last,t);
+                log.Add($"{t}:{id}{role}:{b.Visible}/{b.Pressure}/{b.Capture.Ticks}");
             }
             bool gap=b.Capture.Claimant==player && !ai.Platoons.Any(g=>g.Leader!=null && g.Order?.Zone==1)
                 && !ai.Own.Any(p=>p.Kind.Captures() && (p.Duty?.Zone==1 || ai.Map.Zones[1].Contains(p.Cell)));

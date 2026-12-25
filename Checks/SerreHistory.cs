@@ -19,6 +19,7 @@ internal static class SerreHistoryChecks
     internal static void Run(Side side)
     {
         Evidence(side);
+        SeparateWaves(side);
         IdenticalView(side);
         Profiles(side);
         // Vary the third signal while the reserve is still on the march.
@@ -40,6 +41,35 @@ internal static class SerreHistoryChecks
                 Check(memory.Arrival<=ordinary.Arrival+1 && memory.Arrival>0,$"Ankunft beim ersten Folgeangriff {side} {memory.Arrival} {ordinary.Arrival}");
             if (third==276)
                 Check(memory.Reversals==0 && ordinary.Reversals==0,"kurzer Rückwechsel bei ruhiger Lage");
+        }
+    }
+
+    private static void SeparateWaves(Side side)
+    {
+        var view=Stage.Create(side.Other(),1916).Observe(side);
+        foreach (bool switchFlank in new[]{false,true})
+        {
+            var observer=new SerreObserver();
+            var history=new SerreHistory();
+            SerrePush? See(int t,params Piece[] contacts)
+            {
+                observer.Observe(view with { Tick=t,Contacts=contacts });
+                return history.Observe(observer.Last!,side);
+            }
+            foreach (int start in new[]{0,40})
+            {
+                See(start,Sight(side,0,6,3));
+                See(start+4,Sight(side,0,5,3));
+                Check(See(start+35)==null && observer.Last!.Sections[0].Remembered==3,
+                    $"1916 {side} · Schritt {start+35} · letzte Sichtung");
+                var prediction=See(start+36);
+                Check(observer.Last!.Sections[0].Remembered==0 && (prediction?.Zone==0)==(start==40),
+                    $"1916 {side} · Schritt {start+36} · Erwartung nach acht Sekunden ohne Sicht");
+            }
+            if (switchFlank)
+                Check(See(80,Sight(side,2,4,3))==null && See(116)==null,"Wechsel nach C beendet Erwartung");
+            else
+                Check(See(172)?.Zone==0 && See(173)==null,"32 Sekunden nach dem letzten Vorstoß");
         }
     }
 
@@ -117,7 +147,8 @@ internal static class SerreHistoryChecks
         var fresh=session.Match.Campaign!.PlanSerre(present,Difficulty.Schwer);
         var switched=Stage.Create(side,1916);
         var other=switched.Observe(side.Other()) with { Tick=88, Contacts=Sight(side.Other(),1,6,2) };
-        Check(fresh.Count(o=>o.Zone==1)==1 &&
+        var clean=Stage.Create(side.Other(),1916).Campaign!.PlanSerre(present,Difficulty.Schwer);
+        Check(fresh.SequenceEqual(clean) && fresh.Count(o=>o.Zone==1)==1 &&
             switched.Campaign!.PlanSerre(other,Difficulty.Schwer).Count(o=>o.Zone==1)==1,
             "Erinnerung nach Neustart oder Seitenwechsel");
     }
