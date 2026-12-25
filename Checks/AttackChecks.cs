@@ -1,6 +1,6 @@
 using Redoubt;
 
-internal static class AttackChecks
+internal static partial class AttackChecks
 {
     private static Session Start(Side side,int seed=1916,Difficulty level=Difficulty.Normal) =>
         new(()=>Battle.Coordinated(side,seed),side,level);
