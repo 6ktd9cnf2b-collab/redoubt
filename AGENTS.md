@@ -43,12 +43,12 @@ Der [Leitfaden für Erweiterungen](docs/Erweiterungen.md) beschreibt den Spielke
 - Kläre offene Fragen, bevor du die davon betroffenen Entscheidungen umsetzt. Prüfe zuerst die Projektvorgaben, die lokale Projektdokumentation und bei historischen Fragen die Quellen.
 - Bleibt eine Frage offen, frage den Auftraggeber gezielt nach und halte die Entscheidung in der lokalen Projektdokumentation fest. Arbeite an unabhängigen Aufgaben weiter.
 
-## Lokale Entwicklung und Review
+## Entwicklung und Review
 
-- Arbeite ausschließlich im lokalen Git-Repository. Verwende keine Remotes, GitHub-Dienste oder zentrale CI.
-- Erhöhe die Version und setze lokale Release-Tags nur auf ausdrückliche Anfrage des Auftraggebers.
+- Das private GitHub-Repository `6ktd9cnf2b-collab/redoubt` ist als `origin` eingerichtet. Keine CI-Pipeline einrichten. Prüfungen lokal ausführen.
+- Erhöhe die Version und setze Release-Tags nur auf ausdrückliche Anfrage des Auftraggebers.
 
 1. Prüfe den Arbeitsbaum und erhalte vorhandene Änderungen. Wechsle auf den lokalen Branch `main` und lege davon einen Arbeitsbranch mit dem Präfix `codex/` an.
 2. Prüfe nach jeder Änderung den vollständigen Diff auf Fehler, unbeabsichtigte Änderungen und die Einhaltung dieser Vorgaben. Führe die für die Änderung relevanten Tests lokal aus. Prüfe bei Änderungen an Rendering oder Export auch den macOS-Build.
-3. Behebe alle im Review festgestellten Fehler auf demselben Branch. Wiederhole die betroffenen Prüfungen und committe die geprüften Änderungen lokal.
+3. Behebe alle im Review festgestellten Fehler auf demselben Branch. Wiederhole die betroffenen Prüfungen und committe die geprüften Änderungen.
 4. Wechsle zurück auf `main` und führe den Arbeitsbranch mit `git merge --ff-only <Arbeitsbranch>` zusammen. Prüfe den Stand und lösche anschließend den integrierten Arbeitsbranch mit `git branch -d <Arbeitsbranch>`.
