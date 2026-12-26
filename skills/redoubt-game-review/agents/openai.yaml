@@ -1,0 +1,4 @@
+interface:
+  display_name: "Redoubt Game Review"
+  short_description: "Redoubt prüfen und Verbesserungen priorisieren"
+  default_prompt: "Wende $redoubt-game-review auf Redoubt an und erstelle einen priorisierten Verbesserungsplan mit Belegen, Aufwand und Erfolgskriterien."
