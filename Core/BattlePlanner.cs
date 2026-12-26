@@ -42,7 +42,7 @@ public static partial class BattlePlanner
             view=game.Observe(side);
         }
         var field=game.IsLesson || game.Campaign?.Mission.Id==Chapter.Serre ? null : game.AssessField(view,difficulty);
-        if (field!=null && opening?.ImmediateAttack==true) field=field with { ImmediateAttack=true };
+        if (field!=null && opening!=null) field=opening.Prioritize(field,view.Tick);
         HashSet<int> engaged;
         if (game.Campaign?.Mission.IsWinter==true || field?.Intercept==true)
         {

@@ -1,61 +1,87 @@
 namespace Redoubt;
 
-// One choice per computer side, independent of the combat random stream.
-internal sealed record OpeningPlan(int? Zone,int Infantry,int Snipers=0,int Flames=0,bool ImmediateAttack=false)
+// The field planner starts with a fresh assessment every time. Keep all
+// pressure from sightings and add the opening's temporary emphasis to it.
+internal readonly record struct OpeningPriority(int Seconds,int A=0,int B=0,int C=0)
 {
-    private const int A=0, B=1, C=2;
+    internal void Apply(FieldPlan field,int tick)
+    {
+        if (tick>=Seconds*Battle.TicksPerSecond) return;
+        field.Weight[0]+=A;
+        field.Weight[1]+=B;
+        if (C!=0) field.Weight[2]+=C;
+    }
+}
+
+// Focus only ranks legal building sites. It never grants access to a cell.
+internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Flames=0,
+    bool ImmediateAttack=false,OpeningPriority Priority=default)
+{
     private static readonly MatchOptions sectors=new(Sectors:true);
     private static readonly MatchOptions weather=new(Sectors:true,Weather:Intensity.Low);
     private static readonly MatchOptions passages=new(Sectors:true,Passages:true);
 
-    internal static OpeningPlan? Choose(Scenario map,Side side,Difficulty level,MatchOptions rules)
+    internal static OpeningPlan? Choose(Scenario map,Side side,Difficulty level,MatchOptions rules,bool legacy=false)
     {
-        bool trenches=map.TrenchVictory;
-        if (map!=(trenches ? Somme.TrenchMaps[0] : Somme.Beaumont) &&
-            map!=(trenches ? Somme.TrenchMaps[1] : Somme.Pozieres)) return null;
         if (rules!=default && rules!=sectors && rules!=weather && rules!=passages) return null;
+        if (map==Somme.TrenchMaps[0] || map==Somme.TrenchMaps[1])
+            return Trenches(map,side,level,rules,legacy);
+        if (map!=Somme.Beaumont && map!=Somme.Pozieres) return null;
 
-        if (trenches)
-        {
-            if (!map.IsPozieres)
-                return (side,level) switch
-                {
-                    (Side.Blue,Difficulty.Leicht)=>new(B,4,Snipers:2),
-                    (Side.Blue,Difficulty.Normal)=>new(B,12),
-                    _=>new(B,8,Snipers:4)
-                };
+        var home=map.Base(side);
+        var a=map.Zones[0].Cell;
+        var b=map.Zones[1].Cell;
+        if (map==Somme.Beaumont)
             return (side,level) switch
             {
-                (Side.Blue,Difficulty.Schwer)=>new(C,12),
-                (Side.Gold,Difficulty.Schwer)=>new(B,12),
-                (Side.Gold,Difficulty.Normal) when rules==weather || rules==passages=>new(A,12),
-                _=>new(B,8,Snipers:4)
-            };
-        }
-
-        if (!map.IsPozieres)
-            return (side,level) switch
-            {
-                (Side.Blue,Difficulty.Leicht)=>new(B,0,Flames:6),
-                (Side.Blue,Difficulty.Normal) when rules==weather=>new(null,0,Flames:6),
-                (Side.Blue,Difficulty.Normal)=>new(rules==sectors ? null : B,3,Flames:3),
-                (Side.Blue,Difficulty.Schwer) when rules==sectors || rules==weather=>new(null,0,Flames:6),
-                (Side.Blue,Difficulty.Schwer)=>new(null,12),
-                (Side.Gold,Difficulty.Normal) when rules==sectors || rules==passages=>new(B,0,Flames:6),
-                (Side.Gold,Difficulty.Schwer)=>new(null,0,Flames:6),
-                _=>new(A,4,Flames:2)
+                (Side.Blue,Difficulty.Leicht)=>new(b,0,Flames:6),
+                (Side.Blue,Difficulty.Normal) when rules==weather=>new(home,0,Flames:6),
+                (Side.Blue,Difficulty.Normal)=>new(b,2,Flames:4,Priority:new(40,B:60)),
+                (Side.Blue,Difficulty.Schwer) when rules==weather=>new(new(3,16),12,ImmediateAttack:true),
+                (Side.Blue,Difficulty.Schwer)=>new(new(9,8),0,Flames:6,Priority:new(40,A:60)),
+                (Side.Gold,Difficulty.Leicht) when rules==weather=>new(b,0,Flames:6,Priority:new(40,A:60)),
+                (Side.Gold,Difficulty.Normal) when rules==sectors || rules==passages=>new(b,0,Flames:6),
+                (Side.Gold,Difficulty.Schwer) when rules==default=>new(home,0,Flames:6),
+                (Side.Gold,Difficulty.Schwer)=>new(b,0,Flames:6,Priority:new(40,A:60)),
+                _=>new(a,4,Flames:2)
             };
 
         return (side,level) switch
         {
-            (Side.Blue,Difficulty.Schwer) when rules!=default=>new(B,12,ImmediateAttack:true),
-            (Side.Blue,Difficulty.Schwer)=>new(A,12),
-            (Side.Blue,_)=>new(A,0,Flames:6),
-            (Side.Gold,Difficulty.Leicht)=>new(null,0,Flames:6),
-            (Side.Gold,Difficulty.Normal) when rules==sectors=>new(null,12),
-            (Side.Gold,Difficulty.Normal) when rules==weather=>new(B,12,ImmediateAttack:true),
-            (Side.Gold,Difficulty.Schwer)=>new(A,12,ImmediateAttack:true),
-            _=>null
+            (Side.Blue,Difficulty.Schwer)=>new(rules==weather ? new(17,22) : new(16,20),12,ImmediateAttack:true),
+            (Side.Blue,_)=>new(a,0,Flames:6),
+            (Side.Gold,Difficulty.Leicht)=>new(home,0,Flames:6),
+            (Side.Gold,Difficulty.Normal) when rules==sectors || rules==passages=>new(home,12),
+            (Side.Gold,Difficulty.Normal)=>new(new(68,6),12,ImmediateAttack:rules==weather),
+            _=>new(a,12,ImmediateAttack:true)
+        };
+    }
+
+    private static OpeningPlan Trenches(Scenario map,Side side,Difficulty level,MatchOptions rules,bool legacy)
+    {
+        var a=map.Zones[0].Cell;
+        var b=map.Zones[1].Cell;
+        var c=map.Zones[2].Cell;
+        // Rule 10 recorded only standard trench matches. Retain the former
+        // roster, site and unweighted assessment when replaying them.
+        if (!legacy)
+        {
+            if (map.IsPozieres && side==Side.Gold)
+                return level==Difficulty.Leicht ? new(c,12,Priority:new(100,B:100,C:100))
+                    : new(a,12,Priority:new(100,B:30,C:30));
+            if (!map.IsPozieres && side==Side.Blue)
+            {
+                if (level==Difficulty.Leicht) return new(b,4,Snipers:2,Priority:new(40,A:30));
+                if (level==Difficulty.Normal && rules==weather) return new(b,12,Priority:new(40,B:30));
+            }
+        }
+        return (map.IsPozieres,side,level) switch
+        {
+            (false,Side.Blue,Difficulty.Leicht)=>new(b,4,Snipers:2),
+            (false,Side.Blue,Difficulty.Normal)=>new(b,12),
+            (true,Side.Blue,Difficulty.Schwer)=>new(c,12),
+            (true,Side.Gold,Difficulty.Schwer)=>new(b,12),
+            _=>new(b,8,Snipers:4)
         };
     }
 
@@ -67,7 +93,12 @@ internal sealed record OpeningPlan(int? Zone,int Infantry,int Snipers=0,int Flam
 
 internal sealed class OpponentOpening(OpeningPlan plan)
 {
-    internal bool ImmediateAttack => plan.ImmediateAttack;
+    internal FieldPlan Prioritize(FieldPlan field,int tick)
+    {
+        plan.Priority.Apply(field,tick);
+        return plan.ImmediateAttack ? field with { ImmediateAttack=true } : field;
+    }
+
     private Cell? barracks;
     private bool complete;
 
@@ -78,9 +109,8 @@ internal sealed class OpponentOpening(OpeningPlan plan)
         if (complete) return false;
         if (barracks==null)
         {
-            var focus=plan.Zone is int zone ? view.Map.Zones[zone].Cell : view.Map.Base(view.Side);
             if (!view.Own.Any(p=>p.Kind==Kind.Barracks) &&
-                BattlePlanner.BuildingSite(view,Kind.Barracks,focus) is Cell site &&
+                BattlePlanner.BuildingSite(view,Kind.Barracks,plan.Focus) is Cell site &&
                 game.Build(view.Side,Kind.Barracks,site)==null)
             {
                 barracks=site;
@@ -100,6 +130,7 @@ internal sealed class OpponentOpening(OpeningPlan plan)
 public sealed partial class Battle
 {
     internal bool UseOpenings { get; init; }
+    internal bool LegacyOpenings { get; init; }
     private readonly OpponentOpening?[] openings=new OpponentOpening?[2];
 
     internal OpponentOpening? OpeningFor(BattleView view,Difficulty level,bool firstDecision)
@@ -107,7 +138,7 @@ public sealed partial class Battle
         ref var opening=ref openings[(int)view.Side];
         if (firstDecision && opening==null && Campaign==null && !IsLesson && view.Front==null &&
             view.Platoons.Length==0 && !view.Own.Any(p=>p.Kind==Kind.Barracks) &&
-            OpeningPlan.Choose(view.Map,view.Side,level,view.Options) is { } plan)
+            OpeningPlan.Choose(view.Map,view.Side,level,view.Options,LegacyOpenings) is { } plan)
             opening=new(plan);
         return opening;
     }

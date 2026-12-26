@@ -181,8 +181,9 @@ internal static class RecordedChecks
         {
             var current=new RecordedBattle(map,side,Difficulty.Schwer,238);
             var data=current.SaveGame();
-            CheckRules(data,10,4);
-            Opening(current,side,10);
+            CheckRules(data,11,4);
+            Opening(current,side,11);
+            Opening(RecordedBattle.Load(WithRules(data,10)),side,10);
             Opening(RecordedBattle.Load(WithRules(data,9)),side,9);
         }
         Console.WriteLine("SPIELSTÄNDE OK");
@@ -201,9 +202,17 @@ internal static class RecordedChecks
         game.Step();
         ready.Step();
         Equal(game,ready);
-        var order=game.Inspect(side.Other()).Training.Values.Single().Batches[0].Plan;
-        if (order?.Roster.Length!=(rules==10 ? 12 : 1))
+        var opponent=game.Inspect(side.Other());
+        var order=opponent.Training.Values.Single().Batches[0].Plan;
+        if (order?.Roster.Length!=(rules>=10 ? 12 : 1))
             throw new Exception($"Falsche Eröffnung mit Regelversion {rules}");
+        if (opponent.Map.IsPozieres && opponent.Side==Side.Gold && rules>=10)
+        {
+            var start=new Battle(opponent.Map).Observe(opponent.Side);
+            var focus=start.Map.Zones[rules==10 ? 1 : 0].Cell;
+            if (opponent.Own.Single(p=>p.Kind==Kind.Barracks).Cell!=BattlePlanner.BuildingSite(start,Kind.Barracks,focus))
+                throw new Exception($"Kasernenstandort mit Regelversion {rules}");
+        }
         game.Send(Edit.Pause);
         var saved=game.SaveGame();
         if (!saved.SequenceEqual(WithRules(saved,rules))) throw new Exception("Regelversion beim Speichern geändert");

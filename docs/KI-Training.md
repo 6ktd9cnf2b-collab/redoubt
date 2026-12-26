@@ -194,9 +194,11 @@ enthält die Ergebnisse und die Prüfung der Zwischenstände.
 
 ## Spielstärke des Computergegners
 
-Ziel des Auftraggebers sind **90 % gewonnene Partien gegen die bisherige
-klassische KI auf derselben Schwierigkeitsstufe**. Als Referenz dient
-der Spielkern von `3b04e82`. Die eigene Truppautonomie auf Stufe 4 und
+Ziel des Auftraggebers sind **mindestens 90 % Siege in jeder einzelnen
+Kombination gegen die bisherige klassische KI auf derselben Schwierigkeitsstufe**.
+Die [Prüfung je Kombination](#prüfung-je-kombination) wertet alle 96 Fälle
+getrennt aus. Als Referenz dient der Spielkern von `3b04e82`.
+Die eigene Truppautonomie auf Stufe 4 und
 Partien gegen Menschen gehören nicht zu diesem Vergleich.
 
 Für den Anschluss an den [letzten Größenvergleich](Abnahme.md#rollenziele-und-zusätzliche-trainingslagen)
@@ -310,9 +312,9 @@ jeweils 480 Partien.
 
 ### Integration und Gegenprobe
 
-Der [Spielkern](../Core/Opening.cs) enthält die 24 Entscheidungen aus
-der Standardauswahl und die 13 Anpassungen der Tabelle. Für Gold auf
-Normal im HQ-Gefecht in Pozières bleibt bei Standardregeln und bei
+Mit `eee74bc` übernahm der [Spielkern](../Core/Opening.cs) die 24 Entscheidungen
+aus der Standardauswahl und die 13 Anpassungen der Tabelle. Für Gold auf
+Normal im HQ-Gefecht in Pozières blieb damals bei Standardregeln und bei
 MG-Sektoren mit Durchgängen die klassische Eröffnung erhalten. Die
 Auswahl gilt nur für die vier geprüften Regelkombinationen im regulären
 Gefecht. Kampagnen, Übungen und Wechselnde Front behalten ihre Planung.
@@ -355,8 +357,9 @@ Beaumont-Hamel 0 von 40 und in Pozières 39 von 40 Partien. In
 18 von 40 Grabengefechten. Die Messungen treffen keine Aussage über
 die Siegquote gegen Menschen.
 
-Die folgenden Aufrufe wiederholen die beiden ursprünglichen Reihen und
-die Gegenprobe. Die zweite Zahl gibt die Anzahl der Startwerte an.
+Auf Stand `eee74bc` wiederholen die folgenden Aufrufe die beiden
+ursprünglichen Reihen und die erste Gegenprobe. Die zweite Zahl gibt
+die Anzahl der Startwerte an.
 Auf 910016 und 910017 folgen 910036 und 910037, jeweils mit Rest 16
 und 17 modulo 20. Für einen separaten Abschlusstest ist auch der Beginn mit
 Rest 18 möglich. Jede CSV-Zeile beschreibt eine Partie. Die Spalte
@@ -376,6 +379,88 @@ dotnet "$checks" --eroeffnungen 911016 60 --varianten > build/varianten-neu.csv
 Die lokalen Versuchsprogramme und Einzelergebnisse liegen unter
 `build/ki-siegziel-3b04e82/`, die Gegenproben und Auswertungen unter
 `build/ki-eroeffnungen-03b245f/`.
+
+### Prüfung je Kombination
+
+Die optimierte KI erreichte in **96 von 96 Kombinationen** mindestens
+90 Siege aus 100 Partien. Mit den ersten Eröffnungsplänen waren es
+75 von 96. Die niedrigste gemessene Siegquote stieg von 45 % auf 94 %.
+
+| Regelsatz | Siege mit den ersten Plänen | Siege nach Optimierung | Niedrigste Quote nach Optimierung |
+| --- | ---: | ---: | ---: |
+| Standard | 2.268/2.400 | 2.385/2.400 | 94 % |
+| Nur MG-Sektoren | 2.245/2.400 | 2.385/2.400 | 97 % |
+| MG-Sektoren und schwaches Wetter | 2.199/2.400 | 2.382/2.400 | 94 % |
+| MG-Sektoren und Durchgänge | 2.250/2.400 | 2.384/2.400 | 97 % |
+| **Gesamt** | **8.962/9.600 (93,35 %)** | **9.536/9.600 (99,33 %)** | **94 %** |
+
+Die Zahl der Siege stieg in 32 Kombinationen und blieb in 63 gleich.
+Am stärksten verbesserte sich Gold auf Normal in der Grabenherrschaft
+in Pozières mit MG-Sektoren und schwachem Wetter, von 45 auf 100 Siege.
+Im HQ-Gefecht am selben Ort mit denselben Regeln fiel Blau auf Schwer
+von 99 auf 94 Siege. Ebenfalls 94 Siege erzielte Blau auf Normal im
+HQ-Gefecht in Beaumont-Hamel mit Standardregeln. Die Quoten beschreiben
+diese Stichprobe. Andere Startwerte können zu anderen Ergebnissen führen.
+
+Eine Kombination legt Ort, Siegbedingung, Seite der geprüften KI,
+Schwierigkeitsstufe und Regelsatz fest. Auf beide Orte entfallen je
+48 Fälle. Die vier Regelsätze sind Standard, nur MG-Sektoren,
+MG-Sektoren mit schwachem Wetter und MG-Sektoren mit Durchgängen.
+Jeder der 100 Startwerte von 925018 bis 925999 mit Rest 18 oder 19
+modulo 20 kommt in allen 96 Fällen genau einmal vor. Ein Remis zählt
+als gespielte Partie und bringt keinen Sieg.
+
+Für die Auswahl der Pläne dienten separate Trainingsstarts mit Rest
+0 bis 15 modulo 20 ab 670000, 680000 und 690000. Getestet wurden
+verschiedene Bauziele, Zugzusammenstellungen, Zeitpunkte für den
+HQ-Angriff und Schwerpunkte für die ersten Sekunden. Der Spielkern
+kennt bei der Auswahl weder den Startwert noch die gegnerische Planung.
+Sicht, Kosten, Ausbildungszeiten und Entscheidungstakte bleiben gleich.
+
+- Im HQ-Gefecht in Beaumont-Hamel legt Blau auf Schwer in den ersten
+  40 Sekunden mehr Gewicht auf A. Das Bauziel (9, 8) und sechs
+  Flammenwerfertrupps ergänzen den Vorstoß. Mit schwachem Wetter nutzt Blau das Bauziel
+  (3, 16) und zwölf Infanterietrupps mit sofortigem HQ-Vorstoß.
+- In Pozières wählt Blau auf Schwer im HQ-Gefecht das Bauziel (16, 20),
+  bei schwachem Wetter (17, 22). Gold auf Normal baut je nach Regeln
+  am eigenen HQ oder nahe (68, 6). Maßgeblich ist immer der nächste
+  zulässige Standort.
+- In der Grabenherrschaft gewichtet Gold in Pozières B und C während
+  der ersten 100 Sekunden stärker. Die Kaserne entsteht auf Leicht
+  in Richtung C und sonst in Richtung A. Alle drei Stufen bestellen
+  zwölf Infanterietrupps. Nach 100 Sekunden endet die zusätzliche
+  Gewichtung automatisch.
+
+Die [Serienprüfung](../Checks/OpeningSeries.cs) verglich die Pläne aus
+`eee74bc` und die optimierten Pläne auf identischen Startwerten. In
+beiden Reihen spielte die Gegenseite mit der klassischen Planung
+derselben Stufe. Die Reihenfolge blieb Blau vor Gold. Die
+[Ergebnistabelle](KI-Siegquoten.csv) enthält die Siege der optimierten
+KI je 100 Partien.
+
+Die Messung gilt für den festen klassischen Gegner. Bei Spielen der
+optimierten KI gegen sich selbst bleiben deutliche Seitenunterschiede.
+In Pozières gewann Blau in der Grabenherrschaft auf Leicht 39 von 40
+Partien, auf Normal 9 von 40 und auf Schwer keine der 40 Partien
+(`--spiegel 40`). Im direkten Stufenvergleich gewann Schwer gegen Normal
+29 von 40 HQ-Gefechten und 18 von 40 Grabengefechten (`--liga 10`).
+
+Die aktuelle Reihe lässt sich im Projektstamm wiederholen.
+
+```sh
+dotnet build -c Release Checks
+mkdir -p build
+checks=Checks/bin/Release/net10.0/Checks.dll
+dotnet "$checks" --eroeffnungen 925018 100 --alle-varianten > build/eroeffnungen.csv
+python3 Checks/eroeffnungen.py build/eroeffnungen.csv 925018 100
+```
+
+Die [Auswertung](../Checks/eroeffnungen.py) prüft alle Startwerte und
+weist doppelte, fehlende und offene Partien zurück. Sie schreibt die
+Siegzahlen in `build/eroeffnungen.quoten.csv`. Der Rückgabewert beträgt
+0 bei erfülltem Ziel, 1 bei mindestens einer Quote unter 90 % und 2
+bei ungültigen Daten. Die lokalen Trainings- und Prüfprotokolle liegen
+unter `build/ki-kombinationen-eee74bc/`.
 
 ## Eine Serie planen und fortsetzen
 

@@ -9,35 +9,40 @@ internal static class OpeningChecks
 
     internal static void Run()
     {
-        // The published trial is the reference, independent of the planner.
+        // The first trial is the independent reference for rule 10 saves.
         using var csv=new StreamReader(typeof(OpeningChecks).Assembly.GetManifestResourceStream("KI-Eroeffnungen.csv")!);
         csv.ReadLine();
         var seen=new HashSet<(Scenario,Side,Difficulty)>();
-        int changes=0;
+        int cases=0;
         while (csv.ReadLine() is string line)
         {
             var row=line.Split(',');
             var map=(row[1]=="HQ" ? Somme.Maps : Somme.TrenchMaps).Single(m=>m.Name==row[0]);
             var side=Enum.Parse<Side>(row[2]);
             var level=Enum.Parse<Difficulty>(row[3]);
-            OpeningPlan? plan=row[4]=="klassisch" ? null : new(row[4]=="HQ" ? null : row[4][0]-'A',
-                int.Parse(row[5]),int.Parse(row[6]),int.Parse(row[7]),row[8]=="sofort");
-            Check(seen.Add((map,side,level)) && OpeningPlan.Choose(map,side,level,default)==plan,line);
+            Check(seen.Add((map,side,level)),line);
+            if (map.TrenchVictory)
+            {
+                var previous=new OpeningPlan(map.Zones[row[4][0]-'A'].Cell,
+                    int.Parse(row[5]),int.Parse(row[6]),int.Parse(row[7]));
+                Check(OpeningPlan.Choose(map,side,level,default,legacy:true)==previous,line);
+            }
             foreach (var options in new MatchOptions[]{default,new(Sectors:true),
                 new(Sectors:true,Weather:Intensity.Low),new(Sectors:true,Passages:true)})
             {
-                var selected=OpeningPlan.Choose(map,side,level,options);
-                if (selected!=plan) changes++;
-                if (selected==null) continue;
+                var selected=OpeningPlan.Choose(map,side,level,options) ?? throw new Exception(line);
+                Check(!map.TrenchVictory || !selected.ImmediateAttack,"HQ-Vorstoß im Punktespiel");
+                cases++;
                 var session=new Session(()=>new Battle(map).Configure(options),side.Other(),level);
                 FirstOrder(session,selected);
             }
         }
-        Check(seen.Count==24 && changes==13,"Anzahl der Standardpläne und Anpassungen");
+        Check(seen.Count==24 && cases==96,"Anzahl der geprüften Eröffnungen");
         var weather=new MatchOptions(Sectors:true,Weather:Intensity.Low);
-        var attack=new OpeningPlan(1,12,ImmediateAttack:true);
+        var attack=new OpeningPlan(new(68,6),12,ImmediateAttack:true);
         Check(OpeningPlan.Choose(Somme.Pozieres,Side.Gold,Difficulty.Normal,weather)==attack &&
-            OpeningPlan.Choose(Somme.TrenchMaps[1],Side.Gold,Difficulty.Normal,weather)==new OpeningPlan(0,12),
+            OpeningPlan.Choose(Somme.TrenchMaps[1],Side.Gold,Difficulty.Normal,weather)==
+                new OpeningPlan(Somme.TrenchMaps[1].Zones[0].Cell,12,Priority:new(100,B:30,C:30)),
             "Wetter in Pozières");
         Check(OpeningPlan.Choose(Somme.Pozieres,Side.Gold,Difficulty.Normal,weather with { Passages=true })==null &&
             OpeningPlan.Choose(Somme.Serre,Side.Blue,Difficulty.Schwer,default)==null &&
@@ -47,7 +52,19 @@ internal static class OpeningChecks
         FirstOrder(replay,attack);
         replay.Restart();
         FirstOrder(replay,attack);
+        PriorityWindow();
         InterruptedPurchase();
+    }
+
+    private static void PriorityWindow()
+    {
+        var plan=OpeningPlan.Choose(Somme.Beaumont,Side.Blue,Difficulty.Schwer,default)!;
+        Check(plan==new OpeningPlan(new(9,8),0,Flames:6,Priority:new(40,A:60)),"Vorstoß über A");
+        var opening=new OpponentOpening(plan);
+        int deadline=40*Battle.TicksPerSecond;
+        FieldPlan Assess(int tick) => opening.Prioritize(new([10,55],null,null),tick);
+        Check(Assess(0).Weight is [70,55] && Assess(deadline-1).Weight is [70,55] &&
+            Assess(deadline).Weight is [10,55],"Sichtmeldungen und Ende des Schwerpunkts");
     }
 
     private static void FirstOrder(Session session,OpeningPlan plan)
@@ -62,8 +79,7 @@ internal static class OpeningChecks
             view=game.Observe(side);
             if (!before.Own.Any(p=>p.Kind==Kind.Barracks) && view.Own.FirstOrDefault(p=>p.Kind==Kind.Barracks) is { } post)
             {
-                var focus=plan.Zone is int zone ? view.Map.Zones[zone].Cell : view.Map.Base(side);
-                Check(post.Cell==BattlePlanner.BuildingSite(before,Kind.Barracks,focus),$"Standort {plan}");
+                Check(post.Cell==BattlePlanner.BuildingSite(before,Kind.Barracks,plan.Focus),$"Standort {plan}");
             }
             if (view.Training.Count==0) continue;
             var school=view.Own.Single(p=>p.Kind==Kind.Barracks);
@@ -81,8 +97,8 @@ internal static class OpeningChecks
     private static void InterruptedPurchase()
     {
         var game=new Battle(Somme.Beaumont);
-        var blue=new OpponentOpening(new(1,12));
-        var gold=new OpponentOpening(new(0,6));
+        var blue=new OpponentOpening(new(game.Map.Zones[1].Cell,12));
+        var gold=new OpponentOpening(new(game.Map.Zones[0].Cell,6));
         Check(blue.Purchase(game,game.Observe(Side.Blue)) && gold.Purchase(game,game.Observe(Side.Gold)),
             "Kasernen beider Seiten");
         int School(Side side) => game.Observe(side).Own.Single(p=>p.Kind==Kind.Barracks).Id;

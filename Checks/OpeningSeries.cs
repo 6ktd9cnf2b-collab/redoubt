@@ -4,20 +4,22 @@ internal static class OpeningSeries
 {
     public static void Run(string[] args)
     {
-        if (args is not ([_,_,_] or [_,_,_,"--varianten"]) ||
+        if (args is not ([_,_,_] or [_,_,_,"--varianten" or "--alle-varianten"]) ||
             !int.TryParse(args[1],out int first) || first<20000 || first%20 is not (16 or 18) ||
             !int.TryParse(args[2],out int count) || count<1 ||
             first+20L*((count-1)/2)+(count-1)%2>int.MaxValue)
-            throw new ArgumentException("--eroeffnungen <erster Startwert mit Rest 16 oder 18 modulo 20> <Anzahl> [--varianten]");
+            throw new ArgumentException("--eroeffnungen <erster Startwert mit Rest 16 oder 18 modulo 20> <Anzahl> [--varianten | --alle-varianten]");
 
-        // Keep both opening parities together when rotating the extra rules.
+        // Rotate by pairs as before, or repeat every seed with all four rule sets.
+        bool rotate=args[^1]=="--varianten";
+        int variants=args[^1]=="--alle-varianten" ? 4 : 1;
         var games=from map in Enumerable.Range(0,Somme.Maps.Count)
                   from trenches in new[]{false,true}
                   from profile in Enum.GetValues<Difficulty>()
                   from side in Enum.GetValues<Side>()
                   from i in Enumerable.Range(0,count)
                   let seed=first+20*(i/2)+i%2
-                  let variant=args.Length==4 ? 1+((int)profile+i/2)%3 : 0
+                  from variant in Enumerable.Range(rotate ? 1+((int)profile+i/2)%3 : 0,variants)
                   select (map,trenches,side,profile,seed,variant);
 
         Console.WriteLine("map,trenches,side,profile,seed,variant,outcome,tick,zone_delta60,combatants60");

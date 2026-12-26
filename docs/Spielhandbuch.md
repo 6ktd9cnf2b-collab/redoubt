@@ -736,6 +736,10 @@ In regulären HQ-Gefechten und in der Grabenherrschaft in Beaumont-Hamel
 und Pozières wählt der Computer seine Eröffnung passend zu Karte, Spielart,
 Seite und Stufe. Der Plan kann den Standort der ersten Kaserne, die
 Zusammensetzung des ersten Zugs und einen frühen Vorstoß zum HQ vorgeben.
+In Beaumont-Hamel kann der Gegner in den ersten 40 Sekunden eine Zone
+besonders stark besetzen. In Pozières konzentriert sich Gold in der
+Grabenherrschaft anfangs bis zu 100 Sekunden auf B und C. Der Gegner
+reagiert dabei weiterhin auf sichtbare Trupps und Besitzwechsel.
 Das gilt bei Standardregeln und bei aktivierten **MG-Sektoren** allein,
 mit schwachem Wetter oder mit Durchgängen. Bei weiteren Regelkombinationen
 bleibt die bisherige Planung aktiv. Für die Eröffnungen brauchst du kein
