@@ -7,10 +7,11 @@ internal sealed class FieldPlanner
     private readonly SerreObserver observer=new();
     private readonly SerreHistory history=new();
     private int homeUntil;
+    private int blocked=-1, blockedSince, flank=-1, flankUntil, defenders;
     private Cell? approach;
     private bool crossedA;
 
-    internal FieldPlan Assess(BattleView view,Difficulty level,Chapter? mission)
+    internal FieldPlan Assess(BattleView view,Difficulty level,Chapter? mission,bool counterattack=false)
     {
         observer.Observe(view);
         var report=observer.Last!;
@@ -87,7 +88,53 @@ internal sealed class FieldPlanner
                 approach=threats.MinBy(p=>(p.Cell.Distance(hq.Anchor),p.Id))!.Cell;
             }
         }
+        if (counterattack && !easy) ReinforceFlank(view,report,hard,weights);
         return new(weights,mission,view.Tick<homeUntil ? approach : null);
+    }
+
+    private void ReinforceFlank(BattleView view,SerreAssessment report,bool hard,int[] weights)
+    {
+        var side=view.Side;
+        var enemy=side.Other();
+        var sections=report.Sections;
+        if (!sections.Any(s=>s.Owner==enemy) ||
+            sections.Any(s=>s.Owner==side && (s.Capture.Claimant==enemy || s.Capture.Contested)))
+        {
+            flank=blocked=-1;
+            return;
+        }
+
+        // Give the relief column time to arrive even if contact is lost on the original front.
+        if (flank>=0 && (view.Tick>=flankUntil || sections[flank].Owner==side ||
+            sections[flank].Visible>=defenders)) flank=-1;
+        if (flank<0)
+        {
+            int front=-1;
+            foreach (var s in sections)
+                if (s.Owner==enemy && s.Capture.Claimant!=side && s.Visible>=2 &&
+                    (s.Available>0 || view.Platoons.Any(p=>p.Order?.Zone==s.Zone)) &&
+                    (front<0 || s.Visible>sections[front].Visible))
+                    front=s.Zone;
+            if (front!=blocked)
+            {
+                blocked=front;
+                blockedSince=view.Tick;
+            }
+            if (front<0 || view.Tick-blockedSince<(hard ? 6 : 12)*Battle.TicksPerSecond) return;
+
+            // Count recent sightings before treating another trench as less defended.
+            int Value(SerreSection s) => (s.Owner==enemy ? 2 : 0)+
+                (s.Capture.Claimant==side ? 4 : 0)-3*s.Visible-s.Remembered;
+            foreach (var s in sections)
+                if (s.Owner!=side && s.Visible+s.Remembered<sections[front].Visible &&
+                    (flank<0 || Value(s)>Value(sections[flank])))
+                    flank=s.Zone;
+            if (flank<0) return;
+            defenders=sections[front].Visible;
+            flankUntil=view.Tick+20*Battle.TicksPerSecond;
+            blocked=-1;
+        }
+        weights[flank]+=115;
     }
 }
 
@@ -106,6 +153,6 @@ public sealed partial class Battle
     internal bool IsLesson { get; init; }
     private readonly FieldPlanner?[] fieldPlanners=new FieldPlanner?[2];
 
-    internal FieldPlan AssessField(BattleView view,Difficulty level) =>
-        (fieldPlanners[(int)view.Side]??=new()).Assess(view,level,Campaign?.Mission.Id);
+    internal FieldPlan AssessField(BattleView view,Difficulty level,bool counterattack=false) =>
+        (fieldPlanners[(int)view.Side]??=new()).Assess(view,level,Campaign?.Mission.Id,counterattack);
 }

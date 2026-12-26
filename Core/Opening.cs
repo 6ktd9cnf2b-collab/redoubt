@@ -1,5 +1,7 @@
 namespace Redoubt;
 
+internal enum OpeningSet { Varied, Fixed, Original }
+
 // The field planner starts with a fresh assessment every time. Keep all
 // pressure from sightings and add the opening's temporary emphasis to it.
 internal readonly record struct OpeningPriority(int Seconds,int A=0,int B=0,int C=0)
@@ -21,13 +23,52 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
     private static readonly MatchOptions weather=new(Sectors:true,Weather:Intensity.Low);
     private static readonly MatchOptions passages=new(Sectors:true,Passages:true);
 
-    internal static OpeningPlan? Choose(Scenario map,Side side,Difficulty level,MatchOptions rules,bool legacy=false)
+    internal static OpeningPlan? Choose(Scenario map,Side side,Difficulty level,MatchOptions rules,
+        OpeningSet set=OpeningSet.Varied,int roll=0)
     {
         if (rules!=default && rules!=sectors && rules!=weather && rules!=passages) return null;
         if (map==Somme.TrenchMaps[0] || map==Somme.TrenchMaps[1])
-            return Trenches(map,side,level,rules,legacy);
+            return rules==default && set==OpeningSet.Varied ? Trenches(map,side,level,roll) :
+                FixedTrenches(map,side,level,rules,set==OpeningSet.Original);
         if (map!=Somme.Beaumont && map!=Somme.Pozieres) return null;
+        return rules==default ? Headquarters(map,side,level,roll) : HeadquartersWithSectors(map,side,level,rules);
+    }
 
+    private static OpeningPlan Headquarters(Scenario map,Side side,Difficulty level,int roll)
+    {
+        var home=map.Base(side);
+        var a=map.Zones[0].Cell;
+        var b=map.Zones[1].Cell;
+        var supportA=new OpeningPriority(40,A:60);
+        var supportB=new OpeningPriority(40,B:60);
+        if (map==Somme.Beaumont)
+            return (side,level) switch
+            {
+                (Side.Blue,Difficulty.Leicht)=>roll<33 ?
+                    new(b,0,Flames:6) : new(home,0,Flames:6,Priority:supportB),
+                (Side.Blue,Difficulty.Normal)=>roll<50 ?
+                    new(a,4,Flames:2,Priority:supportA) : new(b,2,Flames:4),
+                (Side.Blue,Difficulty.Schwer)=>new(new(9,8),0,Flames:6,Priority:supportA),
+                (Side.Gold,Difficulty.Leicht)=>new(home,2,Flames:4),
+                (Side.Gold,Difficulty.Normal)=>new(a,0,Flames:6,Priority:supportB),
+                _=>roll<55 ? new(a,4,Flames:2,Priority:supportA) : new(b,2,Flames:4,Priority:supportB)
+            };
+
+        return (side,level) switch
+        {
+            (Side.Blue,Difficulty.Leicht)=>roll<50 ?
+                new(a,0,Flames:6,Priority:supportA) : new(a,0,Flames:6,ImmediateAttack:true),
+            (Side.Blue,Difficulty.Normal)=>roll<40 ?
+                new(a,12,Priority:supportB) : new(home,0,Flames:6,Priority:supportB),
+            (Side.Blue,Difficulty.Schwer)=>new(new(16,20),12,ImmediateAttack:true),
+            (Side.Gold,Difficulty.Leicht)=>new(a,12,Priority:supportB),
+            (Side.Gold,Difficulty.Normal)=>new(new(68,6),12),
+            _=>roll<85 ? new(a,12,ImmediateAttack:true) : new(home,0,Flames:6,Priority:supportB)
+        };
+    }
+
+    private static OpeningPlan HeadquartersWithSectors(Scenario map,Side side,Difficulty level,MatchOptions rules)
+    {
         var home=map.Base(side);
         var a=map.Zones[0].Cell;
         var b=map.Zones[1].Cell;
@@ -41,7 +82,6 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
                 (Side.Blue,Difficulty.Schwer)=>new(new(9,8),0,Flames:6,Priority:new(40,A:60)),
                 (Side.Gold,Difficulty.Leicht) when rules==weather=>new(b,0,Flames:6,Priority:new(40,A:60)),
                 (Side.Gold,Difficulty.Normal) when rules==sectors || rules==passages=>new(b,0,Flames:6),
-                (Side.Gold,Difficulty.Schwer) when rules==default=>new(home,0,Flames:6),
                 (Side.Gold,Difficulty.Schwer)=>new(b,0,Flames:6,Priority:new(40,A:60)),
                 _=>new(a,4,Flames:2)
             };
@@ -52,12 +92,42 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
             (Side.Blue,_)=>new(a,0,Flames:6),
             (Side.Gold,Difficulty.Leicht)=>new(home,0,Flames:6),
             (Side.Gold,Difficulty.Normal) when rules==sectors || rules==passages=>new(home,12),
-            (Side.Gold,Difficulty.Normal)=>new(new(68,6),12,ImmediateAttack:rules==weather),
+            (Side.Gold,Difficulty.Normal)=>new(new(68,6),12,ImmediateAttack:true),
             _=>new(a,12,ImmediateAttack:true)
         };
     }
 
-    private static OpeningPlan Trenches(Scenario map,Side side,Difficulty level,MatchOptions rules,bool legacy)
+    private static OpeningPlan Trenches(Scenario map,Side side,Difficulty level,int roll)
+    {
+        var a=map.Zones[0].Cell;
+        var b=map.Zones[1].Cell;
+        var c=map.Zones[2].Cell;
+        if (!map.IsPozieres)
+            return (side,level) switch
+            {
+                (Side.Blue,Difficulty.Leicht)=>new(b,4,Snipers:2,Priority:new(40,A:30)),
+                (Side.Blue,Difficulty.Normal)=>roll<75 ? new(b,12) : new(b,8,Snipers:4),
+                (Side.Blue,Difficulty.Schwer)=>roll<70 ?
+                    new(c,12,Priority:new(100,B:30)) : new(b,12,Priority:new(100,C:70)),
+                (Side.Gold,Difficulty.Leicht)=>roll<65 ? new(b,8,Snipers:4) : new(b,4,Snipers:2),
+                (Side.Gold,Difficulty.Normal)=>roll<25 ? new(b,8,Snipers:4) : new(b,12),
+                _=>new(b,12,Priority:new(100,A:70))
+            };
+
+        return (side,level) switch
+        {
+            (Side.Blue,Difficulty.Leicht)=>new(b,12,Priority:new(100,B:30)),
+            (Side.Blue,Difficulty.Normal)=>new(c,12,Priority:new(100,A:30,C:30)),
+            (Side.Blue,Difficulty.Schwer)=>roll<15 ?
+                new(c,12,Priority:new(100,A:55,C:55)) : new(a,12,Priority:new(100,A:30)),
+            (Side.Gold,Difficulty.Leicht)=>new(c,12,Priority:new(100,B:100,C:100)),
+            (Side.Gold,Difficulty.Normal) when roll>=75=>new(a,12,Priority:new(100,C:30)),
+            (Side.Gold,Difficulty.Schwer) when roll<50=>new(a,12,Priority:new(100,B:30)),
+            _=>new(a,12,Priority:new(100,B:30,C:30))
+        };
+    }
+
+    private static OpeningPlan FixedTrenches(Scenario map,Side side,Difficulty level,MatchOptions rules,bool legacy)
     {
         var a=map.Zones[0].Cell;
         var b=map.Zones[1].Cell;
@@ -130,15 +200,23 @@ internal sealed class OpponentOpening(OpeningPlan plan)
 public sealed partial class Battle
 {
     internal bool UseOpenings { get; init; }
-    internal bool LegacyOpenings { get; init; }
+    internal OpeningSet Openings { get; init; }
     private readonly OpponentOpening?[] openings=new OpponentOpening?[2];
+
+    // Both draws have fixed positions, even if only one army is computer controlled.
+    internal int OpeningRoll(Side side)
+    {
+        var random=new Random(Seed ^ 0x6B81);
+        int blue=random.Next(100), gold=random.Next(100);
+        return side==Side.Blue ? blue : gold;
+    }
 
     internal OpponentOpening? OpeningFor(BattleView view,Difficulty level,bool firstDecision)
     {
         ref var opening=ref openings[(int)view.Side];
         if (firstDecision && opening==null && Campaign==null && !IsLesson && view.Front==null &&
             view.Platoons.Length==0 && !view.Own.Any(p=>p.Kind==Kind.Barracks) &&
-            OpeningPlan.Choose(view.Map,view.Side,level,view.Options,LegacyOpenings) is { } plan)
+            OpeningPlan.Choose(view.Map,view.Side,level,view.Options,Openings,OpeningRoll(view.Side)) is { } plan)
             opening=new(plan);
         return opening;
     }

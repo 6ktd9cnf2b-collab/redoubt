@@ -736,14 +736,22 @@ In regulären HQ-Gefechten und in der Grabenherrschaft in Beaumont-Hamel
 und Pozières wählt der Computer seine Eröffnung passend zu Karte, Spielart,
 Seite und Stufe. Der Plan kann den Standort der ersten Kaserne, die
 Zusammensetzung des ersten Zugs und einen frühen Vorstoß zum HQ vorgeben.
-In Beaumont-Hamel kann der Gegner in den ersten 40 Sekunden eine Zone
-besonders stark besetzen. In Pozières konzentriert sich Gold in der
-Grabenherrschaft anfangs bis zu 100 Sekunden auf B und C. Der Gegner
-reagiert dabei weiterhin auf sichtbare Trupps und Besitzwechsel.
-Das gilt bei Standardregeln und bei aktivierten **MG-Sektoren** allein,
-mit schwachem Wetter oder mit Durchgängen. Bei weiteren Regelkombinationen
-bleibt die bisherige Planung aktiv. Für die Eröffnungen brauchst du kein
-KI-Modell.
+Bei Standardregeln kann die Eröffnung von Partie zu Partie wechseln.
+So kann Gold in Pozières auf **Schwer** in der Grabenherrschaft den
+ersten Vorstoß auf B konzentrieren oder B und C gleichzeitig verstärken.
+Die Schwerpunkte gelten höchstens 100 Sekunden. Der Gegner reagiert
+weiterhin auf sichtbare Trupps und Besitzwechsel.
+
+Bleibt in der Grabenherrschaft unter Standardregeln ein Angriff gegen mehrere sichtbare
+Verteidiger stecken, sucht der Computer auf **Normal** nach zwölf Sekunden
+und auf **Schwer** schon nach sechs Sekunden einen schwächer verteidigten
+Abschnitt. Er kann dafür freie Trupps und ganze Züge umleiten. Nach
+spätestens 20 Sekunden endet dieser Schwerpunkt. Wird ein eigener Graben
+umkämpft, endet er vorzeitig.
+
+Mit **MG-Sektoren** allein, mit schwachem Wetter oder mit Durchgängen
+verwendet der Computer feste Eröffnungen. Bei weiteren Regelkombinationen
+bleibt die bisherige Planung aktiv. Für die Eröffnungen brauchst du kein KI-Modell.
 
 In Beaumont-Hamel versucht der Gegner, den gemeinsamen Besitz zweier
 Gräben zu unterbrechen. Bei **Wechselnde Front** kennt er das nächste

@@ -13,7 +13,7 @@ internal static class OpeningChecks
         using var csv=new StreamReader(typeof(OpeningChecks).Assembly.GetManifestResourceStream("KI-Eroeffnungen.csv")!);
         csv.ReadLine();
         var seen=new HashSet<(Scenario,Side,Difficulty)>();
-        int cases=0;
+        int cases=0, varied=0;
         while (csv.ReadLine() is string line)
         {
             var row=line.Split(',');
@@ -25,19 +25,33 @@ internal static class OpeningChecks
             {
                 var previous=new OpeningPlan(map.Zones[row[4][0]-'A'].Cell,
                     int.Parse(row[5]),int.Parse(row[6]),int.Parse(row[7]));
-                Check(OpeningPlan.Choose(map,side,level,default,legacy:true)==previous,line);
+                Check(OpeningPlan.Choose(map,side,level,default,OpeningSet.Original)==previous,line);
             }
             foreach (var options in new MatchOptions[]{default,new(Sectors:true),
                 new(Sectors:true,Weather:Intensity.Low),new(Sectors:true,Passages:true)})
             {
-                var selected=OpeningPlan.Choose(map,side,level,options) ?? throw new Exception(line);
-                Check(!map.TrenchVictory || !selected.ImmediateAttack,"HQ-Vorstoß im Punktespiel");
+                OpeningPlan Plan(int roll) => OpeningPlan.Choose(map,side,level,options,roll:roll) ??
+                    throw new Exception(line);
+                var plans=Enumerable.Range(0,100).Select(Plan).ToHashSet();
+                if (plans.Count>1)
+                {
+                    Check(options==default,"Zusatzregeln behalten ihre Eröffnung");
+                    varied++;
+                }
+                for (int seed=1916;seed<1956 && plans.Count>0;seed++)
+                {
+                    var game=new Battle(map,seed).Configure(options);
+                    var selected=Plan(game.OpeningRoll(side));
+                    if (!plans.Remove(selected)) continue;
+                    Check(!map.TrenchVictory || !selected.ImmediateAttack,"HQ-Vorstoß im Punktespiel");
+                    FirstOrder(new Session(()=>game,side.Other(),level),selected);
+                }
+                Check(plans.Count==0,"Unerreichbarer Plan "+line);
                 cases++;
-                var session=new Session(()=>new Battle(map).Configure(options),side.Other(),level);
-                FirstOrder(session,selected);
             }
         }
-        Check(seen.Count==24 && cases==96,"Anzahl der geprüften Eröffnungen");
+        Check(seen.Count==24 && cases==96 && varied==13,
+            $"{seen.Count} Paarungen, {cases} Regelfälle, {varied} mit wechselnder Eröffnung");
         var weather=new MatchOptions(Sectors:true,Weather:Intensity.Low);
         var attack=new OpeningPlan(new(68,6),12,ImmediateAttack:true);
         Check(OpeningPlan.Choose(Somme.Pozieres,Side.Gold,Difficulty.Normal,weather)==attack &&

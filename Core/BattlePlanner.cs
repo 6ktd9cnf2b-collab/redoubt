@@ -41,7 +41,10 @@ public static partial class BattlePlanner
             game.Consolidate(side);
             view=game.Observe(side);
         }
-        var field=game.IsLesson || game.Campaign?.Mission.Id==Chapter.Serre ? null : game.AssessField(view,difficulty);
+        bool counterattack=opening!=null && view.Map.TrenchVictory && view.Options==default &&
+            game.Openings==OpeningSet.Varied;
+        var field=game.IsLesson || game.Campaign?.Mission.Id==Chapter.Serre ? null :
+            game.AssessField(view,difficulty,counterattack);
         if (field!=null && opening!=null) field=opening.Prioritize(field,view.Tick);
         HashSet<int> engaged;
         if (game.Campaign?.Mission.IsWinter==true || field?.Intercept==true)

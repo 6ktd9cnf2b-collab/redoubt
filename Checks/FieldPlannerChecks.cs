@@ -75,6 +75,8 @@ internal static class FieldPlannerChecks
             }
             foreach (var site in Practice.Maps.Where(m=>!m.IsVerdun)) Pressure(site,side);
             Objectives(side);
+            foreach (var map in Somme.TrenchMaps)
+                Counterattack(map,side);
             WinterReserve(side);
             foreach (var m in CampaignMission.All.Where(m=>m.OptionalOpponent)) Route(m,side);
         }
@@ -170,6 +172,77 @@ internal static class FieldPlannerChecks
                 { Field=memory.Assess(state,Difficulty.Normal,null) }.Plan().Count(d=>d.Duty.Kind==DutyKind.Defence);
         }
         Check(Guards(8)==1 && Guards(SerreObserver.Lifetime)==0,"HQ-Wache nach Sichtverlust");
+    }
+
+    private static void Counterattack(Scenario map,Side side)
+    {
+        var enemy=side.Other();
+        var start=new Battle(map).Observe(side);
+        Piece[] Defenders(int zone,int id) => map.Zones[zone].Section.Skip(2).Take(3)
+            .Select((cell,i)=>new Piece(id+i,enemy,Kind.Infantry,cell,100)).ToArray();
+        var flank=start with
+        {
+            Control=[enemy,enemy,side],
+            Captures=[new(null,0,true),default,default],
+            Contacts=Defenders(0,100),
+            Own=[new Piece(50,side,Kind.Infantry,map.Zones[0].Section[1],100)]
+        };
+        foreach (var level in Enum.GetValues<Difficulty>())
+        {
+            int limit=(level==Difficulty.Schwer ? 6 : 12)*Battle.TicksPerSecond;
+            var planner=new FieldPlanner();
+            FieldPlan Plan(int tick,BattleView view) =>
+                planner.Assess(view with { Tick=tick },level,null,counterattack:true);
+            Check(!Plan(0,flank).Urgent(1) && !Plan(limit-1,flank).Urgent(1),"Kein voreiliger Wechsel");
+            Check(Plan(limit,flank).Urgent(1)==(level!=Difficulty.Leicht),"Gegenstoß nach festgelaufenem Angriff");
+            if (level==Difficulty.Leicht) continue;
+            int end=limit+20*Battle.TicksPerSecond;
+            var quiet=flank with { Contacts=[], Captures=[new(side,1,false),default,default] };
+            Check(Plan(end-1,quiet).Urgent(1) && !Plan(end,quiet).Urgent(1),"Begrenzte Bindung der Reserve");
+
+            planner=new();
+            var gaining=flank with { Captures=[new(side,1,false),default,default] };
+            Plan(0,flank);
+            Check(!Plan(limit,gaining).Urgent(1) && !Plan(limit+1,flank).Urgent(1),
+                "Eigene Einnahme unterbricht die Wartezeit");
+
+            planner=new();
+            var distant=flank with { Own=[], Captures=[default,default,default] };
+            Plan(0,distant);
+            Check(!Plan(limit,distant).Urgent(1),"Kein Gegenstoß ohne eigenen Angriff");
+            var order=new PlatoonOrder(Mission.Capture,map.Zones[0].Cell,Zone:0);
+            var advance=distant with { Platoons=[new(1,null,map.Base(side),[Kind.Infantry],order)] };
+            Check(!Plan(limit+1,advance).Urgent(1) && Plan(2*limit+1,advance).Urgent(1),
+                "Anmarsch eines beauftragten Zugs");
+
+            planner=new();
+            Plan(0,flank);
+            var relief=flank with { Captures=[flank.Captures[0],default,new(enemy,8,false)] };
+            Check(!Plan(limit,relief).Urgent(1) && !Plan(limit+1,flank).Urgent(1),"Eigener Graben in Gefahr");
+            Check(Plan(2*limit+1,flank).Urgent(1) &&
+                !Plan(2*limit+2,flank with { Control=[enemy,side,side] }).Urgent(1),"Gegenstoß endet mit Einnahme");
+
+            planner=new();
+            var guarded=flank with { Contacts=[..flank.Contacts,..Defenders(1,110)] };
+            // A recent wave can itself trigger relief, even without the flanking order.
+            var reference=new FieldPlanner();
+            reference.Assess(guarded,level,null);
+            reference.Assess(guarded with { Tick=limit-1 },level,null);
+            Plan(0,guarded);
+            Plan(limit-1,guarded);
+            Check(Plan(limit,flank).Weight[1]==reference.Assess(flank with { Tick=limit },level,null).Weight[1],
+                "Zuletzt beobachtete Verteidiger");
+            int clear=limit+SerreObserver.Lifetime;
+            Check(Plan(clear,flank).Urgent(1),"Veraltete Sichtmeldung");
+            Check(Plan(clear+1,guarded).Weight[1]==new FieldPlanner().Assess(guarded,level,null).Weight[1],
+                "Verstärkung am Ziel des Gegenstoßes");
+
+            planner=new();
+            Plan(0,flank);
+            Check(Plan(limit,flank).Urgent(1) &&
+                !Plan(limit+1,flank with { Captures=[flank.Captures[0],default,new(null,0,true)] }).Urgent(1),
+                "Umkämpften eigenen Graben schützen");
+        }
     }
 
     private static void WinterReserve(Side side)

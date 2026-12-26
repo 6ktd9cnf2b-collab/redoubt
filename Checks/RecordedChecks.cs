@@ -181,8 +181,9 @@ internal static class RecordedChecks
         {
             var current=new RecordedBattle(map,side,Difficulty.Schwer,238);
             var data=current.SaveGame();
-            CheckRules(data,11,4);
-            Opening(current,side,11);
+            CheckRules(data,12,4);
+            Opening(current,side,12);
+            Opening(RecordedBattle.Load(WithRules(data,11)),side,11);
             Opening(RecordedBattle.Load(WithRules(data,10)),side,10);
             Opening(RecordedBattle.Load(WithRules(data,9)),side,9);
         }
@@ -206,7 +207,14 @@ internal static class RecordedChecks
         var order=opponent.Training.Values.Single().Batches[0].Plan;
         if (order?.Roster.Length!=(rules>=10 ? 12 : 1))
             throw new Exception($"Falsche Eröffnung mit Regelversion {rules}");
-        if (opponent.Map.IsPozieres && opponent.Side==Side.Gold && rules>=10)
+        if (!opponent.Map.IsPozieres && rules>=10)
+        {
+            int snipers=rules<12 ? 4 : 0;
+            if (order.Roster.Count(k=>k==Kind.Sniper)!=snipers ||
+                order.Roster.Count(k=>k==Kind.Infantry)!=12-snipers)
+                throw new Exception($"Falscher erster Zug in Beaumont-Hamel mit Regelversion {rules}");
+        }
+        if (opponent.Map.IsPozieres && opponent.Side==Side.Gold && rules is 10 or 11)
         {
             var start=new Battle(opponent.Map).Observe(opponent.Side);
             var focus=start.Map.Zones[rules==10 ? 1 : 0].Cell;

@@ -199,7 +199,7 @@ if (args.FirstOrDefault()=="--regelvergleich")
     return;
 }
 
-if (args.FirstOrDefault()=="--eroeffnungen")
+if (args.FirstOrDefault() is "--eroeffnungen" or "--balance")
 {
     OpeningSeries.Run(args);
     return;

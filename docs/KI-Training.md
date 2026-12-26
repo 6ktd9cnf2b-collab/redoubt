@@ -201,6 +201,11 @@ getrennt aus. Als Referenz dient der Spielkern von `3b04e82`.
 Die eigene Truppautonomie auf Stufe 4 und
 Partien gegen Menschen gehören nicht zu diesem Vergleich.
 
+Die [aktuelle Messreihe](KI-Balance.md) prüft die Seitenbalance, den
+Abstand der Schwierigkeitsstufen und die Siegquoten gegen die klassische
+KI. Die folgenden Versuche dokumentieren den Weg zu den festen Eröffnungen
+im Stand `c1b2130`.
+
 Für den Anschluss an den [letzten Größenvergleich](Abnahme.md#rollenziele-und-zusätzliche-trainingslagen)
 zählen Beaumont-Hamel und Pozières unter Standardregeln, jeweils mit
 HQ-Sieg und Grabenherrschaft, beiden Seiten und allen drei Stufen.
@@ -438,14 +443,16 @@ derselben Stufe. Die Reihenfolge blieb Blau vor Gold. Die
 [Ergebnistabelle](KI-Siegquoten.csv) enthält die Siege der optimierten
 KI je 100 Partien.
 
-Die Messung gilt für den festen klassischen Gegner. Bei Spielen der
-optimierten KI gegen sich selbst bleiben deutliche Seitenunterschiede.
+Die Messung gilt für den festen klassischen Gegner. Bei Spielen mit
+den festen Eröffnungen auf beiden Seiten blieben deutliche Unterschiede.
 In Pozières gewann Blau in der Grabenherrschaft auf Leicht 39 von 40
 Partien, auf Normal 9 von 40 und auf Schwer keine der 40 Partien
 (`--spiegel 40`). Im direkten Stufenvergleich gewann Schwer gegen Normal
 29 von 40 HQ-Gefechten und 18 von 40 Grabengefechten (`--liga 10`).
 
-Die aktuelle Reihe lässt sich im Projektstamm wiederholen.
+Die damalige Reihe lässt sich im Projektstamm mit Stand `c1b2130`
+wiederholen. Mit dem aktuellen Spielkern prüfen dieselben Befehle
+die neuen Eröffnungen auf den damaligen Startwerten.
 
 ```sh
 dotnet build -c Release Checks
