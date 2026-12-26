@@ -1,5 +1,9 @@
 # Spielreview für Redoubt · 26. Dezember 2026
 
+Die [Folgeprüfung vom 27. Dezember](Spielreview/Folgepruefung.md)
+zeigt die Ergebnisse der vier Empfehlungen und die nächsten Schritte.
+Dieser erste Bericht beschreibt den Stand vor der Umsetzung.
+
 **Zuerst die Zugmeldungen vereinheitlichen.** In Serre meldet die Seitenleiste
 für den 3. Zug „Weg blockiert“, während auf der Karte „Rückt vor“ steht.
 Wer jetzt einen anderen Weg befiehlt, unterbricht womöglich einen laufenden
