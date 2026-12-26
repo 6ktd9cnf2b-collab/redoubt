@@ -29,6 +29,48 @@ mit der Bedienung und technischen Stillstand getrennt erfassen.
 Nur selbst gewählte Neustarts zählen. Unklare oder fehlende Angaben
 offenlassen.
 
+### Serre · Die Aufstellung aus dem Bericht vorhersagen
+
+Für diese kurze Probe genügt der **Angriffsplan** unter **Üben → Serre →
+Variante**. Mit Blau auf Normal und Startwert 1916 spielen. Es gibt
+bisher keine Antworten zu dieser Aufgabe. Der Test bleibt freiwillig.
+Die Option `--spieltest` bleibt ohne gesonderte Zustimmung aus.
+
+1. Die Person vom ersten Befehl bis zum Bericht frei spielen lassen.
+   Wege, Zeitpunkt der Reserve und die Regel für den Folgeeinsatz vorab
+   nicht erklären. Hilfe oder Abbruch getrennt vermerken.
+2. Vor **Zur Verteidigung** fragen „Wer steht im nächsten Einsatz
+   sofort bereit? Woran erkennst du das?“ Die erste Antwort festhalten.
+   Dann fragen „Wer kommt später dazu und wann?“
+3. Mit der Aufstellung zu Beginn und nach zwölf Sekunden abgleichen.
+   Erst danach die offenen Fragen zu Planwechsel, Warten und freiwilligem
+   Neustart stellen. Einen weiteren Versuch als Gegenprobe erst anbieten,
+   wenn die Person selbst über die Fortsetzung entschieden hat.
+
+**Auswertung nach dem Versuch.** Ab sechs einsatzbereiten Trupps beginnt
+der eigene Zug sofort. Darunter beginnen T20 bis T22. Der Zug folgt nach
+zwölf Sekunden, gegebenenfalls mit Ersatz. Die erste Antwort zählt als
+richtig, wenn die Person ohne Hilfe die richtige Gruppe und den Grund
+anhand der Einsatzbereiten nennt. Die Kennungen und die Wartezeit
+gesondert auswerten. Ein Sieg allein erklärt die Aufstellung nicht.
+
+Vorgeschlagenes Ziel sind vier richtige erste Antworten in fünf
+freiwilligen Erstversuchen. Fehlende Antworten und Hilfen mit ausweisen.
+Wiederholungen, frühere Bildproben und automatische Tests zählen separat.
+Zeigt der freie Versuch nur einen Fall, kann die Spielleitung danach
+den [anderen Ausgang](Spielreview.md#den-preis-eines-schnellen-angriffs-erkennen)
+zeigen. Bei einem Missverständnis den übersehenen Hinweis festhalten
+und nach Überarbeitung mit neuen Freiwilligen prüfen.
+
+| Anonyme Notiz pro Versuch | Eintrag |
+| --- | --- |
+| Stand, Startwert, Seite, Stufe und Spielzeit | |
+| Erste Antwort mit Begründung, Hilfen oder Abbruch | |
+| Erwartete und tatsächliche Gruppe bei Start und nach zwölf Sekunden | |
+| Planwechsel, sichtbarer Anlass und Alternative | |
+| Wartephase, laufende Spieluhr, Handlungsmöglichkeiten und Grund | |
+| Weiterspielen, Neustart oder Ende mit eigener Begründung | |
+
 ## Serre · Wege, Reserve und Rückkehrer
 
 **Erste freiwillige Bildprobe zu #289.**

@@ -9,6 +9,7 @@ if (args is ["--landkarten"]) { LandscapeChecks.Run(); return; }
 
 if (args is ["--verdun-reserve",var trialRow,var directory]) { VerdunReserve.Run(int.Parse(trialRow),directory); return; }
 if (args is ["--verdun-datei"]) { VerdunSaveChecks.Run(); return; }
+if (args is ["--verdun-schritte"]) { VerdunLoad.MeasureSteps(); return; }
 if (args is ["--verdun-last",var perspective,var destination])
 {
     VerdunLoad.Save(Enum.Parse<Side>(perspective),destination);

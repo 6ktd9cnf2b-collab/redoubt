@@ -28,10 +28,12 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
     {
         if (rules!=default && rules!=sectors && rules!=weather && rules!=passages) return null;
         if (map==Somme.TrenchMaps[0] || map==Somme.TrenchMaps[1])
-            return rules==default && set==OpeningSet.Varied ? Trenches(map,side,level,roll) :
-                FixedTrenches(map,side,level,rules,set==OpeningSet.Original);
+        {
+            if (set!=OpeningSet.Varied) return FixedTrenches(map,side,level,set==OpeningSet.Original);
+            return rules==default ? Trenches(map,side,level,roll) : TrenchesWithSectors(map,side,level,rules,roll);
+        }
         if (map!=Somme.Beaumont && map!=Somme.Pozieres) return null;
-        return rules==default ? Headquarters(map,side,level,roll) : HeadquartersWithSectors(map,side,level,rules);
+        return rules==default ? Headquarters(map,side,level,roll) : HeadquartersWithSectors(map,side,level,rules,roll);
     }
 
     private static OpeningPlan Headquarters(Scenario map,Side side,Difficulty level,int roll)
@@ -67,33 +69,59 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
         };
     }
 
-    private static OpeningPlan HeadquartersWithSectors(Scenario map,Side side,Difficulty level,MatchOptions rules)
+    // Poor visibility changes which approaches the first platoon can hold.
+    private static OpeningPlan HeadquartersWithSectors(Scenario map,Side side,Difficulty level,
+        MatchOptions rules,int roll)
     {
         var home=map.Base(side);
         var a=map.Zones[0].Cell;
         var b=map.Zones[1].Cell;
+        var supportA=new OpeningPriority(40,A:60);
+        var supportB=new OpeningPriority(40,B:60);
         if (map==Somme.Beaumont)
+        {
+            if (rules==weather)
+                return (side,level) switch
+                {
+                    (Side.Blue,Difficulty.Leicht)=>new(b,0,Flames:6,Priority:supportB),
+                    (Side.Blue,Difficulty.Normal)=>roll<65 ? new(a,0,Flames:6) : new(home,12),
+                    (Side.Blue,Difficulty.Schwer)=>new(new(3,16),12,ImmediateAttack:true),
+                    (Side.Gold,Difficulty.Leicht)=>roll<30 ? new(b,0,Flames:6) : new(b,0,Flames:6,Priority:supportA),
+                    (Side.Gold,Difficulty.Normal)=>roll<60 ? new(a,4,Flames:2) : new(home,12,ImmediateAttack:true),
+                    _=>roll<18 ? new(a,0,Flames:6,Priority:supportA) : new(home,12,ImmediateAttack:true)
+                };
+
             return (side,level) switch
             {
-                (Side.Blue,Difficulty.Leicht)=>new(b,0,Flames:6),
-                (Side.Blue,Difficulty.Normal) when rules==weather=>new(home,0,Flames:6),
-                (Side.Blue,Difficulty.Normal)=>new(b,2,Flames:4,Priority:new(40,B:60)),
-                (Side.Blue,Difficulty.Schwer) when rules==weather=>new(new(3,16),12,ImmediateAttack:true),
-                (Side.Blue,Difficulty.Schwer)=>new(new(9,8),0,Flames:6,Priority:new(40,A:60)),
-                (Side.Gold,Difficulty.Leicht) when rules==weather=>new(b,0,Flames:6,Priority:new(40,A:60)),
-                (Side.Gold,Difficulty.Normal) when rules==sectors || rules==passages=>new(b,0,Flames:6),
-                (Side.Gold,Difficulty.Schwer)=>new(b,0,Flames:6,Priority:new(40,A:60)),
-                _=>new(a,4,Flames:2)
+                (Side.Blue,Difficulty.Leicht)=>roll<10 ? new(b,0,Flames:6) : new(b,2,Flames:4,Priority:supportB),
+                (Side.Blue,Difficulty.Normal)=>roll<12 ? new(b,2,Flames:4) : new(a,0,Flames:6,Priority:supportA),
+                (Side.Blue,Difficulty.Schwer) when rules==passages && roll<25=>new(a,2,Flames:4,Priority:supportA),
+                (Side.Blue,Difficulty.Schwer)=>new(new(7,6),4,Flames:2,Priority:supportA),
+                (Side.Gold,Difficulty.Leicht)=>new(home,2,Flames:4),
+                (Side.Gold,Difficulty.Normal)=>roll<56 ? new(a,0,Flames:6,Priority:supportA) :
+                    new(home,12,ImmediateAttack:true),
+                _=>new(a,12,Priority:supportA)
+            };
+        }
+
+        if (rules==weather)
+            return (side,level) switch
+            {
+                (Side.Blue,Difficulty.Leicht)=>new(home,0,Flames:6),
+                (Side.Blue,Difficulty.Normal)=>new(a,12),
+                (Side.Gold,Difficulty.Leicht) when roll<55=>new(home,2,Flames:4),
+                (Side.Gold,Difficulty.Schwer)=>new(roll<50 ? new(68,6) : home,12,ImmediateAttack:true),
+                _=>new(a,12,ImmediateAttack:true)
             };
 
         return (side,level) switch
         {
-            (Side.Blue,Difficulty.Schwer)=>new(rules==weather ? new(17,22) : new(16,20),12,ImmediateAttack:true),
-            (Side.Blue,_)=>new(a,0,Flames:6),
-            (Side.Gold,Difficulty.Leicht)=>new(home,0,Flames:6),
-            (Side.Gold,Difficulty.Normal) when rules==sectors || rules==passages=>new(home,12),
-            (Side.Gold,Difficulty.Normal)=>new(new(68,6),12,ImmediateAttack:true),
-            _=>new(a,12,ImmediateAttack:true)
+            (Side.Blue,Difficulty.Leicht)=>new(roll<50 ? a : home,0,Flames:6),
+            (Side.Blue,Difficulty.Normal)=>new(a,0,Flames:6,Priority:roll<40 ? supportA : default),
+            (Side.Blue,Difficulty.Schwer)=>new(new(16,20),12,ImmediateAttack:true),
+            (Side.Gold,Difficulty.Leicht)=>new(a,2,Flames:4),
+            (Side.Gold,Difficulty.Normal)=>new(home,2,Flames:4),
+            _=>roll<12 ? new(home,12) : new(a,12,ImmediateAttack:true)
         };
     }
 
@@ -127,7 +155,43 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
         };
     }
 
-    private static OpeningPlan FixedTrenches(Scenario map,Side side,Difficulty level,MatchOptions rules,bool legacy)
+    private static OpeningPlan TrenchesWithSectors(Scenario map,Side side,Difficulty level,
+        MatchOptions rules,int roll)
+    {
+        var a=map.Zones[0].Cell;
+        var b=map.Zones[1].Cell;
+        var c=map.Zones[2].Cell;
+        if (!map.IsPozieres)
+            return (side,level) switch
+            {
+                (Side.Blue,Difficulty.Leicht)=>new(b,4,Snipers:2,Priority:new(40,A:30)),
+                (Side.Blue,Difficulty.Normal)=>new(b,8,Snipers:4,Priority:new(40,B:30)),
+                (Side.Blue,Difficulty.Schwer)=>roll<(rules==weather ? 47 : 35) ?
+                    new(b,12,Priority:new(100,C:70)) : new(c,12,Priority:new(100,B:30)),
+                (Side.Gold,Difficulty.Leicht) when rules!=weather && roll>=50=>new(b,8,Snipers:4),
+                (Side.Gold,Difficulty.Leicht)=>new(b,4,Snipers:2),
+                (Side.Gold,Difficulty.Normal) when rules==passages=>new(b,12),
+                (Side.Gold,Difficulty.Normal)=>new(b,8,Snipers:4,
+                    Priority:rules==weather && roll<40 ? new(100,C:30) : default),
+                _=>new(b,12,Priority:new(100,A:70))
+            };
+
+        return (side,level) switch
+        {
+            (Side.Blue,Difficulty.Leicht) when roll<50=>new(b,8,Snipers:4),
+            (Side.Blue,Difficulty.Leicht)=>rules==weather ? new(a,12) : new(c,12,Priority:new(100,B:30)),
+            (Side.Blue,Difficulty.Normal)=>new(c,12,Priority:new(100,A:30,C:30)),
+            (Side.Blue,Difficulty.Schwer) when rules!=weather && roll<50=>new(a,12,Priority:new(100,A:30)),
+            (Side.Blue,Difficulty.Schwer)=>new(c,12,Priority:new(100,A:55,C:55)),
+            (Side.Gold,Difficulty.Leicht)=>new(c,12,Priority:new(100,B:100,C:100)),
+            (Side.Gold,Difficulty.Normal) when roll<(rules==sectors ? 30 : 80)=>new(a,12,Priority:new(100,B:30,C:30)),
+            (Side.Gold,_) when rules==weather && (level==Difficulty.Normal || roll>=30)=>
+                new(a,12,Priority:new(100,B:55)),
+            _=>new(a,12,Priority:new(100,B:30))
+        };
+    }
+
+    private static OpeningPlan FixedTrenches(Scenario map,Side side,Difficulty level,bool legacy)
     {
         var a=map.Zones[0].Cell;
         var b=map.Zones[1].Cell;
@@ -139,11 +203,8 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
             if (map.IsPozieres && side==Side.Gold)
                 return level==Difficulty.Leicht ? new(c,12,Priority:new(100,B:100,C:100))
                     : new(a,12,Priority:new(100,B:30,C:30));
-            if (!map.IsPozieres && side==Side.Blue)
-            {
-                if (level==Difficulty.Leicht) return new(b,4,Snipers:2,Priority:new(40,A:30));
-                if (level==Difficulty.Normal && rules==weather) return new(b,12,Priority:new(40,B:30));
-            }
+            if (!map.IsPozieres && side==Side.Blue && level==Difficulty.Leicht)
+                return new(b,4,Snipers:2,Priority:new(40,A:30));
         }
         return (map.IsPozieres,side,level) switch
         {

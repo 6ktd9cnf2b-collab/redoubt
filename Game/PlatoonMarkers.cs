@@ -87,7 +87,6 @@ public partial class Main
     private void DrawPlatoons()
     {
         DrawBatteries();
-        if (camera.Size is >=6 and <20) DrawMarchLabels();
         int? highlighted=HoveredPlatoon;
         if (highlighted is int number)
             foreach (var member in view.Members(number))
@@ -137,30 +136,13 @@ public partial class Main
         }
         foreach (var group in view.Platoons)
         {
-            if (group.Order is not { } job || group.Leader is not int id) continue;
+            if (group.Order==null || group.Leader is not int id) continue;
             var guide=view.Own.First(p=>p.Id==id);
             if (guide.Underground(view.Tick) || guide.Garrisoned) continue;
             var anchor=Marker(guide);
             if (!InField(anchor)) continue;
-            bool blocked=false, moving=false;
-            foreach (var unit in view.Members(group.Number))
-            {
-                if (!unit.CanFollowPlatoon && !unit.Withdrawing) continue;
-                blocked|=unit.Waiting;
-                moving|=!unit.Waiting && unit.MoveAt>view.Tick;
-            }
-            string state=job.Task switch
-            {
-                Mission.Cover => "Deckung",
-                Mission.Retreat => blocked ? "Rückweg stockt" : "Rückzug",
-                Mission.Capture when view.Captures[job.Zone].Contested => $"{(char)('A'+job.Zone)} umkämpft",
-                Mission.Capture when view.Control[job.Zone]==Player => $"{(char)('A'+job.Zone)} sichern",
-                _ when blocked && !moving => "Weg blockiert",
-                _ when group.Contact is { } contact && view.Contacts.Any(p=>p.Id==contact.Enemy) => "Feindkontakt",
-                Mission.Capture or Mission.Position when moving => "Rückt vor",
-                _ => job.Label
-            };
-            string label=$"{group.Number}. Zug · {state}";
+            var state=MissionProgress(group);
+            string label=$"{group.Number}. Zug · {state.Text}";
             float width=platoonFont.GetStringSize(label,fontSize:12).X+16;
             int rear=Player==Side.Blue ? -1 : 1;
             foreach (int row in new[]{-1,1,-2,2,0})
@@ -173,7 +155,7 @@ public partial class Main
                     if (!FieldBounds.Encloses(box.Grow(4)) || occupiedLabels.Any(r=>r.Intersects(box.Grow(3)))) continue;
                     var edge=new Vector2(sign>0 ? box.Position.X : box.End.X,box.GetCenter().Y);
                     var start=anchor+anchor.DirectionTo(edge)*13;
-                    var tint=blocked && !moving ? Brass : Mine;
+                    var tint=state.Blocked ? Brass : Mine;
                     Line(start,edge,new Color(Ink,.6f),2.5f);
                     Line(start,edge,tint);
                     Fill(box,new Color(Ink,.8f));

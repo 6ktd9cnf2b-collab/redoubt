@@ -36,6 +36,59 @@ internal static partial class PlatoonChecks
         for (int i=0;i<count;i++) game.Advance();
     }
 
+    private static void MarchStatus(Side side)
+    {
+        var battle=Field();
+        int guide=Add(battle,Kind.Infantry,new(10,8),side);
+        int rear=Add(battle,Kind.Infantry,new(11,8),side);
+        Require(battle.Enlist(side,[guide,rear])==null &&
+            battle.DirectPlatoon(side,1,Mission.Capture,zone:1)==null,"Aufstellung für Marschmeldung");
+        var snapshot=battle.Observe(side);
+        var platoon=snapshot.Platoons.Single();
+        PlatoonProgress Status(bool moving,bool separate)
+        {
+            var view=snapshot with { Own=snapshot.Own.Select(p=>p.Id==platoon.Leader ?
+                p with { MoveAt=moving ? snapshot.Tick+1 : snapshot.Tick } :
+                p.PlatoonNumber==1 ? p with { Waiting=true,Halted=separate } : p).ToArray() };
+            return platoon.Progress(view);
+        }
+        Require(Status(false,false)==new PlatoonProgress("Weg blockiert",Blocked:true) &&
+            Status(true,false)==new PlatoonProgress("Rückt vor · 1 wartet",ReportedWaiting:1) &&
+            Status(true,true)==new PlatoonProgress("Zone B einnehmen",Approaching:true),
+            "Blockade, Teilstau und Einzelhalt");
+        var captures=snapshot.Captures.ToArray();
+        captures[1]=new(null,0,true);
+        Require(platoon.Progress(snapshot with { Captures=captures })==new PlatoonProgress("B umkämpft"),
+            "Umkämpfter Graben hat Vorrang vor Ankunftszeit");
+
+        var lesson=LessonBook.Entries.Single(e=>e.Id==LessonBook.Mass);
+        for (int seed=LessonBook.FirstVariant;seed<LessonBook.FirstVariant+40;seed++)
+        {
+            var s=new Session(LessonBook.Open(new(lesson.Id,lesson.Version,side,seed,LessonMode.Challenge,
+                Level:Autonomy.Independent,Source:RunSource.Check)));
+            foreach (var group in s.View.Platoons)
+                Require(s.Match.DirectPlatoon(side,group.Number,Mission.Capture,zone:1)==null,"Marsch nach B");
+            bool mixed=false;
+            for (int i=0;i<8*Battle.TicksPerSecond;i++)
+            {
+                s.Step();
+                var view=s.View;
+                foreach (var group in view.Platoons)
+                {
+                    var column=view.Members(group.Number).Where(p=>p.CanFollowPlatoon).ToArray();
+                    int waiting=column.Count(p=>p.Waiting);
+                    if (waiting==0 || !column.Any(p=>!p.Waiting && p.MoveAt>view.Tick)) continue;
+                    var status=group.Progress(view);
+                    string text=waiting==1 ? "Rückt vor · 1 wartet" : $"Rückt vor · {waiting} warten";
+                    Require(status==new PlatoonProgress(text,ReportedWaiting:waiting),
+                        $"Teilstau · {side} {seed} Schritt {view.Tick}, Zug {group.Number} · {status}");
+                    mixed=true;
+                }
+            }
+            Require(mixed,$"Teilstau nicht erreicht · {side} {seed}");
+        }
+    }
+
     internal static void Run()
     {
         OrderPlans();
@@ -51,6 +104,7 @@ internal static partial class PlatoonChecks
         SerreCover();
         foreach (var side in new[]{Blue,Gold})
         {
+            MarchStatus(side);
             PersonalPosts(side);
             SupportPosts(side);
             MixedOrders(side);

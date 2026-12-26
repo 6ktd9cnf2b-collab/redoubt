@@ -1,5 +1,9 @@
 # Nahsicht in Verdun
 
+Die [sechs neuen Vollbildläufe vom 27. Dezember](Spielreview/Verdun.md)
+untersuchen die langen Bildabstände der Kamerafahrten. Die folgende
+Abnahme dokumentiert weiterhin die Messung vom 25. Dezember.
+
 **Alle 48 adaptiven Kurzläufe bestanden.** In der deutschen Nahsicht gab
 es je Lauf 2, 3 und 0 Bildabstände ab 25 ms. Bei #289 waren es 3, 5 und 3.
 Die Messung, die Grenzwerte und die Einstellungen der Grafik blieben

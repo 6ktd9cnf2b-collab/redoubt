@@ -36,6 +36,9 @@ public sealed record PlatoonOrder(Mission Task, Cell Goal, Cell? Return = null, 
     };
 }
 
+public readonly record struct PlatoonProgress(string Text,bool Blocked=false,int ReportedWaiting=0,
+    bool Approaching=false);
+
 public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray<Kind> Strength,
     PlatoonOrder? Order = null)
 {
@@ -76,59 +79,80 @@ public sealed record Platoon(int Number, int? Leader, Cell Rally, ImmutableArray
         MarchTactic.Bounding => "Überschlagend",
         _ => "Flexibel"
     };
-    public string Status(BattleView view)
+    public string Status(BattleView view) => Progress(view).Text;
+
+    public PlatoonProgress Progress(BattleView view)
     {
         if (!view.Members(Number).Any(p=>p.CanTakeMission))
-            return view.Members(Number).Any(p=>p.CanStartMission) ? "Hält Stellung" : "Alle Trupps gebunden";
+            return new(view.Members(Number).Any(p=>p.CanStartMission) ? "Hält Stellung" : "Alle Trupps gebunden");
         var guide = view.Own.Single(p=>p.Id==Leader);
         if (Order?.Task==Mission.Retreat && guide.Withdrawing)
         {
-            if (Guard is { } guard) return guard.Label;
+            if (Guard is { } guard) return new(guard.Label);
             if (view.Members(Number).Any(p=>p.Assignment?.Kind==OrderKind.Retreat && p.Waiting))
-                return "Rückweg blockiert";
+                return new("Rückweg blockiert",Blocked:true);
             if (view.Members(Number).Any(p=>p.Assignment?.Kind==OrderKind.Retreat))
             {
-                if (view.Tick<ResumeAt) return "Rückzug · Sammeln";
-                return view.Members(Number).Any(p=>p.Assignment is RetreatToPost { Post.Trench:true })
-                    ? "Graben besetzen" : "Rückzug · Geschlossen";
+                if (view.Tick<ResumeAt) return new("Rückzug · Sammeln");
+                return new(view.Members(Number).Any(p=>p.Assignment is RetreatToPost { Post.Trench:true })
+                    ? "Graben besetzen" : "Rückzug · Geschlossen");
             }
             var line=view.Members(Number).Where(p=>p.Automatic is {AfterRetreat:true,Trench:true});
-            return !line.Any() ? "Reserve · J" : line.Any(p=>p.Target!=null) ? "Graben besetzen" : "Graben verteidigen";
+            return new(!line.Any() ? "Reserve · J" : line.Any(p=>p.Target!=null) ? "Graben besetzen" : "Graben verteidigen");
         }
         if (guide.CanRelease)
-            return guide.Automatic?.AfterRetreat==true ? "Rückzug · J" : "Hält · J";
-        if (guide.BoundToHouse) return "Im Haus";
+            return new(guide.Automatic?.AfterRetreat==true ? "Rückzug · J" : "Hält · J");
+        if (guide.BoundToHouse) return new("Im Haus");
         if (guide.Directed && guide.Assignment is not PlatoonAttack && guide.Assignment?.Kind!=OrderKind.Retreat)
-            return "Einzelauftrag";
+            return new("Einzelauftrag");
         if (Order?.Task==Mission.Cover)
         {
             var following=view.Members(Number).Where(p=>p.CanFollowPlatoon).ToArray();
-            return $"Deckung · {following.Count(p=>view.Shelter(p.Cell))}/{following.Length}";
+            return new($"Deckung · {following.Count(p=>view.Shelter(p.Cell))}/{following.Length}");
         }
         if (Order?.Sweep is { } sweep)
         {
-            if (Contact is { } mg) return $"MG angreifen · {mg.Detail.Length}";
-            if (sweep.Secured) return "Graben gesichert";
+            if (Contact is { } mg) return new($"MG angreifen · {mg.Detail.Length}");
+            if (sweep.Secured) return new("Graben gesichert");
             if (!view.Members(Number).Any(p=>p.CanFollowPlatoon && Battle.CanAssault(p.Kind)))
-                return "Kein Sturmtrupp frei";
-            return sweep.Searching ? "Graben durchsuchen" : "Graben stürmen";
+                return new("Kein Sturmtrupp frei");
+            return new(sweep.Searching ? "Graben durchsuchen" : "Graben stürmen");
         }
         if (Contact is { } contact)
         {
-            if (contact.Bypass) return "Umgeht Gegner";
-            return $"Sicherung · {contact.Detail.Length}";
+            if (contact.Bypass) return new("Umgeht Gegner");
+            return new($"Sicherung · {contact.Detail.Length}");
         }
         if (Returning is { } returning)
-            return view.Members(Number).Any(p=>returning.Includes(p) && p.Waiting)
-                ? "Rückweg blockiert" : Decision?.Choice.Action==MarchAction.Regroup ? "Sammelt Zug" : "Schließt auf";
-        if (Bound is { CheckingRoute:true }) return "Prüft Marschweg";
-        if (Bound is { } bound) return $"{bound.MovingName} vor · {bound.CoverName} sichert";
-        if (view.Own.Any(p=>p.PlatoonNumber==Number && p.Waiting))
-            return "Weg blockiert";
-        if (Order is not { } job) return "Sammeln";
+        {
+            if (view.Members(Number).Any(p=>returning.Includes(p) && p.Waiting))
+                return new("Rückweg blockiert",Blocked:true);
+            return new(Decision?.Choice.Action==MarchAction.Regroup ? "Sammelt Zug" : "Schließt auf");
+        }
+        if (Bound is { CheckingRoute:true }) return new("Prüft Marschweg");
+        if (Bound is { } bound) return new($"{bound.MovingName} vor · {bound.CoverName} sichert");
+        int waiting=0;
+        bool moving=false;
+        foreach (var unit in view.Members(Number))
+        {
+            if (!unit.CanFollowPlatoon) continue;
+            if (unit.Waiting) waiting++;
+            else if (unit.MoveAt>view.Tick) moving=true;
+        }
+        if (waiting>0)
+        {
+            if (!moving) return new("Weg blockiert",Blocked:true);
+            return new(waiting==1 ? "Rückt vor · 1 wartet" : $"Rückt vor · {waiting} warten",ReportedWaiting:waiting);
+        }
+        if (Order is not { } job) return new("Sammeln");
         if (job.Task==Mission.Capture)
-            return job.Label+(view.Control[job.Zone]==view.Side ? " sichern" : " einnehmen");
-        return job.Task==Mission.Position && guide.Cell==job.Goal ? "Vor Ort" : job.Label;
+        {
+            if (view.Captures[job.Zone].Contested) return new($"{(char)('A'+job.Zone)} umkämpft");
+            if (view.Control[job.Zone]==view.Side) return new(job.Label+" sichern");
+            return new(job.Label+" einnehmen",Approaching:true);
+        }
+        if (job.Task==Mission.Position && guide.Cell==job.Goal) return new("Vor Ort");
+        return new(job.Label,Approaching:job.Task==Mission.Position);
     }
 }
 

@@ -1,5 +1,120 @@
 # Seitenbalance und Spielstärke an der Somme
 
+## Eröffnungen mit MG-Sektoren
+
+Das [erste Spielreview](Spielreview.md#was-die-ki-vergleiche-messen)
+zeigte in Beaumont-Hamel auf Schwer eine Lücke im HQ-Gefecht. Blau
+gewann mit MG-Sektoren 194 von 200 Partien gegen die klassische Gold-KI
+und keine gegen die aktuelle. Deshalb vergleichen wir die neuen
+[Eröffnungen](../Core/Opening.cs) für alle drei Regelsätze mit MG-Sektoren
+sowohl untereinander als auch mit der klassischen Referenz.
+
+**Ergebnis.** Auf 300 Startwerten ab 1700018 gewann Blau in diesem
+HQ-Gefecht 156 Partien und Gold 144. Gegen Normal gewann Schwer
+440 von 600 Partien, davon 180 als Blau und 260 als Gold. In der
+[gesamten Reihe](Spielreview/Balance-1700018.csv) mit 33.600 Partien
+und 24 Remis erreichten beide Seiten in allen 48 Paarungen auf
+gleicher Stufe 40 bis 60 %. In allen 32 Vergleichen benachbarter
+Stufen erreichte die höhere Stufe über beide Seiten mindestens 70 %.
+Davon entfallen 36 bzw. 24 Vergleiche auf die drei MG-Varianten.
+
+Die [klassische Gegenprobe](Spielreview/Referenz-MG.csv) ergibt
+18.955 von 19.200 Siegen (98,72 %), 105 weniger als zuvor.
+Alle 96 Einzelquoten bleiben bei mindestens 92 %. Unter Standardregeln
+stimmen Ergebnis und Endschritt auf den früheren Startwerten ab
+1000018 in 8.400 direkten Vergleichen und 4.800 Partien gegen die
+klassische KI mit dem Archiv überein.
+
+Der Stufenvergleich kann große Seitenunterschiede verdecken. In
+Beaumont-Hamel im HQ-Gefecht mit MG und Wetter gewann Normal gegen
+Leicht 289 von 300 Partien als Blau und 158 als Gold. In einer zweiten
+Reihe ab 2000018 waren es 296 und 157. Die hohe Gesamtquote gilt für
+einen Seitenwechsel.
+
+**Standort und Besetzung getrennt prüfen.** Im HQ-Gefecht mit MG-Sektoren
+auf Schwer legt Gold den Schwerpunkt zunächst auf A und bestellt zwölf
+Infanterietrupps. Bei unveränderten sechs Flammenwerfertrupps auf Blau
+gewann Blau mit Kasernenfokus (7,6) keine der 80 Trainingspartien, mit
+Fokus B alle 80. Eine gleichmäßige Mischung ergab 40 Siege. Die gewählte
+Eröffnung sagte in dieser Stichprobe bereits den Sieger voraus.
+
+Deshalb bleibt der Fokus für Blau in diesem Fall bei (7,6).
+Mit derselben Priorität für A und denselben 64 Trainingsstarts ab
+1720000 brachten drei Infanterie- und drei Flammenwerfertrupps 28 Siege,
+vier und zwei brachten 33, fünf und einer 26. Der mittlere Plan gewann
+auch alle 64 Partien gegen die klassische KI. Auf 240 Validierungsstarts
+ab 1730016 und 1740016 gewann er 121 Partien gegen die aktuelle KI
+derselben Stufe, bei einem Remis. Mit Durchgängen kommt in einem Viertel
+der Ziehungen ein zweiter Plan mit Fokus A, zwei Infanterie- und vier
+Flammenwerfertrupps hinzu.
+
+Die Versuche unter `build/review-58667fe/` verwenden für die Auswahl
+Reste 0 bis 15 und für die Validierung 16 und 17 modulo 20.
+Die Kontrollreihen heißen `einfluss` (ab 1690000), `kampf2`,
+`pruef46`, `pruef46b` und `gegencheck`. Die erste Spalte der lokalen
+Versuchsdateien kennzeichnet Karte, Modus und Regeln. Für die Schlussprüfung
+gelten die regulären Befehle mit den reservierten Resten 18 und 19.
+
+Die Reihe ab 1700018 diente auch der Fehlersuche. Für drei Änderungen
+an den Plänen wurden alle betroffenen Paarungen neu gespielt. Das
+waren 3.000 Partien im direkten Vergleich und 1.000 gegen die klassische
+KI. Die Wiederholungen verwenden die Spiellogik aus
+[`OpeningSeries`](../Checks/OpeningSeries.cs). Karte, Modus, Stufen
+bzw. Seite, Startwert und Regeln ordnen jede Partie eindeutig zu.
+Nach jedem Stand bestätigte der vollständige Aufruf mit den ersten 20
+Startwerten Ergebnis und Endschritt aller 2.240 direkten Vergleiche.
+Für die nachgebesserten Fälle folgen unten unabhängige Kontrollen.
+
+**Grabenherrschaft auf Leicht.** In Beaumont-Hamel bestellt Gold bei
+MG-Sektoren allein und mit Durchgängen entweder vier Infanterie- und
+zwei Scharfschützentrupps oder jeweils die doppelte Zahl. Bei gleicher
+Stufe gewann Blau mit dieser Mischung in der Validierung 57 bzw. 54
+von 120 Partien ab 1820016. Die Wettervariante behält den kleineren Zug.
+
+**Pozières auf Schwer mit MG-Sektoren und schwachem Wetter.**
+In der Grabenherrschaft erreichte Gold im ersten Entwurf genau 120
+Siege in 300 Partien, bei einer zusätzlichen Kontrolle nur 113.
+Ein Versuch ab 2010000 hielt Standort und Trupps konstant und änderte
+für Gold nur die Priorität von B. Mit einem Zuschlag von 30 gewann Blau
+20 von 64 Partien, mit 55 waren es 34. Gold nutzt den kleineren Zuschlag
+jetzt in 30 % der Ziehungen. In der Validierung ab 2030016 gewann Blau
+47 von 96 Partien. Gold gewann 85 von 96 gegen Normal und 96 von 96
+gegen die klassische KI.
+
+**Unabhängige Kontrollen.** Jeder Satz enthält
+300 neue Startwerte. Bei gleicher Stufe zählen Siege von Blau und Gold.
+Im Stufenvergleich stehen erst die Siege der höheren Stufe als Blau,
+dann als Gold. Remis zählen zum Umfang.
+
+| Ort, Modus und Startwert | Regeln | Gleiche Stufe | Blau / Gold / Remis | Höhere Stufe | Siege über beide Seiten |
+| --- | --- | --- | ---: | --- | ---: |
+| Beaumont-Hamel · HQ ab 1800018 | MG | Schwer | 166 / 133 / 1 | Schwer gegen Normal | 181 + 249 = 430/600 |
+| Beaumont-Hamel · HQ ab 1800018 | MG und Durchgänge | Schwer | 164 / 136 / 0 | Schwer gegen Normal | 217 + 261 = 478/600 |
+| Beaumont-Hamel · Graben ab 1900018 | MG | Leicht | 166 / 134 / 0 | Normal gegen Leicht | 289 + 300 = 589/600 |
+| Beaumont-Hamel · Graben ab 1900018 | MG und Durchgänge | Leicht | 163 / 137 / 0 | Normal gegen Leicht | 296 + 300 = 596/600 |
+| Pozières · Graben ab 2100018 | MG und Wetter | Schwer | 149 / 148 / 3 | Schwer gegen Normal | 204 + 259 = 463/600 |
+
+Die Kontrolle verwendete `OpeningSeries.Balance` für die genannten
+Regelsätze. Die Tabelle zeigt einen Ausschnitt aus 4.200 HQ-Partien
+und 2.700 Grabengefechten. Für die Wiederholung der Ausschnitte mit
+dem gesamten Kartensatz jeweils den Startwert nach `--balance` und
+nach dem Dateinamen der Auswertung ersetzen.
+
+```sh
+dotnet build -c Release Checks
+checks=Checks/bin/Release/net10.0/Checks.dll
+mkdir -p build
+ordner=$(mktemp -d build/mg.XXXXXX)
+export DOTNET_TieredCompilation=0
+dotnet "$checks" --balance 1700018 300 --alle-varianten > "$ordner/balance.csv"
+python3 -B Checks/balance.py "$ordner/balance.csv" 1700018 300 --alle-varianten
+dotnet "$checks" --eroeffnungen 1000018 200 --alle-varianten > "$ordner/klassisch.csv"
+python3 -B Checks/eroeffnungen.py "$ordner/klassisch.csv" 1000018 200
+```
+
+Die folgenden Ergebnisse zu den Standardregeln und zur früheren
+Referenzserie stammen aus der Prüfung vor der Änderung der MG-Pläne.
+
 ## Ergebnisse unter Standardregeln
 
 Auf denselben 300 Startwerten hielten [vorher](KI-Balance-Vorher.csv)
@@ -37,7 +152,7 @@ Diese Partien sind in der Tabelle nicht enthalten.
 
 ## Siege gegen die klassische KI
 
-Die neue KI gewann **19.060 von 19.200 Partien (99,27 %)**. Alle
+Vor der Anpassung der MG-Pläne gewann die KI **19.060 von 19.200 Partien (99,27 %)**. Alle
 [96 Kombinationen](KI-Balance-Referenz.csv) erreichten die geforderten
 90 %. Die niedrigste Quote lag bei **92 %**. Blau gewann in Pozières
 auf Leicht unter Standardregeln 184 von 200 HQ-Gefechten. Sechs der

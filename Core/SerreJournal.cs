@@ -23,7 +23,9 @@ public sealed record JournalReport(bool Won,bool Withdrawn,ImmutableArray<Journa
     public int Lost => Units.Length-Saved;
     // A completed v1 attack must still reconstruct its original defence roster.
     internal bool LegacyRelief { get; init; }
-    public bool NeedsRelief => LegacyRelief || Units.Count(p=>p.Available)<6;
+    public const int MinimumReady=6;
+    public int ReadyCount => Units.Count(p=>p.Available);
+    public bool NeedsRelief => LegacyRelief || ReadyCount<MinimumReady;
     public string Result => Won ? "Auftrag erfüllt" : Withdrawn ? "Zurückgezogen" : "Auftrag verfehlt";
 }
 

@@ -389,11 +389,12 @@ Zug mit Ersatz sammelt.*
 
 #### Serre · Bewegung am Hang
 
-Bei mittlerem Zoom steht neben dem Bezugstrupp, was der Zug
-gerade tut. Bei **Weg blockiert** lohnt sich ein Blick auf das Gelände
-vor ihm. **Deckung** bezeichnet den Auftrag. Wie viele den Schutz
-schon erreicht haben, steht links beim Zug. Die Beschriftung lässt
-Klicks zur Karte durch.
+Bei mittlerem Zoom liest du neben dem Bezugstrupp dieselbe Meldung wie
+links in der Zugzeile. **Rückt vor · 1 wartet** bedeutet, dass ein Trupp
+auf Platz wartet und der Zug weiterzieht. Bei **Weg blockiert** kommt
+gerade kein mitmarschierender Trupp voran. Prüfe dann das Gelände vor
+dem Zug. **Deckung** zeigt, wie viele Trupps den Schutz schon erreicht
+haben. Die Beschriftung lässt Klicks zur Karte durch.
 
 ![Der zweite Zug rückt am Hang aus dem Graben vor.](screenshots/spiel/serre-hang-nachher.png)
 
@@ -750,8 +751,11 @@ spätestens 20 Sekunden endet dieser Schwerpunkt. Wird ein eigener Graben
 umkämpft, endet er vorzeitig.
 
 Mit **MG-Sektoren** allein, mit schwachem Wetter oder mit Durchgängen
-verwendet der Computer feste Eröffnungen. Bei weiteren Regelkombinationen
-bleibt die bisherige Planung aktiv. Für die Eröffnungen brauchst du kein KI-Modell.
+kann der Computer ebenfalls zwischen Eröffnungen wechseln. In der
+Grabenherrschaft in Beaumont-Hamel kann Blau auf **Schwer** zum Beispiel
+die Kaserne in Richtung B bauen und zuerst C verstärken oder umgekehrt.
+Bei weiteren Regelkombinationen bleibt die bisherige Planung aktiv.
+Für die Eröffnungen brauchst du kein KI-Modell.
 
 In Beaumont-Hamel versucht der Gegner, den gemeinsamen Besitz zweier
 Gräben zu unterbrechen. Bei **Wechselnde Front** kennt er das nächste
@@ -977,8 +981,9 @@ Kampagnensterne noch Bestzeiten des Übungshefts.
    sichtbaren Kontakte und goldene Punkte den befohlenen Weg. Der Abstand
    der Punkte auf der Zeitleiste entspricht den Einträgen. Bei langen
    Partien bleiben Stichproben der älteren Ereignisse erhalten.
-6. Wähle nach Abschluss **Zur Verteidigung**. Die Kennungen T01 bis T08
-   verbinden die beiden Berichte. Ab einem Viertel der vollen Stärke
+6. Im Gefechtsbericht zeigt **Einsatzbereit**, wer in den nächsten
+   Einsatz zurückkehrt. Wähle **Zur Verteidigung**. Die Kennungen T01 bis
+   T08 verbinden die beiden Berichte. Ab einem Viertel der vollen Stärke
    kehrt ein Trupp zurück. Ersatz ergänzt auf mindestens fünf. Sind
    weniger als sechs ursprüngliche Trupps einsatzbereit, halten T20 bis T22
    die Stellung, bis dein Zug nach zwölf Sekunden eintrifft.

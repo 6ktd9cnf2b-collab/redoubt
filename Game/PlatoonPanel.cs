@@ -6,9 +6,9 @@ using System.Linq;
 public partial class Main
 {
     internal static Rect2 ReinforceButton(Rect2 row) => new(row.End.X-29,row.Position.Y+5,24,28);
-    private readonly System.Collections.Generic.Dictionary<int,string> progress=[];
+    private readonly System.Collections.Generic.Dictionary<int,PlatoonProgress> progress=[];
     private BattleView? progressView;
-    private string MissionProgress(Platoon group)
+    private PlatoonProgress MissionProgress(Platoon group)
     {
         if (!ReferenceEquals(progressView,view))
         {
@@ -16,22 +16,20 @@ public partial class Main
             progressView=view;
         }
         if (progress.TryGetValue(group.Number,out var label)) return label;
-        string status=group.Status(view);
+        var status=group.Progress(view);
         if (view.Members(group.Number).Any(p=>p.Joining && p.Waiting))
-            return progress[group.Number]="Kein sicherer Weg";
-        if (group.Leader is int id && group.Order is { } job)
+            status=new("Kein sicherer Weg",Blocked:true);
+        else if (group.Leader is int id && group.Order is { } job)
         {
             var leader=view.Own.Single(p=>p.Id==id);
-            if (leader.PausedByPlatoon) status="Hält · Fortsetzen";
-            else if (view.Members(group.Number).Any(p=>p.FightingOnMarch)) status="Im Feuergefecht";
-            else if (status==job.Label || status==job.Label+" einnehmen")
+            if (leader.PausedByPlatoon) status=new("Hält · Fortsetzen");
+            else if (view.Members(group.Number).Any(p=>p.FightingOnMarch)) status=new("Im Feuergefecht");
+            else if (status.Approaching &&
+                Battle.PreviewWalk(view,leader,job.Goal,job.Zone>=0 ? job.Zone : null) is { Ticks:>0 } trip)
             {
-                if (job.Task is Mission.Capture or Mission.Position &&
-                    Battle.PreviewWalk(view,leader,job.Goal,job.Zone>=0 ? job.Zone : null) is { Ticks:>0 } trip)
-                {
-                    int seconds=(trip.Ticks+Battle.TicksPerSecond-1)/Battle.TicksPerSecond;
-                    status=(job.Zone>=0 ? $"Auf {(char)('A'+job.Zone)}" : "Rückt vor")+$" · ca. {seconds} s";
-                }
+                int seconds=(trip.Ticks+Battle.TicksPerSecond-1)/Battle.TicksPerSecond;
+                string target=job.Zone>=0 ? $"Auf {(char)('A'+job.Zone)}" : "Rückt vor";
+                status=status with { Text=$"{target} · ca. {seconds} s" };
             }
         }
         return progress[group.Number]=status;
@@ -41,10 +39,16 @@ public partial class Main
     {
         var members=view.Members(group.Number).ToArray();
         int detached=members.Count(p=>!p.CanTakeMission);
-        int waiting=members.Count(p=>p.Waiting || p.WaitFor!=null);
-        string info=$"{group.Number}. Zug · Kampfkraft {group.CombatPercent(members)} % · {MissionProgress(group)}";
+        var status=MissionProgress(group);
+        string info=$"{group.Number}. Zug · Kampfkraft {group.CombatPercent(members)} % · {status.Text}";
+        if (status.ReportedWaiting>0) info+=" auf freien Platz";
+        int waiting=members.Count(p=>p.Waiting || p.WaitFor!=null)-status.ReportedWaiting;
+        if (waiting>0)
+        {
+            string count=waiting==1 ? "1 wartet" : $"{waiting} warten";
+            info+=" · "+count+(status.ReportedWaiting>0 ? " zusätzlich" : "")+" auf freien Platz";
+        }
         if (detached>0) info+=$" · {detached} mit Einzelauftrag";
-        if (waiting>0) info+=$" · {waiting} warten auf freien Platz";
         int march=members.Count(p=>p.Joining);
         int ordered=view.Training.Values.SelectMany(t=>t.Batches).Where(b=>b.PlatoonNumber==group.Number).Sum(b=>b.Count);
         return $"{info} · Ist {members.Length} / Soll {group.Strength.Length} · {ordered} bestellt · {march} unterwegs";
@@ -72,7 +76,7 @@ public partial class Main
             Frame(button,Brass);
             Text("+",button.GetCenter().X,button.GetCenter().Y+6,18,Brass,true);
         }
-        PlatoonText(MissionProgress(group),pos.X+7,pos.Y+31,11,Ivory,maxWidth:r.Size.X-(missing ? 40 : 14));
+        PlatoonText(MissionProgress(group).Text,pos.X+7,pos.Y+31,11,Ivory,maxWidth:r.Size.X-(missing ? 40 : 14));
     }
 
     private void PickPlatoon(int number,bool extend,bool center)

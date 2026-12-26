@@ -13,7 +13,7 @@ internal static class OpeningChecks
         using var csv=new StreamReader(typeof(OpeningChecks).Assembly.GetManifestResourceStream("KI-Eroeffnungen.csv")!);
         csv.ReadLine();
         var seen=new HashSet<(Scenario,Side,Difficulty)>();
-        int cases=0, varied=0;
+        int cases=0, standard=0, sectors=0;
         while (csv.ReadLine() is string line)
         {
             var row=line.Split(',');
@@ -33,12 +33,13 @@ internal static class OpeningChecks
                 OpeningPlan Plan(int roll) => OpeningPlan.Choose(map,side,level,options,roll:roll) ??
                     throw new Exception(line);
                 var plans=Enumerable.Range(0,100).Select(Plan).ToHashSet();
+                Check(plans.Count<=2,"Mehr als zwei Startpläne · "+line);
                 if (plans.Count>1)
                 {
-                    Check(options==default,"Zusatzregeln behalten ihre Eröffnung");
-                    varied++;
+                    if (options==default) standard++;
+                    else sectors++;
                 }
-                for (int seed=1916;seed<1956 && plans.Count>0;seed++)
+                for (int seed=1916;seed<2044 && plans.Count>0;seed++)
                 {
                     var game=new Battle(map,seed).Configure(options);
                     var selected=Plan(game.OpeningRoll(side));
@@ -50,13 +51,41 @@ internal static class OpeningChecks
                 cases++;
             }
         }
-        Check(seen.Count==24 && cases==96 && varied==13,
-            $"{seen.Count} Paarungen, {cases} Regelfälle, {varied} mit wechselnder Eröffnung");
+        Check(seen.Count==24 && cases==96 && standard==13 && sectors>0,
+            $"{seen.Count} Paarungen, {cases} Regelfälle, {standard} bzw. {sectors} mit wechselnder Eröffnung");
+        var sectorRules=new MatchOptions(Sectors:true);
+        var site=Somme.Beaumont;
+        foreach (bool passages in new[]{false,true})
+        {
+            var rules=sectorRules with { Passages=passages };
+            var trench=Somme.TrenchMaps[0];
+            var b=trench.Zones[1].Cell;
+            Check(OpeningPlan.Choose(trench,Side.Gold,Difficulty.Leicht,rules,roll:49)==new OpeningPlan(b,4,Snipers:2) &&
+                OpeningPlan.Choose(trench,Side.Gold,Difficulty.Leicht,rules,roll:50)==new OpeningPlan(b,8,Snipers:4),
+                $"Zugstärke mit MG-Sektoren · Durchgänge {passages}");
+            foreach (int roll in new[]{0,24,25,99})
+            {
+                var blue=passages && roll<25 ?
+                    new OpeningPlan(site.Zones[0].Cell,2,Flames:4,Priority:new(40,A:60)) :
+                    new OpeningPlan(new(7,6),4,Flames:2,Priority:new(40,A:60));
+                Check(OpeningPlan.Choose(site,Side.Blue,Difficulty.Schwer,rules,roll:roll)==blue &&
+                    OpeningPlan.Choose(site,Side.Gold,Difficulty.Schwer,rules,roll:roll)==
+                    new OpeningPlan(site.Zones[0].Cell,12,Priority:new(40,A:60)),
+                    $"MG-Eröffnung · Durchgänge {passages} · Los {roll}");
+            }
+        }
         var weather=new MatchOptions(Sectors:true,Weather:Intensity.Low);
-        var attack=new OpeningPlan(new(68,6),12,ImmediateAttack:true);
+        var attack=new OpeningPlan(Somme.Pozieres.Zones[0].Cell,12,ImmediateAttack:true);
+        var trenches=Somme.TrenchMaps[1];
         Check(OpeningPlan.Choose(Somme.Pozieres,Side.Gold,Difficulty.Normal,weather)==attack &&
-            OpeningPlan.Choose(Somme.TrenchMaps[1],Side.Gold,Difficulty.Normal,weather)==
-                new OpeningPlan(Somme.TrenchMaps[1].Zones[0].Cell,12,Priority:new(100,B:30,C:30)),
+            OpeningPlan.Choose(trenches,Side.Gold,Difficulty.Normal,weather)==
+                new OpeningPlan(trenches.Zones[0].Cell,12,Priority:new(100,B:30,C:30)) &&
+            OpeningPlan.Choose(trenches,Side.Gold,Difficulty.Normal,weather,roll:80)==
+                new OpeningPlan(trenches.Zones[0].Cell,12,Priority:new(100,B:55)) &&
+            OpeningPlan.Choose(trenches,Side.Gold,Difficulty.Schwer,weather,roll:29)==
+                new OpeningPlan(trenches.Zones[0].Cell,12,Priority:new(100,B:30)) &&
+            OpeningPlan.Choose(trenches,Side.Gold,Difficulty.Schwer,weather,roll:30)==
+                new OpeningPlan(trenches.Zones[0].Cell,12,Priority:new(100,B:55)),
             "Wetter in Pozières");
         Check(OpeningPlan.Choose(Somme.Pozieres,Side.Gold,Difficulty.Normal,weather with { Passages=true })==null &&
             OpeningPlan.Choose(Somme.Serre,Side.Blue,Difficulty.Schwer,default)==null &&

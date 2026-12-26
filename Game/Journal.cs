@@ -108,13 +108,14 @@ public partial class Main
         return marks.Length==0 ? "–" : marks;
     }
 
-    private static string NextDuty(JournalReport report)
+    internal static string NextDuty(JournalReport report)
     {
-        int fit=report.Units.Count(p=>p.Available);
-        if (report.NeedsRelief && fit>=6) return "Alter Bericht · Ablösung für 12 s, dann folgt der Zug";
-        return report.NeedsRelief ?
-            $"{fit} von {report.Units.Length} einsatzbereit · Unter 6 übernehmen T20–22 für 12 s" :
-            $"{fit} von {report.Units.Length} einsatzbereit · Ab 6 startet dein Zug sofort";
+        int fit=report.ReadyCount;
+        const int minimum=JournalReport.MinimumReady, delay=JournalRun.JoinAt/Battle.TicksPerSecond;
+        if (report.NeedsRelief && fit>=minimum) return $"Alter Bericht · Ablösung für {delay} s, dann folgt der Zug";
+        string ready=$"{fit} von {report.Units.Length} einsatzbereit";
+        return report.NeedsRelief ? $"{ready} · Unter {minimum} starten T20–22, dein Zug folgt nach {delay} s" :
+            $"{ready} · Ab {minimum} startet dein Zug sofort";
     }
 
     private void DrawJournalStrip(JournalRun run)
@@ -148,7 +149,8 @@ public partial class Main
             Row("Nimm B in fünf Minuten und halte den Graben 30 Sekunden.",-36,Brass,18);
             Row("Zug 1 kommt vom Hang. Zug 2 bleibt als Reserve im Süden.",-6,Ivory);
             Row("F6   Weg, Feuerwalze und Abmarsch planen      ·      F7   Rückblick",22,Mine);
-            Row("Verluste bestimmen den nächsten Einsatz. R wiederholt die Aufstellung.",52,Muted,15);
+            Row($"Ab {JournalReport.MinimumReady} einsatzbereiten Trupps startet dein Zug im nächsten Einsatz sofort.",47,Brass,15);
+            Row($"Sonst verteidigt eine Ablösung B für {JournalRun.JoinAt/Battle.TicksPerSecond} s.   ·   R wiederholt die Aufstellung.",67,Muted,15);
             return;
         }
         Title(report==null ? run.Defending ? "II   ·   Die eigene Linie" : "I   ·   Am Hang" :
@@ -156,11 +158,12 @@ public partial class Main
         Line(c+new Vector2(-313,-65),c+new Vector2(313,-65),Hairline);
         if (report!=null)
         {
-            Row($"Gerettet {report.Saved}    {Marks(report.Units.Where(p=>!p.Lost))}",-41,Mine);
-            Row($"Ausgefallen {report.Lost}    {Marks(report.Units.Where(p=>p.Lost))}",-18,Enemy);
-            Row($"Davon verwundet    {Marks(report.Units.Where(p=>p.Wounded))}",5,Ivory);
+            Row($"Gerettet {report.Saved}    {Marks(report.Units.Where(p=>!p.Lost))}",-44,Mine);
+            Row($"Ausgefallen {report.Lost}    {Marks(report.Units.Where(p=>p.Lost))}",-24,Enemy);
+            Row($"Verwundet    {Marks(report.Units.Where(p=>p.Wounded))}",-4,Ivory);
+            if (!run.Defending) Row($"Einsatzbereit    {Marks(report.Units.Where(p=>p.Available))}",16,Mine);
             Row(run.Defending ? $"Zwei Einsätze    {Marks(report.Units.Where(p=>p.Tours==2))}" :
-                NextDuty(report),32,Brass,17);
+                NextDuty(report),37,Brass,17);
             Row(run.Defending ? recordMessage : recordMessage+"   ·   Weiter auch ohne Sieg",61,Muted,15);
             return;
         }
@@ -174,8 +177,10 @@ public partial class Main
             return;
         }
         Row("Halte B mit Besatzung 30 s am Stück. Du hast 80 s.",-40,Ivory,18);
-        Row($"{last.Result}   ·   {last.Lost} Ausfälle   ·   "+(run.Delayed ? "Ablösung vor Ort, Zug folgt nach 12 s." :
-            "Reserve sofort verfügbar."),-15,Brass);
+        string losses=last.Lost==1 ? "1 Ausfall" : $"{last.Lost} Ausfälle";
+        string arrival=run.Delayed ? $"Ablösung vor Ort, Zug folgt nach {JournalRun.JoinAt/Battle.TicksPerSecond} s." :
+            "Reserve sofort verfügbar.";
+        Row($"{last.Result}   ·   {losses}   ·   {arrival}",-15,Brass);
         Row($"Rückkehrer    {Marks(run.Team.Where(p=>p.Tours>0))}",10,Ivory);
         Row($"Verwundet zurück    {Marks(last.Units.Where(p=>p.Wounded && p.Available))}    ·    Ersatz    "+
             Marks(run.Team.Where(p=>p.Replacement && !p.Relief)),35,Ivory);

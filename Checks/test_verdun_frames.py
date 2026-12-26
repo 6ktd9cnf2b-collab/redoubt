@@ -8,10 +8,45 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from Checks.verdun_frames import KEYS, TRACE, compare, damage, figures, read
+from Checks.verdun_frames import KEYS, TRACE, compare, damage, figures, read, side_order, spikes, tours
 
 
 class VerdunFramesTest(unittest.TestCase):
+    def test_long_frames_include_normal_repetitions_but_skip_preroll(self):
+        data = io.StringIO(
+            "Stand,Szene,Seite,Lauf,Bild,Breite,Höhe,Faktor,Abstand\n"
+            "lang,lang,Blue,1,0,120,60,1,40\n"
+            "lang,lang,Blue,1,1,120,60,1,25\n"
+            "lang,lang,Blue,1,2,120,60,1,27\n"
+            "lang,lang,Gold,1,1,120,60,1,16\n"
+            "lang,lang,Blue,2,1,90,45,0.75,16\n"
+            "lang,lang,Blue,2,2,120,60,1,30\n"
+            "lang,fahrt,Blue,2,1,90,45,0.75,40\n"
+        )
+        out = io.StringIO()
+        spikes(data, csv.writer(out))
+        rows = list(csv.DictReader(io.StringIO(out.getvalue())))
+        self.assertEqual([(r["Bild"], r["Abstand"], r["Treffer"], r["Gleiche_Aufloesung"]) for r in rows],
+                         [("2", "27", "2", "1"), ("2", "30", "2", "1"),
+                          ("1", "25", "1", "0"), ("1", "16", "1", "0")])
+
+    def test_long_runs_alternate_and_keep_each_tour(self):
+        self.assertEqual([side_order(i, True) for i in (1, 2, 3)],
+                         [("Blue", "Gold"), ("Gold", "Blue"), ("Blue", "Gold")])
+        self.assertEqual(side_order(2, False), ("Blue", "Gold"))
+        frames = [[""] * 7 + [16, 0, 10] for _ in range(7200)]
+        for i in [2399, 2400, 4799, 4800, 4801, 7199]:
+            frames[i][7] = 25
+        out = io.StringIO()
+        tours(csv.writer(out), (), frames)
+        rows = list(csv.reader(io.StringIO(out.getvalue())))
+        self.assertEqual([row[0] for row in rows[:15]], [str(i) for i in range(1, 16)])
+        self.assertEqual([(row[0], row[1], row[-2]) for row in rows[15:]],
+                         [("Fahrten 1–5", "2400", "1"), ("Fahrten 6–10", "2400", "2"),
+                          ("Fahrten 11–15", "2400", "3")])
+        with self.assertRaises(ValueError):
+            tours(csv.writer(out), (), frames[1:])
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)

@@ -75,6 +75,10 @@ def figures(log, trace, lead):
     return result, stats
 
 
+def side_order(iteration, alternate):
+    return SIDES[::-1] if alternate and iteration % 2 == 0 else SIDES
+
+
 def measure(args):
     dest = args.logs / args.name
     dest.mkdir(parents=True, exist_ok=True)
@@ -88,7 +92,7 @@ def measure(args):
                                 "--verdun-last", side, path], check=True)
     for iteration in args.rounds:
         for scene in args.scenes:
-            for side in SIDES:
+            for side in side_order(iteration, args.alternate):
                 log = dest / f"{scene}-{side}-{iteration}.log"
                 if log.exists():
                     if not args.resume:
@@ -202,6 +206,39 @@ def segment(writer, key, label, rows):
                      sum(t >= 25 for t in times), round(statistics.mean(float(r[9]) for r in rows), 3)])
 
 
+def tours(writer, key, rows):
+    if len(rows) != 15 * 480:
+        raise ValueError("Für den Dauerlauf sind 15 vollständige Fahrten erforderlich")
+    for i in range(15):
+        segment(writer, key, i+1, rows[i*480:(i+1)*480])
+    # Use the individual frame times for percentiles, not the five per-tour percentiles.
+    for i in range(3):
+        segment(writer, key, f"Fahrten {5*i+1}–{5*i+5}", rows[i*2400:(i+1)*2400])
+
+
+def spikes(data, writer):
+    # report() already checks the camera and simulation at each frame.
+    # Compare all repetitions of a slow frame, including the fast ones.
+    reader = csv.DictReader(data)
+    fields = reader.fieldnames
+    groups = {}
+    for row in reader:
+        if row["Szene"] == "lang" and int(row["Bild"]) > 0:
+            key = row["Stand"], row["Seite"], int(row["Bild"])
+            groups.setdefault(key, []).append(row)
+    slow = []
+    for key, rows in groups.items():
+        hits = sum(float(r["Abstand"]) >= 25 for r in rows)
+        if hits:
+            slow.append((hits, key))
+    writer.writerow(["Treffer", "Gleiche_Aufloesung", *fields])
+    for hits, key in sorted(slow, reverse=True):
+        rows = groups[key]
+        scales = {(r["Breite"], r["Höhe"], r["Faktor"]) for r in rows}
+        for r in sorted(rows, key=lambda row: int(row["Lauf"])):
+            writer.writerow([hits, int(len(scales) == 1), *(r[k] for k in fields)])
+
+
 def report(args):
     dest = args.dest
     dest.mkdir(parents=True, exist_ok=True)
@@ -262,8 +299,10 @@ def report(args):
                         segment(sections, key, label, rows[begin:end])
                         begin = end
                 if scene == "lang":
-                    for i in range(15):
-                        segment(sections, key, i+1, rows[i*480:(i+1)*480])
+                    tours(sections, key, rows)
+    if any(scene == "lang" for scene, side in paths):
+        with gzip.open(dest / "Bilder.csv.gz", "rt") as data, (dest / "Spitzen.csv").open("w") as out:
+            spikes(data, csv.writer(out, lineterminator="\n"))
     medians = {}
     with (dest / "Mediane.csv").open("w") as file:
         writer = csv.writer(file, lineterminator="\n")
@@ -290,6 +329,7 @@ if __name__ == "__main__":
     run.add_argument("--app", type=Path, default=Path("build/Redoubt.app"))
     run.add_argument("--scenes", nargs="+", choices=SCENES, default=list(SCENES)[:-1])
     run.add_argument("--rounds", nargs="+", type=int, default=[1, 2, 3])
+    run.add_argument("--alternate", action="store_true", help="In geraden Runden mit Gold beginnen")
     run.add_argument("--prepare", action="store_true")
     run.add_argument("--native", action="store_true")
     run.add_argument("--resume", action="store_true", help="Vollständige Protokolle prüfen und überspringen")

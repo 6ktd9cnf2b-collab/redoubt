@@ -32,6 +32,21 @@ internal static class JournalChecks
 
     internal static void Run()
     {
+        foreach (var side in Enum.GetValues<Side>())
+        foreach (int fit in new[]{5,6})
+        {
+            var report=SerreJournal.Finish(SerreJournal.Roster(null),true,false,i=>i<fit ? 35 : 34);
+            var defence=Battle.JournalBattle(report,player:side);
+            var run=defence.Journal!;
+            Require(report.ReadyCount==fit && report.NeedsRelief==(fit==5),"Viertelstärke und Ablösung");
+            for (int tick=0;tick<=12*Battle.TicksPerSecond;tick++)
+            {
+                if (tick>0) defence.Advance();
+                int[] expected=fit==6 ? [1,2,3,4,5,6] : tick<48 ? [20,21,22] : [1,2,3,4,5,20,21,22];
+                Require(defence.Tick==tick && run.Ids.Keys.Order().SequenceEqual(expected),
+                    $"Folgeaufstellung · {side} · {fit} bereit · Schritt {tick}");
+            }
+        }
         var legacy=SerreJournal.Decode("""{"Version":1,"Attack":[0,0,140,140,140,140,140,140,140],"Defence":[1,85,140,140,140,140,140,140,140,140,140,140]}""");
         Require(legacy?.Attack?.NeedsRelief==true && legacy.Defence?.Saved==11 &&
             SerreJournal.Decode(legacy.Encode())?.Encode()==legacy.Encode(),"Zugbuch v1 übernehmen");

@@ -209,10 +209,11 @@ public partial class Lobby
                 active.SerreCamera(wide);
             }
             active.SerreCamera(wide);
-            // Recreate the staggered opening through actual right clicks.
+            // Blue's third platoon leaves at 7 s so the countercapture is visible.
+            // Gold needs the early reinforcement to take B at all.
             for (int i=1;i<=3;i++)
             {
-                active._Process(1);
+                active._Process(side==Side.Blue && i==3 ? 5 : 1);
                 session.Select(session.View.Members(session.View.Platoons[i-1].Number).Select(p=>p.Id),false);
                 Click(active.ZoneBadge(1),MouseButton.Right);
                 Require(session.View.Platoons[i-1].Order?.Zone==1,"Zielklick in der Kopfzeile");
@@ -230,7 +231,8 @@ public partial class Lobby
                 await Capture($"Serre-{side}-{(wide ? "Karte" : "Zoom10")}");
                 saved=true;
             }
-            Require(saved,"Besitz von B im Bildtest");
+            Require(saved,$"Bildtest {side} · Übersicht {wide} · Besitz von B"+
+                (side==Side.Blue ? " mit laufender Rückeroberung" : ""));
             await Frame();
             await Drawn();
             if (!wide) await Capture($"Serre-{side}-Ergebnis");

@@ -42,6 +42,19 @@ public partial class Lobby
                 active.SetProcess(false);
                 var s=active.Current;
                 await Frame();
+                foreach (int fit in new[]{5,6})
+                {
+                    var report=new JournalReport(true,false,[..SerreJournal.Roster(null)
+                        .Select((unit,i)=>i<fit ? unit : unit with { Health=0 })]);
+                    string text=Main.NextDuty(report);
+                    Require(text.StartsWith($"{fit} von 8 einsatzbereit",StringComparison.Ordinal) &&
+                        (fit==5 ? text.Contains("T20–22") && text.Contains("nach 12 s") :
+                            text.Contains("sofort") && !text.Contains("T20")) &&
+                        active.Fonts.Interface.GetStringSize(text,fontSize:17).X<=665,"Folgeeinsatz · "+text);
+                }
+                Require(active.Fonts.Platoon.GetStringSize("Rückt vor · 11 warten",fontSize:11).X<=
+                    active.SidebarRow(0).Size.X-40,"Teilstau neben dem Ersatzknopf abgeschnitten");
+                await Picture("Auftrag");
                 Press(Key.Enter);
                 Require(s.Planning && s.Player==army && s.Match.Map==Battle.AttackGround,"Angriff in Pause");
                 void Tap(int x,int y) => Click(active.AttackBox.Position+new Vector2(x,y));

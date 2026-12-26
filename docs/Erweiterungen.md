@@ -21,7 +21,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Feuerwalze in der freien Übung | [RollingFire.cs](../Core/RollingFire.cs), [Suppression.cs](../Core/Suppression.cs), [RollingPanel.cs](../Game/RollingPanel.cs) | [Spielkern](../Checks/RollingFire.cs), [Bedienung](../Game/RollingCheck.cs) |
 | [Freie Regeln](Spielhandbuch.md#freie-regeln) | [Standorte](../Core/RuleSites.cs), [Zeitablauf](../Core/Pozieres.cs), [Häuser](../Core/Facilities.cs), [MG](../Core/MachineGuns.cs), [Pioniere](../Core/Passages.cs), [KI](../Core/PozieresPlanner.cs) | [Karten und Spielweisen](../Checks/VariantChecks.cs), [Pozières](../Checks/Pozieres.cs), [Vergleich](../Checks/PozieresComparison.cs), [Metal](../Game/PozieresCheck.cs) |
 | Angriffsplan, Wege und Zeitaufträge | [MarchRoutes](../Core/MarchRoutes.cs), [TimedOrders](../Core/TimedOrders.cs), [Formation](../Core/Formation.cs), [AttackPanel](../Game/AttackPanel.cs) | [Zeitaufträge](../Checks/TimedOrders.cs), [Bedienung](../Game/AttackCheck.cs) |
-| Reserve, Zwischenziele und Zuggeschichte | [Coordinated](../Core/Coordinated.cs), [FieldLog](../Core/FieldLog.cs), [SerreJournal](../Core/SerreJournal.cs), [FieldHistory](../Game/FieldHistory.cs) | [Serre](../Checks/AttackChecks.cs), [Verdun](../Checks/VerdunReserve.cs) |
+| Reserve, Zwischenziele und Zuggeschichte | [Coordinated](../Core/Coordinated.cs), [FieldLog](../Core/FieldLog.cs), [SerreJournal](../Core/SerreJournal.cs), [Gefechtsbericht](../Game/Journal.cs), [FieldHistory](../Game/FieldHistory.cs) | [Serre](../Checks/AttackChecks.cs), [Zugbuch](../Checks/SerreJournal.cs), [Folgeaufstellung](../Game/JournalCheck.cs), [Verdun](../Checks/VerdunReserve.cs) |
 | Taktische Vergleiche | [Angriffsvarianten](../Checks/AttackSeries.cs), [Kampagne](../Checks/SerreBalance.cs), [Verdun](../Checks/VerdunReserve.cs) | [Paarvergleich](../Checks/vielfalt.py), [Messreihen](Angriff/Vielfalt.md) |
 | Wege und Versorgung in Serre | [Hollow.cs](../Core/Hollow.cs), [Connection.cs](../Core/Connection.cs), [DrillPanel.cs](../Game/DrillPanel.cs) | [Mulde](../Checks/HollowChecks.cs), [Verbindung](../Checks/ConnectionChecks.cs), [Bedienung](../Game/DrillCheck.cs) |
 | Übungsheft und Auswertung | [Lessons.cs](../Core/Lessons.cs), [Attempt.cs](../Core/Attempt.cs), [LessonMenu.cs](../Game/LessonMenu.cs), [LessonPanel.cs](../Game/LessonPanel.cs) | [Kernprüfung](../Checks/Lessons.cs), [Exportprüfung](../Game/LessonCheck.cs) |
@@ -30,7 +30,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Explosionsvarianten | [effects.py](../art/effects.py), [Explosions.cs](../Game/Explosions.cs), [Burst.gdshader](../Game/Burst.gdshader) | [Kernprüfung](../Checks/Explosions.cs), [Import](../Game/DetailCheck.cs), [Spielansichten](../Game/BlastCheck.cs) |
 | Feueraufträge, Munition und Flugbahn | [FireOrders.cs](../Core/FireOrders.cs), [Ammunition.cs](../Core/Ammunition.cs), [Artillery.cs](../Core/Artillery.cs), [Waypoints.cs](../Game/Waypoints.cs), [Explosions.cs](../Game/Explosions.cs) | [FireOrders.cs](../Checks/FireOrders.cs), [ExportCheck.cs](../Game/ExportCheck.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
 | Befehle und Priorität | [UnitCommands.cs](../Core/UnitCommands.cs), [Orders.cs](../Core/Orders.cs), [PositionOrders.cs](../Core/PositionOrders.cs), [March.cs](../Core/March.cs) | [Autonomy.cs](../Checks/Autonomy.cs), [PositionOrders.cs](../Checks/PositionOrders.cs), [CommandChanges.cs](../Checks/CommandChanges.cs) |
-| Zugführung, Ersatz und Versorgung | [Platoons.cs](../Core/Platoons.cs), [Formation.cs](../Core/Formation.cs), [Defence.cs](../Core/Defence.cs), [Medics.cs](../Core/Medics.cs), [PlatoonPanel.cs](../Game/PlatoonPanel.cs) | [Platoons.cs](../Checks/Platoons.cs), [Defence.cs](../Checks/Defence.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
+| Zugführung, Ersatz und Versorgung | [Platoons.cs](../Core/Platoons.cs), [Formation.cs](../Core/Formation.cs), [Defence.cs](../Core/Defence.cs), [Medics.cs](../Core/Medics.cs), [PlatoonPanel.cs](../Game/PlatoonPanel.cs), [PlatoonMarkers.cs](../Game/PlatoonMarkers.cs) | [Platoons.cs](../Checks/Platoons.cs), [Defence.cs](../Checks/Defence.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
 | Zugangriff und automatisches Nachrücken | [PlatoonCommands.cs](../Core/PlatoonCommands.cs), [PlatoonSupport.cs](../Core/PlatoonSupport.cs), [Medics.cs](../Core/Medics.cs), [Orders.cs](../Core/Orders.cs), [Movement.cs](../Core/Movement.cs) | [Zugbefehle](../Checks/PlatoonCommands.cs), [Duell](../Checks/DuelChecks.cs) |
 | Umgehen, Binden und Wiederanschluss | [MarchDecision.cs](../Core/MarchDecision.cs), [MarchTactics.cs](../Core/MarchTactics.cs), [Formation.cs](../Core/Formation.cs) | [Abwägung](../Checks/MarchDecision.cs), [Marschtests](../Checks/MarchTactics.cs), [Vergleich](../Checks/Exercises.cs), [Übungsheft](../Game/ExerciseBookCheck.cs) |
 | Überschlagendes Vorgehen | [Bounding.cs](../Core/Bounding.cs), [MarchDecision.cs](../Core/MarchDecision.cs), [Formation.cs](../Core/Formation.cs), [Initiative.cs](../Core/Initiative.cs) | [Gruppenwechsel](../Checks/Bounding.cs), [Lagebeurteilung](../Checks/MarchReview.cs), [Abwägung](../Checks/MarchDecision.cs), [Marschaufträge](../Checks/MarchExercise.cs), [Sprungwechsel](../Checks/BoundingExercise.cs), [Übungsheft](../Game/ExerciseBookCheck.cs) |
@@ -49,7 +49,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | F2, Zielanzeigen, Punktestand | [AutonomyPanel.cs](../Game/AutonomyPanel.cs), [Objectives.cs](../Game/Objectives.cs), [Hud.cs](../Game/Hud.cs) | [AutonomyCheck.cs](../Game/AutonomyCheck.cs) |
 | Gesamtansicht in Verdun | [FieldViewport.cs](../Game/FieldViewport.cs), [Overview.cs](../Game/Overview.cs), [Overview.gdshader](../Game/Overview.gdshader) | [Bildvergleich](../Game/FieldViewportCheck.cs), [Frontmessung](../Game/FrontCheck.cs), [Abnahme](Abnahme.md#verdun-in-der-gesamtansicht) |
 | Adaptive 3D-Auflösung und Schwenks | [FieldQuality.cs](../Game/FieldQuality.cs), [GroundRelief.cs](../Game/GroundRelief.cs), [Landscape.cs](../Game/Landscape.cs) | [Qualitätsprüfung](../Game/QualityCheck.cs), [Serre und Verdun](Abnahme.md#kamerafahrt-und-bildqualität) |
-| Bildzeiten und späte Verdun-Partie | [Main.cs](../Game/Main.cs), [FrontTrace.cs](../Game/FrontTrace.cs), [VerdunLoad.cs](../Checks/VerdunLoad.cs) | [Messreihe](../Checks/verdun_frames.py), [Nahsicht](Abnahme.md#nahsicht-in-verdun), `--rundfahrt`, `--spaetlast`, `--dauerlauf` |
+| Bildzeiten und späte Verdun-Partie | [Main.cs](../Game/Main.cs), [FrontTrace.cs](../Game/FrontTrace.cs), [VerdunLoad.cs](../Checks/VerdunLoad.cs) | [Messreihe](../Checks/verdun_frames.py), [Nahsicht](Abnahme.md#nahsicht-in-verdun), [Dauerläufe](Spielreview/Verdun.md), `--rundfahrt`, `--spaetlast`, `--dauerlauf`, `--verdun-schritte` |
 | [Beschussfolgen](Beschuss.md) | [Scars.cs](../Game/Scars.cs), [GroundEffects.cs](../Game/GroundEffects.cs), [Explosions.cs](../Game/Explosions.cs), [Trenchwork.cs](../Game/Trenchwork.cs), [Remnants.cs](../Game/Remnants.cs), [aftermath.py](../art/aftermath.py), [forts.py](../art/forts.py) | [Serre](../Checks/DamageDrill.cs), [Spuren und Last](../Game/DamageCheck.cs), [Gegenproben](../Game/DamageSitesCheck.cs), [Messreihen](../Checks/verdun_frames.py), `--beschussfolge` |
 | [Truppbewegungen in Serre](Trupps.md) | [SquadMotion.cs](../Game/SquadMotion.cs), [Troops.cs](../Game/Troops.cs), [Uniform.gdshader](../Game/Uniform.gdshader), [drill.py](../art/drill.py) | [Befehle](../Checks/SquadDrill.cs), [Regeln](../Checks/SquadChecks.cs), [Bildfolgen](../Game/SquadCheck.cs), `--hangtest --truppfolge` |
 | [Kartenprofile und Abnahme](Landkarten.md) | [Scenery.cs](../Core/Scenery.cs), [Landscapes.cs](../Core/Landscapes.cs), [Fields.cs](../Game/Fields.cs) | [LandscapeChecks.cs](../Checks/LandscapeChecks.cs), [LandscapeCheck.cs](../Game/LandscapeCheck.cs) |
@@ -898,6 +898,12 @@ wie die ursprünglichen Trichter und aktualisiert die betroffenen Bodenflächen.
   im HUD `BattleView.BayonetActive`. Für Schüsse gibt es einen getrennten
   Zufallsstrom. Nahkampfverluste gehen vor der Granatenprüfung in dieselbe
   Schadensliste wie alle anderen Verluste des Schritts.
+- `Platoon.Progress` unterscheidet den Teilstau von einer Blockade. Nur
+  mitmarschierende Trupps zählen dafür. Karte und Seitenleiste lesen
+  dasselbe Ergebnis aus `MissionProgress`, einschließlich Pause,
+  Feuergefecht und Ankunftsschätzung. Die Detailzeile zählt zusätzlich
+  wartende Trupps mit eigenem Auftrag. `--zuege` prüft beide Seiten
+  bei 40 Startwerten im Infanteriemassenangriff.
 - `SelectedPlatoon` erkennt genau den ganzen Zug, auch mit einem letzten Mitglied.
   Für M, U, D, F, V, Z und T verwenden Befehlsleiste, Spielkern und Übungsauswertung
   `PlatoonOrder.MissionFor` und `SelectedGroundPlatoon`. Bei T erhalten auch
@@ -1205,7 +1211,9 @@ Modellübergabe der freien Trupps bleibt unverändert.
   Auftrag übernimmt wieder die klassische Einkaufsplanung. Diese nutzt für
   `EarlySpecialists` weiterhin das niedrigste Bit des Startwerts. Beide
   Verfahren lassen die Zufallsfolgen der Simulation unberührt.
-- Unter Standardregeln darf `OpeningPlan` je Seite mehrere Pläne anbieten.
+- Unter Standardregeln und bei den drei geprüften Kombinationen mit
+  [MG-Sektoren](KI-Balance.md#eröffnungen-mit-mg-sektoren) darf
+  `OpeningPlan` je Seite mehrere Pläne anbieten.
   `Battle.OpeningRoll` liefert Blau und Gold je eine eigene Ziehung aus
   einem separaten Zufallsstrom. Beide Positionen sind fest, auch wenn
   nur eine Seite vom Computer geführt wird. Der Planer erhält weder den
@@ -1240,6 +1248,14 @@ ein Mitglied des Zugs noch persönliche Folgeaufträge hat.
 und die acht Sekunden lang gültigen Meldungen des Serre-Beobachters.
 Zwischenziele lesen ausschließlich den eigenen Lagebericht und öffentliche
 Fristen. Sie ändern weder die Aufträge noch die Siegprüfung.
+
+Der erste Gefechtsbericht zeigt die einsatzbereiten Kennungen über
+`JournalUnit.Available`. `JournalReport.NeedsRelief` entscheidet über
+die Ablösung. Bei alten Berichten bleibt die gespeicherte Ausnahme gültig.
+`--zugbuch` prüft die tatsächliche Besetzung bis `JournalRun.JoinAt`
+und `--zugbuchtest --angriffsplan` die Anzeige und den Übergang in Godot.
+Die [freiwillige Spielprobe](Spieltest.md#serre--die-aufstellung-aus-dem-bericht-vorhersagen)
+prüft getrennt, wie gut sich die Aufstellung vorhersagen lässt.
 
 Das Zugbuch schreibt mit Zeitleiste **Version 3**. Die älteren Versionen
 1 und 2 behalten ihre frühere Ersatzberechnung. Für alte Berichte werden
@@ -2418,6 +2434,31 @@ und die einzelnen Bildabstände. Die erste Verdun-Partie im Prozess
 bereitet während des Ladens die KI und den Beschuss in einer eigenen
 Sitzung vor. Die Zeit dafür gehört zur Ladezeit. Miss jeden Lauf in
 einem frischen Prozess und behalte auch die langsamen Einzelwerte.
+
+Für den Dauervergleich mit `Checks/verdun_frames.py` wähle bei
+`messen lang` die Optionen `--scenes lang --rounds 1 2 3 --alternate`.
+So beginnt die zweite Runde mit Gold. `Abschnitte.csv` enthält je Lauf
+15 einzelne Fahrten und zusätzlich drei Summenzeilen für die Fahrten
+1–5, 6–10 und 11–15. Zähle die beiden Auswertungen getrennt. Für die
+Perzentile der Drittel zählen jeweils alle 2.400 Bildabstände.
+`Spitzen.csv` stellt für jede Bildposition mit mindestens einem Abstand
+ab 25 ms sämtliche Wiederholungen derselben Seite nebeneinander.
+`Treffer` zählt die langsamen Wiederholungen dieser Position.
+`Gleiche_Aufloesung` ist 1, wenn Breite, Höhe und 3D-Faktor übereinstimmen.
+Der Vorlauf bleibt außen vor.
+
+Mit `--verdun-schritte` spielt der Spielkern dieselbe Eröffnung ohne
+Grafik nach. Vergleiche je Seite und Schritt die Explosionszahl mit
+`Bilder.csv.gz`. Die Zeit in `Board.Search` ist Teil der Schrittzeit.
+Die Prüfsumme und die Zahl der Aufrufe müssen für alle Wiederholungen
+übereinstimmen. Miss den Spielkern getrennt vom Vollbildlauf.
+
+Der Serre-Bildtest `--serretest --bildtest` prüft die Kampagne in der
+Übersicht und bei Zoom 10. Die ersten beiden Züge gehen nach einer und
+zwei Sekunden auf B. Für Blau folgt der dritte Zug bei Sekunde sieben,
+damit die laufende Rückeroberung im Bild ist. Für Gold folgt er bei
+Sekunde drei. Für Vergleiche der Spielstärke verwende die gleichen
+Befehle aus `SerreTrial.Play` auf beiden Seiten.
 
 Mit `--qualitaetstest` vergleicht der Metal-Export in Serre und Verdun
 bei Zoom 2 und 10 das statische Bodenrelief mit einer zweiten Aufnahme
