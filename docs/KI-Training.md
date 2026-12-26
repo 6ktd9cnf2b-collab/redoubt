@@ -308,16 +308,74 @@ beträgt 6,04 Prozentpunkte (gepaartes 95-%-Intervall von 4,86 bis 7,29).
 Auf Leicht gab es 456 Siege, auf Normal 447 und auf Schwer 444 aus
 jeweils 480 Partien.
 
-### Grenzen des Versuchs
+### Integration und Gegenprobe
 
-Die Pläne sind auf einen festen Gegner zugeschnitten. Die Messung
-zeigt, was sich mit dessen bekannten Eröffnungen erreichen lässt.
-Sie prüft weder die Spielstärke gegen Menschen noch die Abstufung
-der neuen Pläne untereinander. Für eine Übernahme ins Spiel sollten
-besonders die wiederholten Eröffnungen mit sechs Flammenwerfertrupps
-gegen wechselnde Gegner geprüft werden. Der Spielkern bleibt unverändert.
-Die lokalen Versuchsprogramme, Startwerte und Einzelergebnisse liegen
-unter `build/ki-siegziel-3b04e82/`.
+Der [Spielkern](../Core/Opening.cs) enthält die 24 Entscheidungen aus
+der Standardauswahl und die 13 Anpassungen der Tabelle. Für Gold auf
+Normal im HQ-Gefecht in Pozières bleibt bei Standardregeln und bei
+MG-Sektoren mit Durchgängen die klassische Eröffnung erhalten. Die
+Auswahl gilt nur für die vier geprüften Regelkombinationen im regulären
+Gefecht. Kampagnen, Übungen und Wechselnde Front behalten ihre Planung.
+Die Zielwahlstudien mit `--selfplay` und `--regelvergleich` verwenden
+weiterhin die klassische Eröffnung auf beiden Seiten. Ein unmittelbarer
+HQ-Angriff kann die Partie ohne eine einzige Modellentscheidung beenden.
+
+Der [Vergleich](../Checks/OpeningSeries.cs) plant immer zuerst für Blau,
+dann für Gold. Nur die gewertete Seite verwendet die neue Eröffnung.
+Mit den ursprünglichen Startwerten stimmten in **allen 3.840 Partien**
+Ausgang und Endschritt mit den Versuchsprotokollen überein. Dasselbe galt
+für die nach 60 Sekunden gemessene Gebietsdifferenz und die Zahl der
+eigenen Trupps, die Gebiete einnehmen können.
+
+Auf weiteren 100 Startwerten ab 910016 unter Standardregeln und 60 ab
+911016 mit Zusatzregeln ergaben sich folgende Siege ohne Remis.
+
+| Stufe gegen dieselbe Stufe | Standard | Mit Zusatzregeln |
+| --- | ---: | ---: |
+| Leicht | 783/800 (97,88 %) | 465/480 (96,88 %) |
+| Normal | 766/800 (95,75 %) | 444/480 (92,50 %) |
+| Schwer | 747/800 (93,38 %) | 437/480 (91,04 %) |
+| **Gesamt** | **2.296/2.400 (95,67 %)** | **1.346/1.440 (93,47 %)** |
+| 95-%-Intervall über ganze Startwerte | 94,87 bis 96,46 % | 92,36 bis 94,58 % |
+
+Je 480 Partien mit MG-Sektoren ergaben 449 Siege ohne weitere Regeln,
+446 mit schwachem Wetter und 451 mit Durchgängen. Je zwei aufeinanderfolgende
+Startwerte bilden ein Paar. Die Variante wechselt nach jedem Paar, um eine
+Stelle je Stufe versetzt. Die Intervalle verwenden wie im Versuch 10.000
+Bootstrap-Stichproben mit Zufallsstart 426.
+
+Die Gesamtquote beschreibt den Vergleich mit dem festen klassischen Gegner.
+Unter Standardregeln gewann Blau in Beaumont-Hamel im HQ-Gefecht auf
+Schwer 65 von 100 Partien. Gold gewann in Pozières in der Grabenherrschaft
+auf Normal 79 von 100, bei MG-Sektoren mit schwachem Wetter 7 von 20.
+Auch die neuen Pläne untereinander zeigen Seitenunterschiede. Bei
+`--spiegel 40` gewann Blau auf Leicht in der Grabenherrschaft in
+Beaumont-Hamel 0 von 40 und in Pozières 39 von 40 Partien. In
+`--liga 10` gewann Schwer gegen Normal 29 von 40 HQ-Gefechten und
+18 von 40 Grabengefechten. Die Messungen treffen keine Aussage über
+die Siegquote gegen Menschen.
+
+Die folgenden Aufrufe wiederholen die beiden ursprünglichen Reihen und
+die Gegenprobe. Die zweite Zahl gibt die Anzahl der Startwerte an.
+Auf 910016 und 910017 folgen 910036 und 910037, jeweils mit Rest 16
+und 17 modulo 20. Für einen separaten Abschlusstest ist auch der Beginn mit
+Rest 18 möglich. Jede CSV-Zeile beschreibt eine Partie. Die Spalte
+`variant` zählt ab 0 für Standard und von 1 bis 3 in der Reihenfolge
+der Zusatzregeln oben. Offene Partien führen zum Abbruch.
+
+```sh
+dotnet build -c Release Checks
+mkdir -p build
+checks=Checks/bin/Release/net10.0/Checks.dll
+dotnet "$checks" --eroeffnungen 895016 100 > build/standard-alt.csv
+dotnet "$checks" --eroeffnungen 897016 60 --varianten > build/varianten-alt.csv
+dotnet "$checks" --eroeffnungen 910016 100 > build/standard-neu.csv
+dotnet "$checks" --eroeffnungen 911016 60 --varianten > build/varianten-neu.csv
+```
+
+Die lokalen Versuchsprogramme und Einzelergebnisse liegen unter
+`build/ki-siegziel-3b04e82/`, die Gegenproben und Auswertungen unter
+`build/ki-eroeffnungen-03b245f/`.
 
 ## Eine Serie planen und fortsetzen
 

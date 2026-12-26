@@ -37,7 +37,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Waffenfabrik, Flugplatz und Baulinien | [Training.cs](../Core/Training.cs), [GunMovement.cs](../Core/GunMovement.cs), [Flight.cs](../Core/Flight.cs), [Construction.cs](../Core/Construction.cs) | [Produktion](../Checks/Production.cs), [Flugplätze](../Checks/Airfields.cs), [Ausfahrten](../Game/AirCheck.cs) |
 | Ausbildung in der Kaserne | [Training.cs](../Core/Training.cs), [TrainingPanel.cs](../Game/TrainingPanel.cs) | [Posting.cs](../Checks/Posting.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
 | Belastungstest an der Front | [FrontDeployment.cs](../Checks/FrontDeployment.cs), [FrontCheck.cs](../Game/FrontCheck.cs) | [Posting.cs](../Checks/Posting.cs), `--benchmark --front --vergleich` |
-| Computergegner | [BattlePlanner.cs](../Core/BattlePlanner.cs), [Strategy.cs](../Core/Strategy.cs), [Hinterhalt](../Core/AmbushPlanner.cs) | [League.cs](../Checks/League.cs), [Control.cs](../Checks/Control.cs), [Hinterhalt](../Checks/AmbushPlanner.cs) |
+| Computergegner | [BattlePlanner.cs](../Core/BattlePlanner.cs), [Eröffnungen](../Core/Opening.cs), [Strategy.cs](../Core/Strategy.cs), [Hinterhalt](../Core/AmbushPlanner.cs) | [Eröffnungen](../Checks/OpeningChecks.cs), [Siegquoten](../Checks/OpeningSeries.cs), [League.cs](../Checks/League.cs), [Control.cs](../Checks/Control.cs), [Hinterhalt](../Checks/AmbushPlanner.cs) |
 | Zielwahl und [lokales KI-Training](KI-Training.md) | [TargetChoice.cs](../Core/TargetChoice.cs), [SelfPlay.cs](../Checks/SelfPlay.cs), [Trainer](../Training/run.py) | [Zielwahl](../Checks/TargetChecks.cs), [Serien und Wiederaufnahme](../Training/test_series.py) |
 | [48 Eingaben für die Zielwahl](KI-Training.md#eingabeschema-3) und Netzgrößen | [Merkmale](../Core/TargetChoice.cs), [Training](../Training/study.py), [Größenvergleich](../Training/targets.py), [Metal](../Inference/MetalNetwork.cs) | [Sicht und Reichweiten](../Checks/TargetChecks.cs), [Vergleich](../Training/test_study.py), [CPU und Metal](../InferenceChecks/Program.cs) |
 | [Lernziele und gemischte Trainingslagen](KI-Training.md#rollenspezifische-lernziele-und-gemischte-szenarien) | [Eröffnung](../Checks/League.cs), [Varianten und Zähler](../Checks/SelfPlay.cs), [Paarung](../Training/series.py), [Lernziele](../Training/study.py) | [Eingaben](../Checks/TargetChecks.cs), [Rollenziele und Vergleich](../Training/test_study.py) |
@@ -1191,10 +1191,15 @@ Modellübergabe der freien Trupps bleibt unverändert.
   Trupp darf allein durch seine Anwesenheit keine Kaufentscheidung ändern.
   Vergleiche dafür zwei äußerlich gleiche Situationen mit unterschiedlichem
   verborgenem Zustand. Sichere Gleichstände durch eine feste Reihenfolge.
-- Für reproduzierbare Vergleiche wählt das niedrigste Bit des Startwerts
-  die Eröffnung für beide Seiten (`EarlySpecialists`). Diese Wahl verbraucht
-  keine Zufallszahlen aus der Simulation. Prüfe beide Varianten, bevor du
-  aus einem Einzelergebnis Rückschlüsse auf die Schwierigkeit ziehst.
+- In regulären HQ- und Grabengefechten in Beaumont-Hamel und Pozières
+  wählt `OpeningPlan.Choose` pro Computerseite beim ersten Planungsschritt
+  nach Karte, Modus, Seite, Stufe und öffentlichen Zusatzregeln. Die
+  [24 Eröffnungen und 13 Anpassungen](KI-Training.md#spielstärke-des-computergegners)
+  verwenden die üblichen Kauftermine, `Battle.Build` und `Battle.PlanPlatoon`.
+  Bei einem abgelehnten Kauf, einer verlorenen Kaserne oder einem bestehenden
+  Auftrag übernimmt wieder die klassische Einkaufsplanung. Diese nutzt für
+  `EarlySpecialists` weiterhin das niedrigste Bit des Startwerts. Beide
+  Verfahren lassen die Zufallsfolgen der Simulation unberührt.
 
 ## Angriffsplan und Zeitaufträge
 
@@ -1872,6 +1877,12 @@ aus. Die Startwerte beginnen bei 810. Jeder Lauf endet nach höchstens
 300 Spielsekunden. Prüfe bei einem Fehler die protokollierte Seite, den
 Startwert, Schritt und die letzte Eingabe. Übernimm gefundene Grenzfälle
 als kleine, gezielte Tests in die Standardprüfung.
+
+`--eroeffnungen` vergleicht eine Seite mit der klassischen KI gleicher Stufe.
+Die [Aufrufe und Ergebnisse](KI-Training.md#integration-und-gegenprobe)
+trennen Standardpartien und Zusatzregeln. Für die isolierte Zielwahl in
+`--selfplay` und `--regelvergleich` behalten beide Seiten die bisherige
+Eröffnung. Ein sofortiger HQ-Vorstoß kann jede freie Zielwahl überspringen.
 
 `--liga` stellt verschiedene Gegnerprofile auf beiden Seiten gegenüber.
 `--spiegel` vergleicht identische Profile auf den Grabenvarianten aus Sicht
@@ -2572,10 +2583,13 @@ der Spielkern. `SupportSector` und `Divert` übergeben den nullbasierten
 Abschnitt in `Value`. `Relieve` trägt die Zugnummer in `Value` und den
 Abschnitt in `Option`. `CancelRelief` beendet die Anforderung. Alle vier
 Befehle laufen über `Session.Submit` und werden außerhalb Verduns abgewiesen.
-Neue Befehlsaufzeichnungen mit `RecordedBattle` verwenden für Verdun
-Regelversion 8 und für die Somme-Karten Regelversion 9. Ersatz folgt
-jetzt auch während eines Rückzugs dem aktuellen Bezugstrupp. Für frühere
-Aufzeichnungen bewahrt `LegacyReplacements` die alte Aufstellung.
+Neue Befehlsaufzeichnungen mit `RecordedBattle` verwenden für Beaumont-Hamel
+und Pozières Regelversion 10. Das Nachspielen rekonstruiert den Eröffnungsplan
+und den ersten Auftrag aus den Eingaben. Bis einschließlich Regelversion 9
+bleibt dort die klassische Eröffnung aktiv. Serre bleibt bei Version 9,
+Verdun bei Version 8. Seit Verdun 8 und Somme 9 folgt Ersatz auch während
+eines Rückzugs dem aktuellen Bezugstrupp. Für frühere Aufzeichnungen
+bewahrt `LegacyReplacements` die alte Aufstellung.
 Seit Verdun 7 und Somme 8 prüft die Planung
 Marschziele und Patrouillen vor der Aufnahme in den Entwurf. Dadurch
 verdeckt ein abgelehntes Ziel keine Folgewege und belegt keinen Schritt

@@ -30,11 +30,11 @@ internal static class RecordedChecks
         return [..System.Security.Cryptography.SHA256.HashData(other),..other];
     }
 
-    private static void CheckRules(byte[] data,int current)
+    private static void CheckRules(byte[] data,int current,int oldest)
     {
         var payload=System.Text.Json.Nodes.JsonNode.Parse(data.AsSpan(32))!;
         if (payload["Rules"]!.GetValue<int>()!=current) throw new Exception("Unerwartete Regelversion");
-        Invalid(WithRules(data,current-6));
+        Invalid(WithRules(data,oldest-1));
         Invalid(WithRules(data,current+1));
     }
 
@@ -167,37 +167,54 @@ internal static class RecordedChecks
             }
             Equal(original,copy);
             byte[] data=original.SaveGame();
-            CheckRules(data,8);
+            CheckRules(data,8,3);
             Invalid(data[..^1]);
             data[^2]^=1;
             Invalid(data);
             Equal(original,copy);
         }
         if (!capturing) throw new Exception("Keine laufende Einnahme beim Laden");
-        var old=new RecordedBattle(RecordedBattle.Site.Beaumont,Side.Blue,Difficulty.Schwer,238);
-        var site=old.View.Board.Cells().First(c=>Battle.PlacementError(old.View,Kind.Barracks,c)==null);
-        if (old.Send(Edit.Command,new(PlayerAction.Build,(int)Kind.Barracks,Point:site))!=null)
-            throw new Exception("Kaserne fehlt");
-        for (int i=0;i<Kind.Barracks.Info().BuildTicks;i++) old.Step();
-        int school=old.View.Own.Single(p=>p.Kind==Kind.Barracks).Id;
-        if (old.Send(Edit.Command,new(PlayerAction.Train,(int)Kind.Pioneer,1,[school]))!=null)
-            throw new Exception("Pionier fehlt");
-        old.Step();
-        old.Send(Edit.Pause);
-        var saved=old.SaveGame();
-        CheckRules(saved,9);
-        Equal(old,RecordedBattle.Load(WithRules(saved,8)));
-        Equal(old,RecordedBattle.Load(WithRules(saved,7)));
-        Equal(old,RecordedBattle.Load(WithRules(saved,6)));
-        Equal(old,RecordedBattle.Load(WithRules(saved,5)));
-        Equal(old,RecordedBattle.Load(WithRules(saved,4)));
-        var again=RecordedBattle.Load(saved);
-        Equal(old,again);
-        old.Send(Edit.Resume);
-        again.Send(Edit.Resume);
-        for (int i=0;i<5000 && !old.View.Finished;i++) { old.Step(); again.Step(); }
-        if (!old.View.Finished) throw new Exception("Testpartie nicht beendet");
-        Equal(old,again);
+        var serre=new RecordedBattle(RecordedBattle.Site.Serre,Side.Blue,Difficulty.Schwer,238);
+        CheckRules(serre.SaveGame(),9,4);
+        foreach (var map in new[]{RecordedBattle.Site.Beaumont,RecordedBattle.Site.Pozieres})
+        foreach (var side in Enum.GetValues<Side>())
+        {
+            var current=new RecordedBattle(map,side,Difficulty.Schwer,238);
+            var data=current.SaveGame();
+            CheckRules(data,10,4);
+            Opening(current,side,10);
+            Opening(RecordedBattle.Load(WithRules(data,9)),side,9);
+        }
         Console.WriteLine("SPIELSTÄNDE OK");
+    }
+
+    private static void Opening(RecordedBattle game,Side side,int rules)
+    {
+        var site=game.View.Board.Cells().First(c=>Battle.PlacementError(game.View,Kind.Barracks,c)==null);
+        if (game.Send(Edit.Command,new(PlayerAction.Build,(int)Kind.Barracks,Point:site))!=null)
+            throw new Exception("Kaserne fehlt");
+        for (int i=0;i<Kind.Barracks.Info().BuildTicks;i++) game.Step();
+        int school=game.View.Own.Single(p=>p.Kind==Kind.Barracks).Id;
+        if (game.Send(Edit.Command,new(PlayerAction.Train,(int)Kind.Pioneer,1,[school]))!=null)
+            throw new Exception("Pionier fehlt");
+        var ready=RecordedBattle.Load(game.SaveGame());
+        game.Step();
+        ready.Step();
+        Equal(game,ready);
+        var order=game.Inspect(side.Other()).Training.Values.Single().Batches[0].Plan;
+        if (order?.Roster.Length!=(rules==10 ? 12 : 1))
+            throw new Exception($"Falsche Eröffnung mit Regelversion {rules}");
+        game.Send(Edit.Pause);
+        var saved=game.SaveGame();
+        if (!saved.SequenceEqual(WithRules(saved,rules))) throw new Exception("Regelversion beim Speichern geändert");
+        if (rules==9)
+            for (int version=4;version<9;version++) Equal(game,RecordedBattle.Load(WithRules(saved,version)));
+        var again=RecordedBattle.Load(saved);
+        Equal(game,again);
+        game.Send(Edit.Resume);
+        again.Send(Edit.Resume);
+        for (int i=0;i<5000 && !game.View.Finished;i++) { game.Step(); again.Step(); }
+        if (!game.View.Finished) throw new Exception("Testpartie nicht beendet");
+        Equal(game,again);
     }
 }

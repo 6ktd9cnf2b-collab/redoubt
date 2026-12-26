@@ -5,7 +5,14 @@ public static partial class BattlePlanner
     private static readonly Kind[] reinforcements =
         [Kind.Infantry, Kind.Flame, Kind.Sniper, Kind.Infantry, Kind.Flame];
 
-    public static void Play(Battle game, Side side, Difficulty difficulty)
+    public static void Play(Battle game, Side side, Difficulty difficulty) =>
+        Play(game,side,difficulty,game.UseOpenings);
+
+    // Keep the opponent in the paired comparison on the original planner.
+    internal static void PlayClassic(Battle game, Side side, Difficulty difficulty) =>
+        Play(game,side,difficulty,false);
+
+    private static void Play(Battle game, Side side, Difficulty difficulty, bool useOpenings)
     {
         int interval = difficulty switch
         {
@@ -25,6 +32,7 @@ public static partial class BattlePlanner
             return;
         }
         if (game.Map.IsVerdun) { VerdunOrders(game,view,difficulty); return; }
+        var opening=useOpenings ? game.OpeningFor(view,difficulty,decision==(view.Map.TrenchVictory ? 0 : interval)) : null;
         // Periodically reorganize depleted formations before issuing fresh orders.
         if (decision%(8*Battle.TicksPerSecond)==0 && !game.IsLesson && view.Platoons.Length>1 &&
             game.Campaign?.Duel!=true && game.Campaign?.Player!=side &&
@@ -34,6 +42,7 @@ public static partial class BattlePlanner
             view=game.Observe(side);
         }
         var field=game.IsLesson || game.Campaign?.Mission.Id==Chapter.Serre ? null : game.AssessField(view,difficulty);
+        if (field!=null && opening?.ImmediateAttack==true) field=field with { ImmediateAttack=true };
         HashSet<int> engaged;
         if (game.Campaign?.Mission.IsWinter==true || field?.Intercept==true)
         {
@@ -83,8 +92,9 @@ public static partial class BattlePlanner
         // regular observation to restart an idle school without losing time.
         bool idle = view.Map.TrenchVictory && difficulty!=Difficulty.Leicht &&
             view.Own.Any(p=>p.Kind==Kind.Barracks && p.Ready(view.Tick) && !view.Training.ContainsKey(p.Id));
-        if ((idle || decision % (period * Battle.TicksPerSecond) == 0) &&
-            Purchase(view, difficulty) is { } build && Buy(game,view,build.Kind,build.Cell) is string error &&
+        if (!idle && decision % (period * Battle.TicksPerSecond) != 0) return;
+        if (opening?.Purchase(game,view)==true) return;
+        if (Purchase(view, difficulty) is { } build && Buy(game,view,build.Kind,build.Cell) is string error &&
             error != Battle.OccupiedSite)
             throw new InvalidOperationException(error);
     }
@@ -178,7 +188,8 @@ public static partial class BattlePlanner
         {
             var troops=view.Members(active.Number).Where(p=>p.Kind.PlatoonOnly()).ToArray();
             if (troops.Length==0) continue;
-            if (!view.Map.TrenchVictory && (view.Control.Contains(side) || view.Tick>=90*Battle.TicksPerSecond))
+            if (!view.Map.TrenchVictory && (field?.ImmediateAttack==true || view.Control.Contains(side) ||
+                view.Tick>=90*Battle.TicksPerSecond))
             {
                 var hq=view.Map.Base(side.Other());
                 foreach (var troop in troops.Where(p=>(!view.Options.Facilities || !p.Garrisoned && !p.Entering) && p.Target!=hq && !p.Stats.Reaches(p.Cell,
@@ -433,6 +444,12 @@ public static partial class BattlePlanner
             _ when trenches && front!=null => front.Cell,
             _ => rival
         };
+        return BuildingSite(view,kind,focus) is Cell site ? (kind,site) : null;
+    }
+
+    internal static Cell? BuildingSite(BattleView view,Kind kind,Cell focus)
+    {
+        var home=view.Map.Base(view.Side);
         var cells = from cell in view.Map.Board.Cells()
                     where view.CanPlace(kind, cell)
                     where !kind.Barrier() || Board.Cardinal(cell).Any(c=>Battle.SectionError(view,kind,c)==null)
@@ -443,7 +460,7 @@ public static partial class BattlePlanner
                     select cell;
         foreach (var cell in cells)
             if (Battle.PlacementError(view, kind, cell) == null)
-                return (kind, cell);
+                return cell;
         return null;
     }
 }

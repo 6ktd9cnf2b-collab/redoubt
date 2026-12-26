@@ -93,6 +93,7 @@ internal sealed class FieldPlanner
 
 internal sealed record FieldPlan(int[] Weight,Chapter? Mission,Cell? HomeThreat)
 {
+    internal bool ImmediateAttack { get; init; }
     private const int Reinforce=48;
     internal bool NeedsRelief => Weight.Any(w=>w>=Reinforce);
     internal bool Intercept => Mission is Chapter.LaBoisselle or Chapter.Longueval;

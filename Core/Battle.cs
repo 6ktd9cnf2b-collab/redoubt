@@ -52,7 +52,7 @@ public sealed partial class Battle
     private Side? winner;
 
     public Battle(Scenario map, int seed = 1916, bool practice = false)
-        : this(map,seed,practice,setup:0) { }
+        : this(map,seed,practice,setup:0) { UseOpenings=!practice; }
 
     internal Battle(Scenario map,int seed,bool practice,int setup)
         : this(map,seed,practice,practice ? Practice.Starts(map,setup) :

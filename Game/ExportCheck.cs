@@ -1433,6 +1433,7 @@ public partial class Lobby
         {
             Press(Key.Tab);
             Press(Key.Tab);
+            Press(Key.Tab); // Skip the battle history to inspect the ruins.
             Press(Key.Enter);
             await Frame();
             active._Process(1.6);

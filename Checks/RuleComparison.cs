@@ -34,7 +34,8 @@ internal static class RuleComparison
 
     private static string Play(Trial t)
     {
-        var match=new Battle(t.Map,t.Seed);
+        // Isolate the target rule from later changes to the opening.
+        var match=new Battle(t.Map,t.Seed) { UseOpenings=false };
         var feedback=new SelfPlay.Feedback();
         using var trace=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var behaviour=new SelfPlay.Behaviour(trace,feedback);

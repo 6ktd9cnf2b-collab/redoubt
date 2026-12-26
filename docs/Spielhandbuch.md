@@ -732,6 +732,15 @@ ihr Gewicht. Auf **Schwer** kann er nach zwei ähnlichen Vorstößen früher
 reagieren. Ein Angriff aus einer anderen Richtung kann diese Erwartung
 widerlegen. Bei einem Neustart beginnt die Beobachtung von vorn.
 
+In regulären HQ-Gefechten und in der Grabenherrschaft in Beaumont-Hamel
+und Pozières wählt der Computer seine Eröffnung passend zu Karte, Spielart,
+Seite und Stufe. Der Plan kann den Standort der ersten Kaserne, die
+Zusammensetzung des ersten Zugs und einen frühen Vorstoß zum HQ vorgeben.
+Das gilt bei Standardregeln und bei aktivierten **MG-Sektoren** allein,
+mit schwachem Wetter oder mit Durchgängen. Bei weiteren Regelkombinationen
+bleibt die bisherige Planung aktiv. Für die Eröffnungen brauchst du kein
+KI-Modell.
+
 In Beaumont-Hamel versucht der Gegner, den gemeinsamen Besitz zweier
 Gräben zu unterbrechen. Bei **Wechselnde Front** kennt er das nächste
 Ziel erst ab der Ankündigung. Hat eine Seite die Runde bereits sicher,
@@ -749,8 +758,9 @@ gegnerische Zone. Unterwegs behält er ein erreichbares Ziel in der Regel
 bei. In der Grabenherrschaft kann er einen weiteren Trupp zu einem
 freien Abschnitt umleiten, wenn der bisherige bereits Verstärkung erhält.
 
-Auf „Normal“ und „Schwer“ variiert er den Zeitpunkt für die ersten Spezialisten und
-bestellt bei Bedarf Verstärkung, sobald die Kaserne frei wird. Auf „Schwer“
+Auf „Normal“ und „Schwer“ kann er nach der Eröffnung die Reihenfolge
+der Verstärkung variieren. In der Grabenherrschaft bestellt er bei Bedarf
+Verstärkung, sobald die Kaserne frei wird. Auf „Schwer“
 berücksichtigt er zusätzlich, wer beim aktuellen Punktetempo zuerst
 gewinnen würde. Gegnerische Befehle und unsichtbare Trupps bleiben geheim.
 

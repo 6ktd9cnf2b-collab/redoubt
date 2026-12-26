@@ -188,6 +188,7 @@ if (args.FirstOrDefault()=="--selfplay")
 
 if (args.FirstOrDefault()=="--zielwahl")
 {
+    OpeningChecks.Run();
     TargetChecks.Run();
     return;
 }
@@ -195,6 +196,12 @@ if (args.FirstOrDefault()=="--zielwahl")
 if (args.FirstOrDefault()=="--regelvergleich")
 {
     RuleComparison.Run(args);
+    return;
+}
+
+if (args.FirstOrDefault()=="--eroeffnungen")
+{
+    OpeningSeries.Run(args);
     return;
 }
 
@@ -333,6 +340,7 @@ static void CheckRulesAndLessons()
     VariantChecks.Run();
     DuelChecks.Run();
     Planning.Check();
+    OpeningChecks.Run();
     TargetChecks.Run();
     Play.Check();
     Profiles.Check(TestField);

@@ -16,7 +16,9 @@ public sealed class RecordedBattle
     private sealed record Save(int Format,int Rules,Site Site,Side Side,Difficulty Level,int Seed,
         int Tick,Input[] Inputs,int[] Selection);
     private const int Format=1;
-    private static int Rules(Site map) => map==Site.Verdun ? 8 : 9;
+    private const int OpeningRules=10;
+    private static int Rules(Site map) => map is Site.Beaumont or Site.Pozieres ? OpeningRules : ReplacementRules(map);
+    private static int ReplacementRules(Site map) => map==Site.Verdun ? 8 : 9;
     private static int DraftRules(Site map) => map==Site.Verdun ? 7 : 8;
     private static int TrenchRules(Site map) => map==Site.Verdun ? 6 : 7;
     private static int TrafficRules(Site map) => map==Site.Verdun ? 5 : 6;
@@ -54,7 +56,7 @@ public sealed class RecordedBattle
         session=new(()=>new Battle(map,seed)
             {
                 LegacyMovement=rules<TrafficRules(site), LegacyTrenches=rules<TrenchRules(site),
-                LegacyReplacements=rules<Rules(site)
+                LegacyReplacements=rules<ReplacementRules(site), UseOpenings=rules>=OpeningRules
             },player,difficulty)
             { LegacyRoutes=rules==OldestRules(site), LegacyDrafts=rules<DraftRules(site) };
     }

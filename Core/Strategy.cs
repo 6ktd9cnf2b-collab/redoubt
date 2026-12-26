@@ -194,7 +194,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
             if (Field?.NeedsRelief==true) budget++;
             reserve = Math.Min(reserve,budget);
         }
-        AllocateZones(reserve);
+        if (Field?.ImmediateAttack!=true) AllocateZones(reserve);
         foreach (var unit in available.ToArray())
         {
             if (CanReachHeadquarters(unit))

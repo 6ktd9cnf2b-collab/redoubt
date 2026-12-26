@@ -339,7 +339,10 @@ internal static class SelfPlay
                 { <16=>SampleSet.Training, <18=>SampleSet.Validation, _=>SampleSet.Test }))
                 throw new ArgumentException("Reservierter Startwert oder falsche Teilmenge.");
 
-            var match=exercise?.Match ?? new Battle((job.Trenches ? Somme.TrenchMaps : Somme.Maps)[job.Map],job.Seed);
+            // Target studies need the original openings. An immediate HQ attack
+            // can end the match without a single choice for the evaluator.
+            var match=exercise?.Match ?? new Battle((job.Trenches ? Somme.TrenchMaps : Somme.Maps)[job.Map],job.Seed)
+                { UseOpenings=false };
             if (job.Variant!=0)
                 match.Configure(new(Sectors:true,Passages:job.Variant==3,
                     Weather:job.Variant==2 && !job.Delegated ? Intensity.Low : Intensity.Off));

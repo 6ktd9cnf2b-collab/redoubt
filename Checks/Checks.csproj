@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Core/Core.csproj" />
+    <EmbeddedResource Include="../docs/KI-Eroeffnungen.csv" LogicalName="KI-Eroeffnungen.csv" />
   </ItemGroup>
 </Project>
