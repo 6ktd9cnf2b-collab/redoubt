@@ -45,7 +45,7 @@ public static partial class BattlePlanner
             game.Openings==OpeningSet.Varied;
         var field=game.IsLesson || game.Campaign?.Mission.Id==Chapter.Serre ? null :
             game.AssessField(view,difficulty,counterattack);
-        if (field!=null && opening!=null) field=opening.Prioritize(field,view.Tick);
+        if (field!=null && opening!=null) field=opening.Prioritize(field,view);
         HashSet<int> engaged;
         if (game.Campaign?.Mission.IsWinter==true || field?.Intercept==true)
         {

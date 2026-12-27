@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 namespace Redoubt;
 
 public enum FireDanger { None, Preview, Planned, Rolling, Incoming }
+public readonly record struct FireConflict(int? Platoon,int Line,bool OnRoute);
 
 public sealed record Dispatch(int Due,int Number,int Leader,Cell Goal,ImmutableArray<Cell> Course,
     int Cost,int Duration,bool Rolling,bool Slow,bool Sheltered,int Strength,bool Cancelled=false)
@@ -169,8 +170,11 @@ public sealed partial class Session
     // Use the time the guide enters each field. Warn for the whole line
     // between its two shots and for the final post after arrival.
     public static bool OwnRisk(BattleView view,Dispatch fire,Dispatch[] orders)
+        => FirstConflict(view,fire,orders)!=null;
+
+    private static FireConflict? FirstConflict(BattleView view,Dispatch fire,Dispatch[] orders)
     {
-        if (!fire.Fire) return false;
+        if (!fire.Fire || fire.Cancelled) return null;
         var line=new RollingFire(view.Side,fire.Due+1,false,fire.Slow) { Target=fire.Goal };
         var troops=view.Own.Where(p=>p.Kind.GroundTroop() && !p.Underground(view.Tick)).ToArray();
         for (int i=0;i<(fire.Rolling ? RollingFire.Steps : 1);i++)
@@ -179,34 +183,48 @@ public sealed partial class Session
             int last=impact+(fire.Rolling ? Kind.Field.Info().Cooldown/2 : fire.Duration);
             ImmutableArray<Cell> area=fire.Rolling ? line.Line(i) : [fire.Goal];
             bool InBlast(Cell c) => area.Any(a=>ArtilleryEffect.InRange(a,c));
-            if (troops.Any(p=>InBlast(p.Cell))) return true;
-            foreach (var march in orders.Where(d=>!d.Fire && d.Due<last))
+            if (Array.Find(troops,p=>InBlast(p.Cell)) is {} present)
+                return new(present.PlatoonNumber,i+1,false);
+            foreach (var march in orders.Where(d=>!d.Fire && !d.Cancelled && d.Due<last))
             {
                 if (troops.FirstOrDefault(p=>p.Id==march.Leader) is not {} leader) continue;
                 int at=march.Due+Math.Max(1,leader.MoveAt-march.Due);
                 for (int j=1;j<march.Course.Length && at<=last;j++)
                 {
                     int next=at+view.TravelTicks(march.Course[j-1],march.Course[j]);
-                    if ((next>impact || j==march.Course.Length-1) && InBlast(march.Course[j])) return true;
+                    if ((next>impact || j==march.Course.Length-1) && InBlast(march.Course[j]))
+                        return new(march.Number,i+1,true);
                     at=next;
                 }
             }
         }
-        return false;
+        return null;
     }
 
     public string? BarrageError(Dispatch order) =>
         Match.CheckRolling(new(Player,order.Due+1,false,order.Slow) { Target=order.Goal });
 
     public FireDanger Danger(BattleView view,Dispatch[] orders,Dispatch? preview)
+        => Danger(view,orders,preview,out _);
+
+    public FireDanger Danger(BattleView view,Dispatch[] orders,Dispatch? preview,out FireConflict? conflict)
     {
+        conflict=null;
         if (view.Own.Any(view.OwnBlastRisk)) return FireDanger.Incoming;
         if (Match.ActiveBarrage(view.Side) is {} line && view.Own.Any(p=>line.AtRisk(p,view.Tick)))
             return FireDanger.Rolling;
-        if (orders.Any(o=>o.Fire && OwnRisk(view,o,orders))) return FireDanger.Planned;
+        foreach (var order in orders)
+            if (order.Fire && FirstConflict(view,order,orders) is {} planned)
+            {
+                if (order.Rolling) conflict=planned;
+                return FireDanger.Planned;
+            }
         if (preview!=null && (!preview.Rolling || BarrageError(preview)==null) &&
-            OwnRisk(view,preview,orders))
+            FirstConflict(view,preview,orders) is {} prediction)
+        {
+            if (preview.Rolling) conflict=prediction;
             return FireDanger.Preview;
+        }
         return FireDanger.None;
     }
 

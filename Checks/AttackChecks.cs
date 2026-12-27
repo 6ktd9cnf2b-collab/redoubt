@@ -82,6 +82,39 @@ internal static partial class AttackChecks
 
     internal static void FireWarnings(Side side)
     {
+        foreach (int delay in new[]{3,8,14})
+        {
+            var plan=Start(side);
+            Require(plan.BeginPlan(),"Angriffspause");
+            Choose(plan,1);
+            Require(plan.PlanMarch(B(plan),false,0)==null,"Erster Marsch");
+            var v=plan.View;
+            var preview=plan.FirePreview(v,B(plan),delay,true);
+            int first=delay==3 ? 4 : side==Side.Blue ? 1 : delay==8 ? 3 : 2;
+            Require(plan.Danger(v,plan.Agenda,preview,out var hint)==FireDanger.Preview &&
+                hint==new FireConflict(1,first,true),
+                $"Vorschau {side} +{delay} · {hint}");
+            var line=new RollingFire(side,1,false,false) { Target=B(plan) };
+            var unit=v.Members(2).First() with { Cell=line.Line(0)[0] };
+            var present=v with { Own=[unit] };
+            Require(plan.Danger(present,[],preview,out var position)==FireDanger.Preview &&
+                position==new FireConflict(2,1,false),"Standort auf der ersten Linie");
+            Require(plan.Danger(present,[],null,out var empty)==FireDanger.None && empty==null,
+                "Keine Gefahr ohne Vorschau oder Feuerauftrag");
+            Require(plan.PlanFire(B(plan),delay,true)==null,"Walze vormerken");
+            Choose(plan,2);
+            Require(plan.Danger(v,plan.Agenda,null,out var queued)==FireDanger.Planned && queued==hint,
+                "Auswahlwechsel darf die Warnung nicht ändern");
+            Require(plan.Edit(plan.Agenda.Single(o=>!o.Fire),60)==null &&
+                plan.Danger(v,plan.Agenda,null,out var moved)==FireDanger.None && moved==null,
+                "Marsch nach der Walze");
+            plan.UndoDraft();
+            Require(plan.Danger(v,plan.Agenda,null,out var restored)==FireDanger.Planned && restored==hint,
+                "Widerruf stellt den Konflikt wieder her");
+            Require(plan.Edit(plan.Agenda.Single(o=>o.Fire),0,true)==null &&
+                plan.Danger(v,plan.Agenda,null,out var removed)==FireDanger.None && removed==null,
+                "Kein geplanter Beschuss nach dem Streichen");
+        }
         foreach (int start in new[]{-1,3,14})
         foreach (bool stop in start==14 ? new[]{false,true} : new[]{false})
         {
@@ -101,8 +134,8 @@ internal static partial class AttackChecks
                 var v=s.View;
                 bool threatened=v.Own.Any(v.OwnBlastRisk);
                 if (threatened) exposed++;
-                var risk=s.Danger(v,s.Agenda,null);
-                Require((risk==FireDanger.Incoming)==threatened,
+                var risk=s.Danger(v,s.Agenda,null,out var detail);
+                Require((risk==FireDanger.Incoming)==threatened && (!threatened || detail==null),
                     $"Serre 1916 {side} · Feuer +{start} · Schritt {v.Tick} · Einschlag {threatened}, Anzeige {risk}");
                 if (threatened && first==null)
                 {

@@ -1,6 +1,7 @@
 using Godot;
 using Redoubt;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 public partial class Main
@@ -14,13 +15,19 @@ public partial class Main
     private int routeGroup;
     private Cell routeGoal;
     private MarchRoutes? choices;
+    private readonly List<Rect2> routeLabels=[];
+    private readonly List<Rect2> routeSymbols=[];
+    private bool OverRouteLabel => attackOpen && session.Planning && routeLabels.Any(r=>r.HasPoint(cursor));
     internal Rect2 AttackBox => new(Size.X-366,Header+8,356,468);
     private Rect2 AttackOverlay => attackOpen && session.Planning ? AttackBox : default;
+    private Rect2 PostLabel => new(Screen(Location.Post)-new Vector2(32,46),new(64,20));
+    private string AttackBattery => BatteryRows is [var b] ? $"{b.Key} · {b.Strength}   ›" : "Batterie ›";
     private Rect2 AttackButton(int x,int y,int width,int height=29) =>
         new(AttackBox.Position+new Vector2(x,y),new(width,height));
 
     private void ResetAttack()
     {
+        routeLabels.Clear();
         startDelay=agendaIndex=0;
         slowLine=false;
         attackTarget=Location.Zones.Count==0 ? Location.Base(Player) : Location.Zones[Math.Min(1,Location.Zones.Count-1)].Cell;
@@ -28,6 +35,7 @@ public partial class Main
 
     private void OpenAttack()
     {
+        routeLabels.Clear();
         if (session.Planning && attackOpen) { attackOpen=false; UpdateCursor(); return; }
         if (!session.Planning) BeginPlan();
         if (!session.Planning) return;
@@ -87,6 +95,7 @@ public partial class Main
         {
             var next=Screen(leg.At)+Vector2.Down*offset;
             if (!OnMap(next)) continue;
+            routeSymbols.Add(new Rect2(next,Vector2.Zero).Grow(9));
             bool danger=leg.Threat || leg.Exposed;
             if (leg.Cover)
             {
@@ -94,20 +103,42 @@ public partial class Main
                 Frame(new(next-Vector2.One*5,Vector2.One*10),Mine,2);
             }
             if (!leg.Slow && !danger) continue;
-            if (leg.Cover) next.Y+=offset*3;
+            if (leg.Cover)
+            {
+                next.Y+=offset*3;
+                routeSymbols.Add(new Rect2(next,Vector2.Zero).Grow(9));
+            }
             canvas.DrawCircle(next,8,Ink);
             if (leg.Slow) Line(next+new Vector2(-4,5),next+new Vector2(4,5),tint,1.5f);
             Text(leg.Threat ? "!" : leg.Exposed ? "P" : "≋",next.X,next.Y+3,12,danger ? Enemy : tint,true);
         }
     }
 
+    private Rect2? RouteSpace(Vector2 anchor,bool below)
+    {
+        if (!OnMap(anchor)) return null;
+        // Keep the caption on its side of the path. The panel retains both
+        // estimates even if the remaining field is too crowded for a copy.
+        foreach (int rise in new[]{59,93,127,161})
+        foreach (int shift in new[]{0,-62,62,-114,114})
+        {
+            var box=new Rect2(anchor+new Vector2(shift-117,(below ? rise : -rise)-28),new Vector2(234,56));
+            var safe=box.Grow(4);
+            if (!FieldArea.Encloses(safe) || occupiedLabels.Any(r=>safe.Intersects(r)) ||
+                Markers.Any(m=>safe.Intersects(m.Label)) || routeLabels.Any(r=>safe.Intersects(r)) ||
+                routeSymbols.Any(r=>safe.Intersects(r))) continue;
+            return box;
+        }
+        return null;
+    }
+
     private void RouteLabel(MarchRoute path,string name,bool below,bool riskier)
     {
         if (path.Legs.Length<4) return;
         var anchor=Screen(path.Legs[path.Legs.Length/2].At);
-        var center=anchor+Vector2.Down*(below ? 59 : -59);
-        var box=new Rect2(center-new Vector2(117,28),new Vector2(234,56));
-        if (!OnMap(anchor) || !FieldArea.Encloses(box) || AttackBox.Intersects(box)) return;
+        if (RouteSpace(anchor,below) is not {} box) return;
+        routeLabels.Add(box);
+        var center=box.GetCenter();
         var edge=riskier ? Enemy : below ? Mine : Brass;
         string time=Span(path.Ticks+startDelay*Battle.TicksPerSecond);
         string danger=path.Danger switch
@@ -123,17 +154,29 @@ public partial class Main
         Text(danger,center.X,center.Y+16,15,edge,true);
     }
 
-    internal static string FireNotice(FireDanger danger) => danger switch
+    internal static string FireNotice(FireDanger danger,FireConflict? conflict=null)
     {
-        FireDanger.Incoming => "Geschoss im Flug · Eigene gefährdet",
-        FireDanger.Rolling => "Walze läuft · Eigene im Feuerbereich",
-        FireDanger.Planned => "Vorgemerkt · Eigene im Feuerbereich",
-        FireDanger.Preview => "Vorschau · Eigene im Feuerbereich",
-        _ => "Kein bekannter Eigenbeschuss · Streuung möglich"
-    };
+        if (conflict is {} hit && danger is FireDanger.Preview or FireDanger.Planned)
+        {
+            string unit=hit.Platoon is int number ? $"Zug {number}" : "Eigene";
+            string location=hit.OnRoute ? "Weg" : "Standort";
+            string stage=danger==FireDanger.Preview ? "Vorschau" : "Geplant";
+            return $"{unit} · Linie {hit.Line} · {location} gefährdet · {stage}";
+        }
+        return danger switch
+        {
+            FireDanger.Incoming => "Geschoss im Flug · Eigene gefährdet",
+            FireDanger.Rolling => "Walze läuft · Eigene im Feuerbereich",
+            FireDanger.Planned => "Vorgemerkt · Eigene im Feuerbereich",
+            FireDanger.Preview => "Vorschau · Eigene im Feuerbereich",
+            _ => "Kein bekannter Eigenbeschuss · Streuung möglich"
+        };
+    }
 
     private void DrawAttack()
     {
+        routeLabels.Clear();
+        routeSymbols.Clear();
         if (!attackOpen || !session.Planning)
         {
             if (session.Opportunity(view) is {} message)
@@ -152,6 +195,7 @@ public partial class Main
             choices=number==0 ? null : Battle.Compare(view,number,attackTarget);
         }
         var queue=session.ScheduleFor(view);
+        routeSymbols.Add(new Rect2(Screen(attackTarget),Vector2.Zero).Grow(17));
         foreach (var shell in queue.Where(d=>d.Fire))
         {
             if (shell.Rolling)
@@ -163,6 +207,7 @@ public partial class Main
                     var start=Screen(new(x,shell.Goal.Y-1));
                     var end=Screen(new(x,shell.Goal.Y+2));
                     if (!OnMap(start) || !OnMap(end)) continue;
+                    routeSymbols.Add(new Rect2(start,Vector2.Zero).Grow(10));
                     Line(start,end,new Color(Enemy,.48f),6);
                     canvas.DrawCircle(start,9,Ink);
                     Text((step+1).ToString(),start.X,start.Y+4,12,Enemy,true);
@@ -178,7 +223,7 @@ public partial class Main
         if (Coordinated && OnMap(Screen(Location.Post)))
         {
             var post=Screen(Location.Post)+Vector2.Up*32;
-            Fill(new(post-new Vector2(32,14),new Vector2(64,20)),Ink);
+            Fill(PostLabel,Ink);
             Text("P  Posten",post.X,post.Y,12,Brass,true);
         }
         bool compareSlope=Coordinated && number==1 && attackTarget==Location.Zones[1].Cell &&
@@ -196,7 +241,7 @@ public partial class Main
         Chip(AttackButton(272,8,70,25),"F6   ×",Muted);
         Chip(AttackButton(14,42,110),number>0 ? $"Zug {number}   ›" : "Zug wählen",Mine,number>0);
         Chip(AttackButton(131,42,97),$"Ziel {GoalName(attackTarget)} ›",Ivory);
-        Chip(AttackButton(235,42,107),"Batterie ›",Ivory);
+        Chip(AttackButton(235,42,107),AttackBattery,Ivory);
         Row("⇧ + Klick setzt das Ziel auch auf freies Gelände.",89,Muted);
         Chip(AttackButton(14,99,47),"−5",Ivory);
         Chip(AttackButton(67,99,38),"−",Ivory);
@@ -231,8 +276,8 @@ public partial class Main
             Row($"Flug {Span(Battle.WarningTicks)}   ·   Einschlag ab +{Span(fire.Impact-view.Tick)}",300,Ivory);
         }
         else Row("Geschütze auswählen und Ziel setzen.",300,Muted);
-        var danger=session.Danger(view,queue,fire);
-        Row(FireNotice(danger),320,danger==FireDanger.None ? Muted : Enemy);
+        var danger=session.Danger(view,queue,fire,out var conflict);
+        Row(FireNotice(danger,conflict),320,danger==FireDanger.None ? Muted : Enemy);
         Line(a+new Vector2(14,332),a+new Vector2(342,332),Hairline);
         agendaIndex=Math.Clamp(agendaIndex,0,Math.Max(0,queue.Length-1));
         if (queue.Length>0)

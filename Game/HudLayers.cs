@@ -46,7 +46,7 @@ public partial class Main
         Layer(effects,() =>
         {
             // Draw captions above trench contours but below combat warnings.
-            if (camera.Size is >=6 and <20) DrawMarchLabels();
+            DrawMarchLabels();
             DrawEffects();
             DrawDelivery();
             ExerciseMarkers(false);

@@ -116,8 +116,10 @@ def measure(args):
                 print(f"{d['fps']:.2f} FPS, GPU {d['gpu']:.2f} ms, ≥25 ms {d['atLeast25']}", flush=True)
 
 
-def read(path, scene, side, offscreen=False, native=False):
+def read(path, scene, side, offscreen=False, native=False, detail=False):
     lines = path.read_text().splitlines()
+    if any(x.startswith("WECHSEL ") for x in lines) != detail:
+        raise ValueError(f"Detailprobe und reguläre Messung getrennt auswerten: {path}")
     d, = [json.loads(x[11:]) for x in lines if x.startswith("FRONTDATEN ")]
     start, = [x.split()[1:] for x in lines if x.startswith("STARTBILD ")]
     trace = [line[5:].split(",") for line in lines if line.startswith("BILD ")]
@@ -143,6 +145,44 @@ def read(path, scene, side, offscreen=False, native=False):
     if native and any(float(row[6]) != 1 for row in trace):
         raise ValueError(f"Native Kontrolle skaliert {path}")
     return d, start, trace
+
+
+def detail_rows(path, frames, fixed):
+    samples = [line[8:].split(",") for line in path.read_text().splitlines() if line.startswith("WECHSEL ")]
+    if len(samples) != len(frames):
+        raise ValueError(f"Unvollständige Detailprobe {path}")
+    for i, (row, frame) in enumerate(zip(samples, frames), 1):
+        number, flag, count, *parts = row
+        times = list(map(float, parts))
+        interval = float(frame[7])
+        if (int(number) != i or int(flag) != int(fixed) or int(count) < 0 or len(times) != 4
+                or not all(math.isfinite(t) and t >= 0 for t in times)
+                or (fixed and int(count) != 0) or (int(count) > 0) != (times[0] > 0)
+                or not math.isfinite(interval) or interval <= 0 or abs(sum(times) - interval) > .001):
+            raise ValueError(f"Ungültige Detailprobe {path}, Bild {i}")
+        yield [i, *frame[:4], *frame[6:8], *frame[9:], *row[2:]]
+
+
+def detail_report(args):
+    reference = None
+    result = []
+    for fixed, path in enumerate((args.variable, args.fixed)):
+        data, _, trace = read(path, "lang", "Blue", detail=True)
+        route = [row[:4] + [row[10]] for row in trace]
+        if reference is not None and reference != route:
+            raise ValueError("Abweichende Kamera oder Gefechtsfolge")
+        reference = route
+        rows = list(detail_rows(path, trace[data["lead"]:], fixed))
+        # Compare the same camera crossing on every lap, including fast frames.
+        for i in range(281, len(rows), 480):
+            if rows[i-1][4] != "0" or rows[i][4] != "1" or (not fixed and not int(rows[i][9])):
+                raise ValueError(f"Detailübergang fehlt bei Bild {i+1}")
+            result.append([fixed, *rows[i]])
+    with args.dest.open("x") as output:
+        writer = csv.writer(output, lineterminator="\n")
+        writer.writerow(["Fest", *TRACE[:5], "Faktor", "Abstand", "GPU", "Explosionen",
+                         "Truppwechsel", "FigurenCPU", "GeländeCPU", "ÜbrigeCPU", "Restzeit"])
+        writer.writerows(result)
 
 
 def compare(reference, current, paths, out, mode):
@@ -343,5 +383,10 @@ if __name__ == "__main__":
     table.add_argument("--figures", action="store_true", help="Sichtbare Figuren und Animationszeit je Bild")
     table.add_argument("--offscreen", action="store_true", help="Nur fensterlose Metal-Protokolle auswerten")
     table.set_defaults(action=report)
+    detail = modes.add_parser("detailprobe")
+    detail.add_argument("variable", type=Path)
+    detail.add_argument("fixed", type=Path)
+    detail.add_argument("--dest", type=Path, required=True)
+    detail.set_defaults(action=detail_report)
     options = parser.parse_args()
     options.action(options)

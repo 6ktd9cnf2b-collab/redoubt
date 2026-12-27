@@ -20,7 +20,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Übungsaufstellung und Seitenwechsel | [Practice.cs](../Core/Practice.cs), [Session.cs](../Core/Session.cs), [Main.cs](../Game/Main.cs) | [Practice.cs](../Checks/Practice.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
 | Feuerwalze in der freien Übung | [RollingFire.cs](../Core/RollingFire.cs), [Suppression.cs](../Core/Suppression.cs), [RollingPanel.cs](../Game/RollingPanel.cs) | [Spielkern](../Checks/RollingFire.cs), [Bedienung](../Game/RollingCheck.cs) |
 | [Freie Regeln](Spielhandbuch.md#freie-regeln) | [Standorte](../Core/RuleSites.cs), [Zeitablauf](../Core/Pozieres.cs), [Häuser](../Core/Facilities.cs), [MG](../Core/MachineGuns.cs), [Pioniere](../Core/Passages.cs), [KI](../Core/PozieresPlanner.cs) | [Karten und Spielweisen](../Checks/VariantChecks.cs), [Pozières](../Checks/Pozieres.cs), [Vergleich](../Checks/PozieresComparison.cs), [Metal](../Game/PozieresCheck.cs) |
-| Angriffsplan, Wege und Zeitaufträge | [MarchRoutes](../Core/MarchRoutes.cs), [TimedOrders](../Core/TimedOrders.cs), [Formation](../Core/Formation.cs), [AttackPanel](../Game/AttackPanel.cs), [Zielbeschriftung](../Game/Objectives.cs) | [Zeitaufträge](../Checks/TimedOrders.cs), [Bedienung](../Game/AttackCheck.cs) |
+| Angriffsplan, Wege und Zeitaufträge | [MarchRoutes](../Core/MarchRoutes.cs), [TimedOrders](../Core/TimedOrders.cs), [Formation](../Core/Formation.cs), [AttackPanel](../Game/AttackPanel.cs), [Zugschilder](../Game/PlatoonMarkers.cs), [Batteriestärke](../Game/BatteryPanel.cs), [Zielbeschriftung](../Game/Objectives.cs) | [Zeitaufträge](../Checks/TimedOrders.cs), [Feuerwarnungen](../Checks/AttackChecks.cs), [Bedienung](../Game/AttackCheck.cs) |
 | Reserve, Zwischenziele und Zuggeschichte | [Coordinated](../Core/Coordinated.cs), [FieldLog](../Core/FieldLog.cs), [SerreJournal](../Core/SerreJournal.cs), [Gefechtsbericht](../Game/Journal.cs), [FieldHistory](../Game/FieldHistory.cs) | [Serre](../Checks/AttackChecks.cs), [Zugbuch](../Checks/SerreJournal.cs), [Folgeaufstellung](../Game/JournalCheck.cs), [Verdun](../Checks/VerdunReserve.cs) |
 | Taktische Vergleiche | [Angriffsvarianten](../Checks/AttackSeries.cs), [Kampagne](../Checks/SerreBalance.cs), [Verdun](../Checks/VerdunReserve.cs) | [Paarvergleich](../Checks/vielfalt.py), [Messreihen](Angriff/Vielfalt.md) |
 | Wege und Versorgung in Serre | [Hollow.cs](../Core/Hollow.cs), [Connection.cs](../Core/Connection.cs), [DrillPanel.cs](../Game/DrillPanel.cs) | [Mulde](../Checks/HollowChecks.cs), [Verbindung](../Checks/ConnectionChecks.cs), [Bedienung](../Game/DrillCheck.cs) |
@@ -1214,7 +1214,12 @@ Modellübergabe der freien Trupps bleibt unverändert.
   [24 Kombinationen mit je vier Regelvarianten](KI-Training.md#prüfung-je-kombination)
   verwenden die üblichen Kauftermine, `Battle.Build` und `Battle.PlanPlatoon`.
   `Focus` sortiert die zulässigen Kasernenstandorte. `OpeningPriority`
-  verstärkt einzelne Zonen für 40 oder 100 Sekunden. Addiere die Werte
+  verstärkt einzelne Zonen für 40, 60 oder 100 Sekunden. Auf Normal
+  beim HQ-Gefecht in Beaumont-Hamel mit MG-Sektoren und schwachem Wetter
+  verlangt der gemischte Gold-Zug dazu einen sichtbaren, einsatzbereiten
+  Gegner, der B einnehmen kann und höchstens sechs Felder von B entfernt
+  ist. Die zusätzliche Gewichtung endet mit dem Sichtkontakt, spätestens
+  nach einer Minute. Addiere die Werte
   einmal pro Planung zur frischen Lagebeurteilung der Computerseite.
   Sie gehören weder zur gegnerischen Sicht noch zur Spielerautonomie.
   Bei einem abgelehnten Kauf, einer verlorenen Kaserne oder einem bestehenden
@@ -1294,6 +1299,14 @@ Pause erhalten. [HudLayers](../Game/HudLayers.cs) berücksichtigt das
 Planfenster auch bei ruhender Kamera. Die Bildprobe zeigt B und die
 Warnung vor eigenen Geschossen [vor dem Feuerstopp](Spielreview/Serre-F6-Blau.png)
 und [danach](Spielreview/Serre-F6-Gold.png).
+
+`Session.Danger` liefert bei einer erwarteten Überschneidung mit der
+Feuerwalze den ersten Konflikt in Schussreihenfolge. Dieselbe Prüfung
+versorgt `OwnRisk`. Beim Verlegen eines Zeitauftrags die aktuelle
+`ScheduleFor` verwenden. Ein aktueller Einschlag hat Vorrang. Teste mit
+`--feuerwalze` die direkte Strecke nach B und mit `--bildtest` in der
+fensterlosen Metal-Kopie die beschrifteten Wege. Ein Klick auf eine
+Wegtafel muss Auswahl, Entwürfe und Ziel erhalten.
 
 ## Zugbuch und Bildvergleich in Serre
 
@@ -2462,6 +2475,25 @@ ab 25 ms sämtliche Wiederholungen derselben Seite nebeneinander.
 `Treffer` zählt die langsamen Wiederholungen dieser Position.
 `Gleiche_Aufloesung` ist 1, wenn Breite, Höhe und 3D-Faktor übereinstimmen.
 Der Vorlauf bleibt außen vor.
+
+Für die Ursachenprüfung zwei eigene Vollbildläufe mit Blau starten.
+Nur der zweite setzt die Fußtruppen auf die mittlere Detailstufe.
+
+```sh
+app=build/Redoubt.app/Contents/MacOS/Redoubt
+set -- --fullscreen --max-fps 60 -- --benchmark --verdun --front --vergleich --spielrate --bildfolge --rundfahrt --verdun-feuer --dauerlauf --detailprobe
+"$app" "$@" > "$ordner/wechsel.log" 2>&1
+"$app" "$@" --feste-figuren > "$ordner/fest.log" 2>&1
+python3 -B Checks/verdun_frames.py detailprobe "$ordner/wechsel.log" "$ordner/fest.log" --dest "$ordner/Wechsel.csv"
+```
+
+Die Auswertung prüft alle Bildnummern, Zeitanteile, Kamerapositionen
+und Explosionszahlen und schreibt 15 Übergänge je Lauf ab Bild 282.
+Die CPU-Zeit des Hauptthreads trennt den Modellwechsel bestehender
+Trupps, den Detailwechsel der Landschaft und die übrige Arbeit.
+Die Differenz zum Bildabstand enthält Wartezeiten und Unterbrechungen.
+Die parallel gemessene GPU-Zeit darf man nicht addieren.
+Beide Diagnoseprotokolle sind von der regulären Serie ausgeschlossen.
 
 Mit `--verdun-schritte` spielt der Spielkern dieselbe Eröffnung ohne
 Grafik nach. Vergleiche je Seite und Schritt die Explosionszahl mit

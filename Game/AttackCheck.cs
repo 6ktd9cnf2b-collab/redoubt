@@ -10,6 +10,23 @@ public partial class Main
 {
     internal Rect2 AttackStatus(int zone) => ObjectiveLabel(MapBadge(zone),ZoneStatus(zone));
     internal (Cell Goal,int Delay,int Entry,bool Slow) AttackSettings => (attackTarget,startDelay,agendaIndex,slowLine);
+
+    internal Vector2[] CheckRouteLabels()
+    {
+        var target=Screen(attackTarget);
+        if (choices?.Sheltered==null && routeLabels.Count>0 ||
+            routeLabels.Any(r=>!FieldArea.Encloses(r) || AttackBox.Intersects(r) || r.HasPoint(target) ||
+                r.Intersects(AttackStatus(1)) || Markers.Any(m=>r.Intersects(m.Label)) ||
+                batteryLabels.Any(b=>r.Intersects(b.Box)) || occupiedLabels.Any(o=>r.Intersects(o)) ||
+                routeSymbols.Any(symbol=>r.Intersects(symbol))) ||
+            routeLabels.Count==2 && routeLabels[0].Intersects(routeLabels[1]))
+            throw new Exception($"Wegtafel verdeckt eine Anzeige · {Player} · {Size} · {view.Tick}");
+        if (BatteryRows is not [{Number:1} battery] ||
+            !AttackBattery.StartsWith($"B1 · {battery.Strength}") ||
+            battery.Guns.Any(g=>OnMap(Marker(g))) && batteryLabels.All(b=>b.Unit.Number!=1))
+            throw new Exception($"Stärke von B1 fehlt · {Player} · {Size} · {view.Tick}");
+        return routeLabels.Select(r=>r.GetCenter()).ToArray();
+    }
 }
 
 public partial class Lobby
@@ -75,6 +92,27 @@ public partial class Lobby
                     Require(s.Match.Tick==tick,"Angriff · Schritt "+tick);
                 }
                 var b=s.View.Map.Zones[1].Cell;
+                void CheckLabels()
+                {
+                    if (!pictures) return;
+                    var selected=s.Selection.ToArray();
+                    var settings=active.AttackSettings;
+                    int count=s.DraftCount;
+                    var points=active.CheckRouteLabels();
+                    if (s.Match.Tick==0 && s.Agenda.Length==0 && settings.Goal==b)
+                        Require(points.Length>0,"Wegvergleich bei freier Fläche");
+                    foreach (var point in points)
+                    {
+                        PointOrder(point);
+                        Require(active.PointerOrder==null,"Befehlsvorschau durch Wegtafel");
+                        Click(point);
+                        Click(point,shift:true);
+                        Click(point,MouseButton.Right);
+                        Require(s.Selection.SequenceEqual(selected) && active.AttackSettings==settings &&
+                            s.DraftCount==count,"Klick durch Wegtafel");
+                    }
+                    GD.Print($"WEGTAFEL {army} {size} {s.Match.Tick} {points.Length}");
+                }
                 void CheckShell()
                 {
                     var v=s.View;
@@ -87,23 +125,45 @@ public partial class Lobby
                         active.Fonts.Interface.GetStringSize(Main.FireNotice(warning),fontSize:13).X<=329,
                         $"F6 verdeckt B oder Warnung · {army} · {size} · {label} · {active.AttackBox}");
                 }
-                foreach (int number in new[]{1,2})
+                void CheckLine(FireDanger stage)
                 {
-                    s.Select(s.View.Members(number).Select(p=>p.Id),false);
-                    Require(s.PlanMarch(b,false,number==1 ? 0 : 12)==null,"Direktmarsch nach B");
+                    var preview=s.FirePreview(s.View,b,active.AttackSettings.Delay,true);
+                    var warning=s.Danger(s.View,s.Agenda,preview,out var hit);
+                    var notice=Main.FireNotice(warning,hit);
+                    int line=army==Side.Blue ? 1 : 2;
+                    Require(warning==stage && notice.StartsWith($"Zug 1 · Linie {line} · Weg") &&
+                        active.Fonts.Interface.GetStringSize(notice,fontSize:13).X<=329,
+                        $"Feuerwalze · {army} · {size} · {notice}");
                 }
-                Require(s.PlanFire(b,14,true)==null,"Feuer nach 14 Sekunden");
+                Tap(53,155);
+                Tap(62,55);
+                Tap(309,110);
+                Tap(309,110);
+                Tap(269,110);
+                Tap(269,110);
+                Tap(53,155);
+                Tap(269,110);
+                Tap(269,110);
+                CheckLine(FireDanger.Preview);
+                await Picture("Vorschau");
+                Tap(55,266);
+                Require(s.Agenda is [{Number:1,Due:0},{Number:2,Due:48},{Rolling:true,Due:56}],
+                    "Direktmarsch mit Reserve und Walze");
+                CheckLine(FireDanger.Planned);
+                await Picture("Walze");
                 Tap(307,388);
                 AdvanceTo(army==Side.Blue ? 57 : 87);
                 Press(Key.F6);
                 CheckShell();
                 await Picture("Einschlag");
+                CheckLabels();
                 Tap(55,266);
                 Tap(307,388);
                 Press(Key.F6);
                 CheckShell();
                 Require(s.Match.ActiveBarrage(army)==null,"Feuerstopp übernommen");
                 await Picture("Stopp");
+                CheckLabels();
                 Tap(307,388);
                 AdvanceTo(s.Match.Tick+Battle.WarningTicks);
                 Require(s.Danger(s.View,s.Agenda,s.FirePreview(s.View,b,0,true))==FireDanger.None,
@@ -137,6 +197,7 @@ public partial class Lobby
                 PointOrder(free);
                 Require(active.PointerOrder!=null,"F6 beendet die vorherige Zielwahl");
                 await Picture("Plan");
+                CheckLabels();
                 Tap(47,188);
                 Tap(309,110);
                 Tap(55,266);
@@ -154,6 +215,7 @@ public partial class Lobby
                 Require(s.Planning && s.Agenda.SequenceEqual(planned) && active.AttackSettings==settings,
                     "F6 behält Ziel, Startzeit, Reihenfolge und Empfänger");
                 await Picture("Befehle");
+                CheckLabels();
                 Tap(309,110);
                 Tap(55,389);
                 Require(s.Agenda is [{Rolling:true},{Number:2},{Number:1}],"Zug 1 nach hinten verschieben");

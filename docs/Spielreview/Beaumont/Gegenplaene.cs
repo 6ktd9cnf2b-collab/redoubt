@@ -16,7 +16,8 @@ public sealed partial class Battle
             string place=plan.Focus==game.Map.Base(side) ? "H" :
                 plan.Focus==game.Map.Zones[0].Cell ? "A" :
                 plan.Focus==game.Map.Zones[1].Cell ? "B" : throw new InvalidOperationException("Anderer Bauort");
-            return $"1{place}_{plan.Infantry}"+(plan.Flames>0 ? $"f{plan.Flames}" : "");
+            return $"1{place}_{plan.Infantry}"+(plan.Snipers>0 ? $"s{plan.Snipers}" : "")+
+                (plan.Flames>0 ? $"f{plan.Flames}" : "");
         }
         string Draw(Side side) => Name(side,Choose(side,game.OpeningRoll(side)));
 
@@ -35,13 +36,18 @@ public sealed partial class Battle
             $"{game.Observe(Side.Blue).Outcome},{game.Tick}";
     }
 
-    private static void Main()
+    private static void Main(string[] args)
     {
+        int start=args.Length==0 ? 2400018 : int.Parse(args[0]);
+        bool separate=args.Length==2 && args[1]=="--getrennt";
+        if (start%20!=18 || args.Length>1 && !separate)
+            throw new ArgumentException("Start mit Rest 18 und optional --getrennt");
         Console.WriteLine("Start,Los_Blau,Los_Gold,Blau,Gold,Ergebnis_Blau,Endschritt");
         var pairs=from i in Enumerable.Range(0,300)
                   from blue in new[]{0,99}
                   from gold in new[]{99,0}
-                  select (seed:2400018+20*(i/2)+i%2,blue,gold);
+                  let block=(blue==0 ? 0 : 2)+(gold==0 ? 0 : 1)
+                  select (seed:start+(separate ? block*10000 : 0)+20*(i/2)+i%2,blue,gold);
         foreach (var row in pairs.AsParallel().AsOrdered().WithDegreeOfParallelism(8)
             .Select(p=>CompareOpenings(p.seed,p.blue,p.gold))) Console.WriteLine(row);
     }

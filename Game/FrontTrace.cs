@@ -1,10 +1,28 @@
 using Godot;
 using Redoubt;
 using System;
+using System.Runtime.InteropServices;
+
+// Darwin CLOCK_THREAD_CPUTIME_ID excludes time blocked on the GPU or descheduled.
+internal static class FrontClock
+{
+    [DllImport("libSystem.B.dylib")]
+    private static extern ulong clock_gettime_nsec_np(int id);
+    internal static ulong Now => clock_gettime_nsec_np(16);
+}
+
+internal sealed partial class Landscape
+{
+    internal bool TraceChanges;
+    internal ulong ChangeCpu;
+}
 
 internal sealed partial class Troops
 {
     internal bool TraceAnimation;
+    internal bool TraceChanges, FixedFigures;
+    internal ulong ChangeCpu;
+    internal int ChangedSquads;
     internal int ActiveEffects
     {
         get

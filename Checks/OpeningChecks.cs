@@ -75,13 +75,15 @@ internal static class OpeningChecks
             }
         }
         var weather=new MatchOptions(Sectors:true,Weather:Intensity.Low);
-        foreach (int roll in new[]{0,29,30,99})
+        foreach (int roll in new[]{0,49,50,79,80,99})
         {
-            var gold=roll<30 ? new OpeningPlan(site.Base(Side.Gold),0,Flames:6) :
-                new OpeningPlan(site.Zones[1].Cell,12);
+            var b=site.Zones[1].Cell;
+            var home=site.Base(Side.Blue);
+            var gold=roll<50 ? new OpeningPlan(b,12) :
+                new OpeningPlan(b,8,Snipers:4,Priority:new(60,B:60,WhenBThreatened:true));
             Check(OpeningPlan.Choose(site,Side.Gold,Difficulty.Normal,weather,roll:roll)==gold &&
                 OpeningPlan.Choose(site,Side.Blue,Difficulty.Normal,weather,roll:roll)==
-                (roll<65 ? new OpeningPlan(site.Zones[0].Cell,0,Flames:6) : new OpeningPlan(site.Base(Side.Blue),12)),
+                (roll<80 ? new OpeningPlan(home,8,Snipers:4) : new OpeningPlan(home,0,Flames:6)),
                 $"Wetter in Beaumont-Hamel · Los {roll}");
         }
         var attack=new OpeningPlan(Somme.Pozieres.Zones[0].Cell,12,ImmediateAttack:true);
@@ -110,13 +112,28 @@ internal static class OpeningChecks
 
     private static void PriorityWindow()
     {
+        var weather=new MatchOptions(Sectors:true,Weather:Intensity.Low);
+        var view=new Battle(Somme.Beaumont,1916).Configure(weather).Observe(Side.Gold);
         var plan=OpeningPlan.Choose(Somme.Beaumont,Side.Blue,Difficulty.Schwer,default)!;
         Check(plan==new OpeningPlan(new(9,8),0,Flames:6,Priority:new(40,A:60)),"Vorstoß über A");
         var opening=new OpponentOpening(plan);
         int deadline=40*Battle.TicksPerSecond;
-        FieldPlan Assess(int tick) => opening.Prioritize(new([10,55],null,null),tick);
+        FieldPlan Assess(int tick,params Piece[] contacts) =>
+            opening.Prioritize(new([10,55],null,null),view with { Tick=tick, Contacts=contacts });
         Check(Assess(0).Weight is [70,55] && Assess(deadline-1).Weight is [70,55] &&
             Assess(deadline).Weight is [10,55],"Sichtmeldungen und Ende des Schwerpunkts");
+        opening=new(OpeningPlan.Choose(view.Map,view.Side,Difficulty.Normal,weather,roll:50)!);
+        var b=view.Map.Zones[1].Cell;
+        var contact=new Piece(42,Side.Blue,Kind.Infantry,b with { X=b.X+6 },1);
+        deadline=60*Battle.TicksPerSecond;
+        Check(Assess(0).Weight is [10,55] &&
+            Assess(0,contact with { Cell=b with { X=b.X+7 } }).Weight is [10,55] &&
+            Assess(0,contact with { Kind=Kind.Medic }).Weight is [10,55] &&
+            Assess(0,contact with { ReadyAt=1 }).Weight is [10,55] &&
+            Assess(0,contact).Weight is [10,115] && Assess(1).Weight is [10,55] &&
+            Assess(deadline-1,contact,contact with { Id=43 }).Weight is [10,115] &&
+            Assess(deadline,contact).Weight is [10,55],
+            "B nur einmal bei sichtbarer Bedrohung und nur in der ersten Minute verstärken");
     }
 
     private static void FirstOrder(Session session,OpeningPlan plan)

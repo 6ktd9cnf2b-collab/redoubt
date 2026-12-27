@@ -39,8 +39,15 @@ public partial class Main
         }
         var reserved=new List<Rect2>();
         if (LeftEdge>0) reserved.Add(VisibleRail);
+        if (AttackOverlay.HasArea()) reserved.Add(AttackBox);
+        if (AttackOverlay.HasArea() && Coordinated) reserved.Add(PostLabel);
         for (int i=0;i<Location.Zones.Count;i++)
-            reserved.Add(new(MapBadge(i)-Vector2.One*21,Vector2.One*42));
+        {
+            var badge=MapBadge(i);
+            reserved.Add(new(badge-Vector2.One*21,Vector2.One*42));
+            if (AttackOverlay.HasArea() && Location.TrenchVictory && Pixels>=32)
+                reserved.Add(ObjectiveLabel(badge,ZoneStatus(i)));
+        }
         foreach (var p in view.Own)
         {
             if (p.WarningUntil>view.Tick && !p.Underground(view.Tick))
@@ -116,7 +123,12 @@ public partial class Main
     private void DrawMarchLabels()
     {
         occupiedLabels.Clear();
+        bool tactical=camera.Size is >=6 and <20;
+        if (!tactical && !AttackOverlay.HasArea()) return;
         if (LeftEdge>0) occupiedLabels.Add(VisibleRail);
+        if (AttackOverlay.HasArea()) occupiedLabels.Add(AttackBox);
+        if (AttackOverlay.HasArea() && Coordinated) occupiedLabels.Add(PostLabel);
+        foreach (var b in batteryLabels) occupiedLabels.Add(b.Box);
         for (int i=0;i<Location.Zones.Count;i++)
         {
             var badge=MapBadge(i);
@@ -134,6 +146,7 @@ public partial class Main
             float top=camera.Size<10 || session.Selection.Contains(unit.Id) ? Pixels*.61f+32 : 36;
             occupiedLabels.Add(new(at-new Vector2(26,top),new(52,top+36)));
         }
+        if (!tactical) return;
         foreach (var group in view.Platoons)
         {
             if (group.Order==null || group.Leader is not int id) continue;

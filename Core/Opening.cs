@@ -4,11 +4,13 @@ internal enum OpeningSet { Varied, Fixed, Original }
 
 // The field planner starts with a fresh assessment every time. Keep all
 // pressure from sightings and add the opening's temporary emphasis to it.
-internal readonly record struct OpeningPriority(int Seconds,int A=0,int B=0,int C=0)
+internal readonly record struct OpeningPriority(int Seconds,int A=0,int B=0,int C=0,bool WhenBThreatened=false)
 {
-    internal void Apply(FieldPlan field,int tick)
+    internal void Apply(FieldPlan field,BattleView view)
     {
-        if (tick>=Seconds*Battle.TicksPerSecond) return;
+        if (view.Tick>=Seconds*Battle.TicksPerSecond) return;
+        if (WhenBThreatened && !view.Contacts.Any(p=>p.Kind.Captures() && p.Ready(view.Tick) &&
+            p.Cell.Within(view.Map.Zones[1].Cell,6))) return;
         field.Weight[0]+=A;
         field.Weight[1]+=B;
         if (C!=0) field.Weight[2]+=C;
@@ -84,10 +86,11 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
                 return (side,level) switch
                 {
                     (Side.Blue,Difficulty.Leicht)=>new(b,0,Flames:6,Priority:supportB),
-                    (Side.Blue,Difficulty.Normal)=>roll<65 ? new(a,0,Flames:6) : new(home,12),
+                    (Side.Blue,Difficulty.Normal)=>roll<80 ? new(home,8,Snipers:4) : new(home,0,Flames:6),
                     (Side.Blue,Difficulty.Schwer)=>new(new(3,16),12,ImmediateAttack:true),
                     (Side.Gold,Difficulty.Leicht)=>roll<30 ? new(b,0,Flames:6) : new(b,0,Flames:6,Priority:supportA),
-                    (Side.Gold,Difficulty.Normal)=>roll<30 ? new(home,0,Flames:6) : new(b,12),
+                    (Side.Gold,Difficulty.Normal)=>roll<50 ? new(b,12) :
+                        new(b,8,Snipers:4,Priority:new(60,B:60,WhenBThreatened:true)),
                     _=>roll<18 ? new(a,0,Flames:6,Priority:supportA) : new(home,12,ImmediateAttack:true)
                 };
 
@@ -224,9 +227,9 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
 
 internal sealed class OpponentOpening(OpeningPlan plan)
 {
-    internal FieldPlan Prioritize(FieldPlan field,int tick)
+    internal FieldPlan Prioritize(FieldPlan field,BattleView view)
     {
-        plan.Priority.Apply(field,tick);
+        plan.Priority.Apply(field,view);
         return plan.ImmediateAttack ? field with { ImmediateAttack=true } : field;
     }
 

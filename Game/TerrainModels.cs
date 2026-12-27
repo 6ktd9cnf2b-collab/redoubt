@@ -284,15 +284,18 @@ internal sealed partial class Landscape
         int level = (int)FigureMesh.Detail(span);
         int large=(int)FigureMesh.LandmarkDetail(span);
         if (level==sceneryLevel && large==landmarkLevel) return;
+        ulong begin=TraceChanges ? FrontClock.Now : 0;
         foreach (var (prefix,meshes,batches) in scenery)
         {
             bool important=Landmark(prefix);
             if (important ? large==landmarkLevel : level==sceneryLevel) continue;
             foreach (var batch in batches) batch.Mesh=meshes[important ? large : level];
         }
-        foreach (var shelter in shelters.Values)
-            shelter.Mesh = doorways[large];
+        if (large!=landmarkLevel)
+            foreach (var shelter in shelters.Values)
+                shelter.Mesh = doorways[large];
         sceneryLevel = level;
         landmarkLevel = large;
+        if (begin!=0) ChangeCpu+=FrontClock.Now-begin;
     }
 }

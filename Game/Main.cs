@@ -1102,6 +1102,7 @@ public partial class Main : Node3D
         }
         if (session.Planning && attackOpen)
         {
+            if (OverRouteLabel) return;
             if (button.ButtonIndex==MouseButton.Left && !button.CtrlPressed && AttackClick(button.ShiftPressed)) return;
             if (AttackBox.HasPoint(cursor)) return;
         }

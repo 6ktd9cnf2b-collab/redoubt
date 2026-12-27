@@ -28,10 +28,7 @@ public partial class Main
 
     private sealed class CanvasProbe(string mode)
     {
-        // Darwin CLOCK_THREAD_CPUTIME_ID. Do not count waits for Metal as CPU work.
-        [DllImport("libSystem.B.dylib")]
-        private static extern ulong clock_gettime_nsec_np(int id);
-        private static ulong ThreadTime => clock_gettime_nsec_np(16);
+        private static ulong ThreadTime => FrontClock.Now;
         private readonly int thread = System.Environment.CurrentManagedThreadId;
         private readonly ulong start = ThreadTime;
         private ulong drawing;
@@ -241,6 +238,13 @@ public partial class Main
         const int lead=55;
         var trace=args.Contains("--bildfolge") ? new FrameSample[lead+frames.Length] : null;
         troops.TraceAnimation=trace!=null;
+        bool detailProbe=args.Contains("--detailprobe");
+        bool fixedFigures=args.Contains("--feste-figuren");
+        if (fixedFigures && !detailProbe || detailProbe && (!OperatingSystem.IsMacOS() || trace==null || !tour || !fixedClock))
+            throw new ArgumentException("Detailprobe nur mit Bildfolge und fester Rundfahrt auf macOS");
+        var changes=detailProbe ? new (int Squads,ulong Mesh,ulong Scenery,ulong Main)[frames.Length] : null;
+        landscape.TraceChanges=troops.TraceChanges=detailProbe;
+        troops.FixedFigures=fixedFigures;
         damageTick=view.Tick;
         memoryTick=-1;
         ulong warm=Time.GetTicksUsec();
@@ -284,9 +288,16 @@ public partial class Main
         long allocated = GC.GetAllocatedBytesForCurrentThread();
         var usage = CpuUsage.Read();
         var before = process.TotalProcessorTime;
+        int thread=System.Environment.CurrentManagedThreadId;
+        ulong cpuStamp=detailProbe ? FrontClock.Now : 0;
         ulong previous = Time.GetTicksUsec();
         for (int i=0; i<frames.Length; i++)
         {
+            if (detailProbe)
+            {
+                troops.ChangedSquads=0;
+                landscape.ChangeCpu=troops.ChangeCpu=0;
+            }
             if (tour) Tour((i%(8*rate)+1)/(float)rate,startFocus,startYaw);
             else if (pan)
             {
@@ -306,6 +317,15 @@ public partial class Main
             ulong now = Time.GetTicksUsec();
             frames[i] = (now-previous)/1000.0;
             previous = now;
+            if (changes!=null)
+            {
+                ulong stamp=FrontClock.Now;
+                if (thread!=System.Environment.CurrentManagedThreadId || stamp<=cpuStamp ||
+                    troops.ChangeCpu+landscape.ChangeCpu>stamp-cpuStamp)
+                    throw new Exception("Ungültige Hauptthreadzeit");
+                changes[i]=(troops.ChangedSquads,troops.ChangeCpu,landscape.ChangeCpu,stamp-cpuStamp);
+                cpuStamp=stamp;
+            }
             double rootGpu=RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport);
             double rootCpu=RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport);
             if (!tour && fieldRect!=crop) throw new Exception("3D-Ausschnitt während der Messung geändert");
@@ -324,6 +344,7 @@ public partial class Main
             visible = Math.Max(visible,view.Own.Concat(view.Contacts).Count(p=>p.Kind.GroundTroop() && OnMap(Marker(p))));
         }
         troops.TraceAnimation=false;
+        landscape.TraceChanges=troops.TraceChanges=troops.FixedFigures=false;
         double cpu = (process.TotalProcessorTime-before).TotalMilliseconds/frames.Length;
         var end = CpuUsage.Read();
         long bytes = (GC.GetAllocatedBytesForCurrentThread()-allocated)/frames.Length;
@@ -386,6 +407,15 @@ public partial class Main
             fieldX=crop.Position.X, fieldY=crop.Position.Y, fieldWidth=crop.Size.X, fieldHeight=crop.Size.Y, fieldGpu, fieldCpu
         });
         if (trace!=null) ReportTrace(trace);
+        if (changes!=null)
+            for (int i=0;i<changes.Length;i++)
+            {
+                var (count,mesh,scenery,main)=changes[i];
+                // Percentiles use the sorted array. The trace preserves frame order.
+                double waiting=trace![lead+i].Interval-main/1e6;
+                GD.Print(FormattableString.Invariant(
+                    $"WECHSEL {i+1},{(fixedFigures ? 1 : 0)},{count},{mesh/1e6:F5},{scenery/1e6:F5},{(main-mesh-scenery)/1e6:F5},{waiting:F5}"));
+            }
         if (args.Contains("--qualitaetstest"))
         {
             SetProcess(false);

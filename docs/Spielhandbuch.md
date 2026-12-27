@@ -955,13 +955,21 @@ Kampagnensterne noch Bestzeiten des Übungshefts.
    Übungsposten. Das Quadrat bedeutet Deckung, der Wellenstrich langsames
    Gelände. Gestrichelte Abschnitte liegen außerhalb deiner Sicht.
    **Keine bekannte Gefahr** lässt offen, was im ungesehenen Teil wartet.
+   Braucht ein Zug oder die Batterie den Platz für sein Schild, wandert
+   die Wegtafel zur Seite oder entfällt. In F6 bleiben beide Wege
+   vergleichbar. Die Batterietaste zeigt bei einer einzelnen Batterie
+   auch ihre Stärke. **B1 · 2/3** bedeutet zwei von drei Feldgeschützen.
 2. Klicke **Mulde**, dann **+5** und **Walze auf B**. Die beiden
    Feldgeschütze bestreichen vier Linien. Die Zahlen auf der Karte zeigen
    die Reihenfolge. Acht Schüsse kosten 16 Munition. Zwischen Abschuss
    und Einschlag liegen 1,5 Sekunden. **Langsam** verdoppelt vor dem
-   Einplanen die Zeit zwischen den Linien. Die Warnung prüft die jetzigen
-   eigenen Stellungen und den erwarteten Weg der Spitzen. Folgetrupps,
-   Streuung und Kampfpausen können das Ergebnis ändern.
+   Einplanen die Zeit zwischen den Linien. Unter der Flugzeit nennt die
+   Warnung den gefährdeten Zug und die erste betroffene Linie.
+   **Standort** meint die jetzige Stellung, **Weg** die erwartete
+   Position der Zugspitze. **Vorschau** folgt der eingestellten Zeit,
+   **Geplant** dem vorgemerkten Auftrag. Ein bereits fliegendes Geschoss
+   mit Gefahr für eigene Trupps hat Vorrang. Folgetrupps, Streuung und
+   Kampfpausen können das Ergebnis ändern.
 3. Klicke auf **Zug 1 ›**, um zu Zug 2 zu wechseln. Klicke erneut **+5**
    und dann **Direkt**. Damit rückt die Reserve nach zehn Sekunden zu B.
    Die Zeiten zählen ab dem Fortsetzen der Partie. Über die Zeile **1/3**

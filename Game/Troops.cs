@@ -434,9 +434,14 @@ internal sealed partial class Troops
                 ? view.Links(p.Side, p.Kind, p.Cell) : model.Links;
             var state = p.Kind.Mobile() ? Condition.Intact : Buildings.State(p.Health, p.Stats.Health);
             bool bayonet = view.BayonetActive(p);
-            if (model.Level != detail || links != model.Links || model.Condition != state || model.Bayonet != bayonet ||
+            var level=FixedFigures && p.Kind.GroundTroop() ? FigureMesh.Quality.Standard : detail;
+            if (model.Level != level || links != model.Links || model.Condition != state || model.Bayonet != bayonet ||
                 model.Packed != p.Packed || model.Carrier != p.Carrier)
             {
+                // A new contact and a change of equipment also assign meshes.
+                // Count only existing squads crossing a detail threshold.
+                ulong begin=TraceChanges && p.Kind.GroundTroop() && model.Level!=null && model.Level!=level
+                    ? FrontClock.Now : 0;
                 if (state > model.Condition && model.Level != null)
                 {
                     Emit(position + Vector3.Up * .344f,.346f);
@@ -453,12 +458,12 @@ internal sealed partial class Troops
                     var body = model.Bodies[i];
                     if (p.Kind.GroundTroop())
                     {
-                        body.Mesh = soldiers.Get(p.Kind, p.Side, detail, bayonet:bayonet,
+                        body.Mesh = soldiers.Get(p.Kind, p.Side, level, bayonet:bayonet,
                             winter:winter, carrier:p.Carrier, french:view.Map.IsVerdun && p.Side==Side.Blue);
                         body.SetInstanceShaderParameter(Portrait, (float)((i + p.Id) % 3));
                         model.Soldiers[i].SetMeshes(
-                            soldiers.Get(p.Kind, p.Side, detail, FigureMesh.Part.Thigh, winter:winter,french:view.Map.IsVerdun && p.Side==Side.Blue),
-                            soldiers.Get(p.Kind, p.Side, detail, FigureMesh.Part.Shin, winter:winter,french:view.Map.IsVerdun && p.Side==Side.Blue));
+                            soldiers.Get(p.Kind, p.Side, level, FigureMesh.Part.Thigh, winter:winter,french:view.Map.IsVerdun && p.Side==Side.Blue),
+                            soldiers.Get(p.Kind, p.Side, level, FigureMesh.Part.Shin, winter:winter,french:view.Map.IsVerdun && p.Side==Side.Blue));
                     }
                     else
                     {
@@ -472,7 +477,12 @@ internal sealed partial class Troops
                             body.SetInstanceShaderParameter(Damage, (float)state * .25f);
                     }
                 }
-                model.Level = detail;
+                model.Level = level;
+                if (begin!=0)
+                {
+                    ChangeCpu+=FrontClock.Now-begin;
+                    ChangedSquads++;
+                }
             }
             var root = model.Root;
             if (p.Kind.GroundTroop())

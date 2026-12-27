@@ -2,7 +2,16 @@
 
 ## Beaumont-Hamel bei schwachem Wetter
 
-Im HQ-Gefecht mit MG-Sektoren gewinnt Normal auf den 300 Starts ab
+Im HQ-Gefecht mit MG-Sektoren gewinnen auf Normal die beiden Seiten bei
+frei ausgelosten Eröffnungen 147 und 153 von 300 Partien ab 3000018.
+Bei [vier festen Paarungen](Spielreview/Gegenwehr.md) gewinnt die jeweils
+schwächere Seite mindestens 70 von 300 Partien. Gegen Leicht erreicht
+Normal als Blau 232 Siege und als Gold 283. Der Seitenwechsel macht
+hier weiterhin einen Unterschied. Die neuen Pläne betreffen nur diese
+eine Kombination aus Ort, Modus, Regeln und Stufe.
+
+**Stand vor der Prüfung der vier Paarungen.** Im HQ-Gefecht mit
+MG-Sektoren gewinnt Normal auf den 300 Starts ab
 1700018 gegen Leicht als Gold jetzt 288 statt 158 Partien. Blau bleibt
 bei 289 Siegen. Auf 300 neuen Starts ab 2400018 erreicht Normal als
 Blau 280 und als Gold 293 Siege. Die [Auswahl und Gegenproben](Spielreview/Beaumont.md)

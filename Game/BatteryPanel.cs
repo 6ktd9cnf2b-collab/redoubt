@@ -57,12 +57,12 @@ public partial class Main
     {
         foreach (var b in BatteryRows)
         {
-            var visible=b.Guns.Where(p=>InField(Marker(p))).ToArray();
+            var visible=b.Guns.Select(Marker).Where(at=>InField(at) && !AttackOverlay.HasPoint(at)).ToArray();
             if (visible.Length==0) continue;
-            var center=visible.Aggregate(Vector2.Zero,(sum,p)=>sum+Marker(p))/visible.Length;
-            foreach (int offset in new[]{-40,25,-66,51})
+            var center=visible.Aggregate(Vector2.Zero,(sum,at)=>sum+at)/visible.Length;
+            foreach (var offset in new Vector2[]{new(0,-40),new(0,25),new(0,-66),new(0,51),new(-74,-10),new(74,-10)})
             {
-                var rect=new Rect2((center+new Vector2(-32,offset)).Round(),new(64,20));
+                var rect=new Rect2((center+offset-Vector2.Right*32).Round(),new(64,20));
                 if (!FieldBounds.Encloses(rect) || reserved.Any(r=>r.Intersects(rect.Grow(3)))) continue;
                 batteryLabels.Add((b,rect));
                 reserved.Add(rect);

@@ -8,10 +8,27 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from Checks.verdun_frames import KEYS, TRACE, compare, damage, figures, read, side_order, spikes, tours
+from Checks.verdun_frames import KEYS, TRACE, compare, damage, detail_rows, figures, read, side_order, spikes, tours
 
 
 class VerdunFramesTest(unittest.TestCase):
+    def test_detail_probe_uses_unsorted_intervals_and_separate_modes(self):
+        frames = [[""] * 7 + [ms, 1, 10, 4] for ms in (26, 16)]
+        path = self.log(False, "WECHSEL 1,0,20,1,2,9,14\nWECHSEL 2,0,0,0,0,7,9")
+        rows = list(detail_rows(path, frames, False))
+        self.assertEqual([r[9] for r in rows], ["20", "0"])
+        with self.assertRaises(ValueError):
+            list(detail_rows(path, frames[::-1], False))
+        with self.assertRaises(ValueError):
+            list(detail_rows(path, frames, True))
+        with self.assertRaises(ValueError):
+            list(detail_rows(path, frames[:1], False))
+        with self.assertRaises(ValueError):
+            read(path, "fleury", "Blue")
+        frames[1][7] = "nan"
+        with self.assertRaises(ValueError):
+            list(detail_rows(path, frames, False))
+
     def test_long_frames_include_normal_repetitions_but_skip_preroll(self):
         data = io.StringIO(
             "Stand,Szene,Seite,Lauf,Bild,Breite,Höhe,Faktor,Abstand\n"

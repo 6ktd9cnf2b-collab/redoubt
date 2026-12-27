@@ -37,7 +37,7 @@ public partial class Main
     {
         plan=null;
         if (Stopped || Inspecting || Tactical || AutonomyOpen || drag!=null || blueprint!=null ||
-            Commands.Units.Length==0 || !OnMap(cursor)) return default;
+            Commands.Units.Length==0 || !OnMap(cursor) || OverRouteLabel) return default;
         if (assisting is Kind role)
         {
             var at=SupportPoint(role);
