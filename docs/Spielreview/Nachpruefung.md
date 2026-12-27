@@ -136,6 +136,9 @@ Wegvergleich. Der genaue Sichtbereich am 1. Juli 1916 bleibt unbekannt.
 
 ## Nächste Schritte
 
+Die [vierte Prüfung](ViertePruefung.md#die-vier-bisherigen-empfehlungen)
+dokumentiert die Umsetzung und die Gegenproben zu diesen vier Punkten.
+
 Die geprüften Abläufe blieben spielbar. Es gab keinen beobachteten
 Datenverlust. Aufwände sind Schätzungen, zusätzliche Grenzwerte Vorschläge.
 
