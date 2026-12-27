@@ -25,6 +25,12 @@ internal sealed class VerdunPlan
     internal Assessment Last { get; set; }=new([],new int[7].ToImmutableArray(),[],0,0,0);
     private PlanningRoutes? routes;
 
+    internal Cell[]? Approach(BattleView view,Piece guide,Cell goal,HashSet<Cell> sites)
+    {
+        routes=PlanningRoutes.For(view,routes,sites);
+        return routes.Route(guide,goal);
+    }
+
     internal Assessment Evaluate(BattleView v,Difficulty difficulty)
     {
         if (v.Tick<Last.Next) return Last;

@@ -75,6 +75,15 @@ internal static class OpeningChecks
             }
         }
         var weather=new MatchOptions(Sectors:true,Weather:Intensity.Low);
+        foreach (int roll in new[]{0,29,30,99})
+        {
+            var gold=roll<30 ? new OpeningPlan(site.Base(Side.Gold),0,Flames:6) :
+                new OpeningPlan(site.Zones[1].Cell,12);
+            Check(OpeningPlan.Choose(site,Side.Gold,Difficulty.Normal,weather,roll:roll)==gold &&
+                OpeningPlan.Choose(site,Side.Blue,Difficulty.Normal,weather,roll:roll)==
+                (roll<65 ? new OpeningPlan(site.Zones[0].Cell,0,Flames:6) : new OpeningPlan(site.Base(Side.Blue),12)),
+                $"Wetter in Beaumont-Hamel · Los {roll}");
+        }
         var attack=new OpeningPlan(Somme.Pozieres.Zones[0].Cell,12,ImmediateAttack:true);
         var trenches=Somme.TrenchMaps[1];
         Check(OpeningPlan.Choose(Somme.Pozieres,Side.Gold,Difficulty.Normal,weather)==attack &&

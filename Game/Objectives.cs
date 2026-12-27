@@ -73,7 +73,8 @@ public partial class Main
     {
         var label=new Rect2(marker+new Vector2(26,-13),
             new Vector2(interfaceFont.GetStringSize(detail,fontSize:14).X+22,26));
-        if (label.End.X>Size.X-10) label.Position-=Vector2.Right*(label.Size.X+52);
+        if (label.End.X>Size.X-10 || AttackOverlay.Intersects(label))
+            label.Position-=Vector2.Right*(label.Size.X+52);
         return label;
     }
 
@@ -162,7 +163,8 @@ public partial class Main
     {
         int recent = lastCapture.Count(t=>t>0 && view.Tick-t<CaptureNoticeTicks);
         if (recent==0) return;
-        float left = FieldArea.GetCenter().X-recent*104;
+        float right=AttackOverlay.HasArea() ? AttackBox.Position.X : FieldArea.End.X;
+        float left = (FieldArea.Position.X+right)*.5f-recent*104;
         for (int i=0; i<lastCapture.Length; i++)
         {
             if (lastCapture[i]==0 || view.Tick-lastCapture[i]>=CaptureNoticeTicks) continue;

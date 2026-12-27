@@ -19,7 +19,7 @@ public partial class Main
     private BattleView? miniView;
     private Rect2 miniBounds;
     private BattleView? objectiveView;
-    private (Transform3D Camera, float Zoom, Rect2 Field, Rect2 Rail) objectiveProjection;
+    private (Transform3D Camera, float Zoom, Rect2 Field, Rect2 Rail, Rect2 Attack) objectiveProjection;
 
     private void SetupHudLayers()
     {
@@ -171,7 +171,7 @@ public partial class Main
 
     private void UpdateObjectives()
     {
-        var projection = (camera.Transform,camera.Size,FieldArea,LeftEdge>0 ? VisibleRail : default);
+        var projection = (camera.Transform,camera.Size,FieldArea,LeftEdge>0 ? VisibleRail : default,AttackOverlay);
         if (objectiveView==null || objectiveProjection!=projection ||
             objectiveView.Side!=view.Side || objectiveView.Front?.Active!=view.Front?.Active ||
             !objectiveView.Control.SequenceEqual(view.Control) || !objectiveView.Captures.SequenceEqual(view.Captures))

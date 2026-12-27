@@ -362,6 +362,18 @@ internal static class TargetChecks
             Check(expected==null ? actual==null : actual!=null && actual.SequenceEqual(expected),
                 $"Abweichender Weg zum nächsten Posten von {cell}");
         }
+
+        // A zero penalty forces the general heap without changing edge prices.
+        // Include equal estimates, a long expensive crossing and a blocked goal.
+        var terrain=new Board(18,9,[new(14,4)],travel:(from,to)=>to.X==9 ? 500 : from.Distance(to)==1 ? 3 : 4);
+        foreach (var cell in terrain.Cells().Where(terrain.Open))
+        foreach (var target in new Cell[]{new(17,4),new(2,2),new(14,4)})
+        {
+            var expected=terrain.WeightedRoute(cell,target,occupied,empty,_=>0);
+            var actual=terrain.Route(cell,target,occupied,empty);
+            Check(expected==null ? actual==null : actual!=null && actual.SequenceEqual(expected),
+                $"Abweichender Geländeweg von {cell} nach {target}");
+        }
     }
 
     private static void RouteReuse()
@@ -382,6 +394,12 @@ internal static class TargetChecks
             routes.Route(unit with { Cell=new(1,1) },goal) is { Length:3 },"Geänderter Start, Reichweite oder Ausstieg");
         Check(PlanningRoutes.For(open,routes)==routes && PlanningRoutes.For(open with { Side=Side.Gold },routes)!=routes,
             "Wegspeicher der Sichtseite");
+        var staff=new VerdunPlan();
+        var sites=new HashSet<Cell>();
+        Check(staff.Approach(open,unit,goal,sites)!.SequenceEqual(path!),"Direkter Zugang");
+        sites.Add(new(2,1));
+        Check(!staff.Approach(open,unit,goal,sites)!.Contains(new(2,1)) &&
+            staff.Approach(view,unit,goal,sites)==null,"Belegung oder Ausstieg nach dem ersten Auftrag geändert");
         var site=new Piece(1,Side.Gold,Kind.Barracks,new(2,1),100);
         var blocked=PlanningRoutes.For(open with { Contacts=[site] },routes);
         Check(blocked.Route(unit,goal) is { } detour && !detour.Contains(site.Cell) &&

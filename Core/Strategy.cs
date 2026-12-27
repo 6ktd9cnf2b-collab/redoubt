@@ -23,12 +23,14 @@ internal sealed class PlanningRoutes
         Sites = sites;
     }
 
-    internal static PlanningRoutes For(BattleView view, PlanningRoutes? previous = null)
+    internal static PlanningRoutes For(BattleView view, PlanningRoutes? previous = null,
+        HashSet<Cell>? fixedSites = null)
     {
-        var sites = view.Own.Concat(view.Contacts).Where(p => !p.Kind.Mobile()).OccupiedCells();
+        var sites = fixedSites ?? view.Own.Concat(view.Contacts).Where(p => !p.Kind.Mobile()).OccupiedCells();
+        // A formation may add known threats to its own set for a later detour.
         return previous != null && previous.side == view.Side && previous.board == view.Board &&
             previous.Sites.SetEquals(sites) && previous.breaches.SetEquals(view.Breaches)
-            ? previous : new(view,sites);
+            ? previous : new(view,fixedSites==null ? sites : new(sites));
     }
 
     // Follow the guide's legal route to the centre, counting the

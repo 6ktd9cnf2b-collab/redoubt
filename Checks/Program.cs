@@ -2,6 +2,7 @@ using Redoubt;
 
 if (args is ["--angriffsplan"]) { AttackChecks.Reference(); return; }
 if (args is ["--serre-vergleich"]) { AttackChecks.Series(); return; }
+if (args is ["--planfolge"]) { OrderProbe.Run(); return; }
 if (args is ["--serre-aufholen"]) { AttackChecks.Recovery(); return; }
 if (args is ["--beschussfolge"]) { DamageDrill.Check(); ExplosionChecks.Check(); return; }
 if (args is ["--truppfolge"]) { SquadChecks.Run(); return; }

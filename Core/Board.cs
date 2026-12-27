@@ -182,15 +182,23 @@ public sealed class Board
         public readonly Mark[] Marks = new Mark[size];
         private readonly PriorityQueue<(int Index,int Cost),(int Estimate,int Offset,int Sequence)> queue = new();
         private readonly Queue<(int Index,int Cost)> straight = new(), diagonal = new();
-        private bool twoPrices;
+        // On terrain, thousands of nodes share relatively few integer estimates.
+        // Keep a small heap per estimate for the usual range. Longer routes
+        // still use the general queue, with exactly the same tie breakers.
+        private const int Limit=4096;
+        private PriorityQueue<(int Index,int Cost),long>?[]? buckets;
+        private int lowest=Limit,highest=-1;
+        private bool twoPrices,terrain;
         private int sequence;
 
-        public static SearchBuffer Rent(int count, bool twoPrices)
+        public static SearchBuffer Rent(int count, bool twoPrices, bool terrain)
         {
             var buffer = spare;
             spare = null;
             if (buffer == null || buffer.Costs.Length < count) buffer = new(count);
             buffer.twoPrices = twoPrices;
+            buffer.terrain = terrain;
+            if (terrain) buffer.buckets ??= new PriorityQueue<(int,int),long>[Limit];
             buffer.sequence = 0;
             return buffer;
         }
@@ -202,12 +210,26 @@ public sealed class Board
         {
             if (twoPrices)
                 (step == DiagonalCost ? diagonal : straight).Enqueue((index,cost));
+            else if (terrain && (uint)(cost+estimate)<Limit)
+            {
+                int rank=cost+estimate;
+                lowest=Math.Min(lowest,rank);
+                highest=Math.Max(highest,rank);
+                long tie=((long)offset<<32) | (uint)sequence++;
+                (buckets![rank]??=new()).Enqueue((index,cost),tie);
+            }
             else
                 queue.Enqueue((index,cost),(cost+estimate,offset,sequence++));
         }
 
         public bool TryDequeue(out (int Index,int Cost) item)
         {
+            while (lowest<=highest)
+            {
+                if (queue.TryPeek(out _,out var key) && key.Estimate<lowest) break;
+                if (buckets![lowest]?.TryDequeue(out item,out _)==true) return true;
+                lowest++;
+            }
             if (!twoPrices) return queue.TryDequeue(out item,out _);
             return diagonal.TryPeek(out var d) && (!straight.TryPeek(out var s) || d.Cost <= s.Cost)
                 ? diagonal.TryDequeue(out item) : straight.TryDequeue(out item);
@@ -215,6 +237,9 @@ public sealed class Board
 
         public void Dispose()
         {
+            for (int i=lowest;i<=highest;i++) buckets![i]?.Clear();
+            lowest=Limit;
+            highest=-1;
             queue.Clear();
             straight.Clear();
             diagonal.Clear();
@@ -236,7 +261,8 @@ public sealed class Board
             return null;
 
         int count = neighbors.Length;
-        using var buffer = SearchBuffer.Rent(count, goals != null && travel == null && penalty == null);
+        using var buffer = SearchBuffer.Rent(count, goals != null && travel == null && penalty == null,
+            travel != null && penalty == null);
         var previous = buffer.Previous;
         var costs = buffer.Costs;
         Array.Fill(costs,int.MaxValue,0,count);

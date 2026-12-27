@@ -15,8 +15,16 @@ public partial class Main
     private Cell routeGoal;
     private MarchRoutes? choices;
     internal Rect2 AttackBox => new(Size.X-366,Header+8,356,468);
+    private Rect2 AttackOverlay => attackOpen && session.Planning ? AttackBox : default;
     private Rect2 AttackButton(int x,int y,int width,int height=29) =>
         new(AttackBox.Position+new Vector2(x,y),new(width,height));
+
+    private void ResetAttack()
+    {
+        startDelay=agendaIndex=0;
+        slowLine=false;
+        attackTarget=Location.Zones.Count==0 ? Location.Base(Player) : Location.Zones[Math.Min(1,Location.Zones.Count-1)].Cell;
+    }
 
     private void OpenAttack()
     {
@@ -25,9 +33,6 @@ public partial class Main
         if (!session.Planning) return;
         attackOpen=true;
         attackHint="";
-        startDelay=agendaIndex=0;
-        slowLine=false;
-        attackTarget=Location.Zones.Count==0 ? Location.Base(Player) : Location.Zones[Math.Min(1,Location.Zones.Count-1)].Cell;
         if (session.Selection.Count==0 && view.Platoons.Length>0) SelectColumn(0);
         else Choose(null);
     }

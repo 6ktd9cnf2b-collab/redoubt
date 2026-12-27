@@ -1,5 +1,21 @@
 # Seitenbalance und Spielstärke an der Somme
 
+## Beaumont-Hamel bei schwachem Wetter
+
+Im HQ-Gefecht mit MG-Sektoren gewinnt Normal auf den 300 Starts ab
+1700018 gegen Leicht als Gold jetzt 288 statt 158 Partien. Blau bleibt
+bei 289 Siegen. Auf 300 neuen Starts ab 2400018 erreicht Normal als
+Blau 280 und als Gold 293 Siege. Die [Auswahl und Gegenproben](Spielreview/Beaumont.md)
+zeigen die getrennte Wirkung von Zugbesetzung, Kasernenstandort und
+Zielgewicht sowie die geringere Siegquote gegen die klassische KI.
+Für die Ergebnisse des vorigen Stands gelten die folgenden Abschnitte.
+
+Für den getrennten Versuch auf Schwer mit MG-Sektoren ohne Wetter
+vergleicht `--planfolge` 200 Partien in beiden Planungsreihenfolgen.
+Die [Spur der 47 Siegerwechsel](Spielreview/Beaumont.md#alle-47-siegerwechsel)
+erklärt, wie bei gleichzeitigem Kasernenbau die Reihenfolge der
+Ausbildung und später die Verteilung von Zufallswerten wechseln kann.
+
 ## Eröffnungen mit MG-Sektoren
 
 Das [erste Spielreview](Spielreview.md#was-die-ki-vergleiche-messen)

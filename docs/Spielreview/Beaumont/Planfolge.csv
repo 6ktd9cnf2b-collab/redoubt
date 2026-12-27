@@ -1,0 +1,201 @@
+Start,Blau_zuerst,Gold_zuerst,Kauf,Kasernen,Aufstellung,Ausbildung,Befehl,Auftraege,Wurf,Flug,Schuss,Treffer,Staerke,Trupp,Nur_Kauf_getauscht,Ausser_Kauf_getauscht
+1200018,Sieg/608,Sieg/606,,,,,,,,,,,,,,
+1200019,Niederlage/687,Sieg/655,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,316,Gold-Infantry@50:8>3:11-- Gold-Infantry@52:8>3:11--/,191,31:8>33:8 32:8>31:8/31:8>32:8 32:8>31:9,199,Infantry@33:9>35:8-Infantry/Infantry@30:8>32:7-Sandbags,193,Gold-Infantry-32:8-110/Gold-Infantry-32:8-87,Sieg/655,Niederlage/687
+1200038,Sieg/593,Sieg/593,,,,,,,,,,,,,,
+1200039,Niederlage/781,Sieg/673,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,364,Gold-Infantry@45:5>3:11--/Gold-Infantry@47:6>3:11--,389,36:8>35:7/,209,/Infantry@36:7>36:8-Infantry,209,Blue-Infantry-25:8-128 Gold-Infantry-36:8-83/Blue-Infantry-25:8-140 Gold-Infantry-36:8-71,Sieg/673,Niederlage/781
+1200058,Niederlage/709,Niederlage/833,,,,,,,,,,,,,,
+1200059,Niederlage/753,Niederlage/753,,,,,,,,,,,,,,
+1200078,Niederlage/807,Niederlage/786,,,,,,,,,,,,,,
+1200079,Niederlage/751,Niederlage/721,,,,,,,,,,,,,,
+1200098,Sieg/601,Sieg/601,,,,,,,,,,,,,,
+1200099,Niederlage/751,Niederlage/747,,,,,,,,,,,,,,
+1200118,Niederlage/726,Niederlage/766,,,,,,,,,,,,,,
+1200119,Sieg/647,Niederlage/717,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,364,Gold-Infantry@39:6>3:11-- Gold-Infantry@39:9>3:11-- Gold-Infantry@41:10>3:11-- Gold-Infantry@41:8>3:11-- Gold-Infantry@46:9>3:11--/Gold-Infantry@38:6>3:11-- Gold-Infantry@39:8>3:11-- Gold-Infantry@40:10>3:11-- Gold-Infantry@43:7>3:11-- Gold-Infantry@46:8>3:11--,254,31:9>30:8/,223,Infantry@40:7>41:8-Infantry/Infantry@41:8>40:7-Infantry,223,Blue-Infantry-41:8-80 Gold-Infantry-40:7-118/Blue-Infantry-41:8-92 Gold-Infantry-40:7-106,Niederlage/717,Sieg/647
+1200138,Niederlage/957,Niederlage/851,,,,,,,,,,,,,,
+1200139,Sieg/852,Sieg/852,,,,,,,,,,,,,,
+1200158,Niederlage/927,Sieg/769,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,364,Gold-Infantry@52:7>3:11-- Gold-Infantry@55:7>3:11--/Gold-Infantry@47:8>3:11-- Gold-Infantry@50:8>3:11--,262,37:7>38:7 41:10>40:8/37:7>36:8 41:10>41:8,269,Pioneer@35:7>35:8-Infantry/Infantry@39:8>39:9-Infantry,264,Blue-Infantry-38:8-88/Blue-Infantry-38:8-116,Sieg/769,Niederlage/927
+1200159,Niederlage/820,Niederlage/820,,,,,,,,,,,,,,
+1200178,Niederlage/743,Niederlage/767,,,,,,,,,,,,,,
+1200179,Sieg/895,Niederlage/864,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,596,/Blue-Sniper@6:7>73:13--,251,33:8>35:8 35:8>33:9/33:8>36:7 35:8>33:8,331,Infantry@55:9>58:9-Infantry/Infantry@55:9>54:7-Infantry,253,Gold-Infantry-35:8-103/Gold-Infantry-35:8-131,Niederlage/864,Sieg/895
+1200198,Sieg/713,Sieg/713,,,,,,,,,,,,,,
+1200199,Sieg/647,Sieg/669,,,,,,,,,,,,,,
+1200218,Niederlage/749,Sieg/647,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,364,Gold-Infantry@50:10>3:11-- Gold-Infantry@63:9>3:11--/Blue-Flame@17:7>73:13-- Gold-Infantry@49:10>3:11-- Gold-Infantry@55:9>3:11--,328,57:8>56:8 57:9>57:8/57:8>57:9 57:9>56:7,324,Infantry@56:9>58:8-Infantry/Infantry@58:8>56:9-Infantry,324,Blue-Infantry-56:9-80 Gold-Infantry-58:8-116/Blue-Infantry-56:9-68 Gold-Infantry-58:8-128,Sieg/647,Niederlage/749
+1200219,Niederlage/705,Niederlage/767,,,,,,,,,,,,,,
+1200238,Sieg/588,Sieg/588,,,,,,,,,,,,,,
+1200239,Niederlage/878,Niederlage/1215,,,,,,,,,,,,,,
+1200258,Sieg/611,Sieg/591,,,,,,,,,,,,,,
+1200259,Niederlage/779,Sieg/895,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,348,Gold-Pioneer@59:9>36:7--0/,246,37:8>38:8 38:7>37:8/37:8>38:7 38:7>38:8,319,Infantry@36:7>33:7-Nest/,248,Gold-Infantry-38:7-116/Gold-Infantry-38:7-88,Sieg/895,Niederlage/779
+1200278,Sieg/828,Sieg/825,,,,,,,,,,,,,,
+1200279,Sieg/938,Sieg/892,,,,,,,,,,,,,,
+1200298,Sieg/838,Sieg/889,,,,,,,,,,,,,,
+1200299,Niederlage/857,Niederlage/857,,,,,,,,,,,,,,
+1200318,Sieg/553,Sieg/556,,,,,,,,,,,,,,
+1200319,Sieg/1115,Niederlage/927,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,364,Blue-Flame@20:8>73:13--/Blue-Flame@19:6>73:13--,221,23:9>24:8 24:8>24:10/23:9>25:9 24:8>23:9,209,Infantry@27:9>25:8-Infantry/Infantry@36:10>36:8-Infantry,209,Blue-Infantry-25:8-128 Gold-Infantry-36:8-59/Blue-Infantry-25:8-140 Gold-Infantry-36:8-47,Niederlage/927,Sieg/1115
+1200338,Sieg/579,Sieg/633,,,,,,,,,,,,,,
+1200339,Niederlage/917,Niederlage/692,,,,,,,,,,,,,,
+1200358,Niederlage/757,Niederlage/757,,,,,,,,,,,,,,
+1200359,Niederlage/746,Sieg/682,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,320,/Gold-Infantry@54:7>3:11-- Gold-Infantry@54:9>3:11-- Gold-Infantry@56:9>3:11-- Gold-Infantry@59:8>3:11--,221,23:9>24:8 24:8>23:9/,217,Infantry@25:9>23:8-Infantry/Infantry@23:8>25:9-Infantry,217,Blue-Infantry-23:8-128 Gold-Infantry-25:9-9/Blue-Infantry-23:8-140,Sieg/682,Niederlage/746
+1200378,Sieg/1016,Niederlage/873,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,472,Blue-Infantry@6:8>73:13--/,452,35:8>36:7/35:8>37:8,326,Infantry@53:9>55:8-Infantry/Infantry@55:8>53:9-Infantry,326,Blue-Infantry-53:9-16 Gold-Infantry-55:8-128/Blue-Infantry-53:9-4 Gold-Infantry-55:8-140,Niederlage/873,Sieg/1016
+1200379,Sieg/549,Sieg/549,,,,,,,,,,,,,,
+1200398,Niederlage/779,Niederlage/779,,,,,,,,,,,,,,
+1200399,Sieg/888,Sieg/1100,,,,,,,,,,,,,,
+1200418,Sieg/955,Niederlage/975,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,448,Blue-Sniper@6:8>73:13--/Blue-Sniper@6:7>73:13--,451,8:9>7:8/,279,Infantry@37:8>37:6-Infantry/Infantry@42:7>41:8-Infantry,279,Gold-Infantry-37:6-41 Gold-Infantry-41:8-128/Gold-Infantry-37:6-53 Gold-Infantry-41:8-116,Niederlage/975,Sieg/955
+1200419,Sieg/638,Sieg/885,,,,,,,,,,,,,,
+1200438,Niederlage/743,Niederlage/747,,,,,,,,,,,,,,
+1200439,Sieg/629,Sieg/633,,,,,,,,,,,,,,
+1200458,Sieg/585,Niederlage/820,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,288,/Gold-Pioneer@37:11>42:19--1,275,42:8>41:6/42:7>41:9,271,Infantry@43:8>40:8-Infantry/Infantry@35:8>38:8-Infantry,271,Blue-Infantry-40:8-68 Gold-Infantry-38:8-80/Blue-Infantry-40:8-80 Gold-Infantry-38:8-68,Niederlage/820,Sieg/585
+1200459,Niederlage/900,Niederlage/900,,,,,,,,,,,,,,
+1200478,Sieg/563,Sieg/711,,,,,,,,,,,,,,
+1200479,Sieg/792,Sieg/550,,,,,,,,,,,,,,
+1200498,Sieg/767,Sieg/895,,,,,,,,,,,,,,
+1200499,Niederlage/927,Sieg/912,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,288,Gold-Infantry@57:6>3:11-- Gold-Infantry@59:6>3:11-- Gold-Infantry@60:8>3:11--/,296,52:6>54:6 54:6>52:7/,223,Infantry@38:10>39:8-Infantry/Infantry@39:8>38:10-Infantry,223,Blue-Infantry-38:10-55 Gold-Infantry-39:8-116/Blue-Infantry-38:10-43 Gold-Infantry-39:8-128,Sieg/912,Niederlage/927
+1200518,Niederlage/838,Niederlage/786,,,,,,,,,,,,,,
+1200519,Niederlage/914,Niederlage/795,,,,,,,,,,,,,,
+1200538,Sieg/684,Sieg/684,,,,,,,,,,,,,,
+1200539,Sieg/908,Niederlage/751,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,340,Blue-Flame@6:8>73:13--/,288,45:9>44:10/44:8>44:10,257,Infantry@52:6>54:8-Infantry/,257,Blue-Infantry-30:9-112 Gold-Infantry-54:8-128/Blue-Infantry-30:9-100 Gold-Infantry-54:8-140,Niederlage/751,Sieg/908
+1200558,Sieg/598,Sieg/598,,,,,,,,,,,,,,
+1200559,Niederlage/696,Niederlage/929,,,,,,,,,,,,,,
+1200578,Niederlage/792,Niederlage/809,,,,,,,,,,,,,,
+1200579,Sieg/809,Niederlage/827,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,324,/Gold-Infantry@59:8>3:11--,337,/9:9>7:8,291,Infantry@39:10>37:8-Infantry/Infantry@46:9>45:8-Infantry,291,Gold-Infantry-37:8-80 Gold-Infantry-45:8-88/Gold-Infantry-37:8-92 Gold-Infantry-45:8-76,Niederlage/827,Sieg/809
+1200598,Sieg/641,Sieg/897,,,,,,,,,,,,,,
+1200599,Niederlage/767,Niederlage/888,,,,,,,,,,,,,,
+1200618,Sieg/718,Niederlage/757,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,216,/Gold-Pioneer@40:10>42:19--1,245,38:7>36:8/,209,Infantry@36:10>36:8-Infantry/Infantry@27:9>25:8-Infantry,209,Blue-Infantry-25:8-140 Gold-Infantry-36:8-47/Blue-Infantry-25:8-128 Gold-Infantry-36:8-59,Niederlage/757,Sieg/718
+1200619,Sieg/1095,Sieg/824,,,,,,,,,,,,,,
+1200638,Sieg/550,Sieg/922,,,,,,,,,,,,,,
+1200639,Sieg/543,Sieg/543,,,,,,,,,,,,,,
+1200658,Sieg/562,Sieg/844,,,,,,,,,,,,,,
+1200659,Niederlage/827,Sieg/651,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,364,Gold-Infantry@50:5>3:11--/Gold-Infantry@51:10>3:11--,308,12:8>11:9/,231,Infantry@36:8>33:8-Infantry/Infantry@33:8>36:8-Infantry,231,Blue-Infantry-33:8-112 Gold-Infantry-36:8-128/Blue-Infantry-33:8-120 Gold-Infantry-36:8-116,Sieg/651,Niederlage/827
+1200678,Niederlage/748,Niederlage/746,,,,,,,,,,,,,,
+1200679,Sieg/543,Sieg/543,,,,,,,,,,,,,,
+1200698,Niederlage/875,Niederlage/875,,,,,,,,,,,,,,
+1200699,Sieg/902,Niederlage/879,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,504,/Gold-Flame@59:8>3:11--,318,/16:8>16:9,315,Flame@15:8>17:8-Infantry/Infantry@31:9>33:7-Nest,315,Blue-Nest-33:7-195/Blue-Nest-33:7-187 Gold-Infantry-17:8-22,Niederlage/879,Sieg/902
+1200718,Sieg/832,Sieg/647,,,,,,,,,,,,,,
+1200719,Niederlage/735,Niederlage/739,,,,,,,,,,,,,,
+1200738,Sieg/565,Sieg/575,,,,,,,,,,,,,,
+1200739,Niederlage/767,Niederlage/931,,,,,,,,,,,,,,
+1200758,Niederlage/899,Niederlage/775,,,,,,,,,,,,,,
+1200759,Niederlage/965,Sieg/642,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,312,/Gold-Infantry@54:7>3:11-- Gold-Infantry@55:8>3:11-- Gold-Infantry@55:9>3:11-- Gold-Infantry@59:8>3:11--,308,/55:9>56:9 56:8>55:9,249,Infantry@36:8>37:10-Infantry/Infantry@33:8>32:9-Infantry,249,Blue-Infantry-37:10-78 Gold-Infantry-32:9-20/Blue-Infantry-37:10-88 Gold-Infantry-32:9-8,Sieg/642,Niederlage/965
+1200778,Sieg/1017,Sieg/884,,,,,,,,,,,,,,
+1200779,Niederlage/688,Niederlage/824,,,,,,,,,,,,,,
+1200798,Sieg/599,Sieg/652,,,,,,,,,,,,,,
+1200799,Sieg/558,Sieg/558,,,,,,,,,,,,,,
+1200818,Niederlage/812,Niederlage/812,,,,,,,,,,,,,,
+1200819,Sieg/637,Sieg/642,,,,,,,,,,,,,,
+1200838,Niederlage/766,Niederlage/734,,,,,,,,,,,,,,
+1200839,Sieg/599,Sieg/643,,,,,,,,,,,,,,
+1200858,Niederlage/1102,Niederlage/872,,,,,,,,,,,,,,
+1200859,Niederlage/709,Niederlage/708,,,,,,,,,,,,,,
+1200878,Sieg/680,Sieg/626,,,,,,,,,,,,,,
+1200879,Sieg/889,Sieg/596,,,,,,,,,,,,,,
+1200898,Sieg/1048,Sieg/556,,,,,,,,,,,,,,
+1200899,Sieg/870,Sieg/547,,,,,,,,,,,,,,
+1200918,Sieg/1127,Sieg/1047,,,,,,,,,,,,,,
+1200919,Niederlage/777,Niederlage/753,,,,,,,,,,,,,,
+1200938,Niederlage/751,Niederlage/815,,,,,,,,,,,,,,
+1200939,Niederlage/765,Niederlage/765,,,,,,,,,,,,,,
+1200958,Niederlage/925,Niederlage/805,,,,,,,,,,,,,,
+1200959,Niederlage/751,Niederlage/743,,,,,,,,,,,,,,
+1200978,Niederlage/737,Niederlage/833,,,,,,,,,,,,,,
+1200979,Niederlage/846,Niederlage/846,,,,,,,,,,,,,,
+1200998,Sieg/591,Sieg/591,,,,,,,,,,,,,,
+1200999,Niederlage/699,Niederlage/708,,,,,,,,,,,,,,
+1300018,Niederlage/782,Niederlage/782,,,,,,,,,,,,,,
+1300019,Sieg/637,Sieg/637,,,,,,,,,,,,,,
+1300038,Niederlage/963,Niederlage/768,,,,,,,,,,,,,,
+1300039,Niederlage/759,Niederlage/824,,,,,,,,,,,,,,
+1300058,Niederlage/890,Sieg/633,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,312,/Blue-Flame@6:8>73:13--,255,/30:8>30:5,247,/Infantry@45:9>47:10-Infantry,247,Blue-Infantry-47:10-54/Blue-Infantry-47:10-42,Sieg/633,Niederlage/890
+1300059,Sieg/792,Niederlage/1074,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,364,/Blue-Infantry@7:8>73:13--,328,54:8>53:6/,279,Infantry@42:7>41:8-Infantry/Infantry@41:8>42:7-Infantry,279,Blue-Infantry-42:7-68 Gold-Infantry-41:8-80/Blue-Infantry-42:7-56 Gold-Infantry-41:8-92,Niederlage/1074,Sieg/792
+1300078,Sieg/890,Sieg/637,,,,,,,,,,,,,,
+1300079,Niederlage/858,Niederlage/853,,,,,,,,,,,,,,
+1300098,Sieg/571,Sieg/664,,,,,,,,,,,,,,
+1300099,Sieg/823,Niederlage/895,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,412,Blue-Sniper@6:8>73:13--/Blue-Sniper@6:7>73:13--,323,56:9>57:10 57:10>55:9/56:9>57:11 57:10>56:9,283,Infantry@44:8>47:8-Infantry/,283,Gold-Infantry-47:8-128/Gold-Infantry-47:8-140,Niederlage/895,Sieg/823
+1300118,Niederlage/690,Niederlage/690,,,,,,,,,,,,,,
+1300119,Sieg/563,Sieg/576,,,,,,,,,,,,,,
+1300138,Sieg/591,Sieg/595,,,,,,,,,,,,,,
+1300139,Niederlage/825,Niederlage/923,,,,,,,,,,,,,,
+1300158,Niederlage/723,Niederlage/719,,,,,,,,,,,,,,
+1300159,Sieg/967,Sieg/962,,,,,,,,,,,,,,
+1300178,Sieg/637,Sieg/591,,,,,,,,,,,,,,
+1300179,Sieg/634,Sieg/634,,,,,,,,,,,,,,
+1300198,Niederlage/840,Niederlage/703,,,,,,,,,,,,,,
+1300199,Sieg/589,Sieg/641,,,,,,,,,,,,,,
+1300218,Niederlage/755,Niederlage/836,,,,,,,,,,,,,,
+1300219,Sieg/980,Sieg/645,,,,,,,,,,,,,,
+1300238,Niederlage/1076,Sieg/571,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,380,Gold-Infantry@59:8>3:11--/,339,/29:8>26:9,217,Infantry@25:9>23:8-Infantry/Infantry@23:8>25:9-Infantry,217,Blue-Infantry-23:8-128 Gold-Infantry-25:9-21/Blue-Infantry-23:8-140 Gold-Infantry-25:9-9,Sieg/571,Niederlage/1076
+1300239,Sieg/659,Niederlage/747,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,248,/Gold-Pioneer@42:19>36:7--0,251,32:8>33:9/32:9>33:8,222,Infantry@40:7>40:10-Infantry/Infantry@40:10>40:7-Infantry,222,Blue-Infantry-40:10-68 Gold-Infantry-40:7-140/Blue-Infantry-40:10-80 Gold-Infantry-40:7-128,Sieg/645,Sieg/662
+1300258,Sieg/599,Niederlage/713,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,360,/Blue-Medic@6:7>---,246,37:8>37:6 38:7>38:8/37:8>39:7 38:7>36:7,209,Infantry@36:10>36:8-Infantry/Infantry@27:9>25:8-Infantry,209,Blue-Infantry-25:8-140 Gold-Infantry-36:8-59/Blue-Infantry-25:8-128 Gold-Infantry-36:8-71,Niederlage/713,Sieg/599
+1300259,Niederlage/681,Niederlage/780,,,,,,,,,,,,,,
+1300278,Sieg/572,Sieg/572,,,,,,,,,,,,,,
+1300279,Sieg/866,Niederlage/843,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,280,Blue-Flame@6:8>73:13--/,305,15:7>14:8/,209,Infantry@36:10>36:8-Infantry/Infantry@27:9>25:8-Infantry,209,Blue-Infantry-25:8-140 Gold-Infantry-36:8-47/Blue-Infantry-25:8-128 Gold-Infantry-36:8-59,Niederlage/843,Sieg/866
+1300298,Niederlage/741,Niederlage/753,,,,,,,,,,,,,,
+1300299,Niederlage/823,Niederlage/779,,,,,,,,,,,,,,
+1300318,Sieg/820,Sieg/605,,,,,,,,,,,,,,
+1300319,Sieg/615,Niederlage/840,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,516,Blue-Infantry@6:7>73:13--/,279,37:6>36:9 37:8>37:6/37:6>37:8 37:8>37:5,315,Infantry@31:9>33:7-Nest/Infantry@30:6>31:7-Sandbags,281,Blue-Infantry-38:8-116 Gold-Infantry-37:6-8/Blue-Infantry-38:8-88 Gold-Infantry-37:6-36,Niederlage/840,Sieg/615
+1300338,Niederlage/737,Niederlage/725,,,,,,,,,,,,,,
+1300339,Sieg/962,Niederlage/738,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,316,Gold-Pioneer@36:7>34:7--0/,289,44:8>44:10/,216,Infantry@34:8>33:7-Nest/Infantry@41:8>39:7-Infantry,216,Blue-Infantry-39:7-108 Blue-Nest-33:7-194/Blue-Infantry-39:7-96 Blue-Nest-33:7-202,Niederlage/738,Sieg/962
+1300358,Sieg/894,Sieg/894,,,,,,,,,,,,,,
+1300359,Niederlage/1082,Sieg/632,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,240,/Blue-Infantry@23:8>73:13--,232,25:9>24:8/,208,Infantry@32:8>33:7-Nest/Infantry@33:9>33:7-Nest,216,Blue-Infantry-28:8-88 Blue-Nest-33:7-138 Gold-Infantry-30:8-107/Blue-Infantry-28:8-100 Blue-Nest-33:7-130 Gold-Infantry-31:9-107,Niederlage/858,Sieg/632
+1300378,Niederlage/698,Niederlage/702,,,,,,,,,,,,,,
+1300379,Sieg/951,Niederlage/735,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,216,Gold-Pioneer@42:12>36:7--0/,227,41:10>39:10/,209,Infantry@36:10>36:8-Infantry/,209,Blue-Infantry-25:8-140 Gold-Infantry-36:8-47/Blue-Infantry-25:8-128 Gold-Infantry-36:8-59,Niederlage/735,Sieg/951
+1300398,Niederlage/940,Niederlage/940,,,,,,,,,,,,,,
+1300399,Niederlage/749,Niederlage/743,,,,,,,,,,,,,,
+1300418,Niederlage/787,Niederlage/829,,,,,,,,,,,,,,
+1300419,Niederlage/917,Niederlage/917,,,,,,,,,,,,,,
+1300438,Niederlage/811,Sieg/795,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,236,Gold-Infantry@37:6>3:11-- Gold-Infantry@41:7>3:11-- Gold-Infantry@49:8>3:11-- Gold-Infantry@55:8>3:11--/,233,/34:7>35:8,209,Infantry@27:9>25:8-Infantry/Infantry@36:10>36:8-Infantry,209,Blue-Infantry-25:8-128 Gold-Infantry-36:8-59/Blue-Infantry-25:8-140 Gold-Infantry-36:8-47,Sieg/795,Niederlage/811
+1300439,Sieg/659,Sieg/644,,,,,,,,,,,,,,
+1300458,Niederlage/1905,Sieg/1127,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,344,/Blue-Flame@6:8>73:13--,349,/60:8>57:8,296,Infantry@35:8>35:7-Pioneer/Infantry@17:9>17:12-Wire,296,Blue-Pioneer-35:7-50 Blue-Wire-17:12-95/Blue-Pioneer-35:7-62 Blue-Wire-17:12-83,Sieg/1127,Niederlage/1491
+1300459,Sieg/583,Sieg/583,,,,,,,,,,,,,,
+1300478,Niederlage/811,Niederlage/877,,,,,,,,,,,,,,
+1300479,Sieg/694,Sieg/694,,,,,,,,,,,,,,
+1300498,Sieg/630,Niederlage/879,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,260,/Gold-Infantry@35:7>3:11-- Gold-Infantry@38:7>3:11-- Gold-Infantry@42:9>3:11-- Gold-Infantry@47:8>3:11-- Gold-Infantry@55:8>3:11--,246,37:8>38:8 38:7>37:8/37:8>38:7 38:7>38:8,222,Infantry@40:10>40:7-Infantry/Infantry@40:7>40:10-Infantry,222,Blue-Infantry-40:10-88 Gold-Infantry-40:7-128/Blue-Infantry-40:10-76 Gold-Infantry-40:7-140,Niederlage/879,Sieg/630
+1300499,Sieg/569,Sieg/569,,,,,,,,,,,,,,
+1300518,Niederlage/779,Niederlage/979,,,,,,,,,,,,,,
+1300519,Sieg/575,Sieg/575,,,,,,,,,,,,,,
+1300538,Sieg/863,Sieg/541,,,,,,,,,,,,,,
+1300539,Sieg/596,Niederlage/851,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,340,Gold-Infantry@35:9>3:11-- Gold-Infantry@36:7>3:11-- Gold-Infantry@37:7>3:11-- Gold-Infantry@43:8>3:11-- Gold-Infantry@51:8>3:11--/,352,/32:8>31:8,274,Infantry@42:8>41:7-Infantry/,286,Blue-Infantry-40:8-104 Gold-Infantry-46:8-128/Blue-Infantry-40:8-92 Gold-Infantry-46:8-140,Niederlage/851,Sieg/596
+1300558,Niederlage/757,Niederlage/912,,,,,,,,,,,,,,
+1300559,Niederlage/915,Niederlage/965,,,,,,,,,,,,,,
+1300578,Niederlage/819,Niederlage/819,,,,,,,,,,,,,,
+1300579,Niederlage/832,Niederlage/810,,,,,,,,,,,,,,
+1300598,Niederlage/723,Sieg/652,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,364,Gold-Infantry@38:5>3:11-- Gold-Infantry@40:7>3:11-- Gold-Infantry@42:8>3:11-- Gold-Infantry@46:8>3:11--/Gold-Infantry@40:6>3:11-- Gold-Infantry@41:10>3:11-- Gold-Infantry@41:8>3:11-- Gold-Infantry@46:9>3:11--,266,/56:8>55:9,249,Infantry@49:9>50:8-Infantry/Infantry@33:8>32:9-Infantry,249,Gold-Infantry-32:9-43 Gold-Infantry-50:8-130/Gold-Infantry-32:9-31 Gold-Infantry-50:8-140,Sieg/652,Niederlage/723
+1300599,Niederlage/954,Sieg/859,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,300,/Gold-Infantry@35:7>3:11-- Gold-Infantry@37:6>3:11-- Gold-Infantry@42:8>3:11--,221,23:9>25:8 24:8>23:9/23:9>24:8 24:8>24:9,209,Infantry@27:9>25:8-Infantry/Infantry@36:10>36:8-Infantry,209,Blue-Infantry-25:8-128 Gold-Infantry-36:8-59/Blue-Infantry-25:8-140 Gold-Infantry-36:8-47,Sieg/859,Niederlage/954
+1300618,Niederlage/1158,Sieg/1311,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,384,Gold-Pioneer@59:9>71:13---1/Gold-Pioneer@59:9>36:7--0,221,23:9>25:8 24:8>23:9/23:9>24:8 24:8>24:9,225,/Infantry@41:10>41:13-Wire Pioneer@22:7>22:9-Infantry,223,/Gold-Infantry-23:9-7,Sieg/1311,Niederlage/1318
+1300619,Niederlage/824,Niederlage/827,,,,,,,,,,,,,,
+1300638,Sieg/775,Sieg/837,,,,,,,,,,,,,,
+1300639,Niederlage/936,Sieg/594,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,360,Blue-Medic@6:7>---/,221,23:9>24:8 24:8>22:8/23:9>23:7 24:8>23:9,224,Infantry@20:8>22:9-Infantry/,223,Blue-Infantry-25:8-100 Gold-Infantry-23:9-9/Blue-Infantry-25:8-128,Sieg/594,Niederlage/936
+1300658,Sieg/831,Sieg/1155,,,,,,,,,,,,,,
+1300659,Niederlage/896,Sieg/771,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,452,Gold-Pioneer@71:13>44:19--1/,221,23:9>24:8 24:8>24:10/23:9>25:9 24:8>23:9,225,Infantry@22:9>22:7-Pioneer Pioneer@22:7>22:9-Infantry/,223,Blue-Infantry-25:8-100 Gold-Infantry-23:9-37/Blue-Infantry-25:8-128 Gold-Infantry-23:9-9,Sieg/771,Niederlage/896
+1300678,Sieg/554,Sieg/554,,,,,,,,,,,,,,
+1300679,Niederlage/867,Sieg/892,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,244,Blue-Infantry@26:8>73:13--/Blue-Infantry@25:8>73:13--,193,32:8>32:9 32:9>33:8/32:8>33:9 32:9>32:8,221,/Infantry@24:8>23:9-Infantry,195,Gold-Infantry-32:9-84/Gold-Infantry-32:9-112,Sieg/892,Niederlage/867
+1300698,Sieg/563,Sieg/547,,,,,,,,,,,,,,
+1300699,Sieg/636,Sieg/636,,,,,,,,,,,,,,
+1300718,Niederlage/749,Niederlage/749,,,,,,,,,,,,,,
+1300719,Sieg/891,Sieg/895,,,,,,,,,,,,,,
+1300738,Niederlage/825,Niederlage/945,,,,,,,,,,,,,,
+1300739,Sieg/1185,Sieg/1185,,,,,,,,,,,,,,
+1300758,Sieg/951,Sieg/623,,,,,,,,,,,,,,
+1300759,Niederlage/907,Niederlage/907,,,,,,,,,,,,,,
+1300778,Niederlage/907,Niederlage/846,,,,,,,,,,,,,,
+1300779,Sieg/861,Sieg/601,,,,,,,,,,,,,,
+1300798,Sieg/680,Niederlage/865,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,288,/Gold-Infantry@55:6>3:11-- Gold-Infantry@55:9>3:11-- Gold-Infantry@56:8>3:11--,263,36:10>38:10/,248,Infantry@31:9>31:8-Infantry/Infantry@37:10>37:7-Infantry,248,Gold-Infantry-31:8-25 Gold-Infantry-37:7-121/Gold-Infantry-31:8-37 Gold-Infantry-37:7-109,Niederlage/865,Sieg/680
+1300799,Niederlage/715,Niederlage/703,,,,,,,,,,,,,,
+1300818,Sieg/666,Sieg/598,,,,,,,,,,,,,,
+1300819,Sieg/759,Sieg/839,,,,,,,,,,,,,,
+1300838,Sieg/723,Niederlage/919,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,424,/Gold-Pioneer@71:14>44:19--1,279,37:6>36:8 37:8>37:6/37:6>37:8 37:8>36:5,311,Infantry@47:7>46:8-Infantry/,281,Blue-Infantry-38:8-116 Gold-Infantry-37:6-32/Blue-Infantry-38:8-88 Gold-Infantry-37:6-60,Niederlage/919,Sieg/723
+1300839,Sieg/923,Niederlage/741,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,292,Blue-Flame@6:8>73:13--/,241,47:8>45:8/,215,Infantry@39:8>42:8-Infantry/Infantry@42:8>39:8-Infantry,215,Blue-Infantry-39:8-112 Gold-Infantry-42:8-128/Blue-Infantry-39:8-100 Gold-Infantry-42:8-140,Niederlage/741,Sieg/923
+1300858,Niederlage/903,Niederlage/887,,,,,,,,,,,,,,
+1300859,Niederlage/911,Sieg/859,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,436,Blue-Sniper@6:7>73:13--/Blue-Sniper@6:8>73:13--,277,/37:7>37:8,267,Infantry@39:8>40:9-Infantry/Infantry@45:8>43:7-Infantry,267,Blue-Infantry-43:7-14 Gold-Infantry-40:9-68/Blue-Infantry-43:7-2 Gold-Infantry-40:9-80,Sieg/859,Niederlage/911
+1300878,Sieg/658,Niederlage/783,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,208,Gold-Infantry@35:7>3:11-- Gold-Pioneer@39:8>36:7--0 Gold-Sniper@35:7>34:7--0/Gold-Infantry@35:6>3:11--,207,35:7>36:8/,207,/Infantry@35:6>36:8-Infantry,207,Blue-Infantry-36:8-120 Gold-Infantry-35:7-112/Blue-Infantry-36:8-108 Gold-Infantry-35:6-112,Niederlage/689,Niederlage/742
+1300879,Sieg/1105,Sieg/546,,,,,,,,,,,,,,
+1300898,Niederlage/756,Sieg/911,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,208,Gold-Infantry@35:7>3:11-- Gold-Pioneer@39:8>36:7--0 Gold-Sniper@35:7>34:7--0/Gold-Infantry@35:6>3:11--,207,35:7>36:8/,207,/Infantry@35:6>36:8-Infantry,207,Blue-Infantry-36:8-128 Gold-Infantry-35:7-140/Blue-Infantry-36:8-116 Gold-Infantry-35:6-140,Niederlage/795,Sieg/911
+1300899,Sieg/648,Sieg/648,,,,,,,,,,,,,,
+1300918,Niederlage/780,Niederlage/780,,,,,,,,,,,,,,
+1300919,Niederlage/759,Niederlage/757,,,,,,,,,,,,,,
+1300938,Sieg/596,Niederlage/724,20,Blue-6:6#8 Gold-60:7#9/Blue-6:6#9 Gold-60:7#8,91,107,364,Gold-Infantry@50:8>3:11-- Gold-Infantry@54:5>3:11-- Gold-Infantry@54:7>3:11-- Gold-Infantry@56:9>3:11--/Gold-Infantry@51:8>3:11-- Gold-Infantry@52:5>3:11-- Gold-Infantry@54:9>3:11-- Gold-Infantry@57:10>3:11--,246,37:8>39:7 38:7>37:8/37:8>38:7 38:7>38:8,265,Infantry@38:8>35:8-Infantry/Pioneer@35:6>35:8-Infantry,248,Blue-Infantry-38:8-104 Gold-Infantry-38:7-116/Blue-Infantry-38:8-76 Gold-Infantry-38:7-88,Niederlage/724,Sieg/596
+1300939,Niederlage/755,Niederlage/801,,,,,,,,,,,,,,
+1300958,Sieg/632,Sieg/632,,,,,,,,,,,,,,
+1300959,Sieg/637,Sieg/634,,,,,,,,,,,,,,
+1300978,Sieg/768,Sieg/768,,,,,,,,,,,,,,
+1300979,Niederlage/799,Niederlage/799,,,,,,,,,,,,,,
+1300998,Niederlage/789,Niederlage/769,,,,,,,,,,,,,,
+1300999,Niederlage/965,Niederlage/714,,,,,,,,,,,,,,

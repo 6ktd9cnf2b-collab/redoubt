@@ -45,6 +45,13 @@ internal static class VerdunChecks
             Check(view.Platoons.Length==4 && view.Batteries.Single().Guns.Length==2,"Aufstellung");
             Check(view.Control.Count(s=>s==side)==(side==Side.Blue ? 5 : 2),"Ausgangslage");
             Check(view.Own.All(p=>map.Allows(side,p.Kind) && board.Open(p.Cell)),"Ausrüstung");
+            var duplicate=map.Create();
+            using (var profile=new SimulationProfile())
+            {
+                Check(duplicate.DirectPlatoon(side,3,Mission.Capture,zone:2)==null &&
+                    duplicate.DirectPlatoon(side,3,Mission.Capture,zone:2)==null &&
+                    profile.Paths.Calls==1,"Gleicher Zugauftrag prüft denselben Weg doppelt");
+            }
             foreach (var z in map.Zones)
             {
                 var route=board.Route(map.Base(side),z.Cell);

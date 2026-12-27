@@ -6,6 +6,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using Side = Redoubt.Side;
 
+public partial class Main
+{
+    internal Rect2 AttackStatus(int zone) => ObjectiveLabel(MapBadge(zone),ZoneStatus(zone));
+    internal (Cell Goal,int Delay,int Entry,bool Slow) AttackSettings => (attackTarget,startDelay,agendaIndex,slowLine);
+}
+
 public partial class Lobby
 {
     private async Task CheckAttack()
@@ -13,9 +19,14 @@ public partial class Lobby
         try
         {
             await Frame();
-            bool pictures=OS.GetCmdlineUserArgs().Contains("--bildtest");
+            var args=OS.GetCmdlineUserArgs();
+            bool pictures=args.Contains("--bildtest");
             Require(sounds.IsTest && DisplayServer.GetName()=="headless" &&
                 (!pictures || RenderingServer.GetRenderingDevice()!=null),"Fensterloser Angriffstest");
+            var size=args.Contains("--klein") ? new Vector2I(1024,640) : new Vector2I(1280,800);
+            GetWindow().Size=size;
+            await Frame();
+            Require(GetWindow().Size==size,"Fenstergröße im Angriffstest");
             async Task Picture(string name)
             {
                 if (!pictures) return;
@@ -70,6 +81,11 @@ public partial class Lobby
                     var warning=s.Danger(v,s.ScheduleFor(v),s.FirePreview(v,b,0,true));
                     Require(s.Planning && v.Own.Any(v.OwnBlastRisk) && Main.FireNotice(warning).Contains("im Flug"),
                         $"F6 · {army} · Schritt {v.Tick} · {warning}");
+                    var label=active.AttackStatus(1);
+                    Require(active.FieldArea.Encloses(label) && !active.AttackBox.Intersects(label) &&
+                        active.FieldArea.HasPoint(active.Screen(b)) && !active.AttackBox.HasPoint(active.Screen(b)) &&
+                        active.Fonts.Interface.GetStringSize(Main.FireNotice(warning),fontSize:13).X<=329,
+                        $"F6 verdeckt B oder Warnung · {army} · {size} · {label} · {active.AttackBox}");
                 }
                 foreach (int number in new[]{1,2})
                 {
@@ -111,9 +127,13 @@ public partial class Lobby
                 Click(free,shift:true);
                 Click(free,shift:true,twice:true);
                 Require(s.DraftCount==0,"Umschalt-Doppelklick wählt nur das Planziel");
+                var target=active.AttackSettings.Goal;
                 Press(Key.F6);
                 Press(Key.M);
                 Press(Key.F6);
+                Require(active.AttackSettings.Goal==target,"Freies Ziel beim Einblenden verloren");
+                Click(active.Screen(b),shift:true);
+                Require(active.AttackSettings.Goal==b,"Ziel B auf der Karte wählen");
                 PointOrder(free);
                 Require(active.PointerOrder!=null,"F6 beendet die vorherige Zielwahl");
                 await Picture("Plan");
@@ -124,6 +144,15 @@ public partial class Lobby
                 Tap(309,110);
                 Tap(53,155);
                 Require(s.Agenda is [{Sheltered:true},{Rolling:true},{Number:2}],"Drei Zeitaufträge");
+                var planned=s.Agenda.ToArray();
+                var settings=active.AttackSettings;
+                Press(Key.F6);
+                await Frame();
+                Require(s.Planning && s.Agenda.SequenceEqual(planned),"F6 schließt nur das Planfenster");
+                Press(Key.F6);
+                await Frame();
+                Require(s.Planning && s.Agenda.SequenceEqual(planned) && active.AttackSettings==settings,
+                    "F6 behält Ziel, Startzeit, Reihenfolge und Empfänger");
                 await Picture("Befehle");
                 Tap(309,110);
                 Tap(55,389);

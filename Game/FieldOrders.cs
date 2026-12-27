@@ -180,6 +180,7 @@ public partial class Main
     {
         if (!session.BeginPlan()) return;
         appendDraft=false;
+        ResetAttack();
         ShowActions();
         Notify("Zeit angehalten · Rechtsklick plant, Umschalt hängt an");
     }

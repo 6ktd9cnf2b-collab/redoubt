@@ -20,7 +20,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Übungsaufstellung und Seitenwechsel | [Practice.cs](../Core/Practice.cs), [Session.cs](../Core/Session.cs), [Main.cs](../Game/Main.cs) | [Practice.cs](../Checks/Practice.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
 | Feuerwalze in der freien Übung | [RollingFire.cs](../Core/RollingFire.cs), [Suppression.cs](../Core/Suppression.cs), [RollingPanel.cs](../Game/RollingPanel.cs) | [Spielkern](../Checks/RollingFire.cs), [Bedienung](../Game/RollingCheck.cs) |
 | [Freie Regeln](Spielhandbuch.md#freie-regeln) | [Standorte](../Core/RuleSites.cs), [Zeitablauf](../Core/Pozieres.cs), [Häuser](../Core/Facilities.cs), [MG](../Core/MachineGuns.cs), [Pioniere](../Core/Passages.cs), [KI](../Core/PozieresPlanner.cs) | [Karten und Spielweisen](../Checks/VariantChecks.cs), [Pozières](../Checks/Pozieres.cs), [Vergleich](../Checks/PozieresComparison.cs), [Metal](../Game/PozieresCheck.cs) |
-| Angriffsplan, Wege und Zeitaufträge | [MarchRoutes](../Core/MarchRoutes.cs), [TimedOrders](../Core/TimedOrders.cs), [Formation](../Core/Formation.cs), [AttackPanel](../Game/AttackPanel.cs) | [Zeitaufträge](../Checks/TimedOrders.cs), [Bedienung](../Game/AttackCheck.cs) |
+| Angriffsplan, Wege und Zeitaufträge | [MarchRoutes](../Core/MarchRoutes.cs), [TimedOrders](../Core/TimedOrders.cs), [Formation](../Core/Formation.cs), [AttackPanel](../Game/AttackPanel.cs), [Zielbeschriftung](../Game/Objectives.cs) | [Zeitaufträge](../Checks/TimedOrders.cs), [Bedienung](../Game/AttackCheck.cs) |
 | Reserve, Zwischenziele und Zuggeschichte | [Coordinated](../Core/Coordinated.cs), [FieldLog](../Core/FieldLog.cs), [SerreJournal](../Core/SerreJournal.cs), [Gefechtsbericht](../Game/Journal.cs), [FieldHistory](../Game/FieldHistory.cs) | [Serre](../Checks/AttackChecks.cs), [Zugbuch](../Checks/SerreJournal.cs), [Folgeaufstellung](../Game/JournalCheck.cs), [Verdun](../Checks/VerdunReserve.cs) |
 | Taktische Vergleiche | [Angriffsvarianten](../Checks/AttackSeries.cs), [Kampagne](../Checks/SerreBalance.cs), [Verdun](../Checks/VerdunReserve.cs) | [Paarvergleich](../Checks/vielfalt.py), [Messreihen](Angriff/Vielfalt.md) |
 | Wege und Versorgung in Serre | [Hollow.cs](../Core/Hollow.cs), [Connection.cs](../Core/Connection.cs), [DrillPanel.cs](../Game/DrillPanel.cs) | [Mulde](../Checks/HollowChecks.cs), [Verbindung](../Checks/ConnectionChecks.cs), [Bedienung](../Game/DrillCheck.cs) |
@@ -38,7 +38,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Waffenfabrik, Flugplatz und Baulinien | [Training.cs](../Core/Training.cs), [GunMovement.cs](../Core/GunMovement.cs), [Flight.cs](../Core/Flight.cs), [Construction.cs](../Core/Construction.cs) | [Produktion](../Checks/Production.cs), [Flugplätze](../Checks/Airfields.cs), [Ausfahrten](../Game/AirCheck.cs) |
 | Ausbildung in der Kaserne | [Training.cs](../Core/Training.cs), [TrainingPanel.cs](../Game/TrainingPanel.cs) | [Posting.cs](../Checks/Posting.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
 | Belastungstest an der Front | [FrontDeployment.cs](../Checks/FrontDeployment.cs), [FrontCheck.cs](../Game/FrontCheck.cs) | [Posting.cs](../Checks/Posting.cs), `--benchmark --front --vergleich` |
-| Computergegner | [BattlePlanner.cs](../Core/BattlePlanner.cs), [Eröffnungen](../Core/Opening.cs), [Lagebeurteilung](../Core/FieldPlanner.cs), [Strategy.cs](../Core/Strategy.cs), [Hinterhalt](../Core/AmbushPlanner.cs) | [Eröffnungen](../Checks/OpeningChecks.cs), [Gegenangriffe](../Checks/FieldPlannerChecks.cs), [Partieserie](../Checks/OpeningSeries.cs), [Balance](../Checks/balance.py), [Siegquoten](../Checks/eroeffnungen.py), [League.cs](../Checks/League.cs), [Control.cs](../Checks/Control.cs), [Hinterhalt](../Checks/AmbushPlanner.cs) |
+| Computergegner | [BattlePlanner.cs](../Core/BattlePlanner.cs), [Eröffnungen](../Core/Opening.cs), [Lagebeurteilung](../Core/FieldPlanner.cs), [Strategy.cs](../Core/Strategy.cs), [Hinterhalt](../Core/AmbushPlanner.cs) | [Eröffnungen](../Checks/OpeningChecks.cs), [Planungsreihenfolge](../Checks/OrderProbe.cs), [Gegenangriffe](../Checks/FieldPlannerChecks.cs), [Partieserie](../Checks/OpeningSeries.cs), [Balance](../Checks/balance.py), [Siegquoten](../Checks/eroeffnungen.py), [League.cs](../Checks/League.cs), [Control.cs](../Checks/Control.cs), [Hinterhalt](../Checks/AmbushPlanner.cs) |
 | Zielwahl und [lokales KI-Training](KI-Training.md) | [TargetChoice.cs](../Core/TargetChoice.cs), [SelfPlay.cs](../Checks/SelfPlay.cs), [Trainer](../Training/run.py) | [Zielwahl](../Checks/TargetChecks.cs), [Serien und Wiederaufnahme](../Training/test_series.py) |
 | [48 Eingaben für die Zielwahl](KI-Training.md#eingabeschema-3) und Netzgrößen | [Merkmale](../Core/TargetChoice.cs), [Training](../Training/study.py), [Größenvergleich](../Training/targets.py), [Metal](../Inference/MetalNetwork.cs) | [Sicht und Reichweiten](../Checks/TargetChecks.cs), [Vergleich](../Training/test_study.py), [CPU und Metal](../InferenceChecks/Program.cs) |
 | [Lernziele und gemischte Trainingslagen](KI-Training.md#rollenspezifische-lernziele-und-gemischte-szenarien) | [Eröffnung](../Checks/League.cs), [Varianten und Zähler](../Checks/SelfPlay.cs), [Paarung](../Training/series.py), [Lernziele](../Training/study.py) | [Eingaben](../Checks/TargetChecks.cs), [Rollenziele und Vergleich](../Training/test_study.py) |
@@ -49,7 +49,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | F2, Zielanzeigen, Punktestand | [AutonomyPanel.cs](../Game/AutonomyPanel.cs), [Objectives.cs](../Game/Objectives.cs), [Hud.cs](../Game/Hud.cs) | [AutonomyCheck.cs](../Game/AutonomyCheck.cs) |
 | Gesamtansicht in Verdun | [FieldViewport.cs](../Game/FieldViewport.cs), [Overview.cs](../Game/Overview.cs), [Overview.gdshader](../Game/Overview.gdshader) | [Bildvergleich](../Game/FieldViewportCheck.cs), [Frontmessung](../Game/FrontCheck.cs), [Abnahme](Abnahme.md#verdun-in-der-gesamtansicht) |
 | Adaptive 3D-Auflösung und Schwenks | [FieldQuality.cs](../Game/FieldQuality.cs), [GroundRelief.cs](../Game/GroundRelief.cs), [Landscape.cs](../Game/Landscape.cs) | [Qualitätsprüfung](../Game/QualityCheck.cs), [Serre und Verdun](Abnahme.md#kamerafahrt-und-bildqualität) |
-| Bildzeiten und späte Verdun-Partie | [Main.cs](../Game/Main.cs), [FrontTrace.cs](../Game/FrontTrace.cs), [VerdunLoad.cs](../Checks/VerdunLoad.cs) | [Messreihe](../Checks/verdun_frames.py), [Nahsicht](Abnahme.md#nahsicht-in-verdun), [Dauerläufe](Spielreview/Verdun.md), `--rundfahrt`, `--spaetlast`, `--dauerlauf`, `--verdun-schritte` |
+| Bildzeiten und späte Verdun-Partie | [Main.cs](../Game/Main.cs), [FrontTrace.cs](../Game/FrontTrace.cs), [VerdunLoad.cs](../Checks/VerdunLoad.cs), [Wegsuche](../Core/Board.cs) | [Messreihe](../Checks/verdun_frames.py), [Nahsicht](Abnahme.md#nahsicht-in-verdun), [Dauerläufe](Spielreview/Verdun.md), [Wege nach Fleury](Spielreview/Wege.md), `--rundfahrt`, `--spaetlast`, `--dauerlauf`, `--verdun-schritte` |
 | [Beschussfolgen](Beschuss.md) | [Scars.cs](../Game/Scars.cs), [GroundEffects.cs](../Game/GroundEffects.cs), [Explosions.cs](../Game/Explosions.cs), [Trenchwork.cs](../Game/Trenchwork.cs), [Remnants.cs](../Game/Remnants.cs), [aftermath.py](../art/aftermath.py), [forts.py](../art/forts.py) | [Serre](../Checks/DamageDrill.cs), [Spuren und Last](../Game/DamageCheck.cs), [Gegenproben](../Game/DamageSitesCheck.cs), [Messreihen](../Checks/verdun_frames.py), `--beschussfolge` |
 | [Truppbewegungen in Serre](Trupps.md) | [SquadMotion.cs](../Game/SquadMotion.cs), [Troops.cs](../Game/Troops.cs), [Uniform.gdshader](../Game/Uniform.gdshader), [drill.py](../art/drill.py) | [Befehle](../Checks/SquadDrill.cs), [Regeln](../Checks/SquadChecks.cs), [Bildfolgen](../Game/SquadCheck.cs), `--hangtest --truppfolge` |
 | [Kartenprofile und Abnahme](Landkarten.md) | [Scenery.cs](../Core/Scenery.cs), [Landscapes.cs](../Core/Landscapes.cs), [Fields.cs](../Game/Fields.cs) | [LandscapeChecks.cs](../Checks/LandscapeChecks.cs), [LandscapeCheck.cs](../Game/LandscapeCheck.cs) |
@@ -444,11 +444,21 @@ Bei der Suche nach dem nächsten von mehreren Posten verwendet
 gerade und 28 für diagonale Schritte genügt pro Schrittart eine Warteschlange.
 Bei gleichen Gesamtkosten kam der diagonale Schritt vom günstigeren
 Vorgänger und damit zuerst in die Warteschlange. Diese Reihenfolge
-entscheidet auch über gleich weit entfernte Feuerstellungen. Für
-variable Geländekosten und A* bleibt die gemeinsame Prioritätswarteschlange.
-`--zielwahl` vergleicht die Wege beider Verfahren bei proportionalen
-Schrittpreisen. Der [Trainingsvergleich](KI-Training.md#durchsatz-auf-dem-m2-pro)
+entscheidet auch über gleich weit entfernte Feuerstellungen.
+Bei variablen Geländekosten ohne Zusatzstrafe fasst die Suche gleiche
+Prioritäten unter 4096 zusammen. Bei A* gehört die geschätzte Reststrecke
+zur Priorität. Innerhalb einer Gruppe entscheiden Linienabstand und
+Einfügereihenfolge. Höhere Werte bleiben in der allgemeinen Warteschlange.
+`--zielwahl` vergleicht die vollständigen Wege auch über diese Grenze hinweg.
+Der [Trainingsvergleich](KI-Training.md#durchsatz-auf-dem-m2-pro)
 prüft auch vollständige Partien.
+
+In Verdun können Stab und Zugführung einen Anmarsch wiederverwenden.
+[`PlanningRoutes`](../Core/Strategy.cs) vergleicht Seite, Brett, feste
+Hindernisse und Breschen. Startfeld, Ziel, Reichweite und Hausausgang
+gehören zum einzelnen Weg. Ein Umweg unter Feindkontakt bleibt eine
+eigene Suche. Ist schon das Ziel bedroht, gibt es keinen durchgehend
+sicheren Weg dorthin. Die Bewegung prüft weiterhin den nächsten Schritt.
 
 `TrenchRoute` nutzt die sichtbaren Kontakte der eigenen Seite. Steht ein
 Gegner direkt im Weg, reicht der Marschweg zunächst nur bis vor dessen
@@ -1278,6 +1288,12 @@ Für die [vollständige Reihe](Angriff/Vielfalt.md) prüft
 späten Verdun-Befehle. Spielstände liegen je Revision getrennt.
 Der Export spielt mit `--headless -- --zugbuchtest --angriffsplan`
 beide Seiten über die Bedienoberfläche bis zur Folgeaufstellung.
+Prüfe einmal bei 1280 × 800 und mit zusätzlichem `--klein` bei 1024 × 640.
+Beim Aus- und Einblenden mit F6 bleiben Ziel und Startzeit der laufenden
+Pause erhalten. [HudLayers](../Game/HudLayers.cs) berücksichtigt das
+Planfenster auch bei ruhender Kamera. Die Bildprobe zeigt B und die
+Warnung vor eigenen Geschossen [vor dem Feuerstopp](Spielreview/Serre-F6-Blau.png)
+und [danach](Spielreview/Serre-F6-Gold.png).
 
 ## Zugbuch und Bildvergleich in Serre
 

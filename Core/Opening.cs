@@ -87,7 +87,7 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
                     (Side.Blue,Difficulty.Normal)=>roll<65 ? new(a,0,Flames:6) : new(home,12),
                     (Side.Blue,Difficulty.Schwer)=>new(new(3,16),12,ImmediateAttack:true),
                     (Side.Gold,Difficulty.Leicht)=>roll<30 ? new(b,0,Flames:6) : new(b,0,Flames:6,Priority:supportA),
-                    (Side.Gold,Difficulty.Normal)=>roll<60 ? new(a,4,Flames:2) : new(home,12,ImmediateAttack:true),
+                    (Side.Gold,Difficulty.Normal)=>roll<30 ? new(home,0,Flames:6) : new(b,12),
                     _=>roll<18 ? new(a,0,Flames:6,Priority:supportA) : new(home,12,ImmediateAttack:true)
                 };
 

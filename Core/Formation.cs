@@ -80,13 +80,19 @@ public sealed partial class Battle
         if (PointError(view,goal) is string error) return error;
         if (task==Mission.Patrol && (end is not Cell turn || PatrolPath(view,goal,turn)==null))
             return "Kein begehbarer Hin- und Rückweg";
-        if (board.Route(guide.Cell,goal,FixedSites(view),breaches,leaveHouse:guide.Garrisoned)==null)
+        if (GuideRoute(view,guide,goal,FixedSites(view))==null)
             return "Ziel unerreichbar";
         // The guide carries the destination. Followers receive their own stations.
         ApplyCommand(side,[id],null);
         groups[number] = groups[number] with { Order=new(task,goal,end,zone ?? -1), Decision=null };
         return null;
     }
+
+    // The staff and formation can share the same approach in Verdun. A
+    // detour around a contact always needs its own clearance check.
+    private Cell[]? GuideRoute(BattleView view,Piece guide,Cell goal,HashSet<Cell> sites)
+        => Map.IsVerdun ? PlanFor(view.Side).Approach(view,guide,goal,sites) :
+            board.Route(guide.Cell,goal,sites,breaches,leaveHouse:guide.Garrisoned);
 
     // Compare the formation immediately around the manoeuvre. Orders between
     // ticks and casualties in ResolveCombat must not count as reunions.
@@ -278,8 +284,9 @@ public sealed partial class Battle
                 if (guide.DefenceHouse && destination==centre) destination = order?.Goal;
                 if (destination is Cell march && march!=centre && !march.Within(centre,1))
                 {
-                    var route = OnCourse(view,current,guide,march) ?? board.Route(centre,march,FixedSites(view),breaches,leaveHouse:guide.Garrisoned,
-                        allowed:passing==null ? null : passing.Clear);
+                    var route = OnCourse(view,current,guide,march) ?? (passing==null
+                        ? GuideRoute(view,guide,march,FixedSites(view))
+                        : board.Route(centre,march,FixedSites(view),breaches,leaveHouse:guide.Garrisoned,allowed:passing.Clear));
                     if (route is { Length:>0 }) centre = route[Math.Min(1,route.Length-1)];
                 }
                 // Support the scoring squad from the objective when an

@@ -1322,7 +1322,8 @@ In gewerteten Übungen zählt die Planung als Hilfe.
 
 **F6** öffnet im Einzelspiel direkt den [Angriffsplan](#angriffsplan-in-serre).
 Klicke in der Planungsleiste auf **Plan F6**, um das Fenster ein- oder
-auszublenden. Wähle einen vollständigen Zug für den Wegvergleich oder
+auszublenden. In derselben Pause bleiben dabei Ziel, Startzeit und
+vorgemerkte Befehle erhalten. Wähle einen vollständigen Zug für den Wegvergleich oder
 eine Batterie für einen Feuerstoß. Je nach Gelände und bekannter Gefahr
 gibt es nur einen sinnvollen Weg. **Umschalt + Linksklick** setzt bei
 geöffnetem Fenster ein beliebiges Ziel. Die Walze gibt es in den dafür

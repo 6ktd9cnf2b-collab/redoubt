@@ -186,7 +186,8 @@ public sealed partial class Battle
         bool Known(Piece t) => t.Id!=group.ReleasedEnemy && InReachOfMarch(t,guide.Cell);
         if (!threats.Any(Known)) return Recall(group);
         var sites=FixedSites(view);
-        var direct=board.Route(guide.Cell,goal,sites,view.Breaches);
+        var direct=guide.Garrisoned ? board.Route(guide.Cell,goal,sites,view.Breaches) :
+            GuideRoute(view,guide,goal,sites);
         bool Ahead(Piece t) => direct!=null && ThreatensRoute(t,direct) ||
             detour!=null && ThreatensRoute(t,detour);
         var main=members.Where(p=>group.Returning?.Includes(p)!=true &&
@@ -232,6 +233,8 @@ public sealed partial class Battle
             return group with { Decision=new(situation,new(MarchAction.Advance,0),null,"Weg frei") };
         if (Tick<group.ResumeAt) return Stay("Zug bleibt zusammen");
 
+        // The last step of a safe route must pass the same test as every other step.
+        if (!Clear(goal)) return Stay("Kein sicherer Weg");
         sites.UnionWith(view.Contacts.Where(p=>!p.Kind.Mobile()).OccupiedCells());
         var path=board.Route(guide.Cell,goal,sites,view.Breaches,allowed:Clear);
         if (path is not { Length:>0 }) return Stay("Kein sicherer Weg");
