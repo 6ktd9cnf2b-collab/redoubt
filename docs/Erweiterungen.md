@@ -11,7 +11,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 
 | Aufgabe | Einstieg | Gegenprobe |
 | --- | --- | --- |
-| Gesamtbewertung und nächste Verbesserungen | [Skill `redoubt-game-review`](../skills/redoubt-game-review/SKILL.md) | [Aktuelles Spielreview](Spielreview/Folgepruefung.md) · [Erste Prüfung](Spielreview.md) · [Freiwillige Spielproben](Spieltest.md) |
+| Gesamtbewertung und nächste Verbesserungen | [Skill `redoubt-game-review`](../skills/redoubt-game-review/SKILL.md) | [Aktuelles Spielreview](Spielreview/Nachpruefung.md) · [Zweite Prüfung](Spielreview/Folgepruefung.md) · [Erste Prüfung](Spielreview.md) · [Freiwillige Spielproben](Spieltest.md) |
 | macOS-Export | [Exportprofile](../Game/export_presets.cfg), [lokaler Build](../build.py), [Metal-Bibliothek](../Inference/Inference.csproj) | [Prüfen auf macOS](#prüfen-auf-macos) |
 | Simulationsschritt und Bewegung | [Battle.cs](../Core/Battle.cs), [Movement.cs](../Core/Movement.cs), [Session.cs](../Core/Session.cs) | [Scenarios.cs](../Checks/Scenarios.cs), [Traffic.cs](../Checks/Traffic.cs) |
 | Sicht, Zielwahl und Gefechte | [Observation.cs](../Core/Observation.cs), [Combat.cs](../Core/Combat.cs) | [Combat.cs](../Checks/Combat.cs), [Pozieres.cs](../Checks/Pozieres.cs) |

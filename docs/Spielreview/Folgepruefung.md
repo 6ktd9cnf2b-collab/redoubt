@@ -1,5 +1,8 @@
 # Redoubt · Spielreview vom 27. Dezember 2026
 
+Die [dritte Prüfung](Nachpruefung.md) zeigt die Wirkung der vier
+Empfehlungen und prüft zusätzlich Eröffnungspaare und Feuerzeiten.
+
 **Als Nächstes die Schwierigkeit je Spielseite prüfen.** Wer in
 Beaumont-Hamel das HQ-Gefecht mit MG-Sektoren und schwachem Wetter
 spielt, könnte je nach Seite einen sehr unterschiedlichen Sprung
