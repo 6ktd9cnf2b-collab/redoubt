@@ -54,7 +54,8 @@ internal sealed partial class Landscape
     private static readonly Bowl[] Bowls = [new(0),new(1),new(2),new(3),new(4)];
     private readonly Dictionary<Cell,Crater> craters = [];
     private readonly List<(string Prefix, Mesh[] Meshes, List<MultiMesh> Batches)> scenery = [];
-    private int sceneryLevel, landmarkLevel;
+    private readonly int[] sceneryLevels=new int[map.IsVerdun ? FigureMesh.ZoomGroups : 1];
+    private readonly int[] landmarkLevels=new int[map.IsVerdun ? FigureMesh.ZoomGroups : 1];
     private int firstRim;
     private Node3D? localRims, distantRims;
     private ShaderMaterial? rimClay;
@@ -154,7 +155,7 @@ internal sealed partial class Landscape
             {
                 var (_,meshes,batches)=scenery[firstRim+crater.Style];
                 batch=new MultiMesh { TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
-                    Mesh=meshes[sceneryLevel],InstanceCount=64,VisibleInstanceCount=0 };
+                    Mesh=meshes[sceneryLevels[batches.Count%sceneryLevels.Length]],InstanceCount=64,VisibleInstanceCount=0 };
                 newRims.AddChild(new MultiMeshInstance3D { Multimesh=batch, ExtraCullMargin=.52f });
                 batches.Add(batch);
                 shellRims[key]=batch;
@@ -281,21 +282,29 @@ internal sealed partial class Landscape
             distantRims.Visible=span>=60 && fade<1;
             newRims.Visible=fade<1;
         }
-        int level = (int)FigureMesh.Detail(span);
+        for (int group=0;group<sceneryLevels.Length;group++)
+            DetailGroup(FigureMesh.GroupSpan(span,group),group);
+    }
+
+    private void DetailGroup(float span,int group)
+    {
+        int level=(int)FigureMesh.Detail(span);
         int large=(int)FigureMesh.LandmarkDetail(span);
-        if (level==sceneryLevel && large==landmarkLevel) return;
+        if (level==sceneryLevels[group] && large==landmarkLevels[group]) return;
         ulong begin=TraceChanges ? FrontClock.Now : 0;
         foreach (var (prefix,meshes,batches) in scenery)
         {
             bool important=Landmark(prefix);
-            if (important ? large==landmarkLevel : level==sceneryLevel) continue;
-            foreach (var batch in batches) batch.Mesh=meshes[important ? large : level];
+            if (important ? large==landmarkLevels[group] : level==sceneryLevels[group]) continue;
+            var mesh=meshes[important ? large : level];
+            for (int index=group;index<batches.Count;index+=sceneryLevels.Length)
+                batches[index].Mesh=mesh;
         }
-        if (large!=landmarkLevel)
+        if (group==0 && large!=landmarkLevels[0])
             foreach (var shelter in shelters.Values)
-                shelter.Mesh = doorways[large];
-        sceneryLevel = level;
-        landmarkLevel = large;
+                shelter.Mesh=doorways[large];
+        sceneryLevels[group]=level;
+        landmarkLevels[group]=large;
         if (begin!=0) ChangeCpu+=FrontClock.Now-begin;
     }
 }

@@ -331,7 +331,8 @@ public partial class Main
             if (carriers==units.Length)
             {
                 title=carriers==1 ? "Lasttrupp" : "Lasttrupps";
-                detail="Unbewaffnet";
+                detail=carriers==1 && view.Column?.TryGetValue(units[0].Id,out var goal)==true
+                    ? $"Unbewaffnet → {goal}" : "Unbewaffnet";
             }
             else if (carriers>0)
                 detail=$"{carriers} mit Last";

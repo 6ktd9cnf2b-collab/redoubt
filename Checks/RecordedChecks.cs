@@ -69,7 +69,7 @@ internal static class RecordedChecks
         var goal=game.View.Map.Zones[0].Cell;
         game.Send(Edit.Append,new(PlayerAction.Order,(int)OrderKind.Advance,Units:ids,Point:goal));
         var data=game.SaveGame();
-        foreach (int rules in new[]{3,4,5,6,7,8})
+        foreach (int rules in new[]{3,4,5,6,7,8,9})
         {
             var run=RecordedBattle.Load(WithRules(data,rules));
             run.Step();
@@ -101,6 +101,24 @@ internal static class RecordedChecks
         }
     }
 
+    private static void UndoBlockedSupply(Side side)
+    {
+        var current=new RecordedBattle(RecordedBattle.Site.Verdun,side,Difficulty.Normal,244);
+        var previous=RecordedBattle.Load(WithRules(current.SaveGame(),8));
+        foreach (var run in new[]{current,previous})
+        {
+            int blocked=run.View.FrontReport!.Sectors.First(s=>!s.Alternative).Zone;
+            run.Send(Edit.BeginPlan);
+            run.Send(Edit.Command,new(PlayerAction.SupportSector,3));
+            var error=run.Send(Edit.Command,new(PlayerAction.Divert,blocked));
+            run.Send(Edit.Undo);
+            run.Send(Edit.Apply);
+            if ((run.View.FrontReport!.Focus==3)!=(run==previous) || (error==null)!=(run==previous))
+                throw new Exception("Abgelehnte Umleitung beim Rückgängigmachen");
+            Equal(run,RecordedBattle.Load(run.SaveGame()));
+        }
+    }
+
     private static void Invalid(byte[] data)
     {
         try { RecordedBattle.Load(data); }
@@ -115,6 +133,7 @@ internal static class RecordedChecks
         {
             SharedRoute(side);
             UndoBlockedMarch(side);
+            UndoBlockedSupply(side);
             MarchFromPosts(side);
             var original=new RecordedBattle(RecordedBattle.Site.Verdun,side,Difficulty.Normal,236);
             var view=original.View;
@@ -167,7 +186,7 @@ internal static class RecordedChecks
             }
             Equal(original,copy);
             byte[] data=original.SaveGame();
-            CheckRules(data,8,3);
+            CheckRules(data,9,3);
             Invalid(data[..^1]);
             data[^2]^=1;
             Invalid(data);

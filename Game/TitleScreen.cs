@@ -9,7 +9,7 @@ internal sealed record MenuItem(string Text, Action? Select=null, string Note=""
 
 internal sealed record MenuPage(TitleScreen.Motif Picture, MenuItem[] Rows, MenuItem[] Footer,
     string Heading="", string Subtitle="", string Series="", string Unit="", string Order="",
-    MenuItem? Start=null, MenuItem[]? Navigation=null, Redoubt.Side Army=Redoubt.Side.Blue);
+    MenuItem? Start=null, MenuItem[]? Navigation=null, Redoubt.Side Army=Redoubt.Side.Blue, string History="");
 
 internal partial class TitleScreen : TextureRect
 {
@@ -271,7 +271,12 @@ internal partial class TitleScreen : TextureRect
             Rule(56,486,Row(i).End.Y,new("fff0d359"));
         }
         Text(roman,page.Unit,56,511,23,brass,428,false);
-        print.DrawMultilineString(roman,new(56,545),page.Order,HorizontalAlignment.Left,430,22,3,ivory);
+        if (page.History.Length>0)
+        {
+            print.DrawMultilineString(roman,new(56,541),page.Order,HorizontalAlignment.Left,430,21,2,ivory);
+            Text(roman,page.History,56,596,19,brass,430,false);
+        }
+        else print.DrawMultilineString(roman,new(56,545),page.Order,HorizontalAlignment.Left,430,22,3,ivory);
         var p=Row(StartIndex).GetCenter();
         print.DrawTextureRect(poppy,new(55,p.Y-20,40,40),false);
         Text(roman,page.Start!.Text+"  →",109,p.Y+11,36,selected==StartIndex ? brass : ivory,370,false);

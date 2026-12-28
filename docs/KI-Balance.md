@@ -2,6 +2,94 @@
 
 ## Beaumont-Hamel bei schwachem Wetter
 
+Im HQ-Gefecht mit MG-Sektoren und schwachem Wetter erkennt Gold auf
+Normal den direkten Vorstoß durch die Lücke zwischen A und B früher.
+In [600 Partien gegen Blau auf Schwer](Spielreview/HQWache-Fest.csv)
+stand jedes Mal vor dem ersten Schaden am HQ mindestens ein
+einsatzbereiter Wachtrupp innerhalb von vier Feldern um das Gebäude.
+Auf denselben Startwerten ohne diese Reaktion gelang das kein einziges Mal.
+In 558 Fällen kam sogar der erste Wachauftrag erst nach dem ersten Schaden.
+
+Die beiden [Eröffnungen](../Core/Opening.cs) von Gold reagieren in den
+ersten 40 Sekunden auf einen sichtbaren, einsatzbereiten Gegner mit
+Einnahmefähigkeit. Er muss mindestens bis zur Spalte von B vorgedrungen
+sein und sich im fünf Felder breiten Korridor vor dem HQ befinden.
+Kontakte im Umkreis von sechs Feldern um B zählen dafür nicht.
+Die [Verteidigung](../Core/Strategy.cs) besetzt mit freien Trupps bis zu
+zwei Wachplätze einschließlich bereits anwesender Kräfte. Der Rückweg
+dauert länger als der Sichtkontakt. Daher gilt der letzte beobachtete
+Durchbruch für 20 Sekunden. Eine unmittelbar gemeldete Bedrohung des HQ
+hat Vorrang. Startaufstellung, eigene Truppautonomie, klassische KI,
+Kampagnen, Grabengefechte und Duelle bleiben unverändert.
+
+### Gegenprobe mit zwei festen Eröffnungen
+
+| Gold auf Normal gegen den Vorstoß auf Schwer | Erster Startwert | Siege ohne frühe Wache | Siege mit früher Wache |
+| --- | ---: | ---: | ---: |
+| Zwölf Infanterietrupps | 3300018 | 0 / 300 | 112 / 300 |
+| Acht Infanterie- und vier Scharfschützentrupps | 3310018 | 27 / 300 | 36 / 300 |
+
+Auf den [Teststarts](../Checks/OpeningChecks.cs) 3100000 und 3100002
+sieht Gold den blauen Scharfschützentrupp in Schritt 124 bei (41,12).
+Er verschwindet und ist ab Schritt 133 bei (44,12) hinter der Spalte
+von B wieder sichtbar. Von den drei frei einsetzbaren Trupps gehen
+Infanterie und Scharfschützen zurück zum HQ. Der Flammenwerfertrupp
+setzt seinen Angriff fort.
+
+In den 600 Partien erfolgt der erste Wachauftrag in Schritt 135 statt
+215. Die Wache erreicht das HQ zwischen Schritt 219 und 227. Der erste
+Schaden tritt frühestens in Schritt 243 auf. Beide Eröffnungen
+erreichen das [vorgeschlagene Ziel](Spielreview/ViertePruefung.md#nächste-schritte)
+von mindestens 15 Siegen je 300 Versuchen. Es gab kein Remis. Beim
+gemischten Zug ist der Unterschied mit neun zusätzlichen Siegen gering.
+
+Auf Normal gegen Normal gewinnt Blau in den vier getrennten Paarungen
+151, 164, 67 und 53 von je 300 Partien. In der zweiten Paarung
+gab es ein Remis. Beide Seiten bleiben über dem Ziel von 10 % je Paarung.
+
+Bei [freier Auslosung](Spielreview/HQWache-Los.csv) gewinnt Gold auf
+Normal gegen Blau auf Schwer 75 von 300 Partien. Ohne die frühe Wache
+waren es auf denselben Starts 19. Schwer gewinnt gegen Normal als Blau
+225 und als Gold 243 Partien. Das ergibt 78 % über beide Seiten.
+Normal gewinnt gegen Leicht als Blau 214 und als Gold 285 Partien
+(83,2 % insgesamt). Auf Normal gegen Normal stehen 133 Siege von Blau
+und 167 von Gold. Gold auf Normal gewinnt gegen die klassische KI
+derselben Stufe alle 300 Partien. Diese Messungen gelten für die
+genannten Computergegner.
+
+### HQ-Wache nachprüfen
+
+Für die Auswahl liefen kleine Vergleiche ab 3100000 mit Resten 0 bis 15
+modulo 20. Blieb die Warnung 15 Sekunden gültig, traf die Wache in
+26 von 64 Partien vor dem ersten Schaden ein. Bei 20 Sekunden waren es alle 64,
+bei 25 Sekunden 60. Bei der Validierung ab 3200016 mit Resten 16 und
+17 gewann Gold gegen Schwer 41 und 14 von je 120 Partien. Beim ersten
+Plan gab es ein Remis. Die Schlussprüfung nutzt pro Paarung einen
+eigenen Block mit den Resten 18 und 19.
+
+Das erste Zeichen bezeichnet Blau, das zweite Gold. `s`, `n` und `l`
+bezeichnen Schwer, Normal und Leicht mit regulärem Los, `c` die klassische
+Planung auf Normal. `0` und `1` wählen auf Normal das Los 0 bzw. 99.
+Die letzten drei Spalten der CSV zählen bei Blau auf Schwer die Schritte
+bis zum ersten HQ-Schaden, Wachauftrag und Eintreffen einer Wache.
+Ein Schritt entspricht 0,25 Sekunden. −1 bedeutet fehlende Beobachtung.
+
+[HQWache.cs](Spielreview/HQWache.cs) in eine eigene Kopie von `Core`
+mit Projektdatei und `Network` legen. `--vorher` schaltet allein die
+frühe Reaktion aus. In dieser Kopie ausführen.
+
+```sh
+dotnet build Core.csproj -c Release -p:OutputType=Exe
+dotnet bin/Release/net10.0/Core.dll 3200016 120 s0 > Validierung-0.csv
+dotnet bin/Release/net10.0/Core.dll 3200016 120 s1 > Validierung-1.csv
+dotnet bin/Release/net10.0/Core.dll 3300018 300 s0,s1,00,01,10,11 > HQWache-Fest.csv
+dotnet bin/Release/net10.0/Core.dll 3300018 300 s0,s1 --vorher > Fest-Vorher.csv
+dotnet bin/Release/net10.0/Core.dll 3400018 300 sn,ns,nn,ln,cn,nl > HQWache-Los.csv
+dotnet bin/Release/net10.0/Core.dll 3400018 300 sn --vorher > Los-Vorher.csv
+```
+
+### Frühere Messungen vor der HQ-Wache
+
 Im HQ-Gefecht mit MG-Sektoren gewinnen auf Normal die beiden Seiten bei
 frei ausgelosten Eröffnungen 147 und 153 von 300 Partien ab 3000018.
 Bei [vier festen Paarungen](Spielreview/Gegenwehr.md) gewinnt die jeweils

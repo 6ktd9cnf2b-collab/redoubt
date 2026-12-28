@@ -434,7 +434,12 @@ internal sealed partial class Troops
                 ? view.Links(p.Side, p.Kind, p.Cell) : model.Links;
             var state = p.Kind.Mobile() ? Condition.Intact : Buildings.State(p.Health, p.Stats.Health);
             bool bayonet = view.BayonetActive(p);
-            var level=FixedFigures && p.Kind.GroundTroop() ? FigureMesh.Quality.Standard : detail;
+            var level=detail;
+            if (p.Kind.GroundTroop())
+            {
+                if (FixedFigures) level=FigureMesh.Quality.Standard;
+                else if (view.Map.IsVerdun) level=FigureMesh.Detail(FigureMesh.GroupSpan(zoom,p.Id%FigureMesh.ZoomGroups));
+            }
             if (model.Level != level || links != model.Links || model.Condition != state || model.Bayonet != bayonet ||
                 model.Packed != p.Packed || model.Carrier != p.Carrier)
             {

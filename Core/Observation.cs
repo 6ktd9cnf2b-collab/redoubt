@@ -2,6 +2,7 @@ namespace Redoubt;
 
 public partial record BattleView
 {
+    public IReadOnlyDictionary<int,ColumnGoal>? Column { get; init; }
     internal bool LegacyTrenches { get; init; }
 
     // A confirmed order replaces the piece even when reissued at the same target.
@@ -70,6 +71,7 @@ public sealed partial class Battle
             VerdunStatus=Map.IsVerdun ? Status(side) : null,
             FrontReport=fronts?[(int)side].Report,
             Assessment=fronts?[(int)side].Plan.Last,
+            Column=Campaign?.Mission.Exit!=null ? Campaign.VisibleColumn(side,side==Side.Blue ? own : contacts) : null,
             Whiteout=weather?.Storm(Tick)==true,
             Options=Options, Weather=conditions,
             Forecast=changeAt>Tick && changeAt-Tick<=5*TicksPerSecond ? nextConditions : null,

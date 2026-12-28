@@ -3,6 +3,8 @@ using System.Text.Json;
 
 namespace Redoubt;
 
+public enum JournalCondition { Healthy, WoundedReady, WoundedOut, Lost }
+
 // A number belongs to a fictional squad, never to a battle's
 // transient Piece.Id. Store only completed results. Rebuild the next roster
 // from that immutable checkpoint, even on a restart or after loading a save.
@@ -11,6 +13,9 @@ public sealed record JournalUnit(int Number,Kind Role,int Health,int Tours=0)
     public bool Lost => Health==0;
     public bool Wounded => !Lost && Health*2<Role.Info().Health;
     public bool Available => Health*4>=Role.Info().Health;
+    // Report the condition at the end of the tour, before Roster adds recovery.
+    public JournalCondition Condition => Lost ? JournalCondition.Lost :
+        !Available ? JournalCondition.WoundedOut : Wounded ? JournalCondition.WoundedReady : JournalCondition.Healthy;
     public bool Relief => Number>=20;
     public bool Replacement => Number>8;
     public string Mark => "T"+Number.ToString("00");

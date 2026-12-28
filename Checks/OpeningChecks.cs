@@ -33,6 +33,9 @@ internal static class OpeningChecks
                 OpeningPlan Plan(int roll) => OpeningPlan.Choose(map,side,level,options,roll:roll) ??
                     throw new Exception(line);
                 var plans=Enumerable.Range(0,100).Select(Plan).ToHashSet();
+                foreach (var plan in plans)
+                    Check(plan.GuardGap==(map==Somme.Beaumont && side==Side.Gold && level==Difficulty.Normal &&
+                        options==new MatchOptions(Sectors:true,Weather:Intensity.Low)),"Einsatzbereich der HQ-Wache · "+line);
                 Check(plans.Count<=2,"Mehr als zwei Startpläne · "+line);
                 if (plans.Count>1)
                 {
@@ -79,8 +82,8 @@ internal static class OpeningChecks
         {
             var b=site.Zones[1].Cell;
             var home=site.Base(Side.Blue);
-            var gold=roll<50 ? new OpeningPlan(b,12) :
-                new OpeningPlan(b,8,Snipers:4,Priority:new(60,B:60,WhenBThreatened:true));
+            var gold=roll<50 ? new OpeningPlan(b,12,GuardGap:true) :
+                new OpeningPlan(b,8,Snipers:4,Priority:new(60,B:60,WhenBThreatened:true),GuardGap:true);
             Check(OpeningPlan.Choose(site,Side.Gold,Difficulty.Normal,weather,roll:roll)==gold &&
                 OpeningPlan.Choose(site,Side.Blue,Difficulty.Normal,weather,roll:roll)==
                 (roll<80 ? new OpeningPlan(home,8,Snipers:4) : new OpeningPlan(home,0,Flames:6)),
@@ -107,7 +110,55 @@ internal static class OpeningChecks
         replay.Restart();
         FirstOrder(replay,attack);
         PriorityWindow();
+        HeadquartersWatch(weather);
         InterruptedPurchase();
+    }
+
+    private static void HeadquartersWatch(MatchOptions weather)
+    {
+        var map=Somme.Beaumont;
+        var view=new Battle(map,1916).Configure(weather).Observe(Side.Gold);
+        var b=map.Zones[1].Cell;
+        var gap=new Cell(b.X+1,map.Base(Side.Gold).Y-1);
+        var contact=new Piece(42,Side.Blue,Kind.Infantry,gap,1);
+        foreach (int roll in new[]{0,99})
+        {
+            var plan=OpeningPlan.Choose(map,Side.Gold,Difficulty.Normal,weather,roll:roll)!;
+            var opening=new OpponentOpening(plan);
+            FieldPlan Assess(int tick,params Piece[] contacts) =>
+                opening.Prioritize(new([0,0],null,null),view with { Tick=tick, Contacts=contacts });
+            Check(Assess(0).HomeThreat==null &&
+                Assess(0,contact with { Cell=b }).HomeThreat==null &&
+                Assess(0,contact with { Cell=b with { Y=b.Y-6 } }).HomeThreat==null &&
+                Assess(0,contact with { Cell=gap with { X=b.X-1 } }).HomeThreat==null &&
+                Assess(0,contact with { Kind=Kind.Medic }).HomeThreat==null &&
+                Assess(0,contact with { ReadyAt=1 }).HomeThreat==null,"Keine HQ-Wache ohne sichtbaren Durchbruch");
+            int last=40*Battle.TicksPerSecond-1, expiry=last+20*Battle.TicksPerSecond;
+            Check(Assess(last,contact) is {HomeReserve:2} warning && warning.HomeThreat==gap &&
+                Assess(expiry-1).HomeReserve==2,"Wache bleibt für den Rückmarsch");
+            var nearer=map.Base(Side.Gold);
+            Check(opening.Prioritize(new([0,0],null,nearer),view with {Tick=expiry-1,Contacts=[]}).HomeThreat==nearer,
+                "Nähere Bedrohung bleibt maßgeblich");
+            Check(Assess(expiry,contact).HomeReserve==0,"Keine Verlängerung nach der Eröffnung");
+        }
+
+        foreach (int seed in new[]{3100000,3100002})
+        {
+            var game=new Battle(map,seed).Configure(weather);
+            bool defended=false;
+            while (game.Tick<60*Battle.TicksPerSecond && !game.Finished)
+            {
+                BattlePlanner.Play(game,Side.Blue,Difficulty.Schwer);
+                BattlePlanner.Play(game,Side.Gold,Difficulty.Normal);
+                var gold=game.Observe(Side.Gold);
+                var hq=gold.Own.Single(p=>p.Kind==Kind.HQ);
+                if (hq.Health<hq.Stats.Health) break;
+                defended|=gold.Own.Any(p=>p.Duty?.Kind==DutyKind.Defence && p.Ready(gold.Tick) &&
+                    !p.Underground(gold.Tick) && hq.Area.Within(p.Cell,4));
+                game.Advance();
+            }
+            Check(defended,$"Wache vor dem ersten HQ-Schaden · {seed}");
+        }
     }
 
     private static void PriorityWindow()

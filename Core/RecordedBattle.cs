@@ -17,7 +17,7 @@ public sealed class RecordedBattle
         int Tick,Input[] Inputs,int[] Selection);
     private const int Format=1;
     private const int OpeningRules=12;
-    private static int Rules(Site map) => map is Site.Beaumont or Site.Pozieres ? OpeningRules : ReplacementRules(map);
+    private static int Rules(Site map) => map is Site.Beaumont or Site.Pozieres ? OpeningRules : 9;
     private static int ReplacementRules(Site map) => map==Site.Verdun ? 8 : 9;
     private static int DraftRules(Site map) => map==Site.Verdun ? 7 : 8;
     private static int TrenchRules(Site map) => map==Site.Verdun ? 6 : 7;
@@ -64,7 +64,8 @@ public sealed class RecordedBattle
                     _=>OpeningSet.Varied
                 }
             },player,difficulty)
-            { LegacyRoutes=rules==OldestRules(site), LegacyDrafts=rules<DraftRules(site) };
+            { LegacyRoutes=rules==OldestRules(site), LegacyDrafts=rules<DraftRules(site),
+              LegacySupplyDrafts=site==Site.Verdun && rules<9 };
     }
 
     public void Step() => session.Step();

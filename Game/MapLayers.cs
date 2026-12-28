@@ -66,7 +66,12 @@ public partial class Main
             info=$"─  Hang  {Route(false)}     ┄  Mulde  {Route(true)}"+
                 (showPost ? "      Schraffur im Blick des Postens" : "");
         }
-        Text(info,32,Size.Y-52,width<940 ? 13 : 15,Ivory,false,width-44);
+        var rect=TacticalRect;
+        var tile=rect.Size/new Vector2(view.Board.Width,view.Board.Height);
+        Vector2 At(Cell c) => rect.Position+new Vector2(c.X+.5f,c.Y+.5f)*tile;
+        var strip=new Rect2(32,Size.Y-70,width-44,24);
+        string? hint=showRoutes ? FollowHint(GetViewport().GetMousePosition(),At,strip,false) : null;
+        Text(hint ?? info,32,Size.Y-52,width<940 ? 13 : 15,hint==null ? Ivory : Brass,false,width-44);
     }
 
     private readonly record struct Delivery(IReadOnlyList<Cell> Path,bool Open,bool Detour,int? Arrival);
@@ -166,6 +171,7 @@ public partial class Main
                 var point=at(cell);
                 canvas.DrawCircle(point,10,Ink);
                 Text((++number).ToString(),point.X,point.Y+5,14,append ? Brass : Mine,true);
+                if (append) Text("+",point.X+12,point.Y+5,14,Brass);
             }
         }
         if (showSupply && OwnSupply(view,sectorIndex) is {} line)

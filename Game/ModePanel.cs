@@ -102,6 +102,7 @@ public partial class Main
             Row(Extra(run.Fast)+m.FirstGoal(Player),-6,Brass);
             Row(Extra(run.Bonus)+m.SecondGoal(Player),16,Brass);
             if (m.IsWinter) Row(view.Finished ? run.Result : m.Rule,39,Ivory,15);
+            else if (briefing) Row(m.History,39,Ivory,15);
             string info=m.Opponent ? $"Gegner   {Level}" : "Ohne Gegner";
             if (m.Limit>0) info+=$"   ·   Zeitlimit {m.Limit} s";
             Row(!view.Finished ? info+"   ·   Rechtsklick auf Zielbuchstaben" :

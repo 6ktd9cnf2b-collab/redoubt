@@ -348,7 +348,11 @@ public partial class Lobby
         Move(1);
         Move(2,true);
         Require(session.RoutePreview.SequenceEqual([(cells[1],false),(cells[2],true)]),"Ersatz und Folge");
+        Require(active.FollowHint(active.Screen(cells[2]),active.Screen,default,false) is string hint &&
+            hint.Contains("2+") && hint.Contains("Nach Ziel 1"),"Folge zeigt den Vorgänger im Plan");
         Plan(3);
+        Require(active.FollowHint(active.Screen(cells[2]),active.Screen,default,false)?.Contains("1+")==true,
+            "Nummer des Folgeauftrags nach der Freigabe");
         Require(!Squad().ManualBayonet && Squad().Target==cells[1] && session.Waypoints.SequenceEqual([cells[2]]),
             $"Weiter übernimmt Bajonett und Marschfolge · {active.OrderMessage}");
         active.BeginPlan();
@@ -419,6 +423,16 @@ public partial class Lobby
             if (plan) Plan(3);
             Require(Battery().All(g=>g.Assignment is GunMove) && session.Waypoints.Last()==Map.Zones[1].Cell,
                 "Trommelfeuer nach der Fahrt");
+            if (!plan)
+            {
+                var strip=new Rect2(0,0,280,25);
+                var first=active.FollowHint(new(1,10),active.Screen,strip,false);
+                var second=active.FollowHint(new(279,10),active.Screen,strip,false);
+                Require(first!=null && first.Contains("1+") && first.Contains("Verlegung") &&
+                    active.Fonts.Interface.GetStringSize(first,fontSize:11).X<=strip.Size.X &&
+                    second!=null && second.Contains("2+") && second.Contains("Nach Ziel 1"),
+                    "Schmale Infozeile zeigt die erste und letzte Folge");
+            }
             Click(active.Screen(sites[0]),MouseButton.Right);
             Require(!session.Waypoints.Any(),"Direkte Verlegung ersetzt Folgen");
         }

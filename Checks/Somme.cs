@@ -9,6 +9,13 @@ internal static class SommeChecks
 
     public static void Run()
     {
+        foreach (var mission in CampaignMission.All)
+            Check(mission.HistorySource.Length>0 && mission.Map.Landscape.Items.Any(item=>
+                item.Kind==GroundCover.Caption && mission.History.Contains(item.Id,StringComparison.OrdinalIgnoreCase)),
+                "Ortsbezug und Quelle der Einweisung in "+mission.Name);
+        Check(FieldExercises.All.All(e=>e.Contest.History=="" && e.Contest.HistorySource==""),
+            "Die freie Übung um B übernimmt keine Ortsangabe der Serre-Mission");
+
         var clock=new MovingFront();
         for (int i=0;i<MovingFront.Duration;i++)
         {

@@ -82,7 +82,10 @@ public partial class Main
             return;
         }
         string label=$"{Stage!.Id}-{Player}";
-        var selected=view.Own.First(p=>p.Kind.GroundTroop());
+        var selected=Stage.Id==Chapter.Supply && Player==Side.Blue
+            ? view.Own.First(p=>p.Carrier) : view.Own.First(p=>p.Kind.GroundTroop());
+        if (selected.Carrier && ColumnMark(selected.Id,false)!="L→A")
+            throw new Exception("Erstes Ziel des Lasttrupps fehlt");
         session.Selection.Add(selected.Id);
         async Task Shot(string name,Cell site,float size,float angle=0)
         {

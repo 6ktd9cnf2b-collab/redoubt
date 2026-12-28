@@ -15,7 +15,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | macOS-Export | [Exportprofile](../Game/export_presets.cfg), [lokaler Build](../build.py), [Metal-Bibliothek](../Inference/Inference.csproj) | [Prüfen auf macOS](#prüfen-auf-macos) |
 | Simulationsschritt und Bewegung | [Battle.cs](../Core/Battle.cs), [Movement.cs](../Core/Movement.cs), [Session.cs](../Core/Session.cs) | [Scenarios.cs](../Checks/Scenarios.cs), [Traffic.cs](../Checks/Traffic.cs) |
 | Sicht, Zielwahl und Gefechte | [Observation.cs](../Core/Observation.cs), [Combat.cs](../Core/Combat.cs) | [Combat.cs](../Checks/Combat.cs), [Pozieres.cs](../Checks/Pozieres.cs) |
-| Eingabe, Empfänger und Befehlsfolgen | [PlayerCommand.cs](../Core/PlayerCommand.cs), [SessionCommands.cs](../Core/SessionCommands.cs), [CommandTarget.cs](../Core/CommandTarget.cs), [OrderPlan.cs](../Core/OrderPlan.cs) | [OrderPlan.cs](../Checks/OrderPlan.cs), [DuelChecks.cs](../Checks/DuelChecks.cs) |
+| Eingabe, Empfänger und Befehlsfolgen | [PlayerCommand.cs](../Core/PlayerCommand.cs), [SessionCommands.cs](../Core/SessionCommands.cs), [CommandTarget.cs](../Core/CommandTarget.cs), [OrderPlan.cs](../Core/OrderPlan.cs), [FollowupPreview.cs](../Core/FollowupPreview.cs) | [OrderPlan.cs](../Checks/OrderPlan.cs), [DuelChecks.cs](../Checks/DuelChecks.cs) |
 | Marsch, Warteplätze und Grabenangriff | [Traffic.cs](../Core/Traffic.cs), [Movement.cs](../Core/Movement.cs), [Formation.cs](../Core/Formation.cs), [WaitingPlaces.cs](../Core/WaitingPlaces.cs), [Assault.cs](../Core/Assault.cs), [TrenchSweep.cs](../Core/TrenchSweep.cs) | [Traffic.cs](../Checks/Traffic.cs), [TrenchTraffic.cs](../Checks/TrenchTraffic.cs), [MarchCombat.cs](../Checks/MarchCombat.cs), [Assaults.cs](../Checks/Assaults.cs), [TrenchSweep.cs](../Checks/TrenchSweep.cs) |
 | Übungsaufstellung und Seitenwechsel | [Practice.cs](../Core/Practice.cs), [Session.cs](../Core/Session.cs), [Main.cs](../Game/Main.cs) | [Practice.cs](../Checks/Practice.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs) |
 | Feuerwalze in der freien Übung | [RollingFire.cs](../Core/RollingFire.cs), [Suppression.cs](../Core/Suppression.cs), [RollingPanel.cs](../Game/RollingPanel.cs) | [Spielkern](../Checks/RollingFire.cs), [Bedienung](../Game/RollingCheck.cs) |
@@ -1280,7 +1280,11 @@ Die Grenze beträgt 2 MiB. Verdun liest die bisherigen Spielstände 1 und 2
 und schreibt bei Zeitaufträgen, einem gespeicherten Marschweg oder
 Momentaufnahmen Version 3. Pro Seite und Einsatz hält die Sitzung
 höchstens 128 Einträge in eigener Sicht. F3 beginnt eine neue Sicht.
-Die Zeitleiste speichert keine fremden Aufträge. Aufzeichnungsbefehle,
+Die Zeitleiste speichert keine fremden Aufträge. `FieldMoment.KeyAfter`
+wertet die eingefrorenen Beobachtungen aus. Beim Kürzen entfallen
+Wegpunkte vor Wendepunkten. Für den Vergleich in F7 hält die Oberfläche
+die Abschlusswerte des vorigen Versuchs vor dem Überschreiben des
+Berichts fest. Das ändert keine Dateiformate. Aufzeichnungsbefehle,
 Duellkennung und Protokoll bleiben gleich.
 
 Prüfe `--mulde`, `--feuerwalze`, `--verbindung`, `--serre-abnahme`,
@@ -2458,6 +2462,18 @@ und Sichtschutz. `--benchmark --waffen` prüft die Geschütze und MG.
 
 ## Bildzeiten vergleichen
 
+In Verdun wechseln die Fußtrupps und Geländeteile in vier Gruppen
+zwischen den Detailstufen. `FigureMesh.GroupSpan` verteilt die
+Umschaltpunkte auf die letzten rund zehn Prozent des jeweiligen
+Zoombereichs. Die Gruppe eines Trupps ergibt sich aus seiner Kennung,
+die einer Geländegruppe aus ihrer Position in der Liste der
+`MultiMesh`-Objekte eines Modells. Das gilt auch für neue Trichterränder.
+Bei einem Kamerasprung wird die passende Stufe sofort eingestellt.
+`--gefechtstest` prüft die Übergänge, Richtungswechsel und die
+ursprünglichen Modelle bei 2, 6, 9, 10, 12 und 19. Der
+[Messbericht](Spielreview/Zoomwechsel.md) trennt CPU-Proben,
+fensterlose Langläufe und kurze Vollbildfahrten.
+
 Für Verdun prüfe die [Vollbildreihe](Abnahme.md#nahsicht-in-verdun)
 und die einzelnen Bildabstände. Die erste Verdun-Partie im Prozess
 bereitet während des Ladens die KI und den Beschuss in einer eigenen
@@ -2700,8 +2716,11 @@ und Gegenangriffe aus Startwert und Eingaben. Regelversion 11 behält mit
 `OpeningSet.Fixed` die festen Pläne und die früheren Schwerpunkte.
 Für Regelversion 10 erhält `OpeningSet.Original` die ursprünglichen Kasernenstandorte und Züge
 ohne zusätzliche Gewichtung der Gräben. Bis einschließlich Regelversion 9
-bleibt dort die klassische Eröffnung aktiv. Serre bleibt bei Version 9,
-Verdun bei Version 8. Seit Verdun 8 und Somme 9 folgt Ersatz auch während
+bleibt dort die klassische Eröffnung aktiv. Serre und Verdun verwenden
+Version 9. In Verdun prüft die Sitzung damit schon im Entwurf,
+ob der Nachschubweg nach den vorgemerkten Wechseln frei ist. `LegacySupplyDrafts` erhält bis Version 8 den alten
+Verlauf beim Widerruf abgewiesener Umleitungen. Seit Verdun 8 und
+Somme 9 folgt Ersatz auch während
 eines Rückzugs dem aktuellen Bezugstrupp. Für frühere Aufzeichnungen
 bewahrt `LegacyReplacements` die alte Aufstellung.
 Seit Verdun 7 und Somme 8 prüft die Planung

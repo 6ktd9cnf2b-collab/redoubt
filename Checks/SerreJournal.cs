@@ -32,6 +32,23 @@ internal static class JournalChecks
 
     internal static void Run()
     {
+        int[] strength=[0,1,34,35,69,70,139,140];
+        var mixed=SerreJournal.Finish(SerreJournal.Roster(null),false,false,i=>strength[i]);
+        Require(mixed.Units.Select(p=>p.Condition).SequenceEqual([
+            JournalCondition.Lost,JournalCondition.WoundedOut,JournalCondition.WoundedOut,
+            JournalCondition.WoundedReady,JournalCondition.WoundedReady,
+            JournalCondition.Healthy,JournalCondition.Healthy,JournalCondition.Healthy]) &&
+            mixed.ReadyCount==5 && mixed.Saved==7 && mixed.Lost==1,
+            "Kennungen nach Viertel- und Halbgrenze vor der Erholung");
+        foreach (var side in Enum.GetValues<Side>())
+        {
+            var game=Battle.JournalBattle(mixed,player:side);
+            var team=game.Journal!;
+            Require(team.Ids.Keys.Order().SequenceEqual([20,21,22]),"Ablösung vor dem Folgeeinsatz");
+            for (int tick=0;tick<JournalRun.JoinAt;tick++) game.Advance();
+            Require(team.Ids.Keys.Order().SequenceEqual([4,5,6,7,8,20,21,22]) &&
+                team.Team.Single(p=>p.Number==4).Health==70,"Auch T04 und T05 kehren verwundet zurück");
+        }
         foreach (var side in Enum.GetValues<Side>())
         foreach (int fit in new[]{5,6})
         {
@@ -50,6 +67,9 @@ internal static class JournalChecks
         var legacy=SerreJournal.Decode("""{"Version":1,"Attack":[0,0,140,140,140,140,140,140,140],"Defence":[1,85,140,140,140,140,140,140,140,140,140,140]}""");
         Require(legacy?.Attack?.NeedsRelief==true && legacy.Defence?.Saved==11 &&
             SerreJournal.Decode(legacy.Encode())?.Encode()==legacy.Encode(),"Zugbuch v1 übernehmen");
+        Require(legacy!.Attack!.Units.Count(p=>p.Condition==JournalCondition.Healthy)==7 &&
+            legacy.Attack.Units[0].Condition==JournalCondition.Lost &&
+            SerreJournal.Roster(legacy.Attack).Any(p=>p.Number==9),"Alte Ablösung trotz sieben gesunder Trupps");
         var empty=new SerreJournal();
         var attack=Play(null,OrderKind.Capture);
         var retreat=Play(null,OrderKind.Retreat);

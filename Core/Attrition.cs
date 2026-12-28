@@ -91,7 +91,7 @@ public sealed partial class Battle
         if (front.Dispatch!=null || front.Relief!=null) return "Ablösung schon unterwegs";
         if (replacements[(int)side]==0) return "Reserve erschöpft";
         var line=front.Report.Sectors[zone];
-        if (!line.Open) return "Weg gesperrt";
+        if (line.SupplyError(PlayerAction.Relieve) is string blocked) return blocked;
         if (!platoons[(int)side].TryGetValue(number,out var group)) return "Zug fehlt";
         var home=Map.Zones[line.Route.Via[0]].Cell;
         if (DirectPlatoon(side,number,Mission.Position,home) is string error) return error;

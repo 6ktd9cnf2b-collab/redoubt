@@ -91,25 +91,32 @@ internal static partial class AttackChecks
             var v=plan.View;
             var preview=plan.FirePreview(v,B(plan),delay,true);
             int first=delay==3 ? 4 : side==Side.Blue ? 1 : delay==8 ? 3 : 2;
-            Require(plan.Danger(v,plan.Agenda,preview,out var hint)==FireDanger.Preview &&
-                hint==new FireConflict(1,first,true),
-                $"Vorschau {side} +{delay} · {hint}");
+            var hint=plan.FireWarning(v,plan.Agenda,preview);
+            Require(hint.Stage==FireDanger.Preview && hint.Conflict==new FireConflict(1,first,true) &&
+                hint.Troops.SequenceEqual([plan.Agenda.Single().Leader]),
+                $"Vorschau {side} +{delay} · {hint.Conflict}");
+            Require(plan.FireWarning(v,plan.Agenda,plan.FirePreview(v,B(plan),60,true)).Troops.IsEmpty,
+                "Keine Vorschau außerhalb des Zeitfensters");
             var line=new RollingFire(side,1,false,false) { Target=B(plan) };
             var unit=v.Members(2).First() with { Cell=line.Line(0)[0] };
-            var present=v with { Own=[unit] };
-            Require(plan.Danger(present,[],preview,out var position)==FireDanger.Preview &&
-                position==new FireConflict(2,1,false),"Standort auf der ersten Linie");
+            var second=v.Members(1).First() with { Cell=line.Line(3)[^1] };
+            var present=v with { Own=[unit,second] };
+            var position=plan.FireWarning(present,[],preview);
+            Require(position.Stage==FireDanger.Preview && position.Conflict==new FireConflict(2,1,false) &&
+                position.Troops.SequenceEqual([unit.Id,second.Id]),"Erste Linie und beide gefährdeten Standorte");
             Require(plan.Danger(present,[],null,out var empty)==FireDanger.None && empty==null,
                 "Keine Gefahr ohne Vorschau oder Feuerauftrag");
             Require(plan.PlanFire(B(plan),delay,true)==null,"Walze vormerken");
             Choose(plan,2);
-            Require(plan.Danger(v,plan.Agenda,null,out var queued)==FireDanger.Planned && queued==hint,
+            var queued=plan.FireWarning(v,plan.Agenda,null);
+            Require(queued.Stage==FireDanger.Planned && queued.Conflict==hint.Conflict &&
+                queued.Troops.SequenceEqual(hint.Troops),
                 "Auswahlwechsel darf die Warnung nicht ändern");
             Require(plan.Edit(plan.Agenda.Single(o=>!o.Fire),60)==null &&
                 plan.Danger(v,plan.Agenda,null,out var moved)==FireDanger.None && moved==null,
                 "Marsch nach der Walze");
             plan.UndoDraft();
-            Require(plan.Danger(v,plan.Agenda,null,out var restored)==FireDanger.Planned && restored==hint,
+            Require(plan.Danger(v,plan.Agenda,null,out var restored)==FireDanger.Planned && restored==hint.Conflict,
                 "Widerruf stellt den Konflikt wieder her");
             Require(plan.Edit(plan.Agenda.Single(o=>o.Fire),0,true)==null &&
                 plan.Danger(v,plan.Agenda,null,out var removed)==FireDanger.None && removed==null,
@@ -142,6 +149,8 @@ internal static partial class AttackChecks
                     first=v.Tick;
                     if (stop)
                     {
+                        Require(s.FireWarning(v,s.Agenda,null).Troops.SequenceEqual(v.Own.Where(v.OwnBlastRisk).Select(p=>p.Id)),
+                            "Bei anfliegenden Geschossen nur akut gefährdete Trupps markieren");
                         ammunition=v.Ammunition;
                         s.BeginPlan();
                         s.StopBarrage();
@@ -211,6 +220,23 @@ internal static partial class AttackChecks
         Require(Prefix(early)==Prefix(late) && Capture(early)<Capture(late),"Zeitpunkt der Reserve muss im Rückblick wirken");
         foreach (string marker in new[]{"Kontakt","Feuer","Weg","Planwechsel","Zug 2","B erobert"})
             Require(loaded.Attack!.Moments.Any(m=>m.Event.Contains(marker)),marker+" im Rückblick");
+        var frames=loaded.Attack!.Moments;
+        int taken=Array.FindIndex(frames.ToArray(),m=>m.Event.Contains("B erobert"));
+        Require(taken>0 && frames[taken].KeyAfter(frames[taken-1]),"Besitzwechsel als Wendepunkt");
+        var log=new FieldLog();
+        var initial=Start(Side.Blue).View;
+        log.Record(initial);
+        for (int tick=1;tick<=320;tick++)
+            log.Record(initial with { Tick=tick },tick==6 ? "Planwechsel" : "Weg");
+        Require(log.Moments.Count<=128 && log.Moments[0].Tick==0 && log.Moments[^1].Tick==320 &&
+            log.Moments.Any(m=>m.Event=="Planwechsel" && m.Tick==6),"Wendepunkt trotz dichter Zeitleiste");
+        var losses=new FieldLog();
+        losses.Record(initial);
+        var exchanged=initial with { Tick=1, Impacts=[new(default,default,Kind.Field,true,Kind.Infantry,Side.Blue)] };
+        losses.Record(exchanged);
+        losses.Record(exchanged,"Planwechsel");
+        Require(losses.TroopLosses==1 && losses.Moments[1].Event.Contains("Ausfall") &&
+            losses.Moments[1].KeyAfter(losses.Moments[0]),"Verlust bei gleichzeitiger Verstärkung einmal zählen");
         Console.WriteLine($"Reserve · B nach {Capture(early)/4d} oder {Capture(late)/4d} s");
         early.Restart();
         Require(early.Match.Tick==0 && early.Match.Seed==1916 && early.History.Moments.Count==0 &&

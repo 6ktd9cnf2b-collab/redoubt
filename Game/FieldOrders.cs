@@ -212,6 +212,41 @@ public partial class Main
         }
     }
 
+    // The strip also reaches orders without a waypoint and overlapping goals.
+    internal string? FollowHint(Vector2 pointer,Func<Cell,Vector2> at,Rect2 strip,bool fallback)
+    {
+        var steps=session.FollowupPreview.ToArray();
+        if (steps.Length==0) return null;
+        int index=-1;
+        if (strip.HasPoint(pointer))
+            index=Math.Min(steps.Length-1,(int)(steps.Length*(pointer.X-strip.Position.X)/strip.Size.X));
+        else
+        {
+            float radius=16;
+            for (int i=0;i<steps.Length;i++)
+            {
+                float distance=steps[i].Point is Cell p ? pointer.DistanceTo(at(p)) : float.PositiveInfinity;
+                if (steps[i].End is Cell end) distance=Math.Min(distance,pointer.DistanceTo(at(end)));
+                if (distance>radius) continue;
+                radius=distance;
+                index=i;
+            }
+        }
+        if (index<0 && !fallback) return null;
+        index=Math.Max(0,index);
+        var step=steps[index];
+        string target=step.Point==null ? step.Name : step.End==null ? $"Ziel {step.Number}+" :
+            $"Ziele {step.Number}+ / {step.Number+1}+";
+        string count=steps.Length>1 ? $" {index+1}/{steps.Length} ↔" : "";
+        string full=$"Folge{count}   ·   {target}   ·   {step.Reason}";
+        if (strip.Size.X<=0 || interfaceFont.GetStringSize(full,fontSize:13).X<=strip.Size.X) return full;
+        // A mixed selection shares this line with the ammunition reserve.
+        string marker=step.Point==null ? step.Name : $"{step.Number}+";
+        string compact=$"{marker} · {step.Reason}";
+        string numbered=$"{index+1}/{steps.Length} · {compact}";
+        return steps.Length>1 && interfaceFont.GetStringSize(numbered,fontSize:11).X<=strip.Size.X ? numbered : compact;
+    }
+
     private void DrawRouteNumbers()
     {
         int n=0;

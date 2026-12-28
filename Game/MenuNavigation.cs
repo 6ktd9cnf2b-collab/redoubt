@@ -169,6 +169,9 @@ public partial class Lobby
         ],[BackItem,new("Zum Gefecht",()=>ShowPage(Page.Battle))],"Kampagnen","Schauplatz wählen");
     }
 
+    private static string SommeTip(CampaignMission mission,string order) =>
+        $"{order}\n{mission.History}\nQuelle · {mission.HistorySource}";
+
     private MenuPage MissionList()
     {
         void Select(int i)
@@ -179,7 +182,7 @@ public partial class Lobby
         }
         var rows=Missions.Select((m,i)=>new MenuItem($"{i+1}. {m.Name}",i>Unlocked ? null : ()=>Select(i),
             i>Unlocked ? "Gesperrt" : stars[i]>0 ? $"{stars[i]}/3 Sterne" : "Offen",
-            Photo:MissionPreview(m),Caption:m.Name+" · "+m.Map.Date,Tip:m.Objective)).ToArray();
+            Photo:MissionPreview(m),Caption:m.Name+" · "+m.Map.Date,Tip:SommeTip(m,m.Objective))).ToArray();
         return new(Motif.Meldeblock,rows,[BackItem,HomeItem],"Die Somme","Ein Sieg öffnet die nächste Mission");
     }
 
@@ -277,9 +280,10 @@ public partial class Lobby
             practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
             campaign ? Stage.Task(side)+(Stage.Limit>0 && Stage.Id!=Chapter.LaBoisselle ? $" Zeitlimit {Stage.Limit} s." : "") :
             MatchOrder;
-        MenuItem startItem=new(launch,Start,Tip:order);
+        string tip=campaign && !Map.IsWinter ? SommeTip(Stage,order) : order;
+        MenuItem startItem=new(launch,Start,Tip:tip);
         var back=new MenuItem(campaign ? winterCampaign ? "‹ Kampagnen" : "‹ Missionen" : "‹ Kartenwahl",BackToMenu);
-        MenuItem[] Footer(string details) => [back,new(details,Overview,Tip:order),..shortcuts,HomeItem];
+        MenuItem[] Footer(string details) => [back,new(details,Overview,Tip:tip),..shortcuts,HomeItem];
         if (Map.IsWinter && !duel && !campaign && !practice)
             return new(Motif.Karpaten,settings.ToArray(),Footer("Gefechtsvariante   ·   Details"),
                 "1915",Start:startItem,Army:side);
@@ -297,7 +301,7 @@ public partial class Lobby
         string series=practice ? "FREIE ÜBUNG" : campaign ? $"DIE SOMME · {missionIndex+1}/{Missions.Count}" :
             duel ? "1 GEGEN 1" : Map.IsVerdun ? "DIE MAAS" : "AN DER SOMME";
         return new(Artwork(campaign ? Map : Practice.Maps[location]),settings.ToArray(),Footer("Details"),
-            Map.Name,Map.Date,series,Map.Unit(side),order,startItem,Army:side);
+            Map.Name,Map.Date,series,Map.Unit(side),order,startItem,Army:side,History:campaign ? Stage.History : "");
     }
 
     private MenuPage OptionsMenu()

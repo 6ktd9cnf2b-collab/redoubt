@@ -157,6 +157,7 @@ public partial class Main
         {
             if (!ok) throw new Exception("Lagekarte · "+reason);
         }
+        landscape.CheckVerdunZoom(camera.Size);
         yaw=.42f;
         Aim();
         tabSeconds=.3;
@@ -167,6 +168,10 @@ public partial class Main
             Require(Enumerable.Range(0,i).All(j=>MiniBadge(j).DistanceTo(MiniBadge(i))>=16),"Mini "+i);
         }
         Require(FrontButton(3).End.Y<Size.Y-32 && session.BeginPlan(),"Pause");
+        var closed=view.FrontReport!.Sectors.First(s=>!s.Alternative);
+        FrontClick(SectorRow(closed.Zone).GetCenter());
+        FrontClick(FrontButton(3).GetCenter());
+        Require(session.DraftCount==0 && supplyNote=="Kein freier Alternativweg","Gesperrte Umleitung");
         foreach (int i in new[]{0,3})
         {
             FrontClick(SectorRow(i).GetCenter());
@@ -190,5 +195,35 @@ public partial class Main
         Require(!session.Waypoints.Any(),"Rückzug");
         CancelTactical();
         GD.Print($"VERDUN LAGE {Player} {GetWindow().Size} · Canvas {Size}");
+    }
+}
+
+internal sealed partial class Landscape
+{
+    internal void CheckVerdunZoom(float initial)
+    {
+        var batches=scenery.Where(s=>!Landmark(s.Prefix)).SelectMany(s=>s.Batches).ToArray();
+        Detail(10);
+        var far=batches.Select(b=>b.Mesh).ToArray();
+        Detail(9.98f);
+        int switched=batches.Where((b,i)=>b.Mesh!=far[i]).Count();
+        if (switched==0 || switched>=batches.Length/2)
+            throw new Exception($"Geländewechsel bei 10 · {switched}/{batches.Length}");
+        // Rapid reversals and direct jumps must still reach the original
+        // meshes at all regular inspection distances.
+        foreach (float span in new[]{10f,9f,9.5f,2f,6f,12f,19f,10f})
+        {
+            Detail(span);
+            foreach (var (prefix,meshes,blocks) in scenery)
+                for (int i=0;i<blocks.Count;i++)
+                {
+                    float at=span==9.5f ? FigureMesh.GroupSpan(span,i%FigureMesh.ZoomGroups) : span;
+                    var expected=Landmark(prefix) ? FigureMesh.LandmarkDetail(at) : FigureMesh.Detail(at);
+                    if (blocks[i].Mesh!=meshes[(int)expected])
+                        throw new Exception($"Verdun · {prefix} bei Zoom {span}");
+                }
+        }
+        Detail(initial);
+        GD.Print($"VERDUN ZOOM OK · {switched}/{batches.Length} Geländepakete im ersten Schritt");
     }
 }

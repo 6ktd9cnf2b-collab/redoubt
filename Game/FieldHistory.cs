@@ -11,7 +11,62 @@ public partial class Main
     private int momentIndex;
     private IReadOnlyList<FieldMoment> moments=Array.Empty<FieldMoment>();
     private JournalReport? historyReport;
-    internal Rect2 HistoryBox => new(Size*.5f-new Vector2(490,279),new(980,558));
+    internal Rect2 HistoryBox => new(Size*.5f-new Vector2(490,297),new(980,594));
+    private sealed record Summary(string Outcome,int? Tick,int Lost,int Ready)
+    {
+        internal static Summary From(JournalReport report) =>
+            new(report.Won ? "Erfüllt" : report.Withdrawn ? "Rückzug" : "Verfehlt",
+                report.Moments.LastOrDefault()?.Tick,report.Lost,report.ReadyCount);
+        public override string ToString() =>
+            $"{Outcome} · {(Tick is int tick ? Span(tick) : "Zeit unbekannt")} · {Lost} gefallen · {Ready} einsatzbereit";
+    }
+    private Summary? lastResult,previousResult;
+    private JournalReport? completedReport;
+    private FieldLog? completedLog;
+
+    private void RememberResult()
+    {
+        if (session.Match.Journal is { Report:{} current } run)
+        {
+            // SaveJournal replaces the older result immediately after this call.
+            var previous=run.Defending ? Archive?.Defence : Archive?.Attack;
+            previousResult=previous==null ? null : Summary.From(previous);
+            lastResult=Summary.From(current);
+            completedReport=current;
+            return;
+        }
+        // A switch of side starts a partial history. Never compare it with a
+        // complete run. A restored Verdun game has its own saved loss counter.
+        if (Player!=InitialSide || view.VerdunStatus==null && session.History.Moments.FirstOrDefault()?.Tick!=0) return;
+        previousResult=lastResult;
+        string outcome=session.Attempt?.State switch
+        {
+            AttemptState.Solved => "Gelöst", AttemptState.Failed => "Verfehlt",
+            _ => view.Outcome
+        };
+        lastResult=new(outcome,view.Tick,view.VerdunStatus?.Losses ?? session.History.TroopLosses,
+            view.Own.Count(p=>(view.VerdunStatus==null ? p.Kind.GroundTroop() : p.Kind.Captures()) && p.Ready(view.Tick)));
+        completedLog=session.History;
+    }
+
+    internal string? HistoryComparison
+    {
+        get
+        {
+            if (historyReport!=null ? historyReport!=completedReport : completedLog!=session.History) return null;
+            return previousResult==null ? $"Abschluss   {lastResult}" :
+                $"Jetzt   {lastResult}         Vorher   {previousResult}";
+        }
+    }
+
+    internal int HistoryIndex => momentIndex;
+    private bool KeyMoment(int i) => i==0 || i==moments.Count-1 || moments[i].KeyAfter(moments[i-1]);
+    private void Jump(int direction)
+    {
+        for (int i=momentIndex+direction;i>=0 && i<moments.Count;i+=direction)
+            if (KeyMoment(i)) { momentIndex=i; return; }
+    }
+    internal Rect2 JumpButton(bool next) => new(HistoryBox.Position+new Vector2(next ? 499 : 374,14),new(112,32));
 
     private void OpenHistory()
     {
@@ -47,13 +102,15 @@ public partial class Main
         historyReport==Archive?.Defence ? SerreJournal.Front : SerreJournal.Approach;
     private int FirstMoment => Math.Clamp(momentIndex-4,0,Math.Max(0,moments.Count-9));
     private Rect2 EventRow(int row) => new(HistoryBox.Position+new Vector2(612,84+32*row),new(346,29));
-    private Rect2 HistoryButton(int x,int w) => new(HistoryBox.Position+new Vector2(x,508),new(w,32));
+    private Rect2 HistoryButton(int x,int w) => new(HistoryBox.Position+new Vector2(x,544),new(w,32));
 
     private void HistoryInput(InputEvent input)
     {
         if (input is InputEventKey { Pressed:true } key)
         {
             if (key.Keycode is Key.Escape or Key.F7) { CloseHistory(); return; }
+            if (key.Keycode==Key.Pageup) Jump(-1);
+            if (key.Keycode==Key.Pagedown) Jump(1);
             if (key.Keycode is Key.Right or Key.Down) momentIndex++;
             if (key.Keycode is Key.Left or Key.Up) momentIndex--;
         }
@@ -66,6 +123,8 @@ public partial class Main
             if (click.ButtonIndex==MouseButton.Left)
             {
                 bool Hit(int x,int w) => HistoryButton(x,w).HasPoint(cursor);
+                if (JumpButton(false).HasPoint(cursor)) Jump(-1);
+                if (JumpButton(true).HasPoint(cursor)) Jump(1);
                 if (Hit(812,146)) { CloseHistory(); return; }
                 if (Hit(22,112)) momentIndex--;
                 if (Hit(143,112)) momentIndex++;
@@ -98,7 +157,9 @@ public partial class Main
         Fill(new(Vector2.Zero,Size),new Color("10191b"));
         Plate(box);
         Title("Zugbuch   /   Gefechtsverlauf",a.X+22,a.Y+39,26,Brass);
-        Text($"Eigene Sicht     ·     {Location.Name}     ·     {momentIndex+1} / {moments.Count}",a.X+612,a.Y+37,16,Ivory);
+        Chip(JumpButton(false),"‹ Wendepunkt",Brass);
+        Chip(JumpButton(true),"Wendepunkt ›",Brass);
+        Text($"Eigene Sicht   ·   {Location.Name}   ·   {momentIndex+1} / {moments.Count}",a.X+626,a.Y+37,15,Ivory,maxWidth:332);
         Text($"{Span(m.Tick)}    {m.Event}",a.X+22,a.Y+68,16,Ivory,maxWidth:931);
         var map=new Rect2(a+new Vector2(22,84),new(564,274));
         Fill(map,new Color("203334"));
@@ -130,9 +191,10 @@ public partial class Main
         Line(a+new Vector2(24,381),a+new Vector2(586,381),Burnish,2);
         for (int i=0;i<moments.Count;i++)
         {
-            bool waypoint=moments[i].Event.StartsWith("Weg",StringComparison.Ordinal);
-            canvas.DrawCircle(a+new Vector2(24+562f*i/Math.Max(1,moments.Count-1),381),i==momentIndex ? 6 : waypoint ? 2 : 4,
-                i==momentIndex ? Mine : waypoint ? Muted : Brass);
+            var mark=a+new Vector2(24+562f*i/Math.Max(1,moments.Count-1),381);
+            if (KeyMoment(i)) Line(mark-Vector2.Down*7,mark+Vector2.Down*7,Brass,3);
+            else canvas.DrawCircle(mark,2,Muted);
+            if (i==momentIndex) canvas.DrawCircle(mark,6,Mine);
         }
         for (int i=0;i<9 && FirstMoment+i<moments.Count;i++)
         {
@@ -140,7 +202,9 @@ public partial class Main
             bool active=FirstMoment+i==momentIndex;
             var entry=moments[FirstMoment+i];
             if (active || row.HasPoint(cursor)) Fill(row,active ? Active : Hover);
-            Text(Span(entry.Tick),row.Position.X+5,row.Position.Y+20,13,Brass);
+            bool key=KeyMoment(FirstMoment+i);
+            if (key) Fill(new(row.Position,new(3,29)),Brass);
+            Text(Span(entry.Tick),row.Position.X+9,row.Position.Y+20,13,key ? Brass : Muted);
             Text(entry.Event,row.Position.X+91,row.Position.Y+20,14,active ? Mine : Ivory,maxWidth:250);
         }
         Text($"●  Eigene  {m.Own.Length}",a.X+22,a.Y+412,14,Mine);
@@ -152,14 +216,16 @@ public partial class Main
         {
             bool first=report==Archive?.Attack || session.Match.Journal is {Defending:false} && report==session.Match.Journal.Report;
             var team=first ? SerreJournal.Roster(report) : report.Units;
-            Text($"Rückkehrer  {Marks(team.Where(p=>p.Tours>0 && p.Available))}      Verwundet  {Marks(report.Units.Where(p=>p.Wounded))}      Ausfälle  {Marks(report.Units.Where(p=>p.Lost))}",
+            Text(string.Join(" · ",JournalLines(report,first)),
                 a.X+22,a.Y+454,14,Ivory,maxWidth:932);
-            string relief=first ? NextDuty(report) : report.Result;
+            string relief=first ? NextDuty(report) : $"{report.Result}   ·   {report.Saved} gerettet";
             Text($"{relief}     ·     Ersatz   {Marks(team.Where(p=>p.Replacement && !p.Relief))}",
                 a.X+22,a.Y+481,15,Brass,maxWidth:932);
         }
         else Text("Mit Pfeiltasten oder Klick zwischen den aufgezeichneten Beobachtungen wechseln.",
             a.X+22,a.Y+467,15,Muted);
+        string summary=HistoryComparison ?? "Goldene Striche markieren Wendepunkte. Mit Bild ↑ und Bild ↓ springst du direkt dorthin.";
+        Text(summary,a.X+22,a.Y+520,FitTextSize(summary,932,15),Brass,maxWidth:932);
         Chip(HistoryButton(22,112),"‹  Zurück",Ivory);
         Chip(HistoryButton(143,112),"Weiter  ›",Ivory);
         if (Archive?.Attack is {Moments.Length:>0}) Chip(HistoryButton(268,132),"I   Angriff",Brass);

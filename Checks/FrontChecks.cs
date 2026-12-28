@@ -55,6 +55,13 @@ internal static class FrontChecks
             .Append(new(side.Other(),new(10,10),Kind.Infantry)),reserves:0);
         Advance(game,Map.CaptureDuration(root));
         FrontReport Report()=>game.Observe(side).FrontReport!;
+        var session=new Session(()=>game,side,Difficulty.Normal);
+        var legacy=new Session(()=>regular,side,Difficulty.Normal) { LegacySupplyDrafts=true };
+        var gate=legacy.View.FrontReport!.Sectors.First(s=>s.Open && !s.Alternative);
+        Require(legacy.BeginPlan() && legacy.Submit(new(PlayerAction.Divert,gate.Zone))==null &&
+            !legacy.RouteSwitched(gate),"Abgelehnte Umleitung eines alten Entwurfs überspringen");
+        legacy.FinishPlan(false);
+        var divert=new PlayerCommand(PlayerAction.Divert,2);
         var primary=Report().Line;
         Require(primary.Open && primary.Alternative && game.SupportSector(side,2,true)==null,"Beide Verbindungen");
         var bypass=Report().Line;
@@ -65,13 +72,28 @@ internal static class FrontChecks
         Advance(game,Battle.DeliveryTicks-3);
         game.ScheduleImpact(side.Other(),first,game.Tick+1);
         game.Advance();
-        Require(Report().Arrival==null && Report().Line.Alternative && game.SupportSector(side,2,true)==null,"Umleitung");
+        Require(Report().Arrival==null && Report().Line.Alternative &&
+            session.Opportunity(session.View)?.Contains("umleiten")==true,"Umleitung möglich");
+        Require(session.BeginPlan() && session.Submit(new(PlayerAction.Relieve,1,2))=="Weg gesperrt" &&
+            session.Submit(divert)==null && session.SupplyError(Report().Line,PlayerAction.Relieve)==null &&
+            session.Opportunity(session.View)?.Contains("Umleitung geplant")==true &&
+            session.Submit(new(PlayerAction.SupportSector,2))==null &&
+            session.Submit(divert)=="Kein freier Alternativweg" && session.DraftCount==2,"Nur ein Weg frei");
+        session.FinishPlan(true);
+        Require(Report().Line.Detour && session.PlanFeedback==null,"Umleitung ausgeführt");
         int arrival=Report().Arrival!.Value;
         Require(arrival==game.Tick+42,"Zehn Sekunden Umweg");
         game.ScheduleImpact(side.Other(),second,game.Tick+1);
         game.Advance();
         Require(!Report().Line.Alternative && Report().Arrival==null && game.SupportSector(side,2,true)!=null,"Einschließung");
+        string? hint=session.Opportunity(session.View);
+        Require(hint!=null && hint.Contains("Beschuss") && hint.Contains("30 s") && !hint.Contains("umleiten") &&
+            session.BeginPlan() && session.Submit(divert)=="Kein freier Alternativweg" &&
+            session.Submit(new(PlayerAction.SupportSector,2))=="Weg gesperrt" && session.DraftCount==0,
+            "Beide Wege gesperrt · "+hint);
+        session.FinishPlan(false);
         Advance(game,Battle.DeliveryTicks-1);
+        Require(session.Opportunity(session.View)?.Contains("umleiten")==true,"Hauptweg anbieten");
         Require(Report().Arrival==null && Report().Line.Alternative,"Nur Hauptweg wieder frei");
         game.Advance();
         Require(Report().Arrival==game.Tick+Battle.DeliveryTicks+40,"Genau eine Nachlieferung");
@@ -118,6 +140,8 @@ internal static class FrontChecks
             var v=game.Observe(side);
             Require(v.Control[root]==owner && v.FrontReport!.Line.Open==(side==owner) &&
                 v.VerdunStatus!.Access==(side==owner),"Rückwärtiger Zugang");
+            if (owner!=side) Require(v.FrontReport!.Line.Closure(v.Tick)==$"Zugang {(char)('A'+root)} sichern",
+                "Verlorenen Zugang statt Wartezeit nennen");
             var soldier=game.Observe(owner).Own.Single(p=>gate.Contains(p.Cell));
             var destination=new Cell(owner==side ? 80 : 110,side==Side.Blue ? 73 : 17);
             Require(game.Command(owner,[soldier.Id],destination)==null,"Fort räumen");

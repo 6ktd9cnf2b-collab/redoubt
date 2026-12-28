@@ -49,11 +49,14 @@ public partial class Main
         var stage=run.Mission;
         if (!view.Finished)
         {
-            Row($"Nimm B ein und halte es 30 s am Stück. Du hast {stage.Limit} s.",-29,Ivory,18);
+            bool history=briefing && !stage.Training;
+            Row(history ? $"Halte B 30 s am Stück. Zeitlimit {stage.Limit} s. Zug wählen, Rechtsklick auf B." :
+                $"Nimm B ein und halte es 30 s am Stück. Du hast {stage.Limit} s.",-29,Ivory,history ? 17 : 18);
             Row("Auch leer oder umkämpft bleibt B in deinem Besitz. Die Haltezeit läuft weiter.",-6,Ivory);
             Row("Erst wenn der Gegner 10 s allein im Graben ist, verlierst du B und die Haltezeit.",16,Ivory);
             Row($"Je ein Zusatzstern für den Sieg bis {stage.Fast} s und für A oder C bei Spielende.",40,Brass);
-            Row("Unten siehst du die Befehle. Wähle im Spiel einen Zug und klicke rechts auf B.",65,Muted,15);
+            Row(history ? stage.History : "Unten siehst du die Befehle. Wähle im Spiel einen Zug und klicke rechts auf B.",
+                65,Muted,15);
             return;
         }
 

@@ -7,6 +7,11 @@ namespace Redoubt;
 public sealed record FieldMoment(int Tick,string Event,ImmutableArray<Cell> Own,ImmutableArray<Cell> Contacts,
     ImmutableArray<Cell> Course,ImmutableArray<Side?> Owners,int Ammo,bool Blocked)
 {
+    public bool KeyAfter(FieldMoment? previous) => previous==null ||
+        Event.StartsWith("Planwechsel",StringComparison.Ordinal) || Event.Contains("Ausfall",StringComparison.Ordinal) ||
+        !Owners.SequenceEqual(previous.Owners) || Blocked!=previous.Blocked ||
+        Own.Length!=previous.Own.Length || Contacts.Length>0 && previous.Contacts.Length==0;
+
     internal bool Valid(int tick) => Tick>=0 && Tick<=tick && Event is { Length:>0 and <=240 } &&
         Own is { IsDefault:false,Length:<=256 } && Contacts is { IsDefault:false,Length:<=256 } &&
         Course is { IsDefault:false,Length:<=256 } && Owners is { IsDefault:false,Length:<=16 };
@@ -16,6 +21,7 @@ public sealed class FieldLog
 {
     internal const int Limit=128;
     private readonly List<FieldMoment> moments=[];
+    public int TroopLosses { get; private set; }
     public IReadOnlyList<FieldMoment> Moments => moments;
     internal void Restore(IEnumerable<FieldMoment> saved) => moments.AddRange(saved);
 
@@ -27,6 +33,10 @@ public sealed class FieldLog
         var last=moments.LastOrDefault();
         var own=view.Own;
         int now=view.Tick;
+        // A plan can be confirmed several times at the same simulation tick.
+        int lost=last!=null && now>last.Tick ?
+            view.Impacts.Count(i=>i.Loss==view.Side && i.Victim is Kind kind && kind.GroundTroop()) : 0;
+        TroopLosses+=lost;
         int contacts=view.Contacts.Count(p=>p.Kind!=Kind.HQ);
         if (last==null) change=(change ?? "Aufstellung")+(contacts>0 ? " · Kontakt" : "");
         if (last!=null)
@@ -38,7 +48,7 @@ public sealed class FieldLog
             if (last.Blocked!=view.DeliveryBlocked) Note(view.DeliveryBlocked ? "Nachschub unterbrochen" : "Nachschub frei");
             if (contacts>last.Contacts.Length) Note($"Kontakt · {contacts} sichtbar");
             else if (contacts==0 && last.Contacts.Length>0) Note("Sicht verloren");
-            if (own.Length<last.Own.Length) Note("Ausfall");
+            if (lost>0 || own.Length<last.Own.Length) Note("Ausfall");
             if (own.Length>last.Own.Length) Note("Verstärkung");
             if (view.FiringGuns().Any()) Note("Feuer");
             if (view.Finished) Note(view.Outcome);
@@ -59,11 +69,12 @@ public sealed class FieldLog
         }
         if (moments.Count==Limit)
         {
-            int remove=0;
-            for (int i=1;i<Limit-32;i++)
-                if ((moments[i].Event.StartsWith("Weg",StringComparison.Ordinal) || i>3 && i%3==0) && remove<32) remove++;
-                else moments[i-remove]=moments[i];
-            moments.RemoveRange(Limit-32-remove,remove);
+            // Keep the first view and the last 32 untouched. Classify before
+            // removing anything so adjacent events retain their context.
+            var drop=Enumerable.Range(1,Limit-33).OrderBy(i=>moments[i].KeyAfter(moments[i-1]) ? 2 :
+                moments[i].Event.StartsWith("Weg",StringComparison.Ordinal) ? 0 : 1)
+                .Take(32).OrderDescending().ToArray();
+            foreach (int i in drop) moments.RemoveAt(i);
         }
         var route=view.Platoons.SelectMany(g=>g.Order?.Course ?? []).Take(256);
         moments.Add(new(now,change is {Length:>240} ? change[..240] : change!,
@@ -89,7 +100,9 @@ public sealed partial class Session
         }
         if (v.FrontReport is {} front && (front.Line.Fighting || v.DeliveryBlocked))
             return $"Sektor {(char)('A'+front.Focus)} · "+(v.DeliveryBlocked ?
-                "Weg blockiert · jetzt Nachschub umleiten" : $"unter Druck · {v.DeliverySeconds} s bis zur Lieferung halten");
+                front.Line.Closure(v.Tick)+(RouteSwitched(front.Line) ? " · Umleitung geplant" :
+                    front.Line.Alternative ? " · Nachschub umleiten" : " · kein Umweg") :
+                $"unter Druck · {v.DeliverySeconds} s bis zur Lieferung halten");
         if (Match.Journal is {Delayed:true} && v.Tick<JournalRun.JoinAt)
             return $"B sichern · in {Seconds(JournalRun.JoinAt-v.Tick)} s trifft der eigene Zug ein";
         if (Match.Campaign is not { Mission.Id:Chapter.Serre } run) return null;

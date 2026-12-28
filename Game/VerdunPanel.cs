@@ -50,6 +50,7 @@ public partial class Main
             var group=Battle.SelectedPlatoon(view,session.Selection);
             bool cancel=i==1 && (view.FrontReport.Dispatch!=null || view.FrontReport.Relief!=null);
             if (i==1 && Practice) supplyNote="Freie Übung ohne Ersatzwellen";
+            else if (i==1 && !cancel && view.VerdunStatus?.Reserves==0) supplyNote="Reserve erschöpft";
             else if (i==1 && !cancel && group==null) supplyNote="Zuerst einen Zug auswählen";
             else if (i==2 && sectorIndex>=4) supplyNote="Depot nur in den Abschnitten A–D";
             else
@@ -102,14 +103,16 @@ public partial class Main
                 Condition.Gutted=>"Ausgebrannt",Condition.Ruin=>"Ruine",_=>"Gelände"
             };
             string link=s.Open ? s.Detour ? "Umweg" : "Frei" :
-                s.ClosedUntil>view.Tick ? "Beschuss "+Seconds(s.ClosedUntil) : "Gesperrt";
-            bool recent=s.Changed>0 && view.Tick-s.Changed<45*Battle.TicksPerSecond;
+                s.Closure(view.Tick);
+            bool recent=s.Open && s.Changed>0 && view.Tick-s.Changed<45*Battle.TicksPerSecond;
             string note=recent && s.Message is not ("Weg frei" or "Weg gesperrt") ? "  ·  "+s.Message : "";
-            Text($"{damage}  ·  {link}{note}",x+10,y+45,15,!s.Open ? Brass : Muted,maxWidth:340);
+            string statusText=$"{damage}  ·  {link}{note}";
+            Text(statusText,x+10,y+45,FitTextSize(statusText,340,15),!s.Open ? Brass : Muted,maxWidth:340);
         }
         var line=report.Sectors[sectorIndex];
         float left=SectorRow(0).Position.X,top=PanelTop+433;
-        void Row(string message,int index,Color ink) => Text(message,left,top+index*21,16,ink,maxWidth:360);
+        void Row(string message,int index,Color ink) =>
+            Text(message,left,top+index*21,FitTextSize(message,360,16),ink,maxWidth:360);
         Row(Practice ? "Freie Übung" : $"Reserve {status.Reserves}    ·    Verluste {status.Losses}",0,Ivory);
         string wave=status.Reserves==0 ? "erschöpft" : !status.Access ? "abgeschnitten" :
             report.Dispatch is int z && !report.Sectors[z].Open ? "wartet" :
@@ -117,7 +120,8 @@ public partial class Main
         Row(Practice ? "Keine Ersatzwellen" : $"Ersatz {wave}"+(report.Dispatch is int d ? $"   ·   Ablösung {Letter(d)}" : ""),1,Ivory);
         string due=report.Arrival is int tick ? Seconds(tick) : "wartet";
         Row($"Munition {view.Ammunition}/{Battle.MaxAmmunition}   ·   {PathOf(report.Line)}   ·   {due}",2,Brass);
-        Row($"Weg {PathOf(line)}   ·   +{line.Delay/Battle.TicksPerSecond} s   ·   "+(line.Alternative ? "Umleitung frei" : "kein Umweg"),3,Ivory);
+        string route=session.RouteSwitched(line) ? "Wechsel geplant" : line.Alternative ? "Umleitung frei" : "kein Umweg";
+        Row($"Weg {PathOf(line)}   ·   +{line.Delay/Battle.TicksPerSecond} s   ·   {route}",3,Ivory);
         Row(supplyNote!="" ? supplyNote : line.Damage!=null ?
             $"Besatzung {line.Guard}   ·   Werksschutz +{line.Protection} %" : "Depot in A–D wählbar",4,Muted);
         var selected=Battle.SelectedPlatoon(view,session.Selection);
@@ -130,10 +134,11 @@ public partial class Main
             var rect=FrontButton(i);
             bool enabled=i switch
             {
-                1=>!Practice && (selected!=null || report.Dispatch!=null || report.Relief!=null),
-                2=>sectorIndex<4 && line.Open,
+                1=>!Practice && (report.Dispatch!=null || report.Relief!=null || selected!=null &&
+                    status.Reserves>0 && session.SupplyError(line,PlayerAction.Relieve)==null),
+                2=>session.SupplyError(line,PlayerAction.SupportSector)==null,
                 0=>NearbyPlatoon()!=null,
-                _=>line.Alternative
+                _=>session.SupplyError(line,PlayerAction.Divert)==null
             };
             var color=(i==0 || !Inspecting) && enabled ? Ivory : Muted;
             Frame(rect,color);

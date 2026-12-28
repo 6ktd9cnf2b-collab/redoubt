@@ -82,7 +82,7 @@ public partial class Lobby
     {
         var map=JournalExercises.Attack;
         var attack=journal.Attack;
-        string Record(JournalReport r) => $"{r.Result} · {r.Saved} gerettet · {r.Lost} ausgefallen";
+        string Record(JournalReport r) => $"{r.Result} · {r.ReadyCount} bereit · {r.Lost} gefallen";
         return new(TitleScreen.Motif.Meldeblock,[
             new("1. Am Hang",()=>Launch(null,journalMode:true),
                 attack==null ? $"Angriff · {map.AlliedUnit}" : Record(attack),
@@ -91,7 +91,8 @@ public partial class Lobby
             new("2. Die eigene Linie",attack==null ? null : ()=>Launch(null,journalMode:true,checkpoint:attack),
                 journal.Defence is { } second ? Record(second) : attack==null ? "Nach dem ersten Einsatz" :
                     attack.NeedsRelief ? "Ablösung · Zug folgt nach 12 s" : "Reserve sofort verfügbar",
-                Photo:previews[journalSite],Caption:map.IsSerre ? "1. Juli 1916 · Später am Tag" : map.Date),
+                Photo:previews[journalSite],Caption:map.IsSerre ? "1. Juli 1916 · Später am Tag" : map.Date,
+                Tip:attack==null ? "" : string.Join("\n",Main.JournalLines(attack,true).Append(Main.NextDuty(attack)))),
             RulesItem(StandardRules)
         ],[BackItem,HomeItem],$"Zugbuch · {map.Name}",journalReadError ? "Lesefehler · Nur für diese Sitzung" : "Eine fiktive Zuggeschichte");
     }
@@ -108,12 +109,27 @@ public partial class Main
         return marks.Length==0 ? "–" : marks;
     }
 
+    internal static string[] JournalLines(JournalReport report,bool first)
+    {
+        string Group(JournalCondition condition,string label)
+        {
+            var members=report.Units.Where(p=>p.Condition==condition).ToArray();
+            return members.Length==0 ? $"{label} (0)" : $"{label} ({members.Length})   {Marks(members)}";
+        }
+        return [
+            Group(JournalCondition.Healthy,"Gesund"),
+            Group(JournalCondition.WoundedReady,first ? "Verwundet zurück" : "Verwundet, einsatzbereit"),
+            Group(JournalCondition.WoundedOut,first ? "Verwundet, kein Einsatz" : "Schwer verwundet"),
+            Group(JournalCondition.Lost,"Gefallen")
+        ];
+    }
+
     internal static string NextDuty(JournalReport report)
     {
         int fit=report.ReadyCount;
         const int minimum=JournalReport.MinimumReady, delay=JournalRun.JoinAt/Battle.TicksPerSecond;
-        if (report.NeedsRelief && fit>=minimum) return $"Alter Bericht · Ablösung für {delay} s, dann folgt der Zug";
         string ready=$"{fit} von {report.Units.Length} einsatzbereit";
+        if (report.NeedsRelief && fit>=minimum) return $"{ready} · Alter Bericht · Ablösung, Zug nach {delay} s";
         return report.NeedsRelief ? $"{ready} · Unter {minimum} starten T20–22, dein Zug folgt nach {delay} s" :
             $"{ready} · Ab {minimum} startet dein Zug sofort";
     }
@@ -158,10 +174,11 @@ public partial class Main
         Line(c+new Vector2(-313,-65),c+new Vector2(313,-65),Hairline);
         if (report!=null)
         {
-            Row($"Gerettet {report.Saved}    {Marks(report.Units.Where(p=>!p.Lost))}",-44,Mine);
-            Row($"Ausgefallen {report.Lost}    {Marks(report.Units.Where(p=>p.Lost))}",-24,Enemy);
-            Row($"Verwundet    {Marks(report.Units.Where(p=>p.Wounded))}",-4,Ivory);
-            if (!run.Defending) Row($"Einsatzbereit    {Marks(report.Units.Where(p=>p.Available))}",16,Mine);
+            var lines=JournalLines(report,!run.Defending);
+            Row(lines[0],-44,Mine);
+            Row(lines[1],-24,Mine);
+            Row(lines[2],-4,Ivory);
+            Row(lines[3],16,Enemy);
             Row(run.Defending ? $"Zwei Einsätze    {Marks(report.Units.Where(p=>p.Tours==2))}" :
                 NextDuty(report),37,Brass,17);
             Row(run.Defending ? recordMessage : recordMessage+"   ·   Weiter auch ohne Sieg",61,Muted,15);
@@ -176,14 +193,12 @@ public partial class Main
             Row("Fiktiver Zug · Ein neuer Abschluss ersetzt beide bisherigen Berichte.",64,Muted,15);
             return;
         }
-        Row("Halte B mit Besatzung 30 s am Stück. Du hast 80 s.",-40,Ivory,18);
-        string losses=last.Lost==1 ? "1 Ausfall" : $"{last.Lost} Ausfälle";
-        string arrival=run.Delayed ? $"Ablösung vor Ort, Zug folgt nach {JournalRun.JoinAt/Battle.TicksPerSecond} s." :
-            "Reserve sofort verfügbar.";
-        Row($"{last.Result}   ·   {losses}   ·   {arrival}",-15,Brass);
-        Row($"Rückkehrer    {Marks(run.Team.Where(p=>p.Tours>0))}",10,Ivory);
-        Row($"Verwundet zurück    {Marks(last.Units.Where(p=>p.Wounded && p.Available))}    ·    Ersatz    "+
-            Marks(run.Team.Where(p=>p.Replacement && !p.Relief)),35,Ivory);
+        var groups=JournalLines(last,true);
+        Row("Halte B mit Besatzung 30 s am Stück. Du hast 80 s.",-43,Ivory,18);
+        Row(groups[0]+"     ·     "+groups[1],-21,Mine,15);
+        Row(groups[2]+"     ·     "+groups[3],-1,Ivory,15);
+        Row(NextDuty(last),20,Brass);
+        Row($"{last.Result}   ·   Ersatz    {Marks(run.Team.Where(p=>p.Replacement && !p.Relief))}",41,Ivory);
         Row(Location.IsSerre ? "1. Juli 1916, später am Tag   ·   Fiktive Verteidigung bei Railway Hollow" :
             $"{Location.Date}   ·   Fiktive Verteidigung · {Location.Name}",63,Muted,15);
     }

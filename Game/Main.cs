@@ -618,6 +618,7 @@ public partial class Main : Node3D
                         recordMessage = LessonRecords.Finish(attempt,view.Tick);
                         if (attempt.March!=null) CompareMarch(attempt.Lesson);
                     }
+                    if (duel==null) RememberResult();
                     if (session.Match.Journal is { Report:not null } entry)
                         recordMessage=FinishJournal?.Invoke(entry) ?? "";
                     else if (duel==null && session.Match.Campaign is { Stars:>0 } completed)

@@ -390,7 +390,7 @@ internal sealed partial class Landscape
                 if (bunker && i==path.Count/2)
                 {
                     var foot = center+across*rear*(sample.Radius-.19f);
-                    var door = new MeshInstance3D { Mesh = doorways[landmarkLevel], Position = foot,
+                    var door = new MeshInstance3D { Mesh = doorways[landmarkLevels[0]], Position = foot,
                         Basis = Facing(-rear*across) };
                     shelters.Add(cell,door);
                     RegisterRegion(door,cell.X,cell.Y,1);

@@ -6,6 +6,15 @@ using System.Threading.Tasks;
 using Side = Redoubt.Side;
 using Motif = TitleScreen.Motif;
 
+internal partial class TitleScreen
+{
+    internal bool SommeBriefingFits(CampaignMission mission) =>
+        page.History==mission.History && page.Start?.Tip.Contains(mission.HistorySource)==true &&
+        roman.GetStringSize(page.History,fontSize:16).X<=430 &&
+        roman.GetMultilineStringSize(page.Order,HorizontalAlignment.Left,430,21).Y<=
+            roman.GetMultilineStringSize(page.Order,HorizontalAlignment.Left,430,21,2).Y;
+}
+
 public partial class Main
 {
     internal string? DialogImage => dialogArt.Texture?.ResourcePath;
@@ -100,8 +109,14 @@ public partial class Lobby
             ShowPage(Page.Missions);
             foreach (var mission in CampaignMission.All)
             {
+                var tip=Button($"{mission.Index+1}. {mission.Name}").TooltipText;
+                Require(tip.Contains(mission.Objective) && tip.Contains(mission.History) &&
+                    tip.Contains(mission.HistorySource),"Missionsliste · "+mission.Name);
                 Pick($"{mission.Index+1}. {mission.Name}");
                 Require(Stage==mission && title.Picture==Artwork(mission.Map),"Somme · "+mission.Name);
+                Require(title.SommeBriefingFits(mission) && bold.GetStringSize(mission.History,fontSize:16).X<=510 &&
+                    ThemeDB.FallbackFont.GetStringSize("Quelle   ·   "+mission.HistorySource,fontSize:15).X<=510,
+                    "Platz für Auftrag, Gelände und Quelle · "+mission.Name);
                 Press(Key.Escape);
             }
             Array.Clear(sommeStars);

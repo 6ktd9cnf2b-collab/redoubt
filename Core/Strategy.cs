@@ -146,6 +146,7 @@ internal sealed partial class Strategy(BattleView view, Difficulty difficulty, b
         if (difficulty == Difficulty.Schwer && threats.Length > 0 &&
             threats.Any(p => p.Threatens(hq.Nearest(p.Cell))))
             guards++;
+        guards=Math.Max(guards,Field?.HomeReserve ?? 0);
         int onSite = view.Own.Count(p => p.Kind.Captures() && !available.Contains(p) &&
             p.Ready(view.Tick) && !p.Underground(view.Tick) && hq.Area.Within(p.Cell,4));
         var approach = threats.MinBy(p => (p.Cell.Distance(home),p.Id))?.Cell ?? Field?.HomeThreat ?? rival;

@@ -22,7 +22,42 @@ public sealed record Approach(ImmutableArray<int> Via,ImmutableArray<Cell> Trail
 }
 
 public sealed record Sector(int Zone,Condition? Damage,int Hits,Approach Route,bool Detour,
-    bool Open,bool Alternative,int Delay,int Guard,int Protection,int ClosedUntil,bool Fighting,int Changed,string Message);
+    bool Open,bool Alternative,int Delay,int Guard,int Protection,int ClosedUntil,bool Fighting,int Changed,string Message)
+{
+    internal int? BlockedAt { get; init; }
+
+    public string Closure(int tick)
+    {
+        string? reason=BlockedAt is int via ? $"Zugang {(char)('A'+via)} sichern" : null;
+        if (ClosedUntil<=tick) return reason ?? "Gesperrt";
+        string time=$"Beschuss {(ClosedUntil-tick+Battle.TicksPerSecond-1)/Battle.TicksPerSecond} s";
+        return reason==null ? time : $"{time} · {reason}";
+    }
+
+    internal string? SupplyError(PlayerAction action,bool switched=false)
+    {
+        if (action==PlayerAction.Divert) return (switched ? Open : Alternative) ? null : "Kein freier Alternativweg";
+        if (action==PlayerAction.SupportSector && Zone>=4) return "Depot nur in den Abschnitten A–D";
+        return (switched ? Alternative : Open) ? null : "Weg gesperrt";
+    }
+}
+
+public sealed partial class Session
+{
+    internal bool LegacySupplyDrafts { get; init; }
+
+    public string? SupplyError(Sector sector,PlayerAction action) => sector.SupplyError(action,RouteSwitched(sector));
+
+    public bool RouteSwitched(Sector sector)
+    {
+        bool switched=false;
+        foreach (var draft in drafts)
+            if (draft.Command.Action==PlayerAction.Divert && draft.Command.Value==sector.Zone &&
+                sector.SupplyError(PlayerAction.Divert,switched)==null)
+                switched=!switched;
+        return switched;
+    }
+}
 
 public sealed record FrontReport(ImmutableArray<Sector> Sectors,int Focus,int? Arrival,
     int? Dispatch,int? Relief)
@@ -151,21 +186,24 @@ public sealed partial class Battle
         var sectors=ImmutableArray.CreateBuilder<Sector>(7);
         for (int i=0;i<7;i++)
         {
-            bool Free(bool bypass)
+            int? BlockedAt(Approach route)
             {
-                var route=front.Path(i,bypass);
-                if (control[route.Via[0]]!=side || front.ClosedUntil[i,bypass ? 1 : 0]>Tick) return false;
+                if (control[route.Via[0]]!=side) return route.Via[0];
                 for (int j=0;j<route.Via.Length-1;j++)
                 {
                     int via=route.Via[j];
-                    if (control[via]!=side || captures[via].Contested || captures[via].Claimant!=null) return false;
+                    if (control[via]!=side || captures[via].Contested || captures[via].Claimant!=null) return via;
                 }
-                return true;
+                return null;
             }
             bool alternate=front.Alternate[i];
             var path=front.Path(i,alternate);
-            bool open=Free(alternate);
-            bool other=Free(!alternate) && !path.Via.SequenceEqual(front.Path(i,!alternate).Via);
+            var bypass=front.Path(i,!alternate);
+            int? blocked=BlockedAt(path);
+            int until=front.ClosedUntil[i,alternate ? 1 : 0];
+            bool open=blocked==null && until<=Tick;
+            bool other=front.ClosedUntil[i,alternate ? 0 : 1]<=Tick && BlockedAt(bypass)==null &&
+                !path.Via.SequenceEqual(bypass.Via);
             var damage=DamageAt(i);
             int delay=(alternate ? Extra : 0)+path.Via.Count(z=>DamageAt(z)==Condition.Ruin)*Extra;
             int guard=0;
@@ -185,8 +223,8 @@ public sealed partial class Battle
                 old.Fighting!=fighting ? fighting ? "Angriff" : "Kampf beendet" :
                 old.Open!=open ? open ? "Weg frei" : "Weg gesperrt" : null;
             sectors.Add(new(i,damage,workHits[i],path,alternate,open,other,delay,guard,protection,
-                front.ClosedUntil[i,alternate ? 1 : 0],fighting,
-                change!=null ? Tick : old?.Changed ?? 0,change ?? old?.Message ?? ""));
+                until,fighting,
+                change!=null ? Tick : old?.Changed ?? 0,change ?? old?.Message ?? "") { BlockedAt=blocked });
             front.Owners[i]=control[i];
         }
         var line=sectors[front.Focus];
@@ -199,18 +237,13 @@ public sealed partial class Battle
         if (fronts==null || zone is <0 or >=7 || Paused || Finished) return "Kein Nachschubauftrag möglich";
         var front=fronts[(int)side];
         var sector=front.Report.Sectors[zone];
-        if (divert)
-        {
-            if (!sector.Alternative) return "Kein freier Alternativweg";
-            front.Alternate[zone]=!sector.Detour;
-        }
-        else if (!sector.Open) return "Weg gesperrt";
+        if (sector.SupplyError(divert ? PlayerAction.Divert : PlayerAction.SupportSector) is string error) return error;
+        if (divert) front.Alternate[zone]=!sector.Detour;
         if (zone<4)
         {
             if (front.Focus!=zone || divert) front.Switched=Tick;
             front.Focus=zone;
         }
-        else if (!divert) return "Depot nur in den Abschnitten A–D";
         RefreshFront(side);
         return null;
     }

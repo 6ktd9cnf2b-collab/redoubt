@@ -47,6 +47,11 @@ public sealed partial record CampaignMission
 
     public string HistorySource => Id switch
     {
+        Chapter.LaBoisselle => "Lochnagar Crater Foundation · The Aftermath",
+        Chapter.Beaumont => "Regimentsmuseum Neufundland · Karte vom 30. Juli 1916",
+        Chapter.Longueval => "Geschichte der 9. schottischen Division, S. 120–124",
+        Chapter.Serre when !Training => "Sheffield City Archives, S. 4–5",
+        Chapter.Pozieres => "Australian War Memorial · Blatt 38 und Foto EZ0095",
         Chapter.PassAttack => WinterDate+"   /   Pap, S. 82–83",
         Chapter.Supply => WinterDate+"   /   Schnellers Tagebuch",
         Chapter.Withdrawal => WinterDate+"   /   Tominac, S. 503",
@@ -55,6 +60,11 @@ public sealed partial record CampaignMission
 
     public string History => Id switch
     {
+        Chapter.LaBoisselle => "Lochnagar · Im Spiel ist der Kraterboden gesperrt.",
+        Chapter.Beaumont => "Die Karte verkürzt die Wege zur Y-Schlucht.",
+        Chapter.Longueval => "Die Karte zeigt breitere Schneisen im Delville Wood.",
+        Chapter.Serre when !Training => "Railway Hollow · Die drei Grabenziele sind frei gesetzt.",
+        Chapter.Pozieres => "Straße nach Bapaume · Die Hausschäden sind geschätzt.",
         Chapter.PassAttack => "Russland räumte den Pass wegen drohender Umfassung. Der Kampf um B mit Gebirgskanone ist eine Spielannahme.",
         Chapter.Supply => "Schneller sah Wagen und Pferde auf der verschneiten Straße. Der Überfall auf die Kolonne ist erfunden.",
         Chapter.Withdrawal => "Die Gruppe Szurmay wich zum Pass zurück. Der Weg der Erschöpften ins Tal ist eine Spielannahme.",

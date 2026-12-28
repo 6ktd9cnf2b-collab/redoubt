@@ -173,6 +173,39 @@ public partial class Main
         };
     }
 
+    private void DrawFireLines(Dispatch order,bool preview,int? firstRisk)
+    {
+        var barrage=new RollingFire(Player,order.Due+1,false,order.Slow) { Target=order.Goal };
+        for (int step=0;step<RollingFire.Steps;step++)
+        {
+            int x=barrage.Column(step);
+            var start=Screen(new(x,order.Goal.Y-1));
+            var end=Screen(new(x,order.Goal.Y+2));
+            if (!OnMap(start) || !OnMap(end)) continue;
+            bool hot=step+1==firstRisk;
+            routeSymbols.Add(new Rect2(start,Vector2.Zero).Expand(end).Grow(11));
+            var color=new Color(Enemy,hot ? .96f : .45f);
+            if (preview) canvas.DrawDashedLine(start,end,color,hot ? 6 : 4,7);
+            else Line(start,end,color,hot ? 7 : 5);
+            canvas.DrawCircle(start,hot ? 10 : 9,hot ? Enemy : Ink);
+            if (hot) canvas.DrawCircle(start,10,Ivory,false,1.5f,true);
+            Text((step+1).ToString(),start.X,start.Y+4,12,hot ? Ink : Enemy,true);
+        }
+    }
+
+    private void DrawFireRisk(FireWarning warning)
+    {
+        foreach (var unit in view.Own)
+        {
+            if (!warning.Troops.Contains(unit.Id)) continue;
+            var at=Marker(unit);
+            if (!OnMap(at)) continue;
+            routeSymbols.Add(new Rect2(at,Vector2.Zero).Grow(17));
+            canvas.DrawCircle(at,14,Ink,false,5,true);
+            canvas.DrawCircle(at,14,Enemy,false,3,true);
+        }
+    }
+
     private void DrawAttack()
     {
         routeLabels.Clear();
@@ -195,30 +228,23 @@ public partial class Main
             choices=number==0 ? null : Battle.Compare(view,number,attackTarget);
         }
         var queue=session.ScheduleFor(view);
+        bool rolling=session.Match.DrillAttacker==Player;
+        bool firing=session.Match.ActiveBarrage(Player)!=null;
+        var fire=session.FirePreview(view,attackTarget,startDelay,rolling,slowLine);
+        var warning=session.FireWarning(view,queue,fire);
+        var planned=queue.FirstOrDefault(d=>d.Rolling);
         routeSymbols.Add(new Rect2(Screen(attackTarget),Vector2.Zero).Grow(17));
-        foreach (var shell in queue.Where(d=>d.Fire))
-        {
-            if (shell.Rolling)
-            {
-                var barrage=new RollingFire(Player,shell.Due+1,false,shell.Slow) { Target=shell.Goal };
-                for (int step=0;step<RollingFire.Steps;step++)
-                {
-                    int x=barrage.Column(step);
-                    var start=Screen(new(x,shell.Goal.Y-1));
-                    var end=Screen(new(x,shell.Goal.Y+2));
-                    if (!OnMap(start) || !OnMap(end)) continue;
-                    routeSymbols.Add(new Rect2(start,Vector2.Zero).Grow(10));
-                    Line(start,end,new Color(Enemy,.48f),6);
-                    canvas.DrawCircle(start,9,Ink);
-                    Text((step+1).ToString(),start.X,start.Y+4,12,Enemy,true);
-                }
-            }
-            else if (OnMap(Screen(shell.Goal))) canvas.DrawCircle(Screen(shell.Goal),20,Enemy,false,3,true);
-        }
+        foreach (var shell in queue.Where(d=>d.Fire && !d.Rolling))
+            if (OnMap(Screen(shell.Goal))) canvas.DrawCircle(Screen(shell.Goal),20,Enemy,false,3,true);
+        if (planned!=null && warning.Stage!=FireDanger.Preview)
+            DrawFireLines(planned,false,warning.Conflict?.Line);
+        else if (fire is { Rolling:true } && session.BarrageError(fire)==null)
+            DrawFireLines(fire,true,warning.Conflict?.Line);
         if (choices?.Sheltered is {} safe) DrawCourse(safe,Mine,4);
         if (choices!=null) DrawCourse(choices.Direct,Brass,-4);
         if (choices?.Sheltered is {} sheltered) DrawLegs(sheltered,Mine,4);
         if (choices!=null) DrawLegs(choices.Direct,Brass,-4);
+        DrawFireRisk(warning);
         if (OnMap(Screen(attackTarget))) canvas.DrawCircle(Screen(attackTarget),15,Ivory,false,2,true);
         if (Coordinated && OnMap(Screen(Location.Post)))
         {
@@ -255,16 +281,13 @@ public partial class Main
             Chip(AttackButton(14,y,85),label,path!=null ? tone : Muted,path!=null);
             string info=path==null ? sheltered ? "Kein sichererer Weg bekannt" :
                 number==0 ? "Einen ganzen Zug wählen" : "Kein Marschweg" :
-                $"+{Span(path.Ticks+startDelay*4)}    {path.Danger} Risiko   {path.Shelter} □   {path.Unknown} ?";
+                $"+{Span(path.Ticks+startDelay*Battle.TicksPerSecond)}  Weggefahr {path.Danger}  {path.Shelter} □  {path.Unknown} ?";
             Text(info,a.X+108,a.Y+y+20,13,path==null ? Muted : tone,maxWidth:235);
         }
         RouteRow(choices?.Direct,false,140,Brass);
         RouteRow(choices?.Sheltered,true,175,Mine);
         Row("! Kontakt   P Posten   ≋ langsam   □ Deckung",223,Ivory);
         Row("? gestrichelt · unbekannt      Ankunft der Spitze",241,Muted);
-        bool rolling=session.Match.DrillAttacker==Player;
-        bool firing=session.Match.ActiveBarrage(Player)!=null;
-        var fire=session.FirePreview(view,attackTarget,startDelay,rolling,slowLine);
         Chip(AttackButton(14,253,116),firing ? "Walze stoppen" : rolling ? "Walze auf B" : "Feuerstoß",firing ? Enemy : fire==null ? Muted : Brass);
         if (rolling) Chip(AttackButton(137,253,84),slowLine ? "Langsam" : "Normal",Ivory);
         if (firing) Row("Fliegende Geschosse bleiben wirksam.",300,Brass);
@@ -275,9 +298,9 @@ public partial class Main
             Text($"{fire.Strength} Rohre · {fire.Cost} Mun.",a.X+227,a.Y+273,13,Brass);
             Row($"Flug {Span(Battle.WarningTicks)}   ·   Einschlag ab +{Span(fire.Impact-view.Tick)}",300,Ivory);
         }
-        else Row("Geschütze auswählen und Ziel setzen.",300,Muted);
-        var danger=session.Danger(view,queue,fire,out var conflict);
-        Row(FireNotice(danger,conflict),320,danger==FireDanger.None ? Muted : Enemy);
+        else Row(!rolling ? "Geschütze auswählen und Ziel setzen." : startDelay==60 ?
+            "Feuerwalze höchstens 59 Sekunden verzögern." : "Keine freie Batterie",300,Muted);
+        Row(FireNotice(warning.Stage,warning.Conflict),320,warning.Stage==FireDanger.None ? Muted : Enemy);
         Line(a+new Vector2(14,332),a+new Vector2(342,332),Hairline);
         agendaIndex=Math.Clamp(agendaIndex,0,Math.Max(0,queue.Length-1));
         if (queue.Length>0)

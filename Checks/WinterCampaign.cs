@@ -101,6 +101,10 @@ internal static class WinterCampaignChecks
         var troops=battle.Observe(Side.Blue).Own;
         var marked=troops.Where(p=>p.Carrier).ToArray();
         var (p,q,r)=(marked[0],marked[1],marked[2]);
+        var start=battle.Observe(Side.Blue);
+        Check(start.Column is { Count:3 } && marked.All(u=>start.Column[u.Id]==ColumnGoal.A) &&
+            battle.Observe(Side.Gold).Column!.Values.All(goal=>goal==ColumnGoal.Unknown),
+            "Nur die eigene Seite sieht die nächsten Lieferziele");
         var escort=troops.First(u=>u.Kind==Kind.Infantry && !u.Carrier);
         Cell a=Supply.Map.Zones[0].Cell, b=Supply.Map.Zones[1].Cell, exit=Uschok.Sianki.Cell;
         CampaignRun Prepare(Side side)
@@ -118,7 +122,13 @@ internal static class WinterCampaignChecks
         Check(run.Arrivals==0 && run.Waypoint(p.Id)?.Cell==a,"Reihenfolge, Eskorte und falscher Ausgang");
         run.Evaluate(4,control,[p with { Cell=a },q with { Cell=a,Waiting=true },r],false);
         run.Evaluate(5,control,[q with { Cell=b },p with { Cell=a },r],false);
+        var before=run.VisibleColumn(Side.Blue,marked);
+        Check(before[p.Id]==ColumnGoal.B && before[q.Id]==ColumnGoal.Sianki && before[r.Id]==ColumnGoal.A &&
+            run.VisibleColumn(Side.Gold,[p]) is { Count:1 } other && other[p.Id]==ColumnGoal.Unknown,
+            "Individuelle Ziele für drei verschiedene Etappen und verdecktes Ziel beim Feind");
         run.Evaluate(6,control,[p with { Cell=b },q with { Cell=exit },r],false);
+        Check(before[p.Id]==ColumnGoal.B && !run.VisibleColumn(Side.Blue,marked).ContainsKey(q.Id),
+            "Alte Ansicht bleibt stabil, angelieferte Last verschwindet");
         Check(!run.Evaluate(7,control,[p,q with { Cell=exit },r],false) && run.Arrivals==1,
             "Überholen, Warten und Wiederbetreten");
         Check(run.Evaluate(limit,control,[p with { Cell=exit },r],false) && run.Arrivals==2 && run.Stars==2,

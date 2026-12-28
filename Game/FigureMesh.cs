@@ -13,6 +13,10 @@ internal sealed partial class FigureMesh
     internal static Quality Detail(float span) =>
         span < 3.8f ? Quality.Fine : span < 10 ? Quality.Standard : Quality.Distant;
 
+    // Avoid invalidating the whole Verdun scene in one render pass. Derive
+    // the transition from zoom alone, even on a jump or change of direction.
+    internal const int ZoomGroups=4;
+    internal static float GroupSpan(float span,int group) => span*(1+.035f*group);
     internal static Quality LandmarkDetail(float span) => Detail(span*.65f);
 
     internal const float Scale = 1f / 240, Hip = 94, Knee = 49;

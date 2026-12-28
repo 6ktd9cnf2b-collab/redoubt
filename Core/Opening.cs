@@ -19,7 +19,7 @@ internal readonly record struct OpeningPriority(int Seconds,int A=0,int B=0,int 
 
 // Focus only ranks legal building sites. It never grants access to a cell.
 internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Flames=0,
-    bool ImmediateAttack=false,OpeningPriority Priority=default)
+    bool ImmediateAttack=false,OpeningPriority Priority=default,bool GuardGap=false)
 {
     private static readonly MatchOptions sectors=new(Sectors:true);
     private static readonly MatchOptions weather=new(Sectors:true,Weather:Intensity.Low);
@@ -89,8 +89,8 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
                     (Side.Blue,Difficulty.Normal)=>roll<80 ? new(home,8,Snipers:4) : new(home,0,Flames:6),
                     (Side.Blue,Difficulty.Schwer)=>new(new(3,16),12,ImmediateAttack:true),
                     (Side.Gold,Difficulty.Leicht)=>roll<30 ? new(b,0,Flames:6) : new(b,0,Flames:6,Priority:supportA),
-                    (Side.Gold,Difficulty.Normal)=>roll<50 ? new(b,12) :
-                        new(b,8,Snipers:4,Priority:new(60,B:60,WhenBThreatened:true)),
+                    (Side.Gold,Difficulty.Normal)=>roll<50 ? new(b,12,GuardGap:true) :
+                        new(b,8,Snipers:4,Priority:new(60,B:60,WhenBThreatened:true),GuardGap:true),
                     _=>roll<18 ? new(a,0,Flames:6,Priority:supportA) : new(home,12,ImmediateAttack:true)
                 };
 
@@ -227,9 +227,31 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
 
 internal sealed class OpponentOpening(OpeningPlan plan)
 {
+    private int guardUntil;
+    private Cell? breach;
+
     internal FieldPlan Prioritize(FieldPlan field,BattleView view)
     {
         plan.Priority.Apply(field,view);
+        if (plan.GuardGap)
+        {
+            // The direct route passes between A and B. An attacker can cross the
+            // gap in sight and disappear again long before reaching the HQ.
+            if (view.Tick<40*Battle.TicksPerSecond)
+            {
+                var b=view.Map.Zones[1].Cell;
+                var home=view.Map.Base(view.Side);
+                var contact=view.Contacts.FirstOrDefault(p=>p.Kind.Captures() && p.Ready(view.Tick) &&
+                    p.Cell.X>=b.X && p.Cell.X<home.X && Math.Abs(p.Cell.Y-home.Y)<=2 && !p.Cell.Within(b,6));
+                if (contact!=null)
+                {
+                    breach=contact.Cell;
+                    guardUntil=view.Tick+20*Battle.TicksPerSecond;
+                }
+            }
+            if (view.Tick<guardUntil && field.HomeThreat==null)
+                return field with { HomeThreat=breach, HomeReserve=2 };
+        }
         return plan.ImmediateAttack ? field with { ImmediateAttack=true } : field;
     }
 

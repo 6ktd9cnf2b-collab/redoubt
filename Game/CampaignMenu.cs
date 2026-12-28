@@ -111,6 +111,11 @@ public partial class Lobby
             Label(Stage.HistorySource,46,412,16,ink,true);
             Paragraph(Stage.History,46,437,16,ink);
         }
+        else
+        {
+            Label(Stage.History,682,278,16,light,true);
+            Label("Quelle   ·   "+Stage.HistorySource,682,301,15,paper);
+        }
         Label("Zusatzsterne bei einem Sieg",46,511,20,ink,true);
         Label("01     "+Stage.FirstGoal(side),46,540,17,ink);
         Label("02     "+Stage.SecondGoal(side),46,568,17,ink);

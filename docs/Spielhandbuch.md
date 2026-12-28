@@ -101,7 +101,10 @@ Esc schließt die Karte ohne Kamerafahrt.
   30 Sekunden nach dem letzten Treffer. Geht ein Zwischenort verloren,
   musst du ihn zurückerobern oder einen anderen Weg wählen.
 - **Umleiten** wechselt zum freien zweiten Weg. Der Umweg kostet zehn
-  Sekunden. Ohne Munition wartet ein Feuerauftrag auf die Lieferung.
+  Sekunden. Ist kein zweiter Weg frei, zeigt die Meldung die verbleibende
+  Sperrzeit nach Beschuss oder den zu sichernden Zugang. Sind beide Wege
+  gesperrt, kannst du auch in der Pause keine Umleitung vormerken.
+  Ohne Munition wartet ein Feuerauftrag auf die Lieferung.
 - **Ablösen** schickt den ausgewählten Zug zurück zum Fort. Der nächste
   Ersatz rückt zum angezeigten Abschnitt vor. Fehlende Trupps werden
   nach der Rückkehr aus deiner Reserve ergänzt. **Ablösung stoppen** hebt
@@ -330,6 +333,11 @@ Der höchste Sternestand pro Mission bleibt lokal in `user://somme.cfg`
 gespeichert und gilt für beide Seiten und alle Schwierigkeitsstufen.
 Jeder Versuch beginnt mit einer neuen Aufstellung.
 
+Im Kartenmenü und in der Einweisung siehst du, wie ein historischer
+Geländepunkt ins Spiel übertragen wurde. Die Fundstelle steht im Hinweis
+zur Mission und unter **Details**. Bei Pozières ist etwa die Straße nach
+Bapaume belegt, die Verteilung der Hausschäden eine Rekonstruktion.
+
 | Ort | Siegziel | Zusatzstern für Tempo | Zweiter Zusatzstern |
 | --- | --- | --- | --- |
 | La Boisselle | A in 90 s erreichen | höchstens 45 s | Vorher B erreichen |
@@ -368,7 +376,11 @@ Freischaltungen bleiben erhalten.
    sofort die Reserve einsetzen. Andernfalls beginnen drei Trupps im
    Graben. Dein Zug folgt nach zwölf Sekunden.
 
-T01 bis T08 kennzeichnen die ersten acht Trupps. Unter
+T01 bis T08 kennzeichnen die ersten acht Trupps. Im ersten Bericht,
+in der Einweisung zur Verteidigung und im Rückblick **F7** steht
+jede Kennung in genau einer Gruppe. **Gesund** und **Verwundet zurück**
+ergeben zusammen die Zahl der Einsatzbereiten. **Verwundet, kein Einsatz**
+und **Gefallen** fehlen bei der Verteidigung. Unter
 halber Stärke zählen Überlebende als verwundet. Ab einem Viertel der
 vollen Stärke kehren sie mit bis zu einem Viertel zusätzlicher Stärke
 zurück. Ersatz ab T10 füllt den Zug
@@ -478,7 +490,10 @@ genau mit Fristende erreicht, siegt Österreich-Ungarn. Andernfalls gewinnt
 Russland bei Ablauf der Zeit.
 
 **Nachschub · 30.–31. Januar · 210 s.** Mit **Lasttrupps** wählst du die
-drei unbewaffneten Trupps mit **L** aus, mit **Eskorte** die Sicherung.
+drei unbewaffneten Trupps aus, mit **Eskorte** die Sicherung.
+Über jeder eigenen Last steht die aktuelle Etappe. **L→A** bedeutet,
+dass A noch fehlt. **A→B** bestätigt A, **B→S** beide Stationen.
+Wähle einen Trupp einzeln an, um das nächste Ziel ausgeschrieben zu sehen.
 Schicke die Kolonne erst nach **A**, dann nach **B** und schließlich per
 Rechtsklick auf **Sianki →** zum Ausgang. Jede Last muss beide Ziele in
 dieser Reihenfolge erreichen. Die Durchfahrt genügt. Die Eskorte kann
@@ -757,6 +772,12 @@ die Kaserne in Richtung B bauen und zuerst C verstärken oder umgekehrt.
 Bei weiteren Regelkombinationen bleibt die bisherige Planung aktiv.
 Für die Eröffnungen brauchst du kein KI-Modell.
 
+Im HQ-Gefecht in Beaumont-Hamel mit MG-Sektoren und schwachem Wetter
+reagiert Gold auf **Normal** in den ersten 40 Sekunden auf sichtbare
+Durchbrüche zwischen A und B. Bis zu zwei freie Trupps bewachen dann
+das HQ. Verlieren sie den Sichtkontakt, bleibt der Auftrag noch bis
+zu 20 Sekunden bestehen.
+
 In Beaumont-Hamel versucht der Gegner, den gemeinsamen Besitz zweier
 Gräben zu unterbrechen. Bei **Wechselnde Front** kennt er das nächste
 Ziel erst ab der Ankündigung. Hat eine Seite die Runde bereits sicher,
@@ -961,7 +982,12 @@ Kampagnensterne noch Bestzeiten des Übungshefts.
    auch ihre Stärke. **B1 · 2/3** bedeutet zwei von drei Feldgeschützen.
 2. Klicke **Mulde**, dann **+5** und **Walze auf B**. Die beiden
    Feldgeschütze bestreichen vier Linien. Die Zahlen auf der Karte zeigen
-   die Reihenfolge. Acht Schüsse kosten 16 Munition. Zwischen Abschuss
+   die Reihenfolge. Gestrichelte Feuerlinien gehören zur Vorschau,
+   durchgezogene zum vorgemerkten Auftrag. Die erste gefährliche Linie
+   hat eine hervorgehobene Nummer. Ringe markieren eigene Trupps im
+   Gefahrenbereich oder die Spitze eines gefährdeten Marschs. **Weggefahr**
+   zählt getrennt davon die bekannten Gefahrenfelder auf dem gewählten Weg.
+   Acht Schüsse kosten 16 Munition. Zwischen Abschuss
    und Einschlag liegen 1,5 Sekunden. **Langsam** verdoppelt vor dem
    Einplanen die Zeit zwischen den Linien. Unter der Flugzeit nennt die
    Warnung den gefährdeten Zug und die erste betroffene Linie.
@@ -1217,7 +1243,9 @@ oder abwählen. Eine freie Nummer lässt deine Auswahl unverändert.
 Tippst du **Z** allein an, erteilst du beim Loslassen den Einnahmebefehl.
 
 In der Übersicht tragen dicht beieinander stehende eigene Trupps die
-Nummer ihres Zugs. Schild und Seitenleiste zeigen Ist und Soll.
+Nummer ihres Zugs. Die zweite Zeile auf dem Schild zeigt den Auftrag.
+Auf dunklen Schildern hebt Gold einen Stau oder eine Blockade hervor.
+Du kannst beide Zeilen anklicken. Schild und Seitenleiste zeigen Ist und Soll.
 **3/4** heißt bei vollständig gewähltem Zug, dass von vier Trupps
 drei im Feld sind.
 Bei einer Teilauswahl steht **3/12** für drei ausgewählte Trupps
@@ -1338,7 +1366,14 @@ geöffnetem Fenster ein beliebiges Ziel. Die Walze gibt es in den dafür
 vorbereiteten Übungen. Der Start lässt sich um bis zu 60 Sekunden
 verschieben, bei der Walze um 59. Plane vor dem Bestätigen pro Empfänger
 einen Zeitauftrag. Für mehrere Ziele nacheinander nutze **Anhängen**.
-**F7** zeigt die eigene bisherige Sicht im Rückblick. Im direkten
+**F7** zeigt die eigene bisherige Sicht im Rückblick. Goldene Striche
+kennzeichnen Wendepunkte wie den ersten Kontakt, Plan- und Besitzwechsel,
+Ausfälle und unterbrochenen Nachschub. Mit **Bild ↑** und **Bild ↓** oder
+den beiden **Wendepunkt**-Tasten springst du zwischen ihnen.
+Nach einer Wiederholung siehst du Ergebnis, Dauer, die Zahl der Gefallenen
+und die einsatzbereiten Trupps neben den Werten des vorigen Abschlusses.
+Im Zugbuch zählt der vorige Bericht desselben Einsatzes, im freien Gefecht
+ein vorheriger Abschluss über **Neu starten**. Im direkten
 1 gegen 1 läuft die Uhr ohne lokale Planungs- oder Rückblickpause weiter.
 
 1. Gib ein Ziel vor. Für einen weiteren Wegpunkt halte beim Rechtsklick
@@ -1354,6 +1389,12 @@ einen Zeitauftrag. Für mehrere Ziele nacheinander nutze **Anhängen**.
 3. **Weiter** oder die **Leertaste** übernimmt den Plan. Folgebefehle warten,
    bis der laufende Auftrag abgeschlossen ist. Eine Patrouille läuft
    endlos. Um sie abzulösen, gib einen neuen direkten Befehl.
+
+Zeige auf einen goldenen Wegpunkt mit **+**, um in der Infozeile zu
+lesen, worauf dieser Befehl wartet. Auf der **Tab**-Karte geht das mit
+eingeblendeten Wegen. Bewege die Maus von links nach rechts über die
+Infozeile oder die Kartenlegende, um alle Folgeaufträge durchzugehen.
+So erreichst du auch Aufträge ohne Wegpunkt und übereinanderliegende Ziele.
 
 Auch bei laufender Spielzeit kannst du mit **Umschalt** Wegpunkte
 anhängen. Ein neuer direkter Befehl ersetzt die Folge seiner Empfänger.

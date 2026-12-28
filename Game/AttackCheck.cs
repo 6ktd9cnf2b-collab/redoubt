@@ -11,6 +11,18 @@ public partial class Main
     internal Rect2 AttackStatus(int zone) => ObjectiveLabel(MapBadge(zone),ZoneStatus(zone));
     internal (Cell Goal,int Delay,int Entry,bool Slow) AttackSettings => (attackTarget,startDelay,agendaIndex,slowLine);
 
+    internal void CheckFireMarkers(int line,int leader,bool shown)
+    {
+        var target=Location.Zones[1].Cell;
+        var barrage=new RollingFire(Player,1,false,false) { Target=target };
+        var start=Screen(new(barrage.Column(line-1),target.Y-1));
+        var end=Screen(new(barrage.Column(line-1),target.Y+2));
+        var guide=Marker(view.Own.Single(p=>p.Id==leader));
+        if (OnMap(start) && OnMap(end) && routeSymbols.Contains(new Rect2(start,Vector2.Zero).Expand(end).Grow(11))!=shown ||
+            OnMap(guide) && routeSymbols.Contains(new Rect2(guide,Vector2.Zero).Grow(17))!=shown)
+            throw new Exception($"Feuerlinie {line} oder Zugspitze falsch markiert · {Player} · {Size}");
+    }
+
     internal Vector2[] CheckRouteLabels()
     {
         var target=Screen(attackTarget);
@@ -130,13 +142,30 @@ public partial class Lobby
                     var preview=s.FirePreview(s.View,b,active.AttackSettings.Delay,true);
                     var warning=s.Danger(s.View,s.Agenda,preview,out var hit);
                     var notice=Main.FireNotice(warning,hit);
-                    int line=army==Side.Blue ? 1 : 2;
+                    int line=active.AttackSettings.Delay switch
+                    {
+                        3=>4,
+                        8 when army==Side.Gold=>3,
+                        _=>army==Side.Blue ? 1 : 2
+                    };
                     Require(warning==stage && notice.StartsWith($"Zug 1 · Linie {line} · Weg") &&
                         active.Fonts.Interface.GetStringSize(notice,fontSize:13).X<=329,
                         $"Feuerwalze · {army} · {size} · {notice}");
+                    if (pictures) active.CheckFireMarkers(line,s.Agenda.First().Leader,true);
                 }
                 Tap(53,155);
                 Tap(62,55);
+                for (int i=0;i<3;i++) Tap(269,110);
+                await Picture("Vorschau-3");
+                CheckLine(FireDanger.Preview);
+                Tap(309,110);
+                await Picture("Vorschau-8");
+                CheckLine(FireDanger.Preview);
+                for (int i=0;i<11;i++) Tap(309,110);
+                Require(active.AttackSettings.Delay==60,"Grenze der Startzeit");
+                await Picture("Vorschau-Ungueltig");
+                if (pictures) active.CheckFireMarkers(army==Side.Blue ? 1 : 3,s.Agenda.Single().Leader,false);
+                for (int i=0;i<12;i++) Tap(33,110);
                 Tap(309,110);
                 Tap(309,110);
                 Tap(269,110);
@@ -144,13 +173,13 @@ public partial class Lobby
                 Tap(53,155);
                 Tap(269,110);
                 Tap(269,110);
-                CheckLine(FireDanger.Preview);
                 await Picture("Vorschau");
+                CheckLine(FireDanger.Preview);
                 Tap(55,266);
                 Require(s.Agenda is [{Number:1,Due:0},{Number:2,Due:48},{Rolling:true,Due:56}],
                     "Direktmarsch mit Reserve und Walze");
-                CheckLine(FireDanger.Planned);
                 await Picture("Walze");
+                CheckLine(FireDanger.Planned);
                 Tap(307,388);
                 AdvanceTo(army==Side.Blue ? 57 : 87);
                 Press(Key.F6);

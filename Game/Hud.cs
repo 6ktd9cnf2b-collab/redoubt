@@ -55,6 +55,12 @@ public partial class Main
         canvas.DrawString(platoonFont,new(Mathf.Round(x),Mathf.Round(y)),text,HorizontalAlignment.Left,maxWidth,size,color);
     }
 
+    private int FitTextSize(string text,float width,int size,int minimum=12)
+    {
+        while (size>minimum && interfaceFont.GetStringSize(text,fontSize:size).X>width) size--;
+        return size;
+    }
+
     private void Text(string text, float x, float y, int size, Color color, bool center = false, float maxWidth = -1)
     {
         var font = interfaceFont;
@@ -362,6 +368,7 @@ public partial class Main
         foreach (var p in view.Own)
             Token(p,true,size,zoom,badges);
         DrawPlatoons();
+        if (view.Column is { Count:>0 }) DrawColumnTags();
     }
 
     private void DrawEffects()
@@ -508,14 +515,6 @@ public partial class Main
             DrawOccupant(p,selected,tint);
             return;
         }
-        string? columnMark=Stage?.Exit!=null && session.Match.Campaign!.ConvoyIds.Contains(p.Id)
-            ? Stage.Id==Chapter.Supply ? "L" : "R" : null;
-        if (columnMark!=null && !(selected && session.Selection.Count==1))
-        {
-            var tag=at+Vector2.Up*(selected || zoom<10 ? pixels*.61f+27 : Math.Max(15,pixels*.86f));
-            canvas.DrawCircle(tag,10,Ink);
-            Text(columnMark,tag.X,tag.Y+5,14,Brass,true);
-        }
         if (own && clustered.Contains(p.Id))
         {
             if (selected) DrawSelection(at,10);
@@ -594,10 +593,9 @@ public partial class Main
             canvas.DrawCircle(badge,8,Ink);
             Text("!",badge.X,badge.Y+5,14,Brass,true);
         }
-        if (hq || !ready || selected && session.Selection.Count == 1)
+        if (hq || !ready || selected && session.Selection.Count == 1 && view.Column?.ContainsKey(p.Id)!=true)
         {
             string label = !ready ? $"{(p.ReadyAt - view.Tick + 3) / 4} s" : hq ? "HQ" : p.Name;
-            if (columnMark!=null) label=columnMark+" · "+label;
             float w = ThemeDB.FallbackFont.GetStringSize(label, fontSize: 13).X + 14;
             Fill(new(origin.X - w / 2, origin.Y - 22, w, 20), Ink);
             Text(label, origin.X, origin.Y - 7, 13, ready ? tint : Brass, true);
@@ -717,6 +715,7 @@ public partial class Main
         ExerciseMarkers(true);
         var guide = TrainingAnchor();
         var hovering = ConstructionAt(cursor);
+        bool showNext=false;
         string info;
         var color = Ivory;
         if (Targeting)
@@ -793,6 +792,7 @@ public partial class Main
         }
         else if (SelectedGuns() is { Length:>0 } battery && !ShowStances)
         {
+            showNext=true;
             string title = battery.Length==1 ? Ordnance.Name(battery[0].Kind,battery[0].Side,Location.IsWinter,Location.IsVerdun)+"   ·   " : "";
             if (battery.Any(p=>p.Packed)) title+="Abbau / Transport / Aufbau   ·   ";
             info = messageTime>0 ? message : title+"Rechtsklick   Verlegen     Umschalt + F   Trommelfeuer auch ohne Sicht     I   Sperrfeuer     S   Halt";
@@ -849,6 +849,7 @@ public partial class Main
             info = $"{Ordnance.Name(selected.Kind,selected.Side,verdun:Location.IsVerdun)}    {selected.Health} / {selected.Stats.Health}    ·    {selected.Stats.Hint}"+(Location.IsVerdun ? "" : "    ·    Löschtaste   Rückbau");
         else if (session.Selection.Count == 1 && ShowStances)
         {
+            showNext=true;
             var unit = view.Own.Single(p => session.Selection.Contains(p.Id));
             var state = unit.Shelter!=null ? Activity(unit,view.Tick) :
                 unit.Response is {Shell:true} ? "Artillerie! Deckung suchen" :
@@ -894,7 +895,10 @@ public partial class Main
                 p.Kind==Kind.HQ && Location.TrenchVictory ? $"{p.Stats.Name}   ·   {p.Stats.Hint}" :
                 $"{(p.Carrier ? p.Stats.Name : Ordnance.Name(p.Kind,p.Side,Location.IsWinter,Location.IsVerdun))}    {p.Health} / {p.Stats.Health}    ·    {p.Stats.Hint}";
         else if (session.Selection.Count > 0)
+        {
+            showNext=true;
             info = $"{session.Selection.Count} ausgewählt     Rechtsklick   Auftrag      S   Halt      Q   Alle Trupps";
+        }
         else
             info = "Klick oder Rahmen   Auswahl      Rechtsklick oder Doppelklick   Ziel      Q   Alle Trupps      H   Hauptquartier";
         if (guide!=null)
@@ -911,9 +915,18 @@ public partial class Main
             right -= interfaceFont.GetStringSize(reserve,fontSize:13).X+10;
             Text(reserve,right,y+19,13,Brass);
         }
-        DeckText=info;
         float left=Rail+(SquadStrip ? 18 : 2);
-        Text(info,left,y+19,13,color,maxWidth:right-left-8);
+        var strip=new Rect2(left,y,right-left-8,25);
+        int infoSize=13;
+        if (guide==null && !Targeting && blueprint==null && (OnMap(cursor) || strip.HasPoint(cursor)) &&
+            FollowHint(cursor,Screen,strip,showNext && messageTime<=0) is string follow)
+        {
+            info=follow;
+            color=Brass;
+            infoSize=FitTextSize(info,strip.Size.X,infoSize,11);
+        }
+        DeckText=info;
+        Text(info,left,y+19,infoSize,color,maxWidth:strip.Size.X);
         if (ShowStances)
             DrawStances();
     }

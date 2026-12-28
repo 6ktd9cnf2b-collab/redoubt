@@ -8,6 +8,32 @@ using Side = Redoubt.Side;
 
 public partial class Lobby
 {
+    private void CheckJournalLines(Font font)
+    {
+        int[] strength=[140,70,69,35,34,1,0,0];
+        var report=new JournalReport(false,false,[..SerreJournal.Roster(null)
+            .Select((unit,i)=>unit with { Health=strength[i] })]);
+        var rows=Main.JournalLines(report,true);
+        Require(rows.SequenceEqual(["Gesund (2)   T01  T02","Verwundet zurück (2)   T03  T04",
+            "Verwundet, kein Einsatz (2)   T05  T06","Gefallen (2)   T07  T08"]),
+            "Vier getrennte Gruppen vor der Erholung");
+
+        // A legacy second report can have eleven marks, including T09 and T20–22.
+        var old=SerreJournal.Decode("""{"Version":1,"Attack":[0,0,140,140,140,140,140,140,140]}""")!.Attack!;
+        foreach (bool first in new[]{true,false})
+        foreach (int hp in new[]{140,35,34,0})
+        {
+            var team=SerreJournal.Roster(first ? null : old);
+            var full=new JournalReport(true,false,[..team.Select(p=>p with { Health=hp })]);
+            var lines=Main.JournalLines(full,first);
+            float Width(string text,int size) => font.GetStringSize(text,fontSize:size).X;
+            Require(lines.All(line=>Width(line,16)<=665) && Width(string.Join(" · ",lines),14)<=932,
+                "Alle Kennungen im Gefechtsbericht und Rückblick");
+            if (first) Require(Width(lines[0]+"     ·     "+lines[1],15)<=665 &&
+                Width(lines[2]+"     ·     "+lines[3],15)<=665,"Kennungen in der Einweisung");
+        }
+    }
+
     private async Task CheckJournal()
     {
         try
@@ -64,10 +90,23 @@ public partial class Lobby
                 Pick("1. Am Hang");
                 game!.SetProcess(false);
                 await Frame();
+                CheckJournalLines(game.Fonts.Interface);
                 await Picture("Angriff");
                 Play(withdraw);
                 await Frame();
                 await Picture(withdraw ? "Rueckzug" : "Verluste");
+                Press(Key.F7);
+                int end=game.HistoryIndex;
+                Require(end>0 && game.HistoryComparison is {} result && result.Contains("Vorher")!=withdraw &&
+                    (withdraw || result.Contains("Jetzt   Erfüllt") && result.Contains("Vorher   Rückzug")) &&
+                    result.Contains($"{journal.Attack!.ReadyCount} einsatzbereit"),"Vergleich nur mit vorherigem Angriff");
+                Press(Key.Pageup);
+                Require(game.HistoryIndex<end,"Vorheriger Wendepunkt");
+                Click(game.JumpButton(true).GetCenter());
+                Require(game.HistoryIndex==end,"Nächster Wendepunkt");
+                if (!withdraw) await Picture("Vergleich");
+                Press(Key.F7);
+                await Frame();
                 string first=journal.Encode();
                 ReadJournal();
                 Require(journal.Encode()==first && journal.Defence==null,"Ersten Bericht einzeln laden");
@@ -75,7 +114,7 @@ public partial class Lobby
                 Click(game.DialogButton("Zur Verteidigung"));
                 game!.SetProcess(false);
                 await Frame();
-                Require(game.Current.Match.Journal!.Delayed!=withdraw,"Weiter nach Rückzug oder Angriff");
+                Require(game.Current.Match.Journal is { Defending:true } defence && defence.Delayed!=withdraw,"Weiter nach Rückzug oder Angriff");
                 await Picture(withdraw ? "Reserve" : "Abloesung");
                 Play(false);
                 await Frame();

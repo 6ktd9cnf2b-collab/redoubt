@@ -4,6 +4,7 @@ namespace Redoubt;
 
 public enum FireDanger { None, Preview, Planned, Rolling, Incoming }
 public readonly record struct FireConflict(int? Platoon,int Line,bool OnRoute);
+public readonly record struct FireWarning(FireDanger Stage,FireConflict? Conflict,ImmutableArray<int> Troops);
 
 public sealed record Dispatch(int Due,int Number,int Leader,Cell Goal,ImmutableArray<Cell> Course,
     int Cost,int Duration,bool Rolling,bool Slow,bool Sheltered,int Strength,bool Cancelled=false)
@@ -170,11 +171,11 @@ public sealed partial class Session
     // Use the time the guide enters each field. Warn for the whole line
     // between its two shots and for the final post after arrival.
     public static bool OwnRisk(BattleView view,Dispatch fire,Dispatch[] orders)
-        => FirstConflict(view,fire,orders)!=null;
+        => Conflicts(view,fire,orders).Any();
 
-    private static FireConflict? FirstConflict(BattleView view,Dispatch fire,Dispatch[] orders)
+    private static IEnumerable<(int Id,FireConflict Detail)> Conflicts(BattleView view,Dispatch fire,Dispatch[] orders)
     {
-        if (!fire.Fire || fire.Cancelled) return null;
+        if (!fire.Fire || fire.Cancelled) yield break;
         var line=new RollingFire(view.Side,fire.Due+1,false,fire.Slow) { Target=fire.Goal };
         var troops=view.Own.Where(p=>p.Kind.GroundTroop() && !p.Underground(view.Tick)).ToArray();
         for (int i=0;i<(fire.Rolling ? RollingFire.Steps : 1);i++)
@@ -183,8 +184,8 @@ public sealed partial class Session
             int last=impact+(fire.Rolling ? Kind.Field.Info().Cooldown/2 : fire.Duration);
             ImmutableArray<Cell> area=fire.Rolling ? line.Line(i) : [fire.Goal];
             bool InBlast(Cell c) => area.Any(a=>ArtilleryEffect.InRange(a,c));
-            if (Array.Find(troops,p=>InBlast(p.Cell)) is {} present)
-                return new(present.PlatoonNumber,i+1,false);
+            foreach (var present in troops)
+                if (InBlast(present.Cell)) yield return (present.Id,new(present.PlatoonNumber,i+1,false));
             foreach (var march in orders.Where(d=>!d.Fire && !d.Cancelled && d.Due<last))
             {
                 if (troops.FirstOrDefault(p=>p.Id==march.Leader) is not {} leader) continue;
@@ -193,12 +194,14 @@ public sealed partial class Session
                 {
                     int next=at+view.TravelTicks(march.Course[j-1],march.Course[j]);
                     if ((next>impact || j==march.Course.Length-1) && InBlast(march.Course[j]))
-                        return new(march.Number,i+1,true);
+                    {
+                        yield return (march.Leader,new(march.Number,i+1,true));
+                        break;
+                    }
                     at=next;
                 }
             }
         }
-        return null;
     }
 
     public string? BarrageError(Dispatch order) =>
@@ -209,23 +212,27 @@ public sealed partial class Session
 
     public FireDanger Danger(BattleView view,Dispatch[] orders,Dispatch? preview,out FireConflict? conflict)
     {
-        conflict=null;
-        if (view.Own.Any(view.OwnBlastRisk)) return FireDanger.Incoming;
-        if (Match.ActiveBarrage(view.Side) is {} line && view.Own.Any(p=>line.AtRisk(p,view.Tick)))
-            return FireDanger.Rolling;
-        foreach (var order in orders)
-            if (order.Fire && FirstConflict(view,order,orders) is {} planned)
-            {
-                if (order.Rolling) conflict=planned;
-                return FireDanger.Planned;
-            }
-        if (preview!=null && (!preview.Rolling || BarrageError(preview)==null) &&
-            FirstConflict(view,preview,orders) is {} prediction)
+        var warning=FireWarning(view,orders,preview);
+        conflict=warning.Conflict;
+        return warning.Stage;
+    }
+
+    public FireWarning FireWarning(BattleView view,Dispatch[] orders,Dispatch? preview)
+    {
+        FireWarning? Forecast(Dispatch fire,FireDanger stage)
         {
-            if (preview.Rolling) conflict=prediction;
-            return FireDanger.Preview;
+            var risks=Conflicts(view,fire,orders).DistinctBy(r=>r.Id).ToArray();
+            return risks.Length==0 ? null : new(stage,fire.Rolling ? risks[0].Detail : null,[..risks.Select(r=>r.Id)]);
         }
-        return FireDanger.None;
+        if (view.Own.Any(view.OwnBlastRisk))
+            return new(FireDanger.Incoming,null,[..view.Own.Where(view.OwnBlastRisk).Select(p=>p.Id)]);
+        if (Match.ActiveBarrage(view.Side) is {} line && view.Own.Any(p=>line.AtRisk(p,view.Tick)))
+            return new(FireDanger.Rolling,null,[..view.Own.Where(p=>line.AtRisk(p,view.Tick)).Select(p=>p.Id)]);
+        foreach (var order in orders)
+            if (order.Fire && Forecast(order,FireDanger.Planned) is {} planned) return planned;
+        if (preview!=null && (!preview.Rolling || BarrageError(preview)==null) &&
+            Forecast(preview,FireDanger.Preview) is {} prediction) return prediction;
+        return new(FireDanger.None,null,[]);
     }
 
     private void DispatchNow(StepOrder step)

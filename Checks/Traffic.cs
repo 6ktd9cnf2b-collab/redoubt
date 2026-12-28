@@ -236,6 +236,7 @@ internal static partial class TrafficChecks
             for (int i=0;i<48;i++) run.Step();
             Check(ids.All(id=>Unit(game,side,id) is { Waiting:true } p && p.WaitFor==first) &&
                 run.Waypoints.SequenceEqual([last]),"Gemeinsamen Wartepunkt übersprungen");
+            Check(run.FollowupPreview.Single().Reason.Contains("Weg blockiert"),"Besetztes Marschziel im Folgeauftrag");
             game.Command(side,[guard],new(14,11));
             bool visited=false;
             for (int i=0;i<80;i++)
@@ -247,6 +248,7 @@ internal static partial class TrafficChecks
             Check(visited && !run.Waypoints.Any() && ids.All(id=>Unit(game,side,id) is
                 { Target:null,WaitFor:null,Waiting:false,Assignment:null } p && p.Cell.Within(last,2)),
                 "Nachrücker blockieren den gemeinsamen Folgeauftrag");
+            Check(!run.FollowupPreview.Any(),"Meldung nach Freigabe und Weitermarsch");
         }
     }
 

@@ -9,6 +9,9 @@ public sealed partial class Session
     {
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Dispatch? Timed { get; init; }
+        public Cell? Point(BattleView view) =>
+            Command.Action==PlayerAction.Order && (OrderKind)Command.Value==OrderKind.Capture && Command.Option>0
+                ? view.Map.Zones[Command.Option-1].Cell : Command.Point;
         public IEnumerable<int> Recipients(BattleView view,bool freeMembersOnly=false) => Command.Ids.Concat(
             view.Platoons.Where(g=>Formations.Contains(g.Identity))
                 .SelectMany(g=>view.Members(g.Number)).Where(p=>!freeMembersOnly || p.CanStartMission)
@@ -68,12 +71,9 @@ public sealed partial class Session
             var view=View;
             foreach (var step in PreviewSteps(view))
             {
-                var command=step.Command;
                 if (step.Side!=Player || !step.Recipients(view).Any(Selection.Contains)) continue;
-                if (command.Point is Cell point) yield return (point,step.Append);
-                if (command.End is Cell end) yield return (end,step.Append);
-                if (command.Action==PlayerAction.Order && (OrderKind)command.Value==OrderKind.Capture &&
-                    command.Option>0) yield return (Match.Map.Zones[command.Option-1].Cell,step.Append);
+                if (step.Point(view) is Cell point) yield return (point,step.Append);
+                if (step.Command.End is Cell end) yield return (end,step.Append);
             }
         }
     }
@@ -115,6 +115,12 @@ public sealed partial class Session
         if (!Match.Accepts(Player,command)) return "Ungültiges Ziel oder Auswahl";
         if (drafts.Count+followups.Count>=PlanLimit) return "Befehlsliste voll";
         var view=View;
+        if (!LegacySupplyDrafts && view.FrontReport is {} front &&
+            command.Action is PlayerAction.Divert or PlayerAction.SupportSector or PlayerAction.Relieve)
+        {
+            int zone=command.Action==PlayerAction.Relieve ? command.Option : command.Value;
+            if (SupplyError(front.Sectors[zone],command.Action) is string blocked) return blocked;
+        }
         var ids=command.Ids.ToHashSet();
         TargetAction? intent=null;
         int? contact=null;
@@ -196,7 +202,7 @@ public sealed partial class Session
     }
 
     // Only the platoon owns its route. Personal orders never cancel it.
-    private bool Busy(BattleView view,StepOrder step)
+    private (Platoon? Group,Piece Unit)? Busy(BattleView view,StepOrder step)
     {
         var ids=view.CompleteBatteries(step.Command.Ids);
         foreach (var group in view.Platoons)
@@ -204,14 +210,14 @@ public sealed partial class Session
             if (!step.Formations.Contains(group.Identity)) continue;
             int id=group.Leader!.Value;
             var members=view.Members(group.Number).ToArray();
+            var guide=members.Single(p=>p.Id==id);
             // A personal march ends in a post. If everyone has finished,
             // the next platoon order can release those posts itself.
             if (!members.Any(p=>p.CanTakeMission))
             {
                 if (!Match.LegacyMovement && members.Any(p=>p.CanStartMission)) continue;
-                return true;
+                return (group,guide);
             }
-            var guide=members.Single(p=>p.Id==id);
             if (guide.Halted || group.Order is { } job && job.Task switch
             {
                 Mission.Position => guide.Cell!=job.Goal,
@@ -222,11 +228,12 @@ public sealed partial class Session
                 Mission.Cover => members.Any(p=>p.CanFollowPlatoon && p.Station!=null && p.Station!=p.Cell),
                 Mission.Retreat => members.Any(p=>p.PlatoonRetreat && p.Assignment?.Kind==OrderKind.Retreat),
                 _ => false
-            }) return true;
+            }) return (group,guide);
         }
-        return view.Own.Any(p=>ids.Contains(p.Id) && (p.WaitFor!=null || p.Entering ||
+        var unit=view.Own.FirstOrDefault(p=>ids.Contains(p.Id) && (p.WaitFor!=null || p.Entering ||
             p.PatientOrder!=null || p.RepairOrder!=null || p.Assignment is {Kind:not OrderKind.Hold} ||
             p.Directed && p.Target!=null && p.Target!=p.Cell));
+        return unit==null ? null : (null,unit);
     }
 
     private void RunSteps()
@@ -258,7 +265,7 @@ public sealed partial class Session
                 Feedback("Auftrag entfällt · Einheit oder Zug ausgefallen");
                 continue;
             }
-            if (Busy(view,step)) continue;
+            if (Busy(view,step)!=null) continue;
             followups.Remove(step);
             if (step.Side==Player) ExecuteStep(step);
             else

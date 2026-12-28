@@ -69,6 +69,7 @@ public partial class Main
             return true;
         }
         if (tabSeconds==null) return false;
+        if (Tactical && showRoutes && input is InputEventMouseMotion) dialogs.QueueRedraw();
         if (input is InputEventKey { Pressed:true, Keycode:Key.Escape })
             CancelTactical();
         else if (Tactical && input is InputEventMouseButton { Pressed:true, ButtonIndex:MouseButton.Left } layer &&

@@ -7,7 +7,7 @@ using Side = Redoubt.Side;
 public partial class Main
 {
     internal readonly record struct PlatoonMarker(int Number, int Count, int Selected, int Total, string Caption,
-        Vector2 Center, Rect2 Label);
+        PlatoonProgress Progress, Vector2 Center, Rect2 Label);
     internal readonly List<PlatoonMarker> Markers=[];
     private readonly HashSet<int> clustered=[];
 
@@ -57,7 +57,12 @@ public partial class Main
                 reserved.Add(new Rect2(Marker(p),Vector2.Zero).Grow(5));
         }
         BatteryMarkers(reserved);
-        if (camera.Size<20) return;
+        if (camera.Size<20 || view.Platoons.Length==0) return;
+        // Keep individual squads clickable under the taller overview tags.
+        float radius=Mathf.Max(8,Pixels*.59f);
+        foreach (var unit in view.Own)
+            if (unit.Kind.GroundTroop() && !unit.Garrisoned && !unit.Underground(view.Tick))
+                reserved.Add(new Rect2(Marker(unit),Vector2.Zero).Grow(radius));
         foreach (var platoon in view.Platoons)
         {
             var members=view.Members(platoon.Number).ToArray();
@@ -71,14 +76,17 @@ public partial class Main
             // warnings and other labels, even at the edge of the viewport.
             int selected=members.Count(p=>session.Selection.Contains(p.Id));
             string caption=PlatoonLabel(platoon,members,selected);
-            float width=platoonFont.GetStringSize(caption,fontSize:12).X+14;
+            var state=MissionProgress(platoon);
+            float width=14+Mathf.Max(platoonFont.GetStringSize(caption,fontSize:12).X,
+                platoonFont.GetStringSize(state.Text,fontSize:11).X);
             Rect2? label=null;
-            foreach (int row in new[]{0,-1,1,-2,2,-3,3})
+            foreach (int row in new[]{0,-1,1,-2,2,-3,3,-4,4})
             {
-                foreach (int sign in new[]{-1,1})
+                foreach (int offset in new[]{-50,50,-96,96})
                 {
-                    var box=new Rect2(center+new Vector2(sign>0 ? 50 : -50-width,row*30-10),new Vector2(width,20));
-                    if (!FieldBounds.Encloses(box.Grow(3)) || reserved.Any(r=>r.Intersects(box.Grow(2)))) continue;
+                    var box=new Rect2(center+new Vector2(offset>0 ? offset : offset-width,row*40-17),new Vector2(width,34));
+                    var margin=box.Grow(2);
+                    if (!FieldBounds.Encloses(box.Grow(3)) || reserved.Any(r=>r.Intersects(margin))) continue;
                     label=box;
                     break;
                 }
@@ -87,7 +95,7 @@ public partial class Main
             if (label==null) continue;
             reserved.Add(label.Value);
             foreach (var p in nearby) clustered.Add(p.Id);
-            Markers.Add(new(platoon.Number,nearby.Length,selected,members.Length,caption,center,label.Value));
+            Markers.Add(new(platoon.Number,nearby.Length,selected,members.Length,caption,state,center,label.Value));
         }
     }
 
@@ -113,7 +121,10 @@ public partial class Main
             bool hot=highlighted==mark.Number;
             Fill(box,hot ? Brass : new Color(full ? Ivory : Ink,.86f));
             Frame(box,full ? Ink : some ? Ivory : Mine,some ? 1.5f : 1);
-            PlatoonText(mark.Caption,box.GetCenter().X,box.GetCenter().Y+4,12,full || hot ? Ink : Ivory,true);
+            var text=box.GetCenter();
+            bool warning=mark.Progress.Blocked || mark.Progress.ReportedWaiting>0;
+            PlatoonText(mark.Caption,text.X,text.Y-3,12,full || hot ? Ink : Ivory,true);
+            PlatoonText(mark.Progress.Text,text.X,text.Y+11,11,full || hot ? Ink : warning ? Brass : Mine,true);
         }
     }
 

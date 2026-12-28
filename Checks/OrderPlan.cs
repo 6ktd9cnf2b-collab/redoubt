@@ -70,6 +70,9 @@ internal static partial class PlatoonChecks
         session.FinishPlan(true);
         session.Select([gun,plane],false);
         Require(session.Waypoints.SequenceEqual([second,flight]),"Verlegung und Flugziel bleiben erhalten");
+        var waiting=session.FollowupPreview.ToArray();
+        Require(waiting[0].Reason.Contains("Verlegung") && waiting[1].Reason=="Bereit",
+            "Unabhängiger Flug darf starten, während das Geschütz verlegt");
         session.Step();
         Require(session.View.Own.Single(p=>p.Id==plane).Target==flight,"Flugziel nach Gesamtrückzug");
         for (int tick=0;tick<80 && session.View.Own.Single(p=>p.Id==gun).Cell!=second;tick++) session.Step();
@@ -127,12 +130,23 @@ internal static partial class PlatoonChecks
         int scout=Add(battle,Kind.Infantry,new(5,6),side);
         var s=new Session(()=>battle,side,Difficulty.Normal);
         Require(battle.Enlist(side,[guide,scout])==null,"Zug mit Patrouille");
+        Require(s.BeginPlan(),"Einzelpatrouille im Entwurf");
         s.Order([scout],OrderKind.Patrol,point:new(5,6),end:new(5,9));
         s.Order([scout],OrderKind.Hold,append:true);
         s.Select([guide,scout],false);
         Cell first=new(9,5),second=new(14,5);
         s.Command(first,append:true);
         s.Command(second,append:true);
+        var draft=s.FollowupPreview.ToArray();
+        Require(draft is [{ Point:null },{ Number:3 },{ Number:4 }] &&
+            draft[0].Reason.Contains("Patrouille") && draft[1].Reason=="Bereit" &&
+            draft[2].Reason.Contains("Ziel 3") && s.View.Members(1).All(p=>p.Assignment==null),
+            "Geplante Einzelpatrouille bindet nur den eigenen Trupp");
+        s.FinishPlan(true);
+        var queue=s.FollowupPreview.ToArray();
+        Require(queue is [{ Point:null },{ Number:1 },{ Number:2 }] &&
+            queue[0].Reason.Contains("Patrouille") && queue[1].Reason=="Bereit" &&
+            queue[2].Reason.Contains("Ziel 1"),"Einzelpatrouille und gemeinsame Wegpunkte trennen");
         s.Step();
         Require(s.View.Platoons.Single().Order?.Goal==first && s.Waypoints.SequenceEqual([second]),
             "Persönliche Folge blockiert den ersten Wegpunkt des Zugs");
@@ -140,6 +154,36 @@ internal static partial class PlatoonChecks
         Require(s.View.Platoons.Single().Order?.Goal==second &&
             s.View.Own.Single(p=>p.Id==scout).Assignment?.Kind==OrderKind.Patrol,
             "Der Zug marschiert weiter, die persönliche Patrouille läuft parallel");
+    }
+
+    private static void FollowupReasons(Side side)
+    {
+        var battle=Field();
+        int foot=Add(battle,Kind.Infantry,new(5,5),side);
+        int gun=Add(battle,Kind.Field,new(5,9),side);
+        var s=new Session(()=>battle,side,Difficulty.Normal);
+        s.Select([gun],false);
+        s.Command(new(9,9));
+        s.Select([foot,gun],false);
+        s.Command(new(12,9),append:true);
+        s.Select([foot],false);
+        Require(s.FollowupPreview.Single().Reason.Contains("Verlegung"),"Gemischtes Ziel wartet trotz Auswahlwechsel");
+        s.BeginPlan();
+        s.Order([foot],OrderKind.Patrol,point:new(6,5),end:new(6,8));
+        s.Command(new(15,9),append:true);
+        Require(s.FollowupPreview.Single() is { Number:3 } p && p.Reason.Contains("Patrouille"),
+            "Endlose Patrouille schon im Entwurf erkennen");
+        s.UndoDraft();
+        Require(!s.FollowupPreview.Any(),"Rücknahme entfernt die Meldung");
+        s.Command(new(15,9),append:true);
+        s.FinishPlan(true);
+        Require(s.FollowupPreview.Single() is { Number:1 } active && active.Reason.Contains("Patrouille"),
+            "Patrouille vor persönlichem Folgeauftrag");
+        s.Select([gun],false);
+        Require(s.FollowupPreview.Single().Reason.Contains("Verlegung"),"Verlegung der Batterie");
+        s.Select([foot],false);
+        s.Command(new(6,6));
+        Require(!s.FollowupPreview.Any(),"Direktbefehl entfernt den Wartegrund");
     }
 
     private static void MixedMarch(Side side)
@@ -188,6 +232,8 @@ internal static partial class PlatoonChecks
         Require(run.Order([gun],OrderKind.Advance,point:goal,append:true)=="Einen Bodentrupp wählen" &&
             run.DraftCount==0,"Marsch ohne Empfänger angenommen");
         run.Order([foot,gun],OrderKind.Advance,point:goal,append:true);
+        run.Select([foot,gun],false);
+        Require(run.FollowupPreview.Single().Reason=="Bereit","Dauerfeuer blockiert die Anzeige des Fußwegs");
         run.Select([gun],false);
         Require(!run.Waypoints.Any(),"Fußweg der Batterie zugeordnet");
         run.FinishPlan(true);
@@ -247,6 +293,7 @@ internal static partial class PlatoonChecks
             CommandRecipients(side);
             SharedWaypoints(side);
             PatrolAndWaypoints(side);
+            FollowupReasons(side);
             MixedRetreat(side);
             MixedMarch(side);
             GroundWaypoints(side);

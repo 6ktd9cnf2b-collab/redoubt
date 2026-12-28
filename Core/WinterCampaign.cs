@@ -60,6 +60,8 @@ public sealed partial class Battle
     }
 }
 
+public enum ColumnGoal { A, B, Sianki, Ungtal, Unknown }
+
 public sealed partial class CampaignRun
 {
     public IReadOnlySet<int> ConvoyIds => convoy;
@@ -100,12 +102,28 @@ public sealed partial class CampaignRun
 
     // Only the original start units are eligible. Once a squad has left the
     // map or was killed, an apparent replacement can never resume its route.
-    public Zone? Waypoint(int id)
+    internal ColumnGoal? NextGoal(int id)
     {
         if (!convoy.Contains(id) || arrived.Contains(id) || lost.Contains(id)) return null;
-        if (Mission.Id==Chapter.Withdrawal) return Mission.Exit;
-        return !passed.Contains(id) ? Mission.Map.Zones[0] :
-            !crossed.Contains(id) ? Mission.Map.Zones[1] : Uschok.Sianki;
+        if (Mission.Id==Chapter.Withdrawal) return ColumnGoal.Ungtal;
+        return !passed.Contains(id) ? ColumnGoal.A : !crossed.Contains(id) ? ColumnGoal.B : ColumnGoal.Sianki;
+    }
+
+    public Zone? Waypoint(int id) => NextGoal(id) switch
+    {
+        ColumnGoal.A => Mission.Map.Zones[0],
+        ColumnGoal.B => Mission.Map.Zones[1],
+        ColumnGoal.Sianki or ColumnGoal.Ungtal => Mission.Exit,
+        _ => null
+    };
+
+    internal Dictionary<int,ColumnGoal> VisibleColumn(Side side,Piece[] visible)
+    {
+        var goals=new Dictionary<int,ColumnGoal>();
+        foreach (var p in visible)
+            if (NextGoal(p.Id) is {} goal)
+                goals.Add(p.Id,side==Side.Blue ? goal : ColumnGoal.Unknown);
+        return goals;
     }
 
     private void AdvanceColumn(IEnumerable<Piece> units)

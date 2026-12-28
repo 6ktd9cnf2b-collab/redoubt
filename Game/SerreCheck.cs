@@ -103,6 +103,7 @@ public partial class Lobby
                         var session=active.Current;
                         if (level==Difficulty.Leicht)
                         {
+                            active.CheckWidePlatoons();
                             foreach (var value in new[]{Autonomy.Manual,Autonomy.Protection,Autonomy.Independent,Autonomy.Support})
                             {
                                 Press(Key.F2);
@@ -245,6 +246,44 @@ public partial class Lobby
 public partial class Main
 {
     internal void ResetSerreTest() => Restart();
+
+    internal void CheckWidePlatoons()
+    {
+        var start=view;
+        try
+        {
+            // Same deployment at different stages of a march. Exercise the
+            // actual label layout without changing the scripted battle.
+            int waiting=start.Members(2).First(p=>p.Id!=start.Platoons[1].Leader).Id;
+            view=start with {
+                Platoons=start.Platoons.Select(g=>g with { Order=new PlatoonOrder(
+                    g.Number==1 ? Mission.Attack : Mission.Position,Location.Zones[1].Cell) }).ToArray(),
+                Own=start.Own.Select(p=>p with {
+                    MoveAt=p.PlatoonNumber==2 ? start.Tick+1 : start.Tick,
+                    Waiting=p.Id==waiting || p.PlatoonNumber==3,
+                    WarningUntil=p.Id==waiting ? start.Tick+1 : 0
+                }).ToArray()
+            };
+            GroupMarkers();
+            var badge=Marker(view.Own.Single(p=>p.Id==waiting))+new Vector2(17,-22);
+            SerreTrial.Require(Markers.Count==3 && Markers[0].Progress.Text=="Angriff" &&
+                Markers[1].Progress==new PlatoonProgress("Rückt vor · 1 wartet",ReportedWaiting:1) &&
+                Markers[2].Progress==new PlatoonProgress("Weg blockiert",Blocked:true),
+                $"Zugmeldungen {Player} · {string.Join(", ",Markers.Select(m=>m.Progress.Text))}");
+            foreach (var m in Markers)
+                SerreTrial.Require(FieldBounds.Encloses(m.Label) &&
+                    !m.Label.Intersects(new Rect2(badge,Vector2.Zero).Grow(11)) &&
+                    !Markers.Any(n=>n.Number!=m.Number && n.Label.Intersects(m.Label)) &&
+                    !view.Own.Any(p=>p.Kind.GroundTroop() && m.Label.HasPoint(Marker(p))) &&
+                    m.Label.Size.X>=platoonFont.GetStringSize(m.Progress.Text,fontSize:11).X,
+                    $"Zugschild {Player} · {m.Caption}");
+        }
+        finally
+        {
+            view=start;
+            GroupMarkers();
+        }
+    }
 
     internal void SerreCamera(bool wide,Cell? at=null)
     {
