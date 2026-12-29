@@ -25,6 +25,19 @@ public partial class Lobby
             {
                 Choose(i);
                 var site=Map;
+                if (site.IsNimy)
+                {
+                    variants=new(Intensity.High,Intensity.High,true,true,true);
+                    ShowPage(Page.Setup);
+                    Require(!variantButton.Visible && MatchRules==default,"Nimy · Übung mit festen Regeln");
+                    ChooseDuel(i);
+                    Require(Offer.Options==default && !variantButton.Visible,"Nimy · Einladung mit festen Regeln");
+                    SetMode(0);
+                    Require(MatchRules==default && !variantButton.Visible,"Nimy · Gefecht mit festen Regeln");
+                    SetMode(2);
+                    variants=default;
+                    continue;
+                }
                 variants=default;
                 ShowPage(Page.Setup);
                 Pick("Regeln");

@@ -36,6 +36,8 @@ public partial class Main
         Connection!=null && Stage!=null ? $"{Stage.Name}   ·   {ModeName}" :
         Stage?.Training==true ? $"Übung um B   ·   {(FixedPlan ? "Fester Plan" : "Adaptiv")}   ·   {ModeName}" :
         Stage!=null ? $"{Stage.CampaignName}   ·   Mission {Stage.Index+1} von {Stage.Chapters.Count}   ·   {ModeName}" :
+        view.BridgeBattle ? $"Brückenherrschaft   ·   {ModeName}   ·   {Location.Unit(Player)}" :
+        Practice && Location.IsNimy ? $"{ModeName}   ·   {Lobby.NimyLayoutName(PracticeSetup)}" :
         Exercise!=null ? $"Übungsheft   ·   {ModeName}" : Practice ? ModeName :
         $"{(FrontMode ? "Wechselnde Front" : Location.TrenchVictory ? "Grabenherrschaft" : "HQ-Gefecht")}   ·   {ModeName}";
 
@@ -66,11 +68,12 @@ public partial class Main
             var button = SideButton;
             Fill(button,session.Planning ? Ink : button.HasPoint(cursor) ? Hover : Slate);
             Frame(button,session.Planning ? Trim : Brass);
-            string army=WinterPractice ? Location.Unit(Player) :
+            bool showUnit=WinterPractice || Location.IsNimy;
+            string army=showUnit ? Location.Unit(Player) :
                 Player==Redoubt.Side.Blue ? "Alliierte" : "Deutsches Reich";
-            Text(army,button.Position.X+11,button.Position.Y+18,WinterPractice ? 13 : 15,Mine);
+            Text(army,button.Position.X+11,button.Position.Y+18,showUnit ? FitTextSize(army,button.Size.X-20,13) : 15,Mine);
             Text(session.Planning ? "Wechsel gesperrt" : "Seite wechseln",button.Position.X+11,button.Position.Y+35,13,session.Planning ? Muted : Ivory);
-            Text("F3",button.End.X-22,button.Position.Y+(WinterPractice ? 35 : 27),15,Brass,true);
+            Text("F3",button.End.X-22,button.Position.Y+(showUnit ? 35 : 27),15,Brass,true);
         }
     }
 
@@ -119,7 +122,7 @@ public partial class Main
         }
         else if (PracticeObjectives)
         {
-            Title(WinterPractice ? "Ziele" : "Gräben",mid-210,37,16,Brass,true);
+            Title(WinterPractice || Location.IsNimy ? "Ziele" : "Gräben",mid-210,37,16,Brass,true);
         }
         else if (ColumnButtons)
         {
@@ -133,8 +136,9 @@ public partial class Main
         }
         else
         {
-            Counter(mid-249,view.Score,view.Control.Count(c=>c==Player),Mine);
-            Counter(mid+113,view.RivalScore,view.Control.Count(c=>c==Player.Other()),Enemy);
+            int Rate(Redoubt.Side side) => view.BridgeBattle ? view.BridgeRate(side) : view.Control.Count(c=>c==side);
+            Counter(mid-249,view.Score,Rate(Player),Mine);
+            Counter(mid+113,view.RivalScore,Rate(Player.Other()),Enemy);
         }
 
         void Health(Piece? hq,float left,Color tint,string title)

@@ -32,7 +32,7 @@ public static partial class BattlePlanner
             return;
         }
         if (game.Map.IsVerdun) { VerdunOrders(game,view,difficulty); return; }
-        if (game.Campaign?.Mission.IsNimy==true) { game.NimyPlan(view,difficulty,false); return; }
+        if (game.Map.IsNimy) { game.NimyPlan(view,difficulty,false); return; }
         var opening=useOpenings ? game.OpeningFor(view,difficulty,decision==(view.Map.TrenchVictory ? 0 : interval)) : null;
         // Periodically reorganize depleted formations before issuing fresh orders.
         if (decision%(8*Battle.TicksPerSecond)==0 && !game.IsLesson && view.Platoons.Length>1 &&

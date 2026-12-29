@@ -9,7 +9,7 @@ public partial class Lobby
     private Page variantsFrom=Page.Setup;
     private MatchOptions StandardRules => variants with { Trial=false };
     private bool AllowsTrial => practice && !book && Drill<0;
-    private MatchOptions MatchRules => campaign && Stage.IsNimy ? default : AllowsTrial ? variants : StandardRules;
+    private MatchOptions MatchRules => !book && Map.IsNimy ? default : AllowsTrial ? variants : StandardRules;
     private MenuItem RulesItem(MatchOptions rules) => new("Regeln",()=>ShowPage(Page.Variants),
         rules==default ? "Auswählen  →" : "Anpassen  →",Tip:Summary(rules));
     private static readonly string[] shellLevels=["Aus","Gering","Mäßig","Heftig","Extrem","Trommelfeuer"];

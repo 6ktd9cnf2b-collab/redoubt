@@ -43,6 +43,7 @@ internal static class DuelChecks
         CheckTrainingEdits(settings);
         Consolidate(settings);
         CheckMaps();
+        CheckNimyWork();
     }
 
     private static void CheckPlatoonSupport(DuelSettings settings,int front,bool attack=true)
@@ -89,8 +90,9 @@ internal static class DuelChecks
 
     private static void CheckMaps()
     {
-        Scenario[] sites=[Somme.Beaumont,Somme.Pozieres,Somme.LaBoisselle,Somme.Longueval,Somme.Serre,Uschok.Map,Verdun.Map];
+        Scenario[] sites=[Somme.Beaumont,Somme.Pozieres,Somme.LaBoisselle,Somme.Longueval,Somme.Serre,Uschok.Map,Verdun.Map,Nimy.Map];
         Require(Practice.Maps.SequenceEqual(sites),"Ortsnummern der Einladung");
+        Require(DuelSettings.Modes(7).Select(m=>(int)m).SequenceEqual([7,8,9,10]),"Nimy · feste Kennungen der Spielarten");
         Reject(()=>new DuelSettings(-1,DuelMode.Front,Side.Blue).Encode());
         Reject(()=>new DuelSettings(256,DuelMode.Headquarters,Side.Blue).Encode());
         Reject(()=>DuelSettings.Decode([DuelSettings.Version,6,0,0,0,0,0]));
@@ -113,7 +115,8 @@ internal static class DuelChecks
                 DuelMode.Headquarters=>i<5,
                 DuelMode.Trenches or DuelMode.Front=>i is 0 or 1 or 4,
                 DuelMode.Verdun=>i==6,
-                _=>i==5
+                DuelMode.PassAttack or DuelMode.Supply or DuelMode.Withdrawal=>i==5,
+                _=>i==7
             };
             foreach (var host in Enum.GetValues<Side>())
             {
@@ -163,10 +166,109 @@ internal static class DuelChecks
                         firstView.Breaches.SetEquals(secondView.Breaches) &&
                         firstView.Board.RuinedWorks.SetEquals(secondView.Board.RuinedWorks),"Beschussfolgen im Duell");
                 }
+                else if (expected.IsNimy)
+                {
+                    Reject(()=>(offer with { Options=new(Weather:Intensity.Low) }).Encode());
+                    for (int j=4;j<=6;j++)
+                    {
+                        var changed=bytes.ToArray();
+                        changed[j]=1;
+                        Reject(()=>DuelSettings.Decode(changed));
+                    }
+                    ReplayNimy(offer);
+                }
                 else if (expected.IsWinter) ReplayWinter(offer);
                 else if (host==Side.Blue) Replay(offer);
             }
         }
+    }
+
+    private static void NimyStep(Duel blue,Duel gold)
+    {
+        byte[] left=blue.Seal(), right=gold.Seal();
+        blue.Complete(right[2..]);
+        gold.Complete(left[2..]);
+        Require(blue.Session.Match.Checksum()==gold.Session.Match.Checksum(),"Nimy nicht synchron");
+    }
+
+    private static void ReplayNimy(DuelSettings settings)
+    {
+        var blue=new Duel(settings,Side.Blue,1914);
+        var gold=new Duel(settings,Side.Gold,1914);
+        var mission=settings.Mission;
+        Require(mission==(settings.Mode==DuelMode.Bridges ? null : CampaignMission.NimyChapters[(int)settings.Mode-8]),
+            "Nimy · Spielart und Auftrag");
+        foreach (var s in new[]{blue.Session,gold.Session})
+            Require(!s.Match.Rules.Computer && !s.SwitchSide() && s.View.BridgeBattle==(mission==null) &&
+                s.Match.Campaign?.Mission==mission && s.View.Bridges[2].Open==(settings.Mode==DuelMode.MonsRetreat),
+                "Nimy · Startaufstellung und Seitenbindung");
+
+        // Give the host the initiative, switching sides between replays.
+        bool british=settings.Host==Side.Blue;
+        var active=british ? blue.Session : gold.Session;
+        if (settings.Mode==DuelMode.MonsRetreat)
+        {
+            if (british) active.Order(active.Match.Campaign!.ConvoyIds,OrderKind.Retreat);
+        }
+        else
+        {
+            if (!british) blue.Session.RetreatAll();
+            Require(active.Submit(new(PlayerAction.Autonomy,1+(int)Autonomy.Independent))==null,
+                "Nimy · Selbstständig");
+        }
+        int limit=(mission?.Limit ?? 2*Battle.VictoryScore)*Battle.TicksPerSecond;
+        while (!active.Ended && active.Match.Tick<limit) NimyStep(blue,gold);
+        Require(blue.Session.Ended && gold.Session.Ended && active.View.Outcome=="Sieg" &&
+            (british ? gold : blue).Session.View.Outcome=="Niederlage" &&
+            (blue.Session.Match.Campaign?.Stars ?? 0)==0 && (gold.Session.Match.Campaign?.Stars ?? 0)==0,
+            $"Nimy · {settings.Mode} · {settings.Host} · {active.View.Outcome} {active.Match.Campaign?.Result}");
+        Console.WriteLine($"1 gegen 1 · Nimy {settings.Mode} · {settings.Host} · {active.Match.Tick} Schritte");
+    }
+
+    private static void CheckNimyWork()
+    {
+        var settings=new DuelSettings(7,DuelMode.Bridges,Side.Gold);
+        var blue=new Duel(settings,Side.Blue,1914);
+        var gold=new Duel(settings,Side.Gold,1914);
+        var deck=new Cell(Nimy.RoadX,Nimy.CanalY);
+        PlayerCommand Job(Duel actor,BridgeAction action) =>
+            new(PlayerAction.Bridge,(int)action,2,actor.Session.View.Own.Where(p=>p.Kind.Captures()).Select(p=>p.Id).ToArray());
+        void Work(Duel actor,BridgeAction action,Func<BridgeState,bool> complete)
+        {
+            var order=Job(actor,action);
+            Require(actor.Session.Submit(order)==null,"Nimy · "+action);
+            // The input buffer belongs to the caller, even during an exchange.
+            Array.Clear(order.Ids);
+            for (int i=0;i<80;i++)
+            {
+                NimyStep(blue,gold);
+                var a=blue.Session.View;
+                var b=gold.Session.View;
+                Require(a.Bridges[2].OpenFraction==b.Bridges[2].OpenFraction &&
+                    a.Board.Open(deck)==a.Bridges[2].Open && b.Board.Open(deck)==a.Board.Open(deck),
+                    "Nimy · Deck und Wegfindung");
+                if (complete(a.Bridges[2]) && complete(b.Bridges[2])) return;
+            }
+            throw new InvalidOperationException($"Nimy · {action} blieb unvollständig");
+        }
+        Require(blue.Session.Submit(Job(gold,BridgeAction.Open))!=null,"Fremde Pioniere");
+        // Same unit, destination and start tick. A different action must
+        // change the checksum before either job modifies the crossing.
+        var opening=Battle.TwoPlayers(settings,1914);
+        var charging=Battle.TwoPlayers(settings,1914);
+        int crew=gold.Session.View.Own.Single(p=>p.Kind==Kind.Pioneer && p.Cell.X==Nimy.RoadX).Id;
+        Require(opening.WorkBridge(Side.Gold,crew,2,BridgeAction.Open) &&
+            charging.WorkBridge(Side.Gold,crew,2,BridgeAction.Prepare) &&
+            opening.Checksum()!=charging.Checksum(),"Pionierarbeit fehlt in der Prüfsumme");
+        Work(gold,BridgeAction.Open,b=>b.Open);
+        Work(blue,BridgeAction.Prepare,b=>b.Charge==Side.Blue);
+        Work(gold,BridgeAction.Disarm,b=>!b.Prepared);
+        Work(gold,BridgeAction.Prepare,b=>b.Charge==Side.Gold);
+        Work(gold,BridgeAction.Detonate,b=>b.Destroyed);
+        Work(blue,BridgeAction.Repair,b=>b.Open && !b.Destroyed);
+        Work(blue,BridgeAction.Close,b=>!b.Open);
+        Require(blue.Session.History.Moments.Count==0 && gold.Session.History.Moments.Count==0,
+            "Duell führt keinen lokalen Rückblick");
     }
 
     private static void ReplayWinter(DuelSettings settings)
@@ -286,17 +388,19 @@ internal static class DuelChecks
         ];
         PlayerCommand[] verdun=[new(PlayerAction.SupportSector,2),new(PlayerAction.Divert,3),
             new(PlayerAction.Relieve,1,6),new(PlayerAction.CancelRelief)];
-        var local=new PlayerCommand(PlayerAction.Bridge,(int)BridgeAction.Open,2,[1]);
-        Require(actions.Concat(verdun).Append(local).Select(c=>c.Action).SequenceEqual(Enum.GetValues<PlayerAction>()),"Befehl fehlt");
-        Require(local.Valid(Nimy.Map) && !local.Valid(map),"Brückenbefehl nur für Nimy");
-        Reject(()=>DuelFrame.Decode(DuelFrame.Encode(1,0,[local])[2..],1,0,map));
+        var bridge=new PlayerCommand(PlayerAction.Bridge,(int)BridgeAction.Open,2,[1]);
+        Require(actions.Concat(verdun).Append(bridge).Select(c=>c.Action).SequenceEqual(Enum.GetValues<PlayerAction>()),"Befehl fehlt");
+        foreach (var bad in new[]{bridge with { Value=255 },bridge with { Option=3 },bridge with { Units=[] },
+            bridge with { Point=new(1,2) },bridge with { Units=[1,1] }})
+            Reject(()=>DuelFrame.Decode(DuelFrame.Encode(1,0,[bad])[2..],1,0,Nimy.Map));
         byte[] reference=[13,0,1,0,0,0,64,0,0,2,1,150,1,5,6];
         Require(DuelFrame.Encode(1,0,[actions[0]]).SequenceEqual(reference),"Plattformunabhängiges Befehlsformat");
-        foreach (var c in actions.Concat(verdun))
+        var jobs=Enum.GetValues<BridgeAction>().Select(action=>bridge with { Value=(int)action });
+        foreach (var c in actions.Concat(verdun).Concat(jobs))
         {
             var frame=DuelFrame.Encode(0,123,[c]);
-            var scenario=verdun.Contains(c) ? Verdun.Map : map;
-            if (scenario.IsVerdun) Reject(()=>DuelFrame.Decode(frame[2..],0,123,map));
+            var scenario=c.Action==PlayerAction.Bridge ? Nimy.Map : verdun.Contains(c) ? Verdun.Map : map;
+            if (scenario!=map) Reject(()=>DuelFrame.Decode(frame[2..],0,123,map));
             var copy=DuelFrame.Decode(frame[2..],0,123,scenario);
             Require(DuelFrame.Encode(0,123,copy).SequenceEqual(frame),"Befehl "+c.Action);
             for (int i=2;i<frame.Length;i++)

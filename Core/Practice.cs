@@ -2,7 +2,7 @@ namespace Redoubt;
 
 public static class Practice
 {
-    public static IReadOnlyList<Scenario> Maps { get; } = [..Somme.PracticeMaps,Uschok.Map,Verdun.Map];
+    public static IReadOnlyList<Scenario> Maps { get; } = [..Somme.PracticeMaps,Uschok.Map,Verdun.Map,Nimy.Map];
 
     private static readonly IReadOnlyList<Scenario>[] trenches =
     [
@@ -14,8 +14,7 @@ public static class Practice
     public static IReadOnlyList<Scenario> Variants(Scenario map) =>
         trenches.FirstOrDefault(pair=>pair.Contains(map)) ?? [map];
 
-    // The chosen Somme map already includes its terrain variant. At Uschok
-    // the same terrain hosts three different starting forces and weather cycles.
+    // At Uschok and Nimy the layout changes the starting forces and visibility.
     public static Battle Create(Scenario map,int seed,int setup=0) =>
         new(map,seed,practice:true,setup);
 
@@ -90,6 +89,12 @@ public static class Practice
 
     internal static IEnumerable<Deployment> Starts(Scenario map,int setup)
     {
+        if (map.IsNimy)
+        {
+            var chapters=CampaignMission.NimyChapters;
+            if (setup<0 || setup>chapters.Count) throw new ArgumentOutOfRangeException(nameof(setup));
+            return setup==chapters.Count ? Battle.BridgeStarts() : chapters[setup].NimyStarts();
+        }
         if (!map.IsWinter) return map.Starts.Where(p=>p.Kind==Kind.HQ);
         if (setup<0 || setup>=CampaignMission.Winter.Count)
             throw new ArgumentOutOfRangeException(nameof(setup));

@@ -22,7 +22,7 @@ internal static class AutonomyText
         Autonomy.Support when map.IsWinter || map.IsNimy => "Freie Trupps verteilen sich zusätzlich und halten Abstand.",
         Autonomy.Support => "Zusätzlich verteilen, Abstand halten, reparieren und Verwundete aufsuchen.",
         Autonomy.Independent when map.IsWinter => "Freie Trupps sichern die Ziele am Pass.",
-        Autonomy.Independent when map.IsNimy => "Freie Trupps sichern die Missionsziele. Rückzügler ziehen nach Mons.",
+        Autonomy.Independent when map.IsNimy => "Freie Trupps sichern die Ziele am Kanal und im Dorf.",
         Autonomy.Independent when map.TrenchVictory => "Freie Trupps wählen Gräben und verstärken umkämpfte Abschnitte.",
         Autonomy.Independent when practice => "Freie Trupps verteilen sich auf die Ziele A und B.",
         Autonomy.Independent => "Freie Trupps sichern Ziele und schützen bei Bedarf das eigene HQ.",
@@ -109,9 +109,10 @@ public partial class Main
         Button(InheritButton,$"0   Vorgabe übernehmen   ·   {custom}",enabled:custom>0);
         Button(ReleaseButton,held>troops.Length ? $"J   Zugauftrag fortsetzen   ·   {held}" :
             $"J   {Caption(release)}   ·   {held} von {troops.Length}",enabled:held>0);
-        if (Location.IsWinter)
+        if (Location.IsWinter || Location.IsNimy)
         {
-            Text("Am Pass führst du eine feste Einsatzgruppe. Einzelbefehle gehen vor.",o.X+30,o.Y+480,15,Brass);
+            string place=Location.IsNimy ? "Am Kanal" : "Am Pass";
+            Text($"{place} führst du eine feste Einsatzgruppe. Einzelbefehle gehen vor.",o.X+30,o.Y+480,15,Brass);
             Text(CanSwitch ? "Mit F3 wechselst du nach dem Schließen zur anderen Seite." :
                 Stage?.Task(Player) ?? Location.Unit(Player),o.X+30,o.Y+515,14,Muted);
             return;

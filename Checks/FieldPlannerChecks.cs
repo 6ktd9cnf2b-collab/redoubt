@@ -73,7 +73,7 @@ internal static class FieldPlannerChecks
                 foreach (var mission in CampaignMission.All.Concat(CampaignMission.Winter))
                     Start(mission.Create(side,1916));
             }
-            foreach (var site in Practice.Maps.Where(m=>!m.IsVerdun)) Pressure(site,side);
+            foreach (var e in FieldExercises.All) Pressure(e.Site,side);
             Objectives(side);
             foreach (var map in Somme.TrenchMaps)
                 Counterattack(map,side);

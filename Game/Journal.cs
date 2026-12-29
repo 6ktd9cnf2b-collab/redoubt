@@ -73,8 +73,8 @@ public partial class Lobby
             }
             ShowPage(Page.Journal);
         }
-        var sites=Practice.Maps.Where(site=>!site.IsVerdun).Select((site,i)=>new MenuItem(site.Name,()=>Open(i),site.Date,
-            Photo:previews[i],Caption:site.AlliedUnit)).ToArray();
+        var sites=FieldExercises.All.Select((entry,i)=>new MenuItem(entry.Site.Name,()=>Open(i),entry.Site.Date,
+            Photo:previews[i],Caption:entry.Site.AlliedUnit)).ToArray();
         return new(TitleScreen.Motif.Meldeblock,sites,[BackItem,HomeItem],"Zugbuch","Eigener Spielstand je Schauplatz");
     }
 

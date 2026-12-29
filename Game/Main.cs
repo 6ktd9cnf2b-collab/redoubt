@@ -934,13 +934,14 @@ public partial class Main : Node3D
                 EndInspection();
                 return;
             }
+            if (Location.IsNimy && !Stopped && !Inspecting &&
+                (key.Keycode==Key.F8 || key.Keycode==Key.Escape && BridgePanelVisible))
+            {
+                ToggleBridges();
+                return;
+            }
             if (Connection==null && !Inspecting && !ConfirmationOpen && !AutonomyOpen)
             {
-                if (Location.IsNimy && !Stopped && (key.Keycode==Key.F8 || key.Keycode==Key.Escape && BridgePanelVisible))
-                {
-                    ToggleBridges();
-                    return;
-                }
                 if (key.Keycode==Key.F7) { OpenHistory(); return; }
                 if (key.Keycode==Key.F6 && !briefing && !session.Ended) { OpenAttack(); return; }
             }

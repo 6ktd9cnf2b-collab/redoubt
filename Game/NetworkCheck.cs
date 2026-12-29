@@ -31,15 +31,20 @@ public partial class Lobby
                     !FileAccess.FileExists("user://nicht-uebernehmen.txt"),"Übernahme in den App-Container");
                 GD.Print("MIGRATION OK");
             }
-            for (int site=0;site<Practice.Maps.Count;site++)
+            var sites=Enumerable.Range(0,Practice.Maps.Count);
+            if (OS.GetCmdlineUserArgs().Contains("--nimy")) sites=sites.Where(i=>Practice.Maps[i].IsNimy);
+            static bool[] Roles(int index) => Practice.Maps[index] is { IsWinter:true } or { IsVerdun:true } or { IsNimy:true }
+                ? [true,false] : [index%2==0];
+            foreach (int site in sites)
             foreach (var matchMode in DuelSettings.Modes(site))
-            foreach (bool hosting in (Practice.Maps[site].IsWinter || Practice.Maps[site].IsVerdun) ? new[]{true,false} : new[]{site%2==0})
+            foreach (bool hosting in Roles(site))
             {
                 var expected=new DuelSettings(site,matchMode,site==4 ? Side.Gold : Side.Blue)
                 {
                     Options=matchMode==DuelMode.Verdun ? new(Intensity.Extreme,Intensity.High,true,true,true) : default
                 };
-                variants=hosting ? expected.Options : default;
+                variants=expected.Map.IsNimy ? new(Intensity.High,Intensity.High,true,true,true) :
+                    hosting ? expected.Options : default;
                 // A guest can open the form from an entirely different map.
                 ChooseDuel(hosting ? site : 0);
                 Click(sides[(int)expected.Host].GetGlobalRect().GetCenter());
@@ -68,7 +73,8 @@ public partial class Lobby
                 }
                 await Until(()=>accept.Visible,"Freigabe");
                 Require(other.Settings==expected && connectionDetails.Text.Contains(GameType(matchMode)) &&
-                    connectionDetails.Text.Contains(expected.Map.Name) && connectionDetails.Text.Contains(Summary(expected.Options)),
+                    connectionDetails.Text.Contains(expected.Map.Name) &&
+                    connectionDetails.Text.Contains(expected.Map.IsNimy ? "F8 für Pionieraufträge" : Summary(expected.Options)),
                     "Einladung "+expected);
                 Require(dialogArt.Texture==TitleScreen.Illustration(Artwork(expected.Map),other.Player.Other()),
                     "Bild der bestätigten Karte und Seite");
@@ -87,19 +93,38 @@ public partial class Lobby
                     active.Stage==expected.Mission && active.Current.Match.Campaign?.Mission==expected.Mission &&
                     active.FrontMode==(matchMode==DuelMode.Front) && !active.Current.Match.Paused,"Netzwerkspiel gestartet");
                 active.CheckInstruments();
+                bool nimy=active.Location.IsNimy;
+                if (nimy)
+                {
+                    Require(active.Current.View.BridgeBattle==(matchMode==DuelMode.Bridges) &&
+                        !active.CanRepeatBattle && !active.Practice,"Nimy · Spielart im Duell");
+                    active.CheckNimyField();
+                }
                 if (active.Stage?.Exit!=null && hosting) Click(active.ColumnButton(false).GetCenter());
                 else Press(Key.Q);
                 active.CheckStripSelection();
-                if (matchMode is DuelMode.Trenches or DuelMode.Verdun)
+                // The British own all four objectives at the start of two
+                // chapters. Z deliberately ignores objectives already held.
+                if (nimy) Click(active.ZoneBadge(2),MouseButton.Right);
+                else if (matchMode is DuelMode.Trenches or DuelMode.Verdun)
                     Click(InfantryOrder(active,OrderKind.Capture,2));
                 else Press(Key.Z);
                 Press(Key.F5);
                 Press(Key.R);
                 Press(Key.F3);
                 Require(!active.ConfirmingRestart && active.Player!=other.Player,"Neustart oder Seitenwechsel");
-                Press(Key.F2);
+                if (!nimy) Press(Key.F2);
                 for (int tick=1;tick<=18;tick++)
                 {
+                    if (nimy && tick==2)
+                    {
+                        Press(Key.F8);
+                        Require(active.NimyButtons,"F8 im Netzwerk");
+                        Click(active.NimyPick);
+                        Click(active.NimyOrder);
+                        Press(Key.F8);
+                        Press(Key.F2);
+                    }
                     if (tick==3) { Press(Key.Escape); Press(Key.F1); }
                     if (tick==5) { Press(Key.Escape); Press(Key.Space); }
                     if (tick==7) Press(Key.Escape);
@@ -108,9 +133,22 @@ public partial class Lobby
                         active.Current.Match.Tick==tick,"Schritt "+tick);
                     Require(!active.Current.Match.Paused && active.Current.View.Supply==
                         opponent.Session.Match.Observe(active.Player).Supply,"Gleichschritt");
+                    if (nimy)
+                    {
+                        var local=active.Current.View;
+                        var peer=opponent.Session.Match.Observe(active.Player);
+                        Require(local.Bridges.SequenceEqual(peer.Bridges) && local.Score==peer.Score &&
+                            local.Control.SequenceEqual(peer.Control),"Nimy · gemeinsamer Kanalzustand");
+                        if (tick==4)
+                        {
+                            var work=local.Own.SingleOrDefault(p=>p.Assignment is BridgeWork { Index:2 });
+                            Require(work!=null && peer.Own.Single(p=>p.Id==work.Id).Assignment==work.Assignment,
+                                "Pionierauftrag über das Netzwerk");
+                        }
+                    }
                     if (tick==1)
                         Require(active.Current.View.Own.Any(p=>p.Assignment is {Kind:OrderKind.Capture} order &&
-                            (matchMode is not (DuelMode.Trenches or DuelMode.Verdun) || order.ReferenceId==2)) ||
+                            (!nimy && matchMode is not (DuelMode.Trenches or DuelMode.Verdun) || order.ReferenceId==2)) ||
                             matchMode==DuelMode.Verdun && active.Current.View.Platoons.Any(g=>g.Order is {Task:Mission.Capture,Zone:2}),
                             $"Einnahmeauftrag {matchMode} · "+string.Join(",",active.Current.View.Platoons.Select(g=>g.Order?.Task)));
                 }

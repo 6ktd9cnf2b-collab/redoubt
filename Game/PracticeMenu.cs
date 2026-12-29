@@ -1,19 +1,21 @@
 using Godot;
 using Redoubt;
 using System;
+using System.Linq;
 
 public partial class Lobby
 {
     private int practiceSetup;
     private static readonly string[] Drills=["Feuerwalze","Mulde","Verbindung","B · adaptiv","B · fester Plan"];
-    private FieldExercises Exercises => FieldExercises.For(Practice.Maps[location]);
-    private int Layouts => Practice.Maps[location].IsWinter ? CampaignMission.Winter.Count :
-        Practice.Variants(Practice.Maps[location]).Count;
+    private FieldExercises Exercises => FieldExercises.For(SelectedSite);
+    private int Layouts => SelectedSite.IsNimy ? CampaignMission.NimyChapters.Count+1 :
+        SelectedSite.IsWinter ? CampaignMission.Winter.Count : Practice.Variants(SelectedSite).Count;
     private int Drill => practice && !book ? practiceSetup-Layouts : -1;
     private bool RollingSetup => Drill==0;
     private bool AttackSetup => Drill==5 && Practice.Maps[location].IsSerre;
     private bool ContestSetup => Drill is 3 or 4 || AttackSetup;
-    private int PracticeCount => Practice.Maps[location].IsVerdun ? 1 : Layouts+Drills.Length+(Practice.Maps[location].IsSerre ? 1 : 0);
+    private int PracticeCount => SelectedSite.IsVerdun || SelectedSite.IsNimy ? Layouts :
+        Layouts+Drills.Length+(SelectedSite.IsSerre ? 1 : 0);
     private Button duelBack=null!;
     private readonly Button[] practiceSetups = new Button[Math.Max(2,CampaignMission.Winter.Count)+Drills.Length];
     private readonly TextureButton[] thumbnails = new TextureButton[Practice.Maps.Count];
@@ -25,12 +27,16 @@ public partial class Lobby
             return Drill switch
             {
                 5=>Battle.AttackGround, 1=>Exercises.Hollow, 2=>Exercises.Connection, >=0=>Exercises.Sections,
-                _=>book || site.IsWinter || practiceSetup==0 ? site : Practice.Variants(site)[practiceSetup]
+                _=>book || site.IsWinter || site.IsNimy || practiceSetup==0 ? site : Practice.Variants(site)[practiceSetup]
             };
         }
     }
 
+    internal static string NimyLayoutName(int setup) => setup<CampaignMission.NimyChapters.Count ?
+        CampaignMission.NimyChapters[setup].Name : GameType(DuelMode.Bridges);
+
     private string SetupName(int i) => i==Layouts+5 ? "Angriffsplan" : i>=Layouts ? Drills[i-Layouts] :
+        Map.IsNimy ? NimyLayoutName(i) :
         Map.IsWinter ? CampaignMission.Winter[i].Name : i==0 ? "Grundkarte" : "Gräben";
 
     // Entering from a campaign or a trench battle keeps the selected terrain.
@@ -42,7 +48,7 @@ public partial class Lobby
             for (int j=0;j<layouts.Count;j++)
                 if (layouts[j]==map)
                     return (i,j);
-            if (!Practice.Maps[i].IsVerdun && FieldExercises.For(Practice.Maps[i]).Sections==map) return (i,0);
+            if (FieldExercises.All.Any(e=>e.Site==Practice.Maps[i] && e.Sections==map)) return (i,0);
         }
         throw new InvalidOperationException($"Übungskarte fehlt für {map.Name}");
     }
@@ -51,6 +57,7 @@ public partial class Lobby
     {
         (location,practiceSetup)=PracticeSelection(map);
         if (map.IsWinter) practiceSetup=duel ? Offer.Mission!.Index : campaign ? Stage.Index : 0;
+        if (map.IsNimy) practiceSetup=campaign ? Stage.Index : Offer.Mission?.Index ?? CampaignMission.NimyChapters.Count;
     }
 
     private void SetupPractice()
@@ -89,7 +96,10 @@ public partial class Lobby
         bool tiles=UseTiles;
         duelBack.Visible=duel;
         foreach (var b in modes) b.Visible=!duel || b==exercise;
-        modes[0].Text=!book && Map.IsVerdun ? "Zermürbung" : "HQ-Gefecht";
+        bool channel=!book && !campaign && Map.IsNimy;
+        modes[0].Text=channel ? GameType(DuelMode.Bridges) : !book && Map.IsVerdun ? "Zermürbung" : "HQ-Gefecht";
+        modes[0].Size=new(channel ? 364 : 154,45);
+        if (channel) modes[1].Visible=modes[3].Visible=false;
         policyMenu.Root.Visible=!duel && (book || !Map.IsWinter && !Map.IsVerdun && !Map.IsNimy);
         for (int i=0;i<places.Length;i++)
         {
@@ -118,10 +128,11 @@ public partial class Lobby
             if (!button.Visible) continue;
             button.Text=duel ? GameType(choices[i]) : SetupName(i);
             button.AddThemeFontSizeOverride("font_size",count>4 ? 14 : duel ? 15 : 17);
-            int columns=count>4 ? 4 : count;
+            int columns=Map.IsNimy ? 2 : count>4 ? 4 : count;
+            bool twoRows=count>columns;
             int pitch=518/columns;
-            button.Position=new(682+pitch*(i%columns),count>4 ? 480+34*(i/columns) : 502);
-            button.Size=new(pitch-7,count>4 ? 31 : 45);
+            button.Position=new(682+pitch*(i%columns),twoRows ? 480+34*(i/columns) : 502);
+            button.Size=new(pitch-7,twoRows ? 31 : 45);
         }
         Highlight(practiceSetups,duel ? choices.IndexOf(duelMode) : practiceSetup);
     }
@@ -137,6 +148,7 @@ public partial class Lobby
 
     private string PracticeDescription => Map.IsVerdun ?
         "Erkunde die sieben Stellungen. Wähle mit Tab die Wege für den Nachschub und wechsle mit F3 die Seite. Ohne Wertung und ohne Spielstände." :
+        Map.IsNimy ? "F8 für Pionieraufträge. Mit F3 wechselst du die Seite. Ohne Zeitlimit und Wertung." :
         AttackSetup ?
         $"Zwei Züge und eine Batterie gegen den Computer ({difficulty}). Vergleiche Hang und Mulde, nimm B und halte den Graben 30 Sekunden." :
         ContestSetup ?
@@ -157,7 +169,7 @@ public partial class Lobby
 
     private void PaintSetup()
     {
-        if (practice) return;
+        if (practice || Map.IsNimy) return;
         Label(duel ? "Spielart" : Map.IsWinter ? "Startaufstellung" : "Kartenvariante",682,491,18,light,true);
         if (!practiceSetups[0].Visible)
             Label(duel ? GameType(duelMode) : "Grundkarte   ·   Drei Züge je Seite",682,532,18,accent);

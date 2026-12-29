@@ -61,6 +61,110 @@ public partial class Lobby
         GD.Print("NIMY FORTSCHRITT OK");
     }
 
+    private async Task CheckNimyOpenPlay()
+    {
+        int site=Practice.Maps.ToList().IndexOf(Nimy.Map);
+        var progress=nimyProgress.Stars.ToArray();
+        // Neither the campaign lock nor trial rules left over from another
+        // theatre may affect starting a match at the canal.
+        variants=new(Trial:true);
+        SetMode(0);
+        Choose(site);
+        foreach (var army in Enum.GetValues<Side>())
+        {
+            SetSide(army);
+            ShowPage(Page.Setup);
+            string key=$"Nimy-Gefecht-{army}";
+            Require(!variantButton.Visible && SelectedMode==DuelMode.Bridges && MatchRules==default,key+" · Regeln");
+            await Capture(key+"-Menü");
+            Start();
+            var active=game!;
+            active.SetProcess(false);
+            await Frame();
+            var session=active.Current;
+            var match=session.Match;
+            Require(active.Stage==null && match.Campaign==null && match.Rules.Computer && active.CanRepeatBattle &&
+                session.View.BridgeBattle && !session.Ended && match.Paused && session.Player==army,key);
+            await Capture(key+"-Einweisung");
+            Press(Key.Enter);
+            Press(Key.F3);
+            Require(session.Player==army,key+" · kein Seitenwechsel");
+            active.CheckInstruments();
+            active.CheckNimyField();
+            Press(Key.F2);
+            Require(active.AutonomyOpen,key+" · Autonomie am Kanal");
+            await Capture(key+"-Autonomie");
+            Press(Key.Escape);
+            for (int i=0;!session.Ended && i<600*Battle.TicksPerSecond;i++)
+            {
+                BattlePlanner.Play(match,army,Difficulty.Normal);
+                active._Process(Session.StepSeconds);
+                if (i%64==0) await Frame();
+                if (i==12*Battle.TicksPerSecond) await Capture(key+"-Wertung");
+            }
+            await Frame();
+            Require(session.Ended && (session.View.BridgeElimination ||
+                Math.Max(session.View.Score,session.View.RivalScore)>=Battle.VictoryScore),key+" · Spielende");
+            await Capture(key+"-Ergebnis");
+            Click(active.DialogButton("Gleiche Lage"));
+            Require(!session.Ended && session.Match!=match && match.Seed==session.Match.Seed &&
+                session.View.BridgeBattle && session.View.Score==0 && !session.View.Bridges[2].Open,key+" · Gleiche Lage");
+            Return();
+            await Frame();
+        }
+        SetMode(2);
+        Require(practice && practiceSetup==3,"Brückenherrschaft als Übung");
+        for (int setup=0;setup<PracticeCount;setup++)
+        {
+            practiceSetup=setup;
+            SetSide(setup%2==0 ? Side.Blue : Side.Gold);
+            ShowPage(Page.Setup);
+            ToggleDuel();
+            Require(Offer.Map==Nimy.Map && (setup==3 ? duelMode==DuelMode.Bridges : Offer.Mission?.Index==setup) &&
+                Offer.Options==default,"Nimy · Übung als Duell");
+            await Capture($"Nimy-Duell-{duelMode}");
+            ToggleDuel();
+            Require(practice && practiceSetup==setup,"Nimy · Duell als Übung");
+            Start();
+            var active=game!;
+            active.SetProcess(false);
+            await Frame();
+            CheckPracticeStart(active,Nimy.Map,setup,side);
+            await Capture($"Nimy-Übung-{setup}-Einweisung");
+            if (setup==3)
+            {
+                Press(Key.F1);
+                Press(Key.Tab);
+                Require(reference.Visible && allKeys,"Nimy · Tasten in der Übung");
+                await Capture("Nimy-Übung-Tasten");
+                Press(Key.Tab);
+                Press(Key.Escape);
+            }
+            Press(Key.Enter);
+            active.CheckInstruments();
+            active.CheckNimyField();
+            Press(Key.F8);
+            Require(active.NimyButtons,"Nimy · F8 in der Übung");
+            Click(active.NimyPick);
+            Click(active.NimyOrder);
+            var session=active.Current;
+            Require(session.View.Own.Any(p=>p.Assignment is BridgeWork { Index:2 }),"Übung · Auftrag an C");
+            Press(Key.F3);
+            Require(session.Player==side.Other() && session.Selection.Count==0 &&
+                session.Match.Observe(side).Own.Any(p=>p.Assignment is BridgeWork { Index:2 }),"Übung · F3 behält Auftrag");
+            active._Process(Session.StepSeconds);
+            await Capture($"Nimy-Übung-{setup}-Gegenseite");
+            RestartGame();
+            CheckPracticeStart(active,Nimy.Map,setup,side);
+            Return();
+            await Frame();
+        }
+        Require(progress.SequenceEqual(nimyProgress.Stars) && !FileAccess.FileExists(nimyTestFile!),
+            "Freies Spiel verändert die Kampagne");
+        variants=default;
+        GD.Print("NIMY FREIES SPIEL OK · beide Seiten, Wiederholung, vier Aufstellungen, Duell und F3");
+    }
+
     private async Task CheckNimy()
     {
         try
@@ -73,6 +177,7 @@ public partial class Lobby
             if (!canal)
             {
                 nimyTestFile=$"user://nimy-test-{Guid.NewGuid():N}.cfg";
+                await CheckNimyOpenPlay();
                 await CheckNimyProgress();
             }
             foreach (var mission in CampaignMission.NimyChapters)
@@ -207,7 +312,7 @@ public partial class Main
 
     internal void CheckNimyField()
     {
-        if (Stage!.Index==0 && Player==Side.Blue) CheckNimyModels(new Models());
+        if (Stage?.Index==0 && Player==Side.Blue) CheckNimyModels(new Models());
         if (!new Rect2(Vector2.Zero,Size).Encloses(BridgePanel) ||
             ColumnButtons && (ColumnButton(false).HasPoint(ZoneBadge(0)) || ColumnButton(true).HasPoint(ZoneBadge(3))))
             throw new Exception("Brückenleiste oder Rückzug überdeckt");

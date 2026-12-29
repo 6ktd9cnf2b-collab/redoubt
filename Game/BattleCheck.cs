@@ -58,6 +58,15 @@ public partial class Lobby
                 Pick("Spielart");
                 Require(Map==(e.Site.IsWinter ? e.Sections : e.Site),"Spielarten durchschalten");
             }
+            foreach (var player in Enum.GetValues<Side>())
+            {
+                ShowPage(Page.Battle);
+                Pick(Nimy.Map.Name);
+                if (side!=player) Pick("Seite");
+                Require(SelectedMode==DuelMode.Bridges && !variantButton.Visible && network.Visible &&
+                    MatchRules==default && !trenches && !moving,"Brückenherrschaft · freie Auswahl");
+                await Play(Nimy.Map,false);
+            }
             foreach (var m in CampaignMission.All.Concat(CampaignMission.Winter).Concat(CampaignMission.NimyChapters))
             {
                 campaignSet=SetOf(m);

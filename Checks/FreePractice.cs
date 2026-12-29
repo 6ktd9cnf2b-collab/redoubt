@@ -12,15 +12,15 @@ internal static class FreePracticeChecks
     public static void Run()
     {
         Check(Somme.PracticeMaps.Count==5 &&
-            Practice.Maps.SequenceEqual(Somme.PracticeMaps.Append(Uschok.Map).Append(Verdun.Map)),"Orte");
+            Practice.Maps.SequenceEqual(Somme.PracticeMaps.Append(Uschok.Map).Append(Verdun.Map).Append(Nimy.Map)),"Orte");
         var layout=Practice.Maps.SelectMany(Practice.Variants).ToArray();
         Check(layout.SequenceEqual([Somme.Beaumont,Somme.TrenchMaps[0],Somme.Pozieres,Somme.TrenchMaps[1],
-            Somme.LaBoisselle,Somme.Longueval,Somme.Serre,Somme.SerreSections,Uschok.Map,Verdun.Map]),"Grundkarten und Varianten");
+            Somme.LaBoisselle,Somme.Longueval,Somme.Serre,Somme.SerreSections,Uschok.Map,Verdun.Map,Nimy.Map]),"Grundkarten und Varianten");
         foreach (var map in layout)
         {
             var variants=Practice.Variants(map);
             Check(Practice.Maps.Contains(variants[0]) && variants.Contains(map),"Variantenwahl "+map.Name);
-            foreach (int setup in Enumerable.Range(0,map.IsWinter ? 3 : 1))
+            foreach (int setup in Enumerable.Range(0,map.IsNimy ? 4 : map.IsWinter ? 3 : 1))
             foreach (var side in Enum.GetValues<Side>())
                 Start(map,setup,side);
         }
@@ -29,29 +29,32 @@ internal static class FreePracticeChecks
         Check(standard.Campaign==null && standard.Rules==BattleRules.FreePractice &&
             standard.Observe(Side.Blue).Own.SequenceEqual(Practice.Create(Uschok.Map,Seed).Observe(Side.Blue).Own),
             "Konstruktor beginnt am Uschok mit Passangriff");
-        foreach (int invalid in new[]{-1,3})
+        foreach (var map in new[]{Uschok.Map,Nimy.Map})
+        foreach (int invalid in new[]{-1,map.IsNimy ? 4 : 3})
         {
             try
             {
-                Practice.Create(Uschok.Map,Seed,invalid);
-                throw new Exception("Ungültige Winteraufstellung akzeptiert");
+                Practice.Create(map,Seed,invalid);
+                throw new Exception("Ungültige Aufstellung akzeptiert · "+map.Name);
             }
             catch (ArgumentOutOfRangeException error) when (error.ParamName=="setup") { }
         }
         foreach (int setup in new[]{1,2}) Exit(setup);
-        Console.WriteLine("ÜBUNGSKARTEN OK · 6 Orte, 3 Grabenvarianten, 3 Winteraufstellungen, F2, F3 und Neustart");
+        Console.WriteLine("ÜBUNGSKARTEN OK · 8 Orte, 3 Grabenvarianten, 3 Winteraufstellungen, 4 Aufstellungen am Kanal, F2, F3 und Neustart");
     }
 
     private static void Start(Scenario map,int setup,Side initial)
     {
         // A retained winter setup must not change the resolved Somme terrain.
-        Battle Create()=>Practice.Create(map,Seed,map.IsWinter ? setup : 2);
+        Battle Create()=>Practice.Create(map,Seed,map.IsWinter || map.IsNimy ? setup : 2);
         var session=new Session(Create,initial,Difficulty.Schwer);
         var match=session.Match;
         string label=$"{map.Name} {setup} {initial}";
         Check(match.Map==map && match.Rules==BattleRules.FreePractice && match.Campaign==null &&
             !session.Ended && session.Attempt==null && session.View.Front==null,"Regeln "+label);
         var before=session.View;
+        // The visibility cache holds a reference to the battle's own board.
+        Piece Deployment(Piece p) => map.IsNimy ? p with { SightGround=null } : p;
         var unit=before.Own.First(p=>p.Kind==Kind.Infantry && !p.Carrier);
         if (map.IsWinter)
         {
@@ -63,6 +66,14 @@ internal static class FreePracticeChecks
                 before.Own.All(p=>mission.Allows(p.Side,p.Kind) && p.Weather?.Chapter==mission.Id) &&
                 before.Platoons.Length==0,"Winteraufstellung "+label);
             Check(match.SetAutonomy(initial,Autonomy.Independent)==null,"Stufe 4");
+        }
+        else if (map.IsNimy)
+        {
+            var reference=(setup==3 ? Battle.CreateNimyBattle(Seed) : CampaignMission.NimyChapters[setup].Create(initial,Seed))
+                .Observe(initial);
+            Check(before.Bridges.SequenceEqual(reference.Bridges) && before.Mist==reference.Mist,"Zustand am Kanal "+label);
+            Check(before.Control.SequenceEqual(reference.Control) && !before.BridgeBattle,"Kontrolle am Kanal "+label);
+            Check(before.Own.Select(Deployment).SequenceEqual(reference.Own.Select(Deployment)),"Trupps am Kanal "+label);
         }
         else if (map.IsVerdun) Check(before.Platoons.Length==4 && before.VerdunStatus!=null,"Festungsfront "+label);
         else Check(before.Own.Length==37 && before.Platoons.Length==3,"drei Züge "+label);
@@ -92,7 +103,7 @@ internal static class FreePracticeChecks
         session.Restart();
         Check(session.Player==initial && session.Match!=match && session.Match.Tick==0 && session.Match.Map==map &&
             session.Match.Campaign==null && session.Selection.Count==0 &&
-            session.View.Own.SequenceEqual(before.Own) && session.SwitchSide(),"Neustart "+label);
+            session.View.Own.Select(Deployment).SequenceEqual(before.Own.Select(Deployment)) && session.SwitchSide(),"Neustart "+label);
     }
 
     private static void Exit(int setup)

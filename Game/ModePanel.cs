@@ -22,6 +22,14 @@ public partial class Main
             DrawJournalStrip(journal);
             return;
         }
+        if (view.BridgeBattle)
+        {
+            Plate(MissionPlate);
+            Title("Brückenherrschaft",24,88,18,Brass);
+            Text("A, B und C bringen je 1 Punkt/s, solange der Übergang offen und der Brückenkopf gesichert ist.",229,88,15,Ivory);
+            Text("D   ·   Kreuzung ohne Punkte",Size.X-252,88,15,Muted);
+            return;
+        }
         if (view.Front==null && Stage==null) return;
         Plate(MissionPlate);
         if (view.Front is { } front)
@@ -47,9 +55,11 @@ public partial class Main
             if (m.IsWinter || m.IsNimy)
             {
                 Text(m.Task(Player),229,78,15,Ivory);
-                Text(m.IsNimy ? run.Status : run.WinterStatus(Player),655,78,15,Brass);
-                Text(duel!=null ? m.Rule : $"+   {m.FirstGoal(Player)}       +   {m.SecondGoal(Player)}",229,96,14,Muted);
-                Text(Player==run.Player ? run.NextHint : m.Tip(Player),827,96,14,Ivory);
+                Text(m.IsNimy ? run.NimyStatus(Player) : run.WinterStatus(Player),655,78,15,Brass);
+                string rule=duel!=null ? m.Rule : $"+   {m.FirstGoal(Player)}       +   {m.SecondGoal(Player)}";
+                float hintX=m.IsNimy && duel!=null ? Size.X-536 : 827;
+                Text(rule,229,96,FitTextSize(rule,hintX-243,14),Muted);
+                Text(Player==run.Player ? run.NextHint : m.Tip(Player),hintX,96,14,Ivory);
             }
             else
             {

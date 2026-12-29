@@ -6,7 +6,7 @@ public sealed partial class Battle
 {
     public const int CaptureTicks = 10 * TicksPerSecond;
     public const int VictoryScore = 300;
-    public const string ProtectedHeadquarters = "In der Grabenherrschaft sind Hauptquartiere geschützt";
+    public const string ProtectedHeadquarters = "In dieser Spielart sind die Hauptquartiere geschützt";
     private readonly CaptureState[] captures;
     private readonly int[][] points;
 
@@ -32,7 +32,7 @@ public sealed partial class Battle
             }
 
             // A challenge needs uninterrupted occupation. The owner keeps
-            // income and points until a takeover is actually completed.
+            // the site until a takeover is actually completed.
             if (alone == null || alone == control[i] || Tick == 0)
                 captures[i] = new(null, 0, blue && gold);
             else
@@ -50,6 +50,7 @@ public sealed partial class Battle
         }
 
         if (Map.IsVerdun) { AttritionStep(); return; }
+        if (BridgeBattle && Tick>0 && CheckBridgeElimination()) return;
         if (front!=null && Tick>0)
         {
             front=front.Step(control[front.Active]);
@@ -61,7 +62,7 @@ public sealed partial class Battle
             return;
         // Award both sides on the same tick before deciding the outcome.
         for (int i=0; i<control.Length; i++)
-            if (control[i] is Side owner)
+            if ((BridgeBattle ? ScoringBridge(i,crossings,control,captures) : control[i]) is Side owner)
                 points[(int)owner][i]++;
         int blueScore = points[(int)Side.Blue].Sum(), goldScore = points[(int)Side.Gold].Sum();
         if (Math.Max(blueScore,goldScore) >= VictoryScore)

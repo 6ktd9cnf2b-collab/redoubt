@@ -119,7 +119,7 @@ public partial class Lobby
         return $"user://{name}{(sounds.IsTest ? "-test" : "")}.cfg";
     }
 
-    private Texture2D nimyPreview=null!;
+    private Texture2D nimyPreview => previews[7];
     private Texture2D ChapterPreview => MissionPreview(Stage);
     private Texture2D MissionPreview(CampaignMission mission) => mission.Id switch
     {
@@ -130,7 +130,6 @@ public partial class Lobby
 
     private void SetupCampaign()
     {
-        nimyPreview=GD.Load<Texture2D>("res://Workshop/Start/Nimy-Ansicht.webp");
         if (!sounds.IsTest) foreach (var site in Enum.GetValues<CampaignSet>()) ReadCampaign(site);
         void SelectCampaign(CampaignSet site)
         {

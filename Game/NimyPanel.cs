@@ -9,6 +9,43 @@ public partial class Main
     private static readonly Kind[] NimyGroups=[Kind.Infantry,Kind.Pioneer,Kind.Nest];
     private Rect2 RosterButton(int i) => new(8+i*54,ListHeader,51,39);
 
+    private void DrawNimyDialog(Vector2 c)
+    {
+        void Row(string s,int y,Color ink,int size=16) => Text(s,c.X,c.Y+y,size,ink,true);
+        string title=view.Finished ? view.Outcome : !briefing ? "Pause" :
+            Practice ? "Du steuerst beide Seiten" : $"Brückenherrschaft   ·   {Battle.VictoryScore} Punkte";
+        Title(title,c.X,c.Y-75,33,Ivory,true);
+        Line(c+new Vector2(-305,-54),c+new Vector2(305,-54),Hairline);
+        if (view.Finished)
+        {
+            string reason=view.BridgeElimination ? view.Outcome switch
+            {
+                "Sieg" => "Der Gegner hat keine Infanterie und keine Pioniere mehr.",
+                "Niederlage" => "Du hast keine Infanterie und keine Pioniere mehr.",
+                _ => "Beide Seiten haben ihre Infanterie und Pioniere verloren."
+            } : $"Punkteziel von {Battle.VictoryScore} erreicht";
+            Row($"Brückenherrschaft   ·   {view.Score} zu {view.RivalScore} Punkten",-29,Ivory,18);
+            DrawObjectiveScores(c,view.Bridges.Count);
+            Row(reason,63,Brass);
+            return;
+        }
+        if (Practice)
+        {
+            Row($"Aufstellung {Lobby.NimyLayoutName(PracticeSetup)}   ·   Ohne Wertung und Zeitlimit",-27,Brass,17);
+            Row("F3 wechselt die Seite. Bereits erteilte Aufträge bleiben bestehen.",-3,Ivory);
+            Row("Übe die Einnahme der Brückenköpfe A bis C und der Kreuzung D.",21,Ivory);
+            Row("Lege mit einem Pionier eine Ladung und entschärfe sie von der Gegenseite.",44,Ivory);
+        }
+        else
+        {
+            Row("Halte A, B oder C sechs Sekunden allein, um den Brückenkopf einzunehmen.",-27,Ivory,17);
+            Row("Jeder offene Übergang bringt 1 Punkt pro Sekunde, solange der Brückenkopf sicher ist.",-3,Ivory);
+            Row("Ein Gegenangriff im Ziel stoppt die Punkte. Die Kreuzung D zählt nicht.",21,Ivory);
+            Row("Bewahre deine Infanterie und Pioniere. Verlierst du alle, endet die Partie sofort.",44,Brass);
+        }
+        Row("F8   Brücken und Pioniere      Tab   Lagekarte      F2   Autonomie      F1   Tasten",69,Muted,14);
+    }
+
     private void DrawNimyRoster()
     {
         Text("EINSATZGRUPPE",9,ListHeader-12,12,Brass);
@@ -52,9 +89,9 @@ public partial class Main
     private void DrawBridgeButton()
     {
         float left=SupplyPlate.Position.X+14;
-        int range=view.Own.FirstOrDefault(p=>p.Kind.GroundTroop())?.Sight ?? 0;
+        var observer=view.Own.FirstOrDefault(p=>p.Kind.GroundTroop()) ?? view.Own.FirstOrDefault();
         Title(view.Mist>0 ? "Dunst" : "Klare Sicht",left,29,16,Ivory);
-        Text($"Sicht {range} Felder",left,46,13,Brass);
+        if (observer!=null) Text(observer.Kind==Kind.HQ ? $"HQ-Sicht {observer.Sight}" : $"Sicht {observer.Sight} Felder",left,46,13,Brass);
         var button=SupplyPlate.Grow(-7);
         button.Position+=Vector2.Right*113;
         button.Size-=Vector2.Right*113;
@@ -181,7 +218,8 @@ public partial class Main
                 if (!BridgeControl(i,slot).HasPoint(cursor) || SpanAction(i,slot) is not {} action) continue;
                 string? error=BridgeError(i,action) ??
                     session.Submit(new(PlayerAction.Bridge,(int)action,i,[..session.Selection]));
-                Notify(error ?? $"{Nimy.Name(i)} · {BridgeWork.Label(action)}"+(session.Planning ? " geplant" : " beauftragt"));
+                string state=session.Planning ? "geplant" : duel!=null ? "vorgemerkt" : "beauftragt";
+                Notify(error ?? $"{Nimy.Name(i)} · {BridgeWork.Label(action)} {state}");
                 view=session.View;
                 return true;
             }

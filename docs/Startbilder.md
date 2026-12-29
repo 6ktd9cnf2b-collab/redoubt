@@ -6,23 +6,23 @@ Geländefoto des markierten Ortes. **Esc** führt eine Ebene zurück.
 
 | Hauptmenü | Kartenwahl |
 | :---: | :---: |
-| [![Meldeblock mit rot markiertem Gefecht](screenshots/startbilder/meldeblock.webp)](screenshots/startbilder/meldeblock.webp) | [![Sieben Karten im Gefecht und eine Aufnahme von Beaumont-Hamel](screenshots/startbilder/kartenwahl.webp)](screenshots/startbilder/kartenwahl.webp) |
+| [![Meldeblock mit rot markiertem Gefecht](screenshots/startbilder/meldeblock.webp)](screenshots/startbilder/meldeblock.webp) | [![Acht Karten im Gefecht und eine Aufnahme von Beaumont-Hamel](screenshots/startbilder/kartenwahl.webp)](screenshots/startbilder/kartenwahl.webp) |
 
 - **Gefecht** öffnet die Kartenwahl gegen den Computer. Über **Spielstände**
   lädst du gespeicherte Verdun-Partien.
-- **1 gegen 1** öffnet alle sieben Karten. Wähle die Spielart und deine
+- **1 gegen 1** öffnet alle acht Karten. Wähle die Spielart und deine
   Seite. Über **Netzwerk** kannst du [jemanden einladen oder einer Partie
   beitreten](Spielhandbuch.md#1-gegen-1-im-netzwerk).
-- **Kampagnen** zeigt die Sterne für die Somme und den Karpatenwinter.
+- **Kampagnen** zeigt die Sterne für Nimy, den Karpatenwinter und die Somme.
   Die fünf Somme-Missionen führen zu unterschiedlichen Karten. Am Uschok-Pass
   blätterst du direkt auf dem Winterplakat durch die freigeschalteten Missionen.
-- **Üben** bietet alle sieben Orte zur freien Übung an. Hier kannst du auch
-  alle drei Winteraufstellungen ausprobieren. Das **Übungsheft** findest du
-  unter der Ortsliste.
+- **Üben** bietet alle acht Orte zur freien Übung an. Du kannst alle drei
+  Winteraufstellungen und die vier Aufstellungen für Nimy ausprobieren.
+  Das **Übungsheft** findest du unter der Ortsliste.
 - **Steuerung lernen** öffnet die Aufgabe *Zwei Abschnitte*. Wähle zwischen
   **Geführt** und **Selbstständig**.
 
-## Die sieben Kartenmenüs
+## Die acht Kartenmenüs
 
 Wechsle die Zeile mit **↑** oder **↓**. Mit **←** und **→** oder den Pfeilen
 neben einem Wert änderst du die Auswahl. **Enter** bestätigt den markierten
@@ -44,6 +44,8 @@ du zum Beispiel den Nachschubweg am Pass vor einer Einladung erkunden.
 | [![Beobachter am Rand von Railway Hollow](screenshots/startbilder/serre.webp)](screenshots/startbilder/serre.webp) | [![Die Winterkolonne und die erste Mission am Pass](screenshots/startbilder/karpaten.webp)](screenshots/startbilder/karpaten.webp) |
 | **Verdun · Frankreich** | **Verdun · Deutsches Reich** |
 | [![Souville](screenshots/startbilder/verdun.webp)](screenshots/startbilder/verdun.webp) | [![Douaumont](screenshots/startbilder/duell-verdun.webp)](screenshots/startbilder/duell-verdun.webp) |
+| **Nimy · Gefecht** | **Nimy · 1 gegen 1** |
+| [![Brückenherrschaft auf britischer Seite](screenshots/startbilder/nimy.webp)](screenshots/startbilder/nimy.webp) | [![In Nimy stehen vier Spielarten zur Wahl](screenshots/startbilder/duell-nimy.webp)](screenshots/startbilder/duell-nimy.webp) |
 
 ## Seitenwahl
 
@@ -51,6 +53,8 @@ Mit **Seite** oder **Startseite** wechselst du auch das Motiv. An der
 Somme siehst du die Alliierten oder deutsche Soldaten, am Uschok-Pass
 die Truppen Österreich-Ungarns oder Russlands. Bei Verdun blickst du
 auf französischer Seite auf Souville und auf deutscher Seite auf Douaumont.
+Bei [Nimy](Mons-1914.md) siehst du als Brite die Eisenbahnbrücke und
+auf deutscher Seite die Drehbrücke.
 
 | Deutsches Reich bei Beaumont-Hamel | Österreich-Ungarn am Uschok-Pass |
 | :---: | :---: |
@@ -89,7 +93,8 @@ Für den Kartentisch diente die [Lagekarte von Pozières vom 23. Juli 1916,
 Blatt 38](https://www.awm.gov.au/collection/C3416751) als historischer
 Anhaltspunkt. Die Karte und das Gruppenfoto sind frei gestaltet.
 
-Die beiden Verdun-Motive und das Kartenfoto entstanden mit dem
+Die Nimy-Motive samt Ortsvorschau stammen aus der [Blender-Szene
+am Kanal](../art/nimy_menu.py). Die beiden Verdun-Motive und das Kartenfoto entstanden mit dem
 [Blender-Skript](../art/verdun_menu.py) aus den eigenen Metal-Aufnahmen von
 Souville und Douaumont. Die 13 älteren [Hintergründe](../Game/Workshop/Start) wurden für Redoubt mit
 dem integrierten ImageGen-Werkzeug aus [Textvorgaben](../art/Startbilder.txt)

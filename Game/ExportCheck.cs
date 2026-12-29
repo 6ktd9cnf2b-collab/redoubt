@@ -512,6 +512,7 @@ public partial class Lobby
     {
         var site=Practice.Maps[index];
         if (site.IsVerdun) return [site];
+        if (site.IsNimy) return [site,site,site,site];
         var drills=FieldExercises.For(site);
         IEnumerable<Scenario> layouts=site.IsWinter ?
             CampaignMission.Winter.Select(m=>m.Map) : Practice.Variants(site);
@@ -525,6 +526,7 @@ public partial class Lobby
     private static string PracticeLabel(Scenario map,int setup) =>
         RollingLayout(map,setup) ? $"{map.Name}-Feuerwalze" :
         map.IsHollow ? $"{map.Name}-Mulde" : map.IsConnection ? $"{map.Name}-Verbindung" :
+        map.IsNimy ? $"{map.Name}-{NimyLayoutName(setup)}" :
         map.IsWinter ? $"{map.Name}-{CampaignMission.Winter[setup].Name}" :
         map.TrenchVictory ? $"{map.Name}-Gräben" : map.Name;
 
@@ -540,7 +542,9 @@ public partial class Lobby
             match.Campaign==null && match.Rules==rules && session.View.UnlimitedSupply==rules.UnlimitedSupply &&
             match.Tick==0 && !session.Ended && session.Player==player && session.Selection.Count==0,
             "Freie Übung · "+tag);
-        var reference=expected.IsWinter && !expected.WinterExercise ? CampaignMission.Winter[setup].Create(player,match.Seed) : null;
+        var reference=expected.IsNimy ?
+            setup==3 ? Battle.CreateNimyBattle(match.Seed) : CampaignMission.NimyChapters[setup].Create(player,match.Seed) :
+            expected.IsWinter && !expected.WinterExercise ? CampaignMission.Winter[setup].Create(player,match.Seed) : null;
         foreach (var army in Enum.GetValues<Side>())
         {
             var view=match.Observe(army);
@@ -562,7 +566,10 @@ public partial class Lobby
                 static (Kind,Cell,bool,int) Formation(Piece p) => (p.Kind,p.Cell,p.Carrier,p.Fatigue);
                 var forces=reference.Observe(army).Own.Select(Formation).ToHashSet();
                 Require(view.Own.Length==forces.Count && forces.SetEquals(view.Own.Select(Formation)),
-                    $"Winteraufstellung · {tag} · {army}");
+                    $"Startaufstellung · {tag} · {army}");
+                if (expected.IsNimy)
+                    Require(view.Bridges.SequenceEqual(reference.Bridges) && view.Mist==reference.Mist &&
+                        !view.BridgeBattle && view.Options==default,"Dunst, Übergänge und Regeln · "+tag);
             }
         }
     }
@@ -659,8 +666,9 @@ public partial class Lobby
             {
                 Pick(places[index]);
                 var layouts=FreePracticeLayouts(index);
+                int buttons=Map.IsNimy ? 4 : Map.IsVerdun ? 0 : layouts.Length+2+(Map.IsSerre ? 1 : 0);
                 Require(location==index && practiceSetup==0 && practiceSetups.Select((b,i)=>
-                    b.Visible==(layouts.Length>1 && i<layouts.Length+2)).All(ok=>ok),
+                    b.Visible==(i<buttons)).All(ok=>ok),
                     $"Variantenwahl · {Practice.Maps[index].Name}");
                 for (int setup=0;setup<layouts.Length;setup++)
                 {
@@ -680,12 +688,12 @@ public partial class Lobby
                         var session=active.Current;
                         var original=session.Match;
                         Require(original.Paused,"Einweisung · "+label);
-                        if (map.IsWinter && player==Side.Blue)
+                        if ((map.IsWinter || map.IsNimy) && player==Side.Blue)
                         {
                             await Capture("Übung-Einweisung-"+label);
                             Press(Key.F1);
                             Press(Key.Tab);
-                            Require(reference.Visible && allKeys,"Winterhilfe");
+                            Require(reference.Visible && allKeys,"Tastenhilfe · "+label);
                             await Capture("Übung-Tasten-"+label);
                             Press(Key.Tab);
                             Press(Key.Escape);

@@ -271,8 +271,8 @@ public partial class Lobby
                     Require(!pairing.Visible && title.Visible && page==Page.Setup,"Netzwerk zurück");
                     var terrain=Map;
                     Pick("Üben");
-                    Require(practice && !duel && Map==terrain && (!site.IsWinter ||
-                        practiceSetup==DuelSettings.MissionFor(mode)!.Index),"Duell als Übung");
+                    Require(practice && !duel && Map==terrain && (!(site.IsWinter || site.IsNimy) ||
+                        practiceSetup==(mode==DuelMode.Bridges ? 3 : DuelSettings.MissionFor(mode)!.Index)),"Duell als Übung");
                     Pick("1 gegen 1");
                     Require(duel && Map==terrain && SelectedMode==mode && side==Side.Gold,"Zurück zum Duell");
                     if (choices.Length>1) Pick("Spielart");
@@ -293,14 +293,24 @@ public partial class Lobby
             Pick("Hauptmenü");
 
             Pick("Üben");
-            Motif[] pictures=[Motif.Somme,Motif.Pozieres,Motif.LaBoisselle,Motif.Longueval,Motif.Serre,Motif.Karpaten,Motif.Verdun];
+            Motif[] pictures=[Motif.Somme,Motif.Pozieres,Motif.LaBoisselle,Motif.Longueval,Motif.Serre,Motif.Karpaten,Motif.Verdun,Motif.Nimy];
             for (int i=0;i<Practice.Maps.Count;i++)
             {
                 var map=Practice.Maps[i];
                 Pick(map.Name);
                 Require(practice && !book && !campaign && Map==map && title.Picture==pictures[i],map.Name);
                 if (map==Somme.Longueval || map==Somme.Serre || map.IsVerdun) await CheckTitlePrint(pictures[i],"Startbild-"+map.Name);
-                if (map.IsWinter)
+                if (map.IsNimy)
+                {
+                    for (int setup=0;setup<4;setup++)
+                    {
+                        Require(practiceSetup==setup && Drill<0 && !variantButton.Visible,"Nimy · Aufstellung "+setup);
+                        if (setup==3) await CheckTitlePrint(Motif.Nimy,"Übung-Nimy");
+                        Pick("Aufstellung");
+                    }
+                    Require(practiceSetup==0,"Nimy · alle Aufstellungen direkt offen");
+                }
+                else if (map.IsWinter)
                 {
                     Pick("Aufstellung");
                     Require(practiceSetup==1,"Winteraufstellung");

@@ -305,7 +305,8 @@ public sealed partial class Battle
             return false;
         if (view.Front is { } front)
             return order.Zone==front.Active && front.Remaining<=MovingFront.Warning;
-        int rate=view.Control.Count(c=>c==view.Side.Other());
+        if (view.BridgeBattle && !view.BridgeScores(order.Zone)) return false;
+        int rate=view.BridgeBattle ? view.BridgeRate(view.Side.Other()) : view.Control.Count(c=>c==view.Side.Other());
         return Rules.Score && rate>0 && VictoryScore-view.RivalScore<=30*rate;
     }
 

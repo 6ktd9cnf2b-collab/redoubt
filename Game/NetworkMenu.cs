@@ -22,20 +22,23 @@ public partial class Lobby
 
     private static string GameType(DuelMode mode) => mode switch
     {
+        DuelMode.Bridges=>"Brückenherrschaft",
         DuelMode.Front=>"Wechselnde Front", DuelMode.Trenches=>"Grabenherrschaft",
         DuelMode.Verdun=>"Zermürbung", DuelMode.Headquarters=>"HQ-Gefecht", _=>DuelSettings.MissionFor(mode)!.Name
     };
     private DuelMode duelMode;
-    private DuelMode SelectedMode => duel ? duelMode : Practice.Maps[location].IsVerdun ? DuelMode.Verdun :
+    private DuelMode SelectedMode => duel ? duelMode : SelectedSite.IsNimy ? DuelMode.Bridges :
+        SelectedSite.IsVerdun ? DuelMode.Verdun :
         moving ? DuelMode.Front : trenches ? DuelMode.Trenches : DuelMode.Headquarters;
-    private DuelSettings Offer => new(location,SelectedMode,side) { Options=StandardRules };
+    private DuelSettings Offer => new(location,SelectedMode,side) { Options=SelectedSite.IsNimy ? default : StandardRules };
 
     private void ChooseDuel(int index)
     {
         var choices=DuelSettings.Modes(index);
         var mode=SelectedMode;
         if (practice && index==location)
-            mode=Map.IsWinter && Drill<0 ? choices.Single(m=>DuelSettings.MissionFor(m)?.Index==practiceSetup) :
+            mode=Map.IsNimy && practiceSetup==CampaignMission.NimyChapters.Count ? DuelMode.Bridges :
+                (Map.IsWinter || Map.IsNimy) && Drill<0 ? choices.Single(m=>DuelSettings.MissionFor(m)?.Index==practiceSetup) :
                 !Map.TrenchVictory ? DuelMode.Headquarters :
                 duelMode==DuelMode.Front ? DuelMode.Front : DuelMode.Trenches;
         duelMode=choices.Contains(mode) ? mode : choices[0];
@@ -152,11 +155,13 @@ public partial class Lobby
         var details=settings.Mission is { } m ?
             $"{title}   ·   {map.Unit(player)}\n{m.Task(player)}   ·   Zeitlimit {m.Limit} s" :
             $"{title}\nDu spielst für {map.Unit(player)}.";
+        if (settings.Mode==DuelMode.Bridges)
+            details=$"{title}   ·   {map.Unit(player)}\n{BridgeOrderText}";
         if (map.IsVerdun)
             details=$"{title}   ·   {map.Unit(player)}\n"+
                 (player==Redoubt.Side.Blue ? "Souville halten" : "Auf Souville vorstoßen")+
                 "   ·   2–3 Std. ohne Zeitlimit   ·   Keine Netzwerkspielstände";
-        return details+"\n"+Summary(settings.Options);
+        return details+"\n"+(map.IsNimy ? "Feste Einsatzgruppen · F8 für Pionieraufträge · Ohne Kampagnensterne" : Summary(settings.Options));
     }
 
     private void CloseNetwork()

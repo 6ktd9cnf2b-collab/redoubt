@@ -4,11 +4,16 @@ public sealed partial class Battle
 {
     internal void NimyPlan(BattleView view,Difficulty level,bool delegated)
     {
-        if (Campaign is not { Mission.IsNimy:true } run) return;
-        var mission=run.Mission.Id;
+        var mission=Campaign?.Mission;
+        var chapter=mission?.Id;
         bool blue=view.Side==Side.Blue;
         bool easy=level==Difficulty.Leicht, hard=level==Difficulty.Schwer;
         int seconds=view.Tick/TicksPerSecond;
+        // On easy the British either rush the road or wait for the rest
+        // of the column. In thick mist, keep assault orders for two seconds.
+        bool rushRoad=blue && easy && !view.EarlySpecialists;
+        if (mission==null && !delegated && (easy && !rushRoad && seconds<8 ||
+            hard && view.Mist>2f/3 && seconds%2!=0)) return;
         var troops=view.Own.Where(p=>p.Kind.Captures() && p.Ready(view.Tick) && p.PlatoonNumber==null)
             .OrderBy(p=>p.Id).ToArray();
         var available=troops.Where(p=>!delegated ||
@@ -17,7 +22,7 @@ public sealed partial class Battle
         var road=Map.Zones[3].Cell;
         // Keep the column moving. Break distance ties in favour of the
         // squads that have already pushed farther south.
-        if (assault && mission==Chapter.Bridgehead)
+        if (assault && chapter==Chapter.Bridgehead)
             available=available.OrderBy(p=>p.Target==null).ThenBy(p=>p.Cell.Distance(road))
                 .ThenByDescending(p=>p.Cell.Y).ToArray();
         var claimed=troops.Where(p=>!available.Contains(p)).Select(p=>p.Target ?? p.Cell).ToHashSet();
@@ -28,6 +33,9 @@ public sealed partial class Battle
         int[] crossings=[0,1,2];
         var open=crossings.Where(i=>view.Bridges[i].Open).ToArray();
         bool linked=open.Any(Own);
+        int rate=view.BridgeRate(view.Side);
+        bool lastPush=view.BridgeBattle && hard && view.RivalScore>view.Score &&
+            VictoryScore-view.RivalScore<=30*view.BridgeRate(view.Side.Other());
         var guards=new HashSet<int>();
 
         void Send(Piece p,Zone zone,int index)
@@ -56,15 +64,24 @@ public sealed partial class Battle
             if (p.Kind!=Kind.Pioneer) return false;
             if (p.Assignment is BridgeWork) return true;
             var bridge=view.Bridges[lane];
+            if (mission==null && !easy && bridge.Open && !bridge.Prepared && Own(lane) && !Danger(lane))
+            {
+                var repairs=crossings.Where(k=>Own(k) && !view.Bridges[k].Open && view.Bridges[k].Work==null).ToArray();
+                if (repairs.Length>0)
+                {
+                    lane=Closest(p,repairs);
+                    bridge=view.Bridges[lane];
+                }
+            }
             BridgeAction? job=null;
             if (bridge.Charge==view.Side.Other()) job=BridgeAction.Disarm;
-            else if (!blue && !bridge.Open)
+            else if ((!blue || mission==null) && !bridge.Open)
                 job=bridge.Destroyed ? BridgeAction.Repair : BridgeAction.Open;
-            else if (blue && !delegated && !easy && mission!=Chapter.FirstContact && bridge.Open &&
+            else if (blue && !delegated && !easy && chapter is Chapter.Bridgehead or Chapter.MonsRetreat && bridge.Open &&
                 open.Length>1 && view.Control[lane]==Side.Blue)
             {
                 if (hard && lane==1 && seconds>=12 && Danger(lane)) job=bridge.Prepared ? BridgeAction.Detonate : BridgeAction.Prepare;
-                if (lane==2 && mission==Chapter.MonsRetreat) job=BridgeAction.Close;
+                if (lane==2 && chapter==Chapter.MonsRetreat) job=BridgeAction.Close;
             }
             return job!=null && bridge.Work==null && WorkBridge(view.Side,p.Id,lane,job.Value);
         }
@@ -92,7 +109,18 @@ public sealed partial class Battle
             }
 
             int target=lane;
-            if (mission==Chapter.FirstContact)
+            if (mission==null)
+            {
+                if (!view.Bridges[lane].Open && !(rushRoad && seconds<12)) target=Closest(p,open);
+                // Secure two crossings. Keep one guard even at a quiet
+                // bridge unless the enemy is about to win on points.
+                if (Own(target) && !Danger(target) && rate<2 && (lastPush || !guards.Add(target)))
+                {
+                    var help=open.Where(k=>!Own(k) || Danger(k)).ToArray();
+                    if (help.Length>0) target=Closest(p,help);
+                }
+            }
+            else if (chapter==Chapter.FirstContact)
             {
                 if (!blue && p.Cell.Y<Nimy.CanalY && !view.Bridges[lane].Open) target=Closest(p,open);
                 if (!easy && Own(target) && !guards.Add(target) && !Danger(target))
@@ -101,13 +129,13 @@ public sealed partial class Battle
                     if (help.Length>0) target=Closest(p,help);
                 }
             }
-            else if (mission==Chapter.MonsRetreat)
+            else if (chapter==Chapter.MonsRetreat)
             {
                 // At C, engineers follow the road to Mons without reserving
                 // infantry positions at D before they can join the fight.
                 if (assault && lane==2 && p.Kind==Kind.Pioneer && !p.Cell.Within(road,5))
                 {
-                    Send(p,run.Mission.Exit!,3);
+                    Send(p,mission.Exit!,3);
                     continue;
                 }
                 target=!blue || p.Cell.X>=45 || hard && p.Kind==Kind.Pioneer ? 3 : 1;

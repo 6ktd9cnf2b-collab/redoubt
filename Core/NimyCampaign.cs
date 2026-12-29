@@ -60,6 +60,8 @@ public sealed partial class Battle
     private void PrepareNimy(Chapter chapter)
     {
         if (chapter==Chapter.FirstContact) return;
+        initialMist=chapter==Chapter.Bridgehead ? .5f : 0;
+        AdjustMist();
         Array.Fill(control,Side.Blue);
         if (chapter==Chapter.MonsRetreat) OpenRoadBridge();
     }
@@ -71,10 +73,10 @@ public sealed partial class CampaignRun
     private bool lostCrossroads;
     public int OpenLinks { get; private set; }
 
-    private string NimyStatus => Mission.Id switch
+    public string NimyStatus(Side observer) => Mission.Id switch
     {
         Chapter.FirstContact=>leading==null ? "A / B / C   ·   Keine Mehrheit" :
-            $"{(leading==Player ? "Du" : "Gegner")}   ·   Mehrheit {Held*Session.StepSeconds:0.##} / 12 s",
+            $"{(leading==observer ? "Du" : "Gegner")}   ·   Mehrheit {Held*Session.StepSeconds:0.##} / 12 s",
         Chapter.Bridgehead=>$"Deutsche Wege {OpenLinks}   ·   D {Held*Session.StepSeconds:0.##} / 20 s",
         _=>$"In Mons {Arrivals} von 4   ·   Ausfälle {Lost}"
     };
@@ -153,7 +155,7 @@ public sealed partial class CampaignRun
         }
         DecisionTick=tick;
         Result=$"{tick*Session.StepSeconds:0.##} s   ·   {reason}";
-        Stars=Player==Winner ? 1+(Fast ? 1 : 0)+(Bonus ? 1 : 0) : 0;
+        Stars=!Duel && Player==Winner ? 1+(Fast ? 1 : 0)+(Bonus ? 1 : 0) : 0;
         return true;
     }
 }

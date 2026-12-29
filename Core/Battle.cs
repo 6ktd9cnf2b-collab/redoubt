@@ -56,6 +56,7 @@ public sealed partial class Battle
 
     internal Battle(Scenario map,int seed,bool practice,int setup)
         : this(map,seed,practice,practice ? Practice.Starts(map,setup) :
+            map.IsNimy ? BridgeStarts() :
             map.WinterExercise ? map.Starts.Where(p=>p.Kind==Kind.HQ) : map.Starts)
     {
         if (map.IsVerdun) { DeployVerdun(); return; }
@@ -64,7 +65,11 @@ public sealed partial class Battle
             if (map.WinterExercise) DeployPlatoons();
             return;
         }
-        if (map.IsWinter) PrepareWinter(CampaignMission.Winter[setup].Id);
+        if (map.IsNimy)
+        {
+            if (setup<CampaignMission.NimyChapters.Count) PrepareNimy(CampaignMission.NimyChapters[setup].Id);
+        }
+        else if (map.IsWinter) PrepareWinter(CampaignMission.Winter[setup].Id);
         else DeployPlatoons();
     }
 

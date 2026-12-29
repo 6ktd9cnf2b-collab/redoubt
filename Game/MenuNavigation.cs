@@ -108,7 +108,7 @@ public partial class Lobby
             Page.Setup=>model.Rows.Length,
             Page.Missions=>missionIndex,
             Page.Journal when journal.Attack!=null=>1,
-            Page.Practice or Page.Duel=>practice || Map.IsNimy ? location : PracticeSelection(Map).Site,
+            Page.Practice or Page.Duel=>practice ? location : PracticeSelection(Map).Site,
             Page.Battle when !practice && !campaign && !duel=>location,
             _=>0
         };
@@ -148,7 +148,7 @@ public partial class Lobby
             list==Page.Battle ? [BackItem,new("Spielstände",()=>ShowPage(Page.VerdunLoads)),new("Kampagnen",()=>ShowPage(Page.Campaigns))] :
             [BackItem,new("Kampagnen",()=>ShowPage(Page.Campaigns))],
             free ? "Freie Übung" : list==Page.Duel ? "1 gegen 1" : "Gefecht",
-            free ? "Beide Seiten führen oder B gegen die KI halten" : list==Page.Duel ? "Karte für die Einladung wählen" : "Somme, Verdun und Karpaten · Karte wählen");
+            free ? "Beide Seiten führen oder B gegen die KI halten" : list==Page.Duel ? "Karte für die Einladung wählen" : "Mons, Karpaten, Somme und Verdun");
     }
 
     private MenuPage CampaignList()
@@ -207,7 +207,9 @@ public partial class Lobby
 
     private static int Step(int current,int delta,int count) => (current+delta+count)%count;
 
-    private string MatchOrder => Map.IsVerdun ?
+    private static string BridgeOrderText => $"Sichere offene Übergänge bei A, B und C. Sammle {Battle.VictoryScore} Punkte. Ohne Zeitlimit.";
+
+    private string MatchOrder => SelectedMode==DuelMode.Bridges ? BridgeOrderText : Map.IsVerdun ?
         "Sieben Orte halten oder Gegner erschöpfen.\n2–3 Stunden ohne Zeitlimit.\n"+
             (duel ? "1 gegen 1 ohne Spielstände." : "Sichern mit F5 und alle 15 Min. automatisch.") :
         Offer.Mission is { } m ? $"{m.Task(side)} Zeitlimit {m.Limit} s." :
@@ -240,7 +242,7 @@ public partial class Lobby
         {
             int count=PracticeCount;
             if (count>1)
-                Add(Map.IsWinter ? "Aufstellung" : "Variante",practiceSetups[practiceSetup].Text,
+                Add(Map.IsWinter || Map.IsNimy ? "Aufstellung" : "Variante",practiceSetups[practiceSetup].Text,
                     d=>practiceSetup=Step(practiceSetup,d,count));
         }
         else if (duel)
@@ -254,7 +256,7 @@ public partial class Lobby
             Add("Mission",Stage.Name,Unlocked==0 ? null : d=>missionIndex=Step(missionIndex,d,Unlocked+1),
                 Unlocked==0 ? "Ein Sieg öffnet die nächste Mission." : "Freigeschaltete Mission wählen");
         }
-        else if (Map.IsVerdun) Add("Spielart",GameType(SelectedMode),null);
+        else if (!campaign && (Map.IsVerdun || Map.IsNimy)) Add("Spielart",GameType(SelectedMode),null);
         else if (!campaign)
         {
             int[] modes=Map.IsWinter ? [1,3] : [0,1,3];
@@ -282,7 +284,7 @@ public partial class Lobby
         if (!Map.IsNimy) (Map.IsWinter ? shortcuts : settings).Add(RulesItem(MatchRules));
         if (practice || duel) shortcuts.Add(new(duel ? "Üben" : "1 gegen 1",ToggleDuel));
         string launch=duel ? "Netzwerk" : campaign ? "Mission starten" : practice ? "Übung starten" : "Partie starten";
-        string order=Drill>=0 ? PracticeDescription :
+        string order=Drill>=0 || practice && Map.IsNimy ? PracticeDescription :
             practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
             campaign ? Stage.Task(side)+(Stage.Limit>0 && Stage.Id!=Chapter.LaBoisselle ? $" Zeitlimit {Stage.Limit} s." : "") :
             MatchOrder;
@@ -305,8 +307,12 @@ public partial class Lobby
                 mission.Id==Chapter.Withdrawal ? "FEB." : "JAN.",Start:startItem,Army:side);
         }
         if (Map.IsNimy)
-            return new(Motif.Nimy,settings.ToArray(),Footer("Details"),Stage.Name,Map.Date,
-                $"MONS · {missionIndex+1}/{Missions.Count}",Map.Unit(side),order,startItem,Army:side,History:Stage.History);
+        {
+            string label=campaign ? $"MONS · {missionIndex+1}/{Missions.Count}" :
+                practice ? "FREIE ÜBUNG" : duel ? "1 GEGEN 1" : "GEFECHT";
+            return new(Motif.Nimy,settings.ToArray(),Footer("Details"),campaign ? Stage.Name : Map.Name,Map.Date,
+                label,Map.Unit(side),order,startItem,Army:side,History:campaign ? Stage.History : "");
+        }
         string series=practice ? "FREIE ÜBUNG" : campaign ? $"DIE SOMME · {missionIndex+1}/{Missions.Count}" :
             duel ? "1 GEGEN 1" : Map.IsVerdun ? "DIE MAAS" : "AN DER SOMME";
         return new(Artwork(campaign ? Map : Practice.Maps[location]),settings.ToArray(),Footer("Details"),

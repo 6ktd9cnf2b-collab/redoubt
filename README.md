@@ -99,6 +99,13 @@ Brückenköpfe, kämpfe um den Nachschub zur Kreuzung und decke den
 Rückzug nach Mons oder schneide ihn ab. Mit <kbd>F8</kbd> schickst du
 Pioniere zum Öffnen, Sperren, Sprengen oder Reparieren an den Kanal.
 
+Unter **Gefecht** spielst du die [Brückenherrschaft](docs/Spielhandbuch.md#brückenherrschaft-bei-nimy)
+gegen den Computer. Offene Übergänge mit gesichertem Brückenkopf bringen
+dir je einen Punkt pro Sekunde. Das Ziel sind 300 Punkte. Wer seine gesamte
+Infanterie und alle Pioniere verliert, verliert auch das Gefecht.
+Unter **1 gegen 1** und **Üben** sind die Brückenherrschaft und die drei
+Aufstellungen der Kampagne von Anfang an verfügbar.
+
 [Spielanleitung](docs/Spielhandbuch.md#kampagne-die-brücken-von-nimy) ·
 [Historische Quellen und Spielentscheidungen](docs/Mons-1914.md) ·
 [Darstellung und Messungen](docs/Gelaende.md#kanal-von-nimy)
@@ -154,15 +161,17 @@ Zwei Zusatzaufgaben je Karte bringen dir bis zu 15 Sterne insgesamt.
 | Vom Hang zur Y-Schlucht liegt fast alles offen. Ein kahler Baum hilft dir, dich zwischen den Trichtern zu orientieren. | Folge der Dorfstraße zwischen Häusern und Gärten zum Höhenrücken. Dreh die Kamera, bis du in den Graben blicken kannst. |
 
 Unter [Üben](docs/Spielhandbuch.md#freie-übung) kannst du
-alle sieben Orte sofort spielen. Probiere in **Beaumont-Hamel**, **Pozières**
+alle acht Orte sofort spielen. Probiere in **Beaumont-Hamel**, **Pozières**
 und **Serre** auch die Grabenabschnitte aus. Am **Uschok-Pass** stehen
 die Aufstellungen für Passangriff, Nachschub und Rückzug bereit.
 
 Unter [**Regeln**](docs/Spielhandbuch.md#freie-regeln) kannst du auf
-allen Karten Beschuss, Wetter, Häuser, MG-Sektoren und
-Durchgänge einzeln einschalten. Je nach Stufe schlägt alle 10, 7, 4 oder
-2 Spielsekunden eine Granate auf einem zufälligen Feld ein. Bei
+den Karten der Somme, in Verdun und am Uschok-Pass Beschuss, Wetter,
+Häuser, MG-Sektoren und Durchgänge einzeln einschalten. Je nach Stufe
+schlägt alle 10, 7, 4 oder 2 Spielsekunden eine Granate auf einem
+zufälligen Feld ein. Bei
 **Trommelfeuer** wechselt der Abstand zwischen 0,5 und 1 Spielsekunde.
+In Nimy gelten für beide Seiten die festen Regeln von 1914.
 
 Die Waffenfabrik stellt [Batterien](docs/Spielhandbuch.md#waffenfabrik-und-mobile-artillerie)
 auf. Halte **B** gedrückt und tippe die Nummer, um eine Batterie zu wählen.

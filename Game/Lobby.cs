@@ -47,8 +47,9 @@ public partial class Lobby : Control
     private double nextRefresh;
     private bool highResolution;
     private ulong quitDeadline;
+    private Scenario SelectedSite => Practice.Maps[location];
     private Scenario Map => duel ? Offer.Map : campaign ? Stage.Map : practice ? PracticeMap :
-        trenches && !Practice.Maps[location].IsVerdun ? Exercises.Sections : Practice.Maps[location];
+        trenches && !SelectedSite.IsVerdun && !SelectedSite.IsNimy ? Exercises.Sections : SelectedSite;
 
     public override void _Ready()
     {
@@ -67,6 +68,7 @@ public partial class Lobby : Control
         trenchPreviews[1] = GD.Load<Texture2D>("res://Pozieres-Graeben.png");
         previews[5] = GD.Load<Texture2D>("res://Uschok.png");
         previews[6] = GD.Load<Texture2D>("res://Verdun.png");
+        previews[7] = GD.Load<Texture2D>("res://Workshop/Start/Nimy-Ansicht.webp");
         SetupPractice();
         variantButton=Choice("Regeln",1060,248,118,()=>ShowPage(Page.Variants));
         modes[0] = Choice("HQ-Gefecht", 46, 646, 154, () => SetMode(0));
@@ -609,9 +611,9 @@ public partial class Lobby : Control
 
     private void SetMode(int mode)
     {
-        if (mode==2 && !practice && !Map.IsNimy) SelectPractice(Map);
+        if (mode==2 && !practice) SelectPractice(Map);
         if (mode==0 && Practice.Maps[location].IsWinter ||
-            mode is 1 or 3 && Practice.Maps[location].IsVerdun) location=0;
+            mode is 1 or 3 && (SelectedSite.IsVerdun || SelectedSite.IsNimy)) location=0;
         duel=false;
         if (mode!=2) practiceSetup=0;
         practice = mode == 2;
@@ -626,7 +628,7 @@ public partial class Lobby : Control
     private void Refresh()
     {
         if (!duel && !practice && !campaign && Practice.Maps[location].IsWinter) trenches=true;
-        if (Practice.Maps[location].IsVerdun) trenches=moving=false;
+        if (SelectedSite.IsVerdun || SelectedSite.IsNimy) trenches=moving=false;
         Highlight(places, location);
         Highlight(sides, (int)side);
         Highlight(levels, practice ? -1 : (int)difficulty);
@@ -635,7 +637,7 @@ public partial class Lobby : Control
         foreach (var level in Enum.GetValues<Autonomy>())
             autonomy[(int)level].TooltipText = level.Description(book ? SelectedLesson.Map : Map,practice && !book && !ContestSetup);
         RefreshPractice();
-        variantButton.Visible=!Map.IsNimy;
+        variantButton.Visible=book || !Map.IsNimy;
         variantButton.Position=book ? new(442,342) : new(682,261);
         keys.Position=new(990,book ? 86 : 261);
         if (frameRate!=null) frameRate.Position=new(1096,keys.Position.Y);
@@ -829,7 +831,8 @@ public partial class Lobby : Control
         else if (UseTiles) PaintPractice();
         else MapArt();
         string heading=duel ? "1 gegen 1" : campaign ? Stage.CampaignName : book ? "Übungsheft" :
-            practice ? "Freie Übung" : Map.IsVerdun ? "Verdun 1916" : Map.IsWinter ? "Karpatenwinter 1915" : "Somme 1916";
+            practice ? "Freie Übung" : Map.IsNimy ? "Nimy 1914" : Map.IsVerdun ? "Verdun 1916" :
+            Map.IsWinter ? "Karpatenwinter 1915" : "Somme 1916";
         panel.DrawString(dialogArt.Heading,new(46,125),heading,HorizontalAlignment.Left,-1,30,ink);
 
         panel.DrawTextureRectRegion(desk,new(0,638,610,162),new(870,699,510,148));
@@ -847,6 +850,11 @@ public partial class Lobby : Control
         {
             Label("Die Spielzeit läuft auch bei offenen Menüs weiter.",46,765,16,ink);
             Label("Für jede Partie brauchst du eine neue Einladung.",46,787,16,ink);
+        }
+        else if (!practice && Map.IsNimy)
+        {
+            Label("Sichere die Brückenköpfe A bis C und halte die Übergänge offen.",46,765,15,ink);
+            Label($"Jeder freie Übergang zählt 1 Punkt pro Sekunde. Ziel sind {Battle.VictoryScore}.",46,787,15,ink);
         }
         else if (!practice && Map.IsVerdun)
         {
@@ -902,6 +910,7 @@ public partial class Lobby : Control
             ContestSetup ? "300 s Zeit   ·   R startet den Versuch neu." : practice ? "F3 wechselt die Seite   ·   R startet die Aufstellung neu." : difficulty switch
         {
             _ when Map.IsVerdun => "Der Computer greift an und sichert seine Nachschubwege.",
+            _ when Map.IsNimy => "Nur offene, unangefochtene Übergänge zählen. F8 ruft die Pioniere.",
             Difficulty.Leicht when Map.IsWinter => "Plant in größeren Abständen mit der festen Einsatzgruppe.",
             Difficulty.Leicht => "Plant in größeren Abständen und baut langsamer.",
             Difficulty.Normal => trenches ? "Verstärkt umkämpfte Gräben." : "Sichert Zonen und verteidigt das Hauptquartier.",

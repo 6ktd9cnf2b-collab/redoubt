@@ -158,7 +158,17 @@ public sealed partial class Battle
             w.Write(obstacles.Count);
             foreach (var site in obstacles.Keys.OrderBy(c=>c.X).ThenBy(c=>c.Y)) CellValue(site);
         }
-        if (Campaign is { Mission.IsWinter:true } run)
+        if (Map.IsNimy)
+        {
+            // Hash the authoritative state, never a side's filtered view of
+            // bridge work or the interpolated rotation of the span.
+            foreach (var span in crossings)
+            {
+                w.Write(span.Open); w.Write(span.Destroyed); w.Write((int?)span.Charge ?? -1);
+                w.Write(span.ClosedAt ?? -1);
+            }
+        }
+        if (Campaign is { } run && (run.Mission.IsWinter || run.Mission.IsNimy))
         {
             w.Write((int)run.Mission.Id); w.Write(run.Held); w.Write(run.Arrivals); w.Write(run.Lost);
             foreach (int id in run.ConvoyIds.Order()) CellValue(run.Waypoint(id)?.Cell);
@@ -227,6 +237,11 @@ public sealed partial class Battle
             if (p.Assignment is PassageWork work)
             {
                 CellValue(work.Site); CellValue(work.Workplace); w.Write(work.Started ?? -1); w.Write(work.WireId ?? -1);
+            }
+            if (p.Assignment is BridgeWork bridge)
+            {
+                w.Write(bridge.Index); w.Write((int)bridge.Action); CellValue(bridge.Workplace);
+                w.Write(bridge.Crew); w.Write(bridge.Started ?? -1);
             }
             if (Map.IsWinter) { w.Write(p.Fatigue); w.Write(p.Carrier); w.Write(p.Packed); }
         }

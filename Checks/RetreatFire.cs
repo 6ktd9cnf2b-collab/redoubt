@@ -45,7 +45,7 @@ internal static partial class TrafficChecks
             game.RetreatAll(side);
             SettleUnderFire(game,side,$"{site.Site.Name} {side} · Verbindung zu B");
         }
-        var waves=(from map in Practice.Maps.SelectMany(Practice.Variants)
+        var waves=(from map in Practice.Maps.Where(m=>!m.IsNimy).SelectMany(Practice.Variants)
                    from side in Enum.GetValues<Side>()
                    from setup in Enumerable.Range(0,map.IsWinter ? CampaignMission.Winter.Count : 1)
                    from step in new[]{40,65,160,205}

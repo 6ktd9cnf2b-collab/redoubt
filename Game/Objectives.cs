@@ -42,6 +42,11 @@ public partial class Main
         }
         if (Location.IsNimy && view.Captures[i].Claimant==null)
         {
+            if (view.BridgeScores(i))
+            {
+                Text("Offen +1",at.X,52,12,ZoneColor(i),true);
+                return;
+            }
             string label=i==3 ? "Straße" : view.Bridges[i].Status;
             Text(label,at.X,52,12,i==3 || view.Bridges[i].Open ? Ivory : Brass,true);
             return;
@@ -127,6 +132,9 @@ public partial class Main
     private string ZoneStatus(int i)
     {
         string owner = view.Control[i] == null ? "Neutral" : view.Control[i] == Player ? "Eigener Besitz" : "In Gegnerhand";
+        if (view.BridgeBattle)
+            owner+=i>=view.Bridges.Count ? "   ·   Kreuzung ohne Punkte" :
+                view.BridgeScores(i) ? "   ·   +1 Punkt/s" : $"   ·   {view.Bridges[i].Status}   ·   Keine Punkte";
         var capture = view.Captures[i];
         if (capture.Contested) return owner + "   ·   Umkämpft";
         if (capture.Claimant == null) return owner;
@@ -187,11 +195,11 @@ public partial class Main
         }
     }
 
-    private void DrawResultByTrench(Vector2 center)
+    private void DrawObjectiveScores(Vector2 center,int count)
     {
-        for (int i=0; i<view.Points.Length; i++)
+        for (int i=0; i<count; i++)
         {
-            float x = center.X+(i-(view.Points.Length-1)*.5f)*198;
+            float x = center.X+(i-(count-1)*.5f)*198;
             float y = center.Y+16;
             Fill(new(x-94,y-21,188,42),Slate);
             Text(Letter(i),x-71,y+6,17,Brass,true);

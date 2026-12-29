@@ -65,6 +65,16 @@ internal static class VariantChecks
         for (int location=0;location<Practice.Maps.Count;location++)
         {
             var site=Practice.Maps[location];
+            if (site.IsNimy)
+            {
+                foreach (var match in new[]{new Battle(site),Practice.Create(site,1914)})
+                {
+                    foreach (var side in Armies) FixedDeployment(match,match.Observe(side));
+                    try { match.Configure(All); throw new Exception("Fremde Regeln in Nimy"); }
+                    catch (ArgumentException) { Check(match.Options==default,"Feste Regeln am Kanal"); }
+                }
+                continue;
+            }
             var options=All with { Artillery=Intensity.Off,Trial=true };
             foreach (var map in Practice.Variants(site))
             {

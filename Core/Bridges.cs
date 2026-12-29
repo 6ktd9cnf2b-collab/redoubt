@@ -62,8 +62,8 @@ public sealed partial class Battle
 {
     private ImmutableArray<BridgeState> crossings=[];
     public IReadOnlyList<BridgeState> Bridges => VisibleBridges(null);
-    public float Mist => !Map.IsNimy || Campaign?.Mission.Id==Chapter.MonsRetreat ? 0 :
-        Math.Max(0,1-Tick/(60f*TicksPerSecond)-(Campaign?.Mission.Id==Chapter.Bridgehead ? .5f : 0));
+    private float initialMist=1;
+    public float Mist => Map.IsNimy ? Math.Max(0,initialMist-Tick/(60f*TicksPerSecond)) : 0;
 
     private void AdjustMist()
     {

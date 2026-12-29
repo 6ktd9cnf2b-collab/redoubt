@@ -107,7 +107,8 @@ Einschlag aus. Auf Stufe 5 (Trommelfeuer) bestimmen beide Rechner mit
 dem gemeinsamen Startwert für jede Granate einen Abstand von zwei,
 drei oder vier Takten. Ziel und Herkunft verwenden eine eigene Zufallsfolge.
 Alle Karten und Duellarten einschließlich der Zermürbung bei Verdun
-verwenden diese drei Zusatzbytes.
+verwenden diese drei Zusatzbytes. In Nimy sind alle drei null. Andere
+Werte lehnt die Gegenstelle für diesen Ort ab.
 Der feste Probeschuss bleibt der freien Übung vorbehalten. Beide Seiten
 bestätigen die angezeigten Regeln und brauchen dieselbe Protokollversion. Ein Baubefehl für
 ein MG kann ein Richtungsfeld enthalten. `AimNest` ohne Feld gibt die Richtung
@@ -126,7 +127,7 @@ bei Gleichstand bleibt die niedrigere Nummer erhalten.
 Entfallene Befehlsnummern bleiben frei. Beide Seiten prüfen die Form aller
 Befehle und die Berechtigung bei der Ausführung.
 
-Die Ortsnummern 0 bis 5 folgen der Reihenfolge von
+Die Ortsnummern 0 bis 7 folgen der Reihenfolge von
 [`Practice.Maps`](../Core/Practice.cs). Vor dem Öffnen und beim
 Empfang prüft `DuelSettings` jede Kombination aus Ort, Spielart und Seite.
 Frühere Ausgaben mit nur zwei Orten verwerfen die zusätzlichen Angebote.
@@ -136,6 +137,17 @@ Frühere Ausgaben mit nur zwei Orten verwerfen die zusätzlichen Angebote.
 | 0 Beaumont-Hamel, 1 Pozières, 4 Serre | 0 HQ-Gefecht, 1 Grabenherrschaft, 2 Wechselnde Front |
 | 2 La Boisselle, 3 Longueval | 0 HQ-Gefecht |
 | 5 Uschok-Pass | 3 Passangriff, 4 Nachschub, 5 Rückzug |
+| 6 Verdun | 6 Zermürbung |
+| 7 Die Brücken von Nimy | 7 Brückenherrschaft, 8 Der erste Kontakt, 9 Über den Kanal, 10 Der Rückzug nach Mons |
+
+Die Kennungen für Nimy ergänzen das Angebot in Version 23. Nur Ausgaben
+mit dieser Erweiterung kennen Ort 7. Ältere Ausgaben können die bisherigen
+Orte weiter spielen. In Nimy bleiben die Kampagnensterne unverändert.
+Für die drei Missionen berechnen beide Rechner denselben Verlauf aus
+britischer Sicht, die Anzeige bezieht sich auf die eigene Seite.
+`Bridge` übermittelt die ausgewählten Einheiten, den Pionierauftrag und
+die Nummer des Übergangs. Beide Seiten prüfen Zugang, Empfänger und
+Passierbarkeit bei der Ausführung erneut.
 
 Am Uschok-Pass verwenden beide Rechner dieselbe Winteraufstellung und
 werten den Auftrag aus Sicht Österreich-Ungarns aus. Die Anzeige zeigt
@@ -206,7 +218,9 @@ Zugpläne dürfen bis zu zwölf zusätzliche Trupptypen enthalten.
    Darin stecken unter anderem Einheiten, Befehlsarten, Bauaufträge,
    Vorräte, Punkte und die Siegerseite in fester Reihenfolge. Im Winter
    zählen auch Auftrag, Haltezeit, Kolonnenfortschritt, Erschöpfung,
-   Lasten und der Transportzustand der Gebirgskanone. Die
+   Lasten und der Transportzustand der Gebirgskanone. In Nimy zählen
+   die Zustände der Übergänge, Ladungen, Pionierarbeiten und im
+   Missionsduell auch Haltezeit und Rückzugsfortschritt. Die
    Prüfsumme erkennt Abweichungen in diesen Daten stichprobenartig.
    Sie beweist weder einen identischen internen Zustand noch die
    Echtheit der anderen Software. Ein Unterschied beendet die Partie.

@@ -112,8 +112,39 @@ internal static class DuelNetwork
         var pending=cancelled.InviteAsync(loop,settings,0,TimeSpan.FromMinutes(1));
         cancelled.Dispose();
         await Rejected(pending);
+        await CheckNimy(loop);
         await CheckDeadlines(settings);
         Console.WriteLine("Netzwerk · TLS, Einladung, Zustimmung, gemeinsamer Start, Zeitgrenzen und Abbruch geprüft");
+    }
+
+    private static async Task CheckNimy(IPAddress loop)
+    {
+        using var host=new DuelLink();
+        using var guest=new DuelLink();
+        var offer=new DuelSettings(7,DuelMode.MonsRetreat,Side.Gold);
+        var invitation=host.InviteAsync(loop,offer,0,TimeSpan.FromSeconds(15));
+        await Task.WhenAll(invitation,guest.JoinAsync(loop.ToString(),host.Code,host.LocalPort));
+        Require(guest.Settings==offer && guest.Player==Side.Blue,"Nimy · Einladung");
+        await Task.WhenAll(host.ConfirmAsync(),guest.ConfirmAsync());
+        var german=host.CreateDuel();
+        var british=guest.CreateDuel();
+        // Keep the infantry off C. The engineer must wait for an empty deck.
+        var troops=german.Session.View.Own;
+        german.Session.Order(troops.Where(p=>p.Kind==Kind.Infantry).Select(p=>p.Id),OrderKind.Hold);
+        int[] engineers=[..troops.Where(p=>p.Kind==Kind.Pioneer).Select(p=>p.Id)];
+        Require(german.Session.Submit(new(PlayerAction.Bridge,(int)BridgeAction.Close,2,engineers))==null,
+            "Nimy · Drehbrücke sperren");
+        british.Session.Order(british.Session.Match.Campaign!.ConvoyIds,OrderKind.Retreat);
+        for (int tick=0;!german.Session.Ended && tick<offer.Mission!.Limit*Battle.TicksPerSecond;tick++)
+        {
+            var packets=await Task.WhenAll(host.ExchangeAsync(german.Seal()),guest.ExchangeAsync(british.Seal()));
+            german.Complete(packets[0]);
+            british.Complete(packets[1]);
+        }
+        Require(british.Session.View is { Outcome:"Sieg", MonsArrivals:>=3 } && !british.Session.View.Bridges[2].Open &&
+            german.Session.View.Outcome=="Niederlage","Nimy · Sperrung und Rückzug im Netz");
+        await Task.WhenAll(german.ConfirmResultAsync(host),british.ConfirmResultAsync(guest));
+        Console.WriteLine("1 gegen 1 · Nimy · Brückenbefehl und Rückzug über TLS bis zur Ergebnisbestätigung");
     }
 
     private static async Task CheckDeadlines(DuelSettings settings)

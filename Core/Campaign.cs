@@ -75,7 +75,7 @@ public sealed partial class CampaignRun(CampaignMission mission,Side player)
         Chapter.Beaumont => $"Zwei Gräben   {Held/Battle.TicksPerSecond}/15 s",
         Chapter.Serre => $"Graben B   {Held/Battle.TicksPerSecond}/30 s",
         _ when Mission.IsWinter => WinterStatus(Player),
-        _ when Mission.IsNimy => NimyStatus,
+        _ when Mission.IsNimy => NimyStatus(Player),
         _ => "300 Punkte"
     };
 
@@ -151,7 +151,6 @@ public sealed partial class Battle
         if (mission.IsWinter) PrepareWinter(mission.Id);
         if (mission.IsNimy) PrepareNimy(mission.Id);
         Campaign=new(mission,player) { Duel=duel, FixedSerre=fixedSerre };
-        if (mission.IsNimy) AdjustMist();
         Campaign.Register(pieces.Values);
     }
 

@@ -2,7 +2,7 @@
 
 Dieser Leitfaden richtet sich an Entwickler und LLMs. Lies zuerst
 [AGENTS.md](../AGENTS.md), die [Spielregeln](Spielhandbuch.md) und die zum
-Auftrag gehörenden lokalen Unterlagen. Die Dossiers zur [Somme](Somme-1916.md), zu [Verdun](Verdun-1916.md) und zum [Karpatenwinter](Karpatenwinter-1915.md) enthalten
+Auftrag gehörenden lokalen Unterlagen. Die Dossiers zu [Nimy](Mons-1914.md), zur [Somme](Somme-1916.md), zu [Verdun](Verdun-1916.md) und zum [Karpatenwinter](Karpatenwinter-1915.md) enthalten
 die historischen Belege und die Entscheidungen des Auftraggebers.
 Für die Bewegung gelten die Regeln zum [gemeinsamen Marsch](Somme-1916.md#gemeinsamer-marsch--17-dezember-2026)
 und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke--17-dezember-2026).
@@ -13,7 +13,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | --- | --- | --- |
 | Gesamtbewertung und nächste Verbesserungen | [Skill `redoubt-game-review`](../skills/redoubt-game-review/SKILL.md) | [Aktuelles Spielreview](Spielreview/ViertePruefung.md) · [Dritte Prüfung](Spielreview/Nachpruefung.md) · [Zweite Prüfung](Spielreview/Folgepruefung.md) · [Erste Prüfung](Spielreview.md) · [Freiwillige Spielproben](Spieltest.md) |
 | macOS-Export | [Exportprofile](../Game/export_presets.cfg), [lokaler Build](../build.py), [Metal-Bibliothek](../Inference/Inference.csproj) | [Prüfen auf macOS](#prüfen-auf-macos) |
-| [Nimy 1914](Mons-1914.md) | [Kanal](../Core/Nimy.cs), [Pioniere](../Core/Bridges.cs), [Missionen](../Core/NimyCampaign.cs), [KI](../Core/NimyPlanner.cs), [Bedienung](../Game/NimyPanel.cs), [Darstellung](../Game/NimyCanal.cs) | [Regeln](../Checks/NimyChecks.cs), [Wertung](../Checks/NimyCampaignChecks.cs), [Bedienung](../Game/NimyCheck.cs), [Metal](../Game/NimyCanalCheck.cs) |
+| [Nimy 1914](Mons-1914.md) | [Kanal](../Core/Nimy.cs), [Pioniere](../Core/Bridges.cs), [Missionen](../Core/NimyCampaign.cs), [Brückenherrschaft](../Core/NimyBattle.cs), [KI](../Core/NimyPlanner.cs), [Bedienung](../Game/NimyPanel.cs), [Darstellung](../Game/NimyCanal.cs) | [Regeln](../Checks/NimyChecks.cs), [Wertung](../Checks/NimyCampaignChecks.cs), [Gefecht](../Checks/NimyBattleChecks.cs), [Bedienung](../Game/NimyCheck.cs), [Metal](../Game/NimyCanalCheck.cs) |
 | Kampagnensterne und Lesefehler | [CampaignProgress](../Game/CampaignMenu.cs), [AtomicFile](../Game/VerdunFiles.cs) | [Somme und Winter](../Game/SommeCheck.cs), `--gefechtstest` |
 | Entwurf verwerfen und Gefecht wiederholen | [Bestätigung](../Game/RestartDialog.cs), [Main](../Game/Main.cs), [Session](../Core/Session.cs) | [Gleiche Lage](../Checks/Scenarios.cs), [Neustart](../Game/CommandCheck.cs), [Entwurf](../Game/RollingCheck.cs), [F6](../Game/AttackCheck.cs) |
 | Simulationsschritt und Bewegung | [Battle.cs](../Core/Battle.cs), [Movement.cs](../Core/Movement.cs), [Session.cs](../Core/Session.cs) | [Scenarios.cs](../Checks/Scenarios.cs), [Traffic.cs](../Checks/Traffic.cs) |
@@ -743,10 +743,12 @@ Weg, Befehl, Zufallsstrom oder Kontakt wird dort geändert. Das Wörterbuch
 existiert nur im Versuch. Prüfe Zeitfolge, Faktoren, Erholung, Sicht und
 Eingriffe mit [den Serre-Versuchen](Abnahme.md#serre-versuche-ohne-fenster-wiederholen).
 
-### Freie Regeln auf allen Karten
+### Freie Regeln und Karten mit festen Regeln
 
 `MatchOptions` gilt für eine Partie. Das gemeinsame [Regelmenü](../Game/PozieresMenu.cs)
-legt die Auswahl für alle Karten fest. [MapMenu](../Game/MenuNavigation.cs)
+legt die Auswahl für Somme, Verdun und Uschok fest. In Nimy ist es ausgeblendet.
+Dort akzeptieren `Battle.Configure` und `DuelSettings` nur die Standardwerte.
+[MapMenu](../Game/MenuNavigation.cs)
 platziert den Eintrag je nach Hintergrund in der Liste oder in der Fußzeile.
 Der Menüwert bleibt beim Kartenwechsel erhalten. Nur die reguläre freie
 Übung bietet zusätzlich den Probeschuss an. `Battle.Configure` übernimmt
@@ -780,8 +782,9 @@ welche Orte zusätzliche Kartenübungen anbieten.
   MG-Ausrichtung, Durchgänge, alle vier Marschtaktiken und
   Trommelfeuer bei verdecktem Ziel. Der Lauf ist Teil von `./pruefen.sh`.
 - `--variantentest --fensterstart --aufnahme=<Ordner>` prüft in Godot
-  die Menüs und rendert jede Grundkarte mit den Regeln bei Zoom 2, 10
-  und in der Übersicht. Die [Detailprüfung für Pozières](Pozieres.md)
+  die Menüs und rendert die Grundkarten mit freien Regeln bei Zoom 2, 10
+  und in der Übersicht. Für Nimy prüft der Lauf die festen Regeln in der
+  Übung, im Gefecht und in der Einladung. Die [Detailprüfung für Pozières](Pozieres.md)
   enthält zusätzliche Zeitmessungen, Seitenwechsel und Schadenszustände.
 
 ### Übungen an der Somme und am Uschok-Pass
@@ -1640,7 +1643,7 @@ internal static class LandscapeSample
 
 Die freie Übung und das 1 gegen 1 verwenden den gemeinsamen Katalog
 [`Practice.Maps`](../Core/Practice.cs). Er enthält die fünf Einträge
-aus `Somme.PracticeMaps`, den Uschok-Pass und Verdun. Füge neue Orte dort und
+aus `Somme.PracticeMaps`, den Uschok-Pass, Verdun und Nimy. Füge neue Orte dort und
 bei den Vorschaubildern in [Lobby.cs](../Game/Lobby.cs) am Ende ein.
 Die Position ist zugleich die Ortsnummer im [Netzwerkangebot](Netzwerk.md).
 Prüfe für neue Orte die zulässigen Spielarten in
@@ -1745,14 +1748,33 @@ er auch laufende Durchmärsche und den letzten offenen Weg.
 
 Die drei neuen `Chapter`-Werte stehen hinter den bisherigen Einträgen.
 `nimy-1914.cfg` verwendet dieselbe Sternespeicherung wie die anderen
-Kampagnen. Nimy ist eine Einzelspielerkampagne. Die bisherigen Kennungen,
-Duellkarten, Protokollversion und Verdun-Spielstände bleiben unverändert.
+Kampagnen. Nur die Einzelspielerkampagne schreibt Sterne.
+
+In der [Brückenherrschaft](../Core/NimyBattle.cs) steuert `Rules.Score`
+die Wertung ohne `CampaignRun`. Spielkern und Kopfzeile verwenden
+`ScoringBridge` für die drei Übergänge. D bleibt ein angreifbares Ziel.
+Die lokale `Session` unterstützt „Gleiche Lage“. Im Duell entfällt
+der Computergegner. [Practice.Create](../Core/Practice.cs) übernimmt
+für 0 bis 2 Aufstellung, Dunst und Brückenzustand des jeweiligen
+Kapitels. Index 3 verwendet die neutralen Ziele der Brückenherrschaft.
+Alle vier Aufstellungen lassen sich in der freien Übung ohne Wertung
+und mit Seitenwechsel erkunden. Feuerwalze, Grabenübungen und Zugbuch
+verwenden weiter ihren eigenen Katalog `FieldExercises.All`.
+
+Im [Netzwerk](Netzwerk.md) ist Nimy Ort 7 mit den Spielarten 7 bis 10.
+Angebote für den Kanal enthalten immer die Standardregeln. Die bisherigen
+Kennungen, Protokollversion 23 und Verdun-Spielstände bleiben unverändert.
 
 - `dotnet run --project Checks -c Release -- --nimy` prüft Regeln,
   Befehle, beide Seiten, Zeitgrenzen und wiederholte Partien.
   Mit `--nimy-vergleich 96` spielen alle neun Stufenpaare jede Mission
   mit denselben Startwerten 1914 bis 2009. Die erste Stufe gehört
-  Großbritannien, die zweite Deutschland.
+  Großbritannien, die zweite Deutschland. `--nimy-gefechte 96` wiederholt
+  diesen Vergleich für die freie Brückenherrschaft.
+- `dotnet run --project Checks -c Release -- --netzwerk` prüft auch
+  Duelle mit Pionieraufträgen und das Ergebnis über eine lokale Verbindung.
+  `godot --headless --path Game -- --netzwerktest --nimy` prüft im
+  Debug-Build Einladung, Beitritt und F8 von beiden Seiten.
 - `godot --headless --path Game -- --nimytest` prüft Bedienung, Planung,
   Starts und Neustarts. `--gefechtstest` und `--startbildtest` prüfen
   zusätzlich Freischaltung, Kartenauswahl und Menübilder.
@@ -1968,7 +1990,7 @@ im freien Üben. Er nennt je Aufstellung die Ankunft, die Verluste und
 die Zahl der Trupps im Graben. Bei geführten Angriffen nennt er den
 Zeitpunkt des Rückzugs und die Zahl der Heimkehrer.
 
-Der Standardlauf prüft die Regelvarianten auf allen sieben Karten. Das frühere zeitbegrenzte
+Der Standardlauf prüft die Regelvarianten auf sieben Karten und die festen Regeln in Nimy. Das frühere zeitbegrenzte
 Punktespiel dient noch als Vergleichstest. Mit
 `dotnet run --project Checks -- 1916 Schwer Gold` wählst du dafür
 Startwert, Gegnerprofil und Seite. `--uebungsheft` prüft die vorbereiteten

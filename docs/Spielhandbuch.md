@@ -13,21 +13,22 @@ Unter **Details** findest du die ausführliche Spielauswahl.
 
 | Was möchtest du tun? | Kapitel |
 | --- | --- |
-| Eine Partie einrichten | [Spielweisen](#sechs-spielweisen) · [Verdun](#zermürbung-bei-verdun) · [Freie Regeln](#freie-regeln) · [1 gegen 1](#1-gegen-1-im-netzwerk) · [Die Somme](#kampagne-die-somme) · [Nimy](#kampagne-die-brücken-von-nimy) · [Karpatenwinter 1915](#kampagne-karpatenwinter-1915) · [Ton](#ton-und-lautstärke) · [Grabenherrschaft](#grabenherrschaft) · [Computergegner](#computergegner) |
+| Eine Partie einrichten | [Spielweisen](#sieben-spielweisen) · [Verdun](#zermürbung-bei-verdun) · [Freie Regeln](#freie-regeln) · [1 gegen 1](#1-gegen-1-im-netzwerk) · [Die Somme](#kampagne-die-somme) · [Nimy](#kampagne-die-brücken-von-nimy) · [Karpatenwinter 1915](#kampagne-karpatenwinter-1915) · [Ton](#ton-und-lautstärke) · [Grabenherrschaft](#grabenherrschaft) · [Computergegner](#computergegner) |
 | Die Steuerung lernen | [Übungsheft](#übungsheft) · [Freie Übung](#freie-übung) · [Tastenbelegung](#tastenbelegung) · [Kamera und Pause](#kamera-und-pause) |
 | Trupps führen | [Taktikübersicht](Taktik.md) · [Gruppen und Befehle](#gruppen-und-befehle) · [Zugführung](#einen-zug-führen-lassen) · [Autonomie](#autonomie-der-eigenen-bodentrupps) · [Sanitätsdienst](#sanitätsdienst) |
 | Die Basis ausbauen | [Einheiten und Bauten](#einheiten-und-bauten) · [Ausbildung](#kaserne-und-warteschlange) · [Baubereiche](#baubereiche) · [Reparaturen](#befestigungen-und-reparaturen) |
 
-## Sechs Spielweisen
+## Sieben Spielweisen
 
 | Spielweise | Ziel | Wer kontrolliert die markierten Gebiete? |
 | --- | --- | --- |
 | HQ-Gefecht | Das gegnerische Hauptquartier zerstören und das eigene schützen. | A und B gehören der Seite, die dort allein steht. Leere und umkämpfte Zonen sind neutral. |
 | Grabenherrschaft | Mit drei Gräben um 300 Punkte spielen. Beide HQs bleiben unzerstörbar. | Zehn Sekunden ohne Gegner im Abschnitt sichern den Besitz bis zur Rückeroberung. |
+| [Brückenherrschaft bei Nimy](#brückenherrschaft-bei-nimy) | Erreiche 300 Punkte oder schalte alle gegnerischen Infanterie- und Pioniertrupps aus. | Nach sechs Sekunden allein am Brückenkopf gehört er dir. Nur offene und gesicherte Übergänge bringen Punkte. |
 | [Zermürbung bei Verdun](#zermürbung-bei-verdun) | Halte alle sieben Orte oder erschöpfe die gegnerische Infanterie. | A–D brauchen 10 Sekunden, E–G zwei Minuten alleinige Besetzung. |
 | [Wechselnde Front](#wechselnde-front) | Zwei Runden gewinnen. | In jeder Runde zählt die Besitzzeit an einem anderen Graben. |
 | Kampagnen | Spiele fünf Missionen an der [Somme](#kampagne-die-somme) oder jeweils drei bei [Nimy](#kampagne-die-brücken-von-nimy) und am [Uschok-Pass](#kampagne-karpatenwinter-1915). | Die Einweisung nennt Ziel und Zeitlimit. |
-| Üben | Auf sieben Übungskarten beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | Die freie Übung hat keine Siegbedingung. Im Heft steht das Regelwerk bei der Aufgabe. |
+| Üben | Auf acht Übungskarten beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | Die freie Übung hat keine Siegbedingung. Im Heft steht das Regelwerk bei der Aufgabe. |
 
 Unter **Gefecht** kannst du auf jeder Somme-Karte alle drei Gefechtsarten
 spielen. Am **Uschok-Pass** wählst du zwischen **Grabenherrschaft** und
@@ -36,6 +37,30 @@ Einsatzgruppe bleibt fest und die Gefechtsstände sind geschützt.
 
 HQ-Gefecht, Grabenherrschaft und freie Übung haben kein Zeitlimit. Fallen im HQ-Gefecht beide Hauptquartiere im
 selben Schritt, endet die Partie unentschieden.
+
+### Brückenherrschaft bei Nimy
+
+Wähle **Gefecht → Die Brücken von Nimy**. Die britischen und deutschen
+Einsatzgruppen starten wie in „Über den Kanal“. Alle vier Ziele sind
+neutral. Die Gefechtsstände bleiben geschützt. Es gibt kein Zeitlimit.
+
+![Brückenherrschaft aus deutscher Sicht. Die Bahnbrücke B bringt einen Punkt pro Sekunde, A und C bringen gerade keine Punkte.](screenshots/nimy/gefecht.png)
+
+Sichere die Schleuse **A**, die Bahnbrücke **B** oder die Drehbrücke **C**.
+Jeder offene Übergang mit eigenem Brückenkopf bringt einen Punkt pro
+Sekunde. Sobald der Gegner den Brückenkopf angreift und in die Zone
+einrückt, stoppt die Wertung dort. Die Dorfkreuzung **D** verbindet die
+Wege am Südufer und bringt selbst keine Punkte.
+
+Mit **F8** öffnest du die [Pionierbefehle](#kampagne-die-brücken-von-nimy).
+Sperrst du die Drehbrücke, verliert der Gegner den direkten Weg
+ins Dorf. Du verzichtest damit auch auf mögliche Punkte bei C.
+
+Wer bei der ersten Wertung mit mindestens **300 Punkten** vorn liegt,
+gewinnt. Bei Gleichstand endet die Partie unentschieden. Eine Seite
+ohne Infanterie und Pioniere verliert sofort, auch wenn ihre MG noch
+einsatzbereit sind. Verliert auch die Gegenseite im selben Schritt ihre
+letzten beweglichen Trupps, endet das Gefecht unentschieden.
 
 ### Zermürbung bei Verdun
 
@@ -126,7 +151,7 @@ Messungen stehen im [Dossier zu Verdun](Verdun-1916.md).
 
 ### 1 gegen 1 im Netzwerk
 
-Alle sieben Karten stehen euch sofort offen. Der Einladende bestimmt
+Alle acht Karten stehen euch sofort offen. Der Einladende bestimmt
 die Karte, die Spielart und seine Seite.
 
 | Ort | Spielarten im Duell |
@@ -134,6 +159,7 @@ die Karte, die Spielart und seine Seite.
 | Beaumont-Hamel, Pozières und Serre | HQ-Gefecht, Grabenherrschaft und Wechselnde Front |
 | La Boisselle und Longueval | HQ-Gefecht mit zwei Kontrollzonen |
 | Uschok-Pass | Passangriff, Nachschub und Rückzug |
+| Die Brücken von Nimy | [Brückenherrschaft](#brückenherrschaft-bei-nimy) ohne Zeitlimit oder [Der erste Kontakt, Über den Kanal und Der Rückzug nach Mons](#kampagne-die-brücken-von-nimy) mit den jeweiligen Zielen und Fristen. |
 | Verdun | Zermürbung ohne Zeitlimit. Plant zwei bis drei Stunden am Stück ein. Eine Netzwerkpartie lässt sich nicht speichern. |
 
 Am Pass gelten die [Aufträge und Zeitlimits der Winterkampagne](#kampagne-karpatenwinter-1915).
@@ -196,12 +222,14 @@ keine unveränderte Software. Mehr über [Schutz und Datenmenge](Netzwerk.md).
 
 ### Freie Regeln
 
-Wähle vor dem Start **Regeln**. Auf allen Karten kannst du Beschuss, Wetter,
+In Nimy gelten in allen Spielarten feste Regeln. Wenn du wieder eine andere
+Karte wählst, gelten dort deine bisherigen Einstellungen. An der Somme,
+in Verdun und am Uschok-Pass kannst du unter **Regeln** Beschuss, Wetter,
 Häuser, MG-Sektoren und Durchgänge kombinieren. Auf der Winterkarte findest
 du den Schalter unten, im Übungsheft im Kartenbild. Die fünf Optionen sind
 anfangs aus. Deine Auswahl bleibt beim Kartenwechsel erhalten und gilt bis zur
-nächsten Änderung oder bis zum Beenden des Spiels. Sie gilt auch für beide
-Feldzüge, das Zugbuch, die Einführung, die Kartenübungen und die Aufgaben
+nächsten Änderung oder bis zum Beenden des Spiels. Sie gilt auch für die
+Somme- und Winterkampagne, das Zugbuch, die Einführung, die Kartenübungen und die Aufgaben
 im Heft. Im Duell bestätigen beide die Auswahl des Gastgebers. Wenn du eine
 Verdun-Partie lädst, spielst du mit den Regeln des Spielstands weiter.
 
@@ -339,7 +367,7 @@ Der höchste Sternestand pro Mission bleibt lokal in `user://somme.cfg`
 gespeichert und gilt für beide Seiten und alle Schwierigkeitsstufen.
 Jeder Versuch beginnt mit einer neuen Aufstellung.
 
-Kann Redoubt den Sternestand der Somme oder des Karpatenwinters nicht
+Kann Redoubt den Sternestand einer Kampagne nicht
 zuverlässig lesen, bleibt die betroffene Datei unangetastet. Das
 Kampagnenmenü zeigt einen Hinweis. Neue Sterne und Freischaltungen gelten
 dann für diese Spielsitzung. Die anderen Kampagnen bleiben davon unabhängig.
@@ -960,16 +988,16 @@ Bestzeit aus. Menschliche Versuche fließen nicht ins KI-Training ein.
 
 ### Freie Übung
 
-Unter **Üben** kannst du sofort an der Somme, bei Verdun und am Uschok-Pass üben.
+Unter **Üben** kannst du sofort bei Nimy, an der Somme, bei Verdun und am Uschok-Pass üben.
 Wähle die Karte, gegebenenfalls die Variante, deine Startseite und
 **Übung starten**. Wenn du aus der Kampagnenauswahl, einem Duell oder
 einem Grabenmodus zu **Üben** wechselst, ist die passende Karte vorausgewählt.
 Mit den Pfeilen neben **Variante** oder **Aufstellung** änderst du die Auswahl.
 
-Über **Details** kannst du die sieben Orte und ihre Varianten auch in der
+Über **Details** kannst du die acht Orte und ihre Varianten auch in der
 Übersicht vergleichen.
 
-![Detailansicht mit sechs Orten und den drei Aufstellungen am Uschok-Pass](screenshots/spiel/freie-uebung.png)
+![Alle acht Schauplätze und die vier Aufstellungen für die freie Übung in Nimy](screenshots/nimy/uebung.png)
 
 | Ort | Auswahl |
 | --- | --- |
@@ -978,9 +1006,17 @@ Mit den Pfeilen neben **Variante** oder **Aufstellung** änderst du die Auswahl.
 | Somme und Uschok-Pass | **B · adaptiv** und **B · fester Plan** starten ein Gefecht gegen den Computer. |
 | Somme und Uschok-Pass | In der [**Feuerwalze**](#feuerwalze-in-serre) greift die Startseite mit einem Zug und zwei Feldhaubitzen B an. |
 | Somme und Uschok-Pass | In [**Mulde**](#durch-die-mulde) vergleichst du zwei Marschwege. In [**Verbindung**](#verbindung-zu-b) entscheidet der Zustand des Grabens, wann Munition und Meldungen ankommen. |
+| Nimy | **Der erste Kontakt**, **Über den Kanal**, **Der Rückzug nach Mons** oder **Brückenherrschaft** mit dem jeweiligen Dunst und Brückenzustand. |
 | Verdun | Erkunde beide Seiten mit **F3** und die Nachschubwege mit **Tab**. Keine Ersatzwellen oder Siegwertung. |
 | La Boisselle und Longueval | Grundkarte mit Krater oder Dorf und Wald. |
 | Uschok-Pass | **Passangriff** mit Gebirgskanone, **Nachschub** mit drei unbewaffneten Lasttrupps oder **Rückzug** mit zwei erschöpften Trupps. |
+
+In **Nimy** kannst du die [Übergänge](#kampagne-die-brücken-von-nimy)
+ohne Computergegner, Punkte oder Zeitdruck erproben. Wähle mit **F8**
+einen Pionier, lege eine Ladung und wechsle mit **F3** die Seite, um sie
+zu entschärfen. Erteilte Aufträge laufen beim Seitenwechsel weiter.
+Auch bei der Rückzugsaufstellung bleiben die Trupps am Kartenrand
+steuerbar. Über **1 gegen 1** übernimmst du die Aufstellung ins Duell.
 
 Unter **B · adaptiv** oder **B · fester Plan** wählst du Seite, Gegnerstärke
 und Autonomie. Beide Varianten beginnen mit derselben Aufstellung.

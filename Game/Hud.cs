@@ -19,7 +19,8 @@ public partial class Main
     private bool PracticeObjectives => Practice && Location.TrenchVictory;
     private bool VerdunPractice => PracticeObjectives && Location.IsVerdun;
     private bool WinterPractice => Practice && Location.IsWinter && !Location.WinterExercise;
-    private float Header => FireDrill || HollowDrill || LinkDrill ? 134 : Exercise!=null ? 118 : Stage!=null || FrontMode || Location.IsJournal ? 104 : 62;
+    private float Header => FireDrill || HollowDrill || LinkDrill ? 134 : Exercise!=null ? 118 :
+        Stage!=null || FrontMode || Location.IsJournal || view.BridgeBattle ? 104 : 62;
     private const float Deck = 94;
     private float DeckTop => Size.Y-Deck;
     internal FieldFonts Fonts { get; init; } = null!;
@@ -97,6 +98,7 @@ public partial class Main
     // objectives still need updates even when pieces haven't changed.
     private bool HudChanged(BattleView previous) =>
         view.Options!=default || FireDrill || HollowDrill || LinkDrill || Exercise != null || Stage != null || FrontMode || Location.IsJournal || view.Finished ||
+        Location.IsNimy && (view.Mist!=previous.Mist || !view.Bridges.SequenceEqual(previous.Bridges)) ||
         view.Training.Count + previous.Training.Count > 0 || view.Lines.Count + previous.Lines.Count > 0 ||
         view.Impacts.Length + previous.Impacts.Length > 0 ||
         view.Supply != previous.Supply || view.Income != previous.Income ||
@@ -1109,6 +1111,11 @@ public partial class Main
             DrawModeDialog(c);
             return;
         }
+        if (Location.IsNimy)
+        {
+            DrawNimyDialog(c);
+            return;
+        }
         string title = briefing ? HollowDrill ? $"{Location.Name}   ·   Durch die Mulde" : LinkDrill ? $"{Location.Name}   ·   Verbindung zu B" :
             FireDrill ? $"Feuerwalze   ·   {Location.Name}" : Practice ? "Du steuerst beide Seiten" :
             Location.IsVerdun ? "Verdun · 7 Uhr · Zermürbung" :
@@ -1138,7 +1145,7 @@ public partial class Main
             };
             Text(reason,c.X,c.Y-(Location.TrenchVictory ? 24 : 7),18,Ivory,true);
             if (Location.TrenchVictory)
-                DrawResultByTrench(c);
+                DrawObjectiveScores(c,view.Points.Length);
             Text($"{Location.Unit(Player)}   ·   Dauer {TimeSpan.FromSeconds(view.Tick * Session.StepSeconds):hh\\:mm\\:ss}",
                 c.X, c.Y + (Location.TrenchVictory ? 68 : 34), 16, Muted, true);
         }
