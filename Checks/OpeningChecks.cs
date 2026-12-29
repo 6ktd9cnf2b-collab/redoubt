@@ -91,6 +91,13 @@ internal static class OpeningChecks
         }
         var attack=new OpeningPlan(Somme.Pozieres.Zones[0].Cell,12,ImmediateAttack:true);
         var trenches=Somme.TrenchMaps[1];
+        Check(OpeningPlan.Choose(trenches,Side.Blue,Difficulty.Leicht,weather,roll:39)==
+                new OpeningPlan(trenches.Zones[1].Cell,12,Priority:new(100,B:30)) &&
+            OpeningPlan.Choose(trenches,Side.Blue,Difficulty.Leicht,weather,roll:40)==
+                new OpeningPlan(trenches.Base(Side.Blue),6,Snipers:6,Priority:new(100,B:100,C:100)) &&
+            OpeningPlan.Choose(trenches,Side.Blue,Difficulty.Leicht,default,roll:40)==
+                new OpeningPlan(trenches.Zones[1].Cell,12,Priority:new(100,B:30)),
+            "Losgrenze in Pozières auf Leicht nur bei MG und schwachem Wetter");
         Check(OpeningPlan.Choose(Somme.Pozieres,Side.Gold,Difficulty.Normal,weather)==attack &&
             OpeningPlan.Choose(trenches,Side.Gold,Difficulty.Normal,weather)==
                 new OpeningPlan(trenches.Zones[0].Cell,12,Priority:new(100,B:30,C:30)) &&
@@ -111,7 +118,36 @@ internal static class OpeningChecks
         FirstOrder(replay,attack);
         PriorityWindow();
         HeadquartersWatch(weather);
+        BothPlansContested(Somme.Beaumont,default,Difficulty.Normal,[3530000,3530001,3530003,3530012]);
+        BothPlansContested(trenches,weather,Difficulty.Leicht,[3560001,3560007,3650003,3650005]);
         InterruptedPurchase();
+    }
+
+    // Both sides must be able to win with either regular draw. These
+    // short regression cases complement the larger fixed-plan series.
+    private static void BothPlansContested(Scenario map,MatchOptions rules,Difficulty level,int[] seeds)
+    {
+        var outcomes=new HashSet<(OpeningPlan,string)>();
+        foreach (int seed in seeds)
+        {
+            var game=new Battle(map,seed).Configure(rules);
+            var plan=OpeningPlan.Choose(map,Side.Blue,level,rules,roll:game.OpeningRoll(Side.Blue))!;
+            while (!game.Finished && game.Tick<14400)
+            {
+                BattlePlanner.Play(game,Side.Blue,level);
+                BattlePlanner.Play(game,Side.Gold,level);
+                game.Advance();
+            }
+            Check(game.Finished,$"Offene Partie · {map.Name} · {seed}");
+            outcomes.Add((plan,game.Observe(Side.Blue).Outcome));
+        }
+        Check(outcomes.Count==4,$"Zwei verschiedene Eröffnungen mit beiden Ausgängen · {map.Name}");
+        foreach (int roll in new[]{0,99})
+        {
+            var plan=OpeningPlan.Choose(map,Side.Blue,level,rules,roll:roll)!;
+            Check(outcomes.Contains((plan,"Sieg")) && outcomes.Contains((plan,"Niederlage")),
+                $"Bei derselben Eröffnung müssen beide Seiten gewinnen können · {map.Name} · {plan}");
+        }
     }
 
     private static void HeadquartersWatch(MatchOptions weather)

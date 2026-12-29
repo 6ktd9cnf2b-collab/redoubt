@@ -13,6 +13,7 @@ public partial class Lobby
         {
             await Frame();
             Require(sounds.IsTest && DisplayServer.GetName()=="headless","Fensterloser Gefechtstest");
+            CheckCampaignProtection();
             void Pick(string name)
             {
                 var button=title.FindChildren("*","TextureButton",owned:false).Cast<TextureButton>()
@@ -34,6 +35,7 @@ public partial class Lobby
                 Press(Key.Enter);
                 for (int i=0;i<20;i++) active._Process(Session.StepSeconds);
                 Require(battle.Tick>=16 && !session.SwitchSide(),map.Name+" · Spiel läuft");
+                Require(active.CanRepeatBattle==(mission==null),"Gleiche Lage nur im freien Einzelgefecht");
                 active.CheckOrderLayout();
                 GD.Print($"GEFECHT {map.Name} {mission?.Name ?? GameType(SelectedMode)} KI={battle.Rules.Computer}");
                 Return();
@@ -171,7 +173,32 @@ public partial class Main
         var closed=view.FrontReport!.Sectors.First(s=>!s.Alternative);
         FrontClick(SectorRow(closed.Zone).GetCenter());
         FrontClick(FrontButton(3).GetCenter());
-        Require(session.DraftCount==0 && supplyNote=="Kein freier Alternativweg","Gesperrte Umleitung");
+        var front=view.FrontReport!;
+        Require(session.DraftCount==0 && supplyNote=="Kein freier Alternativweg" &&
+            SupplyComparison(front).Planned==null,"Gesperrte Umleitung");
+        FrontClick(SectorRow(3).GetCenter());
+        FrontClick(FrontButton(2).GetCenter());
+        var depot=front.Sectors[3];
+        Require(SupplyComparison(front)==(front.Line,new SupplyRoute(depot.Route,depot.Delay)) &&
+            view.FrontReport!.Focus==2,"Depot D mit laufendem Weg nach C");
+        foreach (int zone in new[]{2,4})
+        {
+            FrontClick(SectorRow(zone).GetCenter());
+            Require(SupplyComparison(front)==(front.Sectors[zone],new SupplyRoute(depot.Route,depot.Delay)),
+                "Depotplan bleibt beim Wechsel des markierten Abschnitts auf der Karte");
+        }
+        FrontClick(SectorRow(3).GetCenter());
+        session.UndoDraft();
+        Require(SupplyComparison(front)==(depot,null),"Depotwechsel widerrufen");
+        if (front.Line.Alternative)
+        {
+            FrontClick(SectorRow(front.Focus).GetCenter());
+            FrontClick(FrontButton(3).GetCenter());
+            Require(SupplyComparison(front).Planned is { Zone:2,Delay:10*Battle.TicksPerSecond } path &&
+                path.Path!=front.Line.Route,"Vorschau der Umleitung nach C");
+            session.UndoDraft();
+            Require(SupplyComparison(front).Planned==null,"Umleitung widerrufen");
+        }
         foreach (int i in new[]{0,3})
         {
             FrontClick(SectorRow(i).GetCenter());

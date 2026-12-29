@@ -121,6 +121,11 @@ internal static class Reaction
                 (patrol ? Current().Response == null : Current().Response is {Shell:true}) &&
                 Current().Health==unit.Health && !game.Observe(side.Other()).Contacts.Any(p=>
                     p.Response!=null || p.WarningUntil!=0),"Warnung und Auftragsdaten");
+            var view=game.Observe(side);
+            var warned=Current();
+            Check(view.ArtilleryWarning(warned) && !game.Observe(side.Other()).ArtilleryWarning(warned) &&
+                !view.ArtilleryWarning(warned with { Below=true }) &&
+                !view.ArtilleryWarning(warned with { WarningUntil=view.Tick }),"Sichtbare Warnung nur für eigene Trupps");
             game.Paused=true;
             Step(game,10);
             Check(game.Tick==1,"Pause");

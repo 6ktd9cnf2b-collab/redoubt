@@ -59,6 +59,8 @@ public partial class Main
         if (showRoutes) info+="    ─  Marsch";
         if (showSupply && (view.Connection!=null || view.FrontReport!=null))
             info+="    ━  Frei    ┄  Umweg    ×  Gesperrt";
+        if (showSupply && view.FrontReport is {} front && SupplyComparison(front).Planned!=null)
+            info+="    • • •  Geplant";
         if (HollowDrill && Player==InitialSide && showRoutes)
         {
             string Route(bool via) => HollowRoute.Preview(view,via) is {} p ?
@@ -66,12 +68,75 @@ public partial class Main
             info=$"─  Hang  {Route(false)}     ┄  Mulde  {Route(true)}"+
                 (showPost ? "      Schraffur im Blick des Postens" : "");
         }
+        if (view.Own.Any(view.ArtilleryWarning)) info+="    △ !  Artillerie";
         var rect=TacticalRect;
         var tile=rect.Size/new Vector2(view.Board.Width,view.Board.Height);
         Vector2 At(Cell c) => rect.Position+new Vector2(c.X+.5f,c.Y+.5f)*tile;
         var strip=new Rect2(32,Size.Y-70,width-44,24);
         string? hint=showRoutes ? FollowHint(GetViewport().GetMousePosition(),At,strip,false) : null;
-        Text(hint ?? info,32,Size.Y-52,width<940 ? 13 : 15,hint==null ? Ivory : Brass,false,width-44);
+        Text(hint ?? info,32,Size.Y-52,FitTextSize(hint ?? info,width-44,width<940 ? 13 : 15),
+            hint==null ? Ivory : Brass,false,width-44);
+    }
+
+    // Keep an outline on each warned squad and share the larger warning sign
+    // where several squads are close together at the current map scale.
+    private readonly List<(Vector2 Anchor,Vector2 Badge)> mapWarnings=[];
+    private readonly HashSet<int> warnedMiniBadges=[];
+    private static float WarningRadius(bool large) => large ? 12 : 8;
+
+    private void PlaceMapWarning(Vector2 anchor,Rect2 rect,bool large,Func<Cell,Vector2> at)
+    {
+        // A mini-map objective can hide a squad even if its group sign is elsewhere.
+        if (!large)
+            for (int i=0;i<Location.Zones.Count;i++)
+                if (MiniBadge(i).DistanceSquaredTo(anchor)<=8*8) warnedMiniBadges.Add(i);
+        float radius=WarningRadius(large);
+        foreach (var warning in mapWarnings)
+            if (warning.Anchor.DistanceTo(anchor)<=2*radius) return;
+        var space=rect.Grow(-radius-2);
+        if (!large && Stage?.Id==Chapter.PassAttack && session.Match.Campaign!=null)
+            space.Size-=Vector2.Down*16;
+        bool Free(Vector2 pos)
+        {
+            if (!space.HasPoint(pos)) return false;
+            foreach (var warning in mapWarnings)
+                if (pos.DistanceTo(warning.Badge)<2*radius+3) return false;
+            foreach (var unit in view.Own)
+                if (session.Selection.Contains(unit.Id) && !unit.Underground(view.Tick) &&
+                    pos.DistanceTo(at(unit.Cell))<radius+(large ? 15 : 8)) return false;
+            for (int i=0;i<Location.Zones.Count;i++)
+            {
+                var badge=large ? SectorMarker(i,at(Location.Zones[i].Cell)) : MiniBadge(i);
+                if (pos.DistanceTo(badge)<radius+(large ? 24 : 12)) return false;
+            }
+            if (Stage?.Exit is {} exit)
+            {
+                var point=at(exit.Cell);
+                if (large ? ExitButton(point).Grow(radius).HasPoint(pos) : pos.DistanceTo(point)<radius+11) return false;
+            }
+            return true;
+        }
+        for (int step=0;step<2;step++)
+        for (int i=0;i<8;i++)
+        {
+            var point=anchor+Vector2.FromAngle((i-1)*Mathf.Pi/4)*(radius*(2+step));
+            if (!Free(point)) continue;
+            mapWarnings.Add((anchor,point));
+            Line(anchor,point,Ink,3);
+            Line(anchor,point,Enemy,1.5f);
+            return;
+        }
+    }
+
+    private void DrawMapWarning(Vector2 at,bool large)
+    {
+        float r=WarningRadius(large);
+        void Triangle(float size,Color color) => canvas.DrawColoredPolygon(
+            [at+Vector2.Up*size,at+new Vector2(1,.8f)*size,at+new Vector2(-1,.8f)*size],color);
+        Triangle(r+2,Ink);
+        Triangle(r,Enemy);
+        Line(at+Vector2.Up*r*.35f,at+Vector2.Down*r*.16f,Ink,r*.23f);
+        canvas.DrawCircle(at+Vector2.Down*r*.47f,.14f*r,Ink);
     }
 
     private readonly record struct Delivery(IReadOnlyList<Cell> Path,bool Open,bool Detour,int? Arrival);
@@ -174,9 +239,21 @@ public partial class Main
                 if (append) Text("+",point.X+12,point.Y+5,14,Brass);
             }
         }
-        if (showSupply && OwnSupply(view,sectorIndex) is {} line)
+        if (!showSupply) return;
+        var comparison=view.FrontReport is {} report ? SupplyComparison(report) : default;
+        if (OwnSupply(view,comparison.Current?.Zone) is {} line)
         {
             Route(line.Path,line.Open ? Brass : Enemy,line.Detour || !line.Open);
+            if (comparison.Planned is {} change)
+            {
+                // Leave gaps so the current route remains visible on shared stretches.
+                for (int i=0;i<change.Path.Trail.Length;i+=2)
+                {
+                    var p=at(change.Path.Trail[i]);
+                    canvas.DrawCircle(p,4,Ink);
+                    canvas.DrawCircle(p,2.7f,PlannedInk);
+                }
+            }
             if (!line.Open && line.Path.Count>0)
             {
                 // A crossed route key at the origin means the whole route is

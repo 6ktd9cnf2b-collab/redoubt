@@ -2,6 +2,15 @@ namespace Redoubt;
 
 public sealed partial class Session(Func<Battle> create, Side player, Difficulty difficulty)
 {
+    // Only regular single-player battles can be reconstructed from their
+    // map, rules and seed. Lessons and custom deployments own their setup.
+    public Session(Scenario map,int seed,Side player,Difficulty difficulty,MatchOptions options,bool moving=false)
+        : this(()=>CreateBattle(map,seed,options,moving),player,difficulty) => CanRepeatBattle=true;
+
+    public bool CanRepeatBattle { get; }
+    private static Battle CreateBattle(Scenario map,int seed,MatchOptions options,bool moving) =>
+        (moving ? Battle.FrontMatch(map,seed) : new Battle(map,seed)).Configure(options);
+
     public Session(Lesson lesson) : this(lesson.Create,lesson.Start.Side,lesson.Start.Opponent ?? Difficulty.Normal)
     {
         Attempt = new(lesson);
@@ -46,16 +55,19 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
         return true;
     }
 
-    public void Restart()
+    public void Restart(int? seed=null)
     {
         if (Network!=null) return;
+        if (seed!=null && !CanRepeatBattle) throw new InvalidOperationException("Vorgegebene Aufstellung");
+        var previous = Match;
+        var next=CanRepeatBattle ?
+            CreateBattle(previous.Map,seed ?? previous.Seed,previous.Options,View.Front!=null) : create();
         Planning=false;
         drafts.Clear();
         followups.Clear();
         PlanFeedback=null;
-        var previous = Match;
         foreach (var side in Enum.GetValues<Side>()) previous.SetTargetEvaluator(side,null);
-        Match = create();
+        Match = next;
         History=new();
         Player = initialSide;
         if (Attempt is { } old)

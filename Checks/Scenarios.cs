@@ -16,6 +16,7 @@ internal static class Scenarios
 
     public static void Check(TextWriter log)
     {
+        RepeatBattles(log);
         foreach (var map in Somme.Maps)
         {
             foreach (var start in map.Starts)
@@ -90,6 +91,46 @@ internal static class Scenarios
         Change(shelter, shelter);
         var flight = new Flight(FlightPhase.Parked, default, 0);
         Change(unit with { Flight = flight }, unit with { Flight = flight with { Phase = FlightPhase.Climb } });
+    }
+
+    internal static void RepeatBattles(TextWriter log)
+    {
+        var weather=new MatchOptions(Sectors:true,Weather:Intensity.Low);
+        foreach (var side in Enum.GetValues<Side>())
+        foreach (var (map,front,options) in new[]{
+            (Somme.Beaumont,false,default(MatchOptions)), (Somme.TrenchMaps[1],false,weather),
+            (Somme.TrenchMaps[0],true,weather), (Verdun.Map,false,weather)})
+        {
+            var session=new Session(map,1700018,side,Difficulty.Normal,options,front);
+            session.Match.SetAutonomy(side,Autonomy.Support);
+            ulong[] Play()
+            {
+                var soldier=session.View.Own.First(p=>p.Kind.Captures());
+                session.Select([soldier.Id],false);
+                session.Order(session.Selection,OrderKind.Capture,1);
+                return Enumerable.Range(0,200).Select(_=>{
+                    session.Step();
+                    return session.Match.Checksum();
+                }).ToArray();
+            }
+            Require(session.CanRepeatBattle,"Einzelgefecht wiederholbar");
+            var expected=Play();
+            Require(session.BeginPlan(),"Neustart während der Planung");
+            session.Order(session.Selection,OrderKind.Capture,0);
+            var original=session.Match;
+            session.Restart(original.Seed);
+            Require(session.Match!=original && session.Match.Seed==1700018 && session.Match.Tick==0 &&
+                session.Match.Map==map && session.Match.Options==options && (session.View.Front!=null)==front &&
+                session.Player==side && session.Difficulty==Difficulty.Normal && !session.Planning &&
+                session.DraftCount==0 && session.Selection.Count==0 && session.History.Moments.Count==0,
+                "Wiederholung ohne alte Aufträge");
+            Require(expected.SequenceEqual(Play()),$"Abweichung bei gleicher Lage · {map.Name} {side} {front}");
+            session.Restart(1700019);
+            var changed=Play();
+            session.Restart(session.Match.Seed);
+            Require(session.Match.Seed==1700019 && changed.SequenceEqual(Play()),"Neue Lage erneut spielen");
+        }
+        log.WriteLine("GLEICHE LAGE OK · HQ, Gräben, Wechselnde Front und Verdun auf beiden Seiten");
     }
 
     private static void Rules(Scenario map, Side side)

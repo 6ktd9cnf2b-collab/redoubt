@@ -2,7 +2,84 @@ using Godot;
 using Redoubt;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
+
+internal sealed class CampaignProgress(IReadOnlyList<CampaignMission> missions)
+{
+    internal int[] Stars { get; }=new int[missions.Count];
+    internal bool ReadError { get; private set; }
+    internal static string LockPath(string path) => path+".lock";
+
+    internal void Read(string path)
+    {
+        Array.Clear(Stars);
+        ReadError=false;
+        MergeFromDisk(path);
+    }
+
+    // Merge again just before saving. Another game may have finished while
+    // this battle was in progress. Never replace a file we haven't read.
+    private bool MergeFromDisk(string path)
+    {
+        using var config=new ConfigFile();
+        try
+        {
+            string text=File.ReadAllText(path,new UTF8Encoding(false,true));
+            if (config.Parse(text)!=Error.Ok || !config.HasSection("Sterne"))
+            {
+                ReadError=true;
+                return false;
+            }
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return false; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or DecoderFallbackException)
+        {
+            ReadError=true;
+            return false;
+        }
+        // Older files can omit chapters. Keep readable scores from a damaged
+        // file for this session without replacing the original at the next win.
+        var keys=config.GetSectionKeys("Sterne");
+        if (keys.Length==0 || config.GetSections().Length!=1) ReadError=true;
+        foreach (var key in keys)
+        {
+            var mission=missions.FirstOrDefault(m=>m.Id.ToString()==key);
+            var value=config.GetValue("Sterne",key);
+            if (mission==null || value.VariantType!=Variant.Type.Int || value.AsInt64() is <0 or >3)
+                ReadError=true;
+            else Stars[mission.Index]=Math.Max(Stars[mission.Index],value.AsInt32());
+        }
+        return !ReadError;
+    }
+
+    internal string Record(string path,CampaignRun run)
+    {
+        int i=run.Mission.Index;
+        Stars[i]=Math.Max(run.Stars,Stars[i]);
+        const string unreadable="Lesefehler · Neue Sterne nur für diese Sitzung";
+        if (ReadError) return unreadable;
+        try
+        {
+            // Lock a stable companion file. Replacing the score file would
+            // otherwise leave a second instance reading the previous inode.
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            using var guard=new FileStream(LockPath(path),FileMode.OpenOrCreate,System.IO.FileAccess.Write,FileShare.None);
+            bool overwrite=MergeFromDisk(path);
+            if (ReadError) return unreadable;
+            using var config=new ConfigFile();
+            foreach (var m in missions)
+                config.SetValue("Sterne",m.Id.ToString(),Stars[m.Index]);
+            AtomicFile.Write(path,Encoding.UTF8.GetBytes(config.EncodeToText()),overwrite);
+            return $"Bestwert {Stars[i]}/3   ·   Kampagne {Stars.Sum()}/{Stars.Length*3} Sterne";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return "Schreibfehler · Neue Sterne nur für diese Sitzung";
+        }
+    }
+}
 
 public partial class Lobby
 {
@@ -14,7 +91,9 @@ public partial class Lobby
         ? Missions[missionIndex] with { Unopposed=true } : Missions[missionIndex];
     private readonly Button[] campaigns=new Button[2];
     private readonly Button[] chapters=new Button[Math.Max(CampaignMission.All.Count,CampaignMission.Winter.Count)];
-    private readonly int[] sommeStars=new int[CampaignMission.All.Count], winterStars=new int[CampaignMission.Winter.Count];
+    private readonly CampaignProgress sommeProgress=new(CampaignMission.All), winterProgress=new(CampaignMission.Winter);
+    private int[] sommeStars => sommeProgress.Stars;
+    private int[] winterStars => winterProgress.Stars;
     private int[] stars => winterCampaign ? winterStars : sommeStars;
     private int Unlocked => Math.Min(stars.TakeWhile(n=>n>0).Count(),stars.Length-1);
     private readonly string serreTestFile=$"user://serre-test-{Guid.NewGuid():N}.cfg";
@@ -55,31 +134,13 @@ public partial class Lobby
         }
     }
 
-    private void ReadCampaign(bool winter=false)
-    {
-        var best=winter ? winterStars : sommeStars;
-        Array.Clear(best);
-        using var config=new ConfigFile();
-        if (config.Load(CampaignFile(winter))!=Error.Ok) return;
-        foreach (var m in winter ? CampaignMission.Winter : CampaignMission.All)
-        {
-            var value=config.GetValue("Sterne",m.Id.ToString(),0);
-            if (value.VariantType==Variant.Type.Int && value.AsInt64() is >=1 and <=3)
-                best[m.Index]=value.AsInt32();
-        }
-    }
+    private void ReadCampaign(bool winter=false) =>
+        (winter ? winterProgress : sommeProgress).Read(ProjectSettings.GlobalizePath(CampaignFile(winter)));
 
     private string SaveCampaign(CampaignRun run)
     {
-        var mission=run.Mission;
-        var best=mission.IsWinter ? winterStars : sommeStars;
-        int i=mission.Index;
-        best[i]=Math.Max(run.Stars,best[i]);
-        using var config=new ConfigFile();
-        foreach (var m in mission.Chapters)
-            config.SetValue("Sterne",m.Id.ToString(),best[m.Index]);
-        return config.Save(CampaignFile(mission.IsWinter))==Error.Ok ?
-            $"Bestwert {best[i]}/3   ·   Kampagne {best.Sum()}/{best.Length*3} Sterne" : "Fortschritt nur für diese Sitzung gespeichert";
+        bool winter=run.Mission.IsWinter;
+        return (winter ? winterProgress : sommeProgress).Record(ProjectSettings.GlobalizePath(CampaignFile(winter)),run);
     }
 
     private void RefreshCampaign()

@@ -140,8 +140,9 @@ public partial class Lobby
         catch (Exception e) { GD.PrintErr(e); GetTree().Quit(1); }
         finally
         {
-            if (FileAccess.FileExists(serreTestFile))
-                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(serreTestFile));
+            string path=ProjectSettings.GlobalizePath(serreTestFile);
+            System.IO.File.Delete(path);
+            System.IO.File.Delete(CampaignProgress.LockPath(path));
         }
     }
 

@@ -133,6 +133,7 @@ public partial class Lobby
             if (session.Match.Paused) Press(Key.Enter);
             if (map.IsWinter)
             {
+                Require(!active.CanRepeatBattle,"Keine Neuauslosung in der freien Übung");
                 Require(RollingSetup && active.Location.WinterExercise,"Feuerwalze am Pass");
                 PickByNumber(Key.Key1);
                 Require(session.Selection.Count==8 && !active.OffersAssault && !active.OffersRecruits,
@@ -147,6 +148,7 @@ public partial class Lobby
             else
             {
                 Require(active.Location==(map==Somme.Beaumont ? map : Somme.TrenchMaps[1]),"Gefechtskarte");
+                CheckBattleRestart(active);
                 CheckMixedOrders(active);
                 if (map==Somme.Beaumont) CheckBarracksPreview(active);
             }
@@ -154,6 +156,53 @@ public partial class Lobby
             Return();
             await Frame();
         }
+        // The normal restart here uses the same draw as a non-scripted game.
+        SetMode(3);
+        Choose(Practice.Maps.ToList().IndexOf(Somme.Beaumont));
+        Start();
+        var front=game!;
+        front.SetProcess(false);
+        await Frame();
+        Press(Key.Enter);
+        void Finish()
+        {
+            for (int round=0;round<6 && !front.Current.Ended;round++) front._Process(75);
+            Require(front.Current.Ended,"Frontvergleich · "+front.Current.Match.Seed);
+        }
+        Finish();
+        int seed=front.Current.Match.Seed;
+        Press(Key.R);
+        Require(front.Current.Match.Seed!=seed && front.Current.Match.Tick==0,"Neue Lage nach Partieende");
+        Finish();
+        Press(Key.F7);
+        Require(front.HistoryComparison?.Contains("Neue Lage")==true,"Neuauslosung in F7 erkennen");
+        Press(Key.Escape);
+        Return();
+        await Frame();
+    }
+
+    private void CheckBattleRestart(Main active)
+    {
+        var session=active.Current;
+        var original=session.Match;
+        var options=session.View.Options;
+        var player=session.Player;
+        Require(active.CanRepeatBattle,"Gleiche Lage im Einzelgefecht");
+        active._Process(1);
+        Press(Key.R);
+        Require(active.ConfirmingRestart,"Neustart noch nicht bestätigt");
+        if (player==Redoubt.Side.Blue)
+            Click(active.ConfirmationButton(2).GetCenter());
+        else
+        {
+            Press(Key.Tab,shift:true);
+            Press(Key.Enter);
+        }
+        Require(!active.ConfirmingRestart && session.Match!=original && session.Match.Seed==original.Seed &&
+            session.Match.Tick==0 && session.Player==player && session.View.Options==options,"Gleiche Lage wiederholen");
+        RestartGame();
+        Require(session.Match.Tick==0 && session.Match.Seed!=original.Seed &&
+            session.Player==player && session.View.Options==options,"Neustart mit anderer Lage");
     }
 
     private void CheckMixedOrders(Main active)

@@ -37,7 +37,7 @@ public partial class Main
         {
             var point=Marker(unit);
             occupied.Add(new Rect2(point,Vector2.Zero).Grow(11));
-            if (unit.WarningUntil>view.Tick) occupied.Add(new(point+new Vector2(5,-34),new(24,24)));
+            if (view.ArtilleryWarning(unit)) occupied.Add(new(point+new Vector2(5,-34),new(24,24)));
             if (session.Selection.Contains(unit.Id) || camera.Size<10)
                 occupied.Add(new(point-new Vector2(19,Pixels*.61f+11),new(38,8)));
         }

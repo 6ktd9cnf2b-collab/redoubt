@@ -12,7 +12,7 @@ public partial class Main
     // the objective plate. Leave the entire countdown hit box clear of F3.
     internal Vector2 ZoneBadge(int i) =>
         new(Size.X*.5f - (PracticeObjectives ? 68 : 0) +
-            (i-(Location.Zones.Count-1)*.5f)*(Location.IsVerdun ? 49 : Location.TrenchVictory ? 78 : 46),
+            (i-(Location.Zones.Count-1)*.5f)*(VerdunPractice ? 45 : Location.IsVerdun ? 49 : Location.TrenchVictory ? 78 : 46),
             Location.TrenchVictory ? 24 : 30);
 
     // Keep progress arcs, the active front and contested badges clear of the frame.
@@ -100,10 +100,11 @@ public partial class Main
 
     private int? ZoneAt(Vector2 point)
     {
+        int halfWidth=VerdunPractice ? 22 : Location.IsVerdun ? 24 : 38;
         for (int i=0; i<Location.Zones.Count; i++)
         {
             if (point.DistanceSquaredTo(ZoneBadge(i)) <= 22*22 ||
-                Location.TrenchVictory && new Rect2(ZoneBadge(i).X-(Location.IsVerdun ? 24 : 38),38,Location.IsVerdun ? 48 : 76,21).HasPoint(point))
+                Location.TrenchVictory && new Rect2(ZoneBadge(i).X-halfWidth,38,halfWidth*2,21).HasPoint(point))
                 return i;
             if (blueprint!=null || Targeting || expanded!=null) continue;
             if (MiniMap.HasPoint(point) && point.DistanceSquaredTo(MiniBadge(i)) <= 8*8) return i;

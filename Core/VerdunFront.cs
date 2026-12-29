@@ -21,10 +21,18 @@ public sealed record Approach(ImmutableArray<int> Via,ImmutableArray<Cell> Trail
     }
 }
 
+public readonly record struct SupplyRoute(Approach Path,int Delay)
+{
+    public int Zone => Path.Via[^1];
+}
+
 public sealed record Sector(int Zone,Condition? Damage,int Hits,Approach Route,bool Detour,
-    bool Open,bool Alternative,int Delay,int Guard,int Protection,int ClosedUntil,bool Fighting,int Changed,string Message)
+    bool Open,int Delay,int Guard,int Protection,int ClosedUntil,bool Fighting,int Changed,string Message)
 {
     internal int? BlockedAt { get; init; }
+    internal SupplyRoute? Bypass { get; init; }
+    public bool Alternative => Bypass!=null;
+    public bool CanSupplyBattery => Zone<4;
 
     public string Closure(int tick)
     {
@@ -37,7 +45,7 @@ public sealed record Sector(int Zone,Condition? Damage,int Hits,Approach Route,b
     internal string? SupplyError(PlayerAction action,bool switched=false)
     {
         if (action==PlayerAction.Divert) return (switched ? Open : Alternative) ? null : "Kein freier Alternativweg";
-        if (action==PlayerAction.SupportSector && Zone>=4) return "Depot nur in den Abschnitten A–D";
+        if (action==PlayerAction.SupportSector && !CanSupplyBattery) return "Depot nur in den Abschnitten A–D";
         return (switched ? Alternative : Open) ? null : "Weg gesperrt";
     }
 }
@@ -48,14 +56,41 @@ public sealed partial class Session
 
     public string? SupplyError(Sector sector,PlayerAction action) => sector.SupplyError(action,RouteSwitched(sector));
 
-    public bool RouteSwitched(Sector sector)
+    public bool RouteSwitched(Sector sector) => PlannedRoute(sector)!=null;
+
+    public SupplyRoute? PlannedRoute(Sector sector) => SupplyOrders(sector).Change;
+
+    // The last accepted depot order wins. Each sector keeps its own route
+    // even if the player subsequently sends the battery supply elsewhere.
+    public SupplyRoute? PlannedDepot(FrontReport report)
+    {
+        if (drafts.Count==0) return null;
+        int last=-1;
+        SupplyRoute? depot=null;
+        foreach (var sector in report.Sectors)
+        {
+            if (!sector.CanSupplyBattery) continue;
+            var order=SupplyOrders(sector);
+            if (order.Last<=last) continue;
+            last=order.Last;
+            depot=sector.Zone==report.Focus ? order.Change : order.Change ?? new SupplyRoute(sector.Route,sector.Delay);
+        }
+        return depot;
+    }
+
+    private (SupplyRoute? Change,int Last) SupplyOrders(Sector sector)
     {
         bool switched=false;
-        foreach (var draft in drafts)
-            if (draft.Command.Action==PlayerAction.Divert && draft.Command.Value==sector.Zone &&
-                sector.SupplyError(PlayerAction.Divert,switched)==null)
-                switched=!switched;
-        return switched;
+        int last=-1;
+        for (int i=0;i<drafts.Count;i++)
+        {
+            var command=drafts[i].Command;
+            if (command.Value!=sector.Zone || command.Action is not (PlayerAction.Divert or PlayerAction.SupportSector) ||
+                sector.SupplyError(command.Action,switched)!=null) continue;
+            if (command.Action==PlayerAction.Divert) switched=!switched;
+            last=i;
+        }
+        return (switched ? sector.Bypass : null,last);
     }
 }
 
@@ -174,6 +209,14 @@ public sealed partial class Battle
         RefreshFront(Side.Gold);
     }
 
+    private int SupplyDelay(Approach path,bool detour)
+    {
+        int delay=detour ? Extra : 0;
+        foreach (int zone in path.Via)
+            if (DamageAt(zone)==Condition.Ruin) delay+=Extra;
+        return delay;
+    }
+
     private void RefreshFront(Side side)
     {
         var front=fronts![(int)side];
@@ -205,7 +248,7 @@ public sealed partial class Battle
             bool other=front.ClosedUntil[i,alternate ? 0 : 1]<=Tick && BlockedAt(bypass)==null &&
                 !path.Via.SequenceEqual(bypass.Via);
             var damage=DamageAt(i);
-            int delay=(alternate ? Extra : 0)+path.Via.Count(z=>DamageAt(z)==Condition.Ruin)*Extra;
+            int delay=SupplyDelay(path,alternate);
             int guard=0;
             if (damage!=null)
                 foreach (var unit in pieces.Values)
@@ -222,9 +265,10 @@ public sealed partial class Battle
                 old.Damage!=damage ? damage==Condition.Ruin ? "Werk zerstört" : "Werk getroffen" :
                 old.Fighting!=fighting ? fighting ? "Angriff" : "Kampf beendet" :
                 old.Open!=open ? open ? "Weg frei" : "Weg gesperrt" : null;
-            sectors.Add(new(i,damage,workHits[i],path,alternate,open,other,delay,guard,protection,
+            sectors.Add(new(i,damage,workHits[i],path,alternate,open,delay,guard,protection,
                 until,fighting,
-                change!=null ? Tick : old?.Changed ?? 0,change ?? old?.Message ?? "") { BlockedAt=blocked });
+                change!=null ? Tick : old?.Changed ?? 0,change ?? old?.Message ?? "") {
+                BlockedAt=blocked, Bypass=other ? new(bypass,SupplyDelay(bypass,!alternate)) : null });
             front.Owners[i]=control[i];
         }
         var line=sectors[front.Focus];
@@ -239,7 +283,7 @@ public sealed partial class Battle
         var sector=front.Report.Sectors[zone];
         if (sector.SupplyError(divert ? PlayerAction.Divert : PlayerAction.SupportSector) is string error) return error;
         if (divert) front.Alternate[zone]=!sector.Detour;
-        if (zone<4)
+        if (sector.CanSupplyBattery)
         {
             if (front.Focus!=zone || divert) front.Switched=Tick;
             front.Focus=zone;

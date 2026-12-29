@@ -143,7 +143,7 @@ public partial class Main
         Refresh(cards,normal && !PlannerOpen && BuildingMenu!=null);
         Refresh(attackLayer,normal && !Stopped && (attackOpen && session.Planning || !Coordinated && session.Opportunity(view)!=null));
         Refresh(historyLayer,historyOpen);
-        Refresh(dialogs,!normal || WheelOpen || actions.Visible || AutonomyOpen || ConfirmingRestart || PlannerOpen);
+        Refresh(dialogs,!normal || WheelOpen || actions.Visible || AutonomyOpen || ConfirmationOpen || PlannerOpen);
     }
 
     // Panning does not change the command bar or the roster. A pointer
@@ -215,6 +215,6 @@ public partial class Main
         if (actions.Visible) DrawDialog();
         if (PlannerOpen) DrawPlanner();
         if (AutonomyOpen) DrawAutonomy();
-        if (ConfirmingRestart) DrawRestart();
+        if (ConfirmationOpen) DrawConfirmation();
     }
 }

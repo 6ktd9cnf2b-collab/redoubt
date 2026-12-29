@@ -32,6 +32,35 @@ public sealed record JournalReport(bool Won,bool Withdrawn,ImmutableArray<Journa
     public int ReadyCount => Units.Count(p=>p.Available);
     public bool NeedsRelief => LegacyRelief || ReadyCount<MinimumReady;
     public string Result => Won ? "Auftrag erfüllt" : Withdrawn ? "Zurückgezogen" : "Auftrag verfehlt";
+
+    // Older reports may have no observations. Distinguish that case from
+    // a completed attempt in which B was never held.
+    public (bool Known,int? Tick) FirstCaptureB(Side side)
+    {
+        if (Moments.Length<2 || Moments[0].Tick!=0 || Moments[^1].Tick==0) return default;
+        // Earlier versions could drop an entire capture and keep only a
+        // recapture. A short log never went through automatic thinning.
+        bool possibleExtract=Moments.Length>=FieldLog.ShortestExtract;
+        int? first=null;
+        int previous=0;
+        foreach (var m in Moments)
+        {
+            if (m.Owners.Length<2 || m.Tick<previous) return default;
+            if (first==null && m.Owners[1]==side)
+            {
+                // Older timelines could drop the capture but retain a later
+                // observation of B already held by the attacker.
+                if (possibleExtract && !m.Event.Contains(FieldMoment.FirstB,StringComparison.Ordinal) ||
+                    m.Tick>previous+1 && !m.Event.Contains(FieldMoment.Capture(1),StringComparison.Ordinal))
+                    return default;
+                first=m.Tick;
+            }
+            previous=m.Tick;
+        }
+        if (first==null && (possibleExtract || Moments.Length==2 && previous>1) &&
+            !Moments[^1].Event.Contains(FieldMoment.MissedB,StringComparison.Ordinal)) return default;
+        return first==0 || Won && first==null ? default : (true,first);
+    }
 }
 
 public sealed record SerreJournal(JournalReport? Attack=null,JournalReport? Defence=null)

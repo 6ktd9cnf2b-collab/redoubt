@@ -1,12 +1,82 @@
 using Godot;
 using Redoubt;
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Side = Redoubt.Side;
 
 public partial class Lobby
 {
+    private void CheckCampaignProtection()
+    {
+        foreach (bool winter in new[]{false,true})
+        {
+            var mission=(winter ? CampaignMission.Winter : CampaignMission.All)[0];
+            var session=new Session(()=>mission.Create(Side.Blue,winter ? 1915 : 1916),Side.Blue,Difficulty.Leicht);
+            if (!winter)
+                session.Order(session.View.Own.Where(p=>p.Kind.Captures()).Select(p=>p.Id),OrderKind.Capture,0);
+            for (int i=0;!session.Ended && i<mission.Limit*Battle.TicksPerSecond;i++)
+            {
+                if (winter) BattlePlanner.Play(session.Match,Side.Blue,Difficulty.Normal);
+                session.Step();
+            }
+            var run=session.Match.Campaign!;
+            Require(run.Stars>0,"Sieg für Speicherprobe · "+mission.Name);
+            var progress=new CampaignProgress(mission.Chapters);
+            string path=ProjectSettings.GlobalizePath($"user://sterne-test-{Guid.NewGuid():N}.cfg");
+            try
+            {
+                foreach (var (content,readable) in new[]{("",0), ($"[Sterne]\n{mission.Id}=\"defekt\"\n",0),
+                    ("[Sterne]\nUnbekannt=3\n",0), ($"[Sterne]\n{mission.Id}=1\n{mission.Chapters[1].Id}=4\n",1),
+                    ($"[Sterne]\n{mission.Id}=1\n[Unbekannt]\nEintrag=1\n",1)})
+                {
+                    File.WriteAllText(path,content);
+                    progress.Read(path);
+                    Require(progress.ReadError && progress.Stars[0]==readable,"Lesbare Kapitel übernehmen");
+                    var message=progress.Record(path,run);
+                    Require(File.ReadAllText(path)==content && message.Contains("Sitzung") &&
+                        progress.Stars[0]==run.Stars,"Beschädigten Stand schützen · "+mission.Name);
+                }
+                File.Delete(path);
+                progress.Read(path);
+                Require(progress.Record(path,run).Contains("Bestwert"),"Ersten Spielstand anlegen");
+                progress.Read(path);
+                Require(progress.Stars[0]==run.Stars && !progress.ReadError,"Neuen Sternestand laden");
+                byte[] original=File.ReadAllBytes(path);
+                using (var locked=new FileStream(CampaignProgress.LockPath(path),FileMode.OpenOrCreate,System.IO.FileAccess.Write,FileShare.None))
+                    Require(progress.Record(path,run).Contains("Schreibfehler") && !progress.ReadError &&
+                        original.SequenceEqual(File.ReadAllBytes(path)),"Zweite Instanz darf nicht gleichzeitig ersetzen");
+                // A second instance could have saved while this battle was in progress.
+                File.WriteAllText(path,$"[Sterne]\n{mission.Chapters[1].Id}=3\n");
+                Require(progress.Record(path,run).Contains("Bestwert"),"Neue Sterne zusammenführen");
+                progress.Read(path);
+                Require(progress.Stars[1]==3 && progress.Stars[0]==run.Stars,"Zwischenzeitliche Bestwerte bleiben erhalten");
+                byte[] damaged=[0x5B,0xFF,0x5D];
+                File.WriteAllBytes(path,damaged);
+                Require(progress.Record(path,run).Contains("Sitzung") && progress.ReadError &&
+                    damaged.SequenceEqual(File.ReadAllBytes(path)),"Lesefehler während des Gefechts");
+                File.WriteAllBytes(path,original);
+                Require(progress.Record(path,run).Contains("Lesefehler") && original.SequenceEqual(File.ReadAllBytes(path)),
+                    "Sperre bleibt bis zum erneuten Laden bestehen");
+                progress.Read(path);
+                Require(progress.Record(Path.Combine(path,"test.cfg"),run).Contains("Schreibfehler") &&
+                    original.SequenceEqual(File.ReadAllBytes(path)),"Nicht beschreibbarer Pfad ohne Datenverlust");
+                try
+                {
+                    AtomicFile.Write(path,[0],false);
+                    throw new Exception("Unerlaubtes Ersetzen der Sternedatei");
+                }
+                catch (IOException) { }
+                Require(original.SequenceEqual(File.ReadAllBytes(path)) &&
+                    !Directory.EnumerateFiles(Path.GetDirectoryName(path)!,Path.GetFileName(path)+".*.tmp").Any(),
+                    "Fehlgeschlagener Austausch erhält den Stand und räumt auf");
+            }
+            finally { File.Delete(path); File.Delete(CampaignProgress.LockPath(path)); }
+        }
+        GD.Print("KAMPAGNENDATEIEN OK · Fehler, erster Sieg und erneutes Laden");
+    }
+
     // Use real viewport input and separate settings files. The check never
     // unlocks a mission or changes audio preferences in a player's profile.
     private async Task CheckSomme()
@@ -18,7 +88,7 @@ public partial class Lobby
             if (OS.GetCmdlineUserArgs().Contains("--karpaten"))
             {
                 await CheckWinterMenu();
-                GetTree().Quit();
+                await FinishCampaignCheck();
                 return;
             }
             void Hit(Control control) => Click(control.GetGlobalRect().GetCenter());
@@ -142,9 +212,29 @@ public partial class Lobby
             for (int i=0;i<5 && !front.Current.Ended;i++) front._Process(75);
             Require(front.Current.Ended,"zwei Rundensiege");
             await Capture("Rundenende");
+            var finished=front.Current.Match;
+            Click(front.DialogButton("Gleiche Lage"));
+            Require(!front.Current.Ended && front.Current.Match.Seed==finished.Seed &&
+                front.Current.View.Front is { Round:1,Elapsed:0 },"Gleiche Lage nach Rundenende");
+            own=front.Current.View.Own.Single(p=>p.Id==own.Id);
+            Click(front.Marker(own));
+            front.CheckOrderVoices(own);
+            Click(front.ZoneBadge(1),MouseButton.Right);
+            Require(front.Current.View.Own.Single(p=>p.Id==own.Id).Assignment!=null,"Auftrag wiederholt");
+            for (int i=0;i<6 && !front.Current.Ended;i++) front._Process(75);
+            Require(front.Current.Ended && front.Current.Match.Tick==finished.Tick &&
+                front.Current.View.Outcome==finished.Observe(front.Current.Player).Outcome,"Gleiches Rundenende");
+            Press(Key.F7);
+            Require(front.HistoryComparison?.Contains("Gleiche Lage")==true,"Rundenvergleich in F7");
+            await Capture("Rundenvergleich");
+            Click(front.RepeatMomentButton.GetCenter());
+            Require(!front.Current.Ended && front.Current.Match.Tick==0 && front.Current.Match.Seed==finished.Seed,
+                "Aus F7 mit derselben Lage beginnen");
             await LeaveMatch(front);
 
-            Array.Clear(stars);
+            Require(sounds.IsTest,"Getrennter Teststand");
+            File.Delete(ProjectSettings.GlobalizePath(CampaignFile(false)));
+            ReadCampaign();
             Hit(modes[4]);
             Require(!chapters[0].Disabled && chapters.Skip(1).All(b=>b.Disabled),"Freischaltung");
             await Capture("Somme");
@@ -244,17 +334,22 @@ public partial class Lobby
             Press(Key.Escape);
             Require(map.Current.Match.Paused,"Pausenzustand bleibt");
             await LeaveMatch(map);
-            // Stopping the last Ogg stream queues a fade-out on the audio
-            // thread. Give the mixer time to retire it before quitting.
-            await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);
             GD.Print("SOMMETEST OK");
-            GetTree().Quit();
+            await FinishCampaignCheck();
         }
         catch (Exception ex)
         {
             GD.PrintErr(ex.ToString());
             GetTree().Quit(1);
         }
+    }
+
+    private async Task FinishCampaignCheck()
+    {
+        // Stopping the last streams queues a fade-out on the audio thread.
+        // Give the mixer time to retire them before quitting either campaign.
+        await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);
+        GetTree().Quit();
     }
 
     private async Task CheckWinterMenu()
@@ -275,6 +370,7 @@ public partial class Lobby
         Hit(campaigns[1]);
         Require(Stage.Id==Chapter.PassAttack && stars.Sum()==0 && chapters[1].Disabled &&
             chapters[2].Disabled && chapters.Skip(3).All(b=>!b.Visible),"Fehlende und beschädigte Einträge");
+        sample.Clear();
         sample.SetValue("Sterne",nameof(Chapter.PassAttack),3);
         sample.SetValue("Sterne",nameof(Chapter.Supply),1);
         Require(sample.Save(CampaignFile(true))==Error.Ok,"Testfreigaben");
@@ -335,8 +431,7 @@ public partial class Lobby
 
         // Start from zero again. Use the same planner as the matrix to issue
         // player orders and drive the ordinary result, save and menu callbacks.
-        sample.Clear();
-        Require(sample.Save(CampaignFile(true))==Error.Ok,"Neuer Winterspielstand");
+        File.Delete(ProjectSettings.GlobalizePath(CampaignFile(true)));
         ReadCampaign(true);
         Hit(campaigns[1]);
         Hit(sides[(int)Side.Blue]);

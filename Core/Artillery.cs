@@ -27,6 +27,9 @@ public partial record BattleView
 
     internal Shell[] Incoming { get; init; } = [];
 
+    public bool ArtilleryWarning(Piece unit) =>
+        unit.Side==Side && unit.WarningUntil>Tick && !unit.Underground(Tick);
+
     public IEnumerable<Cell> FiringGuns() => Incoming
         .Where(s=>s.Side==Side && s.Impact.Born==Tick+Battle.WarningTicks)
         .Select(s=>s.From);

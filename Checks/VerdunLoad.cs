@@ -45,7 +45,8 @@ internal static class VerdunLoad
                     var state=(session.View.Explosions.Count,battle.Checksum(),profile.Paths.Calls);
                     if (run==0) { reference[tick]=state; continue; }
                     if (reference[tick]!=state)
-                        throw new InvalidOperationException($"Abweichung · {side} · Lauf {run} · Schritt {tick}");
+                        throw new InvalidOperationException($"Abweichung · {side} · Lauf {run} · Schritt {tick} · "+
+                            $"Explosionen, Prüfsumme, Wege · {reference[tick]} erwartet, {state} erhalten");
                     steps[tick,run-1]=elapsed;
                     paths[tick,run-1]=profile.Paths.Milliseconds;
                 }

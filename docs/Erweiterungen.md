@@ -13,6 +13,8 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | --- | --- | --- |
 | Gesamtbewertung und nächste Verbesserungen | [Skill `redoubt-game-review`](../skills/redoubt-game-review/SKILL.md) | [Aktuelles Spielreview](Spielreview/ViertePruefung.md) · [Dritte Prüfung](Spielreview/Nachpruefung.md) · [Zweite Prüfung](Spielreview/Folgepruefung.md) · [Erste Prüfung](Spielreview.md) · [Freiwillige Spielproben](Spieltest.md) |
 | macOS-Export | [Exportprofile](../Game/export_presets.cfg), [lokaler Build](../build.py), [Metal-Bibliothek](../Inference/Inference.csproj) | [Prüfen auf macOS](#prüfen-auf-macos) |
+| Kampagnensterne und Lesefehler | [CampaignProgress](../Game/CampaignMenu.cs), [AtomicFile](../Game/VerdunFiles.cs) | [Somme und Winter](../Game/SommeCheck.cs), `--gefechtstest` |
+| Entwurf verwerfen und Gefecht wiederholen | [Bestätigung](../Game/RestartDialog.cs), [Main](../Game/Main.cs), [Session](../Core/Session.cs) | [Gleiche Lage](../Checks/Scenarios.cs), [Neustart](../Game/CommandCheck.cs), [Entwurf](../Game/RollingCheck.cs), [F6](../Game/AttackCheck.cs) |
 | Simulationsschritt und Bewegung | [Battle.cs](../Core/Battle.cs), [Movement.cs](../Core/Movement.cs), [Session.cs](../Core/Session.cs) | [Scenarios.cs](../Checks/Scenarios.cs), [Traffic.cs](../Checks/Traffic.cs) |
 | Sicht, Zielwahl und Gefechte | [Observation.cs](../Core/Observation.cs), [Combat.cs](../Core/Combat.cs) | [Combat.cs](../Checks/Combat.cs), [Pozieres.cs](../Checks/Pozieres.cs) |
 | Eingabe, Empfänger und Befehlsfolgen | [PlayerCommand.cs](../Core/PlayerCommand.cs), [SessionCommands.cs](../Core/SessionCommands.cs), [CommandTarget.cs](../Core/CommandTarget.cs), [OrderPlan.cs](../Core/OrderPlan.cs), [FollowupPreview.cs](../Core/FollowupPreview.cs) | [OrderPlan.cs](../Checks/OrderPlan.cs), [DuelChecks.cs](../Checks/DuelChecks.cs) |
@@ -38,7 +40,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Waffenfabrik, Flugplatz und Baulinien | [Training.cs](../Core/Training.cs), [GunMovement.cs](../Core/GunMovement.cs), [Flight.cs](../Core/Flight.cs), [Construction.cs](../Core/Construction.cs) | [Produktion](../Checks/Production.cs), [Flugplätze](../Checks/Airfields.cs), [Ausfahrten](../Game/AirCheck.cs) |
 | Ausbildung in der Kaserne | [Training.cs](../Core/Training.cs), [TrainingPanel.cs](../Game/TrainingPanel.cs) | [Posting.cs](../Checks/Posting.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
 | Belastungstest an der Front | [FrontDeployment.cs](../Checks/FrontDeployment.cs), [FrontCheck.cs](../Game/FrontCheck.cs) | [Posting.cs](../Checks/Posting.cs), `--benchmark --front --vergleich` |
-| Computergegner | [BattlePlanner.cs](../Core/BattlePlanner.cs), [Eröffnungen](../Core/Opening.cs), [Lagebeurteilung](../Core/FieldPlanner.cs), [Strategy.cs](../Core/Strategy.cs), [Hinterhalt](../Core/AmbushPlanner.cs) | [Eröffnungen](../Checks/OpeningChecks.cs), [Planungsreihenfolge](../Checks/OrderProbe.cs), [Gegenangriffe](../Checks/FieldPlannerChecks.cs), [Partieserie](../Checks/OpeningSeries.cs), [Balance](../Checks/balance.py), [Siegquoten](../Checks/eroeffnungen.py), [League.cs](../Checks/League.cs), [Control.cs](../Checks/Control.cs), [Hinterhalt](../Checks/AmbushPlanner.cs) |
+| Computergegner | [BattlePlanner.cs](../Core/BattlePlanner.cs), [Eröffnungen](../Core/Opening.cs), [Lagebeurteilung](../Core/FieldPlanner.cs), [Strategy.cs](../Core/Strategy.cs), [Hinterhalt](../Core/AmbushPlanner.cs) | [Eröffnungen](../Checks/OpeningChecks.cs), [Feste und freie Lose](KI-Balance.md#feste-und-freie-eröffnungen-nachprüfen), [Planungsreihenfolge](../Checks/OrderProbe.cs), [Gegenangriffe](../Checks/FieldPlannerChecks.cs), [Partieserie](../Checks/OpeningSeries.cs), [Balance](../Checks/balance.py), [Siegquoten](../Checks/eroeffnungen.py), [League.cs](../Checks/League.cs), [Control.cs](../Checks/Control.cs), [Hinterhalt](../Checks/AmbushPlanner.cs) |
 | Zielwahl und [lokales KI-Training](KI-Training.md) | [TargetChoice.cs](../Core/TargetChoice.cs), [SelfPlay.cs](../Checks/SelfPlay.cs), [Trainer](../Training/run.py) | [Zielwahl](../Checks/TargetChecks.cs), [Serien und Wiederaufnahme](../Training/test_series.py) |
 | [48 Eingaben für die Zielwahl](KI-Training.md#eingabeschema-3) und Netzgrößen | [Merkmale](../Core/TargetChoice.cs), [Training](../Training/study.py), [Größenvergleich](../Training/targets.py), [Metal](../Inference/MetalNetwork.cs) | [Sicht und Reichweiten](../Checks/TargetChecks.cs), [Vergleich](../Training/test_study.py), [CPU und Metal](../InferenceChecks/Program.cs) |
 | [Lernziele und gemischte Trainingslagen](KI-Training.md#rollenspezifische-lernziele-und-gemischte-szenarien) | [Eröffnung](../Checks/League.cs), [Varianten und Zähler](../Checks/SelfPlay.cs), [Paarung](../Training/series.py), [Lernziele](../Training/study.py) | [Eingaben](../Checks/TargetChecks.cs), [Rollenziele und Vergleich](../Training/test_study.py) |
@@ -54,7 +56,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | [Truppbewegungen in Serre](Trupps.md) | [SquadMotion.cs](../Game/SquadMotion.cs), [Troops.cs](../Game/Troops.cs), [Uniform.gdshader](../Game/Uniform.gdshader), [drill.py](../art/drill.py) | [Befehle](../Checks/SquadDrill.cs), [Regeln](../Checks/SquadChecks.cs), [Bildfolgen](../Game/SquadCheck.cs), `--hangtest --truppfolge` |
 | [Kartenprofile und Abnahme](Landkarten.md) | [Scenery.cs](../Core/Scenery.cs), [Landscapes.cs](../Core/Landscapes.cs), [Fields.cs](../Game/Fields.cs) | [LandscapeChecks.cs](../Checks/LandscapeChecks.cs), [LandscapeCheck.cs](../Game/LandscapeCheck.cs) |
 | [Bewuchs, Hinterland und Detailstufen](Gelaende.md#gehölze-grasnarbe-und-hinterland) | [canopy.py](../art/canopy.py), [TerrainModels.cs](../Game/TerrainModels.cs), [Hinterland.cs](../Game/Hinterland.cs), [Ground.gdshader](../Game/Ground.gdshader) | [BorderCheck.cs](../Game/BorderCheck.cs), [ReliefCheck.cs](../Game/ReliefCheck.cs), [DetailCheck.cs](../Game/DetailCheck.cs) |
-| Lagekarte, Sicht und Nachschub | [Topography.cs](../Game/Topography.cs), [MapLayers.cs](../Game/MapLayers.cs), [Delivery.cs](../Game/Delivery.cs) | [LayerCheck.cs](../Game/LayerCheck.cs), [DrillCheck.cs](../Game/DrillCheck.cs) |
+| Lagekarte, Sicht, Beschusswarnung und Nachschub | [Topography.cs](../Game/Topography.cs), [MapLayers.cs](../Game/MapLayers.cs), [Artillery.cs](../Core/Artillery.cs), [VerdunFront.cs](../Core/VerdunFront.cs), [VerdunPanel.cs](../Game/VerdunPanel.cs), [Delivery.cs](../Game/Delivery.cs) | [LayerCheck.cs](../Game/LayerCheck.cs), [DrillCheck.cs](../Game/DrillCheck.cs), [FrontChecks.cs](../Checks/FrontChecks.cs), [Reaction.cs](../Checks/Reaction.cs) |
 | Gelände, Licht und Vegetation | [Landscape.cs](../Game/Landscape.cs), [TerrainModels.cs](../Game/TerrainModels.cs), [Trenchwork.cs](../Game/Trenchwork.cs), [Main.cs](../Game/Main.cs) | [Benchmark.cs](../Game/Benchmark.cs), [Herkunft der Texturen](Gelaende.md) |
 | Blender-Modelle und Oberflächen | [workshop.py](../art/workshop.py), [scenery.py](../art/scenery.py), [works.py](../art/works.py), [landscape.py](../art/landscape.py), [bake.py](../art/bake.py), [Workshop.cs](../Game/Workshop.cs) | [DetailCheck.cs](../Game/DetailCheck.cs), [WorksCheck.cs](../Game/WorksCheck.cs), [Bildvergleich](Abnahme.md) |
 | MG- und Artilleriemodelle | [ordnance.py](../art/ordnance.py), [Ordnance.cs](../Game/Ordnance.cs), [Animation](../Game/Ordnance.gdshaderinc), [Schussgeräusche](../art/reports.py) | [Modellprüfung](../Game/ModelCheck.cs), [Tonprüfung](../Game/AudioCheck.cs) |
@@ -75,6 +77,21 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 
 Kosten und Zeiten stehen in [Roster.cs](../Core/Roster.cs). Für feste
 Aufstellungen gilt `Scenario.FixedRosterReason`.
+
+Bei einer offenen Bestätigung verarbeitet `ConfirmationInput` die Eingabe
+vor Hilfe und Karte. Esc schließt in der Planung zunächst die Zielwahl
+oder den Angriffsplan. Ein gefüllter Entwurf bleibt bis zur Zustimmung
+erhalten. `ConfirmLeave` schützt ihn auch beim Schließen des Fensters.
+`--walzentest` prüft auch bestehende Folgeaufträge. Mit
+`--zugbuchtest --angriffsplan` prüfst du Zug und Batterie in derselben Pause.
+
+Nur der Konstruktor für freie Einzelgefechte setzt `Session.CanRepeatBattle`.
+Bei `Restart` rekonstruiert der Spielkern Karte, Modus und Regeln mit
+dem übergebenen Startwert. `Main` liefert für **Gleiche Lage** den
+Startwert der laufenden Partie, auch nach dem Laden in Verdun.
+`--wiederholen` in Checks vergleicht den Verlauf mit denselben Befehlen,
+`--verdun-datei` prüft den Neustart nach dem Laden. Freie Übungen,
+Kampagnen und Zugbuch behalten ihre eigenen Startfunktionen.
 
 ## Eine Aufgabe ins Übungsheft aufnehmen
 
@@ -1282,7 +1299,17 @@ Momentaufnahmen Version 3. Pro Seite und Einsatz hält die Sitzung
 höchstens 128 Einträge in eigener Sicht. F3 beginnt eine neue Sicht.
 Die Zeitleiste speichert keine fremden Aufträge. `FieldMoment.KeyAfter`
 wertet die eingefrorenen Beobachtungen aus. Beim Kürzen entfallen
-Wegpunkte vor Wendepunkten. Für den Vergleich in F7 hält die Oberfläche
+Wegpunkte vor Wendepunkten. In Serre bleibt die erste Übernahme von B
+im Angriff erhalten. `JournalReport.FirstCaptureB` unterscheidet fehlende
+Angaben von einem Durchgang ohne Einnahme. In älteren, möglicherweise
+gekürzten Berichten lässt sich eine Rückeroberung nicht sicher von der
+ersten Einnahme unterscheiden. Neue Berichte kennzeichnen die erste
+Einnahme und den Abschluss ohne Einnahme im Ereignistext.
+`PlanEntry` ermittelt den Empfänger und das Ziel eines Sofortbefehls vor
+der Ausführung. Der Rückblick zeigt den Weg danach und meldet eine
+Ablehnung beim betroffenen Befehl. Bei Zeitaufträgen und Wegpunkten zählen
+nur die zuletzt bestätigten Termine und verbleibenden Empfänger.
+Für den Vergleich in F7 hält die Oberfläche
 die Abschlusswerte des vorigen Versuchs vor dem Überschreiben des
 Berichts fest. Das ändert keine Dateiformate. Aufzeichnungsbefehle,
 Duellkennung und Protokoll bleiben gleich.
@@ -1297,6 +1324,10 @@ Für die [vollständige Reihe](Angriff/Vielfalt.md) prüft
 späten Verdun-Befehle. Spielstände liegen je Revision getrennt.
 Der Export spielt mit `--headless -- --zugbuchtest --angriffsplan`
 beide Seiten über die Bedienoberfläche bis zur Folgeaufstellung.
+Für die Gegenprobe in F7 spielt er erst den direkten Weg, dann die Mulde.
+Der Feuerbeginn bei fünf Sekunden und der Einsatz der Reserve bei zehn
+Sekunden bleiben gleich. Die beiden Zeiten der ersten Einnahme von B
+werden beim Spielen getrennt mitgezählt.
 Prüfe einmal bei 1280 × 800 und mit zusätzlichem `--klein` bei 1024 × 640.
 Beim Aus- und Einblenden mit F6 bleiben Ziel und Startzeit der laufenden
 Pause erhalten. [HudLayers](../Game/HudLayers.cs) berücksichtigt das
@@ -1687,6 +1718,16 @@ Besitzzeiten in Spielschritten. Die öffentliche Momentaufnahme in
 die Zielwahl. Beim Testen führt `--sommetest` im Spiel alle fünf Missionen
 mit Eingaben im Fenster durch. Die Ton- und Kampagnentests schreiben nur
 in eigene Testdateien.
+
+`CampaignProgress` liest beim Start und vor dem Speichern die Sternedatei.
+Fehlende Kapitel sind erlaubt. Vorhandene Bestwerte bleiben erhalten.
+Ein Lesefehler sperrt das Schreiben für die betroffene Kampagne bis zum
+nächsten Start. Vor dem erneuten Lesen zum Speichern öffnet das Spiel
+eine leere Begleitdatei mit der Endung `.lock` exklusiv. Die Sperre gilt
+bis zum Abschluss des Schreibens und endet auch bei einem Prozessabbruch.
+`AtomicFile.Write` schreibt in dasselbe Verzeichnis und tauscht die Datei
+erst nach dem Leeren des Schreibpuffers aus.
+`--gefechtstest` prüft beide Kampagnen mit eigenen temporären Dateien.
 
 ### Winterkarte und Missionsdaten
 
@@ -2652,9 +2693,12 @@ mkdir -p "$ausgabe/feldtest"
 
 Der gesonderte `--hudtest` zählt die Neuzeichnungen und die pro
 [Anzeigeebene](../Game/HudLayers.cs) im C#-Zeichenaufruf angeforderten
-Bytes über alle 480 Bilder. Im unveränderten Kartenausschnitt
-bleiben der Untergrund der Minikarte und das Geländenetz der Sichtmaske
-erhalten. Die Sichttextur folgt den Beobachtern. Bei Kameraänderungen
+Bytes über alle 480 Bilder. Bei unverändertem Gelände bleiben der
+Untergrund der Minikarte und das Geländenetz der Sichtmaske erhalten.
+In Verdun muss die Minikarte ihren Untergrund für jeden Spielschritt
+mit neuen Grabenausstiegen oder Trichtern genau einmal neu zeichnen.
+Das prüft der Lauf auch mit `--verdun --verdun-feuer --spielrate`.
+Die Sichttextur folgt den Beobachtern. Bei Kameraänderungen
 projiziert [Fog.gdshader](../Game/Fog.gdshader) dasselbe Netz neu.
 Truppmarkierungen und Effekte können sich zwischen Spielschritten bewegen.
 Prüfe bei Änderungen an den Ebenen außerdem die Trefferflächen mit
@@ -2705,8 +2749,15 @@ Karte. Die Verstärkung läuft weiterhin über die Forts.
 Die Reihenfolge der Ziele ist Teil des Befehls- und Speicherformats.
 
 `BattleView.FrontReport` liefert die sieben Abschnitte mit den eigenen
-Versorgungswegen. Die Tab-Karte verwendet dieselben Wege und Fristen wie
-der Spielkern. `SupportSector` und `Divert` übergeben den nullbasierten
+Versorgungswegen. Auf dieser Grundlage liefern `Session.PlannedRoute` und
+`Session.PlannedDepot` den Entwurf mit Zeitaufschlag. Der laufende Weg
+und die Lieferung ändern sich erst nach der Bestätigung. Für die
+Beschusswarnungen auf Minikarte und Tab gilt wie im Gelände
+`BattleView.ArtilleryWarning`. Gruppiere die Zeichen im Maßstab der
+jeweiligen Karte anhand der eigenen Trupps. Die Metal-Bildprobe mit
+`--landkarten --alle-orte --ebenen --nachschub` prüft beide Seiten.
+
+`SupportSector` und `Divert` übergeben den nullbasierten
 Abschnitt in `Value`. `Relieve` trägt die Zugnummer in `Value` und den
 Abschnitt in `Option`. `CancelRelief` beendet die Anforderung. Alle vier
 Befehle laufen über `Session.Submit` und werden außerhalb Verduns abgewiesen.

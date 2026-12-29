@@ -1,5 +1,6 @@
 using Redoubt;
 
+if (args is ["--wiederholen"]) { Scenarios.RepeatBattles(Console.Out); return; }
 if (args is ["--angriffsplan"]) { AttackChecks.Reference(); return; }
 if (args is ["--serre-vergleich"]) { AttackChecks.Series(); return; }
 if (args is ["--planfolge"]) { OrderProbe.Run(); return; }

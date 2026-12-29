@@ -932,13 +932,13 @@ public partial class Lobby
         Unchanged(true);
         Click(active.DialogButton("Neu starten"));
         Require(active.ConfirmingRestart,"Pause · Neu starten");
-        Click(active.RestartChoice(false).GetCenter());
+        Click(active.ConfirmationButton(0).GetCenter());
         Unchanged(true);
         await Frame();
         if (mouse)
         {
             Click(active.DialogButton("Neu starten"));
-            Click(active.RestartChoice(true).GetCenter());
+            Click(active.ConfirmationButton(1).GetCenter());
         }
         else
         {

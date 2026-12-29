@@ -40,7 +40,7 @@ public partial class Main : Node3D
     private Vector2 cursor = new(-1, -1);
     private Vector2? drag;
     private Cell hover = new(-1, -1);
-    private bool Stopped => leaveMenu || session.Match.Paused && !session.Planning || session.Ended || AutonomyOpen || PlannerOpen;
+    private bool Stopped => ConfirmationOpen || leaveMenu || session.Match.Paused && !session.Planning || session.Ended || AutonomyOpen || PlannerOpen;
     internal event Action? Motion;
     private double skippedTime;
     private Vector2 Size => GetViewport().GetVisibleRect().Size;
@@ -108,13 +108,33 @@ public partial class Main : Node3D
         verdunPrepared=true;
     }
 
+    private int? fixedSeed;
+    internal bool CanRepeatBattle => session.CanRepeatBattle;
+
+    private int? TestSeed(string[] args)
+    {
+        bool scripted=args.Any(a=>a is "--benchmark" or "--bedienung" or "--abnahme" or "--pakettest" or
+            "--serretest" or "--gefechtstest" or "--landkarten" or "--variantentest" or "--la-boisselle" or
+            "--uebungskarten" or "--freie-uebung" or "--beendentest");
+        if (Location.IsVerdun) return args.Contains("--verdun-lang") ? 1916 : scripted ? 23061916 : null;
+        if (args.Contains("--wintertest") || args.Contains("--sommetest") && Location.IsWinter) return 1915;
+        return scripted || args.Contains("--sommetest") ? 1916 : null;
+    }
+
+    private int NewSeed(int? previous=null)
+    {
+        if (fixedSeed is int seed) return seed;
+        int next;
+        do next=System.Random.Shared.Next(); while (next==previous);
+        return next;
+    }
+
     public override void _Ready()
     {
         ulong started=Time.GetTicksUsec();
         var args=OS.GetCmdlineUserArgs();
         bool benchmark = args.Contains("--benchmark");
-        bool scripted = benchmark || args.Any(a=>a is "--bedienung" or "--abnahme" or "--pakettest" or "--serretest" or "--gefechtstest"
-            or "--landkarten" or "--variantentest" or "--la-boisselle" or "--uebungskarten" or "--freie-uebung" or "--beendentest");
+        fixedSeed=TestSeed(args);
         if (Loaded!=null) session=Loaded;
         else if (Connection!=null)
             StartNetwork(Connection);
@@ -122,12 +142,11 @@ public partial class Main : Node3D
             session = new Session(Exercise);
         else
         {
-            Battle CreateMatch()
+            bool large=benchmark && args.Contains("--front") && (args.Contains("--grossversuch") || args.Contains("--vergleichsfeld"));
+            Battle CreateExercise()
             {
-                if (benchmark && args.Contains("--front") && (args.Contains("--grossversuch") || args.Contains("--vergleichsfeld")))
-                    return LargeTrial.Create(Location,args.Contains("--doppelt") ? 48 : 24);
-                if (Location.IsVerdun) return Practice ? Redoubt.Practice.Create(Location,1916) :
-                    new Battle(Location,args.Contains("--verdun-lang") ? 1916 : scripted ? 23061916 : System.Random.Shared.Next());
+                if (large) return LargeTrial.Create(Location,args.Contains("--doppelt") ? 48 : 24);
+                if (Location.IsVerdun) return Redoubt.Practice.Create(Location,1916);
                 if (Coordinated) return Battle.Coordinated(InitialSide);
                 if (Location.IsJournal) return Battle.JournalBattle(Checkpoint,Location,InitialSide);
                 if (args.Contains("--hangtest")) return Redoubt.Practice.SerreAscent();
@@ -135,14 +154,14 @@ public partial class Main : Node3D
                 if (FireDrill) return Battle.RailwayHollow(InitialSide,terrain:Location);
                 if (HollowDrill) return Battle.HollowDrill(InitialSide,terrain:Location);
                 if (LinkDrill) return Battle.ConnectionDrill(terrain:Location);
-                int seed=args.Contains("--wintertest") || args.Contains("--sommetest") && Location.IsWinter
-                    ? 1915 : scripted || args.Contains("--sommetest") ? 1916 : System.Random.Shared.Next();
-                if (Stage!=null) return Stage.Create(InitialSide,seed);
-                if (Practice) return Redoubt.Practice.Create(Location,seed,PracticeSetup);
-                return FrontMode ? Battle.FrontMatch(Location,seed) : new Battle(Location,seed);
+                if (Stage!=null) return Stage.Create(InitialSide,NewSeed());
+                return Redoubt.Practice.Create(Location,NewSeed(),PracticeSetup);
             }
-            session = new Session(()=>args.Contains("--pozierestest") ? Redoubt.Practice.PozieresTrial(Variants) :
-                CreateMatch().Configure(Variants),InitialSide,Level);
+            if (args.Contains("--pozierestest"))
+                session=new Session(()=>Redoubt.Practice.PozieresTrial(Variants),InitialSide,Level);
+            else if (large || Practice || Stage!=null || Location.IsJournal || args.Contains("--hangtest"))
+                session=new Session(()=>CreateExercise().Configure(Variants),InitialSide,Level);
+            else session=new Session(Location,NewSeed(),InitialSide,Level,Variants,FrontMode);
             session.Match.SetAutonomy(Player, InitialAutonomy);
             if (Practice)
                 session.Match.SetAutonomy(Player.Other(),InitialAutonomy);
@@ -305,7 +324,10 @@ public partial class Main : Node3D
         else if (Connection==null && Comparison==null && session.Ended && view.Outcome=="Sieg" && Stage is { Last:false })
             ActionButton("Weiter   →",()=>NextMission?.Invoke());
         if (!briefing && Connection==null)
+        {
             ActionButton("Neu starten", RequestRestart);
+            if (session.Ended && CanRepeatBattle) ActionButton("Gleiche Lage",RequestRepeat);
+        }
         if (session.Attempt is { AwaitingPrediction:false } run && !briefing)
             LessonActions(run);
         ActionButton(Comparison!=null ? "Test beenden" : "Zur Auswahl", () => Back?.Invoke());
@@ -330,7 +352,8 @@ public partial class Main : Node3D
     private void ActionButton(string title, Action action)
     {
         bool pause=!session.Ended && !briefing;
-        var button = new Button { Text = title, CustomMinimumSize = new Vector2(pause ? 125 : 158, 44) };
+        bool compact=pause || session.Ended && CanRepeatBattle;
+        var button = new Button { Text = title, CustomMinimumSize = new Vector2(compact ? 125 : 158, 44) };
         button.Pressed += action;
         DialogArt.Style(button,actions.GetChildCount()==0);
         actions.AddChild(button);
@@ -365,13 +388,19 @@ public partial class Main : Node3D
         ShowActions();
     }
 
-    private void Restart()
+    private void RequestRepeat()
+    {
+        if (CanRepeatBattle && session.Ended) Restart(true);
+    }
+
+    private void Restart(bool repeat=false)
     {
         Inspecting = false;
         attackOpen=false;
         historyOpen=false;
         EndPlaytest("Neustart");
-        session.Restart();
+        if (CanRepeatBattle) session.Restart(repeat ? session.Match.Seed : NewSeed(session.Match.Seed));
+        else session.Restart();
         if (Comparison!=null || Coordinated)
         {
             session.Match.SetAutonomy(Player,InitialAutonomy);
@@ -903,7 +932,7 @@ public partial class Main : Node3D
                 EndInspection();
                 return;
             }
-            if (Connection==null && !Inspecting && !ConfirmingRestart && !AutonomyOpen)
+            if (Connection==null && !Inspecting && !ConfirmationOpen && !AutonomyOpen)
             {
                 if (key.Keycode==Key.F7) { OpenHistory(); return; }
                 if (key.Keycode==Key.F6 && !briefing && !session.Ended) { OpenAttack(); return; }
@@ -925,6 +954,11 @@ public partial class Main : Node3D
                 DiscardPlot();
                 return;
             }
+            if (key.Keycode==Key.Escape && session.Planning && attackOpen)
+            {
+                OpenAttack();
+                return;
+            }
             if (!Stopped && key.Keycode==Key.Escape && (session.Selection.Count>0 || BuildingMenu!=null))
             {
                 ClearSelection();
@@ -932,8 +966,10 @@ public partial class Main : Node3D
             }
             if (key.Keycode is Key.Space or Key.Escape && !session.Ended)
             {
-                if (session.Planning)
-                    EndPlan(key.Keycode==Key.Space);
+                if (session.Planning && key.Keycode==Key.Escape)
+                    RequestDiscard();
+                else if (session.Planning)
+                    EndPlan(true);
                 else if (session.Match.Paused || leaveMenu)
                     Resume();
                 else

@@ -160,9 +160,11 @@ public partial class Lobby
             ShowPage(winter ? Page.Setup : Page.Missions);
         }
         return new(Motif.Meldeblock,[
-            new("Die Somme",()=>Open(false),$"Frankreich · 1916 · {sommeStars.Sum()}/{sommeStars.Length*3} Sterne",
+            new("Die Somme",()=>Open(false),sommeProgress.ReadError ? "Lesefehler · Sterne nur für diese Sitzung" :
+                $"Frankreich · 1916 · {sommeStars.Sum()}/{sommeStars.Length*3} Sterne",
                 Photo:previews[2],Caption:"La Boisselle · 1. Juli 1916"),
-            new("Karpatenwinter",()=>Open(true),$"Uschok-Pass · 1915 · {winterStars.Sum()}/{winterStars.Length*3} Sterne",
+            new("Karpatenwinter",()=>Open(true),winterProgress.ReadError ? "Lesefehler · Sterne nur für diese Sitzung" :
+                $"Uschok-Pass · 1915 · {winterStars.Sum()}/{winterStars.Length*3} Sterne",
                 Photo:previews[5],Caption:"Uschok-Pass · Winter 1915"),
             new("Zugbuch",()=>ShowPage(Page.JournalSites,journalSite),"Zwei verbundene Einsätze pro Karte",
                 Photo:previews[4],Caption:"Railway Hollow · 1. Juli 1916")

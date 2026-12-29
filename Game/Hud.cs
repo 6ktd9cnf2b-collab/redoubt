@@ -17,6 +17,7 @@ internal sealed class FieldFonts
 public partial class Main
 {
     private bool PracticeObjectives => Practice && Location.TrenchVictory;
+    private bool VerdunPractice => PracticeObjectives && Location.IsVerdun;
     private bool WinterPractice => Practice && Location.IsWinter && !Location.WinterExercise;
     private float Header => FireDrill || HollowDrill || LinkDrill ? 134 : Exercise!=null ? 118 : Stage!=null || FrontMode || Location.IsJournal ? 104 : 62;
     private const float Deck = 94;
@@ -402,7 +403,7 @@ public partial class Main
             }
         }
         foreach (var unit in view.Own)
-            if (unit.WarningUntil > view.Tick && !unit.Underground(view.Tick))
+            if (view.ArtilleryWarning(unit))
             {
                 var point = Marker(unit);
                 if (!OnMap(point)) continue;
@@ -1009,6 +1010,14 @@ public partial class Main
             else
                 Fill(new(At(p.Cell) - Vector2.One * 2, Vector2.One * 4), c);
         }
+        mapWarnings.Clear();
+        warnedMiniBadges.Clear();
+        foreach (var p in view.Own)
+            if (view.ArtilleryWarning(p))
+            {
+                canvas.DrawCircle(At(p.Cell),large ? 12 : 5,Enemy,false,1.6f,true);
+                PlaceMapWarning(At(p.Cell),rect,large,At);
+            }
         Vector2 Project(float x, float y)
         {
             var point = GroundPoint(new(x, y));
@@ -1059,6 +1068,7 @@ public partial class Main
             }
             var badge = MiniBadge(i);
             Line(badge,spot,ZoneColor(i),1.4f);
+            if (warnedMiniBadges.Contains(i)) canvas.DrawCircle(badge,10,Enemy);
             canvas.DrawCircle(badge,8,Ink);
             canvas.DrawCircle(badge,7,ZoneColor(i));
             Text(Letter(i),badge.X,badge.Y+4,11,Ink,true);
@@ -1070,6 +1080,7 @@ public partial class Main
             Fill(new(rect.Position.X,rect.End.Y-16,rect.Size.X,16),Ink);
             Text($"{action}  ·  {run.Held/Battle.TicksPerSecond}/30  ·  {remaining} s",rect.GetCenter().X,rect.End.Y-4,12,Brass,true);
         }
+        foreach (var warning in mapWarnings) DrawMapWarning(warning.Badge,large);
     }
 
     private void DrawDialog()

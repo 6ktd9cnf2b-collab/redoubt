@@ -235,6 +235,22 @@ public partial class Lobby
                 active.OrderMessage.Contains("geplant") && s.Selection.SetEquals(squad.Select(p=>p.Id)),
                 $"Schwenk unter Beschuss {s.Player} Zoom {active.CameraState.Item2} · {target} · {active.OrderMessage}");
             Click(active.PlanControl(2));
+            int tick=s.Match.Tick;
+            Press(Key.F1);
+            active._Process(1);
+            Require(active.ConfirmingDiscard && !reference.Visible && s.Match.Tick==tick && s.Match.Paused,
+                "Verwerfen fragt vor dem Fortsetzen nach");
+            Press(Key.Enter);
+            Require(!active.ConfirmingDiscard && s.Planning && s.DraftCount==1 && s.Waypoints.SequenceEqual([target]),
+                "Abbrechen ist vorausgewählt");
+            Press(Key.R);
+            Require(active.ConfirmingRestart && s.Match.Paused,"Auch in der Übung vor dem Verlust des Plans fragen");
+            Press(Key.Escape);
+            Require(!active.ConfirmingRestart && s.Planning && s.Match.Tick==tick && s.Waypoints.SequenceEqual([target]),
+                "Abgebrochener Neustart erhält den Plan");
+            Click(active.PlanControl(2));
+            if (wide) Click(active.ConfirmationButton(1).GetCenter());
+            else { Press(Key.Right); Press(Key.Enter); }
             Require(!s.Planning && s.DraftCount==0 && !s.Waypoints.Any(),"Einzelnen Klick verwerfen");
         }
     }
@@ -359,6 +375,8 @@ public partial class Lobby
         Move(0);
         Require(session.Waypoints.SequenceEqual([cells[0]]),"Entwurf ersetzt alte Folge in der Vorschau");
         Plan(2);
+        Require(active.ConfirmingDiscard && session.Waypoints.SequenceEqual([cells[0]]),"Entwurf bis zur Bestätigung erhalten");
+        Click(active.ConfirmationButton(1).GetCenter());
         Require(Squad().Target==cells[1] && session.Waypoints.SequenceEqual([cells[2]]),"Verwerfen erhält Marschfolge");
 
         Press(Key.U);

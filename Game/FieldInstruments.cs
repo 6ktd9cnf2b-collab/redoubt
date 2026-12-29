@@ -28,7 +28,8 @@ public partial class Main
     }
 
     private static Rect2 LocationPlate => new(9,6,205,51);
-    private Rect2 ObjectivePlate => new(Size.X*.5f-262,4,524,54);
+    private Rect2 ObjectivePlate => VerdunPractice ? new(Size.X*.5f-288,4,576,54) : new(Size.X*.5f-262,4,524,54);
+    private Rect2 VerdunCounts => new(ObjectivePlate.Position.X+12,10,48,42);
     private Rect2 SupplyPlate => new(Size.X-405,6,260,51);
     private Rect2 MissionPlate => new(9,62,Size.X-18,Header-65);
     private string LocationHint => Location.IsVerdun ? $"Verdun   ·   Zermürbung   ·   {ModeName}   ·   {Location.Unit(Player)}" : Location.IsJournal ? $"Zugbuch   ·   {Location.AlliedUnit}   ·   {Location.Date}" :
@@ -100,8 +101,11 @@ public partial class Main
         for (int i=0;i<view.Control.Length;i++) HeaderObjective(i);
         if (Location.IsVerdun)
         {
-            Title($"{view.Control.Count(c=>c==Player)} / 7",mid-214,37,18,Mine,true);
-            Title($"{view.Control.Count(c=>c==Player.Other())} / 7",mid+214,37,18,Enemy,true);
+            // In practice both counts share the left column. F3 occupies the right one.
+            float left=VerdunPractice ? VerdunCounts.GetCenter().X : mid-214;
+            Title($"{view.Control.Count(c=>c==Player)} / 7",left,VerdunPractice ? 27 : 37,18,Mine,true);
+            Title($"{view.Control.Count(c=>c==Player.Other())} / 7",VerdunPractice ? left : mid+214,
+                VerdunPractice ? 47 : 37,18,Enemy,true);
         }
         else if (view.Front is { } front)
         {

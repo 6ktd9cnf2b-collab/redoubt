@@ -1,5 +1,167 @@
 # Seitenbalance und Spielstärke an der Somme
 
+## Gegenwehr bei beiden Eröffnungen in Beaumont-Hamel
+
+Im **HQ-Gefecht unter Standardregeln auf Normal** gewinnen jetzt beide
+Seiten mit jedem der beiden blauen Startpläne. Bisher gewann Blau in den
+beiden Archivserien mit Kasernenfokus A alle 296 Partien, mit Fokus B
+keine von 304. Die Gesamtergebnisse von
+[147 zu 153](KI-Balance.csv) und [149 zu 151](Spielreview/Balance-1700018.csv)
+verdeckten den Unterschied. Das Los von Blau folgt aus dem Startwert
+mit [OpeningRoll](../Core/Opening.cs).
+
+Blau behält beide Pläne. Bei Los 0–49 baut es die Kaserne in Richtung A,
+bestellt vier Infanterie- und zwei Flammenwerfertrupps und bevorzugt A.
+Bei Los 50–99 baut es in Richtung B und bestellt zwei Infanterie- und
+vier Flammenwerfertrupps ohne zusätzlichen Schwerpunkt. **Gold** baut
+weiterhin in Richtung A. Es bestellt jetzt zwei Infanterie- und vier
+Flammenwerfertrupps statt sechs Flammenwerfertrupps. In den ersten 40
+Sekunden erhält A 30 Zusatzpunkte. Zuvor erhielt B 60. Gold kennt
+weder das Los noch die Befehle von Blau.
+
+Für die Auswahl liefen Varianten mit Rest 0 bis 15 modulo 20.
+Bei 20 gemeinsamen Starts ab 3500000 ergab ein Zuschlag von 30 Punkten
+für A bei beiden blauen Plänen sechs und 14 Siege von Blau. In einer
+größeren Gegenprobe gegen die klassische KI gewannen diese Varianten
+nur 29 und 99 von je 128 Partien. Deshalb blieb Blau unverändert.
+Mit dem neuen Gold-Plan gewann Blau bei der Validierung ab 3550016
+mit A 160, mit B 44 und bei freier Auslosung 96 von je 200 Partien.
+Gold gewann gegen Leicht und die klassische KI je 200 Partien.
+Blau auf Schwer gewann 189.
+
+Für eine weitere Gegenprobe ab 3680000 trat jede Variante auf denselben
+96 Auswahlstarts an. Der bedingte Zuschlag von 30 Punkten für A galt
+innerhalb der ersten 40 Sekunden nur, wenn die betreffende Seite einen
+einsatzbereiten, zur Einnahme fähigen Gegner höchstens sechs Felder
+von A entfernt sah.
+
+| Änderung gegenüber den neuen Plänen | Siege Blau mit A | Siege Blau mit B |
+| --- | ---: | ---: |
+| Keine | 72 | 15 |
+| Gold erhält seinen Zuschlag erst bei Sichtkontakt | 92 | 0 |
+| Nur Blau mit B erhält zusätzlich den bedingten Zuschlag | unverändert | 23 |
+
+Die Reaktion von Gold machte den blauen B-Plan wieder chancenlos.
+Bei Blau brachte die Reaktion mit B auf Normal acht Siege mehr.
+Gegen Gold auf Schwer sank die Zahl jedoch von 23 auf 11, gegen die
+klassische KI blieb sie bei 96. In der Begegnung auf Normal griff die
+Bedingung jedes Mal erstmals in Schritt 119. Der sichtbare Druck trennte
+die Eröffnungen also kaum. Wir behalten deshalb die einfachere feste
+Gewichtung für Gold und die beiden bisherigen Pläne für Blau.
+Die lokalen Versuche stehen unter `build/ki-losvergleich-39d9325/sicht-a/`.
+
+Auf den 300 bereits bekannten Startwerten ab 1700018 gewann Blau
+mit festem Plan A früher alle Partien und mit B keine. Mit dem neuen
+Gold-Plan waren es 217 und 54 Siege. Bei freier Ziehung gewann Blau 139
+und Gold 161. Diese Gegenprobe zählt getrennt von der Schlussprüfung.
+
+Die [Schlussprüfung ab 3600018](Spielreview/Losvergleich-Beaumont.csv)
+vergleicht die festen Pläne auf **denselben 300 reservierten Starts**.
+Bei freier Auslosung stimmen Sieger und Endschritt in allen 300 Fällen
+mit dem jeweiligen festen Plan überein. Kein Remis.
+
+| Paarung | Siege Blau | Siege Gold |
+| --- | ---: | ---: |
+| Normal gegen Normal, Blau mit Fokus A | 229 | 71 |
+| Normal gegen Normal, Blau mit Fokus B | 63 | 237 |
+| Normal gegen Normal, frei gezogen | 136 | 164 |
+
+Normal gewann gegen Leicht 292 Partien als Blau und 300 als Gold.
+Schwer gewann gegen Normal 281 als Blau und 188 als Gold. Damit
+ergaben sich 592 bzw. 469 Siege von 600. Normal gewann gegen die
+klassische KI derselben Stufe 298 von 300 als Blau und 300 als Gold.
+Die schwächste Seite gewann bei festem Plan 63 Partien. Der
+Startplan beeinflusst weiterhin die Chancen.
+
+## Eröffnungen in Pozières auf Leicht
+
+In der **Grabenherrschaft mit MG-Sektoren und schwachem Wetter** in
+Pozières ergab die [Archivreihe](Spielreview/Balance-1700018.csv) auf
+Leicht 149 zu 151 Siege. Blau gewann mit dem ersten Plan alle 149
+Partien, mit dem zweiten keine. Gold behält seinen bisherigen Plan.
+Blau hat für die ersten 100 Sekunden zwei neue Varianten.
+
+| Los | Kasernenfokus | Erster Zug | Zusatzgewicht |
+| --- | --- | --- | --- |
+| 0–39 | B | zwölf Infanterietrupps | 30 für B |
+| 40–99 | eigenes HQ | sechs Infanterie- und sechs Scharfschützentrupps | je 100 für B und C |
+
+Der Fokus ordnet die zulässigen Bauplätze. Die Zielgewichte ergänzen
+die Lagebeurteilung der eigenen Seite. In der ersten Fassung mit B
+und A gewann Gold gegen den zweiten Plan nur 35 von 300 Partien
+ab 3610018. Deshalb folgte ein Vergleich von Standort und Besetzung
+auf 144 weiteren Validierungsstarts ab 3660016.
+
+| Plan von Blau | Siege Blau | Siege Gold | Remis |
+| --- | ---: | ---: | ---: |
+| B mit zwölf Infanterietrupps | 46 | 98 | 0 |
+| A mit acht Infanterie- und vier Scharfschützentrupps | 124 | 19 | 1 |
+| HQ mit denselben acht und vier Trupps | 106 | 38 | 0 |
+| HQ mit sechs Infanterie- und sechs Scharfschützentrupps | 87 | 57 | 0 |
+
+In den letzten drei Zeilen bleiben die Gewichte für B und C gleich.
+Der Wechsel des Kasernenfokus allein brachte Gold 19 zusätzliche
+Siege, die andere Besetzung am HQ weitere 19. Mit dem Los des
+jeweiligen Startwerts und 40 % für den B-Plan ergeben sich aus der
+ersten und letzten Zeile 71 Siege von Blau und 73 von Gold.
+
+Die [Schlussprüfung ab 3670018](Spielreview/Losvergleich-Pozieres.csv)
+verwendet 300 neue Startwerte für alle Paarungen. Es gab kein Remis.
+
+| Paarung | Siege Blau | Siege Gold |
+| --- | ---: | ---: |
+| Leicht gegen Leicht, Blau mit Fokus B | 79 | 221 |
+| Leicht gegen Leicht, Blau mit Fokus HQ | 200 | 100 |
+| Leicht gegen Leicht, frei gezogen | 156 | 144 |
+
+Auch hier stimmten Ergebnis und Endschritt bei jeder freien Ziehung
+mit der entsprechenden festen Paarung überein. Normal gewann gegen
+Leicht 270 Partien als Blau und 300 als Gold, zusammen 570 von 600.
+Gegen die klassische KI auf Leicht gewannen beide Seiten alle 300
+Partien.
+
+## Feste und freie Eröffnungen nachprüfen
+
+Die beiden Änderungen betreffen nur die genannten Karten, Siegarten,
+Regeln, Seiten und Stufen. Die [Aufzeichnungen](../Core/RecordedBattle.cs)
+verwenden an diesen beiden Orten ausschließlich Grabengefechte unter
+Standardregeln. Regelversion 12 und Dateiformat 1 bleiben unverändert.
+Auch die KI der Kampagnen und die Autonomie eigener Trupps bleiben gleich.
+Die Ergebnisse gelten für Computergegner.
+
+Die 4.800 Partien der beiden Schlussprüfungen ließen sich auf macOS
+arm64 mit .NET SDK 10.0.405 bytegleich wiederholen. Die lokalen
+Auswahl- und Validierungsreihen liegen unter `build/ki-losvergleich-39d9325/`.
+Der Unterordner `pozieres` enthält die zusätzlichen Vergleiche für
+Pozières und die erste Probe ab 3610018.
+
+Die [kurze Prüfung](../Checks/OpeningChecks.cs) spielt pro Ort vier
+reguläre Partien mit bekannten Startwerten. Sie verlangt für jeden
+gezogenen Plan mindestens einen Sieg und eine Niederlage von Blau.
+Für die vollständigen Serien [Losvergleich.cs](Spielreview/Losvergleich.cs)
+in einer eigenen Kopie von `Core` mit Projektdatei, allen C#-Quellen und
+`Network` kompilieren. Nur diese Kopie kann das Los von Blau ersetzen.
+
+```sh
+dotnet build Core.csproj -c Release -p:OutputType=Exe
+dotnet bin/Release/net10.0/Core.dll beaumont 3600018 300 > Losvergleich-Beaumont.csv
+dotnet bin/Release/net10.0/Core.dll pozieres 3670018 300 > Losvergleich-Pozieres.csv
+```
+
+In jeder Paarung steht das erste Zeichen für Blau, das zweite für Gold.
+`0` und `1` wählen den ersten bzw. zweiten Plan fest mit Los 0 oder 99.
+`Los_Blau` nennt stets die reguläre Ziehung. `l`, `n` und `s` stehen für
+Leicht, Normal und Schwer mit regulärer Ziehung. `c` ist die klassische
+KI auf der Stufe der jeweils anderen Seite. Der erste Startwert jeder
+Serie hat Rest 18 modulo 20. Die nächsten folgen mit den Abständen
+1, 19, 1, 19 und so weiter. Die Validierung nutzt entsprechend die
+Reste 16 und 17. Remis zählen als Partien ohne Sieg.
+
+Bei gleichen Stufen und festem Plan muss jede Seite mindestens
+30 von 300 Partien gewinnen, bei freier Auslosung 40 bis 60 %.
+Für benachbarte Stufen zählen mindestens 70 % über beide Seiten,
+gegen die klassische KI mindestens 90 % je Seite.
+
 ## Beaumont-Hamel bei schwachem Wetter
 
 Im HQ-Gefecht mit MG-Sektoren und schwachem Wetter erkennt Gold auf

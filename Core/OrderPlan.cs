@@ -9,6 +9,9 @@ public sealed partial class Session
     {
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Dispatch? Timed { get; init; }
+        // TrimSteps can copy a shared waypoint with fewer recipients.
+        // Its identity is needed only while applying the current plan.
+        internal object? WaypointKey { get; }=Append ? new() : null;
         public Cell? Point(BattleView view) =>
             Command.Action==PlayerAction.Order && (OrderKind)Command.Value==OrderKind.Capture && Command.Option>0
                 ? view.Map.Zones[Command.Option-1].Cell : Command.Point;
@@ -98,14 +101,36 @@ public sealed partial class Session
         Planning=false;
         Match.Paused=false;
         PlanFeedback=null;
-        if (apply && drafts.Count>0)
-            History.Record(View,"Planwechsel · "+string.Join(" + ",drafts.Select(s=>s.Timed is {} d ?
-                d.Name+(d.Cancelled ? " gestrichen" : $" +{(d.Due-Match.Tick)/(double)Battle.TicksPerSecond:0.##} s → {d.Goal}") : "Befehl")));
         if (apply)
+        {
+            var events=new List<(BattleView After,StepOrder Step,string? Label)>(drafts.Count);
             foreach (var step in drafts)
-                if (step.Timed!=null) ApplyTimed(followups,View,step);
+            {
+                var before=View;
+                string? result=null;
+                if (step.Timed!=null) ApplyTimed(followups,before,step);
                 else if (step.Append) followups.Add(step);
-                else ExecuteStep(step);
+                else
+                {
+                    result=ExecuteStep(step,before);
+                    Feedback(result);
+                }
+                events.Add((View,step,step.Append && step.Timed==null ? null : PlanEntry(before,step,result)));
+            }
+            // An edit replaces a dispatch. Distinct batteries can have
+            // identical times and targets, so compare the actual entries.
+            foreach (var (after,step,label) in events)
+            {
+                if (step.Timed is { Cancelled:false } timed && !followups.Any(s=>ReferenceEquals(s.Timed,timed))) continue;
+                var entry=label;
+                if (entry==null)
+                {
+                    if (followups.FirstOrDefault(s=>s.WaypointKey==step.WaypointKey) is not {} kept) continue;
+                    entry=PlanEntry(after,kept,null);
+                }
+                History.Record(after,"Planwechsel · "+entry);
+            }
+        }
         drafts.Clear();
     }
 
@@ -267,27 +292,23 @@ public sealed partial class Session
             }
             if (Busy(view,step)!=null) continue;
             followups.Remove(step);
-            if (step.Side==Player) ExecuteStep(step);
+            if (step.Side==Player) Feedback(ExecuteStep(step,view));
             else
             {
                 // In a practice match F3 may switch perspectives mid-route.
                 // Keep the other side's selection and feedback private.
                 var actor=new Session(()=>Match,step.Side,Difficulty);
-                actor.ExecuteStep(step);
+                actor.ExecuteStep(step,view);
             }
         }
     }
 
-    private void ExecuteStep(StepOrder step)
+    private string? ExecuteStep(StepOrder step,BattleView view)
     {
-        var view=View;
         var command=step.Command;
         var ids=view.CompleteBatteries(step.Recipients(view).Where(id=>view.Own.Any(p=>p.Id==id)));
         if (ids.Count==0 && (command.Ids.Length>0 || step.Formations.Length>0))
-        {
-            Feedback("Auftrag entfällt · Einheit oder Zug ausgefallen");
-            return;
-        }
+            return "Auftrag entfällt · Einheit oder Zug ausgefallen";
         var intent=step.Intent;
         if (!LegacyRoutes && intent is TargetAction.Position or TargetAction.Move &&
             !view.Platoons.Any(g=>step.Formations.Contains(g.Identity)))
@@ -299,14 +320,11 @@ public sealed partial class Session
         if (intent!=null && command.Point is Cell at &&
             (view.PlanCommand(ids,at,command.Value==1).Action!=intent ||
              step.Contact is int contact && !view.Contacts.Any(p=>p.Id==contact && p.Occupies(at))))
-        {
-            Feedback("Ziel geändert · Auftrag entfällt");
-            return;
-        }
+            return "Ziel geändert · Auftrag entfällt";
         try
         {
             executingStep=step.Append;
-            Feedback(Execute(command with { Units=[..ids] },step.Mini));
+            return Execute(command with { Units=[..ids] },step.Mini);
         }
         finally
         {

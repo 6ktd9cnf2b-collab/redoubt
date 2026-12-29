@@ -54,7 +54,7 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
                     new(a,4,Flames:2,Priority:supportA) : new(b,2,Flames:4),
                 (Side.Blue,Difficulty.Schwer)=>new(new(9,8),0,Flames:6,Priority:supportA),
                 (Side.Gold,Difficulty.Leicht)=>new(home,2,Flames:4),
-                (Side.Gold,Difficulty.Normal)=>new(a,0,Flames:6,Priority:supportB),
+                (Side.Gold,Difficulty.Normal)=>new(a,2,Flames:4,Priority:new(40,A:30)),
                 _=>roll<55 ? new(a,4,Flames:2,Priority:supportA) : new(b,2,Flames:4,Priority:supportB)
             };
 
@@ -181,8 +181,10 @@ internal sealed record OpeningPlan(Cell Focus,int Infantry,int Snipers=0,int Fla
 
         return (side,level) switch
         {
+            (Side.Blue,Difficulty.Leicht) when rules==weather=>roll<40 ?
+                new(b,12,Priority:new(100,B:30)) : new(map.Base(side),6,Snipers:6,Priority:new(100,B:100,C:100)),
             (Side.Blue,Difficulty.Leicht) when roll<50=>new(b,8,Snipers:4),
-            (Side.Blue,Difficulty.Leicht)=>rules==weather ? new(a,12) : new(c,12,Priority:new(100,B:30)),
+            (Side.Blue,Difficulty.Leicht)=>new(c,12,Priority:new(100,B:30)),
             (Side.Blue,Difficulty.Normal)=>new(c,12,Priority:new(100,A:30,C:30)),
             (Side.Blue,Difficulty.Schwer) when rules!=weather && roll<50=>new(a,12,Priority:new(100,A:30)),
             (Side.Blue,Difficulty.Schwer)=>new(c,12,Priority:new(100,A:55,C:55)),

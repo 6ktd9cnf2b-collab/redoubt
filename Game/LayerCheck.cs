@@ -67,6 +67,67 @@ public partial class Main
             _Process(Session.StepSeconds);
             if (OwnSupply(view) is not { Detour:true,Open:true }) throw new Exception("Umleitung fehlt");
         }
+        if (view.FrontReport is {} front)
+        {
+            if (VerdunPractice)
+            {
+                if (ObjectivePlate.Intersects(AutonomyButton) || ObjectivePlate.Intersects(SupplyPlate) ||
+                    !ObjectivePlate.Encloses(SideButton) || !ObjectivePlate.Encloses(VerdunCounts))
+                    throw new Exception($"Verdun · Kopfleiste bei {Size}");
+                for (int i=0;i<Location.Zones.Count;i++)
+                {
+                    var badge=ZoneBadge(i);
+                    if (badge.X-24<=VerdunCounts.End.X || badge.X+24>=SideButton.Position.X ||
+                        ZoneAt(badge)!=i || ZoneAt(new(badge.X,52))!=i)
+                        throw new Exception($"Verdun · Ziel {Letter(i)} überlappt oder ist nicht erreichbar");
+                }
+            }
+            if (!session.BeginPlan()) throw new Exception("Nachschubplanung fehlt");
+            KeyEvent(Key.Tab);
+            AdvanceTab(.3);
+            int zone=front.Line.Alternative ? front.Focus : 3;
+            Click(SectorRow(zone).GetCenter());
+            Click(FrontButton(front.Line.Alternative ? 3 : 2).GetCenter());
+            var comparison=SupplyComparison(front);
+            if (comparison.Current!=front.Line || comparison.Planned?.Zone!=zone ||
+                OwnSupply(view)?.Path.SequenceEqual(front.Line.Route.Trail)!=true)
+                throw new Exception("Geplanter und laufender Nachschub");
+            await Draw();
+            await capture(key+"-Nachschubplan");
+            Click(SectorRow(4).GetCenter());
+            await Draw();
+            if (sectorIndex!=4 || SupplyComparison(front).Planned!=comparison.Planned)
+                throw new Exception("Depotplan bei Wechsel nach E");
+            await capture(key+"-Depotansicht");
+            sectorIndex=front.Focus;
+            session.FinishPlan(false);
+            KeyEvent(Key.Escape);
+            if (SupplyComparison(front).Planned!=null) throw new Exception("Nachschubplan verworfen");
+            // Two groups outside the current view, one with adjacent warnings.
+            var initial=session.View;
+            var first=initial.Members(1).First();
+            var adjacent=initial.Members(1).Where(p=>p.Id!=first.Id).MinBy(p=>p.Cell.Distance(first.Cell))!;
+            var last=initial.Members(4).First();
+            view=initial with { Own=[..initial.Own.Select(p=>p==first || p==adjacent || p==last ?
+                p with { WarningUntil=tick+Battle.WarningTicks } : p)] };
+            foreach (bool large in new[]{false,true})
+            {
+                if (large) { KeyEvent(Key.Tab); AdvanceTab(.3); }
+                await Draw();
+                var area=large ? TacticalRect : MiniMap;
+                float radius=WarningRadius(large);
+                if (mapWarnings.Count!=2 || mapWarnings.Any(w=>!area.Grow(-radius).HasPoint(w.Badge)) ||
+                    mapWarnings[0].Badge.DistanceTo(mapWarnings[1].Badge)<2*radius)
+                    throw new Exception($"Warnungen auf der Karte · {key} · Tab {large} · {mapWarnings.Count}");
+                if (large ? warnedMiniBadges.Count!=0 : !warnedMiniBadges.SetEquals([0,3]))
+                    throw new Exception($"Warnringe für A und D · {key} · Tab {large}");
+                await capture(key+(large ? "-Warnung-Tab" : "-Warnung-Mini"));
+            }
+            view=initial;
+            await Draw();
+            if (mapWarnings.Count!=0 || view.Tick!=tick) throw new Exception("Veraltete Warnung auf der Lagekarte");
+            KeyEvent(Key.Escape);
+        }
         if (OwnSupply(view) is {} supply)
         {
             if (supply.Arrival!=(view.FrontReport?.Arrival ?? view.Connection?.Arrival)) throw new Exception("Lieferzeit");

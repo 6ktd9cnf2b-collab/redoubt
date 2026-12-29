@@ -63,7 +63,9 @@ public sealed partial class Session
         {
             OrderKind.Hold => "Stellung halten", OrderKind.Stop => "Halt", OrderKind.Cover => "Deckung",
             OrderKind.Retreat => "Rückzug", OrderKind.Capture => "Einnahme", OrderKind.Attack => "Angriff",
-            OrderKind.Patrol => "Patrouille", OrderKind.Assault => "Grabenangriff", _ => "Auftrag"
+            OrderKind.Patrol => "Patrouille", OrderKind.Assault => "Grabenangriff", OrderKind.Advance => "Vorrücken",
+            OrderKind.Barrage => "Trommelfeuer", OrderKind.Salvo => "Feuerstoß", OrderKind.FireLine => "Sperrfeuer",
+            OrderKind.Ambush => "Hinterhalt", _ => "Auftrag"
         };
 
     private static string WaitingFor(BattleView view,Platoon? group,Piece unit)

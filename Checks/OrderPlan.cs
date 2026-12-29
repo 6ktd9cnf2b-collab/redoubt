@@ -291,6 +291,7 @@ internal static partial class PlatoonChecks
         foreach (var side in new[]{Blue,Gold})
         {
             CommandRecipients(side);
+            PlanHistory(side);
             SharedWaypoints(side);
             PatrolAndWaypoints(side);
             FollowupReasons(side);
@@ -393,6 +394,52 @@ internal static partial class PlatoonChecks
         session.Command(new(13,7));
         session.Restart();
         Require(!session.Planning && session.DraftCount==0 && !session.Waypoints.Any(),"Plan nach Neustart");
+    }
+
+    private static void PlanHistory(Side side)
+    {
+        var battle=Field();
+        var s=new Session(()=>battle,side,Difficulty.Normal);
+        int a=Add(battle,Kind.Infantry,new(5,5),side), b=Add(battle,Kind.Infantry,new(6,5),side);
+        int gun=Add(battle,Kind.Field,new(5,9),side), medic=Add(battle,Kind.Medic,new(5,11),side);
+        Require(battle.Enlist(side,[a,b])==null && s.BeginPlan(),"Plan für den Rückblick");
+        s.Select([a,b,gun],false);
+        s.Order(s.Selection,OrderKind.Capture,1);
+        s.Order([a],OrderKind.Patrol,point:new(9,8),end:new(12,9),append:true);
+        s.Select([medic],false);
+        Require(s.Assist(Kind.Medic,new(8,11))==null,"Erst bei Ausführung abgewiesene Versorgung");
+        s.Select([gun],false);
+        s.Order(s.Selection,OrderKind.Stop);
+        s.UndoDraft();
+        Require(s.History.Moments.Count==0,"Entwurf vor der Bestätigung unsichtbar");
+        s.FinishPlan(true);
+        var events=s.History.Moments.Select(m=>m.Event).ToArray();
+        Require(events.Length==3 && events.All(e=>e.StartsWith("Planwechsel")) &&
+            events[0].Contains("Zug 1") && events[0].Contains("Einnahme B") &&
+            !events.Any(e=>e.Contains("Feldartillerie") || e.Contains("Halt")) &&
+            events[1].Contains("Folge") && events[1].Contains("Infanterie") &&
+            events[1].Contains("Patrouille") && events[1].Contains("(9,8)") && events[1].Contains("(12,9)") &&
+            events[2].Contains("Sanitäter") && events[2].Contains("(8,11)") &&
+            events[2].Contains("Einen verwundeten eigenen Trupp wählen") &&
+            s.PlanFeedback?.Contains("Einen verwundeten eigenen Trupp wählen")==true,
+            "Rückblick trotz Auswahlwechsel · "+string.Join(" / ",events));
+        s.BeginPlan();
+        s.Command(new(15,9));
+        s.FinishPlan(false);
+        Require(events.SequenceEqual(s.History.Moments.Select(m=>m.Event)),"Verworfener Entwurf im Rückblick");
+
+        int other=Add(battle,Kind.Infantry,new(5,10),side);
+        Require(s.BeginPlan(),"Folgeaufträge für den Rückblick");
+        s.Select([a,b],false);
+        s.Command(new(13,7),append:true);
+        s.Select([a,b,other],false);
+        s.Command(new(15,9),append:true);
+        s.Order([a,b],OrderKind.Advance,point:new(9,5));
+        s.FinishPlan(true);
+        var changes=s.History.Moments.Skip(events.Length).Select(m=>m.Event).ToArray();
+        Require(changes.Length==2 && changes[0].Contains("Infanterie") && !changes[0].Contains("Zug 1") &&
+            changes[0].Contains("(15,9)") && changes[1].Contains("Zug 1") && changes[1].Contains("(9,5)"),
+            "Nur verbleibende Wege und Empfänger · "+string.Join(" / ",changes));
     }
 
     private static void CommandRecipients(Side side)

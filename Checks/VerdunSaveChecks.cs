@@ -196,9 +196,14 @@ internal static class VerdunSaveChecks
         }
         if (b.View.Tick!=500 || !fog || !rain || !b.View.Board.RuinedWorks.Contains(fort) || b.View.Options!=options)
             throw new Exception("Wetterwechsel, Ruinen und Regeln nach Laden");
-        b.Restart();
-        if (b.View.Tick!=0 || b.View.Options!=options || b.View.Obstacles.Count!=3 || b.View.Board.RuinedWorks.Count!=0)
+        int originalSeed=b.Match.Seed;
+        b.Restart(originalSeed);
+        if (b.View.Tick!=0 || b.Match.Seed!=originalSeed || b.View.Options!=options ||
+            b.View.Obstacles.Count!=3 || b.View.Board.RuinedWorks.Count!=0)
             throw new Exception("Neustart mit gespeicherten Regeln");
+        b.Restart(originalSeed+1);
+        if (b.Match.Seed!=originalSeed+1 || b.View.Options!=options || b.View.Tick!=0)
+            throw new Exception("Neuer Startwert nach Laden");
         Console.WriteLine("VERDUN DATEI · Freie Regeln OK");
     }
 

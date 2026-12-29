@@ -110,8 +110,14 @@ Esc schließt die Karte ohne Kamerafahrt.
   nach der Rückkehr aus deiner Reserve ergänzt. **Ablösung stoppen** hebt
   die Anforderung auf. Gib dem abziehenden Zug bei Bedarf ein neues Ziel.
 
-Du kannst diese Befehle auch in der taktischen Pause planen. Kontrolliere
-vor dem Bestätigen Zugnummer und Zielbuchstaben.
+Du kannst diese Befehle auch in der taktischen Pause planen. Halte **Tab**
+gedrückt und schalte **Nachschub** ein. Grüne Punkte zeigen den Entwurf.
+Vergleiche bei **Jetzt** und **Depot geplant** oder **Weg geplant** die
+Stationen und den Zeitaufschlag. Ruinen sind dabei schon berücksichtigt.
+Eine Umleitung nach A bis D wechselt auch das Depot. Der geplante Depotweg
+bleibt beim Wechsel des Abschnitts sichtbar, solange du dort keine eigene
+Umleitung vergleichst. Bis du **Weiter** wählst, gilt für die Munitionszeit
+der bisherige Weg.
 
 Eine Führung bringt keine Punkte. Bei einer festgefahrenen Front kannst du
 ohne Zeitlimit weiterkämpfen. Sind beide Seiten im selben Schritt ohne
@@ -332,6 +338,14 @@ direkt. Unter **Zur Auswahl** kannst du freigeschaltete Missionen wiederholen.
 Der höchste Sternestand pro Mission bleibt lokal in `user://somme.cfg`
 gespeichert und gilt für beide Seiten und alle Schwierigkeitsstufen.
 Jeder Versuch beginnt mit einer neuen Aufstellung.
+
+Kann Redoubt den Sternestand der Somme oder des Karpatenwinters nicht
+zuverlässig lesen, bleibt die betroffene Datei unangetastet. Das
+Kampagnenmenü zeigt einen Hinweis. Neue Sterne und Freischaltungen gelten
+dann für diese Spielsitzung. Die andere Kampagne bleibt davon unabhängig.
+Bei einem Schreibfehler bleibt der letzte gespeicherte Stand erhalten.
+Das kann auch passieren, wenn eine zweite Spielinstanz gerade speichert.
+Beim nächsten Sieg versucht Redoubt erneut, deine Bestwerte zu speichern.
 
 Im Kartenmenü und in der Einweisung siehst du, wie ein historischer
 Geländepunkt ins Spiel übertragen wurde. Die Fundstelle steht im Hinweis
@@ -1370,11 +1384,18 @@ einen Zeitauftrag. Für mehrere Ziele nacheinander nutze **Anhängen**.
 kennzeichnen Wendepunkte wie den ersten Kontakt, Plan- und Besitzwechsel,
 Ausfälle und unterbrochenen Nachschub. Mit **Bild ↑** und **Bild ↓** oder
 den beiden **Wendepunkt**-Tasten springst du zwischen ihnen.
+Bei einem Planwechsel siehst du die einzelnen Befehle mit Empfänger und
+Ziel. Scheitert ein Sofortbefehl, steht der Grund beim Befehl.
 Nach einer Wiederholung siehst du Ergebnis, Dauer, die Zahl der Gefallenen
 und die einsatzbereiten Trupps neben den Werten des vorigen Abschlusses.
-Im Zugbuch zählt der vorige Bericht desselben Einsatzes, im freien Gefecht
-ein vorheriger Abschluss über **Neu starten**. Im direkten
-1 gegen 1 läuft die Uhr ohne lokale Planungs- oder Rückblickpause weiter.
+Im freien Gefecht erkennst du an **Gleiche Lage** oder **Neue Lage**, ob
+beide Versuche mit demselben Startwert begannen. Im Zugbuch zählt der
+vorige Bericht desselben Einsatzes. Beim Angriff in Serre siehst du
+auch, wann du B erstmals eingenommen hast. Mit mindestens sechs
+einsatzbereiten Trupps startet der Zug im Folgeeinsatz sofort. Sonst
+hält die Wache zwölf Sekunden lang die Stellung. Fehlt im alten Bericht
+der Zeitpunkt der Einnahme, steht dort **unbekannt**.
+Im direkten 1 gegen 1 läuft die Uhr ohne lokale Planungs- oder Rückblickpause weiter.
 
 1. Gib ein Ziel vor. Für einen weiteren Wegpunkt halte beim Rechtsklick
    oder Doppelklick **Umschalt** oder schalte oben **Anhängen** ein.
@@ -1384,8 +1405,14 @@ ein vorheriger Abschluss über **Neu starten**. Im direkten
    eigenen Zug bleibt **Umschalt + Rechtsklick** dem Unterstellen vorbehalten.
 2. **Zurück** entfernt den letzten geplanten Befehl. Ein abgelehnter
    Marsch auf einen eigenen Bau lässt deine bisherigen Wegpunkte
-   sichtbar und belegt keinen Eintrag in der Planung. **Verwerfen**
-   verwirft den Entwurf und setzt das Spiel mit den bisherigen Aufträgen fort.
+   sichtbar und belegt keinen Eintrag in der Planung. **Esc** bricht
+   eine Zielwahl ab, schließt das offene F6-Fenster und hebt die Auswahl
+   der Reihe nach auf. Der Entwurf bleibt dabei erhalten. Mit einem
+   weiteren **Esc** oder mit **Verwerfen** beendest du die Planung.
+   Bei einem gefüllten Entwurf fragt das Spiel zuerst nach. **Abbrechen**
+   bringt dich zum Plan zurück. **Plan verwerfen** setzt das Gefecht mit
+   den bisherigen Aufträgen fort. Auch beim Schließen des Fensters
+   fragt das Spiel vor dem Verlust eines ungesicherten Plans nach.
 3. **Weiter** oder die **Leertaste** übernimmt den Plan. Folgebefehle warten,
    bis der laufende Auftrag abgeschlossen ist. Eine Patrouille läuft
    endlos. Um sie abzulösen, gib einen neuen direkten Befehl.
@@ -2951,6 +2978,12 @@ Ausschnitt. Klicke auf den gewünschten Ort und lasse Tab los, um mit
 derselben Blickrichtung und Zoomstufe dorthin zu springen. Ohne Klick
 oder mit **Esc** bleibst du am bisherigen Ort. Die Partie läuft weiter.
 
+Auf Minikarte und taktischer Karte kennzeichnet ein orangeroter Ring
+eigene Trupps, die vor Beschuss gewarnt sind. Nahe Trupps teilen sich
+ein Warndreieck. Es zeigt, wer in Gefahr ist. Der genaue Einschlagsort
+bleibt offen. Für Trupps im Unterstand und für unangekündigten Beschuss
+von außerhalb der Karte gibt es keine Warnung.
+
 Über der Karte kannst du die Ebenen einzeln ein- und ausschalten.
 Ein Klick auf einen Schalter verändert weder den gewählten Ausschnitt
 noch die Befehle.
@@ -2983,8 +3016,13 @@ oder aktive Vorschau pausiert auch **Esc**.
 Im laufenden oder pausierten Gefecht fragen **R** und **Neu starten**
 vor dem Zurücksetzen nach. **Abbrechen** ist vorausgewählt. **Esc**
 kehrt zum bisherigen Spiel oder zur Pause zurück. Zum Bestätigen klickst
-du auf **Neu starten** oder drückst **→** und **Eingabe**. In der freien
-Übung, im Übungsheft und nach Partieende startet **R** sofort neu.
+du auf **Neu starten** oder drückst **→** und **Eingabe**.
+Im freien Einzelgefecht lost **Neu starten** den Beginn neu aus.
+Mit **Gleiche Lage** spielst du die Partie von vorn mit demselben
+Startwert, derselben Seite, Gegnerstärke und denselben Regeln.
+Nach dem Gefecht findest du die Taste auch im Ergebnis und unter **F7**.
+In der freien Übung und im Übungsheft startet **R** ohne gefüllten
+Entwurf sofort neu. Nach Partieende startet **R** ebenfalls sofort neu.
 Mit „Zur Auswahl“ geht es zurück ins Menü.
 „Beenden“ schließt das Spiel auch im Vollbild. Der Knopf befindet sich im
 Hauptmenü, in der Einweisung, in der Pause und im Ergebnisfenster.

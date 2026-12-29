@@ -50,7 +50,7 @@ public partial class Main
         }
         foreach (var p in view.Own)
         {
-            if (p.WarningUntil>view.Tick && !p.Underground(view.Tick))
+            if (view.ArtilleryWarning(p))
                 reserved.Add(new(Marker(p)+new Vector2(5,-34),new(24,24)));
             // A platoon label intercepts clicks, including Shift-selection.
             if (p.Kind.Artillery())

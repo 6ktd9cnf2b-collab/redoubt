@@ -59,6 +59,7 @@ internal static partial class AttackChecks
         }
         var run=s.Match.Journal!;
         var report=run.Report!;
+        Require(report.FirstCaptureB(side)==(true,capture),"Erste Einnahme von B im Rückblick");
         int left=report.Units.Skip(5).Count(p=>!p.Lost);
         string Time(int? ticks) => ticks.HasValue ? (ticks.Value/4d).ToString(System.Globalization.CultureInfo.InvariantCulture) : "-";
         if (print) Console.WriteLine(FormattableString.Invariant($"{seed},{level},{side},{plan},{reserve},{gunAt ?? (hollow ? 8 : 3)},{Time(contact)},{Time(arrival)},{Time(capture)},{risk/4d},{report.Lost},{held/4d},{s.Match.Campaign!.Serre!.Longest/4d},{left},{report.NeedsRelief},{report.Won},{reacted}"));
@@ -243,6 +244,51 @@ internal static partial class AttackChecks
             loaded.Encode()==record && early.Match.Journal!.Report==null,"Bericht bleibt erhalten");
         foreach (var side in Enum.GetValues<Side>())
         {
+            var history=new FieldLog();
+            var attempt=Start(side);
+            var start=attempt.View;
+            attempt.BeginPlan();
+            attempt.Select([start.Batteries.Single().Guns[0].Id,start.Members(1).First().Id],false);
+            attempt.StopBarrage(true);
+            Choose(attempt,1);
+            attempt.FinishPlan(true);
+            Require(attempt.History.Moments.Single().Event.StartsWith("Planwechsel · B1 · Feuerstopp"),
+                "Ursprüngliche Batterie trotz Wechsel zu Zug 1");
+            Require(attempt.BeginPlan() && attempt.PlanMarch(B(attempt),false,5)==null &&
+                attempt.Edit(attempt.Agenda.Single(),0)==null,"Marschzeit für F7 ändern");
+            attempt.FinishPlan(true);
+            Require(attempt.History.Moments.Count==2 && attempt.History.Moments[^1].Event.Contains("+0 s"),
+                "Nur die bestätigte Marschzeit in F7");
+            attempt.Step();
+            Require(attempt.View.Platoons.Any(g=>g.Order?.Course is { Length:>0 }) &&
+                attempt.BeginPlan(),"Laufender Marsch im Planfenster");
+            Choose(attempt,1);
+            attempt.Order(attempt.Selection,OrderKind.Capture,1);
+            attempt.FinishPlan(true);
+            Require(attempt.View.Platoons.All(g=>g.Order?.Course==null),"Marsch durch Einnahme ersetzt");
+            Require(attempt.History.Moments[^1].Course.Length==0,"Kein alter Marschweg nach dem Planwechsel in F7");
+            history.Record(start);
+            for (int tick=1;tick<=330;tick++)
+            {
+                var owner=tick==6 || tick>=280 ? side : side.Other();
+                history.Record(start with { Tick=tick,Control=[null,owner,null] },
+                    tick==6 ? new string('x',240) : "Planwechsel");
+            }
+            var report=loaded.Attack with { Moments=[..history.Moments] };
+            Require(SerreJournal.Decode(new SerreJournal(report).Encode())!.Attack!.FirstCaptureB(side)==(true,6),
+                "Erste Einnahme von B vor der Rückeroberung trotz gekürzter Zeitleiste");
+            var old=report with { Moments=[..report.Moments.Where(m=>m.Tick!=6)
+                .Select(m=>m.Tick==280 ? m with { Event="B erobert" } : m)] };
+            Require(old.Moments.Length>=FieldLog.ShortestExtract && old.Moments.Any(m=>m.Tick==280) &&
+                !old.FirstCaptureB(side).Known,"Keine Rückeroberung als erste Zeit in einem alten Auszug");
+            var missing=report with { Won=false, Moments=[report.Moments[0],
+                report.Moments[^1] with { Owners=[..start.Control],Event="Weg" }] };
+            Require(!missing.FirstCaptureB(side).Known,"Lücke ist kein Nachweis für eine ausgebliebene Einnahme");
+            Require(!(report with { Moments=[] }).FirstCaptureB(side).Known &&
+                !(report with { Moments=[..report.Moments.Skip(1)] }).FirstCaptureB(side).Known &&
+                !(report with { Moments=[report.Moments[0],report.Moments[^1] with { Event="Weg · B halten" }] }).FirstCaptureB(side).Known &&
+                !(report with { Moments=[report.Moments[0],report.Moments[^1] with { Owners=[] }] }).FirstCaptureB(side).Known,
+                "Keine Zeitangabe bei fehlender oder lückenhafter Zeitleiste");
             var follow=new Session(()=>Battle.JournalBattle(loaded.Attack,player:side),side,Difficulty.Normal);
             while (!follow.Ended) follow.Step();
             var next=loaded.Record(follow.Match.Journal!);

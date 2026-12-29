@@ -3,6 +3,7 @@ using Redoubt;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Side = Redoubt.Side;
 
 public partial class Main
 {
@@ -12,13 +13,29 @@ public partial class Main
     private IReadOnlyList<FieldMoment> moments=Array.Empty<FieldMoment>();
     private JournalReport? historyReport;
     internal Rect2 HistoryBox => new(Size*.5f-new Vector2(490,297),new(980,594));
-    private sealed record Summary(string Outcome,int? Tick,int Lost,int Ready)
+    private sealed record Summary(string Outcome,int? Tick,int Lost,int Ready,string? Attack=null,int? Seed=null)
     {
-        internal static Summary From(JournalReport report) =>
-            new(report.Won ? "Erfüllt" : report.Withdrawn ? "Rückzug" : "Verfehlt",
-                report.Moments.LastOrDefault()?.Tick,report.Lost,report.ReadyCount);
+        internal static Summary From(JournalReport report,Side? attacker)
+        {
+            string? attack=null;
+            if (attacker is {} side)
+            {
+                string capture=report.FirstCaptureB(side) switch
+                {
+                    (false,_) => "Einnahme B unbekannt",
+                    (true,null) => "B nicht eingenommen",
+                    (true,int tick) => $"B erstmals nach {Span(tick)}"
+                };
+                string next=report.NeedsRelief ? $"Wache für {Span(JournalRun.JoinAt)}" : "Zug sofort";
+                attack=$"{capture} · {next}";
+            }
+            return new(report.Won ? "Erfüllt" : report.Withdrawn ? "Rückzug" : "Verfehlt",
+                report.Moments.LastOrDefault()?.Tick,report.Lost,report.ReadyCount,attack);
+        }
+
         public override string ToString() =>
-            $"{Outcome} · {(Tick is int tick ? Span(tick) : "Zeit unbekannt")} · {Lost} gefallen · {Ready} einsatzbereit";
+            $"{Outcome} · {(Tick is int tick ? Span(tick) : "Zeit unbekannt")} · {Lost} gefallen · {Ready} einsatzbereit"+
+            (Attack==null ? "" : " · "+Attack);
     }
     private Summary? lastResult,previousResult;
     private JournalReport? completedReport;
@@ -30,8 +47,9 @@ public partial class Main
         {
             // SaveJournal replaces the older result immediately after this call.
             var previous=run.Defending ? Archive?.Defence : Archive?.Attack;
-            previousResult=previous==null ? null : Summary.From(previous);
-            lastResult=Summary.From(current);
+            Side? attacker=!run.Defending && Location.IsSerre ? Player : null;
+            previousResult=previous==null ? null : Summary.From(previous,attacker);
+            lastResult=Summary.From(current,attacker);
             completedReport=current;
             return;
         }
@@ -45,7 +63,8 @@ public partial class Main
             _ => view.Outcome
         };
         lastResult=new(outcome,view.Tick,view.VerdunStatus?.Losses ?? session.History.TroopLosses,
-            view.Own.Count(p=>(view.VerdunStatus==null ? p.Kind.GroundTroop() : p.Kind.Captures()) && p.Ready(view.Tick)));
+            view.Own.Count(p=>(view.VerdunStatus==null ? p.Kind.GroundTroop() : p.Kind.Captures()) && p.Ready(view.Tick)),
+            Seed:CanRepeatBattle ? session.Match.Seed : null);
         completedLog=session.History;
     }
 
@@ -54,8 +73,9 @@ public partial class Main
         get
         {
             if (historyReport!=null ? historyReport!=completedReport : completedLog!=session.History) return null;
-            return previousResult==null ? $"Abschluss   {lastResult}" :
-                $"Jetzt   {lastResult}         Vorher   {previousResult}";
+            if (previousResult==null) return $"Abschluss   {lastResult}";
+            string start=lastResult?.Seed==null ? "" : lastResult.Seed==previousResult.Seed ? " · Gleiche Lage" : " · Neue Lage";
+            return $"Jetzt   {lastResult}{start}\nVorher   {previousResult}";
         }
     }
 
@@ -103,6 +123,7 @@ public partial class Main
     private int FirstMoment => Math.Clamp(momentIndex-4,0,Math.Max(0,moments.Count-9));
     private Rect2 EventRow(int row) => new(HistoryBox.Position+new Vector2(612,84+32*row),new(346,29));
     private Rect2 HistoryButton(int x,int w) => new(HistoryBox.Position+new Vector2(x,544),new(w,32));
+    internal Rect2 RepeatMomentButton => HistoryButton(556,237);
 
     private void HistoryInput(InputEvent input)
     {
@@ -130,7 +151,13 @@ public partial class Main
                 if (Hit(143,112)) momentIndex++;
                 if (Hit(268,132) && Archive?.Attack is {Moments.Length:>0} first) Display(first);
                 if (Hit(409,132) && Archive?.Defence is {Moments.Length:>0} second) Display(second);
-                if (Hit(556,237) && CanRepeatMoment) { CloseHistory(); RequestRestart(); return; }
+                if (RepeatMomentButton.HasPoint(cursor) && CanRepeatMoment)
+                {
+                    CloseHistory();
+                    if (CanRepeatBattle) RequestRepeat();
+                    else RequestRestart();
+                    return;
+                }
                 for (int i=0;i<9;i++)
                     if (EventRow(i).HasPoint(cursor)) { momentIndex=FirstMoment+i; break; }
                 var bar=new Rect2(HistoryBox.Position+new Vector2(24,369),new(562,24));
@@ -149,6 +176,24 @@ public partial class Main
         }
     }
 
+    // The full event is visible above the map. Keep complete phrases in
+    // the narrow list, including the recipient and action where possible.
+    internal string HistoryLabel(string entry)
+    {
+        const string prefix="Planwechsel · ";
+        string label=entry.StartsWith(prefix,StringComparison.Ordinal) ? entry[prefix.Length..] : entry;
+        if (interfaceFont.GetStringSize(label,fontSize:12).X<=250) return label;
+        while (label.Length>0)
+        {
+            int cut=label.LastIndexOf(" · ",StringComparison.Ordinal);
+            if (cut<0) cut=label.LastIndexOf(' ');
+            if (cut<0) break;
+            label=label[..cut].TrimEnd();
+            if (interfaceFont.GetStringSize(label+" …",fontSize:12).X<=250) return label+" …";
+        }
+        return "…";
+    }
+
     private void DrawHistory()
     {
         var box=HistoryBox;
@@ -160,7 +205,16 @@ public partial class Main
         Chip(JumpButton(false),"‹ Wendepunkt",Brass);
         Chip(JumpButton(true),"Wendepunkt ›",Brass);
         Text($"Eigene Sicht   ·   {Location.Name}   ·   {momentIndex+1} / {moments.Count}",a.X+626,a.Y+37,15,Ivory,maxWidth:332);
-        Text($"{Span(m.Tick)}    {m.Event}",a.X+22,a.Y+68,16,Ivory,maxWidth:931);
+        string heading=$"{Span(m.Tick)}    {m.Event}";
+        if (interfaceFont.GetStringSize(heading,fontSize:14).X<=932)
+            Text(heading,a.X+22,a.Y+68,FitTextSize(heading,932,16),Ivory,maxWidth:932);
+        else
+        {
+            int cut=heading.LastIndexOf(' ',heading.Length/2);
+            string firstLine=heading[..cut], secondLine=heading[(cut+1)..];
+            Text(firstLine,a.X+22,a.Y+60,FitTextSize(firstLine,932,14),Ivory,maxWidth:932);
+            Text(secondLine,a.X+22,a.Y+77,FitTextSize(secondLine,932,14),Ivory,maxWidth:932);
+        }
         var map=new Rect2(a+new Vector2(22,84),new(564,274));
         Fill(map,new Color("203334"));
         Frame(map,Hairline);
@@ -205,7 +259,8 @@ public partial class Main
             bool key=KeyMoment(FirstMoment+i);
             if (key) Fill(new(row.Position,new(3,29)),Brass);
             Text(Span(entry.Tick),row.Position.X+9,row.Position.Y+20,13,key ? Brass : Muted);
-            Text(entry.Event,row.Position.X+91,row.Position.Y+20,14,active ? Mine : Ivory,maxWidth:250);
+            string label=HistoryLabel(entry.Event);
+            Text(label,row.Position.X+91,row.Position.Y+20,FitTextSize(label,250,14),active ? Mine : Ivory,maxWidth:250);
         }
         Text($"●  Eigene  {m.Own.Length}",a.X+22,a.Y+412,14,Mine);
         Text($"□  Kontakte  {m.Contacts.Length}",a.X+173,a.Y+412,14,Enemy);
@@ -225,12 +280,14 @@ public partial class Main
         else Text("Mit Pfeiltasten oder Klick zwischen den aufgezeichneten Beobachtungen wechseln.",
             a.X+22,a.Y+467,15,Muted);
         string summary=HistoryComparison ?? "Goldene Striche markieren Wendepunkte. Mit Bild ↑ und Bild ↓ springst du direkt dorthin.";
-        Text(summary,a.X+22,a.Y+520,FitTextSize(summary,932,15),Brass,maxWidth:932);
+        var rows=summary.Split('\n');
+        for (int i=0;i<rows.Length;i++)
+            Text(rows[i],a.X+22,a.Y+(rows.Length==1 ? 520 : 503+22*i),FitTextSize(rows[i],932,15),Brass,maxWidth:932);
         Chip(HistoryButton(22,112),"‹  Zurück",Ivory);
         Chip(HistoryButton(143,112),"Weiter  ›",Ivory);
         if (Archive?.Attack is {Moments.Length:>0}) Chip(HistoryButton(268,132),"I   Angriff",Brass);
         if (Archive?.Defence is {Moments.Length:>0}) Chip(HistoryButton(409,132),"II   Linie",Brass);
-        if (CanRepeatMoment) Chip(HistoryButton(556,237),"Diesen Einsatz wiederholen",Mine);
+        if (CanRepeatMoment) Chip(RepeatMomentButton,CanRepeatBattle ? "Gleiche Lage" : "Diesen Einsatz wiederholen",Mine);
         Chip(HistoryButton(812,146),"Schließen   F7",Ivory);
     }
 }

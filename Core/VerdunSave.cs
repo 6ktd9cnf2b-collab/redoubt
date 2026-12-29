@@ -271,7 +271,7 @@ public sealed partial class Session
                 if (group.Order?.Course is {} course && (file.Version!=PlanVersion || course.Length<2 ||
                     course[^1]!=group.Order.Goal || course.Any(c=>!Verdun.Map.Board.Contains(c))))
                     throw new InvalidDataException();
-            var result=new Session(()=>new Battle(Verdun.Map,seed).Configure(options),slot.Side,slot.Level);
+            var result=new Session(Verdun.Map,seed,slot.Side,slot.Level,options);
             result.Match.Restore(file.World);
             result.Match.Paused=true;
             result.Planning=file.Planning;

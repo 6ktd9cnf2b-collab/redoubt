@@ -193,7 +193,7 @@ public partial class Lobby
         Require(active.BuildingMenu==null && match.Selection.SetEquals([factory.Id]),"Nur das Baumenü schließen");
         Click(active.BatchRect(0).GetCenter(),MouseButton.Right);
         Require(active.Progress(factory)==null,"Storno bei geschlossenem Baumenü");
-        active._Process(35);
+        AdvanceWithoutAttack(active,35);
         Click(Row(2));
         Click(active.RecruitButton(0,0).GetCenter());
         Click(Row(1));
@@ -227,16 +227,22 @@ public partial class Lobby
         Press(Key.O,meta:true);
         Press(Key.P,alt:true);
         Require(match.View.Training.Count==0 && match.View.Supply==supply,"Keine Bestellung über Systemkürzel");
+
         Press(Key.Backspace,meta:true);
         Require(match.Selection.SetEquals([barracks.Id]) && Site(Kind.Barracks).Id==barracks.Id,
             "Kein Abriss mit Cmd + Rückschritt");
         Press(Key.Delete);
-        active._Process(Kind.Barracks.Info().Cost/Battle.BaseIncome);
+        Require(!match.View.Own.Any(p=>p.Kind==Kind.Barracks),"Kaserne abgerissen");
+        int missing=Kind.Barracks.Info().Cost-match.View.Supply;
+        if (missing>0) AdvanceWithoutAttack(active,(missing+Battle.BaseIncome-1)/Battle.BaseIncome);
+        Require(!match.Ended && match.View.Supply>=Kind.Barracks.Info().Cost,"Nachschub für den Neubau");
         Click(Row(1));
-        Click(active.Screen(Ground(Kind.Barracks)));
-        Require(Site(Kind.Barracks).Id!=barracks.Id,"Neubau über freie Kasernenzeile");
-        active._Process(8);
+        var spot=Ground(Kind.Barracks);
+        Click(active.Screen(spot));
         var rebuilt=Site(Kind.Barracks);
+        Require(rebuilt.Id!=barracks.Id && rebuilt.Cell==spot,"Neubau über freie Kasernenzeile");
+        active._Process(Kind.Barracks.Info().Seconds);
+        Require(Site(Kind.Barracks).Id==rebuilt.Id && rebuilt.Ready(match.View.Tick),"Neue Kaserne fertig");
         Click(Row(1),twice:true);
         for (int i=0;i<=active.BatchSlots;i++) Press(i%2==0 ? Key.P : Key.Y);
         Click(Row(2));

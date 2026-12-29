@@ -414,7 +414,7 @@ public partial class Lobby : Control
             }
             return;
         }
-        if (game?.RestartInput(input)==true)
+        if (game?.ConfirmationInput(input)==true)
         {
             GetViewport().SetInputAsHandled();
             return;

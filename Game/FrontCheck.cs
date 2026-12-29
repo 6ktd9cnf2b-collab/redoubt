@@ -66,7 +66,7 @@ public partial class Main
     // Sample only the managed draw callbacks in a separate diagnostic run.
     private Dictionary<CanvasItem,(int Count, long Bytes)>? hudSamples;
 
-    private void CheckHud(int frames, int steps, int meshes)
+    private void CheckHud(int frames, int steps, int meshes, int terrainChanges)
     {
         var samples = hudSamples!;
         hudSamples = null;
@@ -79,11 +79,13 @@ public partial class Main
         foreach (var (name,layer) in layers)
         {
             var (count,bytes) = samples.GetValueOrDefault(layer);
-            GD.Print($"HUD {name} · {count} Aufrufe · {bytes} B in {frames} Bildern");
+            string calls=count==1 ? "Aufruf" : "Aufrufe";
+            GD.Print($"HUD {name} · {count} {calls} · {bytes} B in {frames} Bildern");
         }
         GD.Print($"HUD Sichtnetz · {meshes} Neuzeichnungen");
+        GD.Print($"HUD Minikarte · Schritte mit Geländeänderung {terrainChanges}");
         int Count(CanvasItem layer) => samples.GetValueOrDefault(layer).Count;
-        if (Count(miniBase)!=0 || meshes!=0 || Count(header)==0 || Count(header)>steps ||
+        if (Count(miniBase)!=terrainChanges || meshes!=0 || Count(header)==0 || Count(header)>steps ||
             Count(groups)==0 || Count(groups)>steps || Count(orders)>steps || Count(cards)>steps ||
             Count(markers)<=steps || Count(effects)<=steps)
             throw new Exception("Unerwartete Neuzeichnungen im Fronttest");
@@ -270,7 +272,8 @@ public partial class Main
         double gpu = 0, renderCpu = 0;
         double fieldGpu = 0, fieldCpu = 0;
         Rect2I crop = fieldRect;
-        int meshes = 0;
+        int meshes = 0, terrainChanges = 0;
+        var previousGround=view;
         if (checkHud)
         {
             hudSamples = new(13);
@@ -338,6 +341,14 @@ public partial class Main
             if (trace!=null) trace[lead+i]=Sample(frames[i],rootCpu+childCpu,rootGpu+childGpu);
             canvasProbe?.Sample(viewport);
             if (tick==view.Tick) continue;
+            // In Verdun even a stationary camera can see a new trench exit.
+            // Count steps with damage independently of the HUD's redraw requests.
+            if (checkHud && Location.IsVerdun)
+            {
+                if (!previousGround.Breaches.SetEquals(view.Breaches) ||
+                    !previousGround.ShellCraters.SetEquals(view.ShellCraters)) terrainChanges++;
+                previousGround=view;
+            }
             steps.Add(frames[i]);
             tick = view.Tick;
             peakBlasts=Math.Max(peakBlasts,view.Explosions.Count);
@@ -366,7 +377,7 @@ public partial class Main
             throw new Exception("Belastungsprobe ohne laufendes Gefecht");
         if (fixedClock && (tick-start!=repetitions*8*Battle.TicksPerSecond || steps.Count!=tick-start))
             throw new Exception($"Simulationstakt weicht ab. {tick-start} Schritte in {steps.Count} Bildern");
-        if (checkHud) CheckHud(frames.Length,steps.Count,meshes);
+        if (checkHud) CheckHud(frames.Length,steps.Count,meshes,terrainChanges);
         if (gpu<=0 || renderCpu<=0 || cpu<=0)
             throw new Exception($"Unvollständige Zeitmessung CPU {cpu}, Rendering {renderCpu}, GPU {gpu}");
         calls=Policy.Evaluations-calls;

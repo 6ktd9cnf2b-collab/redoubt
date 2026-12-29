@@ -186,7 +186,7 @@ public partial class Main
         }
         music.Mix(Sounds,Stopped,(.30f+.70f*tension)*(1-.55f*speechDip));
         if (Stopped || view.Tick<heardUntil) return;
-        var alerted=view.Own.Where(p=>p.WarningUntil>view.Tick && !p.Underground(view.Tick))
+        var alerted=view.Own.Where(view.ArtilleryWarning)
             .MinBy(p=>DistanceToFocus(p.Cell));
         if (alerted!=null)
         {

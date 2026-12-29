@@ -8,9 +8,10 @@ public partial class Main
     private const float FrontWidth=382;
     private int sectorIndex=2;
     private string supplyNote="";
-    private float PanelTop => (Size.Y-608)*.5f;
+    private static readonly Color PlannedInk=new("93efaa");
+    private float PanelTop => (Size.Y-629)*.5f;
     private Rect2 SectorRow(int i) => new(Size.X-FrontWidth,PanelTop+i*59,360,56);
-    private Rect2 FrontButton(int i) => new(Size.X-FrontWidth+i%2*182,PanelTop+529+i/2*40,178,36);
+    private Rect2 FrontButton(int i) => new(Size.X-FrontWidth+i%2*182,PanelTop+550+i/2*40,178,36);
     private Vector2 SectorMarker(int zone,Vector2 at) =>
         Location.IsVerdun ? at+Vector2.Right*(zone is 0 or 1 or 4 ? -42 : 42) : at-Vector2.Down*34;
 
@@ -52,7 +53,8 @@ public partial class Main
             if (i==1 && Practice) supplyNote="Freie Übung ohne Ersatzwellen";
             else if (i==1 && !cancel && view.VerdunStatus?.Reserves==0) supplyNote="Reserve erschöpft";
             else if (i==1 && !cancel && group==null) supplyNote="Zuerst einen Zug auswählen";
-            else if (i==2 && sectorIndex>=4) supplyNote="Depot nur in den Abschnitten A–D";
+            else if (i==2 && !view.FrontReport.Sectors[sectorIndex].CanSupplyBattery)
+                supplyNote=session.SupplyError(view.FrontReport.Sectors[sectorIndex],PlayerAction.SupportSector)!;
             else
             {
                 var command=i switch
@@ -79,11 +81,20 @@ public partial class Main
         return false;
     }
 
+    private (Sector Current,SupplyRoute? Planned) SupplyComparison(FrontReport report)
+    {
+        var sector=report.Sectors[sectorIndex];
+        var depot=session.PlannedDepot(report);
+        if (depot?.Zone==sectorIndex) return (report.Line,depot);
+        return (sector,session.PlannedRoute(sector) ?? depot);
+    }
+
     private void DrawFrontPanel(FrontReport report)
     {
         var status=view.VerdunStatus!;
         string Seconds(int tick) => $"{Math.Max(0,(tick-view.Tick+Battle.TicksPerSecond-1)/Battle.TicksPerSecond)} s";
-        string PathOf(Sector s) => string.Join(" → ",s.Route.Via.Select(i=>Letter(i)));
+        static string PathOf(Approach route) => string.Join(" → ",route.Via.Select(Letter));
+        static string WithDelay(Approach route,int delay) => $"{PathOf(route)}   ·   +{delay/Battle.TicksPerSecond} s";
         foreach (var s in report.Sectors)
         {
             int i=s.Zone;
@@ -119,11 +130,24 @@ public partial class Main
             view.Own.Count(p=>p.Kind.Captures())>=48 ? "Linie voll" : Seconds(status.NextWave);
         Row(Practice ? "Keine Ersatzwellen" : $"Ersatz {wave}"+(report.Dispatch is int d ? $"   ·   Ablösung {Letter(d)}" : ""),1,Ivory);
         string due=report.Arrival is int tick ? Seconds(tick) : "wartet";
-        Row($"Munition {view.Ammunition}/{Battle.MaxAmmunition}   ·   {PathOf(report.Line)}   ·   {due}",2,Brass);
-        string route=session.RouteSwitched(line) ? "Wechsel geplant" : line.Alternative ? "Umleitung frei" : "kein Umweg";
-        Row($"Weg {PathOf(line)}   ·   +{line.Delay/Battle.TicksPerSecond} s   ·   {route}",3,Ivory);
+        var (current,planned)=SupplyComparison(report);
+        var depot=session.PlannedDepot(report);
+        string destination=planned!=depot && depot is {} next ? $"   ·   Plan {Letter(next.Zone)}" : "";
+        Row($"Munition {view.Ammunition}/{Battle.MaxAmmunition}   ·   {PathOf(report.Line.Route)}   ·   {due}{destination}",2,Brass);
+        if (planned is {} change && (current==report.Line || change.Zone==sectorIndex))
+        {
+            string blocked=current.Open ? "" : "   ·   gesperrt";
+            Row($"Jetzt   {WithDelay(current.Route,current.Delay)}{blocked}",3,current.Open ? Brass : Enemy);
+            Row($"{(depot==change ? "Depot geplant" : "Weg geplant")}   {WithDelay(change.Path,change.Delay)}",4,PlannedInk);
+        }
+        else
+        {
+            string route=line.Alternative ? "Umleitung frei" : "kein Umweg";
+            Row($"Weg {WithDelay(line.Route,line.Delay)}   ·   {route}",3,Ivory);
+            if (depot is {} pending) Row($"Depot geplant   {WithDelay(pending.Path,pending.Delay)}",4,PlannedInk);
+        }
         Row(supplyNote!="" ? supplyNote : line.Damage!=null ?
-            $"Besatzung {line.Guard}   ·   Werksschutz +{line.Protection} %" : "Depot in A–D wählbar",4,Muted);
+            $"Besatzung {line.Guard}   ·   Werksschutz +{line.Protection} %" : "Depot in A–D wählbar",5,Muted);
         var selected=Battle.SelectedPlatoon(view,session.Selection);
         string[] labels=[NearbyPlatoon() is Platoon g ? $"Zug {g.Number} wählen" : "Kein Zug",
             report.Dispatch!=null || report.Relief!=null ? "Ablösung stoppen" :

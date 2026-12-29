@@ -838,7 +838,7 @@ public partial class Lobby
     private void RestartGame()
     {
         var active=game!;
-        bool confirm=!active.Practice && active.Exercise==null && !active.Current.Ended;
+        bool confirm=!active.Current.Ended && (active.Current.DraftCount>0 || !active.Practice && active.Exercise==null);
         Press(Key.R);
         Require(active.ConfirmingRestart==confirm,"Neustartabfrage im richtigen Modus");
         if (!confirm) return;
@@ -930,6 +930,22 @@ public partial class Lobby
         RestartGame();
     }
 
+    private static void StopAttack(Session match)
+    {
+        var opponent=match.Match.Observe(match.Computer);
+        match.Match.Command(match.Computer,opponent.Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id),null);
+    }
+
+    // Keep an unrelated attack out of long waits for supplies or shelling.
+    // The final step refreshes the UI. Full matches always run both sides.
+    private static void AdvanceWithoutAttack(Main active,int seconds)
+    {
+        var match=active.Current;
+        StopAttack(match);
+        for (int i=1;i<seconds*Battle.TicksPerSecond;i++) match.Match.Advance();
+        active._Process(Session.StepSeconds);
+    }
+
     private async Task CheckAmmunition(Main active,bool capture)
     {
         var match=active.Current;
@@ -938,8 +954,7 @@ public partial class Lobby
         await Drawn();
         Require(active.ArtilleryStatus?.Contains("Munition für ca.")==true,"Reichdauer in der Befehlsleiste");
         // Isolate resupply from the opponent's next attack on the gun.
-        var opponent=match.Match.Observe(match.Computer);
-        match.Match.Command(match.Computer,opponent.Own.Where(p=>p.Kind.GroundTroop()).Select(p=>p.Id),null);
+        StopAttack(match);
         for (int i=0;i<3*Battle.DeliveryTicks && match.View.HasAmmunition(gun);i++)
             match.Match.Advance();
         active._Process(Session.StepSeconds);
@@ -1285,7 +1300,7 @@ public partial class Lobby
                 active._Process((1+Battle.WarningTicks)*Session.StepSeconds);
                 if (match.View.Houses[house] >= original)
                     throw new Exception($"Haus nicht getroffen {house}");
-                active._Process(15);
+                AdvanceWithoutAttack(active,15);
                 if (match.View.Houses[house] != 0 || !match.View.Cover(house) || !match.View.Board.Open(house))
                     throw new Exception("Dorfhaus nicht eingestürzt");
                 // This is a movement check. A direct march into an ongoing
@@ -1293,11 +1308,13 @@ public partial class Lobby
                 Click(active.BarrageStop.GetCenter());
                 active._Process(Battle.WarningTicks*Session.StepSeconds);
                 var troop = units.MinBy(u => u.Cell.Distance(house))!;
-                Click(active.Screen(troop.Cell));
+                Piece Marching() => match.View.Own.Single(p=>p.Id==troop.Id);
+                Click(active.Marker(Marching()));
+                Require(match.Selection.SetEquals([troop.Id]),"Trupp für den Marsch zur Ruine gewählt");
                 Click(active.Screen(house), MouseButton.Right);
+                Require(Marching().Target==house,"Marsch zur Ruine angenommen");
                 active._Process(11);
-                if (match.View.Own.Single(p => p.Id == troop.Id).Cell != house)
-                    throw new Exception($"Trupp erreicht Ruine nicht {player} {house} · {match.View.Own.Single(p=>p.Id==troop.Id)}");
+                Require(Marching().Cell==house,$"Marsch zur Ruine {player} · {Marching().Cell} statt {house}");
                 for (int i = 0; i < 10; i++)
                     active._Process(.1);
                 if (capture)
@@ -1431,9 +1448,14 @@ public partial class Lobby
             throw new Exception("Hauptquartier ohne Ruine");
         if (level == Difficulty.Leicht)
         {
-            Press(Key.Tab);
-            Press(Key.Tab);
-            Press(Key.Tab); // Skip the battle history to inspect the ruins.
+            Require(GetViewport().GuiGetFocusOwner() is Button { Text:"Neu starten" },
+                "Neustart im Ergebnis vorausgewählt");
+            foreach (string title in new[]{"Gleiche Lage","Zur Auswahl","Rückblick   F7","Schlachtfeld"})
+            {
+                Press(Key.Tab);
+                Require(GetViewport().GuiGetFocusOwner() is Button focused && focused.Text==title,
+                    "Tastaturfokus im Ergebnis · "+title);
+            }
             Press(Key.Enter);
             await Frame();
             active._Process(1.6);

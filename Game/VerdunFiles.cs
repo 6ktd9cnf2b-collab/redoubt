@@ -52,9 +52,14 @@ internal static class VerdunFiles
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return "Datei nicht lesbar"; }
     }
 
-    internal static void Write(int index,byte[] content,bool overwrite)
+    internal static void Write(int index,byte[] content,bool overwrite) =>
+        AtomicFile.Write(PathFor(index),content,overwrite);
+}
+
+internal static class AtomicFile
+{
+    internal static void Write(string path,byte[] content,bool overwrite)
     {
-        string path=PathFor(index);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         string temp=path+"."+Guid.NewGuid()+".tmp";
         try
@@ -166,7 +171,7 @@ public partial class Main
 
     private void SaveChoices()
     {
-        if (!CanSave || fileDialog!=null || ConfirmingRestart || SoundOpen || PlannerOpen || AutonomyOpen) return;
+        if (!CanSave || fileDialog!=null || ConfirmationOpen || SoundOpen || PlannerOpen || AutonomyOpen) return;
         var dialog=new AcceptDialog { Title="Verdun speichern",OkButtonText="Abbrechen" };
         string[] labels=[VerdunFiles.Description(0,out _),VerdunFiles.Description(1,out _)];
         dialog.DialogText=$"Platz 1     {labels[0]}\nPlatz 2     {labels[1]}\n\nAutomatisch alle 15 Spielminuten auf einem eigenen Platz.";
@@ -189,13 +194,17 @@ public partial class Main
     internal void ConfirmLeave(Action leave)
     {
         if (fileDialog!=null) return;
-        if (!CanSave || briefing || lastSave!=null && lastSave.AsSpan().SequenceEqual(session.SaveVerdun(Viewpoint,lastSavedAt)))
+        bool warn=CanSave ? !briefing && (lastSave==null ||
+            !lastSave.AsSpan().SequenceEqual(session.SaveVerdun(Viewpoint,lastSavedAt))) : session.DraftCount>0;
+        if (!warn)
         {
             leave();
             return;
         }
-        var dialog=new ConfirmationDialog { Title="Verdun verlassen?",OkButtonText="Verlassen",CancelButtonText="Zurück",
-            DialogText="Ungesicherte Änderungen gehen verloren. Mit F5 kannst du vorher speichern." };
+        var dialog=new ConfirmationDialog { Title=CanSave ? "Verdun verlassen?" : "Gefecht verlassen?",
+            OkButtonText="Verlassen",CancelButtonText="Zurück",DialogText=CanSave ?
+                "Ungesicherte Änderungen gehen verloren. Mit F5 kannst du vorher speichern." :
+                "Dein Plan wird verworfen und das Gefecht endet." };
         dialog.Confirmed+=leave;
         OpenFileDialog(dialog);
         dialog.GetCancelButton().GrabFocus();

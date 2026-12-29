@@ -81,11 +81,11 @@ public partial class Lobby
         }
         await Frame();
         var end = match.View;
-        // With the fixed player queue and seed 1916, Blue now holds Pozières on Leicht.
-        bool playerWins=recruit && !(map.IsPozieres && player==Side.Gold);
+        // With seed 1916 the two trained platoons win on either side.
         if (!end.Finished || Math.Max(end.Score,end.RivalScore)<Battle.VictoryScore ||
             end.Own.Concat(end.Contacts).Count(p=>p.Kind==Kind.HQ && p.Health==p.Stats.Health)!=2 ||
-            end.Outcome!=(playerWins ? "Sieg" : "Niederlage") ||
+            end.Outcome!=(recruit ? "Sieg" : "Niederlage") ||
+            (end.Score>end.RivalScore)!=recruit ||
             !recruit && (end.Own.Any(p=>p.Kind!=Kind.HQ && !p.Kind.GroundTroop()) || end.Training.Count>0))
             throw new Exception($"Fehler im Punktespiel {map.Name} {player} {level} {end.Score}/{end.RivalScore}");
         GD.Print($"GRABENHERRSCHAFT {map.Name} {player} {level} {end.Outcome} {end.Score}/{end.RivalScore}");

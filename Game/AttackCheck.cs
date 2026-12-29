@@ -9,7 +9,7 @@ using Side = Redoubt.Side;
 public partial class Main
 {
     internal Rect2 AttackStatus(int zone) => ObjectiveLabel(MapBadge(zone),ZoneStatus(zone));
-    internal (Cell Goal,int Delay,int Entry,bool Slow) AttackSettings => (attackTarget,startDelay,agendaIndex,slowLine);
+    internal (Cell Goal,int Delay,int Entry,bool Slow,bool Open) AttackSettings => (attackTarget,startDelay,agendaIndex,slowLine,attackOpen);
 
     internal void CheckFireMarkers(int line,int leader,bool shown)
     {
@@ -188,6 +188,14 @@ public partial class Lobby
                 CheckLabels();
                 Tap(55,266);
                 Tap(307,388);
+                Press(Key.F7);
+                string cease=s.History.Moments[active.HistoryIndex].Event;
+                Require(cease.StartsWith("Planwechsel · Alle Geschütze · Feuerstopp") && !cease.EndsWith(" · Feuer"),
+                    "Feuerstopp nach Auswahlwechsel im Rückblick");
+                Require(active.HistoryLabel(cease)=="Alle Geschütze · Feuerstopp …",
+                    "Feuerstopp vollständig in der Ereignisliste");
+                await Picture("Feuerstopp-F7");
+                Press(Key.F7);
                 Press(Key.F6);
                 CheckShell();
                 Require(s.Match.ActiveBarrage(army)==null,"Feuerstopp übernommen");
@@ -203,6 +211,44 @@ public partial class Lobby
                 AdvanceTo(1061);
                 Require(s.Opportunity(s.View)?.Contains("reicht nicht mehr")==true,"Haltefrist");
                 await Picture("Frist");
+                AdvanceTo(1200);
+                Require(s.Ended && journal.Attack is { Won:false } timeout && timeout.FirstCaptureB(army)==(true,null),
+                    "Zeitablauf ohne Einnahme von B");
+                void PlanRoute(bool hollow)
+                {
+                    Tap(47,hollow ? 188 : 155);
+                    Tap(309,110);
+                    Tap(55,266);
+                    Tap(62,55);
+                    Tap(309,110);
+                    Tap(53,155);
+                    Require(s.Agenda is [{Number:1,Due:0},{Rolling:true,Due:20},{Number:2,Due:40}] &&
+                        s.Agenda[0].Sheltered==hollow,"Drei Zeitaufträge für den Wegvergleich");
+                }
+                async Task<int?> CompleteAttack(bool captureFire)
+                {
+                    Tap(307,388);
+                    Require(!s.Planning && !s.Match.Paused,"Plan starten");
+                    int? first=null;
+                    for (int i=0;i<1201 && !s.Ended;i++)
+                    {
+                        active._Process(Session.StepSeconds);
+                        if (s.View.Control[1]==army) first??=s.Match.Tick;
+                        if (captureFire && i==32) await Picture("Feuer");
+                    }
+                    Require(s.Ended && s.Match.Journal!.Report!=null && File.Exists(JournalPath),"Einsatz abgeschlossen");
+                    return first;
+                }
+                // Change only the first platoon's route between the two runs.
+                active.ResetSerreTest();
+                Press(Key.Enter);
+                PlanRoute(false);
+                int? directB=await CompleteAttack(false);
+                var previous=journal.Attack!;
+                Press(Key.F7);
+                Require(s.Ended && directB!=null && previous.FirstCaptureB(army)==(true,directB) &&
+                    active.HistoryComparison?.Contains("B nicht eingenommen")==true,"Direkter Weg nach Zeitablauf");
+                Press(Key.F7);
                 active.ResetSerreTest();
                 Press(Key.Enter);
                 var behind=s.View.Board.Cells().Select(active.Screen).First(p=>
@@ -227,13 +273,7 @@ public partial class Lobby
                 Require(active.PointerOrder!=null,"F6 beendet die vorherige Zielwahl");
                 await Picture("Plan");
                 CheckLabels();
-                Tap(47,188);
-                Tap(309,110);
-                Tap(55,266);
-                Tap(62,55);
-                Tap(309,110);
-                Tap(53,155);
-                Require(s.Agenda is [{Sheltered:true},{Rolling:true},{Number:2}],"Drei Zeitaufträge");
+                PlanRoute(true);
                 var planned=s.Agenda.ToArray();
                 var settings=active.AttackSettings;
                 Press(Key.F6);
@@ -245,6 +285,36 @@ public partial class Lobby
                     "F6 behält Ziel, Startzeit, Reihenfolge und Empfänger");
                 await Picture("Befehle");
                 CheckLabels();
+                var selection=s.Selection.ToArray();
+                Click(active.PlanControl(2));
+                Require(active.ConfirmingDiscard && s.Match.Paused,"Bestätigung bei Verwerfen per Klick");
+                await Picture("Verwerfen");
+                bool left=false;
+                active.ConfirmLeave(()=>left=true);
+                Require(!left,"Fenster schließen schützt den Entwurf");
+                var exit=active.GetChildren().OfType<ConfirmationDialog>().Single(d=>d.Visible);
+                exit.GetCancelButton().EmitSignal(BaseButton.SignalName.Pressed);
+                await Frame();
+                Require(!left && active.ConfirmingDiscard && s.Agenda.SequenceEqual(planned),
+                    "Abgebrochenes Schließen erhält die vorherige Rückfrage und den Entwurf");
+                Click(active.ConfirmationButton(0).GetCenter());
+                Require(!active.ConfirmingDiscard && active.AttackSettings==settings && s.Agenda.SequenceEqual(planned),
+                    "Abbrechen erhält den geöffneten Plan");
+                Press(Key.Escape);
+                Require(!active.AttackSettings.Open && s.Selection.SetEquals(selection) && s.Agenda.SequenceEqual(planned),
+                    "Esc schließt zunächst nur F6");
+                Press(Key.Escape);
+                Require(s.Selection.Count==0 && !active.ConfirmingDiscard && s.Planning,"Esc hebt die Auswahl auf");
+                foreach (var key in new[]{Key.Enter,Key.Escape})
+                {
+                    Press(Key.Escape);
+                    Require(active.ConfirmingDiscard && s.Match.Paused,"Entwurf vor dem Verwerfen schützen");
+                    Press(key);
+                    Require(!active.ConfirmingDiscard && s.Planning && s.Match.Paused && s.Agenda.SequenceEqual(planned),
+                        "Eingabe oder Esc erhält alle Zeitaufträge");
+                }
+                Press(Key.F6);
+                Require(active.AttackSettings==settings && s.Agenda.SequenceEqual(planned),"Entwurf nach Abbruch wieder öffnen");
                 Tap(309,110);
                 Tap(55,389);
                 Require(s.Agenda is [{Rolling:true},{Number:2},{Number:1}],"Zug 1 nach hinten verschieben");
@@ -253,19 +323,21 @@ public partial class Lobby
                 Click(active.PlanControl(1));
                 Click(active.PlanControl(1));
                 Require(s.Agenda is [{Number:1,Due:0},{Rolling:true},{Number:2}],"Zeitänderungen zurücknehmen");
-                Tap(307,388);
-                Require(!s.Planning && !s.Match.Paused,"Plan starten");
-                for (int i=0;i<1201 && !s.Ended;i++)
-                {
-                    active._Process(Session.StepSeconds);
-                    if (i==32) await Picture("Feuer");
-                }
-                Require(s.Ended && s.Match.Journal!.Report!=null && File.Exists(JournalPath),"Einsatz abgeschlossen");
+                int? firstB=await CompleteAttack(true);
                 string saved=File.ReadAllText(JournalPath);
                 Require(SerreJournal.Decode(saved)?.Attack?.Moments.Length>0,"Zugbuch");
                 await Frame();
                 await Picture("Ende");
                 Press(Key.F7);
+                bool Shows(string line,JournalReport report) => line.Contains($"{report.Lost} gefallen") &&
+                    line.Contains($"{report.ReadyCount} einsatzbereit") &&
+                    line.Contains(report.NeedsRelief ? "Wache für 12 s" : "Zug sofort") &&
+                    active.Fonts.Interface.GetStringSize(line,fontSize:15).X<=932;
+                Require(active.HistoryComparison?.Split('\n') is [var current,var old] &&
+                    firstB is {} acquired && current.Contains($"B erstmals nach {LessonRecords.Time(acquired)}") &&
+                    directB is {} direct && old.Contains($"B erstmals nach {LessonRecords.Time(direct)}") &&
+                    Shows(current,journal.Attack!) && Shows(old,previous),
+                    $"Serre · {army} · {size} · {active.HistoryComparison}");
                 var capture=s.History.Moments.ToList().FindIndex(m=>m.Event.Contains("B erobert"));
                 if (capture>=0)
                     Click(active.HistoryBox.Position+new Vector2(24+562f*capture/(s.History.Moments.Count-1),380));

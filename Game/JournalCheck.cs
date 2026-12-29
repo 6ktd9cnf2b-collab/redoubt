@@ -99,7 +99,11 @@ public partial class Lobby
                 int end=game.HistoryIndex;
                 Require(end>0 && game.HistoryComparison is {} result && result.Contains("Vorher")!=withdraw &&
                     (withdraw || result.Contains("Jetzt   Erfüllt") && result.Contains("Vorher   Rückzug")) &&
-                    result.Contains($"{journal.Attack!.ReadyCount} einsatzbereit"),"Vergleich nur mit vorherigem Angriff");
+                    result.Contains($"{journal.Attack!.ReadyCount} einsatzbereit") &&
+                    result.Contains("B nicht eingenommen · Zug sofort") &&
+                    (withdraw || result.Contains($"B erstmals nach {LessonRecords.Time(game.Current.Match.Tick)} · Wache für 12 s")) &&
+                    result.Split('\n').All(row=>game.Fonts.Interface.GetStringSize(row,fontSize:15).X<=932),
+                    "Vergleich nur mit vorherigem Angriff · "+game.HistoryComparison);
                 Press(Key.Pageup);
                 Require(game.HistoryIndex<end,"Vorheriger Wendepunkt");
                 Click(game.JumpButton(true).GetCenter());

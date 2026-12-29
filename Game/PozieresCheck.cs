@@ -241,11 +241,13 @@ public partial class Main
             !PlayingAt(Sound.Warning,new(36,27)),"Vorwarnung Gegenseite");
         session.Selection.Clear();
         await Look(new(36,27),10,"Gegenseite");
+        Require(mapWarnings.Count==0,"Zufallsbeschuss auf der gegnerischen Minikarte");
         SwitchSide();
         Select(watch);
         Require(!view.Shots(0).Any() && view.Own.All(p=>p.WarningUntil==0) &&
             !PlayingAt(Sound.Warning,new(36,27)),"Vorwarnung");
         foreach (var zoom in new[]{2,10,0}) await Look(new(36,27),zoom,"Davor");
+        Require(mapWarnings.Count==0,"Zufallsbeschuss auf der eigenen Minikarte");
         Until(()=>view.Tick==80);
         Require(view.Crater(new(36,27)) && view.Explosions.Any(e=>e.Origin!=null),"Einschlag");
         Require(PlayingAt(Sound.Blast,new(36,27)),"Einschlag ohne Ton");

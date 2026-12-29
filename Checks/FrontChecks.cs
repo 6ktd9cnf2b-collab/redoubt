@@ -59,13 +59,41 @@ internal static class FrontChecks
         var legacy=new Session(()=>regular,side,Difficulty.Normal) { LegacySupplyDrafts=true };
         var gate=legacy.View.FrontReport!.Sectors.First(s=>s.Open && !s.Alternative);
         Require(legacy.BeginPlan() && legacy.Submit(new(PlayerAction.Divert,gate.Zone))==null &&
-            !legacy.RouteSwitched(gate),"Abgelehnte Umleitung eines alten Entwurfs überspringen");
+            !legacy.RouteSwitched(gate) && legacy.PlannedDepot(legacy.View.FrontReport!)==null,
+            "Abgelehnte Umleitung eines alten Entwurfs überspringen");
         legacy.FinishPlan(false);
+        var saved=new Session(()=>new Battle(Map,244),side,Difficulty.Normal);
+        var order=saved.View.FrontReport!.Line.Alternative ? new PlayerCommand(PlayerAction.Divert,2) :
+            new PlayerCommand(PlayerAction.SupportSector,3);
+        Require(saved.BeginPlan() && saved.Submit(order)==null,"Nachschub vor dem Speichern planen");
+        var expected=saved.PlannedDepot(saved.View.FrontReport!);
+        var loaded=Session.LoadVerdun(VerdunSaveChecks.Bytes(saved),out _);
+        Require(expected!=null && loaded.PlannedDepot(loaded.View.FrontReport!)==expected &&
+            loaded.View.FrontReport!.Line==saved.View.FrontReport!.Line,"Aktueller und geplanter Nachschub nach dem Laden");
+        loaded.FinishPlan(true);
+        Require(loaded.View.FrontReport!.Line.Route==expected?.Path &&
+            loaded.View.FrontReport!.Line.Delay==expected?.Delay,"Geladener Lieferweg wie geplant");
         var divert=new PlayerCommand(PlayerAction.Divert,2);
         var primary=Report().Line;
         Require(primary.Open && primary.Alternative && game.SupportSector(side,2,true)==null,"Beide Verbindungen");
         var bypass=Report().Line;
         Require(game.SupportSector(side,2,true)==null,"Hauptweg");
+        var plan=new SupplyRoute(bypass.Route,bypass.Delay);
+        Require(session.BeginPlan() && session.Submit(divert)==null &&
+            session.PlannedRoute(primary)==plan && session.PlannedDepot(Report())==plan &&
+            Report().Line.Route==primary.Route && Report().Line.Delay==primary.Delay,"Umweg nur im Entwurf");
+        Require(session.Submit(divert)==null && session.PlannedRoute(primary)==null &&
+            session.PlannedDepot(Report())==null,"Zweiter Wechsel stellt Hauptweg wieder her");
+        session.UndoDraft();
+        var depot=Report().Sectors[3];
+        Require(session.PlannedRoute(primary)==plan && session.Submit(new(PlayerAction.SupportSector,3))==null &&
+            session.PlannedDepot(Report())==new SupplyRoute(depot.Route,depot.Delay) &&
+            session.PlannedRoute(primary)==plan,"Anderes Depot ändert nicht den vorgemerkten Weg nach C");
+        session.UndoDraft();
+        Require(session.PlannedDepot(Report())==plan,"Depotwahl widerrufen");
+        session.UndoDraft();
+        Require(session.PlannedRoute(primary)==null && session.PlannedDepot(Report())==null,"Umweg widerrufen");
+        session.FinishPlan(false);
         Cell Road(Sector a,Sector b)=>a.Route.Trail.First(c=>Map.Terrain(c)=='p' && !b.Route.Trail.Contains(c));
         var first=Road(primary,bypass);
         var second=Road(bypass,primary);
@@ -78,9 +106,12 @@ internal static class FrontChecks
             session.Submit(divert)==null && session.SupplyError(Report().Line,PlayerAction.Relieve)==null &&
             session.Opportunity(session.View)?.Contains("Umleitung geplant")==true &&
             session.Submit(new(PlayerAction.SupportSector,2))==null &&
-            session.Submit(divert)=="Kein freier Alternativweg" && session.DraftCount==2,"Nur ein Weg frei");
+            session.Submit(divert)=="Kein freier Alternativweg" && session.DraftCount==2 &&
+            session.PlannedRoute(Report().Line)==plan && session.PlannedDepot(Report())==plan,"Nur ein Weg frei");
         session.FinishPlan(true);
-        Require(Report().Line.Detour && session.PlanFeedback==null,"Umleitung ausgeführt");
+        Require(Report().Line.Detour && session.PlanFeedback==null && Report().Line.Route==plan.Path &&
+            Report().Line.Delay==plan.Delay && session.PlannedRoute(Report().Line)==null &&
+            session.PlannedDepot(Report())==null,"Umleitung wie geplant ausgeführt");
         int arrival=Report().Arrival!.Value;
         Require(arrival==game.Tick+42,"Zehn Sekunden Umweg");
         game.ScheduleImpact(side.Other(),second,game.Tick+1);
@@ -89,12 +120,17 @@ internal static class FrontChecks
         string? hint=session.Opportunity(session.View);
         Require(hint!=null && hint.Contains("Beschuss") && hint.Contains("30 s") && !hint.Contains("umleiten") &&
             session.BeginPlan() && session.Submit(divert)=="Kein freier Alternativweg" &&
-            session.Submit(new(PlayerAction.SupportSector,2))=="Weg gesperrt" && session.DraftCount==0,
+            session.Submit(new(PlayerAction.SupportSector,2))=="Weg gesperrt" && session.DraftCount==0 &&
+            session.PlannedRoute(Report().Line)==null && session.PlannedDepot(Report())==null,
             "Beide Wege gesperrt · "+hint);
         session.FinishPlan(false);
         Advance(game,Battle.DeliveryTicks-1);
         Require(session.Opportunity(session.View)?.Contains("umleiten")==true,"Hauptweg anbieten");
         Require(Report().Arrival==null && Report().Line.Alternative,"Nur Hauptweg wieder frei");
+        Require(session.BeginPlan() && session.Submit(divert)==null &&
+            session.PlannedRoute(Report().Line)==new SupplyRoute(primary.Route,primary.Delay),"Rückweg zum Hauptweg");
+        session.FinishPlan(false);
+        Require(session.PlannedRoute(Report().Line)==null && Report().Line.Detour,"Rückweg verworfen");
         game.Advance();
         Require(Report().Arrival==game.Tick+Battle.DeliveryTicks+40,"Genau eine Nachlieferung");
         int sent=game.Tick;
@@ -104,6 +140,12 @@ internal static class FrontChecks
         game.Advance();
         Require(Report().Sectors[root] is {Damage:Condition.Ruin,Protection:0} &&
             Report().Line.Open && Report().Arrival==sent+Battle.DeliveryTicks+40,"Ruinenweg");
+        Require(session.BeginPlan() && session.Submit(divert)==null &&
+            session.PlannedRoute(Report().Line)?.Delay==(side==Side.Blue ? 80 : 40),
+            "Nur der blaue Umweg führt ebenfalls durch die Ruine");
+        var ruined=session.PlannedRoute(Report().Line);
+        session.FinishPlan(true);
+        Require(ruined==new SupplyRoute(Report().Line.Route,Report().Line.Delay),"Ruinenzuschlag wie geplant");
     }
 
     private static void Battery(Side side)

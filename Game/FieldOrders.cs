@@ -170,7 +170,8 @@ public partial class Main
             {
                 if (i==0) appendDraft=!appendDraft;
                 else if (i==1) session.UndoDraft();
-                else EndPlan(i==3);
+                else if (i==2) RequestDiscard();
+                else EndPlan(true);
                 hud.QueueRedraw();
                 return;
             }
