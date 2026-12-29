@@ -569,6 +569,26 @@ public partial class Main
         return consumed;
     }
 
+    private string OrderHint(OrderButton order,bool platoon)
+    {
+        if ((!Location.IsWinter && !Location.IsNimy) || order.Scope==UnitScope.Artillery) return order.Hint;
+        return order switch
+        {
+            { Action:Management.Disband } when Location.IsNimy => "Alle Trupps dieses Zugs freigeben.",
+            { Key:Key.X } when Location.IsNimy => "Automatisch im Hinterhalt. Mit Bajonett verfehlen 10 % der Gewehrschüsse.",
+            { Helper:Kind.Pioneer } when Location.IsNimy => "Beschädigtes eigenes MG-Nest wählen. Auch direkt per Rechtsklick.",
+            { Kind:OrderKind.Retreat } when ColumnButtons && Location.IsNimy =>
+                "Markierte R ziehen nach Mons. Die übrigen Trupps ziehen sich zum HQ zurück.",
+            { Kind:OrderKind.Capture } when Location.IsNimy => "A, B, C oder D wählen. Sechs Sekunden ohne Gegner sichern das Ziel.",
+            _ when platoon => order.Hint,
+            { Kind:OrderKind.Hold } => "Hier verteidigen. J gibt die Stellung frei.",
+            { Kind:OrderKind.Cover } => "Freie Deckung aufsuchen. Danach gilt wieder die gewählte F2-Stufe.",
+            { Kind:OrderKind.Retreat } => "Zurückziehen. Umschalt + T ruft alle Fußtrupps zurück.",
+            { Kind:OrderKind.Stop } when Commands.Formations==0 => "Anhalten bis zur Freigabe mit J oder zum nächsten Befehl.",
+            _ => order.Hint
+        };
+    }
+
     private string? PanelHint()
     {
         if (session.Planning && PlanBar.HasPoint(cursor))
@@ -583,7 +603,7 @@ public partial class Main
             return session.Planning ? SideLocked : "F3   Seite wechseln   ·   H zum eigenen HQ";
         if (AutonomyButton.HasPoint(cursor))
             return "F2   Autonomie für die Auswahl oder als Vorgabe ändern   ·   J   Fortsetzen oder freigeben";
-        if (NimyRoster && !folded)
+        if (Location.IsNimy && !folded)
             for (int i=0;i<NimyGroups.Length;i++)
                 if (RosterButton(i).HasPoint(cursor) && view.Own.Any(p=>p.Kind==NimyGroups[i]))
                     return $"{Location.Info(NimyGroups[i]).Name}   ·   Alle wählen   ·   Umschalt ändert die Auswahl";
@@ -644,11 +664,13 @@ public partial class Main
                     _ => "Ab vier freien Kampftrupps sichern zwei Gruppen abwechselnd. Klick wechselt zu Geschlossen."
                 };
             }
-            if (CommandedPlatoon(order) is { } target)
+            var formation=CommandedPlatoon(order);
+            string hint=OrderHint(order,formation!=null);
+            if (formation is { } target)
             {
                 int others=AdditionalUnits(order);
                 string extra=others==0 ? "" : order.Kind==OrderKind.Retreat ? $" + {others} im Rückflug" : $" + {others} weitere";
-                return $"{target.Group.Number}. Zug · {target.Following} von {target.Total}{extra}   ·   {order.Hint}";
+                return $"{target.Group.Number}. Zug · {target.Following} von {target.Total}{extra}   ·   {hint}";
             }
             string scope=order switch
             {
@@ -657,18 +679,7 @@ public partial class Main
                 { Scope:UnitScope.Ground }=>"Bodentrupps", { Scope:UnitScope.Artillery }=>"Geschütze",
                 { Scope:UnitScope.Other }=>"MG / Flugzeuge", _=>"Auswahl"
             };
-            if (order.Action!=null || order.Key==Key.C) return order.Hint;
-            string hint=(Location.IsWinter || Location.IsNimy) && order.Scope!=UnitScope.Artillery ? order.Kind switch
-            {
-                OrderKind.Hold => "Hier verteidigen. J gibt die Stellung frei.",
-                OrderKind.Cover => "Freie Deckung aufsuchen. Danach gilt wieder die gewählte F2-Stufe.",
-                OrderKind.Retreat when ColumnButtons && Location.IsNimy =>
-                    "Markierte R ziehen nach Mons. Die übrigen Trupps ziehen sich zum HQ zurück.",
-                OrderKind.Capture when Location.IsNimy => "A, B, C oder D wählen. Sechs Sekunden ohne Gegner sichern das Ziel.",
-                OrderKind.Retreat => "Zurückziehen. Umschalt + T ruft alle Fußtrupps zurück.",
-                OrderKind.Stop when Commands.Formations==0 => "Anhalten bis zur Freigabe mit J oder zum nächsten Befehl.",
-                _ => order.Hint
-            } : order.Hint;
+            if (order.Action!=null || order.Key==Key.C) return hint;
             return $"{scope} ({Recipients(order)})   ·   {hint}";
         }
         foreach (var list in OrderMenus)

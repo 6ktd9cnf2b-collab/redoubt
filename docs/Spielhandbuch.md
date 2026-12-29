@@ -40,11 +40,12 @@ selben Schritt, endet die Partie unentschieden.
 
 ### Brückenherrschaft bei Nimy
 
-Wähle **Gefecht → Die Brücken von Nimy**. Die britischen und deutschen
-Einsatzgruppen starten wie in „Über den Kanal“. Alle vier Ziele sind
-neutral. Die Gefechtsstände bleiben geschützt. Es gibt kein Zeitlimit.
+Wähle **Gefecht → Die Brücken von Nimy**. Beide Seiten starten mit den
+[drei Zügen](#züge-am-kanal) und Pionieren aus „Über den Kanal“. Alle
+vier Ziele sind neutral. Die Gefechtsstände bleiben geschützt. Es gibt
+kein Zeitlimit.
 
-![Brückenherrschaft aus deutscher Sicht. Die Bahnbrücke B bringt einen Punkt pro Sekunde, A und C bringen gerade keine Punkte.](screenshots/nimy/gefecht.png)
+![Brückenherrschaft aus deutscher Sicht. Die drei Züge rücken zu A, B und C vor. Großbritannien hält alle drei Übergänge.](screenshots/nimy/gefecht.png)
 
 Sichere die Schleuse **A**, die Bahnbrücke **B** oder die Drehbrücke **C**.
 Jeder offene Übergang mit eigenem Brückenkopf bringt einen Punkt pro
@@ -52,7 +53,7 @@ Sekunde. Sobald der Gegner den Brückenkopf angreift und in die Zone
 einrückt, stoppt die Wertung dort. Die Dorfkreuzung **D** verbindet die
 Wege am Südufer und bringt selbst keine Punkte.
 
-Mit **F8** öffnest du die [Pionierbefehle](#kampagne-die-brücken-von-nimy).
+Mit **F8** öffnest du die [Pionierbefehle](#brückenköpfe-und-pioniere).
 Sperrst du die Drehbrücke, verliert der Gegner den direkten Weg
 ins Dorf. Du verzichtest damit auch auf mögliche Punkte bei C.
 
@@ -505,13 +506,44 @@ Anmarsch besser decken oder ihn früher ablösen kannst.
 ### Kampagne „Die Brücken von Nimy“
 
 Wähle **Kampagnen → Die Brücken von Nimy** und entscheide dich für
-Großbritannien am Südufer oder das Deutsche Reich am Nordufer. Beide
-Seiten haben feste Einsatzgruppen. Die Gefechtsstände bleiben geschützt.
+Großbritannien am Südufer oder das Deutsche Reich am Nordufer. Du führst
+drei Züge und erhältst keine Verstärkungen. Die Gefechtsstände bleiben
+geschützt.
 Ein Sieg öffnet die nächste Mission. Für jedes Kapitel zählt dein bestes
 Ergebnis mit bis zu drei Sternen. Das Spiel speichert die neun möglichen
 Sterne unabhängig von den anderen Kampagnen in `user://nimy-1914.cfg`.
 
-**Am Kanal.** A liegt hinter dem schmalen Steg der Schleuse 6, B am
+#### Züge am Kanal
+
+In der Kampagne, im freien Gefecht, in der Übung und im Duell wählst du
+die Züge wie an der Somme. Halte **Z** und drücke die Ziffer.
+
+| Taste | Zug zu Beginn |
+| --- | --- |
+| **Z + 1** | 1. Zug an der Schleuse A |
+| **Z + 2** | 2. Zug an der Bahnbrücke B |
+| **Z + 3** | 3. Zug an der Drehbrücke C |
+
+Klicke auf eine Zugzeile oder doppelt auf einen Trupp, um den ganzen
+Zug auszuwählen. Mit **Umschalt** erweiterst du die Auswahl.
+Im **Zugmenü** wechselst du mit **Taktik** zwischen **Flexibel**,
+**Auftragsorientiert**, **Überschlagend** und **Geschlossen**.
+Für [überschlagendes Vorgehen](#überschlagendes-vorgehen) braucht
+der Zug neben der Führung mindestens vier freie Kampftrupps.
+**S** hält den Zug an, **J** setzt seinen Auftrag fort.
+**Z** allein befiehlt die Einnahme des nächsten erreichbaren freien
+oder gegnerischen Ziels.
+
+[![Übung in Nimy. Links stehen die drei Züge. Im Zugmenü rechts ist für den 3. Zug die Taktik „Überschlagend“ gewählt.](screenshots/nimy/zugmenue.png)](screenshots/nimy/zugmenue.png)
+
+Pioniere starten außerhalb der Züge. Wähle einen Pionier aus und klicke
+bei gedrückter **Umschalttaste** mit der rechten Maustaste auf die Zeile
+des Zugs, dem du ihn unterstellen willst. Mit den Symbolen über den
+Zugzeilen wählst du alle Trupps eines Typs.
+
+#### Brückenköpfe und Pioniere
+
+A liegt hinter dem schmalen Steg der Schleuse 6, B am
 Bahndamm und C hinter der Drehbrücke. D ist die Kreuzung im Dorf.
 Ein Klick auf die Raute zeigt den Ort. Rechtsklick mit ausgewählten
 Bodentrupps gibt den Auftrag zur Einnahme. Bleibe sechs Sekunden allein
@@ -1011,10 +1043,11 @@ Mit den Pfeilen neben **Variante** oder **Aufstellung** änderst du die Auswahl.
 | La Boisselle und Longueval | Grundkarte mit Krater oder Dorf und Wald. |
 | Uschok-Pass | **Passangriff** mit Gebirgskanone, **Nachschub** mit drei unbewaffneten Lasttrupps oder **Rückzug** mit zwei erschöpften Trupps. |
 
-In **Nimy** kannst du die [Übergänge](#kampagne-die-brücken-von-nimy)
+In **Nimy** kannst du die [drei Züge](#züge-am-kanal) und die Übergänge
 ohne Computergegner, Punkte oder Zeitdruck erproben. Wähle mit **F8**
 einen Pionier, lege eine Ladung und wechsle mit **F3** die Seite, um sie
-zu entschärfen. Erteilte Aufträge laufen beim Seitenwechsel weiter.
+zu entschärfen. Beim Seitenwechsel behalten die Züge ihre Taktik und
+führen ihre Aufträge weiter aus.
 Auch bei der Rückzugsaufstellung bleiben die Trupps am Kartenrand
 steuerbar. Über **1 gegen 1** übernimmst du die Aufstellung ins Duell.
 

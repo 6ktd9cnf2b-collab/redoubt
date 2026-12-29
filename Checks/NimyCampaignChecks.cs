@@ -21,6 +21,7 @@ internal static class NimyCampaignChecks
         {
             var session=new Session(()=>m.Create(side,1914),side,Difficulty.Normal);
             var battle=session.Match;
+            NimyBattleChecks.StartingPlatoons(session.View);
             var run=battle.Campaign!;
             var blue=battle.Observe(Side.Blue);
             var gold=battle.Observe(Side.Gold);
@@ -141,7 +142,7 @@ internal static class NimyCampaignChecks
             if (objective<0 && view.Bridges[2].Open)
                 battle.Order(Side.Gold,east,OrderKind.Capture,objective=2);
             if (objective==2 && view.Control[2]==Side.Gold)
-                battle.Order(Side.Gold,east,OrderKind.Capture,objective=3);
+                battle.Order(Side.Gold,view.Members(3).Select(p=>p.Id),OrderKind.Capture,objective=3);
             BattlePlanner.Play(battle,Side.Blue,Difficulty.Leicht);
             battle.Advance();
         }
@@ -155,7 +156,12 @@ internal static class NimyCampaignChecks
         {
             var game=Retreat.Create(Side.Blue,1914);
             var run=game.Campaign!;
-            if (grouped) Check(game.Enlist(Side.Blue,run.ConvoyIds)==null,"Rückzügler zu einem Zug vereinen");
+            if (grouped)
+            {
+                foreach (var group in game.Observe(Side.Blue).Platoons)
+                    Check(game.Disband(Side.Blue,group.Number)==null,"Startzüge auflösen");
+                Check(game.Enlist(Side.Blue,run.ConvoyIds)==null,"Rückzügler zu einem Zug vereinen");
+            }
             game.Order(Side.Blue,run.ConvoyIds,OrderKind.Retreat);
             var column=game.Observe(Side.Blue).Own.Where(p=>run.ConvoyIds.Contains(p.Id));
             Check(column.All(p=>p.Target is Cell goal && Retreat.Exit!.Contains(goal)),"T führt alle vier R nach Mons");
@@ -189,6 +195,8 @@ internal static class NimyCampaignChecks
     {
         var battle=Retreat.Create(Side.Blue,1914);
         var run=battle.Campaign!;
+        foreach (var start in battle.Observe(Side.Blue).Platoons)
+            Check(battle.Disband(Side.Blue,start.Number)==null,"Startzüge auflösen");
         var troops=battle.Observe(Side.Blue).Own;
         var guard=troops.First(p=>p.Kind==Kind.Infantry && !run.ConvoyIds.Contains(p.Id) && p.Cell.X>=54);
         int[] near=troops.Where(p=>run.ConvoyIds.Contains(p.Id) && p.Cell.X>Nimy.LockX+10).Select(p=>p.Id).ToArray();

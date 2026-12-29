@@ -14,6 +14,7 @@ internal static class NimyBattleChecks
         {
             Points(side);
             PracticeOrders(side);
+            March(side);
             Restart(side);
         }
         Decisions();
@@ -88,12 +89,30 @@ internal static class NimyBattleChecks
         Check(game.Observe(Side.Blue) is { Outcome:"Unentschieden",BridgeElimination:true },"Beide ohne Bodentrupps");
     }
 
+    internal static void StartingPlatoons(BattleView view)
+    {
+        Check(view.Platoons.Select(g=>g.Number).SequenceEqual([1,2,3]) &&
+            view.Platoons.All(g=>g.Tactic==MarchTactic.Flexible && g.Order==null &&
+                g.Leader!=null && view.Members(g.Number).Any()),"Drei einsatzbereite Züge · "+view.Side);
+        foreach (var unit in view.Own)
+        {
+            int? number=unit.Kind!=Kind.Infantry ? null : unit.Cell.X<25 ? 1 : unit.Cell.X<49 ? 2 : 3;
+            Check(unit.PlatoonNumber==number,"Aufstellung von A bis C · "+unit.Cell);
+        }
+    }
+
     private static void PracticeOrders(Side side)
     {
         for (int i=0;i<=CampaignMission.NimyChapters.Count;i++)
         {
             var session=new Session(()=>Practice.Create(Nimy.Map,1914,i),side,Difficulty.Schwer);
             var start=session.View;
+            StartingPlatoons(start);
+            foreach (var tactic in Enum.GetValues<MarchTactic>())
+                Check(session.Submit(new(PlayerAction.Tactic,2,(int)tactic))==null &&
+                    session.View.Platoons[1].Tactic==tactic &&
+                    session.View.Platoons[0].Tactic==MarchTactic.Flexible,"Zugtaktik · "+tactic);
+            Check(session.Submit(new(PlayerAction.Tactic,4,(int)MarchTactic.Closed))!=null,"Nicht aufgestellter Zug");
             Check(start.Column==null && start.BridgeRate(side)==0,"Keine Abzugs- oder Siegbedingung");
             var crew=start.Own.First(p=>p.Kind==Kind.Pioneer);
             Check(session.Submit(new(PlayerAction.Bridge,(int)BridgeAction.Prepare,1,[crew.Id]))==null,
@@ -101,19 +120,43 @@ internal static class NimyBattleChecks
             session.Select([crew.Id],false);
             Check(session.SwitchSide() && session.Player==side.Other() && session.Selection.Count==0 &&
                 session.View.Bridges[1].Work==null,"Seitenwechsel verbirgt gegnerische Arbeit");
+            StartingPlatoons(session.View);
+            Check(session.Match.Observe(side).Platoons[1].Tactic==MarchTactic.Bounding,"F3 behält die Zugtaktik");
             Advance(session.Match,220*Second);
             Check(!session.Ended && session.View.Score==0 && session.View.RivalScore==0 &&
                 session.View.Bridges[1].Charge==side,"Keine Wertung oder Frist, Ladung bleibt erhalten");
             session.Restart();
+            StartingPlatoons(session.View);
             Check(session.Player==side && session.View.Mist==start.Mist &&
                 session.View.Bridges.SequenceEqual(start.Bridges),"Neustart der gewählten Aufstellung");
         }
+    }
+
+    private static void March(Side side)
+    {
+        var session=new Session(()=>Practice.Create(Nimy.Map,1914,3),side,Difficulty.Normal);
+        var start=session.View;
+        int[] third=[..start.Members(3).Select(p=>p.Id)];
+        int pioneer=start.Own.First(p=>p.Kind==Kind.Pioneer).Id;
+        Check(session.Submit(new(PlayerAction.Enlist,Units:[third[0],start.Members(1).First().Id,pioneer]))!=null &&
+            session.View.Own.Single(p=>p.Id==pioneer).PlatoonNumber==null,"Keine Zuordnung zu zwei Zügen");
+        Check(session.Submit(new(PlayerAction.Autonomy,1+(int)Autonomy.Independent))==null &&
+            session.Submit(new(PlayerAction.Tactic,3,(int)MarchTactic.Bounding))==null,"Eigenständig und überschlagend");
+        session.Order(third,OrderKind.Capture,1);
+        for (int i=0;i<15*Second && session.View.Platoons[2].Bound==null;i++) session.Step();
+        var group=session.View.Platoons[2];
+        Check(group is { Order.Task:Mission.Capture,Order.Zone:1,Bound.Moving.Length:>0,Bound.Covering.Length:>0 },
+            "Dritter Zug rückt mit Sicherung zur Bahnbrücke vor · "+side);
+        Check(session.Submit(new(PlayerAction.Tactic,3,(int)MarchTactic.Closed))==null &&
+            session.View.Platoons[2] is { Bound:null,Tactic:MarchTactic.Closed } next && next.Order==group.Order,
+            "Taktikwechsel im Marsch behält das Ziel");
     }
 
     private static void Restart(Side side)
     {
         var session=new Session(Nimy.Map,1914,side,Difficulty.Normal,default);
         var start=session.View;
+        StartingPlatoons(start);
         Check(session.CanRepeatBattle && session.Match.Campaign==null && session.Match.Rules==BattleRules.Regular &&
             start.BridgeBattle && !session.SwitchSide() && start.Control.All(c=>c==null),"Reguläres freies Gefecht");
         var enemyHq=Nimy.Map.Base(side.Other());
@@ -123,6 +166,7 @@ internal static class NimyBattleChecks
             session.Match.Observe(side).Own.All(p=>p.Target==null),"Geschützter Gefechtsstand am Kanal");
         for (int i=0;i<10*Second;i++) session.Step();
         session.Restart(1915);
+        StartingPlatoons(session.View);
         Check(session.Match.Seed==1915 && session.View is { BridgeBattle:true,Score:0,RivalScore:0,Tick:0 } &&
             session.View.Bridges.SequenceEqual(start.Bridges),"Neue Lage");
     }

@@ -4,6 +4,13 @@ public sealed partial class Battle
 {
     internal void NimyPlan(BattleView view,Difficulty level,bool delegated)
     {
+        // The computer assigns separate posts to guards, reserves and
+        // runners. Delegating free squads with F2 never breaks up a platoon.
+        if (!delegated && view.Tick==0 && view.Platoons.Length>0)
+        {
+            foreach (var group in view.Platoons) Disband(view.Side,group.Number);
+            view=Observe(view.Side);
+        }
         var mission=Campaign?.Mission;
         var chapter=mission?.Id;
         bool blue=view.Side==Side.Blue;

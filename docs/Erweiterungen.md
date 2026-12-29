@@ -1761,9 +1761,18 @@ Alle vier Aufstellungen lassen sich in der freien Übung ohne Wertung
 und mit Seitenwechsel erkunden. Feuerwalze, Grabenübungen und Zugbuch
 verwenden weiter ihren eigenen Katalog `FieldExercises.All`.
 
+[PrepareNimy](../Core/NimyCampaign.cs) ordnet auf beiden Seiten die
+Infanterie über `Enlist` dem nächsten Übergang zu. Alle Spielarten
+verwenden dieselben drei Zugnummern, die Zugauswahl und die Marschtaktiken
+der Somme. Pioniere bleiben frei. Nur der [Computergegner](../Core/NimyPlanner.cs)
+löst beim ersten Planen die eigenen Startzüge für seine Posten auf.
+F2 verändert die Zugzugehörigkeit nicht.
+
 Im [Netzwerk](Netzwerk.md) ist Nimy Ort 7 mit den Spielarten 7 bis 10.
-Angebote für den Kanal enthalten immer die Standardregeln. Die bisherigen
-Kennungen, Protokollversion 23 und Verdun-Spielstände bleiben unverändert.
+Angebote für den Kanal enthalten immer die Standardregeln und verwenden
+seit der geänderten Startaufstellung die Angebotsversion 24.
+Die übrigen Orte verwenden weiter Version 23. Kennungen, Befehlsformate
+und Verdun-Spielstände bleiben unverändert.
 
 - `dotnet run --project Checks -c Release -- --nimy` prüft Regeln,
   Befehle, beide Seiten, Zeitgrenzen und wiederholte Partien.
@@ -1774,7 +1783,7 @@ Kennungen, Protokollversion 23 und Verdun-Spielstände bleiben unverändert.
 - `dotnet run --project Checks -c Release -- --netzwerk` prüft auch
   Duelle mit Pionieraufträgen und das Ergebnis über eine lokale Verbindung.
   `godot --headless --path Game -- --netzwerktest --nimy` prüft im
-  Debug-Build Einladung, Beitritt und F8 von beiden Seiten.
+  Debug-Build Einladung, Beitritt, Zugauswahl, Taktikwechsel und F8 von beiden Seiten.
 - `godot --headless --path Game -- --nimytest` prüft Bedienung, Planung,
   Starts und Neustarts. `--gefechtstest` und `--startbildtest` prüfen
   zusätzlich Freischaltung, Kartenauswahl und Menübilder.

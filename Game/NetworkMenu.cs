@@ -161,7 +161,7 @@ public partial class Lobby
             details=$"{title}   ·   {map.Unit(player)}\n"+
                 (player==Redoubt.Side.Blue ? "Souville halten" : "Auf Souville vorstoßen")+
                 "   ·   2–3 Std. ohne Zeitlimit   ·   Keine Netzwerkspielstände";
-        return details+"\n"+(map.IsNimy ? "Feste Einsatzgruppen · F8 für Pionieraufträge · Ohne Kampagnensterne" : Summary(settings.Options));
+        return details+"\n"+(map.IsNimy ? "Drei Züge pro Seite · F8 für Pionieraufträge · Ohne Kampagnensterne" : Summary(settings.Options));
     }
 
     private void CloseNetwork()

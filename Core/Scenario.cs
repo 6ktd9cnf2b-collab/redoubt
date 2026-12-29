@@ -20,7 +20,7 @@ public sealed class Scenario
     public bool IsJournal { get; private init; }
     public bool IsSerre => Profile!=null && ReferenceEquals(Profile,Somme.Serre.Profile);
     public bool IsPozieres => ReferenceEquals(Profile,Relief.Pozieres);
-    public string? FixedRosterReason => IsNimy ? "Feste Einsatzgruppe am Kanal von Nimy" :
+    public string? FixedRosterReason => IsNimy ? "Keine Verstärkungen am Kanal von Nimy" :
         IsVerdun ? "Verstärkung kommt über die Forts" :
         IsJournal ? "Im Zugbuch ist die Einsatzgruppe vorgegeben" :
         IsWinter ? "Am Uschok-Pass sind Trupps und Gebäude fest vorgegeben" : null;
@@ -62,7 +62,7 @@ public sealed class Scenario
         Kind.Light when IsWinter => light with { Name="Gebirgskanone", Description="Zerlegbar   ·   Straße und Pfade", Range=12 },
         Kind.HQ when IsWinter => kind.Info() with { Description="Gefechtsstand   ·   feste Einsatzgruppe" },
         Kind.HQ when IsVerdun => kind.Info() with { Name="Gefechtsstand", Description="Geschützt   ·   Verstärkung über die Forts" },
-        Kind.HQ when IsNimy => kind.Info() with { Name="Gefechtsstand", Description="Geschützt   ·   Feste Einsatzgruppe" },
+        Kind.HQ when IsNimy => kind.Info() with { Name="Gefechtsstand", Description="Geschützt   ·   Keine Verstärkungen" },
         Kind.Pioneer when IsNimy => kind.Info() with { Description="Bedient, sprengt und repariert Brücken" },
         Kind.HQ when TrenchVictory => kind.Info() with { Description = "Unzerstörbare Basis   ·   Gräben bringen Siegpunkte" },
         Kind.Light => light,

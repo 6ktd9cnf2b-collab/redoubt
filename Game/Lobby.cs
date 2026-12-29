@@ -873,7 +873,7 @@ public partial class Lobby : Control
         Label(!book && Map.IsVerdun ? "Sieben Stellungen von Douaumont bis Souville" :
             duel ? "Im Netzwerk nutzen beide Seiten die klassische Zielwahl." :
             !book && Map.IsWinter ? "Die Trupps nutzen die klassische Zielwahl für das Gebirge." :
-            !book && Map.IsNimy ? "Feste Einsatzgruppe mit Infanterie und Pionieren am Kanal." :
+            !book && Map.IsNimy ? "Z + Ziffer wählt einen Zug. S hält ihn an, J setzt den Auftrag fort." :
             PolicyControls.Hint,682,686,14,paper);
         if (book) return;
         if (!campaign) Label(repeatIntro ? "Zwei Abschnitte   ·   Ohne Gegner" : "Geführt   ·   Ohne Computergegner",308,155,15,ink);

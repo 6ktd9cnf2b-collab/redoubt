@@ -148,7 +148,7 @@ public partial class Lobby
 
     private string PracticeDescription => Map.IsVerdun ?
         "Erkunde die sieben Stellungen. Wähle mit Tab die Wege für den Nachschub und wechsle mit F3 die Seite. Ohne Wertung und ohne Spielstände." :
-        Map.IsNimy ? "F8 für Pionieraufträge. Mit F3 wechselst du die Seite. Ohne Zeitlimit und Wertung." :
+        Map.IsNimy ? "Führe drei Züge pro Seite. Wähle im Zugmenü die Marschtaktik. F8 öffnet die Brückenleiste für Pioniere." :
         AttackSetup ?
         $"Zwei Züge und eine Batterie gegen den Computer ({difficulty}). Vergleiche Hang und Mulde, nimm B und halte den Graben 30 Sekunden." :
         ContestSetup ?

@@ -62,10 +62,11 @@ Spieler. Das ist keine Zwei-Faktor-Anmeldung an einem Benutzerkonto.
 
 ## Wie werden Entscheidungen verbindlich?
 
-[Version 23](../Core/Network/DuelSettings.cs) verwendet Little Endian.
-Beide Seiten brauchen dieselbe Version. Zugaufträge beziehen sich auf die
-vollständige Auswahl. Die Prüfsumme umfasst die dauerhafte Zugkennung,
-den aktuellen Bezugstrupp und den Zähler für neue Züge.
+Das [Protokoll](../Core/Network/DuelSettings.cs) verwendet Little Endian.
+Beide Seiten brauchen für den gewählten Ort dieselbe Angebotsversion.
+Zugaufträge beziehen sich auf die vollständige Auswahl. Die Prüfsumme
+umfasst die dauerhafte Zugkennung, den aktuellen Bezugstrupp und den
+Zähler für neue Züge.
 Taktische Pause und Befehlsfolgen bleiben dem lokalen Spiel vorbehalten. Ein
 neuer Zugauftrag löst den gemeinsamen Rückzug auch für die Trupps im
 Graben und im Bunker ab. Ab Version 11 halten Zugmitglieder nach einem
@@ -140,9 +141,15 @@ Frühere Ausgaben mit nur zwei Orten verwerfen die zusätzlichen Angebote.
 | 6 Verdun | 6 Zermürbung |
 | 7 Die Brücken von Nimy | 7 Brückenherrschaft, 8 Der erste Kontakt, 9 Über den Kanal, 10 Der Rückzug nach Mons |
 
-Die Kennungen für Nimy ergänzen das Angebot in Version 23. Nur Ausgaben
-mit dieser Erweiterung kennen Ort 7. Ältere Ausgaben können die bisherigen
-Orte weiter spielen. In Nimy bleiben die Kampagnensterne unverändert.
+In Nimy beginnen beide Seiten mit drei Zügen. Ältere Ausgaben starten
+mit ungebundener Infanterie und würden bereits beim ersten Schritt eine
+andere Prüfsumme berechnen. Deshalb trägt nur das Angebot für Ort 7
+die Version 24. Eine unpassende Aufstellung wird vor der Zustimmung
+abgelehnt. Die Verbindungsaufnahme und die Angebote für die übrigen
+sieben Orte bleiben bei Version 23. Zugbefehle einschließlich der
+Marschtaktiken verwenden dasselbe Format wie an der Somme.
+
+In Nimy bleiben die Kampagnensterne unverändert.
 Für die drei Missionen berechnen beide Rechner denselben Verlauf aus
 britischer Sicht, die Anzeige bezieht sich auf die eigene Seite.
 `Bridge` übermittelt die ausgewählten Einheiten, den Pionierauftrag und

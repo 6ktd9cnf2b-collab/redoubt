@@ -15,6 +15,10 @@ public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
     public MatchOptions Options { get; init; }
     internal const int Length=7;
     internal const byte Version=23;
+    // Only the Nimy opening changed. Reject a peer without starting
+    // platoons before consent, keeping the other seven sites compatible.
+    private const byte NimyVersion=24;
+    private byte OfferVersion => Practice.Maps[Location].IsNimy ? NimyVersion : Version;
     private static readonly ImmutableArray<DuelMode> headquarters=[DuelMode.Headquarters];
     private static readonly ImmutableArray<DuelMode> sections=[DuelMode.Headquarters,DuelMode.Trenches,DuelMode.Front];
     private static readonly ImmutableArray<DuelMode> winter=[DuelMode.PassAttack,DuelMode.Supply,DuelMode.Withdrawal];
@@ -63,12 +67,12 @@ public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
     internal byte[] Encode()
     {
         Validate();
-        return [Version,(byte)Location,(byte)Mode,(byte)Host,(byte)Options.Artillery,(byte)Options.Weather,Options.Flags];
+        return [OfferVersion,(byte)Location,(byte)Mode,(byte)Host,(byte)Options.Artillery,(byte)Options.Weather,Options.Flags];
     }
 
     internal static DuelSettings Decode(ReadOnlySpan<byte> data)
     {
-        if (data.Length!=Length || data[0]!=Version) throw new InvalidDataException();
+        if (data.Length!=Length) throw new InvalidDataException();
         byte flags=data[6];
         if (flags>7) throw new InvalidDataException();
         var settings=new DuelSettings(data[1],(DuelMode)data[2],(Side)data[3])
@@ -76,6 +80,7 @@ public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
             Options=new((Intensity)data[4],(Intensity)data[5],(flags&1)!=0,(flags&2)!=0,(flags&4)!=0)
         };
         settings.Validate();
+        if (data[0]!=settings.OfferVersion) throw new InvalidDataException();
         return settings;
     }
 }

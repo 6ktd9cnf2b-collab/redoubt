@@ -21,8 +21,12 @@ public sealed partial class Battle
     // Same units as the second chapter, but neither side owns any sites yet.
     internal static IEnumerable<Deployment> BridgeStarts() => CampaignMission.NimyChapters[1].NimyStarts();
 
-    public static Battle CreateNimyBattle(int seed,bool computer=true) =>
-        new(Nimy.Map,seed,BattleRules.Regular with { Computer=computer },BridgeStarts()) { UseOpenings=computer };
+    public static Battle CreateNimyBattle(int seed,bool computer=true)
+    {
+        var battle=new Battle(Nimy.Map,seed,BattleRules.Regular with { Computer=computer },BridgeStarts()) { UseOpenings=computer };
+        battle.PrepareNimy(null);
+        return battle;
+    }
 
     // A counterattack immediately interrupts scoring. The road junction
     // remains a capture target, but has no corresponding crossing.

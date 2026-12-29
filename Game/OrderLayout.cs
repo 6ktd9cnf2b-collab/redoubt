@@ -177,8 +177,8 @@ public partial class Main
         }
         if (current.Units.Length==0)
         {
-            string hint=Location.IsNimy && session.Selection.Count==0 ? "Trupps wählen   ·   F8 öffnet die Brückenleiste" :
-                Location.IsNimy && SelectedBuilding is {Kind:Kind.HQ} ? "Gefechtsstand   ·   Feste Einsatzgruppe am Kanal" :
+            string hint=Location.IsNimy && session.Selection.Count==0 ? "Z + Ziffer wählt einen Zug   ·   F8 öffnet die Brückenleiste" :
+                Location.IsNimy && SelectedBuilding is {Kind:Kind.HQ} ? "Gefechtsstand   ·   Keine Verstärkungen am Kanal" :
                 Location.IsWinter && session.Selection.Count==0 ? "Einheiten auf der Karte oder links wählen" :
                 Location.IsWinter && SelectedBuilding is {Kind:Kind.HQ} ? "HQ   ·   Feste Einsatzgruppe am Uschok-Pass" :
                 session.Selection.Count==0 ? "Trupps, Züge oder Batterien wählen" :

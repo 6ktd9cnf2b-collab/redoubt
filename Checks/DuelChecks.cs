@@ -121,7 +121,7 @@ internal static class DuelChecks
             foreach (var host in Enum.GetValues<Side>())
             {
                 var offer=new DuelSettings(i,mode,host);
-                byte[] bytes=[DuelSettings.Version,(byte)i,(byte)mode,(byte)host,0,0,0];
+                byte[] bytes=[i==7 ? (byte)24 : DuelSettings.Version,(byte)i,(byte)mode,(byte)host,0,0,0];
                 if (!valid)
                 {
                     Reject(()=>offer.Encode());
@@ -129,6 +129,7 @@ internal static class DuelChecks
                     continue;
                 }
                 Require(offer.Encode().SequenceEqual(bytes) && DuelSettings.Decode(bytes)==offer,"Angebot "+offer);
+                Reject(()=>DuelSettings.Decode([i==7 ? (byte)23 : (byte)24,..bytes[1..]]));
                 var expected=mode is DuelMode.Trenches or DuelMode.Front ?
                     i==4 ? Somme.SerreSections : Somme.TrenchMaps[i] : sites[i];
                 Require(offer.Map==expected,"Gelände "+offer);
@@ -199,9 +200,17 @@ internal static class DuelChecks
         Require(mission==(settings.Mode==DuelMode.Bridges ? null : CampaignMission.NimyChapters[(int)settings.Mode-8]),
             "Nimy · Spielart und Auftrag");
         foreach (var s in new[]{blue.Session,gold.Session})
+        {
+            NimyBattleChecks.StartingPlatoons(s.View);
             Require(!s.Match.Rules.Computer && !s.SwitchSide() && s.View.BridgeBattle==(mission==null) &&
                 s.Match.Campaign?.Mission==mission && s.View.Bridges[2].Open==(settings.Mode==DuelMode.MonsRetreat),
                 "Nimy · Startaufstellung und Seitenbindung");
+            Require(s.Submit(new(PlayerAction.Tactic,2,(int)MarchTactic.Objective))==null,"Nimy · Taktik vormerken");
+        }
+        NimyStep(blue,gold);
+        foreach (var s in new[]{blue.Session,gold.Session})
+            Require(s.View.Platoons[1].Tactic==MarchTactic.Objective && s.View.Platoons[0].Tactic==MarchTactic.Flexible,
+                "Nimy · Taktik beider Seiten");
 
         // Give the host the initiative, switching sides between replays.
         bool british=settings.Host==Side.Blue;
@@ -213,6 +222,11 @@ internal static class DuelChecks
         else
         {
             if (!british) blue.Session.RetreatAll();
+            foreach (var group in active.View.Platoons)
+            {
+                int zone=group.Number==3 && settings.Mode==DuelMode.Bridgehead ? 3 : group.Number-1;
+                active.Order(active.View.Members(group.Number).Select(p=>p.Id),OrderKind.Capture,zone);
+            }
             Require(active.Submit(new(PlayerAction.Autonomy,1+(int)Autonomy.Independent))==null,
                 "Nimy · Selbstständig");
         }

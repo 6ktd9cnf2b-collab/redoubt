@@ -224,7 +224,7 @@ public partial class Main
         return squads;
     }
 
-    private const int StrengthHeight = 178;
+    private int StrengthHeight => Location.IsNimy && Commands.Platoon!=null ? 124 : 178;
     private void DrawStrength()
     {
         var r = MenuArea;
@@ -243,17 +243,18 @@ public partial class Main
         var missing = view.Missing(group).ToArray();
         var decision=group.Decision;
         PlatoonText($"{group.Number}. Zug  ·  {group.Order?.Label ?? "Sammeln"}",x,y+22,12,Brass,maxWidth:152);
-        Text("Ist    Soll    Bestellt",x+158,y+22,12,Patina);
+        Text(Location.IsNimy ? "Ist    Soll" : "Ist    Soll    Bestellt",x+158,y+22,12,Patina);
         foreach (var kind in Recruits)
         {
+            if (Location.IsNimy && !Location.Allows(Player,kind)) continue;
             y+=decision==null ? 22 : 18;
             Text(kind.Info().Name,x,y+22,14,Ivory);
             Text(view.Members(group.Number).Count(p=>p.Kind==kind).ToString(),x+165,y+22,14,Mine,true);
             Text(group.Strength.Count(k=>k==kind).ToString(),x+201,y+22,14,Ivory,true);
-            Text(view.Pending(group.Number,kind).ToString(),x+249,y+22,14,Patina,true);
+            if (!Location.IsNimy) Text(view.Pending(group.Number,kind).ToString(),x+249,y+22,14,Patina,true);
         }
         string losses=Location.IsVerdun ? "Verstärkung über die Forts" :
-            Location.FixedRoster ? "Feste Aufstellung" :
+            Location.IsNimy ? "Keine Verstärkungen" : Location.FixedRoster ? "Feste Aufstellung" :
             missing.Length>0 ? $"{ReplacementUnits(missing)}  ·  {ReplacementCost(missing)}" : "Soll gedeckt";
         int moving=view.Members(group.Number).Count(p=>p.Joining);
         if (moving>0) losses+=$" · {moving} unterwegs";

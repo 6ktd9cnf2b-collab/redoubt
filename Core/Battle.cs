@@ -60,16 +60,17 @@ public sealed partial class Battle
             map.WinterExercise ? map.Starts.Where(p=>p.Kind==Kind.HQ) : map.Starts)
     {
         if (map.IsVerdun) { DeployVerdun(); return; }
+        if (map.IsNimy)
+        {
+            PrepareNimy(practice && setup<CampaignMission.NimyChapters.Count ? CampaignMission.NimyChapters[setup].Id : null);
+            return;
+        }
         if (!practice)
         {
             if (map.WinterExercise) DeployPlatoons();
             return;
         }
-        if (map.IsNimy)
-        {
-            if (setup<CampaignMission.NimyChapters.Count) PrepareNimy(CampaignMission.NimyChapters[setup].Id);
-        }
-        else if (map.IsWinter) PrepareWinter(CampaignMission.Winter[setup].Id);
+        if (map.IsWinter) PrepareWinter(CampaignMission.Winter[setup].Id);
         else DeployPlatoons();
     }
 

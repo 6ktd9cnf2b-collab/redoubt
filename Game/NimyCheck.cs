@@ -61,6 +61,40 @@ public partial class Lobby
         GD.Print("NIMY FORTSCHRITT OK");
     }
 
+    private void PickNimyPlatoon(Main active)
+    {
+        var session=active.Current;
+        var start=session.View;
+        Require(start.Platoons.Length==3 && start.Platoons.All(g=>g.Tactic==MarchTactic.Flexible),
+            "Nimy · drei Züge mit flexibler Marschtaktik");
+        PickByNumber(Key.Key1);
+        Require(session.Selection.SetEquals(start.Members(1).Select(p=>p.Id)),"Nimy · Z + 1");
+        PickByNumber(Key.Key2,shift:true);
+        Require(session.Selection.SetEquals(start.Members(1).Concat(start.Members(2)).Select(p=>p.Id)),
+            "Nimy · Umschalt + Z + 2");
+        Click(active.SidebarRow(2).GetCenter());
+        Require(session.Selection.SetEquals(start.Members(3).Select(p=>p.Id)) &&
+            session.View.Platoons.All(g=>g.Order==null),"Nimy · Zugzeile und kein versehentlicher Z-Auftrag");
+        active.CheckSection(Main.OrderMenu.General,"Vorrücken","Angreifen","Deckung","Halten","Rückzug");
+        Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
+        Require(active.MenuFits(Main.OrderMenu.Platoon) && !active.OffersRecruits,"Nimy · Zugmenü ohne Nachbestellung");
+    }
+
+    private async Task CheckNimyTactics(Main active,bool capture=false)
+    {
+        PickNimyPlatoon(active);
+        var session=active.Current;
+        foreach (var tactic in new[]{MarchTactic.Objective,MarchTactic.Bounding,MarchTactic.Closed,MarchTactic.Flexible})
+        {
+            Click(active.ManagementEntry(Main.Management.Tactic).GetCenter());
+            Require(session.View.Platoons[2].Tactic==tactic &&
+                session.View.Platoons.Take(2).All(g=>g.Tactic==MarchTactic.Flexible),"Nimy · "+tactic);
+            if (capture && tactic==MarchTactic.Bounding) await Capture("Nimy-Übung-Zugmenü");
+        }
+        Press(Key.Escape);
+        Press(Key.Escape);
+    }
+
     private async Task CheckNimyOpenPlay()
     {
         int site=Practice.Maps.ToList().IndexOf(Nimy.Map);
@@ -91,13 +125,21 @@ public partial class Lobby
             Require(session.Player==army,key+" · kein Seitenwechsel");
             active.CheckInstruments();
             active.CheckNimyField();
+            await CheckNimyTactics(active);
             Press(Key.F2);
             Require(active.AutonomyOpen,key+" · Autonomie am Kanal");
             await Capture(key+"-Autonomie");
             Press(Key.Escape);
+            for (int i=0;i<3;i++)
+            {
+                PickByNumber((Key)((int)Key.Key1+i));
+                Click(active.ZoneBadge(i),MouseButton.Right);
+                Require(session.View.Platoons[i].Order is { Task:Mission.Capture } order && order.Zone==i,
+                    key+" · Zugauftrag");
+            }
+            Press(Key.Escape);
             for (int i=0;!session.Ended && i<600*Battle.TicksPerSecond;i++)
             {
-                BattlePlanner.Play(match,army,Difficulty.Normal);
                 active._Process(Session.StepSeconds);
                 if (i%64==0) await Frame();
                 if (i==12*Battle.TicksPerSecond) await Capture(key+"-Wertung");
@@ -143,6 +185,7 @@ public partial class Lobby
             Press(Key.Enter);
             active.CheckInstruments();
             active.CheckNimyField();
+            await CheckNimyTactics(active,setup==3);
             Press(Key.F8);
             Require(active.NimyButtons,"Nimy · F8 in der Übung");
             Click(active.NimyPick);
@@ -154,6 +197,23 @@ public partial class Lobby
                 session.Match.Observe(side).Own.Any(p=>p.Assignment is BridgeWork { Index:2 }),"Übung · F3 behält Auftrag");
             active._Process(Session.StepSeconds);
             await Capture($"Nimy-Übung-{setup}-Gegenseite");
+            await CheckNimyTactics(active);
+            PickByNumber(Key.Key2);
+            if (setup==3)
+            {
+                Press(Key.Z);
+                Require(session.View.Platoons[1].Order?.Task==Mission.Capture,"Nimy · Z allein nimmt ein Ziel ein");
+            }
+            Click(active.ZoneBadge(1),MouseButton.Right);
+            Press(Key.S);
+            Require(active.ActiveOrder(Key.S),"Nimy · Zughalt");
+            Press(Key.J);
+            Require(active.ActiveOrder(Key.Z) && session.View.Platoons[1].Order is { Task:Mission.Capture,Zone:1 },
+                "Nimy · Zugauftrag fortsetzen");
+            Click(active.NimyCrew);
+            Click(active.SidebarRow(1).GetCenter(),MouseButton.Right,shift:true);
+            Require(session.View.Own.Where(p=>p.Kind==Kind.Pioneer).All(p=>p.PlatoonNumber==2),
+                "Nimy · Pioniere per Umschalt und Rechtsklick unterstellen");
             RestartGame();
             CheckPracticeStart(active,Nimy.Map,setup,side);
             Return();
@@ -209,6 +269,7 @@ public partial class Lobby
                     active._Process(0);
                     if (capture) await Capture(key+"-Start");
                     active.CheckNimyField();
+                    await CheckNimyTactics(active);
                     if (mission.Index==0 && army==Side.Blue)
                     {
                         Press(Key.F1);

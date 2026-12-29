@@ -5,9 +5,8 @@ using System.Linq;
 
 public partial class Main
 {
-    private bool NimyRoster => Location.IsNimy && EntryCount==0;
     private static readonly Kind[] NimyGroups=[Kind.Infantry,Kind.Pioneer,Kind.Nest];
-    private Rect2 RosterButton(int i) => new(8+i*54,ListHeader,51,39);
+    private Rect2 RosterButton(int i) => new(8+i*54,Header+61,51,39);
 
     private void DrawNimyDialog(Vector2 c)
     {
@@ -33,7 +32,7 @@ public partial class Main
         {
             Row($"Aufstellung {Lobby.NimyLayoutName(PracticeSetup)}   ·   Ohne Wertung und Zeitlimit",-27,Brass,17);
             Row("F3 wechselt die Seite. Bereits erteilte Aufträge bleiben bestehen.",-3,Ivory);
-            Row("Übe die Einnahme der Brückenköpfe A bis C und der Kreuzung D.",21,Ivory);
+            Row("Z + Ziffer wählt einen Zug. Im Zugmenü änderst du seine Marschtaktik.",21,Ivory);
             Row("Lege mit einem Pionier eine Ladung und entschärfe sie von der Gegenseite.",44,Ivory);
         }
         else
@@ -48,7 +47,8 @@ public partial class Main
 
     private void DrawNimyRoster()
     {
-        Text("EINSATZGRUPPE",9,ListHeader-12,12,Brass);
+        if (view.Platoons.Length==0)
+            Text("Keine Züge aufgestellt",9,ListHeader+14,12,Muted);
         for (int i=0;i<NimyGroups.Length;i++)
         {
             var kind=NimyGroups[i];

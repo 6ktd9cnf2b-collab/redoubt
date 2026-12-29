@@ -57,9 +57,20 @@ public sealed partial record CampaignMission
 
 public sealed partial class Battle
 {
-    private void PrepareNimy(Chapter chapter)
+    private void PrepareNimy(Chapter? chapter)
     {
-        if (chapter==Chapter.FirstContact) return;
+        // Number platoons west to east on both banks. Keep engineers free
+        // for independent work, including while their infantry is moving.
+        var lanes=Enumerable.Range(0,crossings.Length);
+        foreach (var side in Enum.GetValues<Side>())
+        {
+            var infantry=pieces.Values.Where(p=>p.Side==side && p.Kind==Kind.Infantry)
+                .ToLookup(p=>lanes.MinBy(i=>Math.Abs(p.Cell.X-Nimy.Axis(i))),p=>p.Id);
+            foreach (int lane in lanes)
+                if (Enlist(side,infantry[lane]) is string error)
+                    throw new InvalidOperationException(error);
+        }
+        if (chapter is null or Chapter.FirstContact) return;
         initialMist=chapter==Chapter.Bridgehead ? .5f : 0;
         AdjustMist();
         Array.Fill(control,Side.Blue);

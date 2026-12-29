@@ -19,7 +19,7 @@ public partial class Main
     private Rect2 VisibleRail => EntryCount>=RowCount ? Sidebar :
         new(0,Header,Rail,SidebarRow(Math.Max(0,EntryCount-1)).End.Y+9-Header);
     internal Rect2 FoldButton => new(folded ? 0 : Rail-38,Header+5,30,25);
-    private float ListHeader => Header+90;
+    private float ListHeader => Header+90+(Location.IsNimy ? RowStep+4 : 0);
     private bool CanConsolidate => view.Platoons.Length>0 && !Location.IsJournal;
     private bool ShowFatigue => Location.IsWinter && FirstBattery==0 && !Location.IsJournal;
     private float ListTop => ListHeader+(CanConsolidate ? 28 : ShowFatigue && BatteryRows.Length>0 ? RowStep : 0);
@@ -34,7 +34,7 @@ public partial class Main
         return new(8,ListTop+RowStep*row+gap,Rail-17,RowStep-3);
     }
     internal int RowCount => Math.Max(1,(int)((BottomEdge-ListTop-4-(FirstBuilding>0 ? BuildingHeading : 0))/RowStep));
-    private Rect2 AllButton => new(Rail-66,ListHeader-55,58,21);
+    private Rect2 AllButton => new(Rail-66,Header+35,58,21);
     private Rect2 PageButton(int i) => new(Rail-66+i*31,ListHeader-27,27,22);
     private readonly record struct BuildingRow(Kind Kind, Piece? Site, int Number)
     {
@@ -254,20 +254,26 @@ public partial class Main
             canvas.DrawColoredPolygon([pole,pole+new Vector2(16,0),pole+new Vector2(12,5),
                 pole+new Vector2(16,10),pole+new Vector2(0,10)],Brass);
             Text("VERBÄNDE",34,Header+22,13,Ivory);
-            Text("Alle auswählen",9,ListHeader-40,12,Muted);
+            Text("Alle auswählen",9,Header+50,12,Muted);
             Fill(AllButton,AllButton.HasPoint(cursor) ? Hover : Slate);
             Frame(AllButton,Trim);
-            Text("Mobil  Q",AllButton.GetCenter().X,ListHeader-40,12,Ivory,true);
+            Text("Mobil  Q",AllButton.GetCenter().X,Header+50,12,Ivory,true);
             Line(new(8,ListHeader-31),new(Rail-8,ListHeader-31),Trim);
-            if (NimyRoster) DrawNimyRoster();
-            else if (ShowFatigue)
+            if (Location.IsNimy) DrawNimyRoster();
+            if (ShowFatigue)
             {
                 Text("MARSCHZUSTAND",9,ListHeader-12,12,Brass);
                 int tired=view.Own.Count(p=>p.Exhausted);
                 Text($"Erschöpft   {tired}",9,ListHeader+9,13,tired>0 ? Brass : Ivory);
                 Text("Gold · Wärmestube",9,ListHeader+28,12,Muted);
             }
-            else Text(firstRow<FirstBuilding ? (BatteryRows.Length==0 ? "ZÜGE" : "EINHEITEN") : Location.IsJournal ? "ABLÖSUNG" : "GEBÄUDE",9,ListHeader-12,12,Brass);
+            else
+            {
+                string heading=firstRow<FirstBuilding || Location.IsNimy
+                    ? BatteryRows.Length==0 ? "ZÜGE" : "EINHEITEN"
+                    : Location.IsJournal ? "ABLÖSUNG" : "GEBÄUDE";
+                Text(heading,9,ListHeader-12,12,Brass);
+            }
             if (CanConsolidate)
             {
                 var button=ConsolidateButton;
@@ -391,7 +397,7 @@ public partial class Main
             Notify(report ?? "Zusammenlegung vorgemerkt");
             return true;
         }
-        if (!right && NimyRoster && PickNimyGroup(click.ShiftPressed)) return true;
+        if (!right && Location.IsNimy && PickNimyGroup(click.ShiftPressed)) return true;
         if (!right && AllButton.HasPoint(cursor))
             SelectMobile();
         if (!right && EntryCount>RowCount)

@@ -99,6 +99,8 @@ public partial class Lobby
                     Require(active.Current.View.BridgeBattle==(matchMode==DuelMode.Bridges) &&
                         !active.CanRepeatBattle && !active.Practice,"Nimy · Spielart im Duell");
                     active.CheckNimyField();
+                    PickNimyPlatoon(active);
+                    Click(active.ManagementEntry(Main.Management.Tactic).GetCenter());
                 }
                 if (active.Stage?.Exit!=null && hosting) Click(active.ColumnButton(false).GetCenter());
                 else Press(Key.Q);
@@ -128,6 +130,12 @@ public partial class Lobby
                     if (tick==3) { Press(Key.Escape); Press(Key.F1); }
                     if (tick==5) { Press(Key.Escape); Press(Key.Space); }
                     if (tick==7) Press(Key.Escape);
+                    if (nimy && tick is 9 or 12 or 15)
+                    {
+                        PickByNumber(Key.Key3);
+                        Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
+                        Click(active.ManagementEntry(Main.Management.Tactic).GetCenter());
+                    }
                     bool advanced=false;
                     await Until(()=>(advanced=advanced || opponent.TryStep(other)) &&
                         active.Current.Match.Tick==tick,"Schritt "+tick);
@@ -137,6 +145,13 @@ public partial class Lobby
                     {
                         var local=active.Current.View;
                         var peer=opponent.Session.Match.Observe(active.Player);
+                        var expectedTactic=tick switch
+                        {
+                            <9=>MarchTactic.Objective, <12=>MarchTactic.Bounding,
+                            <15=>MarchTactic.Closed, _=>MarchTactic.Flexible
+                        };
+                        Require(local.Platoons[2].Tactic==expectedTactic && peer.Platoons[2].Tactic==expectedTactic,
+                            "Nimy · Taktik über das Netzwerk · "+expectedTactic);
                         Require(local.Bridges.SequenceEqual(peer.Bridges) && local.Score==peer.Score &&
                             local.Control.SequenceEqual(peer.Control),"Nimy · gemeinsamer Kanalzustand");
                         if (tick==4)
@@ -149,7 +164,7 @@ public partial class Lobby
                     if (tick==1)
                         Require(active.Current.View.Own.Any(p=>p.Assignment is {Kind:OrderKind.Capture} order &&
                             (!nimy && matchMode is not (DuelMode.Trenches or DuelMode.Verdun) || order.ReferenceId==2)) ||
-                            matchMode==DuelMode.Verdun && active.Current.View.Platoons.Any(g=>g.Order is {Task:Mission.Capture,Zone:2}),
+                            (nimy || matchMode==DuelMode.Verdun) && active.Current.View.Platoons.Any(g=>g.Order is {Task:Mission.Capture,Zone:2}),
                             $"Einnahmeauftrag {matchMode} · "+string.Join(",",active.Current.View.Platoons.Select(g=>g.Order?.Task)));
                 }
                 other.Dispose();
