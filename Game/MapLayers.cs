@@ -54,7 +54,9 @@ public partial class Main
             Text(name,button.GetCenter().X,button.Position.Y+23,15,active ? Ivory : Muted,true);
         }
         float width=Size.X-(view.FrontReport==null ? 0 : FrontWidth);
-        string info="■  Eigene    ◆  Gegner    ○  Trichter    ×  Ruine";
+        string info=Location.IsNimy ?
+            "■  Eigene    ◆  Gegner    Lücke  Gesperrt    ×  Zerstört    Gold  Ladung" :
+            "■  Eigene    ◆  Gegner    ○  Trichter    ×  Ruine";
         if (showSight) info+="    Dunkel außerhalb der Sicht";
         if (showRoutes) info+="    ─  Marsch";
         if (showSupply && (view.Connection!=null || view.FrontReport!=null))

@@ -19,10 +19,13 @@ public sealed partial record CampaignMission
         Chapter.PassAttack => "Verhindere 30 s Feindbesitz auf B.",
         Chapter.Supply => "Verhindere die zweite Lieferung nach Sianki.",
         Chapter.Withdrawal => "Erobere A oder stelle einen der zwei Trupps.",
+        Chapter.Bridgehead => "Halte D und einen offenen Übergang 20 s.",
+        Chapter.MonsRetreat => "Erobere D oder stoppe zwei Rückzügler.",
         _ => Objective
     };
 
-    public string FirstGoal(Side side) => side==Side.Blue ? SpeedGoal : Id switch
+    public string FirstGoal(Side side) => Id==Chapter.Bridgehead && side==Side.Blue ?
+        "Die Kreuzung D nie verlieren" : side==Side.Blue ? SpeedGoal : Id switch
     {
         Chapter.PassAttack => "Die Passhöhe B nie verlieren",
         Chapter.Supply => "Keine Lieferung durchlassen",
@@ -34,6 +37,9 @@ public sealed partial record CampaignMission
     {
         Chapter.Supply => "Am Ende die Passhöhe B halten",
         Chapter.Withdrawal => "Keinen Trupp ins Tal entkommen lassen",
+        Chapter.FirstContact => "Am Ende die Drehbrücke C halten",
+        Chapter.Bridgehead => "Zwei offene Übergänge sichern",
+        Chapter.MonsRetreat => "Höchstens einen Trupp durchlassen",
         _ => Bonus
     };
 
@@ -55,6 +61,9 @@ public sealed partial record CampaignMission
         Chapter.PassAttack => WinterDate+"   /   Pap, S. 82–83",
         Chapter.Supply => WinterDate+"   /   Schnellers Tagebuch",
         Chapter.Withdrawal => WinterDate+"   /   Tominac, S. 503",
+        Chapter.FirstContact => "Regimentsgeschichte IR 84, V. Zeska, S. 58–60",
+        Chapter.Bridgehead => "H. C. O’Neill, The Royal Fusiliers, S. 37–40",
+        Chapter.MonsRetreat => "H. C. O’Neill, The Royal Fusiliers, S. 39–40",
         _ => ""
     };
 
@@ -68,6 +77,9 @@ public sealed partial record CampaignMission
         Chapter.PassAttack => "Russland räumte den Pass wegen drohender Umfassung. Der Kampf um B mit Gebirgskanone ist eine Spielannahme.",
         Chapter.Supply => "Schneller sah Wagen und Pferde auf der verschneiten Straße. Der Überfall auf die Kolonne ist erfunden.",
         Chapter.Withdrawal => "Die Gruppe Szurmay wich zum Pass zurück. Der Weg der Erschöpften ins Tal ist eine Spielannahme.",
+        Chapter.FirstContact => "Das Regiment Nr. 84 rückte auf den Kanal vor.",
+        Chapter.Bridgehead => "Zwei britische MG sicherten die Bahnbrücke.",
+        Chapter.MonsRetreat => "Die Royal Fusiliers wichen nach Mons zurück.",
         _ => ""
     };
 
@@ -79,6 +91,12 @@ public sealed partial record CampaignMission
         (Chapter.Supply,_) => "Fange zwei Lasttrupps ab oder sperre die Straße bis zum Ende.",
         (Chapter.Withdrawal,Side.Blue) => "T führt die Markierten talwärts. Löse müde Posten an A ab.",
         (Chapter.Withdrawal,_) => "Gehe über C vor. 10 s allein in A genügen zur Einnahme.",
+        (Chapter.FirstContact,Side.Blue) => "Besetze die Uferziele, bevor der Dunst weicht.",
+        (Chapter.FirstContact,_) => "Öffne C mit einem Pionier oder nimm A und B.",
+        (Chapter.Bridgehead,Side.Blue) => "Halte D oder unterbrich den Nachschub vor 20 s.",
+        (Chapter.Bridgehead,_) => "Lass am offenen Brückenkopf eine Sicherung zurück.",
+        (Chapter.MonsRetreat,Side.Blue) => "Rückzügler wählen, dann T. Die Nachhut sichert D.",
+        (Chapter.MonsRetreat,_) => "Die Drehbrücke C ist offen. Die Straße führt zu D.",
         _ => ""
     };
 
@@ -87,12 +105,16 @@ public sealed partial record CampaignMission
         Chapter.PassAttack => "10 s allein zur Übernahme. Besitz bleibt bestehen. Gebirgskanone als Spielannahme.",
         Chapter.Supply => "Lasttrupps einzeln führen. Nur A → B → Sianki zählt. Zwei Ausfälle entscheiden.",
         Chapter.Withdrawal => "T zum Ungtal. A decken. Bei gleichzeitiger Rettung und Einnahme siegt Russland.",
+        Chapter.FirstContact => "6 s allein zur Einnahme. Bei Fristende zählen A, B und C. Bei Gleichstand siegen die Briten.",
+        Chapter.Bridgehead => "Deutschland braucht 20 s lang D und einen offenen Brückenkopf. Ein Gegner im Ziel unterbricht die Zeit.",
+        Chapter.MonsRetreat => "T führt R nach Mons. Fällt D bei der dritten Rettung, gewinnt Deutschland.",
         _ => ""
     };
 
     public Zone? Exit => Id switch
     {
-        Chapter.Supply => Uschok.Sianki, Chapter.Withdrawal => Uschok.Ungtal, _ => null
+        Chapter.Supply => Uschok.Sianki, Chapter.Withdrawal => Uschok.Ungtal,
+        Chapter.MonsRetreat => MonsRoad, _ => null
     };
-    public string ExitName => Id==Chapter.Supply ? "Sianki" : "Ungtal";
+    public string ExitName => Id==Chapter.Supply ? "Sianki" : Id==Chapter.MonsRetreat ? "Mons" : "Ungtal";
 }

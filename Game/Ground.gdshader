@@ -190,6 +190,29 @@ void fragment() {
             float lip=1.-smoothstep(.0,.045,abs(wheel-.077));
             float streak=smoothstep(.21,.82,pattern.y+.57*seam);
             vec3 bed=(vec3(.146,.096,.061)+scan*1.04)*(1.+.26*lip+.32*seam);
+            if (nimy.x>0.) {
+                // Narrower, less deeply worn wheel ruts in the green lanes.
+                rut*=.58;
+                float across=abs(p.x-nimy.z);
+                if (across<1.04) {
+                    // Offset courses of cut stone on the Chaussée.
+                    vec2 course=p*vec2(6.7,10.8)+.084*pattern.yz;
+                    course.x+=.5*mod(floor(course.y),2.);
+                    vec2 gap=abs(fract(course)-.5);
+                    float paving_detail=1.-smoothstep(.012,.068,footprint);
+                    float stone=field_hash(floor(course));
+                    float joint=paving_detail*smoothstep(.376,.483,max(gap.x,gap.y)+.11*seam);
+                    float width=1.-smoothstep(.878,1.04,across+.023*seam);
+                    float curb=1.-smoothstep(.014,.064,abs(across-.809));
+                    vec3 paved=vec3(.104,.095,.082)+.79*scan;
+                    paved*=1.+paving_detail*(stone-.5)*.51-.51*joint+.22*curb;
+                    paved*=1.-.105*(1.-smoothstep(0.,.144,abs(abs(across-.5)-.194)));
+                    bed=mix(bed,paved,width);
+                    rut*=1.-.84*width;
+                    road=max(width,road);
+                    furrow+=width*(curb*.24-joint*.52);
+                }
+            }
             bed*=1.-rut*(.4+.34*streak);
             soil = mix(soil,bed,road);
             rut *= road;

@@ -25,7 +25,8 @@ public partial class Lobby
                 }
                 GD.Print($"WINTERBILDER {ProjectSettings.GlobalizePath(output)}");
                 await Frame();
-                campaign=winterCampaign=true;
+                campaignSet=CampaignSet.Winter;
+                campaign=true;
                 book=practice=moving=false;
                 foreach(var chapter in CampaignMission.Winter)
                 foreach(var player in Enum.GetValues<Side>())

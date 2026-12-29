@@ -194,6 +194,10 @@ public partial class Main
         return "…";
     }
 
+    private string HistoryPosition => $"Eigene Sicht  ·  {Location.Name}  ·  {momentIndex+1}/{moments.Count}";
+    private const int HistoryPositionWidth=332;
+    private int HistoryPositionSize => FitTextSize(HistoryPosition,HistoryPositionWidth,15);
+
     private void DrawHistory()
     {
         var box=HistoryBox;
@@ -204,7 +208,7 @@ public partial class Main
         Title("Zugbuch   /   Gefechtsverlauf",a.X+22,a.Y+39,26,Brass);
         Chip(JumpButton(false),"‹ Wendepunkt",Brass);
         Chip(JumpButton(true),"Wendepunkt ›",Brass);
-        Text($"Eigene Sicht   ·   {Location.Name}   ·   {momentIndex+1} / {moments.Count}",a.X+626,a.Y+37,15,Ivory,maxWidth:332);
+        Text(HistoryPosition,a.X+626,a.Y+37,HistoryPositionSize,Ivory,maxWidth:HistoryPositionWidth);
         string heading=$"{Span(m.Tick)}    {m.Event}";
         if (interfaceFont.GetStringSize(heading,fontSize:14).X<=932)
             Text(heading,a.X+22,a.Y+68,FitTextSize(heading,932,16),Ivory,maxWidth:932);
@@ -228,6 +232,8 @@ public partial class Main
         Vector2 At(Cell c) => map.Position+(detail ?
             new Vector2(12+Mathf.Clamp((c.X-17)*14,0,540),12+Mathf.Clamp((c.Y-4)*8,0,250)) :
             new Vector2(12+540f*c.X/terrain.Board.Width,12+250f*c.Y/terrain.Board.Height));
+        if (terrain.IsNimy)
+            DrawNimyCrossings(new(540f/terrain.Board.Width,250f/terrain.Board.Height),At,m.Bridges);
         // Only public objective coordinates and other data from this one
         // moment. The current view may have a completely different front.
         for (int i=0;i<Math.Min(terrain.Zones.Count,m.Owners.Length);i++)
@@ -237,7 +243,13 @@ public partial class Main
             var section=terrain.Zones[i].Section;
             for (int j=1;j<section.Length;j++) Line(At(section[j-1]),At(section[j]),new Color(tint,.45f),5);
             canvas.DrawCircle(pos,14,tint,false,2,true);
-            Text(Letter(i),pos.X,pos.Y-17,15,tint,true);
+            if (terrain.IsNimy)
+            {
+                var label=pos+new Vector2(-25,0);
+                canvas.DrawCircle(label,10,new Color("10191b"),true,-1,true);
+                Text(Letter(i),label.X,label.Y+5,15,tint,true);
+            }
+            else Text(Letter(i),pos.X,pos.Y-17,15,tint,true);
         }
         foreach (var p in m.Course) canvas.DrawCircle(At(p),2,Brass);
         foreach (var p in m.Own) canvas.DrawCircle(At(p),3.5f,Mine);

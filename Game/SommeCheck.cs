@@ -10,15 +10,16 @@ public partial class Lobby
 {
     private void CheckCampaignProtection()
     {
-        foreach (bool winter in new[]{false,true})
+        foreach (var mission in new[]{CampaignMission.All[0],CampaignMission.Winter[0],CampaignMission.NimyChapters[0]})
         {
-            var mission=(winter ? CampaignMission.Winter : CampaignMission.All)[0];
-            var session=new Session(()=>mission.Create(Side.Blue,winter ? 1915 : 1916),Side.Blue,Difficulty.Leicht);
-            if (!winter)
+            var army=mission.IsNimy ? Side.Gold : Side.Blue;
+            int seed=mission.IsNimy ? 1914 : mission.IsWinter ? 1915 : 1916;
+            var session=new Session(()=>mission.Create(army,seed),army,Difficulty.Leicht);
+            if (mission.Id==Chapter.LaBoisselle)
                 session.Order(session.View.Own.Where(p=>p.Kind.Captures()).Select(p=>p.Id),OrderKind.Capture,0);
             for (int i=0;!session.Ended && i<mission.Limit*Battle.TicksPerSecond;i++)
             {
-                if (winter) BattlePlanner.Play(session.Match,Side.Blue,Difficulty.Normal);
+                if (mission.Id!=Chapter.LaBoisselle) BattlePlanner.Play(session.Match,army,Difficulty.Normal);
                 session.Step();
             }
             var run=session.Match.Campaign!;
@@ -211,6 +212,8 @@ public partial class Lobby
             Require(front.Current.View.Front is { Round:2,Active:0 },"Zielwechsel");
             for (int i=0;i<5 && !front.Current.Ended;i++) front._Process(75);
             Require(front.Current.Ended,"zwei Rundensiege");
+            // The new result buttons need their layout even without a screenshot.
+            await Frame();
             await Capture("Rundenende");
             var finished=front.Current.Match;
             Click(front.DialogButton("Gleiche Lage"));
@@ -233,7 +236,7 @@ public partial class Lobby
             await LeaveMatch(front);
 
             Require(sounds.IsTest,"Getrennter Teststand");
-            File.Delete(ProjectSettings.GlobalizePath(CampaignFile(false)));
+            File.Delete(ProjectSettings.GlobalizePath(CampaignFile(CampaignSet.Somme)));
             ReadCampaign();
             Hit(modes[4]);
             Require(!chapters[0].Disabled && chapters.Skip(1).All(b=>b.Disabled),"Freischaltung");
@@ -355,16 +358,16 @@ public partial class Lobby
     private async Task CheckWinterMenu()
     {
         void Hit(Control control) => Click(control.GetGlobalRect().GetCenter());
-        Require(sounds.IsTest && CampaignFile(true)!=CampaignFile(false),"Getrennte Testdateien");
+        Require(sounds.IsTest && CampaignFile(CampaignSet.Winter)!=CampaignFile(CampaignSet.Somme),"Getrennte Testdateien");
         using var sample=new ConfigFile();
         sample.SetValue("Sterne",nameof(Chapter.LaBoisselle),2);
-        Require(sample.Save(CampaignFile(false))==Error.Ok,"Somme-Teststand");
+        Require(sample.Save(CampaignFile(CampaignSet.Somme))==Error.Ok,"Somme-Teststand");
         ReadCampaign();
         sample.Clear();
         sample.SetValue("Sterne",nameof(Chapter.PassAttack),"beschädigt");
         sample.SetValue("Sterne",nameof(Chapter.Withdrawal),999);
-        Require(sample.Save(CampaignFile(true))==Error.Ok,"Winter-Teststand");
-        ReadCampaign(true);
+        Require(sample.Save(CampaignFile(CampaignSet.Winter))==Error.Ok,"Winter-Teststand");
+        ReadCampaign(CampaignSet.Winter);
         Hit(modes[4]);
         Require(Stage.Id==Chapter.Beaumont && stars[0]==2,"Somme öffnen");
         Hit(campaigns[1]);
@@ -373,8 +376,8 @@ public partial class Lobby
         sample.Clear();
         sample.SetValue("Sterne",nameof(Chapter.PassAttack),3);
         sample.SetValue("Sterne",nameof(Chapter.Supply),1);
-        Require(sample.Save(CampaignFile(true))==Error.Ok,"Testfreigaben");
-        ReadCampaign(true);
+        Require(sample.Save(CampaignFile(CampaignSet.Winter))==Error.Ok,"Testfreigaben");
+        ReadCampaign(CampaignSet.Winter);
         Refresh();
         foreach (var mission in CampaignMission.Winter)
         {
@@ -426,13 +429,13 @@ public partial class Lobby
                 await LeaveMatch(active);
             }
         }
-        ReadCampaign(true);
+        ReadCampaign(CampaignSet.Winter);
         Require(stars.SequenceEqual([3,1,0]),"Abbruch erhält Bestwerte");
 
         // Start from zero again. Use the same planner as the matrix to issue
         // player orders and drive the ordinary result, save and menu callbacks.
-        File.Delete(ProjectSettings.GlobalizePath(CampaignFile(true)));
-        ReadCampaign(true);
+        File.Delete(ProjectSettings.GlobalizePath(CampaignFile(CampaignSet.Winter)));
+        ReadCampaign(CampaignSet.Winter);
         Hit(campaigns[1]);
         Hit(sides[(int)Side.Blue]);
         Hit(levels[(int)Difficulty.Leicht]);
@@ -457,7 +460,7 @@ public partial class Lobby
             Require(session.Ended && run.Stars>0 && stars[mission.Index]==run.Stars,
                 "Sieg "+mission.Name+" · "+run.Result);
             await Capture($"Uschok-{mission.Name}-Sieg");
-            ReadCampaign(true);
+            ReadCampaign(CampaignSet.Winter);
             Require(stars[mission.Index]==run.Stars && Unlocked==Math.Min(mission.Index+1,Missions.Count-1),
                 "Freischaltung nach Laden "+mission.Name);
             if (!mission.Last)
@@ -474,7 +477,7 @@ public partial class Lobby
             Require(session.Ended && session.View.Outcome=="Niederlage","Rückzug verpasst");
             await Capture("Uschok-Verlust");
             await LeaveMatch(active);
-            ReadCampaign(true);
+            ReadCampaign(CampaignSet.Winter);
             Require(stars.All(n=>n>0) && stars[mission.Index]==best,"Abschluss bleibt nach Niederlage erhalten");
         }
         Hit(campaigns[0]);

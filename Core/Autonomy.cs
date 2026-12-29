@@ -30,6 +30,7 @@ public sealed partial class Battle
                 Level(p) == Autonomy.Independent && !p.Directed))
                 continue;
             if (Campaign?.Mission.IsWinter==true) WinterPlan(Observe(side),Difficulty.Schwer,true);
+            else if (Campaign?.Mission.IsNimy==true) NimyPlan(Observe(side),Difficulty.Schwer,true);
             else
             {
                 var view=Observe(side);

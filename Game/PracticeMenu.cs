@@ -90,7 +90,7 @@ public partial class Lobby
         duelBack.Visible=duel;
         foreach (var b in modes) b.Visible=!duel || b==exercise;
         modes[0].Text=!book && Map.IsVerdun ? "Zermürbung" : "HQ-Gefecht";
-        policyMenu.Root.Visible=!duel && (book || !Map.IsWinter && !Map.IsVerdun);
+        policyMenu.Root.Visible=!duel && (book || !Map.IsWinter && !Map.IsVerdun && !Map.IsNimy);
         for (int i=0;i<places.Length;i++)
         {
             var place=places[i];

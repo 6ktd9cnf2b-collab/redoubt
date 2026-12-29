@@ -185,7 +185,7 @@ public sealed partial class Battle
         {
             OrderKind.Attack => "Angriff", OrderKind.Retreat => "Rückzug",
             OrderKind.Hold => "Stellung halten", OrderKind.Cover => "In Deckung gehen",
-            OrderKind.Capture => $"{(Map.TrenchVictory && (!Map.IsWinter || Map.WinterExercise) ? "Graben" : "Kontrollzone")} {(char)('A'+zone!.Value)}",
+            OrderKind.Capture => $"{(Map.TrenchVictory && !Map.IsNimy && (!Map.IsWinter || Map.WinterExercise) ? "Graben" : "Kontrollzone")} {(char)('A'+zone!.Value)}",
             _ => "Auftrag"
         };
         return $"{label}   ·   {given} von {group.Length} bestätigt";
@@ -255,7 +255,7 @@ public sealed partial class Battle
         // March orders turn or finish when moving onto the waypoint.
         bool NeedsUpdate(Piece p) => !p.Halted && p.Response == null && p.Passage == null &&
             (p.HoldingCover && !Shelter(p.Cell) || p.Assignment is { Kind: not OrderKind.Hold }
-            and not PassageWork and not GunMove and not MarchOrder and not TrenchOrder and not FireOrder and not AmbushOrder);
+            and not PassageWork and not BridgeWork and not GunMove and not MarchOrder and not TrenchOrder and not FireOrder and not AmbushOrder);
         if (!pieces.Values.Any(NeedsUpdate))
             return;
         foreach (var side in Enum.GetValues<Side>())

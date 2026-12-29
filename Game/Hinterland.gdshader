@@ -29,6 +29,12 @@ void vertex() {
     // of the fine terrain, even when the map is viewed from behind.
     VERTEX.y=h+mix(-.27,.17,smoothstep(.0,.83,distance_out))
         +smoothstep(1.,9.,distance_out)*(rolling-.69)*(winter ? 2.5 : 1.28);
+    if (nimy.x>0.) {
+        float bank=abs(point.y-nimy.x);
+        float canal=-.83+.83*smoothstep(1.95,2.88,bank);
+        VERTEX.y=mix(canal,VERTEX.y,smoothstep(2.88,3.8,bank));
+        VERTEX.y=mix(-.13,VERTEX.y,smoothstep(.97,1.58,abs(point.x-nimy.y)));
+    }
     light=landscape_light(point,CAMERA_VISIBLE_LAYERS)*mix(1.,.64+.46*rolling,smoothstep(1.,9.,distance_out));
     // The cropped field camera moves vertically relative to the window.
     // Keep depth fog anchored at the window camera for both exposures.

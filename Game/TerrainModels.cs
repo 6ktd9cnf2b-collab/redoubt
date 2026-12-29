@@ -218,13 +218,14 @@ internal sealed partial class Landscape
             if (orchard>=0)
             {
                 var pose = new Basis(Vector3.Up,orchard==0 ? .25f : -1.08f);
-                trees.Add((5+orchard%2,new(pose,origin),Colors.White));
+                trees.Add((map.IsNimy ? 14 : 5+orchard%2,new(pose,origin),Colors.White));
                 continue;
             }
             var random = new Random(cell.X*761+cell.Y*373);
             int style = snags.Contains(cell) ? 13 : map.IsVerdun ? 7+random.Next(2) : random.Next(village ? 4 : 3);
             if (parcels.GetValueOrDefault(cell) is { Kind: GroundCover.Grove } wood)
                 style=TreeStyle(wood,random);
+            if (map.IsNimy) style=style==9 || random.Next(3)==0 ? 15 : 14;
             float width = .81f+random.NextSingle()*.29f;
             float height = .79f+random.NextSingle()*.34f;
             // Low broken wood beside the ladders leaves the rungs visible

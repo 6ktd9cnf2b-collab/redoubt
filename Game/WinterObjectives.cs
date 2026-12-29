@@ -14,6 +14,7 @@ public partial class Main
             ColumnGoal.A => full ? "L · Weiter zu A" : "L→A",
             ColumnGoal.B => full ? "L · A erreicht → B" : "A→B",
             ColumnGoal.Sianki => full ? "L · A und B erreicht → Sianki" : "B→S",
+            ColumnGoal.Mons => full ? "R · Mit T nach Mons" : "R",
             _ => Stage!.Id==Chapter.Supply ? "L" : "R"
         };
     }
@@ -110,14 +111,14 @@ public partial class Main
         if (mini)
         {
             canvas.DrawCircle(at,10,Ink);
-            Text(forward ? "→" : "←",at.X,at.Y+5,16,Brass,true);
+            Text(Stage.IsNimy ? "↓" : forward ? "→" : "←",at.X,at.Y+5,16,Brass,true);
             return;
         }
         var button=ExitButton(at);
         Line(at,button.GetCenter(),Brass,2);
         Fill(button,button.HasPoint(cursor) ? Hover : Ink);
         Frame(button,Brass);
-        Text(forward ? "Sianki →" : "← Ungtal",at.X,button.Position.Y+19,15,Brass,true);
+        Text(Stage.IsNimy ? "Mons ↓" : forward ? "Sianki →" : "← Ungtal",at.X,button.Position.Y+19,15,Brass,true);
     }
 
     private bool WinterClick(bool right,bool extend)

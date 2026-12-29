@@ -39,6 +39,7 @@ public partial class Main
         if (session.Planning && attackOpen) { attackOpen=false; UpdateCursor(); return; }
         if (!session.Planning) BeginPlan();
         if (!session.Planning) return;
+        bridgesOpen=false;
         attackOpen=true;
         attackHint="";
         if (session.Selection.Count==0 && view.Platoons.Length>0) SelectColumn(0);

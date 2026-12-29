@@ -45,6 +45,82 @@ blender -b --factory-startup --python-exit-code 1 --python art/render.py -- Cano
 blender -b --factory-startup --python-exit-code 1 --python-expr "import sys; sys.path.insert(0,'art'); sys.dont_write_bytecode=True; from bake import bake; bake('CutSod',1024)"
 ```
 
+## Kanal von Nimy
+
+Auf der [Karte von Nimy](../Core/Nimy.cs) folgt der Kanal der Zeile 21
+und ist fünf Felder breit. Die [Quellen und die Vereinfachungen der
+Ortslage](Mons-1914.md) beschreiben den Stand vom 23. August 1914.
+Die Felder, Obstgärten und Feldgehölze liegen im
+[Geländeprofil](../Core/Landscapes.cs).
+
+[nimy.py](../art/nimy.py) erzeugt die 109 eigenen Netze in
+[Nimy.glb](../Game/Workshop/Nimy.glb). Dazu gehören die sommerlichen
+Obstbäume und Alleebäume `Tree14L` und `Tree15L`. Das Skript verwendet die
+[Blender-Lizenzwahl](../THIRD_PARTY_NOTICES.md#blender-skripte).
+Für die Modelle und Shader gilt die [MIT-Lizenz](../LICENSE).
+Die Option `--proof` rendert zusätzlich alle Varianten mit Cycles
+nach `build/Nimy-Modelle.png`.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python art/nimy.py -- --proof
+```
+
+In [NimyCanal.cs](../Game/NimyCanal.cs) liegt die Wasserfläche 0,37
+Felder unter den Brückendecks. Das Gelände fällt darunter bis auf
+−0,72 ab. Figuren und Markierungen folgen der begehbaren Oberfläche.
+Die Zugbrücke bei A hat zwei gespiegelte Flügel. Bei B liegen zwei
+feste Gleisträger nebeneinander. Das Deck bei C schwenkt um den
+südlichen Pfeiler. Der [Spielkern](../Core/Bridges.cs) bestimmt
+die Durchgängigkeit und den Öffnungsgrad. Die Darstellung interpoliert
+zwischen aufeinanderfolgenden Beobachtungen. Ein Ausrufezeichen auf
+rotem Grund am Ufer kennzeichnet eine angebrachte Ladung. Nach einer Sprengung
+bleiben die Widerlager und gebrochene Deckteile im Wasser stehen.
+
+Die [Wasseroberfläche](../Game/NimyWater.gdshader) bildet Wellen,
+Uferlicht und den Umriss der öffentlich sichtbaren Brücken ab. So kann
+kein verborgener Trupp in einer Spiegelung erscheinen. Strömung und
+[Lokdampf](../Game/NimySteam.gdshader) folgen der Simulationszeit.
+Im Dunst verändern sich Licht und Tiefennebel mit dem Wert aus
+`BattleView.Mist`. Brücken, Lastkähne, Lok und Häuser nutzen die drei
+Detailstufen für markante Bauwerke. Die Ufer und Schwellen wechseln
+mit der übrigen Bodenauflösung. Das Schleusenhaus und die Werkstätten
+haben jeweils fünf Schadensstufen und sind unbeflaggte Zivilgebäude.
+
+Der [Kanaltest](../Game/NimyCanalCheck.cs) läuft mit
+`--headless --rendering-method forward_plus --rendering-driver metal`
+und den Spielargumenten `--nimytest --kanaltest --nativ-3d`.
+`--aufnahme=<Verzeichnis>` speichert die Ansichten. Der Test wechselt
+die Brückenzustände nur in der beobachteten Ansicht und vergleicht
+die RGB-Werte bei gleicher Kamera. Er prüft beide Blickrichtungen,
+die Modelle, den Dunst und den bündigen Anschluss an die Gleise.
+Die Lastprobe am Bahndamm stellt die Feldeinheiten der zweiten
+Mission in zwei Reihen je Ufer auf.
+
+Die Messungen stammen aus einer eigenen, signierten Kopie des Exports
+mit der [fensterlosen Metal-Testvorlage](Abnahme.md#getrennte-kontrolle-ohne-fenster).
+Die reguläre App verwendet die offizielle Godot-Vorlage. Der Prüflauf auf
+einem Apple M2 Pro nutzte Godot 4.8 .NET, Metal 4.0 und Forward+ bei
+1.440 × 900 Pixeln mit nativer 3D-Auflösung. Je Ansicht folgten auf
+24 Bilder zum Aufwärmen 96 Messbilder mit langsam drehender Kamera und
+ausgeblendeter Oberfläche. Die Simulation stand währenddessen still.
+Median und 95. Perzentil messen die Zeit bis zur Bildausgabe.
+CPU und GPU zeigen Godots mittlere Renderzeit der beteiligten Viewports.
+
+| Ansicht | Zoom | Median in ms | 95. Perzentil in ms | CPU in ms | GPU in ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Übersicht | 58,84 | 15,51 | 16,57 | 0,24 | 14,72 |
+| Rangierlok am Kartenrand | 7 | 6,32 | 8,58 | 0,15 | 5,80 |
+| Gleisträger im Detail | 3 | 4,71 | 6,55 | 0,18 | 3,88 |
+| Drehbrücke | 10 | 6,34 | 7,62 | 0,14 | 5,89 |
+| Bahndamm mit 26 Feldeinheiten | 9 | 7,94 | 9,07 | 0,26 | 7,20 |
+
+Bei 1.920 × 1.200 Pixeln und denselben Kamerafahrten lag der Median
+am Bahndamm bei 11,06 ms und das 95. Perzentil bei 12,44 ms. In der
+Gesamtübersicht waren es 17,90 ms und 19,43 ms. Damit überschritt die
+Übersicht bei dieser festen Auflösung die 16,67 ms pro Bild für 60 FPS.
+Die Werte beschreiben die Grafiklast im Testaufbau. Im Spiel kommen
+Simulation und Oberfläche hinzu, die 3D-Auflösung kann sich anpassen.
+
 ## Graben C in Pozières
 
 Die [Startansicht](screenshots/spiel/pozieres-start.webp) zeigt das ganze

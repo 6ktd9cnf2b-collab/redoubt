@@ -13,7 +13,7 @@ public sealed partial class Battle
     private readonly List<Toss> throws = [];
 
     internal static bool GrenadeReady(Scenario map,Piece actor,int tick) =>
-        !map.IsWinter && actor.Kind==Kind.Infantry && actor.GrenadeAt<=tick;
+        !map.IsWinter && !map.IsNimy && actor.Kind==Kind.Infantry && actor.GrenadeAt<=tick;
 
     private bool TryGrenade(Piece actor, Piece target, Piece[] units)
     {

@@ -16,10 +16,12 @@ public sealed class Scenario
     public string GermanUnit { get; }
     public Flag AlliedFlag { get; init; } = Flag.UnionJack;
     public bool IsWinter { get; }
+    public bool IsNimy { get; }
     public bool IsJournal { get; private init; }
     public bool IsSerre => Profile!=null && ReferenceEquals(Profile,Somme.Serre.Profile);
     public bool IsPozieres => ReferenceEquals(Profile,Relief.Pozieres);
-    public string? FixedRosterReason => IsVerdun ? "Verstärkung kommt über die Forts" :
+    public string? FixedRosterReason => IsNimy ? "Feste Einsatzgruppe am Kanal von Nimy" :
+        IsVerdun ? "Verstärkung kommt über die Forts" :
         IsJournal ? "Im Zugbuch ist die Einsatzgruppe vorgegeben" :
         IsWinter ? "Am Uschok-Pass sind Trupps und Gebäude fest vorgegeben" : null;
     public bool FixedRoster => FixedRosterReason!=null;
@@ -37,14 +39,15 @@ public sealed class Scenario
     public Cell RunnerGoal => new(Post.X+1,Post.Y+5);
     public bool IsVerdun { get; }
     public int CaptureDuration(int zone) => IsVerdun && zone>=Verdun.Douaumont ?
-        120*Battle.TicksPerSecond : Battle.CaptureTicks;
-    internal bool GroundSight => IsHollow || IsVerdun;
+        120*Battle.TicksPerSecond : IsNimy ? 6*Battle.TicksPerSecond : Battle.CaptureTicks;
+    internal bool GroundSight => IsHollow || IsVerdun || IsNimy;
     private readonly int[]? sightHeights;
     internal int SightHeight(Cell c) => sightHeights!=null && (uint)c.Y<rows.Length && (uint)c.X<rows[0].Length
         ? sightHeights[c.Y*rows[0].Length+c.X] : SampleHeight(c);
     private int SampleHeight(Cell c) => (int)MathF.Round(100*Grade(c.X,c.Y));
     internal bool TerrainSight => IsWinter || GroundSight;
-    public bool Allows(Side side,Kind kind) => IsVerdun ?
+    public bool Allows(Side side,Kind kind) => IsNimy ?
+        kind is Kind.Infantry or Kind.HQ or Kind.Pioneer || side==Side.Blue && kind==Kind.Nest : IsVerdun ?
         kind is Kind.Infantry or Kind.Field or Kind.HQ : !IsWinter || kind is Kind.Infantry or Kind.HQ || side==Side.Blue && kind==Kind.Light ||
         WinterExercise && kind is Kind.Pioneer or Kind.Medic or Kind.Field or Kind.Nest or Kind.Sandbags;
     public Flag OpposingFlag { get; init; } = Flag.BlackWhiteRed;
@@ -59,6 +62,8 @@ public sealed class Scenario
         Kind.Light when IsWinter => light with { Name="Gebirgskanone", Description="Zerlegbar   ·   Straße und Pfade", Range=12 },
         Kind.HQ when IsWinter => kind.Info() with { Description="Gefechtsstand   ·   feste Einsatzgruppe" },
         Kind.HQ when IsVerdun => kind.Info() with { Name="Gefechtsstand", Description="Geschützt   ·   Verstärkung über die Forts" },
+        Kind.HQ when IsNimy => kind.Info() with { Name="Gefechtsstand", Description="Geschützt   ·   Feste Einsatzgruppe" },
+        Kind.Pioneer when IsNimy => kind.Info() with { Description="Bedient, sprengt und repariert Brücken" },
         Kind.HQ when TrenchVictory => kind.Info() with { Description = "Unzerstörbare Basis   ·   Gräben bringen Siegpunkte" },
         Kind.Light => light,
         Kind.Field => fieldGun,
@@ -92,8 +97,9 @@ public sealed class Scenario
 
     internal Scenario(string name, string date, string introduction, string allied, string german,
         string[] terrain, Zone[]? sections, Relief? winter=null, Relief? hollow=null,Cell? post=null,
-        Scenario? original=null, bool extended=false, Relief? verdun=null)
+        Scenario? original=null, bool extended=false, Relief? verdun=null,bool nimy=false)
     {
+        IsNimy=nimy;
         IsWinter=winter!=null;
         IsHollow=hollow!=null;
         Post=post ?? HollowRoute.Lookout;
@@ -145,6 +151,8 @@ public sealed class Scenario
             var cell = new Cell(x, y);
             switch (Terrain(cell))
             {
+                case 'W' when nimy: walls.Add(cell); break;
+                case 'g' or 'b' when nimy: break;
                 case 'A': starts.Add(new Deployment(Side.Blue, cell, Role(Side.Blue))); break;
                 case 'D': starts.Add(new Deployment(Side.Gold, cell, Role(Side.Gold))); break;
                 case 'H': starts.Add(new Deployment(Side.Blue, cell, Kind.HQ)); break;
@@ -181,8 +189,8 @@ public sealed class Scenario
         }
         Board = new Board(rows[0].Length, rows.Length, walls, trenches, ladders,
             TerrainSight ? (from,to)=>TravelTicks(from,to) : null);
-        if (zones.Count != (extended ? 7 : TrenchVictory ? 3 : 2) || Enum.GetValues<Side>().Any(side =>
-            starts.Count(s => s.Side == side) != (IsVerdun ? 1 : 4) ||
+        if (zones.Count != (extended ? 7 : nimy ? 4 : TrenchVictory ? 3 : 2) || Enum.GetValues<Side>().Any(side =>
+            starts.Count(s => s.Side == side) != (IsVerdun || nimy ? 1 : 4) ||
             starts.Count(s => s.Side == side && s.Kind == Kind.HQ) != 1) ||
             starts.Any(s => zones.Any(z => Board.Route(s.Cell, z.Cell) == null)))
             throw new ArgumentException($"Startplätze oder erreichbare Zonen fehlen in {name}.");
@@ -311,7 +319,7 @@ public sealed class Scenario
     public bool Crater(Cell cell) => Board.Contains(cell) && Terrain(cell) == 'O';
     public const float TrenchDepth = .35f;
     public const float ValleyDepth = .48f;
-    public float Grade(float x, float y) => IsVerdun ? Verdun.Grade(x,y) :
+    public float Grade(float x, float y) => IsNimy ? Nimy.Grade(x,y) : IsVerdun ? Verdun.Grade(x,y) :
         (Profile?.Height(x/(rows[0].Length-1), y/(rows.Length-1)) ?? 0) + (Landmark?.Height(x,y) ?? 0)
         + (IsHollow ? HollowRoute.Rim(x-Post.X+25,y-Post.Y+16) : 0);
 
@@ -371,7 +379,11 @@ public sealed class Scenario
         int slope=GroundSight ? HollowRoute.Climb(this,from,to) : 0;
         if (trench && !entering)
             return 5+slope;
-        int ticks = entering ? 4 : shellCraters?.Contains(to)==true ? 3 : Terrain(to) switch { '=' or 'p' => 2, '~' or 'L' or 'v' => 4, _ => 3 };
+        int ticks = entering ? 4 : shellCraters?.Contains(to)==true ? 3 : Terrain(to) switch
+        {
+            '=' or 'p' or 'g'=>2, 'b' when to.X>=Nimy.RoadX=>2,
+            '~' or 'L' or 'v'=>4, _=>3
+        };
         if (from.X != to.X && from.Y != to.Y && !trench)
             ticks = (int)Math.Round(ticks * Math.Sqrt(2));
         return ticks + (wet ? 1 : 0) + slope + (Terrain(from)=='O' || shellCraters?.Contains(from)==true ? CraterExitTicks : 0);

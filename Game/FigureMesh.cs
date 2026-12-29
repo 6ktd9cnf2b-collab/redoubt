@@ -26,7 +26,7 @@ internal sealed partial class FigureMesh
     private readonly record struct Ring(float Y, float Width, float Depth, float Z = 0, float X = 0);
     private readonly record struct Section(Vector3 At, float Width, float Depth);
     private readonly record struct FigureKey(Kind Type, Side Side, Quality Quality, Part Part,
-        bool Bayonet, bool Winter, bool Carrier, bool French);
+        bool Bayonet, bool Winter, bool Carrier, bool French, bool Nimy);
     private readonly Dictionary<FigureKey, Mesh> cache = [];
     private readonly ShaderMaterial finish = new() { Shader = GD.Load<Shader>("res://Uniform.gdshader") };
     private readonly SurfaceTool tool = new();
@@ -46,13 +46,15 @@ internal sealed partial class FigureMesh
     }
 
     public Mesh Get(Kind type, Side side, Quality level, Part part = Part.Torso,
-        bool bayonet = false, bool winter = false, bool carrier = false, bool french = false)
+        bool bayonet = false, bool winter = false, bool carrier = false, bool french = false,
+        bool nimy = false)
     {
         bayonet &= !winter && type==Kind.Infantry && part==Part.Torso;
         carrier &= winter && part==Part.Torso;
         if (part != Part.Torso)
             type = Kind.Infantry;
-        var key = new FigureKey(type, side, level, part, bayonet, winter, carrier, french);
+        nimy &= part==Part.Torso;
+        var key = new FigureKey(type, side, level, part, bayonet, winter, carrier, french, nimy);
         if (cache.TryGetValue(key, out var existing))
             return existing;
         quality = level;
@@ -109,9 +111,10 @@ internal sealed partial class FigureMesh
                 break;
             case Part.Torso:
                 region = Region.Coat;
-                Coat();
+                if (nimy && !british) Garment("Feldrock");
+                else Coat();
                 region = Region.Head;
-                Head();
+                Head(nimy ? british ? "ServiceCap" : "Pickelhaube" : null);
                 region = Region.Upper;
                 if (type.SupportRole())
                     Garment("Satchel");
@@ -119,7 +122,14 @@ internal sealed partial class FigureMesh
                     Equipment(type);
                 Arms(type==Kind.Medic);
                 region = Region.Prop;
-                if (type!=Kind.Medic)
+                if (nimy)
+                {
+                    Garment(british ? "LeeEnfield" : "Gewehr98");
+                    if (bayonet) Blade(british ? 61 : 73);
+                    region = Region.Bolt;
+                    Garment($"NimyBolt{side}");
+                }
+                else if (type!=Kind.Medic)
                     CarriedProp(type,bayonet);
                 else
                 {

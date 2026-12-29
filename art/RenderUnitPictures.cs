@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 dr-dimitri
 // SPDX-License-Identifier: MIT
 // Run with Godot .NET --fixed-fps 60 --path Game -- --einheitenbilder.
+// Add --nimybilder to render only the six Nimy uniforms.
 // Only the resulting PNG is needed by the exported game.
 using Godot;
 using Redoubt;
@@ -46,17 +47,20 @@ internal static class RenderUnitPictures
             studio.AddChild(body);
             var soldiers = new FigureMesh();
             var models = new Models();
-            int rows=(Tiles.Length+Columns-1)/Columns;
+            bool nimy=Array.IndexOf(OS.GetCmdlineUserArgs(),"--nimybilder")>=0;
+            var tiles=nimy ? NimyTiles : Tiles;
+            int rows=(tiles.Length+Columns-1)/Columns;
             using var atlas=Image.CreateEmpty(Columns*Tile,rows*Tile,false,Image.Format.Rgba8);
-            for (int i=0;i<Tiles.Length;i++)
+            for (int i=0;i<tiles.Length;i++)
             {
-                var (kind,flag)=Tiles[i];
+                var (kind,flag)=tiles[i];
                 bool winter=flag is Flag.AustriaHungary or Flag.Russia;
                 var side=flag is Flag.BlackWhiteRed or Flag.Russia ? Side.Gold : Side.Blue;
-                body.Mesh=kind.GroundTroop() ? soldiers.Get(kind,side,FigureMesh.Quality.Fine,winter:winter,french:flag==Flag.France) :
-                    models.Get(kind,side,FigureMesh.Quality.Fine,kind.Barrier() ? 5 : 0,winter:winter,french:flag==Flag.France);
+                body.Mesh=kind.GroundTroop() ?
+                    soldiers.Get(kind,side,FigureMesh.Quality.Fine,winter:winter,french:flag==Flag.France,nimy:nimy) :
+                    models.Get(kind,side,FigureMesh.Quality.Fine,kind.Barrier() ? 5 : 0,winter:winter,french:flag==Flag.France,nimy:nimy);
                 if (kind.GroundTroop())
-                    Portrait(body,camera,kind);
+                    Portrait(body,camera,kind,nimy);
                 else
                 {
                     body.SetInstanceShaderParameter("ensign",(int)flag);
@@ -69,9 +73,9 @@ internal static class RenderUnitPictures
                 frame.Resize(Tile,Tile,Image.Interpolation.Lanczos);
                 atlas.BlitRect(frame,new(0,0,Tile,Tile),Origin(i));
             }
-            if (atlas.SavePng("res://Workshop/Units.png")!=Error.Ok)
+            if (atlas.SavePng(nimy ? "res://Workshop/NimyUnits.png" : "res://Workshop/Units.png")!=Error.Ok)
                 throw new InvalidOperationException("Einheitenbilder konnten nicht gespeichert werden");
-            GD.Print($"{Tiles.Length} Einheitenbilder gerendert");
+            GD.Print($"{tiles.Length} Einheitenbilder gerendert");
             root.GetTree().Quit();
         }
         catch (Exception error)
@@ -83,7 +87,7 @@ internal static class RenderUnitPictures
 
     // Crop the fine torso at shoulder or chest height. Different views
     // keep the pack, armband and collar visible on the small buttons.
-    private static void Portrait(MeshInstance3D body, Camera3D camera, Kind kind)
+    private static void Portrait(MeshInstance3D body, Camera3D camera, Kind kind, bool nimy)
     {
         var (yaw,height,span,face,gaze) = kind switch
         {
@@ -93,6 +97,12 @@ internal static class RenderUnitPictures
             Kind.Medic => (125,146,87,1,.45f),
             _ => (210,158,57,0,-.08f)
         };
+        if (nimy)
+        {
+            // Reserve room above the leather helmet for its covered spike.
+            height+=4;
+            span+=12;
+        }
         body.RotationDegrees=new(0,yaw,0);
         body.SetInstanceShaderParameter("portrait",(float)face);
         body.SetInstanceShaderParameter("posture",new Vector4(0,0,gaze,0));

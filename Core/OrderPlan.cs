@@ -12,9 +12,12 @@ public sealed partial class Session
         // TrimSteps can copy a shared waypoint with fewer recipients.
         // Its identity is needed only while applying the current plan.
         internal object? WaypointKey { get; }=Append ? new() : null;
+        // The bank is a provisional marker. Execution finds a free site again.
+        [System.Text.Json.Serialization.JsonIgnore]
+        public Cell? BridgeSite { get; init; }
         public Cell? Point(BattleView view) =>
             Command.Action==PlayerAction.Order && (OrderKind)Command.Value==OrderKind.Capture && Command.Option>0
-                ? view.Map.Zones[Command.Option-1].Cell : Command.Point;
+                ? view.Map.Zones[Command.Option-1].Cell : BridgeSite ?? Command.Point;
         public IEnumerable<int> Recipients(BattleView view,bool freeMembersOnly=false) => Command.Ids.Concat(
             view.Platoons.Where(g=>Formations.Contains(g.Identity))
                 .SelectMany(g=>view.Members(g.Number)).Where(p=>!freeMembersOnly || p.CanStartMission)
@@ -56,13 +59,20 @@ public sealed partial class Session
             else if (command.Action is PlayerAction.Defend or PlayerAction.Relieve)
                 TrimSteps(route,view,[],view.Platoons.Where(g=>g.Number==command.Value).Select(g=>g.Identity));
             else if (command.Action is PlayerAction.Target or PlayerAction.Order or PlayerAction.Assist or
-                PlayerAction.Rejoin or PlayerAction.OpenPassage)
+                PlayerAction.Rejoin or PlayerAction.OpenPassage or PlayerAction.Bridge)
             {
                 if (!step.Append) TrimSteps(route,view,command.Ids,step.Formations);
                 route.Add(step);
             }
         }
         return route;
+    }
+
+    public BridgeAction? PlannedBridge(int index)
+    {
+        if (!Planning || drafts.Count==0) return null;
+        var step=PreviewSteps(View).FirstOrDefault(s=>s.Command.Action==PlayerAction.Bridge && s.Command.Option==index);
+        return step==null ? null : (BridgeAction)step.Command.Value;
     }
 
     public IEnumerable<Cell> Waypoints => RoutePreview.Select(w=>w.Cell);
@@ -147,6 +157,7 @@ public sealed partial class Session
             if (SupplyError(front.Sectors[zone],command.Action) is string blocked) return blocked;
         }
         var ids=command.Ids.ToHashSet();
+        Cell? bridgeSite=null;
         TargetAction? intent=null;
         int? contact=null;
         if (command.Action==PlayerAction.Target && command.Point is Cell point)
@@ -161,6 +172,15 @@ public sealed partial class Session
         // selection happens to include an entire platoon.
         if (command.Action==PlayerAction.Assist)
             ids.IntersectWith(view.Own.Where(p=>p.Kind==(Kind)command.Value).Select(p=>p.Id));
+        else if (command.Action==PlayerAction.Bridge)
+        {
+            var action=(BridgeAction)command.Value;
+            if (BridgeState.Error(view.Bridges,command.Option,Player,action) is string message) return message;
+            if (PlannedBridge(command.Option)!=null) return "Übergang bereits im Plan";
+            if (Battle.PreviewBridge(view,ids,command.Option,action) is not {} work) return NoEngineer;
+            bridgeSite=work.Workplace;
+            ids=[work.Crew];
+        }
         else if (command.Action==PlayerAction.OpenPassage)
         {
             if (Battle.PreviewPassage(view,ids,command.Point!.Value) is not {} work) return Battle.NoPassage;
@@ -184,7 +204,7 @@ public sealed partial class Session
         foreach (var group in formations) ids.ExceptWith(view.Members(group.Number).Select(p=>p.Id));
         if (intent is TargetAction.Invalid or TargetAction.Occupied) return "Kein gültiges Ziel";
         var step=new StepOrder(Player,command with {Units=[..ids]},append,mini,intent,contact,
-            [..formations.Select(g=>g.Identity)]);
+            [..formations.Select(g=>g.Identity)]) { BridgeSite=bridgeSite };
         (Planning ? drafts : followups).Add(step);
         return null;
     }

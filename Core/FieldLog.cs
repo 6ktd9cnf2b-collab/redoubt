@@ -7,6 +7,13 @@ namespace Redoubt;
 public sealed record FieldMoment(int Tick,string Event,ImmutableArray<Cell> Own,ImmutableArray<Cell> Contacts,
     ImmutableArray<Cell> Course,ImmutableArray<Side?> Owners,int Ammo,bool Blocked)
 {
+    // Only the local campaign uses these overlays. Keep the shared
+    // field log in Verdun save files and journal reports unchanged.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<BridgeState> Bridges { get; init; }=[];
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal int MonsArrivals { get; init; }
+
     internal static string Capture(int zone) => $"{(char)('A'+zone)} erobert";
     internal static readonly string FirstB=Capture(1)+" (erstmals)";
     internal const string MissedB="B nicht eingenommen";
@@ -14,6 +21,7 @@ public sealed record FieldMoment(int Tick,string Event,ImmutableArray<Cell> Own,
     public bool KeyAfter(FieldMoment? previous) => previous==null ||
         Event.StartsWith("Planwechsel",StringComparison.Ordinal) || Event.Contains("Ausfall",StringComparison.Ordinal) ||
         !Owners.SequenceEqual(previous.Owners) || Blocked!=previous.Blocked ||
+        MonsArrivals!=previous.MonsArrivals || Bridges.Count>0 && !Bridges.SequenceEqual(previous.Bridges) ||
         Own.Length!=previous.Own.Length || Contacts.Length>0 && previous.Contacts.Length==0;
 
     internal bool Valid(int tick) => Tick>=0 && Tick<=tick && Event is { Length:>0 and <=240 } &&
@@ -64,7 +72,17 @@ public sealed class FieldLog
             if (last.Blocked!=view.DeliveryBlocked) Note(view.DeliveryBlocked ? "Nachschub unterbrochen" : "Nachschub frei");
             if (contacts>last.Contacts.Length) Note($"Kontakt · {contacts} sichtbar");
             else if (contacts==0 && last.Contacts.Length>0) Note("Sicht verloren");
-            if (lost>0 || own.Length<last.Own.Length) Note("Ausfall");
+            for (int i=0;i<view.Bridges.Count;i++)
+            {
+                var before=last.Bridges[i];
+                var nowAt=view.Bridges[i];
+                if (before.Open!=nowAt.Open || before.Destroyed!=nowAt.Destroyed) Note($"{Nimy.Name(i)} · {nowAt.Status}");
+                else if (before.Prepared!=nowAt.Prepared)
+                    Note($"{Nimy.Name(i)} · {(nowAt.Prepared ? "Ladung" : "entschärft")}");
+            }
+            int evacuated=view.MonsArrivals-last.MonsArrivals;
+            if (evacuated>0) Note($"In Mons · {view.MonsArrivals} von 4");
+            if (lost>0 || own.Length+(view.Side==Side.Blue ? evacuated : 0)<last.Own.Length) Note("Ausfall");
             if (own.Length>last.Own.Length) Note("Verstärkung");
             if (now>last.Tick && view.FiringGuns().Any()) Note("Feuer");
             if (view.Finished)
@@ -102,7 +120,8 @@ public sealed class FieldLog
         var route=view.Platoons.SelectMany(g=>g.Order?.Course ?? []).Take(256);
         moments.Add(new(now,change is {Length:>240} ? change[..240] : change!,
             [..own.Take(256).Select(p=>p.Cell)],[..view.Contacts.Where(p=>p.Kind!=Kind.HQ).Take(256).Select(p=>p.Cell)],
-            [..route],[..view.Control],view.Ammunition,view.DeliveryBlocked));
+            [..route],[..view.Control],view.Ammunition,view.DeliveryBlocked)
+            { Bridges=view.Bridges, MonsArrivals=view.MonsArrivals });
     }
 }
 
@@ -160,6 +179,7 @@ public sealed partial class Session
             PlayerAction.Release => "Freigabe", PlayerAction.Rejoin => "Zum Zug",
             PlayerAction.Posture => "Haltung "+((Posture)c.Value).Label(),
             PlayerAction.Bayonet => c.Value==1 ? "Bajonett aufpflanzen" : "Bajonett automatisch",
+            PlayerAction.Bridge => $"{Nimy.Name(c.Option)} · {BridgeWork.Label((BridgeAction)c.Value)}",
             PlayerAction.Defend => "Verteidigen", PlayerAction.OpenPassage => "Durchgang öffnen",
             PlayerAction.AimNest => c.Point==null ? "Feuersektor aufheben" : "Feuersektor",
             PlayerAction.SupportSector => $"Sektor {(char)('A'+c.Value)} unterstützen",

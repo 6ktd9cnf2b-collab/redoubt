@@ -38,7 +38,7 @@ def oval(m, center, size, colour, mat=CLOTH):
 
 
 def crew(m, blue, foot, yaw, hands, group=TURN, kneel=False, cap=False, scale=.00265,
-         winter_cap=None):
+         winter_cap=None, field_cap=None):
     """Pose a miniature about its feet. Hands are given in weapon space.
     Keep the headgear profiles of the infantry rigs, including the rolled rim.
     """
@@ -108,30 +108,31 @@ def crew(m, blue, foot, yaw, hands, group=TURN, kneel=False, cap=False, scale=.0
                 box((0,hip+v,-15-.17*v),(1.6,1.6,1.2),'a08956',IRON)
     head = hip+68
     oval(m,p(0,head,-13),(9.2*scale,12.5*scale,10*scale),skin,EARTH)
-    if winter_cap:
+    if winter_cap or field_cap:
         oval(m,p(0,head,-8),(9.6*scale,11*scale,7.6*scale),'493328',CLOTH)
     if m.level:
         for i in (-1,1):
             oval(m,p(i*9,head-1,-12),(2*scale,3.8*scale,2.4*scale),shadow,EARTH)
-            if not winter_cap:
+            if not winter_cap and not (blue and field_cap):
                 seam((i*9,head+3,-12),(i*4.5,head-9,-18),1.4,'453122',PAINT)
             if m.fine:
                 box((i*4,head,-22),(3.1,1.2,1.2),'392826',EARTH)
                 seam((i*2,head+2,-23),(i*6.4,head+2.6,-21),1.1,'693e26')
         box((0,head-2,-22),(3.1,5,4),skin,EARTH,edge=.003)
         box((0,head-6,-21),(6,.8,1),'74372a',EARTH)
-    if cap:
+    if cap and not field_cap:
         limb(p(0,head+2,-13),p(0,head+6,-13),21,'63382d')
         limb(p(0,head+6,-13),p(0,head+12,-13),26,coat)
         box((0,head+5,-24),(2.8,2.8,1),'d5bfa2',IRON)
     else:
-        hat = winter_cap or HELMET(m.level,blue,assemble=True)
+        hat = winter_cap or field_cap or HELMET(m.level,blue,assemble=True)
         start = len(m.points)
         for (x,z,y),rgb in zip(hat.points,hat.colours,strict=True):
-            at = p(1.16*x,y-164+head,-1.13*z-11) if winter_cap else p(x,y-161+head,-z-11)
+            at = p(1.16*x,y-164+head,-1.13*z-11) if winter_cap or field_cap else p(x,y-161+head,-z-11)
             m.vertex(at,rgb[:3])
         for face,(material,smooth) in zip(hat.faces,hat.styles,strict=True):
-            m.face([start+i for i in face],IRON if material==4 else PAINT,smooth)
+            cloth = field_cap and material in (0,1)
+            m.face([start+i for i in face],IRON if material==4 else CLOTH if cloth else PAINT,smooth)
     if group in (LOADER,GUNNER,FEEDER):
         for index in range(torso,len(m.points)):
             m.colours[index] = (*m.colours[index][:3],.16)
@@ -148,7 +149,7 @@ def crew(m, blue, foot, yaw, hands, group=TURN, kneel=False, cap=False, scale=.0
             limb(elbow.lerp(wrist,.69),elbow.lerp(wrist,.87),14,trouser)
             # AIF sleeve patches at Pozières only. The heavy battery is
             # represented as British support, even on the Australian map.
-            if blue and not winter_cap and not m.name.startswith('Heavy'):
+            if blue and not winter_cap and not field_cap and not m.name.startswith('Heavy'):
                 center = shoulder.lerp(elbow,.28)
                 outer = p(i*7.7,0,0)-p(0,0,0)
                 def patch(y,z):
@@ -262,8 +263,9 @@ def burst(m, z, y, radius, group):
     m.group = TURN
 
 
-def machine_gun(level, blue, wreck):
-    m = Scene('Nest'+('Blue' if blue else 'Gold')+('Ruin' if wreck else ''),level)
+def machine_gun(level, blue, wreck, field_cap=None):
+    name = 'NimyNest' if field_cap else 'Nest'
+    m = Scene(name+('Blue' if blue else 'Gold')+('Ruin' if wreck else ''),level)
     emplacement(m,blue,wreck)
     m.group = TURN
     if wreck:
@@ -327,8 +329,10 @@ def machine_gun(level, blue, wreck):
     m.group = CASE
     cylinder(m,(-.014,.303,.021),(.013,.303,.021),.009,BRASS)
     burst(m,-.384,.344,.034,FLASH)
-    crew(m,blue,(0,.052,.283),0,[(-.042,.338,.135),(.042,.338,.135)],GUNNER,True,scale=.00284)
-    crew(m,blue,(.249,.052,.096),1.05,[feed(.53),feed(.91)],FEEDER,True,not blue,.00277)
+    crew(m,blue,(0,.052,.283),0,[(-.042,.338,.135),(.042,.338,.135)],GUNNER,True,
+         scale=.00284,field_cap=field_cap)
+    crew(m,blue,(.249,.052,.096),1.05,[feed(.53),feed(.91)],FEEDER,True,not blue,
+         .00277,field_cap=field_cap)
     m.finish()
 
 

@@ -13,7 +13,7 @@ internal sealed record MenuPage(TitleScreen.Motif Picture, MenuItem[] Rows, Menu
 
 internal partial class TitleScreen : TextureRect
 {
-    internal enum Motif { Meldeblock, Somme, Pozieres, LaBoisselle, Longueval, Serre, Karpaten, Verdun }
+    internal enum Motif { Meldeblock, Somme, Pozieres, LaBoisselle, Longueval, Serre, Karpaten, Verdun, Nimy }
     internal Motif Picture => page.Picture;
     private const string Folder="res://Workshop/Start/";
     private readonly Control print=new() { MouseFilter=MouseFilterEnum.Ignore };
@@ -256,8 +256,10 @@ internal partial class TitleScreen : TextureRect
     private void PaintSomme()
     {
         // Keep the text legible at the irregular edge of the foreground shadow.
+        var left=new Color(Picture==Motif.Nimy ? "090a0dd9" : "090a0d66");
+        var edge=new Color(Picture==Motif.Nimy ? "090a0dc5" : "090a0d77");
         print.DrawPolygon([new(0,0),new(486,0),new(635,0),new(635,800),new(486,800),new(0,800)],
-            [new("090a0d66"),new("090a0d77"),Colors.Transparent,Colors.Transparent,new("090a0d77"),new("090a0d66")]);
+            [left,edge,Colors.Transparent,Colors.Transparent,edge,left]);
         float top=topCrop*.4f;
         Text(dates,page.Series,271,73+top,20,brass,240);
         Rule(56,144,66+top,brass);
@@ -282,8 +284,9 @@ internal partial class TitleScreen : TextureRect
         Text(roman,page.Start!.Text+"  →",109,p.Y+11,36,selected==StartIndex ? brass : ivory,370,false);
         Rule(56,486,692,new("e8bd7c99"));
         Footer(roman,22,ivory,brass);
-        Text(script,Picture==Motif.Verdun ? "Verdun, 1916" : "Somme, 1916",1102,739,30,new("19120fb0"),250);
-        Text(script,Picture==Motif.Verdun ? "Verdun, 1916" : "Somme, 1916",1100,737,30,ivory,250);
+        string place=Picture switch { Motif.Verdun=>"Verdun, 1916",Motif.Nimy=>"Nimy, 1914",_=>"Somme, 1916" };
+        Text(script,place,1102,739,30,new("19120fb0"),250);
+        Text(script,place,1100,737,30,ivory,250);
     }
 
     private void PaintPhoto()
@@ -338,10 +341,10 @@ internal partial class TitleScreen : TextureRect
                 var item=entries[i];
                 var tone=i==selected ? carmine : item.Select==null ? new Color("6b5b4b") : graphite;
                 if (item.Change!=null) Setting(i);
-                else if (r.Size.Y>=95 && item.Note!="")
+                else if ((r.Size.Y>=95 || page.Rows.Length==4 && item.Photo!=null) && item.Note!="")
                 {
                     Text(slab,item.Text,54,y-4,28,tone,391,false);
-                    Text(roman,item.Note,54,y+31,22,graphite,391,false);
+                    Text(roman,item.Note,54,y+(r.Size.Y>=95 ? 31 : 23),22,graphite,391,false);
                 }
                 else
                 {

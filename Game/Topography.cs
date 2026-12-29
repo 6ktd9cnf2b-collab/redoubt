@@ -90,6 +90,7 @@ public partial class Main
             yield return new(c.X,c.Y+1);
             yield return new(c.X+1,c.Y+1);
         }
+        static bool OnAvenue(Cell c) => c.X is Nimy.RoadX or Nimy.RoadX+1;
         foreach (var c in board.Cells())
         {
             var p=at(c);
@@ -103,6 +104,9 @@ public partial class Main
                 {
                     if (!board.Contains(to) || to.Y<c.Y || to.Y==c.Y && to.X<c.X ||
                         road && Location.Terrain(to) is not ('p' or '=')) continue;
+                    // Draw the two lanes as a single road. Links between
+                    // their centres would look like railway sleepers.
+                    if (Location.IsNimy && OnAvenue(c) && OnAvenue(to)) continue;
                     if (road && c.X!=to.X && c.Y!=to.Y &&
                         (Location.Terrain(new(c.X,to.Y)) is 'p' or '=' || Location.Terrain(new(to.X,c.Y)) is 'p' or '=')) continue;
                     Line(p,at(to),road ? new("846e51") : new("3b3028"),r*1.52f);
@@ -131,6 +135,54 @@ public partial class Main
             Line(new(x,rect.Position.Y),new(x,rect.End.Y),new("372c2236"));
         for (float y=rect.Position.Y;y<rect.End.Y;y+=tile.Y*5)
             Line(new(rect.Position.X,y),new(rect.End.X,y),new("372c2236"));
+    }
+
+    // Both maps keep the public bridge state above the cached ground layer.
+    // A cut in the line denotes a closed crossing, a cross a destroyed one.
+    private void DrawNimyCrossings(Vector2 tile,Func<Cell,Vector2> at,IReadOnlyList<BridgeState> spans)
+    {
+        var step=Vector2.Down*tile.Y;
+        Vector2 Start(int x) => at(new(x,0))+Vector2.Right*(tile.X*.5f)-step*.5f;
+        var street=Start(Nimy.RoadX);
+        var length=step*Nimy.Height;
+        Line(street,street+length,new("846e51"),Math.Max(3,tile.X*1.47f));
+        Line(street,street+length,new("ead8a8"),Math.Max(2,tile.X*1.19f));
+        var track=Start(Nimy.RailX);
+        var end=track+length;
+        Line(track,end,new("484233"),Math.Max(2,tile.X*.8f));
+        if (Tactical)
+            for (int i=0;i<Nimy.Height*2;i++)
+            {
+                var middle=track+step*(.25f+i*.5f);
+                var cross=Vector2.Right*(.73f*tile.X);
+                Line(middle-cross,middle+cross,new("484233"),1.4f);
+            }
+        Line(track,end,new("e4d7b4"),Math.Max(1,tile.X*.34f));
+        var origin=at(new(0,Nimy.CanalY))-tile*.5f-step*2;
+        Fill(new(origin,new(tile.X*Nimy.Width,tile.Y*5)),new("507b82"));
+        for (int i=0;i<spans.Count;i++)
+        {
+            var bridge=spans[i];
+            var centre=at(new(Nimy.Axis(i),Nimy.CanalY))+Vector2.Right*(i==0 ? 0 : tile.X*.5f);
+            float width=Math.Max(4,tile.X*(i==0 ? 1 : 2));
+            var colour=bridge.Prepared ? new Color("ffc45c") : new Color("f6e5bb");
+            void Deck(Vector2 from,Vector2 to)
+            {
+                Line(from,to,new("302d27"),width+1.6f);
+                Line(from,to,colour,width);
+            }
+            if (bridge.Open)
+                Deck(centre-step*2.6f,centre+step*2.6f);
+            else
+            {
+                for (int s=-1;s<=1;s+=2) Deck(centre+s*step*2.6f,centre+s*step*1.77f);
+                if (!bridge.Destroyed) continue;
+                var d=Vector2.One*(width*.52f);
+                var e=new Vector2(d.X,-d.Y);
+                Line(centre-d,centre+d,new("ffe1bb"),2);
+                Line(centre-e,centre+e,new("ffe1bb"),2);
+            }
+        }
     }
 
     private void DrawPlaces(Func<Cell,Vector2> at)

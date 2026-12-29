@@ -12,7 +12,7 @@ public partial class Main
     // the objective plate. Leave the entire countdown hit box clear of F3.
     internal Vector2 ZoneBadge(int i) =>
         new(Size.X*.5f - (PracticeObjectives ? 68 : 0) +
-            (i-(Location.Zones.Count-1)*.5f)*(VerdunPractice ? 45 : Location.IsVerdun ? 49 : Location.TrenchVictory ? 78 : 46),
+            (i-(Location.Zones.Count-1)*.5f)*(VerdunPractice ? 45 : Location.IsNimy ? 59 : Location.IsVerdun ? 49 : Location.TrenchVictory ? 78 : 46),
             Location.TrenchVictory ? 24 : 30);
 
     // Keep progress arcs, the active front and contested badges clear of the frame.
@@ -26,7 +26,7 @@ public partial class Main
     {
         if (!Location.TrenchVictory || view.Captures[i] is not { Contested:false, Claimant:Redoubt.Side taking } capture)
             return "";
-        if (Location.IsVerdun) return $"{Remaining(capture,i)} s";
+        if (Location.IsVerdun || Location.IsNimy) return $"{Remaining(capture,i)} s";
         return $"{(taking==Player ? "Du" : "Gegner")} {Remaining(capture,i)} s";
     }
 
@@ -39,6 +39,12 @@ public partial class Main
         {
             Arrow(at-Vector2.Right*28,1,Brass);
             Arrow(at+Vector2.Right*28,-1,Brass);
+        }
+        if (Location.IsNimy && view.Captures[i].Claimant==null)
+        {
+            string label=i==3 ? "Straße" : view.Bridges[i].Status;
+            Text(label,at.X,52,12,i==3 || view.Bridges[i].Open ? Ivory : Brass,true);
+            return;
         }
         if (i==1 && session.Match.Campaign is { Serre:not null } run)
         {
@@ -84,6 +90,7 @@ public partial class Main
     internal Vector2 MiniBadge(int i)
     {
         var spot = MiniPoint(Location.Zones[i].Cell);
+        if (Location.IsNimy) return spot+new Vector2(i==3 ? -12 : 12,0);
         if (Location.IsVerdun) return spot.Clamp(MiniMap.Position+Vector2.One*9,MiniMap.End-Vector2.One*9);
         if (Location.IsWinter) return new(spot.X,Math.Max(MiniMap.Position.Y+10,spot.Y-12));
         // Keep the starting formation clear. Pin the labels to the far side
@@ -100,7 +107,7 @@ public partial class Main
 
     private int? ZoneAt(Vector2 point)
     {
-        int halfWidth=VerdunPractice ? 22 : Location.IsVerdun ? 24 : 38;
+        int halfWidth=VerdunPractice ? 22 : Location.IsNimy ? 29 : Location.IsVerdun ? 24 : 38;
         for (int i=0; i<Location.Zones.Count; i++)
         {
             if (point.DistanceSquaredTo(ZoneBadge(i)) <= 22*22 ||
@@ -173,7 +180,7 @@ public partial class Main
             var box = new Rect2(left+3,Header+10,202,32);
             Fill(box,Ink);
             Frame(box,held ? Mine : Enemy);
-            string type=Location.IsWinter && !Location.WinterExercise ? "Ziel" : "Graben";
+            string type=Location.IsNimy || Location.IsWinter && !Location.WinterExercise ? "Ziel" : "Graben";
             Text(held ? $"{type} {Letter(i)} erobert" : $"Gegner hält {type} {Letter(i)}",
                 box.GetCenter().X,box.GetCenter().Y+5,15,held ? Mine : Enemy,true);
             left += 208;
@@ -206,7 +213,7 @@ public partial class Main
             var zone = Location.Zones[i];
             var at = Screen(zone.Cell);
             var tint = ZoneColor(i);
-            if (!Location.TrenchVictory || Location.IsWinter && !Location.WinterExercise)
+            if (!Location.TrenchVictory || Location.IsNimy || Location.IsWinter && !Location.WinterExercise)
             {
                 Ellipse(at,Pixels*1.28f,new Color(tint,.85f),2);
                 var badge=MapBadge(i);

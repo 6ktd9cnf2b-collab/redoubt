@@ -41,12 +41,13 @@ public partial class Main
             }
             var m=run.Mission;
             int limit=m.Limit;
-            Title(duel!=null ? $"1 gegen 1   ·   {m.Name}" :
-                $"{m.Index+1}/{m.Chapters.Count}   ·   {(m.IsWinter ? m.Name : m.CampaignName)}",24,88,18,Brass);
-            if (m.IsWinter)
+            string heading=duel!=null ? $"1 gegen 1   ·   {m.Name}" :
+                $"{m.Index+1}/{m.Chapters.Count}   ·   {(m.IsWinter || m.IsNimy ? m.Name : m.CampaignName)}";
+            Title(heading,24,88,m.IsNimy ? StripFont(heading,194,18) : 18,Brass);
+            if (m.IsWinter || m.IsNimy)
             {
                 Text(m.Task(Player),229,78,15,Ivory);
-                Text(run.WinterStatus(Player),655,78,15,Brass);
+                Text(m.IsNimy ? run.Status : run.WinterStatus(Player),655,78,15,Brass);
                 Text(duel!=null ? m.Rule : $"+   {m.FirstGoal(Player)}       +   {m.SecondGoal(Player)}",229,96,14,Muted);
                 Text(Player==run.Player ? run.NextHint : m.Tip(Player),827,96,14,Ivory);
             }
@@ -101,14 +102,14 @@ public partial class Main
             string Extra(bool met) => !view.Finished ? "+  " : run.Stars>0 && met ? "✓  " : "–  ";
             Row(Extra(run.Fast)+m.FirstGoal(Player),-6,Brass);
             Row(Extra(run.Bonus)+m.SecondGoal(Player),16,Brass);
-            if (m.IsWinter) Row(view.Finished ? run.Result : m.Rule,39,Ivory,15);
+            if (m.IsWinter || m.IsNimy) Row(view.Finished ? run.Result : m.Rule,39,Ivory,15);
             else if (briefing) Row(m.History,39,Ivory,15);
             string info=m.Opponent ? $"Gegner   {Level}" : "Ohne Gegner";
             if (m.Limit>0) info+=$"   ·   Zeitlimit {m.Limit} s";
             Row(!view.Finished ? info+"   ·   Rechtsklick auf Zielbuchstaben" :
                 run.Stars>0 ? $"{run.Stars}/3 Sterne   ·   {recordMessage}" :
                 m.Id==Chapter.Pozieres ? $"Punkte   {view.Score} zu {view.RivalScore}" :
-                m.IsWinter ? "Keine Sterne   ·   Erneut versuchen" : "Zeit abgelaufen   ·   Erneut versuchen",62,Muted,16);
+                m.IsWinter || m.IsNimy ? "Keine Sterne   ·   Erneut versuchen" : "Zeit abgelaufen   ·   Erneut versuchen",62,Muted,16);
         }
     }
 }

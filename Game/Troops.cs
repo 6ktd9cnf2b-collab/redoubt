@@ -192,11 +192,10 @@ internal sealed partial class Troops
                 if (i>0) links |= BattleView.Link(site,path[i-1]);
                 if (i+1<path.Length) links |= BattleView.Link(site,path[i+1]);
             }
-            ghost.Mesh = meshes.Get(type,view.Side,FigureMesh.Quality.Distant,links,winter:view.Map.IsWinter);
+            ghost.Mesh = meshes.Get(type,view.Side,FigureMesh.Quality.Distant,links,winter:view.Map.IsWinter,nimy:view.Map.IsNimy);
             var error = type.Barrier() ? Battle.SectionError(view,type,site) : Battle.PlacementError(view,type,site);
             ghost.MaterialOverride = error==null ? valid : invalid;
-            ghost.Rotation = new(0,type==Kind.Nest && view.Side==Side.Gold ? 1.571f :
-                type is Kind.Nest or Kind.Balloon ? -1.571f : 0,0);
+            ghost.Rotation = new(0,type is Kind.Nest or Kind.Balloon ? InitialYaw(type,view.Side,view.Map) : 0,0);
             ghost.Show();
         }
     }
@@ -259,13 +258,20 @@ internal sealed partial class Troops
         foreach (var ghost in previews) ghost.Hide();
     }
 
-    private Model Create(Piece p, Vector3 position)
+    private static float InitialYaw(Kind kind, Side side, Scenario map)
+    {
+        if (kind.Barrier() || kind is Kind.HQ or Kind.Airfield or Kind.Barracks or Kind.Factory) return 0;
+        // The two banks at Nimy are north and south of the canal.
+        if (map.IsNimy) return side==Side.Blue ? 0 : Mathf.Pi;
+        return kind==Kind.Balloon || side==Side.Blue ? -1.571f : 1.571f;
+    }
+
+    private Model Create(Piece p, Vector3 position, Scenario map)
     {
         var model = new Model { Kind=p.Kind, Cell = p.Cell, Balloon = p.Kind == Kind.Balloon };
         holder.AddChild(model.Root);
         model.Root.Position = position;
-        model.Root.Rotation = new(0, p.Kind.Barrier() || p.Kind is Kind.HQ or Kind.Airfield or Kind.Barracks or Kind.Factory ? 0 :
-            model.Balloon || p.Side == Side.Blue ? -1.571f : 1.571f, 0);
+        model.Root.Rotation = new(0,InitialYaw(p.Kind,p.Side,map),0);
         model.Yaw = model.Root.Rotation.Y;
         int count = p.Kind switch { Kind.Infantry => 3, Kind.Sniper or Kind.Flame or Kind.Pioneer => 2, _ => 1 };
         if (p.Kind.GroundTroop()) model.Soldiers = new SoldierPose[count];
@@ -298,11 +304,12 @@ internal sealed partial class Troops
         {
             bool french=view.Map.IsVerdun && side==Side.Blue;
             foreach (var kind in kinds)
-                soldiers.Get(kind,side,level,winter:winter,french:french);
-            soldiers.Get(Kind.Infantry,side,level,bayonet:true,winter:winter,french:french);
+                soldiers.Get(kind,side,level,winter:winter,french:french,nimy:view.Map.IsNimy);
+            soldiers.Get(Kind.Infantry,side,level,bayonet:true,winter:winter,french:french,nimy:view.Map.IsNimy);
             soldiers.Get(Kind.Infantry,side,level,FigureMesh.Part.Thigh,winter:winter,french:french);
             soldiers.Get(Kind.Infantry,side,level,FigureMesh.Part.Shin,winter:winter,french:french);
-            meshes.Get(winter ? Kind.Light : Kind.Field,side,level,winter:winter,french:french);
+            meshes.Get(view.Map.IsNimy ? Kind.Nest : winter ? Kind.Light : Kind.Field,side,level,
+                winter:winter,french:french,nimy:view.Map.IsNimy);
         }
     }
 
@@ -429,7 +436,7 @@ internal sealed partial class Troops
             var position = p.Opposite!=null ? Foundation(view,p.Area) : Point(view,p.Cell);
             float clock = (float)phase + p.Id;
             if (!figures.TryGetValue(p.Id, out var model))
-                figures[p.Id] = model = Create(p, position);
+                figures[p.Id] = model = Create(p, position, view.Map);
             int links = p.Kind.Barrier() && ready && (changed || model.Level == null)
                 ? view.Links(p.Side, p.Kind, p.Cell) : model.Links;
             var state = p.Kind.Mobile() ? Condition.Intact : Buildings.State(p.Health, p.Stats.Health);
@@ -464,7 +471,7 @@ internal sealed partial class Troops
                     if (p.Kind.GroundTroop())
                     {
                         body.Mesh = soldiers.Get(p.Kind, p.Side, level, bayonet:bayonet,
-                            winter:winter, carrier:p.Carrier, french:view.Map.IsVerdun && p.Side==Side.Blue);
+                            winter:winter, carrier:p.Carrier, french:view.Map.IsVerdun && p.Side==Side.Blue,nimy:view.Map.IsNimy);
                         body.SetInstanceShaderParameter(Portrait, (float)((i + p.Id) % 3));
                         model.Soldiers[i].SetMeshes(
                             soldiers.Get(p.Kind, p.Side, level, FigureMesh.Part.Thigh, winter:winter,french:view.Map.IsVerdun && p.Side==Side.Blue),
@@ -474,7 +481,7 @@ internal sealed partial class Troops
                     {
                         body.Mesh = meshes.Get(p.Kind, p.Side, detail, links,
                             p.Kind is Kind.HQ or Kind.Airfield or Kind.Barracks or Kind.Factory ? state : Condition.Intact,
-                            winter:winter, packed:p.Packed, french:view.Map.IsVerdun && p.Side==Side.Blue);
+                            winter:winter, packed:p.Packed, french:view.Map.IsVerdun && p.Side==Side.Blue,nimy:view.Map.IsNimy);
                         if (p.Kind.Outpost()) model.CrewPose=new(float.NaN,0,0,0);
                         if (p.Kind.Outpost() || p.Kind is Kind.HQ or Kind.Airfield or Kind.Barracks or Kind.Factory)
                             body.SetInstanceShaderParameter("ensign",(int)view.Map.Ensign(p.Side));
@@ -656,12 +663,18 @@ internal sealed partial class Troops
             bool moving = walking && (model.Travel < model.Duration ||
                 fieldSquad && p.MoveAt>view.Tick && p.Target!=null);
             float dt = running ? delta : 0;
-            bool shooting = p.Firing(view.Tick) && p.Repairing == null;
+            bool working = p.Repairing != null || p.Assignment is BridgeWork { Started:not null };
+            bool shooting = p.Firing(view.Tick) && !working;
             ref var action=ref model.Action;
             if (observed) action.Observe(view,p,changed);
             if (!moving && !shooting)
             {
-                if (action.Partner is Cell at && at!=p.Cell)
+                if (p.Assignment is BridgeWork { Started:not null } job)
+                {
+                    float centre=Nimy.Axis(job.Index)+(job.Index==0 ? 0 : .5f);
+                    model.Yaw=Mathf.Atan2(p.Cell.X-centre,p.Cell.Y-Nimy.CanalY);
+                }
+                else if (action.Partner is Cell at && at!=p.Cell)
                     model.Yaw=Mathf.Atan2(p.Cell.X-at.X,p.Cell.Y-at.Y);
                 else if (action.Cover && p.PlatoonNumber is int n)
                     foreach (var group in view.Platoons)
@@ -700,7 +713,7 @@ internal sealed partial class Troops
             model.Raise = Mathf.MoveToward(model.Raise, shooting ? 1 : 0, dt * (shooting ? 6 : 3));
             model.Pulse = Mathf.MoveToward(model.Pulse, 0, dt * 4.5f);
             if (!VisibleMotion && (model.Walk > 0 || model.Prone is > 0 and < 1 || model.Kneel is > 0 and < 1 ||
-                model.Raise > 0 || p.Repairing != null || action.Active))
+                model.Raise > 0 || working || action.Active))
                 VisibleMotion = camera.IsPositionInFrustum(root.Position);
             bool crossing = moving && (model.Jump || model.Climb);
             float slope = moving && (model.Scramble || model.Climb) ?
@@ -750,7 +763,7 @@ internal sealed partial class Troops
                 float raise = Mathf.Max(Mathf.SmoothStep(.18f, .74f, model.Prone),
                     Mathf.SmoothStep(stagger, 1, model.Raise));
                 float kick = model.Pulse * raise;
-                if (winter && shooting && kick == 0)
+                if ((winter || view.Map.IsNimy) && shooting && kick == 0)
                 {
                     // Negative impulse encodes the bolt cycle after the recoil.
                     float age = (view.Tick-p.LastAttack)*(float)Session.StepSeconds + betweenTicks;
@@ -803,7 +816,7 @@ internal sealed partial class Troops
                 lean += (.18f*sprint+.39f*climb+.23f*land*(1-model.Kneel))*(1-.68f*raise);
                 carry = Mathf.Lerp(carry,.52f,climb*(1-raise));
                 lean = Mathf.Lerp(lean, 1.29f, prone) + brace*(diving ? .33f : .21f);
-                if (p.Repairing != null)
+                if (working)
                     lean += .24f + .11f * Mathf.Sin(time*5);
                 float withdraw=action.Retreat*(1-raise);
                 float guard=action.Watch*(1-raise);

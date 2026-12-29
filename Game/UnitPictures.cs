@@ -23,9 +23,15 @@ internal static class UnitPictures
         (Kind.Infantry,Flag.AustriaHungary),(Kind.Infantry,Flag.Russia),(Kind.Light,Flag.AustriaHungary),
         (Kind.Infantry,Flag.France),(Kind.Field,Flag.France),(Kind.HQ,Flag.France)
     ];
+    // Both armies kept their flags, but changed their headgear after 1914.
+    internal static readonly (Kind Kind, Flag Flag)[] NimyTiles =
+    [
+        (Kind.Infantry,Flag.UnionJack),(Kind.Pioneer,Flag.UnionJack),(Kind.Nest,Flag.UnionJack),
+        (Kind.Infantry,Flag.BlackWhiteRed),(Kind.Pioneer,Flag.BlackWhiteRed),(Kind.Nest,Flag.BlackWhiteRed)
+    ];
 
     internal static Vector2I Origin(int index) => new(index%Columns*Tile,index/Columns*Tile);
-    internal static Rect2 Region(Kind kind,Flag flag)
+    internal static Rect2 Region(Kind kind,Flag flag,bool nimy=false)
     {
         if (flag==Flag.France && kind is not (Kind.HQ or Kind.Infantry or Kind.Field))
             flag=Flag.UnionJack;
@@ -36,7 +42,7 @@ internal static class UnitPictures
         if (kind.Barrier() || flag==Flag.AustralianBlueEnsign && kind is not
             (Kind.HQ or Kind.Barracks or Kind.Factory or Kind.Airfield or Kind.Nest or Kind.Light or Kind.Field))
             flag=Flag.UnionJack;
-        int index=Array.IndexOf(Tiles,(kind,flag));
+        int index=Array.IndexOf(nimy ? NimyTiles : Tiles,(kind,flag));
         if (index<0) throw new ArgumentOutOfRangeException(nameof(kind),kind,"Einheitenbild fehlt");
         return new Rect2(Origin(index),Vector2.One*Tile).Grow(-Padding);
     }

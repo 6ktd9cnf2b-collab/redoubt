@@ -30,7 +30,9 @@ public partial class Lobby
         // Occluded macOS windows may not send FramePostDraw. Flush the new
         // controls before reading the same surface for the check and the PNG.
         await Frame();
-        RenderingServer.ForceDraw();
+        if (DisplayServer.GetName()=="headless")
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        else RenderingServer.ForceDraw();
         var window=GetWindow();
         using var frame=window.GetTexture().GetImage();
         var button=window.GuiGetFocusOwner()!;
@@ -43,16 +45,18 @@ public partial class Lobby
             if (motif==Motif.Meldeblock ? value<.45f : value>.5f) inkPixels++;
             samples++;
         }
-        Require(inkPixels>samples*.01f,$"Schrift auf {motif} bei {window.Size} fehlt ({inkPixels}/{samples})");
         var output=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--aufnahme="))?.Split('=',2)[1];
         if (output!=null) Require(frame.SavePng($"{output}/{name}.png")==Error.Ok,$"Aufnahme {name}");
+        Require(inkPixels>samples*.01f,$"Schrift auf {motif} bei {window.Size} fehlt ({inkPixels}/{samples})");
         GD.Print($"MENÜ {name} · {button.AccessibilityName}");
     }
 
     private async Task CheckDialogArt(string name,string file,Window? window=null)
     {
         await Frame();
-        RenderingServer.ForceDraw();
+        if (DisplayServer.GetName()=="headless")
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        else RenderingServer.ForceDraw();
         string? path=window!=null || soundShade.Visible || reference.Visible || game==null ?
             dialogArt.Texture?.ResourcePath : game.DialogImage;
         Require(path?.EndsWith("/"+file+".webp")==true,$"{name} · erwartet {file}, erhalten {path}");
@@ -87,8 +91,11 @@ public partial class Lobby
             }
 
             Require(Focus()=="Gefecht","Tastaturfokus beim Öffnen");
-            await CheckStartSize();
-            if (OS.GetCmdlineUserArgs().Contains("--klein")) await TestWindow();
+            if (!OffscreenTest())
+            {
+                await CheckStartSize();
+                if (OS.GetCmdlineUserArgs().Contains("--klein")) await TestWindow();
+            }
             // Moving the window underneath the pointer can select another row.
             Button("Gefecht").GrabFocus();
             await CheckTitlePrint(Motif.Meldeblock,"Startbild-Meldeblock");
@@ -122,7 +129,7 @@ public partial class Lobby
             Array.Clear(sommeStars);
             Press(Key.Escape);
             Pick("Karpatenwinter");
-            Require(winterCampaign && campaign && Stage.Index==0,"Winterkampagne");
+            Require(campaignSet==CampaignSet.Winter && campaign && Stage.Index==0,"Winterkampagne");
             await CheckTitlePrint(Motif.Karpaten,"Startbild-Karpaten");
             Pick("Mission starten");
             Require(game?.Stage?.Id==Chapter.PassAttack,"Kampagnenstart Uschok");
@@ -137,6 +144,35 @@ public partial class Lobby
             Array.Clear(winterStars);
             missionIndex=0;
             Pick("Hauptmenü");
+
+            Pick("Kampagnen");
+            Pick("Die Brücken von Nimy");
+            Require(campaignSet==CampaignSet.Nimy && page==Page.Missions && Unlocked==0 &&
+                !title.FindChildren("*","TextureButton",owned:false).OfType<TextureButton>()
+                    .Any(b=>b.Visible && b.AccessibilityName=="2. Über den Kanal"),"Erste Mission bei Mons");
+            Pick("1. Der erste Kontakt");
+            await CheckTitlePrint(Motif.Nimy,"Startbild-Nimy");
+            Pick("Seite");
+            await CheckTitlePrint(Motif.Nimy,"Startbild-Nimy-Feldgrau");
+            Pick("Mission starten");
+            Require(game?.Stage?.Id==Chapter.FirstContact && game.Current.Player==Side.Gold,"Nimy · Start am Nordufer");
+            await CheckDialogArt("Nimy","Nimy-Feldgrau");
+            await BackFromMatch();
+            Pick("Seite");
+            Press(Key.Escape);
+            Array.Fill(nimyProgress.Stars,1);
+            ShowPage(Page.Missions);
+            foreach (var mission in CampaignMission.NimyChapters)
+            {
+                Pick($"{mission.Index+1}. {mission.Name}");
+                Require(Stage==mission && side==Side.Blue && title.SommeBriefingFits(mission),"Nimy · "+mission.Name);
+                Press(Key.Escape);
+            }
+            Array.Clear(nimyProgress.Stars);
+            missionIndex=0;
+            Press(Key.Escape);
+            Require(page==Page.Campaigns && Focus()=="Die Brücken von Nimy","Nimy · zurück zur Kampagnenwahl");
+            Press(Key.Escape);
 
             Pick("Gefecht");
             await CheckTitlePrint(Motif.Meldeblock,"Startbild-Kartenwahl");

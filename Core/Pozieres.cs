@@ -82,7 +82,8 @@ public sealed partial class Battle
 
     public Battle Configure(MatchOptions options)
     {
-        if (Tick!=0 || Options!=default || !options.Valid(Rules==BattleRules.FreePractice && Campaign==null && !IsLesson && !Map.IsHollow))
+        if (Tick!=0 || Options!=default || Map.IsNimy && options!=default ||
+            !options.Valid(Rules==BattleRules.FreePractice && Campaign==null && !IsLesson && !Map.IsHollow))
             throw new ArgumentException("Ungültige Spielregeln.");
         Options=options;
         if (options.Artillery!=Intensity.Off)
@@ -179,7 +180,8 @@ public sealed partial class Battle
         var link=OpenLink;
         var source=Map.Board;
         var walls=source.Cells().Where(c=>houses.GetValueOrDefault(c)>0 ||
-            !source.Open(c) && Map.Terrain(c)!='#');
+            !source.Open(c) && Map.Terrain(c)!='#' ||
+            Map.IsNimy && Nimy.Crossing(c) is >=0 and var index && !crossings[index].Open);
         ReplaceBoard(new(source.Width,source.Height,walls.Concat(obstacles.Keys),
             link.HasValue ? source.Trenches.Append(link.Value) : source.Trenches,
             link.HasValue ? source.Ladders.Append(link.Value) : source.Ladders,

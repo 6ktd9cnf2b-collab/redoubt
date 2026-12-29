@@ -74,6 +74,7 @@ F3|Übung · Wechsel nach Planung
 F4|Ton und Lautstärke
 F6|Angriffsplan in der Pause
 F7|Zugbuch und Rückblick
+F8|Brücken in Nimy bedienen
 F11|Vollbild umschalten
 Leertaste|Pause, Befehle planen, fortsetzen
 Esc|Abbrechen, abwählen oder Pause

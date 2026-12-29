@@ -28,7 +28,7 @@ public sealed partial class Battle
             return unit.Treating!=null || group?.Order?.Task==Mission.Retreat &&
                 (group.Guard?.Holds(unit)==true || group.Regrouping.Contains(unit.Id));
         }
-        if (unit.Stats.Power==0 || unit.Carrier || unit.Assignment is PassageWork ||
+        if (unit.Stats.Power==0 || unit.Carrier || unit.Assignment is PassageWork or BridgeWork ||
             unit.Assignment?.Kind is OrderKind.Cover or OrderKind.Attack || unit.Entering) return false;
         var formation=unit.Target==null ? FormationOf(unit) : null;
         if (formation?.Order?.Task==Mission.Cover) return false;
@@ -87,7 +87,7 @@ public sealed partial class Battle
         {
             if (actor.Carrier || actor.Stats.Power == 0 || !ReadyToFire(actor) || actor.InTransit(Tick) ||
                 actor.Response is {Shell:true} || actor.Automatic?.Bunker!=null ||
-                actor.Assignment is PassageWork { Started:not null } || actor.Repairing != null || actor.Flight is { OnMission: false })
+                actor.Assignment is PassageWork { Started:not null } or BridgeWork { Started:not null } || actor.Repairing != null || actor.Flight is { OnMission: false })
                 continue;
             if (actor.Target==null && actor.Assignment is AmbushOrder)
             {

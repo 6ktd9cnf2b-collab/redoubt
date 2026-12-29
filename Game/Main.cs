@@ -116,6 +116,7 @@ public partial class Main : Node3D
         bool scripted=args.Any(a=>a is "--benchmark" or "--bedienung" or "--abnahme" or "--pakettest" or
             "--serretest" or "--gefechtstest" or "--landkarten" or "--variantentest" or "--la-boisselle" or
             "--uebungskarten" or "--freie-uebung" or "--beendentest");
+        if (Location.IsNimy && args.Any(a=>a is "--nimytest" or "--gefechtstest")) return 1914;
         if (Location.IsVerdun) return args.Contains("--verdun-lang") ? 1916 : scripted ? 23061916 : null;
         if (args.Contains("--wintertest") || args.Contains("--sommetest") && Location.IsWinter) return 1915;
         return scripted || args.Contains("--sommetest") ? 1916 : null;
@@ -286,7 +287,7 @@ public partial class Main : Node3D
             child.QueueFree();
         }
         actions.Visible = Stopped;
-        PausePolicy.Root.Visible=Connection==null && Comparison==null && !Location.IsWinter && !Location.IsVerdun && Stopped && !session.Ended;
+        PausePolicy.Root.Visible=Connection==null && Comparison==null && !Location.IsWinter && !Location.IsVerdun && !Location.IsNimy && Stopped && !session.Ended;
         float bottom=DialogOffset+ReportSize.Y*.5f;
         actions.OffsetTop = bottom-75;
         actions.OffsetBottom = actions.OffsetTop+45;
@@ -396,6 +397,7 @@ public partial class Main : Node3D
     private void Restart(bool repeat=false)
     {
         Inspecting = false;
+        bridgesOpen=false;
         attackOpen=false;
         historyOpen=false;
         EndPlaytest("Neustart");
@@ -411,7 +413,7 @@ public partial class Main : Node3D
 
     private void ResetAttempt()
     {
-        if (!Location.IsWinter && !Location.IsVerdun) Policy.Bind(session.Match);
+        if (!Location.IsWinter && !Location.IsVerdun && !Location.IsNimy) Policy.Bind(session.Match);
         lastSave=null;
         slow = false;
         recordMessage = "";
@@ -611,7 +613,7 @@ public partial class Main : Node3D
                 if (previousReason!=Policy.Reason && duel==null)
                 {
                     Notify(Policy.Status);
-                    if (!Location.IsWinter && !Location.IsVerdun && !Policy.Active) Policy.Bind(session.Match);
+                    if (!Location.IsWinter && !Location.IsVerdun && !Location.IsNimy && !Policy.Active) Policy.Bind(session.Match);
                 }
                 var previous = view;
                 view = session.View;
@@ -934,6 +936,11 @@ public partial class Main : Node3D
             }
             if (Connection==null && !Inspecting && !ConfirmationOpen && !AutonomyOpen)
             {
+                if (Location.IsNimy && !Stopped && (key.Keycode==Key.F8 || key.Keycode==Key.Escape && BridgePanelVisible))
+                {
+                    ToggleBridges();
+                    return;
+                }
                 if (key.Keycode==Key.F7) { OpenHistory(); return; }
                 if (key.Keycode==Key.F6 && !briefing && !session.Ended) { OpenAttack(); return; }
             }
@@ -1152,6 +1159,7 @@ public partial class Main : Node3D
             if (!right) PlanClick();
             return;
         }
+        if (BridgeClick(right)) return;
         if (!right && FireDrill && RollingClick()) return;
         if (!right && (HollowDrill || LinkDrill) && DrillClick()) return;
         if (right && (blueprint != null || Targeting))
@@ -1312,7 +1320,7 @@ public partial class Main : Node3D
     private Rect2 RenderArea => new(0,0,Size.X,BottomEdge+5);
     private Rect2 FieldBounds => new(0,Header,Size.X,BottomEdge-Header);
     private bool InField(Vector2 p) => FieldBounds.HasPoint(p) && (p.X>=LeftEdge || !VisibleRail.HasPoint(p));
-    private bool OnMap(Vector2 p) => InField(p) && !(attackOpen && session.Planning && AttackBox.HasPoint(p)) &&
+    private bool OnMap(Vector2 p) => InField(p) && !(BridgePanelVisible && BridgePanel.HasPoint(p)) && !(attackOpen && session.Planning && AttackBox.HasPoint(p)) &&
         (Inspecting || !FoldButton.HasPoint(p) && !MenuArea.HasPoint(p) && !OverBuildingMenu(p));
     internal Vector2 Screen(Cell cell) => camera.UnprojectPosition(new(cell.X, view.Ground(cell), cell.Y));
     internal Vector2 Marker(Piece p) => camera.UnprojectPosition(troops.Position(p, view));

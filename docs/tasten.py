@@ -36,7 +36,7 @@ def line(x1, y1, x2, y2, color, weight=0.5):
 
 pdf.setFillColor(ink)
 pdf.rect(0, height-88, width, 88, fill=1, stroke=0)
-label(29, 29, "R E D O U B T     /     SOMME 1916", 10, gold, True)
+label(29, 29, "R E D O U B T     /     1914 – 1916", 10, gold, True)
 label(28, 66, "Tastenbelegung", 29, white, True)
 label(width-142, 35, "macOS", 12, gold, True)
 label(width-142, 57, "F1 öffnet die Übersicht", 10, white)
@@ -52,7 +52,7 @@ for column, groups in enumerate(((0, 1, 5), (2, 3, 4))):
         y += 3
         for row in rows:
             key, action = row.split("|")
-            y += 15.8 if column == 0 else 16.8
+            y += 14.6 if column == 0 else 16.8
             w = max(24, stringWidth(key, "Helvetica-Bold", 9.2)+12)
             dx = 99 if index in (1, 3, 4) else 88
             assert w < dx-3, key

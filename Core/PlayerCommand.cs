@@ -7,7 +7,7 @@ public enum PlayerAction
     Build, Line, Posture, Bayonet, Autonomy, Train=13, Recruit,
     Cancel, Plan=17, Enlist=19, Detach, Defend, Tactic, Recall,
     Reinforce=25, Disband, AimNest=28, OpenPassage, Rejoin, Consolidate, RefillBattery, MergeBatteries,
-    SupportSector, Divert, Relieve, CancelRelief
+    SupportSector, Divert, Relieve, CancelRelief, Bridge
 }
 
 public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=0,
@@ -29,7 +29,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
         PlayerAction.Retreat or PlayerAction.CeaseFire or PlayerAction.Release or PlayerAction.Posture or
         PlayerAction.Bayonet or PlayerAction.Defend or PlayerAction.Rejoin or PlayerAction.AimNest or
         PlayerAction.OpenPassage or PlayerAction.Relieve or PlayerAction.SupportSector or
-        PlayerAction.Divert or PlayerAction.CancelRelief;
+        PlayerAction.Divert or PlayerAction.CancelRelief or PlayerAction.Bridge;
 
     internal bool Valid(Scenario map)
     {
@@ -48,6 +48,7 @@ public sealed record PlayerCommand(PlayerAction Action, int Value=0, int Option=
             or PlayerAction.Build or PlayerAction.Line or PlayerAction.AimNest or PlayerAction.OpenPassage) && cells!=0) return false;
         return Action switch
         {
+            PlayerAction.Bridge => map.IsNimy && count>0 && Option<3 && Enum.IsDefined((BridgeAction)Value),
             PlayerAction.SupportSector => map.IsVerdun && count==0 && Value<4 && Option==0,
             PlayerAction.Divert => map.IsVerdun && count==0 && Value<7 && Option==0,
             PlayerAction.CancelRelief => map.IsVerdun && count==0 && plain,

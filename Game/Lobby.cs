@@ -145,7 +145,8 @@ public partial class Lobby : Control
         GetWindow().FocusEntered += WakeDisplay;
         GetWindow().SizeChanged += WakeDisplay;
         DisplayOptions();
-        if (args.Contains("--gefechtstest")) _ = CheckBattles();
+        if (args.Contains("--nimytest")) _ = CheckNimy();
+        else if (args.Contains("--gefechtstest")) _ = CheckBattles();
         else if (args.Contains("--kartentest")) _ = CheckFields();
         else if (args.Contains("--zugbuchtest") && args.Contains("--angriffsplan")) _ = CheckAttack();
         else if (args.Contains("--zugbuchtest")) _ = CheckJournal();
@@ -608,7 +609,7 @@ public partial class Lobby : Control
 
     private void SetMode(int mode)
     {
-        if (mode==2 && !practice) SelectPractice(Map);
+        if (mode==2 && !practice && !Map.IsNimy) SelectPractice(Map);
         if (mode==0 && Practice.Maps[location].IsWinter ||
             mode is 1 or 3 && Practice.Maps[location].IsVerdun) location=0;
         duel=false;
@@ -631,10 +632,10 @@ public partial class Lobby : Control
         Highlight(levels, practice ? -1 : (int)difficulty);
         Highlight(modes,campaign ? 4 : moving ? 3 : practice ? 2 : trenches ? 1 : 0);
         Highlight(autonomy,(int)(book ? SelectedLesson.Start.Level : defaultAutonomy));
-        bool trenchRules = book ? SelectedLesson.Map.TrenchVictory : Map.TrenchVictory;
         foreach (var level in Enum.GetValues<Autonomy>())
-            autonomy[(int)level].TooltipText = level.Description(trenchRules,practice && !book && !ContestSetup,!book && Map.IsWinter);
+            autonomy[(int)level].TooltipText = level.Description(book ? SelectedLesson.Map : Map,practice && !book && !ContestSetup);
         RefreshPractice();
+        variantButton.Visible=!Map.IsNimy;
         variantButton.Position=book ? new(442,342) : new(682,261);
         keys.Position=new(990,book ? 86 : 261);
         if (frameRate!=null) frameRate.Position=new(1096,keys.Position.Y);
@@ -645,7 +646,7 @@ public partial class Lobby : Control
         start.Text = duel ? "Netzwerk   →" : campaign ? "Mission starten   →" : book ? "Aufgabe starten   →" : practice ? "Übung starten   →" : "Partie starten   →";
         network.Visible=!duel && !practice && !campaign && DuelSettings.Modes(location).Contains(SelectedMode);
         start.Size=new(network.Visible ? 221 : 390,60);
-        start.Disabled = !book && (Map.Zones.Count != (Map.IsVerdun ? 7 : Map.TrenchVictory ? 3 : 2) || Preview == null);
+        start.Disabled = !book && (Map.Zones.Count != (Map.IsVerdun ? 7 : Map.IsNimy ? 4 : Map.TrenchVictory ? 3 : 2) || Preview == null);
         panel.QueueRedraw();
     }
 
@@ -792,6 +793,7 @@ public partial class Lobby : Control
     {
         // Leave room for the help and frame-rate controls, also in the exercise book.
         int size = dialogArt.Heading.GetStringSize(map.Name,fontSize:38).X>296 ? 33 : 38;
+        while (size>20 && dialogArt.Heading.GetStringSize(map.Name,fontSize:size).X>296) size--;
         panel.DrawString(dialogArt.Heading,new(682,111),map.Name,HorizontalAlignment.Left,-1,size,light);
         Label(map.Date,682,143,18,paper);
     }
@@ -863,6 +865,7 @@ public partial class Lobby : Control
         Label(!book && Map.IsVerdun ? "Sieben Stellungen von Douaumont bis Souville" :
             duel ? "Im Netzwerk nutzen beide Seiten die klassische Zielwahl." :
             !book && Map.IsWinter ? "Die Trupps nutzen die klassische Zielwahl für das Gebirge." :
+            !book && Map.IsNimy ? "Feste Einsatzgruppe mit Infanterie und Pionieren am Kanal." :
             PolicyControls.Hint,682,686,14,paper);
         if (book) return;
         if (!campaign) Label(repeatIntro ? "Zwei Abschnitte   ·   Ohne Gegner" : "Geführt   ·   Ohne Computergegner",308,155,15,ink);
@@ -883,7 +886,7 @@ public partial class Lobby : Control
                 Chapter.Beaumont or Chapter.Pozieres => "Plane Verstärkung aus der Kaserne mit ein.",
                 Chapter.Serre => "Klicke auf die Zugschilder, um deine Verbände auszuwählen.",
                 Chapter.Longueval => "Jeder der beiden Trupps muss zuerst A erreichen.",
-                _ when Stage.IsWinter => Stage.Tip(side),
+                _ when Stage.IsWinter || Stage.IsNimy => Stage.Tip(side),
                 _ => "Wähle einen Trupp. Halte den Zeiger über A für die Wegzeit."
             };
             Label(hintText,682,365,15,paper);

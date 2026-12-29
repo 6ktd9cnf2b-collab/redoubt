@@ -59,6 +59,7 @@ public partial class Main
             DrawTop();
             if (view.Options.Weather!=0) DrawWeather();
             if (Location.TrenchVictory && !Stopped) DrawCaptureNotice();
+            if (BridgePanelVisible) DrawBridgePanel();
         });
         Layer(groups,DrawGroups);
         Layer(orders,() =>

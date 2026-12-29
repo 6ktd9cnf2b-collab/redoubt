@@ -72,6 +72,8 @@ public sealed partial class Battle
             FrontReport=fronts?[(int)side].Report,
             Assessment=fronts?[(int)side].Plan.Last,
             Column=Campaign?.Mission.Exit!=null ? Campaign.VisibleColumn(side,side==Side.Blue ? own : contacts) : null,
+            Bridges=VisibleBridges(side), Mist=Mist,
+            MonsArrivals=Campaign?.Mission.Id==Chapter.MonsRetreat ? Campaign.Arrivals : 0,
             Whiteout=weather?.Storm(Tick)==true,
             Options=Options, Weather=conditions,
             Forecast=changeAt>Tick && changeAt-Tick<=5*TicksPerSecond ? nextConditions : null,

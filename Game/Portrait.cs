@@ -43,7 +43,7 @@ internal sealed partial class FigureMesh
                 if (Fine)
                     Cord(new("895342", Fabric.Skin), .31f, new(side * 8.04f, 161, -1.5f),
                         new(side * 8.56f, 163, -1.7f), new(side * 8.32f, 164.5f, -1.2f));
-                if (cap != null) continue;
+                if (cap is not (null or "Pickelhaube")) continue;
                 Strap(new(british ? "694934" : "433127", Fabric.Hide), 1.23f, .41f, Vector3.Back,
                     new(side * 8.57f, 168.5f, -5.4f), new(side * 7.3f, 163.4f, -4.25f),
                     new(side * 6.6f, 159.8f, -5.57f), new(side * 4.93f, 155.7f, -8.44f),

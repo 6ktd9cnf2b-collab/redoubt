@@ -19,6 +19,9 @@ public partial class Lobby
 
     // Keep the shared controls in Tasten.txt. The pass has no platoons,
     // construction or production. Only one starting force fields a gun.
+    private static string[] FootCamera() => ["Kamera",..bindings[4].Skip(1).Where(row=>row.Split('|')[0] is not
+        ("B + Ziffer" or "Shift + B + Nr." or "Feuerstoß" or "Alt + Rechtsklick"))];
+
     private static string[][] PassKeys(bool gun)
     {
         string[] commands=[..bindings[0].Where(row=>row.Split('|')[0] is not
@@ -35,8 +38,7 @@ public partial class Lobby
         if (gun)
             commands=[..commands,"Rechtsklick|Gebirgskanone verlegen","Umschalt + F|Trommelfeuer auch ohne Sicht",
                 "I|Sperrfeuer, Linie ziehen"];
-        string[] camera=gun ? bindings[4] : ["Kamera",..bindings[4].Skip(1).Where(row=>row.Split('|')[0] is not
-            ("B + Ziffer" or "Shift + B + Nr." or "Feuerstoß" or "Alt + Rechtsklick"))];
+        string[] camera=gun ? bindings[4] : FootCamera();
         return [commands,selection,sites,shelter,camera,bindings[5]];
     }
 
@@ -94,8 +96,24 @@ public partial class Lobby
     {
         bool winter=game is { Location.IsWinter:true };
         bool verdun=game is { Location.IsVerdun:true };
+        bool nimy=game is { Location.IsNimy:true };
         bool online=game?.Connection!=null;
         var keys=allKeys && winter ? PassKeys(game!.Current.View.Own.Any(p=>p.Kind.Artillery())) : bindings;
+        if (nimy && allKeys)
+        {
+            string[] infantry=[..bindings[0].Where(row=>row.Split('|')[0] is not
+                ("G" or "Umschalt + G" or "I" or "F" or "T")),"F|Angreifen","T|Rückzug oder nach Mons"];
+            string[] sites=["Ziele am Kanal","Raute A|Schleuse 6","Raute B|Bahnbrücke","Raute C|Drehbrücke",
+                "Raute D|Kreuzung nach Mons","Klick|Zum Ziel springen","Rechtsklick|Ziel einnehmen"];
+            string[] bridges=["Pioniere","F8|Brückenleiste öffnen","Pionier wählen|Zum Trupp springen",
+                "Brückenname|Zum Übergang springen","Sperren|Schleuse oder Drehbrücke",
+                "Ladung legen|Sprengung vorbereiten","Entschärfen|Fremde Ladung entfernen",
+                "Reparieren|Übergang wiederherstellen"];
+            string[] actions=[..bindings[5].Where(k=>!k.StartsWith("F3|"))];
+            keys=[infantry,bindings[1],sites,bridges,FootCamera(),actions];
+        }
+        else if (game!=null && allKeys)
+            keys=[..keys[..5],[..keys[5].Where(k=>!k.StartsWith("F8|"))]];
         if (verdun && allKeys)
         {
             string[] sites=["Schlüsselstellungen",..Verdun.Names.Select((name,i)=>$"Raute {(char)('A'+i)}|{name}"),
@@ -127,7 +145,7 @@ public partial class Lobby
         DialogArt.Fade(reference,new(o+new Vector2(626,0),new(84,90)),0,1,true);
         reference.DrawLine(o+new Vector2(0,90),o+new Vector2(1240,90),accent);
         DialogArt.Frame(reference,sheet);
-        Text(verdun ? "REDOUBT     /     VERDUN 1916" : winter ? "REDOUBT     /     USCHOK 1915" : "REDOUBT     /     SOMME 1916",38,36,14,accent,true);
+        Text(nimy ? "REDOUBT     /     NIMY 1914" : verdun ? "REDOUBT     /     VERDUN 1916" : winter ? "REDOUBT     /     USCHOK 1915" : "REDOUBT     /     SOMME 1916",38,36,14,accent,true);
         reference.DrawString(dialogArt.Heading,o+new Vector2(37,74),allKeys ? "Tastenbelegung" : "Erste Handgriffe",
             HorizontalAlignment.Left,-1,35,light);
         reference.DrawRect(SwitchKeys,new Color("374746"));
@@ -147,12 +165,13 @@ public partial class Lobby
                 reference.DrawLine(o+new Vector2(51,y+12),o+new Vector2(1186,y+12),rule,2);
             }
             Heading(135,"01     Auswählen und beauftragen");
-            Row(192,"Klick oder Rahmen ziehen",winter ? "Wähle Einheiten auf der Karte oder in der Seitenleiste." :
+            Row(192,"Klick oder Rahmen ziehen",winter || nimy ? "Wähle Einheiten auf der Karte oder in der Seitenleiste." :
                 "Klick wählt einen Trupp, Doppelklick seinen ganzen Zug.");
             Row(236,"Rechtsklick oder Ctrl-Klick","Auch per Doppelklick aufs Feld. Rechts halten öffnet das Kreismenü.");
-            Row(280,verdun ? "Rauten A bis G" : game is { Location.Zones.Count:2 } ? "Rauten A und B" : "Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");
+            Row(280,nimy ? "Rauten A bis D" : verdun ? "Rauten A bis G" : game is { Location.Zones.Count:2 } ? "Rauten A und B" : "Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");
             if (game is { Practice:true, Location.TrenchVictory:true })
                 Row(324,"F3   ·   Seite wechseln","In der Planung erst „Weiter“ oder „Verwerfen“ wählen.");
+            else if (nimy) Row(324,"F8   ·   Brücken","Wähle einen Pionier. Klicke neben dem Übergang auf den Auftrag.");
             else Row(324,"Zielbuchstaben","Klicke die Raute an. Die Buchstaben sind keine Befehlstasten.");
             Heading(393,"02     Orientieren und korrigieren");
             Row(448,"Trackpad","Mit zwei Fingern wischen verschiebt die Karte. Spreizen zoomt.");
@@ -161,6 +180,7 @@ public partial class Lobby
             Row(580,"Leertaste   /   F4",online ? "Menü öffnen. Die Zeit läuft weiter. F4 öffnet die Tonregler." :
                 "In der Pause „Befehle planen“ wählen. F4 öffnet die Tonregler.");
             if (online) Row(624,"Zur Auswahl","Trennt die Verbindung für beide. Zum Neustart erneut einladen.");
+            else if (nimy) Row(624,"T   ·   Rückzug","Im letzten Einsatz schickst du die britischen R nach Mons.");
             else Row(624,"Umschalt + Rechtsklick","Ein Plus markiert Folgeziele. Auf Zugzeilen unterstellst du freie Trupps.");
         }
         else for (int col=0;col<3;col++)
@@ -185,6 +205,7 @@ public partial class Lobby
         }
         if (allKeys && !online) Text("R im Gefecht bestätigen, sonst sofort neu starten.",831,686,12,muted);
         Text(online ? "1 gegen 1   ·   Die Zeit läuft auch im Menü weiter. F2 regelt die Autonomie. Seitenwechsel und Neustart sind gesperrt." :
+            nimy ? "Nimy   ·   Ein Weg über den Kanal bleibt immer offen. Zum Sperren oder Sprengen muss die Brücke frei sein." :
             verdun ? game!.Practice ? "Verdun   ·   F3 wechselt die Seite. Freie Übung ohne Wertung und ohne Spielstände." :
                 "Verdun   ·   F5 speichert die Partie. Alle 15 Spielminuten sichert das Spiel automatisch. Über Gefecht → Spielstände setzt du sie fort." :
             winter && game!.Stage is { } stage ? stage.Name+"   ·   "+stage.Task(game.Player) :

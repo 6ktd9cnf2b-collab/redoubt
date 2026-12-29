@@ -225,7 +225,7 @@ public partial class Main
     private ButtonText MeasureCommand(OrderButton order, float width, int count, bool menu=false)
     {
         string label=order==blade ? BayonetLabel() :
-            menu && order.Kind==OrderKind.Capture ? (Location.IsWinter ? "Ziel einnehmen" :
+            menu && order.Kind==OrderKind.Capture ? (Location.IsWinter || Location.IsNimy ? "Ziel einnehmen" :
                 Location.TrenchVictory ? "Graben einnehmen" : "Zone einnehmen") :
             menu && order==mergeBatteries && messageTime>0 && pendingMerge!=null ? mergeCaption! :
             menu ? order.Caption : Caption(order);
@@ -583,6 +583,12 @@ public partial class Main
             return session.Planning ? SideLocked : "F3   Seite wechseln   ·   H zum eigenen HQ";
         if (AutonomyButton.HasPoint(cursor))
             return "F2   Autonomie für die Auswahl oder als Vorgabe ändern   ·   J   Fortsetzen oder freigeben";
+        if (NimyRoster && !folded)
+            for (int i=0;i<NimyGroups.Length;i++)
+                if (RosterButton(i).HasPoint(cursor) && view.Own.Any(p=>p.Kind==NimyGroups[i]))
+                    return $"{Location.Info(NimyGroups[i]).Name}   ·   Alle wählen   ·   Umschalt ändert die Auswahl";
+        if (Location.IsNimy && SupplyPlate.HasPoint(cursor))
+            return "F8   Übergänge prüfen · Pionier wählen · Öffnen, sperren, sprengen oder reparieren";
         if (Location.IsJournal && SupplyPlate.HasPoint(cursor))
             return "Einsatzstärke   ·   Trupps im Feld von allen für diesen Einsatz vorgesehenen Einheiten";
         if (Location.IsWinter && !LinkDrill && SupplyPlate.HasPoint(cursor))
@@ -652,10 +658,13 @@ public partial class Main
                 { Scope:UnitScope.Other }=>"MG / Flugzeuge", _=>"Auswahl"
             };
             if (order.Action!=null || order.Key==Key.C) return order.Hint;
-            string hint=Location.IsWinter && order.Scope!=UnitScope.Artillery ? order.Kind switch
+            string hint=(Location.IsWinter || Location.IsNimy) && order.Scope!=UnitScope.Artillery ? order.Kind switch
             {
                 OrderKind.Hold => "Hier verteidigen. J gibt die Stellung frei.",
                 OrderKind.Cover => "Freie Deckung aufsuchen. Danach gilt wieder die gewählte F2-Stufe.",
+                OrderKind.Retreat when ColumnButtons && Location.IsNimy =>
+                    "Markierte R ziehen nach Mons. Die übrigen Trupps ziehen sich zum HQ zurück.",
+                OrderKind.Capture when Location.IsNimy => "A, B, C oder D wählen. Sechs Sekunden ohne Gegner sichern das Ziel.",
                 OrderKind.Retreat => "Zurückziehen. Umschalt + T ruft alle Fußtrupps zurück.",
                 OrderKind.Stop when Commands.Formations==0 => "Anhalten bis zur Freigabe mit J oder zum nächsten Befehl.",
                 _ => order.Hint

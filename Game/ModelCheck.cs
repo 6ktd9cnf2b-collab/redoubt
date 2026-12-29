@@ -12,6 +12,7 @@ public partial class Main
     {
         var shapes = new Models();
         CheckWinterModels(shapes);
+        CheckNimyModels(shapes);
         foreach (var side in Enum.GetValues<Redoubt.Side>())
         foreach (var kind in Positions.Concat(new[] { Kind.Biplane, Kind.Airfield, Kind.Factory, Kind.Wire, Kind.Sandbags }))
         {
@@ -69,6 +70,53 @@ public partial class Main
         }
         GD.Print("STELLUNGEN UND BALLONE OK");
         GD.Print("FLUGMODELLE UND BEFESTIGUNGEN OK");
+    }
+
+    // Both armies also appear in Somme battles. Sharing their later
+    // silhouettes here would bring steel helmets back at a zoom change.
+    private static void CheckNimyModels(Models shapes)
+    {
+        var figures=new FigureMesh();
+        foreach (var level in Enum.GetValues<FigureMesh.Quality>())
+        foreach (var side in Enum.GetValues<Redoubt.Side>())
+        {
+            bool british=side==Redoubt.Side.Blue;
+            foreach (var kind in new[]{Kind.Infantry,Kind.Pioneer})
+            {
+                var soldier=figures.Get(kind,side,level,nimy:true);
+                var assault=figures.Get(kind,side,level,bayonet:true,nimy:true);
+                using var arrays=soldier.SurfaceGetArrays(0);
+                var uv=arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var regions=uv.Select(p=>Mathf.RoundToInt(p.Y)).ToHashSet();
+                float height=soldier.GetAabb().End.Y/FigureMesh.Scale;
+                // Require leather at the back of the helmet, out of reach
+                // of the separate chin strap, which also uses material 2.
+                bool neckGuard=Enumerable.Range(0,points.Length).Any(i=>points[i].Z>10*FigureMesh.Scale &&
+                    uv[i].DistanceTo(new Vector2(2,3))<.01f);
+                if (figures.Get(kind,side,level)==soldier || (kind==Kind.Pioneer)!=(soldier==assault) ||
+                    !regions.IsSupersetOf([1,2,3,4,5,6,7]) ||
+                    Math.Abs(height-(british ? 180 : 190))>.55 || neckGuard==british)
+                    throw new Exception($"Uniform 1914, Gewehr oder Verschluss fehlt · {kind} {side} {level}");
+            }
+            var nest=shapes.Get(Kind.Nest,side,level,nimy:true);
+            using var parts=nest.SurfaceGetArrays(0);
+            var channels=parts[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+            var crew=parts[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            // Both the gunner and the feeder keep their cap or spike.
+            foreach (int group in new[]{14,15})
+            {
+                var crown=crew.Where((_,i)=>Mathf.RoundToInt(channels[i].Y)==group).Max(p=>p.Y);
+                if ((crown>.443f)==british)
+                    throw new Exception($"Kopfbedeckung am MG · {group} {side} {level}");
+            }
+            if (nest==shapes.Get(Kind.Nest,side,level) || channels.Any(p=>Mathf.RoundToInt(p.X)==25) ||
+                !channels.Select(p=>Mathf.RoundToInt(p.Y)).ToHashSet().IsSupersetOf(Enumerable.Range(10,6)) ||
+                shapes.Get(Kind.Nest,side,level,damage:Condition.Ruin,nimy:true)!=
+                shapes.Get(Kind.Nest,side,level,damage:Condition.Ruin))
+                throw new Exception($"MG-Bedienung 1914 · {side} {level}");
+        }
+        GD.Print("NIMY · SCHIRMMÜTZEN, LEDERPICKELHAUBEN, GEWEHRE UND MG-BEDIENUNGEN OK");
     }
 
     // Exercise every LOD through the same caches used on returning from

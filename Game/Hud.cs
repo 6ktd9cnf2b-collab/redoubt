@@ -832,7 +832,7 @@ public partial class Main
         else if (Location.ObjectiveTrench(hover))
         {
             int zone = Enumerable.Range(0,Location.Zones.Count).First(i=>Location.Zones[i].Contains(hover));
-            info = $"{(Location.IsVerdun ? Verdun.Names[zone] : Location.IsWinter ? "Ziel" : "Graben")} {Letter(zone)}   ·   {ZoneStatus(zone)}   ·   Rechtsklick auf die Raute zum Einnehmen";
+            info = $"{(Location.IsVerdun ? Verdun.Names[zone] : Location.IsNimy ? Nimy.Name(zone) : Location.IsWinter ? "Ziel" : "Graben")} {Letter(zone)}   ·   {ZoneStatus(zone)}   ·   Rechtsklick auf die Raute zum Einnehmen";
         }
         else if (Location.Board.Trenches.Contains(hover))
         {
@@ -847,7 +847,7 @@ public partial class Main
         else if (session.Selection.Count == 1 &&
             view.Own.FirstOrDefault(p => session.Selection.Contains(p.Id)) is Piece selected &&
             selected.Kind != Kind.HQ && (!selected.Kind.Mobile() || !selected.Ready(view.Tick)))
-            info = $"{Ordnance.Name(selected.Kind,selected.Side,verdun:Location.IsVerdun)}    {selected.Health} / {selected.Stats.Health}    ·    {selected.Stats.Hint}"+(Location.IsVerdun ? "" : "    ·    Löschtaste   Rückbau");
+            info = $"{Ordnance.Name(selected.Kind,selected.Side,verdun:Location.IsVerdun)}    {selected.Health} / {selected.Stats.Health}    ·    {selected.Stats.Hint}"+(Location.FixedRoster ? "" : "    ·    Löschtaste   Rückbau");
         else if (session.Selection.Count == 1 && ShowStances)
         {
             showNext=true;
@@ -859,13 +859,14 @@ public partial class Main
                 $"Im Haus   ·   {Buildings.Protection(view.Houses[unit.Cell])} % Schutz" :
                 unit.Automatic != null ? $"Automatisch   ·   {Activity(unit,view.Tick)}" :
                 unit.MoveAt > view.Tick ? "Unterwegs" : view.Stance(unit).Label();
-            string extra = unit.PioneerActive(view.Tick) ? "   ·   Bau und Reparatur aktiv" : "";
+            string extra = Location.IsNimy && unit.Kind==Kind.Pioneer ? "   ·   F8   Brücken" :
+                unit.PioneerActive(view.Tick) ? "   ·   Bau und Reparatur aktiv" : "";
             if (view.Own.FirstOrDefault(b => b.Id == (unit.Repairing ?? unit.RepairOrder)) is Piece site)
             {
                 state = unit.Repairing != null ? "Repariert" : "Auf dem Weg zu";
                 extra = $" {site.Stats.Name}   ·   {site.Health} / {site.Stats.Health}";
             }
-            if (!Location.IsWinter && unit.Kind==Kind.Infantry && unit.Assignment is not AmbushOrder)
+            if (!Location.IsWinter && !Location.IsNimy && unit.Kind==Kind.Infantry && unit.Assignment is not AmbushOrder)
             {
                 int seconds = Mathf.CeilToInt((unit.GrenadeAt-view.Tick)/(float)Battle.TicksPerSecond);
                 extra = seconds>0 ? $"   ·   Handgranate in {seconds} s" : "   ·   Handgranate bereit";
@@ -966,6 +967,7 @@ public partial class Main
         var rect = large ? TacticalRect : MiniMap;
         var tile = rect.Size / new Vector2(board.Width, board.Height);
         Vector2 At(Cell c) => rect.Position + new Vector2(c.X + .5f, c.Y + .5f) * tile;
+        if (Location.IsNimy) DrawNimyCrossings(tile,At,view.Bridges);
         if (large)
         {
             DrawMapLayers(rect,tile,At);
@@ -991,7 +993,7 @@ public partial class Main
             foreach(var place in view.Houses.Where(h=>h.Value>0 && Uschok.Shelter(h.Key)))
                 canvas.DrawCircle(At(place.Key),large ? 5 : 2,Brass);
         }
-        if (Location.TrenchVictory && (!Location.IsWinter || Location.WinterExercise))
+        if (Location.TrenchVictory && !Location.IsNimy && (!Location.IsWinter || Location.WinterExercise))
             for (int i=0; i<Location.Zones.Count; i++)
                 canvas.DrawPolyline(Location.Zones[i].Section.Select(At).ToArray(),ZoneColor(i),3,true);
         foreach (var p in view.Own.Concat(view.Contacts))

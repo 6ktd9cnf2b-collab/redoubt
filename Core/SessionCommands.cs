@@ -28,6 +28,7 @@ public sealed partial class Session
             PlayerAction.Release => $"Freigegeben   ·   {Release(ids.ToHashSet())}",
             PlayerAction.Dismantle => Dismantle(ids[0]),
             PlayerAction.AimNest => Match.AimNest(Player,ids[0],point),
+            PlayerAction.Bridge => BridgeOrder(ids,option,(BridgeAction)value),
             PlayerAction.OpenPassage => OpenPassage(ids,point!.Value),
             PlayerAction.Build => Match.Build(Player,(Kind)value,point!.Value,end),
             PlayerAction.Line => Match.OrderLine(Player,(Kind)value,point!.Value,end!.Value),
@@ -54,6 +55,17 @@ public sealed partial class Session
             PlayerAction.Relieve => RequestRelief(option,value),
             _ => throw new InvalidDataException("Unbekannter Spielerbefehl")
         };
+    }
+
+    private const string NoEngineer="Freien Pionier mit Zugang zum Ufer wählen";
+    private string? BridgeOrder(int[] ids,int index,BridgeAction action)
+    {
+        var view=View;
+        if (BridgeState.Error(view.Bridges,index,Player,action) is string error) return error;
+        if (Battle.PreviewBridge(view,ids.ToHashSet(),index,action) is not {} job ||
+            !Match.WorkBridge(Player,job.Crew,index,action)) return NoEngineer;
+        if (followups.Count>0) ReplaceSteps([job.Crew]);
+        return null;
     }
 
     private string? OpenPassage(int[] ids,Cell site)

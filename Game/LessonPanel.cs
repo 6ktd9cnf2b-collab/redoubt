@@ -21,6 +21,13 @@ public partial class Main
 
     private void FocusExercise()
     {
+        if (Location.IsNimy)
+        {
+            camera.Size=Math.Min(39,overview);
+            focus=new(37,0,24);
+            Aim();
+            return;
+        }
         if (Coordinated)
         {
             camera.Size=Math.Min(24,overview);

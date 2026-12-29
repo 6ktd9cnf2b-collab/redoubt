@@ -104,9 +104,11 @@ internal sealed partial class Troops
         void Show(Cell cell, Kind? type, Side side, Condition state)
         {
             int style = type == null ? Buildings.Style(cell) : 0;
+            bool nimy=view.Map.IsNimy && type==null && (cell==Nimy.LockHouse || Nimy.Industrial(cell));
+            if (nimy) style=cell==Nimy.LockHouse ? 0 : style==2 ? 2 : 1;
             bool open = type == null && state != Condition.Ruin && view.Occupant(cell) != null;
             var mesh = view.Map.IsVerdun && type==null && state==Condition.Ruin ?
-                VillageRuin(cell,quality) : meshes.Get(type,side,quality,style,state,open,winter:view.Map.IsWinter);
+                VillageRuin(cell,quality) : meshes.Get(type,side,quality,style,state,open,winter:view.Map.IsWinter,nimy:nimy);
             if (!structures.TryGetValue(cell,out var item))
             {
                 var area = view.Map.Headquarters(side);

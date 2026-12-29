@@ -75,10 +75,13 @@ public partial class Main
     private static readonly Color Slate = new("243332"), Hover = new("394e4b"), Trim = new("455452"),
         Active = new("183c42"), Patina = new("9aaea6");
     private readonly Texture2D unitPictures = Workshop.Bake("Units");
+    private Texture2D? nimyPictures;
     private void Picture(Kind kind,Vector2 center,float size,bool muted=false)
     {
         var rect=new Rect2((center-Vector2.One*(size/2)).Round(),Vector2.One*size);
-        canvas.DrawTextureRectRegion(unitPictures,rect,UnitPictures.Region(kind,Location.Ensign(Player)),
+        bool nimy=Location.IsNimy && kind is Kind.Infantry or Kind.Pioneer or Kind.Nest;
+        var pictures=nimy ? nimyPictures ??= Workshop.Bake("NimyUnits") : unitPictures;
+        canvas.DrawTextureRectRegion(pictures,rect,UnitPictures.Region(kind,Location.Ensign(Player),nimy),
             muted ? new Color(1,1,1,.57f) : Colors.White);
     }
 
@@ -97,6 +100,8 @@ public partial class Main
 
     private string Activity(Piece unit, int tick)
     {
+        if (unit.Assignment is BridgeWork bridge)
+            return $"{Nimy.Name(bridge.Index)} · {(bridge.Started==null ? "Anmarsch" : BridgeWork.Label(bridge.Action))}";
         if (unit.Assignment is TrenchWork work) return work.Action+" · Verbindung B";
         if (unit.Halted) return "Halt · J";
         if (unit.WaitFor!=null) return unit.Target==null ? "Wartet am Ziel" : "Zum Warteplatz";
@@ -254,7 +259,8 @@ public partial class Main
             Frame(AllButton,Trim);
             Text("Mobil  Q",AllButton.GetCenter().X,ListHeader-40,12,Ivory,true);
             Line(new(8,ListHeader-31),new(Rail-8,ListHeader-31),Trim);
-            if (ShowFatigue)
+            if (NimyRoster) DrawNimyRoster();
+            else if (ShowFatigue)
             {
                 Text("MARSCHZUSTAND",9,ListHeader-12,12,Brass);
                 int tired=view.Own.Count(p=>p.Exhausted);
@@ -385,6 +391,7 @@ public partial class Main
             Notify(report ?? "Zusammenlegung vorgemerkt");
             return true;
         }
+        if (!right && NimyRoster && PickNimyGroup(click.ShiftPressed)) return true;
         if (!right && AllButton.HasPoint(cursor))
             SelectMobile();
         if (!right && EntryCount>RowCount)

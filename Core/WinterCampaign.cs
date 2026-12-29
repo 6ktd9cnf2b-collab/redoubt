@@ -60,7 +60,7 @@ public sealed partial class Battle
     }
 }
 
-public enum ColumnGoal { A, B, Sianki, Ungtal, Unknown }
+public enum ColumnGoal { A, B, Sianki, Ungtal, Unknown, Mons }
 
 public sealed partial class CampaignRun
 {
@@ -98,13 +98,14 @@ public sealed partial class CampaignRun
     }
 
     internal Zone? RetreatExit(int id) =>
-        Mission.Id==Chapter.Withdrawal && convoy.Contains(id) ? Mission.Exit : null;
+        Mission.Id is Chapter.Withdrawal or Chapter.MonsRetreat && convoy.Contains(id) ? Mission.Exit : null;
 
     // Only the original start units are eligible. Once a squad has left the
     // map or was killed, an apparent replacement can never resume its route.
     internal ColumnGoal? NextGoal(int id)
     {
         if (!convoy.Contains(id) || arrived.Contains(id) || lost.Contains(id)) return null;
+        if (Mission.Id==Chapter.MonsRetreat) return ColumnGoal.Mons;
         if (Mission.Id==Chapter.Withdrawal) return ColumnGoal.Ungtal;
         return !passed.Contains(id) ? ColumnGoal.A : !crossed.Contains(id) ? ColumnGoal.B : ColumnGoal.Sianki;
     }
@@ -113,7 +114,7 @@ public sealed partial class CampaignRun
     {
         ColumnGoal.A => Mission.Map.Zones[0],
         ColumnGoal.B => Mission.Map.Zones[1],
-        ColumnGoal.Sianki or ColumnGoal.Ungtal => Mission.Exit,
+        ColumnGoal.Sianki or ColumnGoal.Ungtal or ColumnGoal.Mons => Mission.Exit,
         _ => null
     };
 

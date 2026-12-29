@@ -24,7 +24,9 @@ public partial class Main
             saturation=Mathf.MoveToward(saturation,rain ? 1 : 0,
                 (view.Tick-weatherTick)/((rain ? 6f : 24f)*Battle.TicksPerSecond));
         weatherTick=view.Tick;
-        float mist=view.Weather==Conditions.Fog ? 1 : 0;
+        float mist=Location.IsNimy ? view.Mist : view.Weather==Conditions.Fog ? 1 : 0;
+        if (Location.IsNimy)
+            landscape.UpdateCanal(view,Mathf.Clamp((float)(elapsed/Session.StepSeconds),0,1));
         float time=(float)(view.Tick*Session.StepSeconds+elapsed);
         var climate=new Vector4(saturation,mist,time,view.Whiteout ? 1 : 0);
         if (lastClimate==climate) return;
@@ -35,6 +37,9 @@ public partial class Main
     private void UpdateWeather()
     {
         SetClimate();
+        if (Location.IsNimy && !Stopped && !Tactical && !Inspecting &&
+            (view.Bridges[0].OpenFraction is >0 and <1 || view.Bridges[2].OpenFraction is >0 and <1))
+            Motion?.Invoke();
         weatherLayer.Visible=view.Weather!=Conditions.Clear && !Tactical && !Inspecting;
         if (!weatherLayer.Visible) return;
         if (!Stopped) Motion?.Invoke();

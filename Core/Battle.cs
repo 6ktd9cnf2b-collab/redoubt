@@ -95,10 +95,11 @@ public sealed partial class Battle
         Map = map;
         Rules = rules;
         if (map.IsWinter) weather=new(seed,Chapter.PassAttack);
+        if (map.IsNimy) crossings=[new(true),new(true),new(false)];
         board = map.Board;
         foreach (var cell in map.Board.Cells())
             if (map.Terrain(cell) == '#')
-                houses[cell] = Buildings.InitialHealth(cell);
+                houses[cell] = map.IsNimy ? Buildings.HouseHealth : Buildings.InitialHealth(cell);
             else if (map.Terrain(cell) == 'r')
                 houses[cell] = 0;
         control = new Side?[map.Zones.Count];
@@ -107,6 +108,11 @@ public sealed partial class Battle
         if (Map.IsVerdun) { fronts=[new(Side.Blue),new(Side.Gold)]; allocation=[]; }
         foreach (var start in starts)
             Add(start.Side, start.Kind, start.Cell, 0);
+        if (map.IsNimy)
+        {
+            RefreshBoard();
+            AdjustMist();
+        }
         OrganizeGuns();
         UpdateControl();
     }
@@ -146,6 +152,7 @@ public sealed partial class Battle
         if (Paused) return;
         Tick++;
         if (weather!=null) WinterTick();
+        if (Map.IsNimy && Tick<=60*TicksPerSecond) AdjustMist();
         if (Options!=default) AdvanceConditions();
         impacts.Clear();
         ArrangeFormations();
@@ -168,6 +175,7 @@ public sealed partial class Battle
         if (impacts.Any(i=>i.Destroyed && i.Kind.Artillery()))
             LeaveShelters();
         if (Options.Passages) UpdatePassages();
+        if (Map.IsNimy) UpdateBridges();
         if (Options.Facilities) CheckFacilities();
         UpdateHaze();
         React();

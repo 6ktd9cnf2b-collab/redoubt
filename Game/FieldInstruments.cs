@@ -127,7 +127,7 @@ public partial class Main
         }
         else if (!session.Match.Rules.Score)
         {
-            string sites=Stage is { IsWinter:true } ? "Deine Ziele" : "Deine Gräben";
+            string sites=Stage is { IsWinter:true } or { IsNimy:true } ? "Deine Ziele" : "Deine Gräben";
             Title($"{sites}   {view.Control.Count(c=>c==Player)}",mid-185,37,16,Mine,true);
             Title($"Gegner   {view.Control.Count(c=>c==Player.Other())}",mid+185,37,16,Enemy,true);
         }
@@ -165,6 +165,11 @@ public partial class Main
             Title("Einsatzstärke",stock,30,16,Ivory);
             Text("Kein Zukauf",stock,47,12,Brass);
             Title($"{view.Own.Count(p=>run.Member(p.Id)!=null)} / {run.Team.Length}",ammo,39,20,Mine);
+            return;
+        }
+        if (Location.IsNimy)
+        {
+            DrawBridgeButton();
             return;
         }
         bool weather=Location.IsWinter && !LinkDrill;
@@ -328,7 +333,7 @@ public partial class Main
 
         float y=BottomEdge;
         var role=mixed ? units.First(p=>p.Kind.GroundTroop()).Kind : kind;
-        if (Location.IsWinter)
+        if (Location.IsWinter || Location.IsNimy)
         {
             Picture(role,compact ? new(Rail+39,y+28) : new(Rail+48,y+42),compact ? 46 : 68);
             int carriers=units.Count(p=>p.Carrier);

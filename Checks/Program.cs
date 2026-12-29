@@ -1,5 +1,7 @@
 using Redoubt;
 
+if (args is ["--nimy-vergleich",var nimyCount]) { NimyCampaignChecks.Compare(int.Parse(nimyCount)); return; }
+if (args is ["--nimy"]) { NimyChecks.Run(); NimyCampaignChecks.Run(); return; }
 if (args is ["--wiederholen"]) { Scenarios.RepeatBattles(Console.Out); return; }
 if (args is ["--angriffsplan"]) { AttackChecks.Reference(); return; }
 if (args is ["--serre-vergleich"]) { AttackChecks.Series(); return; }
@@ -310,6 +312,8 @@ JournalChecks.Run();
 RollingChecks.Run();
 HollowChecks.Run();
 ConnectionChecks.Run();
+NimyChecks.Run();
+NimyCampaignChecks.Run();
 WinterRules.Run();
 foreach(var row in WinterMatrix.Run()) Console.WriteLine(row);
 HeadquartersChecks.Run();

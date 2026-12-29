@@ -45,15 +45,15 @@ public partial class Lobby
                 else ShowPage(variantsFrom);
                 break;
             case Page.Setup when campaign:
-                if (winterCampaign) ShowPage(Page.Campaigns,1);
+                if (campaignSet==CampaignSet.Winter) ShowPage(Page.Campaigns,1);
                 else ShowPage(Page.Missions,missionIndex);
                 break;
             case Page.Setup:
                 ShowPage(practice ? Page.Practice : duel ? Page.Duel : Page.Battle,location);
                 break;
-            case Page.Missions: ShowPage(Page.Campaigns); break;
+            case Page.Missions: ShowPage(Page.Campaigns,(int)campaignSet); break;
             case Page.Journal: ShowPage(Page.JournalSites,journalSite); break;
-            case Page.JournalSites: ShowPage(Page.Campaigns,2); break;
+            case Page.JournalSites: ShowPage(Page.Campaigns,3); break;
             case Page.Campaigns: ShowPage(Page.Home,1); break;
             case Page.Duel: ShowPage(Page.Home,2); break;
             case Page.Practice: ShowPage(Page.Home,3); break;
@@ -108,7 +108,7 @@ public partial class Lobby
             Page.Setup=>model.Rows.Length,
             Page.Missions=>missionIndex,
             Page.Journal when journal.Attack!=null=>1,
-            Page.Practice or Page.Duel=>practice ? location : PracticeSelection(Map).Site,
+            Page.Practice or Page.Duel=>practice || Map.IsNimy ? location : PracticeSelection(Map).Site,
             Page.Battle when !practice && !campaign && !duel=>location,
             _=>0
         };
@@ -153,25 +153,28 @@ public partial class Lobby
 
     private MenuPage CampaignList()
     {
-        void Open(bool winter)
+        void Open(CampaignSet site)
         {
-            winterCampaign=winter;
+            campaignSet=site;
             SetMode(4);
-            ShowPage(winter ? Page.Setup : Page.Missions);
+            ShowPage(site==CampaignSet.Winter ? Page.Setup : Page.Missions);
         }
         return new(Motif.Meldeblock,[
-            new("Die Somme",()=>Open(false),sommeProgress.ReadError ? "Lesefehler · Sterne nur für diese Sitzung" :
+            new("Die Somme",()=>Open(CampaignSet.Somme),sommeProgress.ReadError ? "Lesefehler · Sterne nur für diese Sitzung" :
                 $"Frankreich · 1916 · {sommeStars.Sum()}/{sommeStars.Length*3} Sterne",
                 Photo:previews[2],Caption:"La Boisselle · 1. Juli 1916"),
-            new("Karpatenwinter",()=>Open(true),winterProgress.ReadError ? "Lesefehler · Sterne nur für diese Sitzung" :
+            new("Karpatenwinter",()=>Open(CampaignSet.Winter),winterProgress.ReadError ? "Lesefehler · Sterne nur für diese Sitzung" :
                 $"Uschok-Pass · 1915 · {winterStars.Sum()}/{winterStars.Length*3} Sterne",
                 Photo:previews[5],Caption:"Uschok-Pass · Winter 1915"),
+            new("Die Brücken von Nimy",()=>Open(CampaignSet.Nimy),nimyProgress.ReadError ? "Lesefehler · Sterne nur für diese Sitzung" :
+                $"Belgien · 1914 · {nimyProgress.Stars.Sum()}/9 Sterne",
+                Photo:nimyPreview,Caption:"Nimy · 23. August 1914"),
             new("Zugbuch",()=>ShowPage(Page.JournalSites,journalSite),"Zwei verbundene Einsätze pro Karte",
                 Photo:previews[4],Caption:"Railway Hollow · 1. Juli 1916")
         ],[BackItem,new("Zum Gefecht",()=>ShowPage(Page.Battle))],"Kampagnen","Schauplatz wählen");
     }
 
-    private static string SommeTip(CampaignMission mission,string order) =>
+    private static string MissionTip(CampaignMission mission,string order) =>
         $"{order}\n{mission.History}\nQuelle · {mission.HistorySource}";
 
     private MenuPage MissionList()
@@ -184,14 +187,15 @@ public partial class Lobby
         }
         var rows=Missions.Select((m,i)=>new MenuItem($"{i+1}. {m.Name}",i>Unlocked ? null : ()=>Select(i),
             i>Unlocked ? "Gesperrt" : stars[i]>0 ? $"{stars[i]}/3 Sterne" : "Offen",
-            Photo:MissionPreview(m),Caption:m.Name+" · "+m.Map.Date,Tip:SommeTip(m,m.Objective))).ToArray();
-        return new(Motif.Meldeblock,rows,[BackItem,HomeItem],"Die Somme","Ein Sieg öffnet die nächste Mission");
+            Photo:MissionPreview(m),Caption:m.Name+" · "+m.Map.Date,Tip:MissionTip(m,m.Task(side)))).ToArray();
+        return new(Motif.Meldeblock,rows,[BackItem,HomeItem],Stage.CampaignName,"Ein Sieg öffnet die nächste Mission");
     }
 
     internal static Motif Artwork(Scenario site)
     {
         // Exercises and the journal derive new scenarios from the same terrain.
         if (site.IsVerdun) return Motif.Verdun;
+        if (site.IsNimy) return Motif.Nimy;
         if (site.IsWinter) return Motif.Karpaten;
         if (site.IsSerre) return Motif.Serre;
         if (site.IsPozieres) return Motif.Pozieres;
@@ -275,16 +279,16 @@ public partial class Lobby
 
         // The winter artwork has room for the rules button in the footer.
         var shortcuts=new List<MenuItem>();
-        (Map.IsWinter ? shortcuts : settings).Add(RulesItem(MatchRules));
+        if (!Map.IsNimy) (Map.IsWinter ? shortcuts : settings).Add(RulesItem(MatchRules));
         if (practice || duel) shortcuts.Add(new(duel ? "Üben" : "1 gegen 1",ToggleDuel));
         string launch=duel ? "Netzwerk" : campaign ? "Mission starten" : practice ? "Übung starten" : "Partie starten";
         string order=Drill>=0 ? PracticeDescription :
             practice ? "Du führst beide Seiten. F3 wechselt die Seite, R startet die Übung neu." :
             campaign ? Stage.Task(side)+(Stage.Limit>0 && Stage.Id!=Chapter.LaBoisselle ? $" Zeitlimit {Stage.Limit} s." : "") :
             MatchOrder;
-        string tip=campaign && !Map.IsWinter ? SommeTip(Stage,order) : order;
+        string tip=campaign && !Map.IsWinter ? MissionTip(Stage,order) : order;
         MenuItem startItem=new(launch,Start,Tip:tip);
-        var back=new MenuItem(campaign ? winterCampaign ? "‹ Kampagnen" : "‹ Missionen" : "‹ Kartenwahl",BackToMenu);
+        var back=new MenuItem(campaign ? campaignSet==CampaignSet.Winter ? "‹ Kampagnen" : "‹ Missionen" : "‹ Kartenwahl",BackToMenu);
         MenuItem[] Footer(string details) => [back,new(details,Overview,Tip:tip),..shortcuts,HomeItem];
         if (Map.IsWinter && !duel && !campaign && !practice)
             return new(Motif.Karpaten,settings.ToArray(),Footer("Gefechtsvariante   ·   Details"),
@@ -300,6 +304,9 @@ public partial class Lobby
             return new(Motif.Karpaten,settings.ToArray(),Footer($"{date}  ·  {status}  ·  Details"),
                 mission.Id==Chapter.Withdrawal ? "FEB." : "JAN.",Start:startItem,Army:side);
         }
+        if (Map.IsNimy)
+            return new(Motif.Nimy,settings.ToArray(),Footer("Details"),Stage.Name,Map.Date,
+                $"MONS · {missionIndex+1}/{Missions.Count}",Map.Unit(side),order,startItem,Army:side,History:Stage.History);
         string series=practice ? "FREIE ÜBUNG" : campaign ? $"DIE SOMME · {missionIndex+1}/{Missions.Count}" :
             duel ? "1 GEGEN 1" : Map.IsVerdun ? "DIE MAAS" : "AN DER SOMME";
         return new(Artwork(campaign ? Map : Practice.Maps[location]),settings.ToArray(),Footer("Details"),

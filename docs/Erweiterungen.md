@@ -13,6 +13,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | --- | --- | --- |
 | Gesamtbewertung und nächste Verbesserungen | [Skill `redoubt-game-review`](../skills/redoubt-game-review/SKILL.md) | [Aktuelles Spielreview](Spielreview/ViertePruefung.md) · [Dritte Prüfung](Spielreview/Nachpruefung.md) · [Zweite Prüfung](Spielreview/Folgepruefung.md) · [Erste Prüfung](Spielreview.md) · [Freiwillige Spielproben](Spieltest.md) |
 | macOS-Export | [Exportprofile](../Game/export_presets.cfg), [lokaler Build](../build.py), [Metal-Bibliothek](../Inference/Inference.csproj) | [Prüfen auf macOS](#prüfen-auf-macos) |
+| [Nimy 1914](Mons-1914.md) | [Kanal](../Core/Nimy.cs), [Pioniere](../Core/Bridges.cs), [Missionen](../Core/NimyCampaign.cs), [KI](../Core/NimyPlanner.cs), [Bedienung](../Game/NimyPanel.cs), [Darstellung](../Game/NimyCanal.cs) | [Regeln](../Checks/NimyChecks.cs), [Wertung](../Checks/NimyCampaignChecks.cs), [Bedienung](../Game/NimyCheck.cs), [Metal](../Game/NimyCanalCheck.cs) |
 | Kampagnensterne und Lesefehler | [CampaignProgress](../Game/CampaignMenu.cs), [AtomicFile](../Game/VerdunFiles.cs) | [Somme und Winter](../Game/SommeCheck.cs), `--gefechtstest` |
 | Entwurf verwerfen und Gefecht wiederholen | [Bestätigung](../Game/RestartDialog.cs), [Main](../Game/Main.cs), [Session](../Core/Session.cs) | [Gleiche Lage](../Checks/Scenarios.cs), [Neustart](../Game/CommandCheck.cs), [Entwurf](../Game/RollingCheck.cs), [F6](../Game/AttackCheck.cs) |
 | Simulationsschritt und Bewegung | [Battle.cs](../Core/Battle.cs), [Movement.cs](../Core/Movement.cs), [Session.cs](../Core/Session.cs) | [Scenarios.cs](../Checks/Scenarios.cs), [Traffic.cs](../Checks/Traffic.cs) |
@@ -1727,7 +1728,36 @@ eine leere Begleitdatei mit der Endung `.lock` exklusiv. Die Sperre gilt
 bis zum Abschluss des Schreibens und endet auch bei einem Prozessabbruch.
 `AtomicFile.Write` schreibt in dasselbe Verzeichnis und tauscht die Datei
 erst nach dem Leeren des Schreibpuffers aus.
-`--gefechtstest` prüft beide Kampagnen mit eigenen temporären Dateien.
+`--gefechtstest` prüft alle drei Kampagnen mit eigenen temporären Dateien.
+
+### Nimy und veränderliche Übergänge
+
+[Die Karte](../Core/Nimy.cs) enthält im statischen `Scenario.Board` alle
+möglichen Brückenfelder. `Battle.RefreshBoard` übernimmt nach jedem Wechsel
+die offenen Wege und die verbliebenen Häuser. Vorschau, KI und Anzeige
+verwenden `BattleView.Board` und `BattleView.Bridges` derselben Beobachtung.
+Die Brückenleiste sendet `PlayerAction.Bridge` über `Session.Submit`.
+Der Wert bezeichnet die Arbeit, die Option den Übergang von 0 bis 2.
+`Battle.PreviewBridge` ermittelt den Empfänger und einen Arbeitsplatz.
+Die Planung hält die Kennung fest. Bei der Ausführung prüft der Spielkern
+Zugang und Brückenzustand erneut. Vor dem Sperren oder Sprengen prüft
+er auch laufende Durchmärsche und den letzten offenen Weg.
+
+Die drei neuen `Chapter`-Werte stehen hinter den bisherigen Einträgen.
+`nimy-1914.cfg` verwendet dieselbe Sternespeicherung wie die anderen
+Kampagnen. Nimy ist eine Einzelspielerkampagne. Die bisherigen Kennungen,
+Duellkarten, Protokollversion und Verdun-Spielstände bleiben unverändert.
+
+- `dotnet run --project Checks -c Release -- --nimy` prüft Regeln,
+  Befehle, beide Seiten, Zeitgrenzen und wiederholte Partien.
+  Mit `--nimy-vergleich 96` spielen alle neun Stufenpaare jede Mission
+  mit denselben Startwerten 1914 bis 2009. Die erste Stufe gehört
+  Großbritannien, die zweite Deutschland.
+- `godot --headless --path Game -- --nimytest` prüft Bedienung, Planung,
+  Starts und Neustarts. `--gefechtstest` und `--startbildtest` prüfen
+  zusätzlich Freischaltung, Kartenauswahl und Menübilder.
+- Für `--nimytest --kanaltest` und die Bildprüfung im Startmenü die
+  [Metal-Prüffassung](Gelaende.md#kanal-von-nimy) verwenden.
 
 ### Winterkarte und Missionsdaten
 
@@ -1737,7 +1767,7 @@ zehnsekündigen Besitzwechsel und schützt die Hauptquartiere. `Rules.Score`
 bleibt aus. Die Ausgänge sind Richtungsmarken. Ihre Felder zählen nur für
 die beim Start registrierten Trupps in [WinterCampaign.cs](../Core/WinterCampaign.cs).
 [WinterBriefing.cs](../Core/WinterBriefing.cs) enthält Ziele und Zeitgrenzen.
-Die beiden Kampagnen verwenden die Namen der `Chapter`-Einträge als
+Die Kampagnen verwenden die Namen der `Chapter`-Einträge als
 persistente Schlüssel und getrennte ConfigFile-Dateien.
 
 - Die gerichteten Kanten des `Board` tragen die zehnfachen Schrittzeiten
@@ -2172,6 +2202,9 @@ blender --background --factory-startup --python-exit-code 1 --python art/scenery
 blender --background --factory-startup --python-exit-code 1 --python art/ordnance.py
 blender --background --factory-startup --python-exit-code 1 --python art/works.py
 blender --background --factory-startup --python-exit-code 1 --python art/landscape.py
+blender --background --factory-startup --python-exit-code 1 --python art/nimy.py
+blender --background --factory-startup --python-exit-code 1 --python art/nimy_troops.py
+blender --background --factory-startup --python-exit-code 1 --python art/nimy_menu.py
 blender --background --factory-startup --python-exit-code 1 --python art/lochnagar.py
 blender --background --factory-startup --python-exit-code 1 --python art/copse.py
 blender --background --factory-startup --python-exit-code 1 --python art/bake.py

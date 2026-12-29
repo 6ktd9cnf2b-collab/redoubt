@@ -7,6 +7,61 @@ namespace Redoubt;
 // Properties avoid dependencies on the initialization order of the map catalogue.
 internal static class Landscapes
 {
+    // The railway and the canal are kept clear all the way to the map edges.
+    // Fields and gardens mark the different approaches. See docs/Mons-1914.md.
+    internal static Scenery Nimy => new(MapLight.Village,
+    [
+        Area("Weide am Feldweg",Pasture,0,0,12,3),
+        Area("Gepflügtes Stück",Plough,9,4,14,7) with { Angle=-.29f },
+        Area("Westgehölz",Grove,0,4,8,14) with { Crown=Canopy.Spreading, Density=.83f },
+        Area("Hain am Abhang",Grove,15,0,23,6) with { Crown=Canopy.Tall },
+        Area("Oberfeld",RipeGrain,24,0,32,5) with { Angle=-.1f, Density=.91f },
+        Area("Wiese am Nordweg",Pasture,19,10,23,15),
+        Area("Vor der Schleuse",Grove,14,10,18,16) with { Crown=Canopy.Coppiced, Density=.69f },
+        Area("Sandgrube",Chalk,24,10,30,15),
+        Area("Gleishang",GreenGrain,31,9,35,16) with { Angle=1.48f },
+        Area("Sommeracker",RipeGrain,40,0,53,4) with { Angle=.21f, Density=.88f },
+        Area("Halt Nimy-Maisières",Plough,40,10,45,15) with { Angle=.15f },
+        Area("Viehweide",Pasture,46,9,50,16),
+        Area("Nordgärten",Orchard,51,9,58,14) with { Density=.73f },
+        Area("Hinter der Chaussee",GreenGrain,67,0,75,7) with { Angle=-.12f, Density=.81f },
+        Area("Gärten an der Fabrik",Orchard,63,8,67,13),
+        Area("Obstwiese",Orchard,0,26,10,35),
+        Area("Wiesen am Treidelpfad",Pasture,15,26,25,32),
+        Area("Schlag am Südufer",Plough,16,35,22,39) with { Angle=-.22f },
+        Area("Südgehölz",Grove,26,28,33,32) with { Crown=Canopy.Split, Density=.68f },
+        Area("Stoppelacker",RipeGrain,0,38,14,45) with { Angle=-.16f, Density=.93f },
+        Area("Baumreihe",Grove,23,36,32,41) with { Crown=Canopy.Tall, Density=.59f },
+        Area("Schmaler Acker",GreenGrain,20,42,35,45) with { Angle=.19f },
+        Area("Kleine Scholle",Plough,33,36,35,41) with { Angle=1.53f },
+        Area("Bahnäcker",RipeGrain,40,39,45,45) with { Angle=1.35f },
+        Area("Gasse",Orchard,49,26,56,32),
+        Area("Hinterhöfe",Orchard,51,36,58,44) with { Density=.78f },
+        Area("Ostgärten",Pasture,68,31,75,45),
+        Line("Rain im Norden",Margin,new(41,5),new(53,5)) with { Density=.63f },
+        Line("Grenze der Weide",Fence,new(6,3),new(13,3)),
+        Line("Hinter der Grube",Hedge,new(25,9),new(30,9),new(30,16)) with { Scale=1.76f },
+        Line("Am Dreieck",Hedge,new(32,0),new(32,6),new(35,6)) with { Scale=1.7f },
+        Line("Schleusenwiese",Fence,new(8,10),new(8,15)),
+        Line("Chausseehecke",Hedge,new(63,6),new(63,14)) with { Scale=1.57f },
+        Line("Ackergrenze",Hedge,new(0,39),new(12,37)) with { Scale=1.81f },
+        Line("Weide",Fence,new(15,27),new(15,31),new(21,31)),
+        Line("Obsthecke",Hedge,new(27,42),new(34,42)) with { Scale=1.68f },
+        Line("Gartenzaun",Fence,new(49,31),new(55,31)),
+        Line("Weg am Ortsrand",Hedge,new(70,35),new(75,35)) with { Scale=1.68f },
+        Group("Allee",Tree,new(58,1),new(58,4),new(58,9),new(58,14),new(62,2),new(62,5),new(62,11),
+            new(58,27),new(58,29),new(58,36),new(58,40),new(58,44),new(62,27),new(62,30),new(62,36),
+            new(62,40),new(62,44)) with { Scale=1.64f },
+        Group("Dorfanger",Tree,new(44,27),new(45,28),new(46,27),new(50,32),new(53,32),new(56,32),
+            new(70,35),new(73,35),new(49,40),new(48,39),new(54,41),new(53,40),new(65,35),new(65,36))
+            with { Scale=1.63f },
+        Group("Obstbäume",OrchardTree,new(4,27),new(6,34),new(72,26),new(69,30)),
+        Label("Schleuse 6",9,18,3), Label("Nimy-Maisières",40,6),
+        Label("Kanal",26,21,2), Label("Eisenbahnbrücke",38,19,3),
+        Label("Drehbrücke",60,19,3), Label("Werkstätten",67,15),
+        Label("Nimy",52,31,3), Label("Nach Mons",60,43,2)
+    ]) { ChalkExposure=.17f };
+
     internal static Scenery Serre => new(MapLight.Dawn,
     [
         Area("Gehölz John",Grove,13,1,18,5) with { Crown=Canopy.Tall, Gaps=[new(18,1),new(17,5)] },

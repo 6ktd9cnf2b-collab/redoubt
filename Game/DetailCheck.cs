@@ -48,6 +48,8 @@ public partial class Main
                 "LogHut0L","LogHut1L","LogHut2L","LogHut3L"}
                 .Select(model=>model+"{0}_"+(int)c))
             .Concat(["Grey{0}","Khaki{0}","Brim{0}","Skirt{0}","Sack{0}","Shelter{0}","BiplaneBlue{0}","BiplaneGold{0}",
+                "Feldrock{0}","Pickelhaube{0}","ServiceCap{0}","LeeEnfield{0}","Gewehr98{0}",
+                "NimyBoltBlue{0}","NimyBoltGold{0}","NimyNestBlue{0}","NimyNestGold{0}",
                 "Bayonet{0}","RoofPlume{0}","VillageHaze{0}",
                 "CanvasSmall{0}","CanvasLarge{0}","LeatherSmall{0}","LeatherLarge{0}","RollLow{0}","RollHigh{0}",
                 "Duckboard{0}","Revetment{0}","Lining{0}","LiningPatch{0}","TrenchCrate{0}",
@@ -58,7 +60,7 @@ public partial class Main
                     from state in new[] {"","Ruin"}
                     select $"{kind}{side}{state}{{0}}")
             .Concat(Enumerable.Range(0,16).SelectMany(i=>new[]{"Wire"+i+"L{0}","Sandbags"+i+"L{0}"}))
-            .Concat(Enumerable.Range(0,14).Select(i=>"Tree"+i+"L{0}"))
+            .Concat(Enumerable.Range(0,16).Select(i=>"Tree"+i+"L{0}"))
             .Append("RushL{0}")
             .Concat(Enumerable.Range(0,3).Select(i=>"Fleury"+i+"L{0}"))
             .Concat(Enumerable.Range(0,5).Select(i=>"Rim"+i+"L{0}"))
@@ -67,7 +69,12 @@ public partial class Main
             .Concat(Enumerable.Range(0,4).Select(i=>"Garden"+i+"L{0}"))
             .Concat(Enumerable.Range(0,3).Select(i=>"Debris"+i+"L{0}"))
             .Concat(Enumerable.Range(0,3).Select(i=>"Spoil"+i+"L{0}"))
-            .Append("LochnagarL{0}");
+            .Concat(Enumerable.Range(0,3).SelectMany(i=>
+                new[]{"NimyFoot"+i+"L{0}","NimySpan"+i+"L{0}","NimyBroken"+i+"L{0}"}
+                    .Concat(Enum.GetValues<Condition>().Select(stage=>"NimyHouse"+i+"L{0}_"+(int)stage))))
+            .Concat(["NimyRailsL{0}","NimyBargeL{0}","NimyEngineL{0}","NimySteamL{0}",
+                "NimyWallL{0}","NimyPlotL{0}","NimyMastL{0}","NimyCableL{0}",
+                "NimyChargeL{0}","NimyQuayL{0}","LochnagarL{0}"]);
         foreach (var asset in assets)
         {
             int previous = 0;
@@ -79,6 +86,7 @@ public partial class Main
             }
         }
         Check("Hinterland");
+        Check("NimyWater0");
         foreach (string name in new[]{"Turf","Blades","Ears","BentGrass","MeadowFlower","Flint","Bowl0","Bowl1","Bowl2","Bowl3","Bowl4","Clod","Splinter","BrickChip","Tracer"})
             Check(name);
         foreach (var kind in Troops.BurstKinds)

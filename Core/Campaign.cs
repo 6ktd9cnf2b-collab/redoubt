@@ -2,20 +2,27 @@ namespace Redoubt;
 
 // Names are persistent keys. Never derive progress from a translated title
 // or from the position of a mission in the campaign menu.
-public enum Chapter { LaBoisselle, Beaumont, Longueval, Serre, Pozieres, PassAttack, Supply, Withdrawal }
+public enum Chapter
+{
+    LaBoisselle, Beaumont, Longueval, Serre, Pozieres, PassAttack, Supply, Withdrawal,
+    FirstContact, Bridgehead, MonsRetreat
+}
 
 public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Objective, int Limit,
     int Fast, string Bonus)
 {
     public bool Training { get; init; }
     public bool IsWinter => Id is Chapter.PassAttack or Chapter.Supply or Chapter.Withdrawal;
-    public string CampaignName => Training ? "Übung um B" : IsWinter ? "Karpatenwinter 1915" : "Die Somme";
+    public bool IsNimy => Id is Chapter.FirstContact or Chapter.Bridgehead or Chapter.MonsRetreat;
+    public string CampaignName => Training ? "Übung um B" : IsNimy ? "Die Brücken von Nimy" :
+        IsWinter ? "Karpatenwinter 1915" : "Die Somme";
     public string Name => Id switch
     {
         Chapter.PassAttack => "Passangriff", Chapter.Supply => "Nachschub",
-        Chapter.Withdrawal => "Rückzug", _ => Map.Name
+        Chapter.Withdrawal => "Rückzug", Chapter.FirstContact => "Der erste Kontakt",
+        Chapter.Bridgehead => "Über den Kanal", Chapter.MonsRetreat => "Der Rückzug nach Mons", _ => Map.Name
     };
-    public IReadOnlyList<CampaignMission> Chapters => IsWinter ? Winter : All;
+    public IReadOnlyList<CampaignMission> Chapters => IsNimy ? NimyChapters : IsWinter ? Winter : All;
     public int Index => Chapters.TakeWhile(m=>m.Id!=Id).Count();
     public bool Last => Training || Index==Chapters.Count-1;
     public bool OptionalOpponent => Id is Chapter.LaBoisselle or Chapter.Longueval;
@@ -37,7 +44,7 @@ public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Ob
     {
         if (fixedSerre && Id!=Chapter.Serre) throw new ArgumentException(nameof(fixedSerre));
         var rules=BattleRules.Regular with { Computer=Opponent, Score=Id==Chapter.Pozieres };
-        var starts=IsWinter ? WinterStarts() :
+        var starts=IsNimy ? NimyStarts() : IsWinter ? WinterStarts() :
             Map.Starts.Where(p=>p.Kind==Kind.HQ || Id!=Chapter.Serre &&
                 (p.Side==side || !OptionalOpponent || Opponent && p.Kind==Kind.Infantry));
         var match=new Battle(Map,seed,rules,starts);
@@ -68,12 +75,18 @@ public sealed partial class CampaignRun(CampaignMission mission,Side player)
         Chapter.Beaumont => $"Zwei Gräben   {Held/Battle.TicksPerSecond}/15 s",
         Chapter.Serre => $"Graben B   {Held/Battle.TicksPerSecond}/30 s",
         _ when Mission.IsWinter => WinterStatus(Player),
+        _ when Mission.IsNimy => NimyStatus,
         _ => "300 Punkte"
     };
 
     internal void Register(IEnumerable<Piece> units)
     {
         if (Mission.Id==Chapter.Serre && !Duel) Serre=new(Player,units);
+        if (Mission.IsNimy)
+        {
+            RegisterNimy(units);
+            return;
+        }
         if (Mission.IsWinter)
         {
             RegisterColumn(units);
@@ -136,18 +149,23 @@ public sealed partial class Battle
     {
         if (mission.Id==Chapter.Serre) DeployPlatoons();
         if (mission.IsWinter) PrepareWinter(mission.Id);
+        if (mission.IsNimy) PrepareNimy(mission.Id);
         Campaign=new(mission,player) { Duel=duel, FixedSerre=fixedSerre };
+        if (mission.IsNimy) AdjustMist();
         Campaign.Register(pieces.Values);
     }
 
     private void UpdateCampaign()
     {
         if (Campaign is not { } run) return;
-        bool decided=run.Evaluate(Tick,control,pieces.Values,Finished && winner==run.Player);
-        if (run.Mission.IsWinter)
+        bool decided=run.Mission.IsNimy ?
+            run.EvaluateNimy(Tick,control,captures,crossings,pieces.Values) :
+            run.Evaluate(Tick,control,pieces.Values,Finished && winner==run.Player);
+        if (run.Mission.Exit!=null)
             foreach (int id in run.Evacuated)
             {
-                pieces.Remove(id);
+                if (!pieces.Remove(id,out var unit)) continue;
+                LostMember(unit);
                 queue.Remove(id);
             }
         if (!decided) return;

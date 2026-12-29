@@ -79,6 +79,8 @@ internal sealed partial class Troops
     private void LeaveKit(BattleView view,Impact hit)
     {
         var at=hit.At;
+        // A static pack would stay suspended above a turned or broken deck.
+        if (view.Map.IsNimy && Nimy.Crossing(at)>=0) return;
         if (!hit.Destroyed || hit.Loss==null || !hit.Kind.Artillery() && !hit.Kind.GroundTroop() ||
             view.Board.Trenches.Contains(at) || view.Houses.ContainsKey(at) || view.Wrecks.ContainsKey(at)) return;
         var region=(at.X/8,at.Y/8);

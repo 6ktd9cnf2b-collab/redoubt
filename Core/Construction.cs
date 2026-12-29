@@ -233,7 +233,7 @@ public sealed partial class Battle
     {
         // Explicit orders get priority. Multiple crews cannot multiply the rate on one site.
         var claimed = new HashSet<int>();
-        foreach (var crew in pieces.Values.Where(p => p.PioneerActive(Tick) && p.Response==null && p.Assignment is not PassageWork)
+        foreach (var crew in pieces.Values.Where(p => p.PioneerActive(Tick) && p.Response==null && p.Assignment is not PassageWork and not BridgeWork)
                      .OrderBy(p => p.RepairOrder == null).ThenBy(p => p.Id).ToArray())
         {
             var site=RepairSite(crew,claimed);

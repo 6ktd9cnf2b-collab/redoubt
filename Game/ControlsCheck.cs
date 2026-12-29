@@ -188,6 +188,15 @@ public partial class Main
             if (!picture.GetUsedRect().HasArea())
                 throw new Exception($"Leeres Einheitenbild für {kind} / {flag}");
         }
+        using var nimy=Workshop.Bake("NimyUnits").GetImage();
+        foreach (var (kind,flag) in UnitPictures.NimyTiles)
+        {
+            using var picture=nimy.GetRegion((Rect2I)UnitPictures.Region(kind,flag,nimy:true));
+            // Lanczos downsampling leaves a faint halo around the spike.
+            if (!picture.GetUsedRect().HasArea() ||
+                Enumerable.Range(0,picture.GetWidth()).Any(x=>picture.GetPixel(x,0).A>.1f))
+                throw new Exception($"Leeres oder oben beschnittenes Bild in Nimy für {kind} / {flag}");
+        }
     }
 
     // Also used on the live selection in the loopback match.

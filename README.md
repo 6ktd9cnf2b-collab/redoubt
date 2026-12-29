@@ -48,7 +48,7 @@ läuft die Uhr weiter, solange der andere allein im Abschnitt bleibt.
 </details>
 
 In **Redoubt** führst du im Ersten Weltkrieg Trupps an der Somme,
-vor Verdun oder in den Waldkarpaten. Mit einem Klick wählst du einen ganzen
+bei Mons, vor Verdun oder in den Waldkarpaten. Mit einem Klick wählst du einen ganzen
 Zug in der Seitenleiste. Auf der Karte wählt ein Klick einen Trupp,
 ein Doppelklick seinen ganzen Zug. Gib der Auswahl mit einem **Doppelklick
 auf ein Feld** oder per **Rechtsklick** ein Ziel. Halte die rechte Maustaste
@@ -84,6 +84,25 @@ Netzwerk **1 gegen 1** spielen. Beide Spielarten kommen ohne Spielstände aus.
 [Spielregeln](docs/Spielhandbuch.md#zermürbung-bei-verdun) ·
 [Historische Quellen, Karte und Spielproben](docs/Verdun-1916.md)
 
+## Die Brücken von Nimy
+
+[![Die Drehbrücke von Nimy schwenkt in die Fahrtrichtung der Chaussee](docs/screenshots/nimy/drehbruecke.webp)](docs/Mons-1914.md)
+
+**Mons, 23. August 1914.** Über den schmalen Steg an der Schleuse
+kommen deine Trupps nur einzeln. Am Bahndamm stehen zwei britische MG.
+Lässt du die Drehbrücke einschwenken, öffnet sich die Straße ins Dorf.
+Die Bewegung kann auch der Gegner sehen.
+
+Unter **Kampagnen → Die Brücken von Nimy** spielst du drei Einsätze
+auf britischer oder deutscher Seite. Sichere im Morgendunst zwei
+Brückenköpfe, kämpfe um den Nachschub zur Kreuzung und decke den
+Rückzug nach Mons oder schneide ihn ab. Mit <kbd>F8</kbd> schickst du
+Pioniere zum Öffnen, Sperren, Sprengen oder Reparieren an den Kanal.
+
+[Spielanleitung](docs/Spielhandbuch.md#kampagne-die-brücken-von-nimy) ·
+[Historische Quellen und Spielentscheidungen](docs/Mons-1914.md) ·
+[Darstellung und Messungen](docs/Gelaende.md#kanal-von-nimy)
+
 ## Karpatenwinter 1915
 
 [![Der verschneite Aufstieg zur Kehre am Uschok-Pass](Game/Uschok.png)](docs/Karpatenwinter-1915.md)
@@ -105,7 +124,7 @@ und **Üben** sind alle drei Aufstellungen sofort verfügbar.
 Alle fünf Orte sind [zu zweit über das Netzwerk](docs/Spielhandbuch.md#1-gegen-1-im-netzwerk)
 oder als freie Übung spielbar. Unter **Gefecht** trittst du auf allen fünf
 Karten und am **Uschok-Pass** gegen die adaptive KI an. Sie reagiert
-auch in beiden Kampagnen auf sichtbare Angriffe. Auf **Schwer** kann
+auch in den Kampagnen an der Somme und am Pass auf sichtbare Angriffe. Auf **Schwer** kann
 sie wiederholte Vorstöße aus derselben Richtung erkennen.
 Wähle für eine direkte Partie **1 gegen 1**. Ihr braucht dieselbe Spielversion,
 eine erreichbare IP-Adresse und einen neuen Einmalcode. Beide bestätigen den

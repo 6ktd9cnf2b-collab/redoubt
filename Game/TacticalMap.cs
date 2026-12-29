@@ -92,7 +92,14 @@ public partial class Main
     private void DrawTacticalBase()
     {
         Fill(new(Vector2.Zero,Size),Ink);
-        Text(Location.Name,32,41,20,Ivory,false,182);
+        Text(Location.Name,32,41,FitTextSize(Location.Name,182,20),Ivory,false,182);
+        if (Location.IsNimy)
+            for (int i=0;i<view.Bridges.Count;i++)
+            {
+                var bridge=view.Bridges[i];
+                Text($"{Letter(i)}  {bridge.Status}"+(bridge.Prepared ? " · Ladung" : ""),
+                    582+i*177,39,15,bridge.Open && !bridge.Prepared ? Ivory : Brass);
+            }
         if (Location.IsWinter)
         {
             Text("N",Size.X-78,42,19,Brass);

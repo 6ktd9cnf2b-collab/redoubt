@@ -13,7 +13,7 @@ Unter **Details** findest du die ausführliche Spielauswahl.
 
 | Was möchtest du tun? | Kapitel |
 | --- | --- |
-| Eine Partie einrichten | [Spielweisen](#sechs-spielweisen) · [Verdun](#zermürbung-bei-verdun) · [Freie Regeln](#freie-regeln) · [1 gegen 1](#1-gegen-1-im-netzwerk) · [Die Somme](#kampagne-die-somme) · [Karpatenwinter 1915](#kampagne-karpatenwinter-1915) · [Ton](#ton-und-lautstärke) · [Grabenherrschaft](#grabenherrschaft) · [Computergegner](#computergegner) |
+| Eine Partie einrichten | [Spielweisen](#sechs-spielweisen) · [Verdun](#zermürbung-bei-verdun) · [Freie Regeln](#freie-regeln) · [1 gegen 1](#1-gegen-1-im-netzwerk) · [Die Somme](#kampagne-die-somme) · [Nimy](#kampagne-die-brücken-von-nimy) · [Karpatenwinter 1915](#kampagne-karpatenwinter-1915) · [Ton](#ton-und-lautstärke) · [Grabenherrschaft](#grabenherrschaft) · [Computergegner](#computergegner) |
 | Die Steuerung lernen | [Übungsheft](#übungsheft) · [Freie Übung](#freie-übung) · [Tastenbelegung](#tastenbelegung) · [Kamera und Pause](#kamera-und-pause) |
 | Trupps führen | [Taktikübersicht](Taktik.md) · [Gruppen und Befehle](#gruppen-und-befehle) · [Zugführung](#einen-zug-führen-lassen) · [Autonomie](#autonomie-der-eigenen-bodentrupps) · [Sanitätsdienst](#sanitätsdienst) |
 | Die Basis ausbauen | [Einheiten und Bauten](#einheiten-und-bauten) · [Ausbildung](#kaserne-und-warteschlange) · [Baubereiche](#baubereiche) · [Reparaturen](#befestigungen-und-reparaturen) |
@@ -26,8 +26,8 @@ Unter **Details** findest du die ausführliche Spielauswahl.
 | Grabenherrschaft | Mit drei Gräben um 300 Punkte spielen. Beide HQs bleiben unzerstörbar. | Zehn Sekunden ohne Gegner im Abschnitt sichern den Besitz bis zur Rückeroberung. |
 | [Zermürbung bei Verdun](#zermürbung-bei-verdun) | Halte alle sieben Orte oder erschöpfe die gegnerische Infanterie. | A–D brauchen 10 Sekunden, E–G zwei Minuten alleinige Besetzung. |
 | [Wechselnde Front](#wechselnde-front) | Zwei Runden gewinnen. | In jeder Runde zählt die Besitzzeit an einem anderen Graben. |
-| Kampagnen | Spiele die fünf Missionen an der [Somme](#kampagne-die-somme) oder drei am [Uschok-Pass](#kampagne-karpatenwinter-1915). | Die Einweisung nennt Ziel und Zeitlimit. |
-| Üben | An allen sieben Orten beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | Die freie Übung hat keine Siegbedingung. Im Heft steht das Regelwerk bei der Aufgabe. |
+| Kampagnen | Spiele fünf Missionen an der [Somme](#kampagne-die-somme) oder jeweils drei bei [Nimy](#kampagne-die-brücken-von-nimy) und am [Uschok-Pass](#kampagne-karpatenwinter-1915). | Die Einweisung nennt Ziel und Zeitlimit. |
+| Üben | Auf sieben Übungskarten beide Seiten führen oder im Übungsheft eine kurze Aufgabe wiederholen. | Die freie Übung hat keine Siegbedingung. Im Heft steht das Regelwerk bei der Aufgabe. |
 
 Unter **Gefecht** kannst du auf jeder Somme-Karte alle drei Gefechtsarten
 spielen. Am **Uschok-Pass** wählst du zwischen **Grabenherrschaft** und
@@ -342,7 +342,7 @@ Jeder Versuch beginnt mit einer neuen Aufstellung.
 Kann Redoubt den Sternestand der Somme oder des Karpatenwinters nicht
 zuverlässig lesen, bleibt die betroffene Datei unangetastet. Das
 Kampagnenmenü zeigt einen Hinweis. Neue Sterne und Freischaltungen gelten
-dann für diese Spielsitzung. Die andere Kampagne bleibt davon unabhängig.
+dann für diese Spielsitzung. Die anderen Kampagnen bleiben davon unabhängig.
 Bei einem Schreibfehler bleibt der letzte gespeicherte Stand erhalten.
 Das kann auch passieren, wenn eine zweite Spielinstanz gerade speichert.
 Beim nächsten Sieg versucht Redoubt erneut, deine Bestwerte zu speichern.
@@ -473,6 +473,70 @@ die Züge später umstellst. **Ersatz** zählt Verluste unter den im
 Spiel ausgebildeten Trupps. Bestellungen in der Warteschlange zählen
 noch nicht. Prüfe für den Zug mit den meisten Verlusten, ob du seinen
 Anmarsch besser decken oder ihn früher ablösen kannst.
+
+### Kampagne „Die Brücken von Nimy“
+
+Wähle **Kampagnen → Die Brücken von Nimy** und entscheide dich für
+Großbritannien am Südufer oder das Deutsche Reich am Nordufer. Beide
+Seiten haben feste Einsatzgruppen. Die Gefechtsstände bleiben geschützt.
+Ein Sieg öffnet die nächste Mission. Für jedes Kapitel zählt dein bestes
+Ergebnis mit bis zu drei Sternen. Das Spiel speichert die neun möglichen
+Sterne unabhängig von den anderen Kampagnen in `user://nimy-1914.cfg`.
+
+**Am Kanal.** A liegt hinter dem schmalen Steg der Schleuse 6, B am
+Bahndamm und C hinter der Drehbrücke. D ist die Kreuzung im Dorf.
+Ein Klick auf die Raute zeigt den Ort. Rechtsklick mit ausgewählten
+Bodentrupps gibt den Auftrag zur Einnahme. Bleibe sechs Sekunden allein
+im Ziel. Betritt der Gegner die Zone, unterbricht er auch die laufende
+Haltezeit. Der letzte Besitzer behält den Ort bis zur Übernahme.
+
+**Pioniere.** Drücke **F8** oder klicke rechts oben auf **Brücken**.
+Mit **Pionier wählen** springst du zum ersten Pionier, mit einem weiteren
+Klick zum nächsten. Der Name eines Übergangs zentriert die Kamera.
+Klicke daneben auf einen Auftrag. Aus einer gemischten Auswahl geht
+ein erreichbarer Pionier ans Ufer. Auch in der taktischen Pause kannst
+du so planen. Die Arbeitszeit beginnt erst nach der Ankunft.
+
+[![Ein britischer Pionier soll die Drehbrücke öffnen. Die Markierung 1 zeigt seinen Arbeitsplatz am Südufer.](screenshots/nimy/pionierplan.png)](screenshots/nimy/pionierplan.png)
+
+| Auftrag | Dauer | Wirkung |
+| --- | ---: | --- |
+| Öffnen oder sperren | 4 s | Der Steg A und die Drehbrücke C bewegen sich. Die Bahnbrücke B ist fest. |
+| Ladung legen | 6 s | Beide Seiten sehen die Ladung. Nur der Besitzer kann sie zünden. |
+| Sprengen | 2 s | Der Weg bricht ab. Ein Pionier muss ihn wiederherstellen. |
+| Entschärfen | 3 s | Der Pionier entfernt die gegnerische Ladung. |
+| Reparieren | 10 s | Der Übergang ist wieder offen. |
+
+Zum Sperren oder Sprengen muss das Brückendeck frei sein. Andernfalls
+wartet der Pionier. Mit **S** brichst du seinen Einzelauftrag ab.
+Mindestens ein Übergang bleibt passierbar. Der Besitz eines Brückenkopfs
+und die Stellung der Brücke sind getrennt. Prüfe beides in der Kopfzeile.
+Halte **Tab** für die Lagekarte. Eine Lücke bedeutet gesperrt, ein Kreuz
+zerstört und Gold eine Ladung. Mit **F7** kannst du nachsehen, wann sich
+ein Übergang verändert hat und wann Rückzügler Mons erreicht haben.
+
+**Der erste Kontakt · 120 s.** Im Morgendunst sehen deine Fußtrupps
+zunächst drei Felder weit. Der Dunst lichtet sich im Verlauf der ersten
+Minute. Halte zwei der drei Brückenköpfe zwölf Sekunden lang unangefochten.
+Die Kreuzung D zählt hier nicht. Bei Fristende entscheidet die Mehrheit
+an den Brückenköpfen, bei Gleichstand gewinnt Großbritannien.
+
+**Über den Kanal · 180 s.** Großbritannien hält anfangs alle vier Ziele.
+Deutschland muss D und mindestens einen eigenen Brückenkopf mit offenem
+Übergang gleichzeitig 20 Sekunden lang sichern. Der Nachschub kann dabei
+zwischen offenen Wegen wechseln. Ein Vorstoß auf den einzigen verbundenen
+Brückenkopf unterbricht die Zeit ebenso wie ein Gegenangriff auf D.
+Bleibt der Durchbruch aus, gewinnt Großbritannien.
+
+**Der Rückzug nach Mons · 150 s.** C ist jetzt offen. Klicke als
+britischer Spieler auf **Rückzügler** und drücke **T**. Die vier mit
+**R** markierten Trupps ziehen zum südlichen Ausgang. Über **Nachhut**
+wählst du die übrigen Fußtrupps. Rette mindestens drei der vier Trupps.
+Deutschland gewinnt, wenn es D erobert, zwei Rückzügler ausfallen oder
+die Zeit abläuft. Fallen die dritte Rettung und die Eroberung von D in
+denselben Spielschritt, gewinnt Deutschland.
+
+[Historischer Schauplatz, Verbände und Rekonstruktion](Mons-1914.md)
 
 ### Kampagne „Karpatenwinter 1915“
 

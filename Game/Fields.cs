@@ -164,12 +164,15 @@ internal sealed partial class Landscape
                 string mesh=m.Kind switch
                 {
                     Cover.RipeGrain=>"Wheat", Cover.GreenGrain=>"Oats", Cover.Fence=>"Pale",
+                    Cover.Tree when map.IsNimy=>"Tree15",
+                    Cover.Orchard when map.IsNimy=>"Tree14",
                     Cover.Tree or Cover.Orchard=>"Tree5", Cover.Snag=>"Tree13", Cover.Rubble=>"Splinter",
                     Cover.Grove=>"Tree"+TreeStyle(m,random),
                     _=>"Tree4"
                 };
                 if (m.Kind==Cover.Orchard && ((c.X+c.Y)%2!=0 || c.Y%2==0)) continue;
                 bool bush=mesh=="Tree4" || m.Kind==Cover.Grove;
+                if (map.IsNimy && bush) mesh="Tree14";
                 bool woody=mesh.StartsWith("Tree",StringComparison.Ordinal);
                 if (map.IsWinter && woody) mesh=random.Next(2)==0 ? "Fir" : "Beech";
                 if (woody)

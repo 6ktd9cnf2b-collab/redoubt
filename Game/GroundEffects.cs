@@ -10,6 +10,9 @@ internal static class GroundEffects
     internal static GroundKind At(BattleView seen,Cell cell,bool walking=false)
     {
         char tile=seen.Map.Terrain(cell);
+        if (tile=='W') return GroundKind.Water;
+        if (tile=='b') return seen.Board.Open(cell) ? GroundKind.Boards : GroundKind.Water;
+        if (tile=='g') return GroundKind.Boards;
         if (tile is '#' or 'r' or 'f' || seen.Ruin(cell) || seen.Houses.ContainsKey(cell)) return GroundKind.Brick;
         if (seen.Board.Trenches.Contains(cell) && (!walking || !seen.Breaches.Contains(cell)))
             return GroundKind.Boards;

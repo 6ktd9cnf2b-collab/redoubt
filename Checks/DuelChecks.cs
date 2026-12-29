@@ -286,7 +286,10 @@ internal static class DuelChecks
         ];
         PlayerCommand[] verdun=[new(PlayerAction.SupportSector,2),new(PlayerAction.Divert,3),
             new(PlayerAction.Relieve,1,6),new(PlayerAction.CancelRelief)];
-        Require(actions.Concat(verdun).Select(c=>c.Action).SequenceEqual(Enum.GetValues<PlayerAction>()),"Befehl fehlt");
+        var local=new PlayerCommand(PlayerAction.Bridge,(int)BridgeAction.Open,2,[1]);
+        Require(actions.Concat(verdun).Append(local).Select(c=>c.Action).SequenceEqual(Enum.GetValues<PlayerAction>()),"Befehl fehlt");
+        Require(local.Valid(Nimy.Map) && !local.Valid(map),"Brückenbefehl nur für Nimy");
+        Reject(()=>DuelFrame.Decode(DuelFrame.Encode(1,0,[local])[2..],1,0,map));
         byte[] reference=[13,0,1,0,0,0,64,0,0,2,1,150,1,5,6];
         Require(DuelFrame.Encode(1,0,[actions[0]]).SequenceEqual(reference),"Plattformunabhängiges Befehlsformat");
         foreach (var c in actions.Concat(verdun))

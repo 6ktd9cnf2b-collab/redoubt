@@ -77,7 +77,7 @@ public partial class Main
         if (units.Count(p=>p.Mount!=null)==1) skills.AddRange([aimNest,autoNest]);
         if (Has(Kind.Pioneer) && view.Options.Passages) skills.Add(openWay);
         if (Has(Kind.Medic)) skills.Add(aid);
-        if (Has(Kind.Pioneer)) skills.Add(repair);
+        if (Has(Kind.Pioneer) && (!Location.IsNimy || view.Own.Any(p=>p.Kind==Kind.Nest))) skills.Add(repair);
         var (led,individual)=Battle.AssaultSelection(view,units);
         var attackers=individual.Select(p=>p.Id).ToHashSet();
         foreach (var group in led)
@@ -268,7 +268,7 @@ public partial class Main
             { Helper:Kind.Pioneer } => p.RepairOrder!=null,
             { Kind:OrderKind.Stop } => p.Halted,
             { Kind:OrderKind.Hold } => p.Assignment?.Kind==OrderKind.Hold && p.Directed,
-            { Kind:OrderKind kind } => p.Assignment is not PassageWork && (p.Assignment is FireOrder fire ? fire.Mode : p.Assignment?.Kind)==kind,
+            { Kind:OrderKind kind } => p.Assignment is not PassageWork and not BridgeWork && (p.Assignment is FireOrder fire ? fire.Mode : p.Assignment?.Kind)==kind,
             _ => false
         }));
     }

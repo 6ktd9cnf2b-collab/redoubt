@@ -55,6 +55,7 @@ internal sealed partial class Landscape(Scenario map)
         Ground.Visible=!distant;
         horizon.Visible=distant;
         DetailScenery(span);
+        canal?.Detail(span);
     }
 
     internal void ReduceDistance(bool enabled,float span)
@@ -203,6 +204,7 @@ internal sealed partial class Landscape(Scenario map)
             int u = x+i*step, v = z+j*step;
             int sample = v*stride+u, k = j*(width+1)+i;
             vertices[k] = new(u/(float)Subdivisions-6,heights[sample],v/(float)Subdivisions-6);
+            if (map.IsNimy) vertices[k].Y=NimyCanal.Bed(vertices[k]);
             groundZ[k] = vertices[k].Z;
             colors[k] = surfaces[sample];
             uv[k] = tracks[sample];
@@ -304,6 +306,7 @@ internal sealed partial class Landscape(Scenario map)
             return;
         }
         BuildRelief(tiles);
+        if (map.IsNimy) canal=new NimyCanal(this,root);
 
         for (int y = 0; y < map.Board.Height; y++)
         for (int x = 0; x < map.Board.Width; x++)
@@ -313,7 +316,7 @@ internal sealed partial class Landscape(Scenario map)
             var position = new Vector3(x, map.Elevation(cell), y);
             switch (map.Terrain(cell))
             {
-                case 'T' or 'O' or '~' or 'L' or 'f' or 'w': break;
+                case 'T' or 'O' or '~' or 'L' or 'f' or 'w' or 'W' or 'b' or 'g': break;
                 case '=' or 'p' or 'r': Rubble(position, 3); break;
                 default:
                     Rubble(position, 5);
@@ -344,7 +347,8 @@ internal sealed partial class Landscape(Scenario map)
         float gx = Math.Clamp(x, 0, maxX), gz = Math.Clamp(z, 0, maxZ);
         float grade = map.SurfaceHeight(gx, gz);
         char tile = map.Board.Contains(cell) ? map.Terrain(cell) : '.';
-        float avenue = map.HasTracks ? TrackDistance(x,z,cell) : village ? Scenario.AvenueDistance(x,z) : 2;
+        float avenue = map.IsNimy ? NimyLane(x,z,cell) :
+            map.HasTracks ? TrackDistance(x,z,cell) : village ? Scenario.AvenueDistance(x,z) : 2;
         // A deployment square interrupts the path in the rules. Show only
         // faint wheel impressions across the intervening grass.
         if (dawn && tile=='A' && edges.GetValueOrDefault(cell)?.Kind==GroundCover.Lane)
@@ -361,6 +365,7 @@ internal sealed partial class Landscape(Scenario map)
         float ripple = Mathf.Sin(x*1.41f+z*.87f)+.57f*Mathf.Cos(z*3.1f-x*1.6f);
         float roughness = Mathf.Sin(14*x-5*z+ripple)*Mathf.Cos(12*z+4*x-1.6f*ripple);
         float growth = Growth(x,z);
+        if (map.IsNimy) growth=Math.Min(1,growth+.124f);
         if (parcels.GetValueOrDefault(cell)?.Kind==GroundCover.Grove)
             growth = Mathf.Lerp(growth,1,.35f*(1-road));
         float height = grade + (roughness * .017f + (growth-.5f) * .068f +
@@ -483,7 +488,7 @@ internal sealed partial class Landscape(Scenario map)
         }
         surface = new Color(road, mud, pool, growth);
         tracks = new(distance,spoil);
-        return height;
+        return map.IsNimy ? NimyCanal.Floor(x,z,height) : height;
     }
 
     private readonly record struct Slot(MultiMesh Batch, int Index)

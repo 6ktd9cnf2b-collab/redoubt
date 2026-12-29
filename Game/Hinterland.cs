@@ -13,6 +13,7 @@ internal sealed partial class Landscape
 
     internal void BackgroundFog(Godot.Environment sky)
     {
+        if (canal!=null) canal.Sky=sky;
         distantSoil?.SetShaderParameter("mist",sky.FogLightColor);
         distantSoil?.SetShaderParameter("fog_depth",new Vector4(sky.FogDepthBegin,sky.FogDepthEnd,
             sky.FogDepthCurve,sky.FogDensity));
@@ -31,6 +32,12 @@ internal sealed partial class Landscape
         surface.SetShaderParameter("soil",Workshop.Bake(map.IsWinter ? "Drift" : "CutSod"));
         surface.SetShaderParameter("winter",map.IsWinter);
         surface.SetShaderParameter("scarred",map.IsVerdun);
+        if (map.IsNimy)
+        {
+            var lines=new Vector3(Nimy.CanalY,Nimy.RailX+.5f,Nimy.RoadX+.5f);
+            surface.SetShaderParameter("nimy",lines);
+            soil.SetShaderParameter("nimy",lines);
+        }
         BindHeights(surface);
         var strip=Workshop.WithMaterial("Hinterland",surface);
         var random=new Random(19160701);
@@ -66,7 +73,7 @@ internal sealed partial class Landscape
                     var foot=at-normal*distance;
                     var cell=new Cell(Math.Clamp(Mathf.RoundToInt(foot.X),0,board.Width-1),
                         Math.Clamp(Mathf.RoundToInt(foot.Z),0,board.Height-1));
-                    if (map.Terrain(cell) is 'p' or '=') continue;
+                    if (map.Terrain(cell) is 'p' or '=' or 'g' or 'W') continue;
                     float size=.36f+.53f*random.NextSingle();
                     var pose=new Basis(Vector3.Up,random.NextSingle()*Mathf.Tau).ScaledLocal(Vector3.One*size);
                     plants.Add((new(pose,Surface(at,-.02f)),new Color(.44f,.48f,.49f)));
@@ -75,7 +82,7 @@ internal sealed partial class Landscape
         }
         var finish=new StandardMaterial3D { VertexColorUseAsAlbedo=true,Roughness=1,
             CullMode=BaseMaterial3D.CullModeEnum.Disabled };
-        string tree=map.IsWinter ? "FirL0" : map.IsVerdun ? "Tree13L0" : "Tree12L0";
+        string tree=map.IsWinter ? "FirL0" : map.IsVerdun ? "Tree13L0" : map.IsNimy ? "Tree14L0" : "Tree12L0";
         Batch(outskirts,plants,Workshop.WithMaterial(tree,finish),false,region:24);
         // The two cached exposures already contain the entire background.
         // No unit or shell can change it while the camera is stationary.

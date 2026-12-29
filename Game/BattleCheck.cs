@@ -58,9 +58,9 @@ public partial class Lobby
                 Pick("Spielart");
                 Require(Map==(e.Site.IsWinter ? e.Sections : e.Site),"Spielarten durchschalten");
             }
-            foreach (var m in CampaignMission.All.Concat(CampaignMission.Winter))
+            foreach (var m in CampaignMission.All.Concat(CampaignMission.Winter).Concat(CampaignMission.NimyChapters))
             {
-                winterCampaign=m.IsWinter;
+                campaignSet=SetOf(m);
                 SetMode(4);
                 missionIndex=m.Index;
                 difficulty=Difficulty.Schwer;

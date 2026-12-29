@@ -447,6 +447,11 @@ public partial class Lobby
         Expect(dry,dry.Board.Trenches.First(),GroundKind.Boards,"Boards");
         Expect(village,new(73,54),GroundKind.Brick,"Brick");
         Expect(village,village.Board.Cells().First(c=>village.Map.Terrain(c)=='w'),GroundKind.Water,"Mud");
+        var nimy=View(Nimy.Map);
+        Expect(nimy,new(Nimy.LockX,Nimy.CanalY),GroundKind.Boards,"Boards");
+        Expect(nimy,new(Nimy.LockX+1,Nimy.CanalY),GroundKind.Water,"Mud");
+        Expect(nimy,new(Nimy.RailX,Nimy.CanalY-5),GroundKind.Boards,"Boards");
+        Expect(nimy,new(Nimy.RoadX,Nimy.CanalY),GroundKind.Water,"Mud");
         GD.Print("BODENKLÄNGE OK");
     }
 
@@ -629,8 +634,8 @@ public partial class Lobby
 
             // Make the second mission selectable in memory only. A handoff
             // must neither award stars nor write the campaign save.
-            string? WinterSave() => FileAccess.FileExists(CampaignFile(true))
-                ? FileAccess.GetFileAsString(CampaignFile(true)) : null;
+            string? WinterSave() => FileAccess.FileExists(CampaignFile(CampaignSet.Winter))
+                ? FileAccess.GetFileAsString(CampaignFile(CampaignSet.Winter)) : null;
             string? saved=WinterSave();
             int[] previous=winterStars.ToArray();
             try

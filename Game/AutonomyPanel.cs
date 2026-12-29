@@ -14,15 +14,16 @@ internal static class AutonomyText
         _ => throw new ArgumentOutOfRangeException(nameof(level))
     };
 
-    internal static string Description(this Autonomy level, bool trenches, bool practice, bool winter=false) => level switch
+    internal static string Description(this Autonomy level, Scenario map, bool practice) => level switch
     {
         Autonomy.Manual => "Freie Trupps verteidigen ihren Standort und machen bei Bedarf Platz.",
-        Autonomy.Protection when winter => "Freie Trupps suchen bei Gefahr Deckung.",
+        Autonomy.Protection when map.IsWinter || map.IsNimy => "Freie Trupps suchen bei Gefahr Deckung.",
         Autonomy.Protection => "Freie Trupps suchen bei Gefahr Deckung oder einen Unterstand.",
-        Autonomy.Support when winter => "Freie Trupps verteilen sich zusätzlich und halten Abstand.",
+        Autonomy.Support when map.IsWinter || map.IsNimy => "Freie Trupps verteilen sich zusätzlich und halten Abstand.",
         Autonomy.Support => "Zusätzlich verteilen, Abstand halten, reparieren und Verwundete aufsuchen.",
-        Autonomy.Independent when winter => "Freie Trupps sichern die Ziele am Pass.",
-        Autonomy.Independent when trenches => "Freie Trupps wählen Gräben und verstärken umkämpfte Abschnitte.",
+        Autonomy.Independent when map.IsWinter => "Freie Trupps sichern die Ziele am Pass.",
+        Autonomy.Independent when map.IsNimy => "Freie Trupps sichern die Missionsziele. Rückzügler ziehen nach Mons.",
+        Autonomy.Independent when map.TrenchVictory => "Freie Trupps wählen Gräben und verstärken umkämpfte Abschnitte.",
         Autonomy.Independent when practice => "Freie Trupps verteilen sich auf die Ziele A und B.",
         Autonomy.Independent => "Freie Trupps sichern Ziele und schützen bei Bedarf das eigene HQ.",
         _ => throw new ArgumentOutOfRangeException(nameof(level))
@@ -101,7 +102,7 @@ public partial class Main
                 Text(forSelection && troops.All(t=>t.Override==null) ? "VORGABE" : "AKTIV",p.X+578,p.Y+22,12,Mine,true);
             else if (forSelection && count>0)
                 Text($"{count} von {troops.Length}",p.X+578,p.Y+22,13,Brass,true);
-            Text(level.Description(Location.TrenchVictory,Practice,Location.IsWinter),p.X+54,p.Y+44,14,Muted);
+            Text(level.Description(Location,Practice),p.X+54,p.Y+44,14,Muted);
         }
         int custom = troops.Count(p=>p.Override!=null);
         int held = Recipients(release);
