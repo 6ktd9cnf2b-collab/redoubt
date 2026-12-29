@@ -37,7 +37,7 @@ public partial class Lobby
         const int firstRow=133, rowHeight=39, masterGap=18;
         int height=firstRow+switches.Length*rowHeight+masterGap+56;
         sheet.OffsetTop=-height/2f; sheet.OffsetBottom=height/2f;
-        sheet.AddThemeStyleboxOverride("panel",new StyleBoxEmpty());
+        sheet.AddThemeStyleboxOverride("panel",transparentPanel);
         sheet.Draw+=()=>
         {
             SelectDialogArt();

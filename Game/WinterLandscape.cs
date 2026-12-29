@@ -188,6 +188,7 @@ internal sealed partial class Landscape
             CustomAabb=new Aabb(new(-6,low,-6),new(map.Board.Width+12,high-low+5,map.Board.Height+12)),
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off
         };
+        GC.KeepAlive(flakes);
         root.AddChild(flurries);
     }
 

@@ -34,6 +34,7 @@ internal static class Workshop
     {
         var mesh = (Mesh)Get(name).Duplicate();
         mesh.SurfaceSetMaterial(0,surface);
+        GC.KeepAlive(surface);
         return mesh;
     }
 

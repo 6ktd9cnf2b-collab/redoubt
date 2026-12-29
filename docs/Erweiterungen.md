@@ -49,6 +49,8 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Karten, Wertung und Wege | [Scenario.cs](../Core/Scenario.cs), [Control.cs](../Core/Control.cs), [Board.cs](../Core/Board.cs) | [Control.cs](../Checks/Control.cs), [Wegkosten und Gleichstände](../Checks/TargetChecks.cs) |
 | Direktes 1 gegen 1 | [Netzwerkprotokoll](Netzwerk.md), [Duel.cs](../Core/Network/Duel.cs), [NetworkMenu.cs](../Game/NetworkMenu.cs) | [Protokoll](../Checks/DuelChecks.cs), [Verbindung](../Checks/DuelNetwork.cs), [Bedienung](../Game/NetworkCheck.cs) |
 | Menü, Tastatur und Maus | [Lobby.cs](../Game/Lobby.cs), [Main.cs](../Game/Main.cs), [OrderBar.cs](../Game/OrderBar.cs) | [ExportCheck.cs](../Game/ExportCheck.cs) |
+| Fenstergröße, Vollbild und Beenden | [DisplayMode.cs](../Game/DisplayMode.cs), [Lobby.cs](../Game/Lobby.cs) | [Anzeigetest](../Game/ExportCheck.cs), [Befehlsmenü](../Game/ControlsCheck.cs) |
+| Übergabe von Grafikressourcen an Godot | [Gelände](../Game/Landscape.cs), [Materialien](../Game/Workshop.cs), [Menüflächen](../Game/Lobby.cs) | [Speichertest](../Checks/godot_memory.py) |
 | [Hauptmenü und Kartenwahl](Startbilder.md) | [Navigation und Einstellungen](../Game/MenuNavigation.cs), [Darstellung](../Game/TitleScreen.cs), [Druckstruktur](../Game/Letterpress.gdshader), [Geländefoto](../Game/FieldPhoto.gdshader) | [TitleCheck.cs](../Game/TitleCheck.cs) |
 | F2, Zielanzeigen, Punktestand | [AutonomyPanel.cs](../Game/AutonomyPanel.cs), [Objectives.cs](../Game/Objectives.cs), [Hud.cs](../Game/Hud.cs) | [AutonomyCheck.cs](../Game/AutonomyCheck.cs) |
 | Gesamtansicht in Verdun | [FieldViewport.cs](../Game/FieldViewport.cs), [Overview.cs](../Game/Overview.cs), [Overview.gdshader](../Game/Overview.gdshader) | [Bildvergleich](../Game/FieldViewportCheck.cs), [Frontmessung](../Game/FrontCheck.cs), [Abnahme](Abnahme.md#verdun-in-der-gesamtansicht) |
@@ -1980,6 +1982,8 @@ godot --headless --path Game --import
 python3 build.py macos
 app="$PWD/build/Redoubt.app/Contents/MacOS/Redoubt"
 "$app" --headless -- --pakettest
+python3 Checks/godot_memory.py "$app"
+"$app" --windowed -- --beendentest --fensterstart --menue --wechsel
 "$app" --fullscreen -- --beendentest --menue
 "$app" --fullscreen -- --beendentest
 "$app" --fullscreen -- --beendentest --uebung
@@ -2031,15 +2035,33 @@ Aufnahmen in Graustufen verwendet die App denselben Bildpuffer wie für
 die Farbaufnahme und setzt die Sättigung auf null. Mit `--spieltest=…`
 schreibt die Grabenherrschaft zusätzlich [lokale Protokolle](Spieltest.md).
 
+Bei der Übergabe einer neuen Ressource an Godot 4.8 kann der native
+Aufruf nur noch den Zeiger sehen. Falls das C#-Objekt sonst keinen
+Besitzer mehr hat, halte es mit `GC.KeepAlive` unmittelbar nach der
+Übergabe bis zum Ende des Aufrufs am Leben. Der Speichertest startet
+den Pakettest mit häufigen Speicherbereinigungen und wertet die gesamte
+Prozessausgabe aus. Ein Godot-Fehler lässt ihn auch bei Exitcode 0
+scheitern. Für den zweiten Durchlauf mit allen freien Übungen verwende
+`python3 Checks/godot_memory.py "$testapp" --practice` mit der
+[fensterlosen Metal-Testvorlage](Abnahme.md#messung-wiederholen).
+
+F11, die Godot-Kürzel und die Größenwahl verwenden `RequestDisplay`.
+Unter macOS wechselt das native Fenster seinen Stil bereits am Anfang
+der Animation. Nach dem direkten Aufruf von `toggleFullScreen:` bestätigt
+Godot den Modus erst am Ende. Bis dahin merkt sich Redoubt die letzte
+Anforderung. `--anzeigetest` kehrt die Richtung während des Wechsels
+aus beiden Ausgangsmodi um und prüft anschließend die Pause im Gefecht.
+
 Der reguläre Vollbildtest erwartet die native sichere Fläche. Zeigt
 macOS eine abweichende Bildfläche an, prüft `--vollbild=BreitexHöhe`
 die ausdrücklich angegebene Größe im Vollbildmodus. Für einen reinen
 Größenvergleich startet etwa `--fensterstart --randlos=3456x2168` ein
-randloses Fenster. Die Ausgabe `ANZEIGE` nennt Modus und tatsächliche
-Pixelmaße. Die Fensteraufnahme getrennt vom Vollbild ausweisen.
+randloses Fenster. Die Ausgabe `ANZEIGE` nennt Modus, tatsächliche
+Pixelmaße und Wartezeit. Die Fensteraufnahme getrennt vom Vollbild ausweisen.
 
 `--beendentest` klickt in der Pause auf „Beenden“, mit `--menue` im
-Hauptmenü. Mit `--uebung` lässt der Test in der freien Übung fünf
+Hauptmenü. Mit `--wechsel` klickt er während des Wechsels ins Vollbild.
+Mit `--uebung` lässt der Test in der freien Übung fünf
 zusätzliche Züge ausbilden. Acht eigene Züge mit 104 Trupps greifen an.
 Erst nach Feindkontakt öffnet der Test die Pause.
 Prüfe im macOS-Vollbild die Meldung

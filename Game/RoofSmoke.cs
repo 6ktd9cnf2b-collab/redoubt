@@ -103,17 +103,19 @@ internal sealed partial class Troops
         if (roofSmoke==null)
         {
             roofAsh = landscape.GrainMaterial("res://RoofSmoke.gdshader");
+            var smoke = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                Mesh = Workshop.Get("BurstInfantry0L0"),
+                InstanceCount = roofs.Length, VisibleInstanceCount = 0
+            };
             roofSmoke = new MultiMeshInstance3D
             {
-                Multimesh = new MultiMesh
-                {
-                    TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-                    Mesh = Workshop.Get("BurstInfantry0L0"),
-                    InstanceCount = roofs.Length, VisibleInstanceCount = 0
-                },
+                Multimesh = smoke,
                 MaterialOverride = roofAsh, ExtraCullMargin = 1,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
             };
+            System.GC.KeepAlive(smoke);
             holder.AddChild(roofSmoke);
             if (view.Map.TrenchVictory)
             {

@@ -536,6 +536,9 @@ internal sealed partial class Landscape(Scenario map)
                 Multimesh = batch, ExtraCullMargin = margin,
                 CastShadow = shadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off
             };
+            // Godot 4.8 passes only a pointer to SetMultimesh. Keep the
+            // wrapper alive until the native instance owns its reference.
+            GC.KeepAlive(batch);
             if (shadows && root!=localRims)
                 RegisterRegion(node,group.Key.X*region,group.Key.Z*region,region);
             root.AddChild(node);

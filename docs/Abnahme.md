@@ -1,3 +1,60 @@
+# Vollbild und Godot-Ressourcen · 29. Dezember 2026
+
+## Was die Fehler ausgelöst hat
+
+**Vollbild.** Mit Godot 4.8 .NET meldete `Window.Mode` den neuen Modus
+schon beim Setzen. Im reproduzierten Fall traf der zweite F11-Druck nach
+134 ms ein. AppKit bestätigte das Vollbild erst 541 ms später und die
+Rückkehr ins Fenster blieb aus. Die [Fenstersteuerung](../Game/DisplayMode.cs)
+ruft jetzt `toggleFullScreen:` direkt auf. Am Fensterstil erkennt sie den
+Beginn und am von Godot bestätigten Modus das Ende der Animation. Sie merkt
+sich die letzte Eingabe und übernimmt eine gewünschte Fenstergröße nach
+dem Verlassen des Vollbilds. Das gilt auch beim Schließen des Spiels.
+
+**Godot-Brücke.** Zwölf Paketläufe mit der alten Spielfassung in einer
+Diagnosekopie blieben fehlerfrei. In zwei weiteren Läufen mit häufigen
+Speicherbereinigungen trat der Fehler jeweils auf.
+In `Landscape.Batch` wurde der C#-Verweis auf ein `MultiMesh`
+während `MultiMeshInstance3D.SetMultimesh` ungültig. Als Godot den
+schwachen Verweis in einen starken umwandeln wollte, konnte es das
+Objekt nicht mehr erreichen. Beim Freigeben erhielt
+`ScriptManagerBridge.SetGodotObjectPtr` anschließend ein leeres Handle.
+Die Diagnose erfasste denselben Ablauf bei Menüflächen vom Typ
+`StyleBoxFlat`. Die alten Protokolle enthalten keine Objektkennung.
+Eine Zuordnung jedes früheren Einzelfalls ist daher nicht möglich.
+
+Redoubt hält die betroffenen Ressourcen bis zum Ende der Übergabe fest
+und verwendet identische Menüflächen mehrfach. Die Diagnoseänderungen
+an Godot blieben auf die Testkopie beschränkt. Der reguläre Export
+verwendet die unveränderte Godot-Vorlage. Der [Speichertest](../Checks/godot_memory.py)
+prüft auch bei Exitcode 0 die gesamte Prozessausgabe.
+
+## Lokale Prüfung auf dem Apple M2 Pro
+
+- Die [Bedienprüfung](../Game/ControlsCheck.cs) wechselte bei geöffnetem
+  Befehlsmenü von 1024 × 640 auf 3456 × 2168 Pixel und zurück. Die
+  Rückkehr dauerte in drei Läufen 585, 632 und 629 ms. Beim Start im
+  Vollbild dauerte der Wechsel auf 1280 × 800 Pixel 711 ms und zurück
+  587 ms. Die Klickziele und die Auswahl stimmten in allen vier Läufen.
+- Der [Anzeigetest](../Game/ExportCheck.cs) kehrte die Richtung direkt
+  nach Beginn der Animation um, je zweimal aus dem Fenster und dem Vollbild.
+  Vom zweiten Tastendruck bis zur Rückkehr vergingen 1230 bis 1338 ms.
+  Alt + Eingabe, Ctrl + Cmd + F, die Größenwahl und F11 in der Pause
+  funktionierten. Bildrate, Kantenglättung und Simulationstakt stimmten.
+  Nur für die Leerlaufmessung löst der Test den Startzug vor seinem ersten
+  Schritt auf. Sonst läuft der Scharfschütze auf seinen Platz im Zug.
+- Beim Schließen während des Wechsels ins Vollbild bestätigte macOS
+  die Rückkehr nach 1239 ms, beim Schließen aus der Pause nach 720 ms.
+  Die zweite Schließanforderung löste keinen weiteren Wechsel aus.
+- Unter Speicherlast startete der signierte Export zweimal je 45 Partien
+  im Pakettest. Die signierte Testkopie mit fensterlosem Metal startete
+  zweimal je 68 freie Übungen. In allen vier Läufen blieben die Protokolle
+  bis zum Prozessende frei von Godot-Fehlern und Warnungen.
+- `./pruefen.sh`, `--startbildtest`, `--abnahme`, `--netzwerktest`
+  (38 Fälle), `--pakettest` und `--gefechtstest` (62 Starts und Verdun
+  mit Speichern und Laden für beide Seiten) liefen fehlerfrei.
+  Der ad hoc signierte macOS-Export enthält ausschließlich arm64-Code.
+
 # Zugsteuerung auf acht Karten · 29. Dezember 2026
 
 Die [gemeinsame Bedienprüfung](../Game/CommandCheck.cs) vergleicht die
@@ -33,10 +90,12 @@ Bei `--pakettest` in der signierten App und bei `--freie-uebung` mit der
 fensterlosen Metal-Vorlage meldete die Godot-Brücke jeweils einmal
 `Handle is not initialized` in `ScriptManagerBridge.SetGodotObjectPtr`.
 Beide Durchläufe erreichten alle Prüfziele. Je zwei vollständige
-Wiederholungen mit demselben Build liefen ohne Meldung. Die Ursache ist
-offen. Bei 1440 × 900 Pixeln stimmten die verglichenen Ausschnitte der
-zehn Zugmenüs, der zehn F1-Hilfen zur Zugwahl und der zehn Einweisungen
-in beiden Wiederholungen pixelgenau mit dem ersten Lauf überein.
+Wiederholungen mit demselben Build liefen ohne Meldung. Die
+[spätere Diagnose](#was-die-fehler-ausgelöst-hat) reproduzierte
+die Meldung unter Speicherlast. Bei 1440 × 900 Pixeln stimmten die
+verglichenen Ausschnitte der zehn Zugmenüs, der zehn F1-Hilfen zur Zugwahl
+und der zehn Einweisungen in beiden Wiederholungen pixelgenau mit dem
+ersten Lauf überein.
 Das [Zugmenü im Passangriff](screenshots/karpaten/Passangriff-Zugmenue.png)
 zeigt die fünf Infanterietrupps und die separat geführte Gebirgskanone.
 

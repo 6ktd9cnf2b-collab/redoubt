@@ -3,7 +3,6 @@ using Redoubt;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Text;
 using Side = Redoubt.Side;
 
@@ -147,6 +146,7 @@ public partial class Lobby : Control
         GetWindow().FocusEntered += WakeDisplay;
         GetWindow().SizeChanged += WakeDisplay;
         DisplayOptions();
+        WatchStartup(GetWindow());
         if (args.Contains("--nimytest")) _ = CheckNimy();
         else if (args.Contains("--gefechtstest")) _ = CheckBattles();
         else if (args.Contains("--kartentest")) _ = CheckFields();
@@ -218,9 +218,10 @@ public partial class Lobby : Control
 
     public override void _Process(double delta)
     {
+        AdvanceDisplay();
         if (quitDeadline!=0)
         {
-            if (IsFullscreen(GetWindow()))
+            if (requestedFullscreen!=null || IsFullscreen(GetWindow()))
             {
                 if (Time.GetTicksMsec()<quitDeadline) return;
                 GD.PushWarning("macOS hat das Verlassen des Vollbilds nicht rechtzeitig bestätigt.");
@@ -254,9 +255,6 @@ public partial class Lobby : Control
         RenderingServer.RenderLoopEnabled = active || nextRefresh <= 0;
     }
 
-    internal static bool IsFullscreen(Window window) =>
-        window.Mode is Window.ModeEnum.Fullscreen or Window.ModeEnum.ExclusiveFullscreen;
-
     private void RequestQuit()
     {
         if (game!=null) game.ConfirmLeave(QuitApplication);
@@ -267,27 +265,19 @@ public partial class Lobby : Control
     {
         if (quitDeadline!=0) return;
         var window = GetWindow();
-        if (!OperatingSystem.IsMacOS() || !IsFullscreen(window) || DisplayServer.GetName()=="headless")
+        var handle=NativeWindow(window);
+        if (handle==0 || (!IsFullscreen(window) && !NativeFullscreen(handle) && requestedFullscreen==null))
         {
             GetTree().Quit();
             return;
         }
-        // Quitting inside a fullscreen Space can strand its last frame on macOS.
-        // Setting Window.Mode in Godot 4.8 reports Windowed immediately. Ask
-        // NSWindow directly so Godot updates Mode in windowDidExitFullScreen.
+        // Wait for the native exit so the last frame cannot strand a Space.
         quitDeadline = Time.GetTicksMsec()+2500;
         window.GuiDisableInput = true;
         game?.SetProcess(false);
         game?.ResetSounds();
-        var handle = DisplayServer.WindowGetNativeHandle(DisplayServer.HandleType.WindowHandle, window.GetWindowId());
-        SendWindowAction((nint)handle, RegisterSelector("toggleFullScreen:"), 0);
+        RequestDisplay(false);
     }
-
-    [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint="sel_registerName")]
-    private static extern nint RegisterSelector(string name);
-
-    [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint="objc_msgSend")]
-    private static extern void SendWindowAction(nint window, nint selector, nint sender);
 
     private void WakeDisplay()
     {
@@ -307,9 +297,10 @@ public partial class Lobby : Control
         frameRate.Size = new(94,45);
         frameRate.MouseDefaultCursorShape = CursorShape.PointingHand;
         frameRate.TooltipText = "Maximale Bildrate. Weniger Bilder sparen Rechenleistung. Das Spieltempo bleibt gleich.";
-        var background = Box(new Color("374746"));
+        var background = NewBox(new Color("374746"));
         background.ContentMarginLeft = 8;
         frameRate.AddThemeStyleboxOverride("normal",background);
+        GC.KeepAlive(background);
         frameRate.AddThemeFontSizeOverride("font_size",15);
         panel.AddChild(frameRate);
         foreach (int fps in new[] { 30, 40, 60 })
@@ -345,6 +336,8 @@ public partial class Lobby : Control
     private void DisplayOptions()
     {
         var window = GetWindow();
+        // Route Godot's fullscreen shortcuts through the same queue as F11.
+        window.FullscreenShortcutEnabled=false;
         window.MinSize = new Vector2I(1024, 640);
         var selector = resolution = new OptionButton
         {
@@ -352,62 +345,63 @@ public partial class Lobby : Control
             MouseDefaultCursorShape = CursorShape.PointingHand,
             TooltipText = "Bildschirmgröße  ·  F11 für Vollbild"
         };
-        var field = Box(new("374746"));
+        var field = NewBox(new("374746"));
         field.ContentMarginLeft = 10;
         field.ContentMarginRight = 10;
         selector.AddThemeStyleboxOverride("normal", field);
+        GC.KeepAlive(field);
         selector.AddThemeFontSizeOverride("font_size", 15);
         panel.AddChild(selector);
-        var modes = new List<Vector2I>();
-        void RefreshModes()
-        {
-            UpdateScale();
-            selector.Clear();
-            modes.Clear();
-            var bounds = DisplayServer.ScreenGetUsableRect(window.CurrentScreen).Size;
-            selector.AddItem(window.Mode == Window.ModeEnum.Fullscreen
-                ? $"Vollbild   {window.Size.X} × {window.Size.Y}" : "Vollbild   ·   Nativ");
-            foreach (var size in new Vector2I[] { new(3024, 1964), new(2880, 1800), new(2560, 1600),
-                         new(1920, 1200), new(1512, 982), new(1280, 800), new(1024, 640) })
-            {
-                if (size.X > bounds.X || size.Y + 40 > bounds.Y)
-                    continue;
-                modes.Add(size);
-                selector.AddItem($"Fenster   {size.X} × {size.Y}");
-            }
-            if (window.Mode == Window.ModeEnum.Windowed)
-            {
-                if (!modes.Contains(window.Size))
-                {
-                    modes.Add(window.Size);
-                    selector.AddItem($"Fenster   {window.Size.X} × {window.Size.Y}");
-                }
-                selector.Select(modes.IndexOf(window.Size) + 1);
-            }
-            if (page==Page.Options && title.Visible) ShowPage(Page.Options);
-        }
-        selector.ItemSelected += async index =>
-        {
-            if (index == 0)
-            {
-                window.Mode = Window.ModeEnum.Fullscreen;
-                return;
-            }
-            var size = modes[(int)index - 1];
-            window.Mode = Window.ModeEnum.Windowed;
-            // macOS completes the native full-screen transition asynchronously.
-            for (int i = 0; i < 120 && window.Mode != Window.ModeEnum.Windowed; i++)
-                await Frame();
-            window.Size = size;
-            window.MoveToCenter();
-        };
+        selector.ItemSelected += index =>
+            RequestDisplay(index==0,index==0 ? null : windowSizes[(int)index-1]);
         window.SizeChanged += RefreshModes;
         RefreshModes();
     }
 
+    private readonly List<Vector2I> windowSizes = [];
+
+    private void RefreshModes()
+    {
+        var window = GetWindow();
+        var selector = resolution;
+        UpdateScale();
+        selector.Clear();
+        windowSizes.Clear();
+        var bounds = DisplayServer.ScreenGetUsableRect(window.CurrentScreen).Size;
+        bool fullscreen=NativeOrReportedFullscreen(window);
+        selector.AddItem(fullscreen
+            ? $"Vollbild   {window.Size.X} × {window.Size.Y}" : "Vollbild   ·   Nativ");
+        foreach (var size in new Vector2I[] { new(3024, 1964), new(2880, 1800), new(2560, 1600),
+                     new(1920, 1200), new(1512, 982), new(1280, 800), new(1024, 640) })
+        {
+            if (size.X > bounds.X || size.Y + 40 > bounds.Y)
+                continue;
+            windowSizes.Add(size);
+            selector.AddItem($"Fenster   {size.X} × {size.Y}");
+        }
+        if (!fullscreen && window.Mode!=Window.ModeEnum.Maximized)
+        {
+            if (!windowSizes.Contains(window.Size))
+            {
+                windowSizes.Add(window.Size);
+                selector.AddItem($"Fenster   {window.Size.X} × {window.Size.Y}");
+            }
+            selector.Select(windowSizes.IndexOf(window.Size) + 1);
+        }
+        if (page==Page.Options && title.Visible) ShowPage(Page.Options);
+    }
+
     public override void _Input(InputEvent input)
     {
+        if (quitDeadline!=0) return;
         WakeDisplay();
+        if (input is InputEventKey { Pressed:true, Echo:false } key &&
+            (key.Keycode==Key.F11 || key.IsActionPressed("ui_toggle_fullscreen")))
+        {
+            RequestDisplay(!(requestedFullscreen ?? NativeOrReportedFullscreen(GetWindow())));
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (pairing.Visible)
         {
             if (input is InputEventKey { Pressed:true,Echo:false,Keycode:Key.Escape })
@@ -424,13 +418,6 @@ public partial class Lobby : Control
         }
         if (HandleSound(input) || HandleKeys(input) || HandleTitle(input))
             return;
-        if (input is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F11 })
-        {
-            var window = GetWindow();
-            window.Mode = window.Mode == Window.ModeEnum.Fullscreen
-                ? Window.ModeEnum.Windowed : Window.ModeEnum.Fullscreen;
-            GetViewport().SetInputAsHandled();
-        }
     }
 
     private bool HandleTitle(InputEvent input)
@@ -460,9 +447,10 @@ public partial class Lobby : Control
         var window = new AcceptDialog { Title = "Lizenzen", OkButtonText = "Schließen" };
         var content = new VBoxContainer { CustomMinimumSize = new Vector2(620, 420) };
         content.AddThemeConstantOverride("separation", 10);
-        var background=Box(DialogArt.Ink,1);
+        var background=NewBox(DialogArt.Ink,1);
         background.SetContentMarginAll(12);
         window.AddThemeStyleboxOverride("panel",background);
+        GC.KeepAlive(background);
         DialogArt.Style(window.GetOkButton(),true);
         var heading=new Control { CustomMinimumSize=new(0,100) };
         heading.Draw+=()=>
@@ -568,7 +556,19 @@ public partial class Lobby : Control
         DrawRect(new Rect2(Vector2.Zero, Size), title.Visible ? Colors.Black : ink);
     }
 
-    internal static StyleBoxFlat Box(Color fill, int border = 0) => new()
+    // The menu reuses a fixed palette. Keep shared styles rooted across
+    // native theme overrides. Controls with custom margins need their own copy.
+    private readonly StyleBoxEmpty transparentPanel = new();
+    private static readonly Dictionary<(Color,int),StyleBoxFlat> styles = [];
+
+    internal static StyleBoxFlat Box(Color fill, int border = 0)
+    {
+        if (!styles.TryGetValue((fill,border),out var style))
+            styles[(fill,border)] = style = NewBox(fill,border);
+        return style;
+    }
+
+    private static StyleBoxFlat NewBox(Color fill, int border = 0) => new()
     {
         BgColor = fill, BorderColor = new("efd299"),
         BorderWidthBottom = border, BorderWidthTop = border,

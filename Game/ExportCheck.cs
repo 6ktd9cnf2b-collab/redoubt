@@ -35,15 +35,15 @@ public partial class Lobby
         return new Vector2I(int.Parse(dimensions[0]),int.Parse(dimensions[1]));
     }
 
-    private async Task WaitFor(Window.ModeEnum expected, Vector2I? target = null, int seconds = 12,
-        bool acceptWindow = false)
+    private async Task WaitFor(Window.ModeEnum expected, Vector2I? target = null, bool requireFocus = false)
     {
+        const int seconds = 5;
         var window = GetWindow();
         bool fullscreen = expected==Window.ModeEnum.Fullscreen;
         if (fullscreen) target ??= TestSize("--vollbild") ?? DisplayServer.GetDisplaySafeArea(window.CurrentScreen).Size;
         var previous = (window.Mode,window.Size);
-        ulong deadline = Time.GetTicksMsec()+1000UL*(ulong)seconds;
-        ulong since = Time.GetTicksMsec();
+        ulong started = Time.GetTicksMsec();
+        ulong deadline = started+1000UL*seconds;
         while (Time.GetTicksMsec()<deadline)
         {
             await Frame();
@@ -51,21 +51,20 @@ public partial class Lobby
             // the actual full-screen drawable is two pixels shorter.
             bool rightSize = target is not Vector2I size || window.Size.X==size.X &&
                 (window.Size.Y==size.Y || fullscreen && size.Y-window.Size.Y is 1 or 2);
-            bool matches = (window.Mode,window.Size)==previous && (window.Mode==expected && rightSize ||
-                acceptWindow && window.Mode==Window.ModeEnum.Windowed);
+            bool matches = requestedFullscreen==null && (!requireFocus || window.HasFocus()) &&
+                window.Mode==expected && rightSize && (window.Mode,window.Size)==previous;
             previous = (window.Mode,window.Size);
-            // macOS may already report the requested size while ignoring
-            // switches back to windowed mode during the transition.
-            if (!matches)
-                since = Time.GetTicksMsec();
-            else if (Time.GetTicksMsec()-since>=1000)
+            if (matches)
             {
+                var handle=NativeWindow(window);
+                Require(handle==0 || NativeFullscreen(handle)==fullscreen,"AppKit und Fensterstatus widersprechen sich");
                 GD.Print($"ANZEIGE {window.Mode} {window.Size} · MSAA {window.Msaa3D}, " +
-                    $"Bildschirm-AA {window.ScreenSpaceAA}, 3D-Faktor {window.Scaling3DScale}");
+                    $"Bildschirm-AA {window.ScreenSpaceAA}, 3D-Faktor {window.Scaling3DScale} · {Time.GetTicksMsec()-started} ms");
                 return;
             }
         }
-        throw new TimeoutException($"Nach {seconds} s erwartet {expected} {target}, erhalten {window.Mode} {window.Size}");
+        throw new TimeoutException($"Nach {seconds} s erwartet {expected} {target}, erhalten {window.Mode} {window.Size}, " +
+            $"Fokus {window.HasFocus()}, Vollbild angefordert {requestedFullscreen}");
     }
 
     private async Task TestWindow(bool macbook = false)
@@ -90,11 +89,8 @@ public partial class Lobby
             await InitialFullscreen();
             return;
         }
-        // The configured full-screen mode can still win the first frame
-        // over --windowed. Let the native animation finish before resizing.
-        await ToSignal(GetTree().CreateTimer(1.5),SceneTreeTimer.SignalName.Timeout);
         var window=GetWindow();
-        window.Mode=Window.ModeEnum.Windowed;
+        RequestDisplay(false);
         await WaitFor(Window.ModeEnum.Windowed);
         if (TestSize("--randlos") is Vector2I size)
         {
@@ -104,27 +100,7 @@ public partial class Lobby
         }
     }
 
-    private async Task InitialFullscreen()
-    {
-        try
-        {
-            await WaitFor(Window.ModeEnum.Fullscreen,seconds:4);
-        }
-        catch (TimeoutException error)
-        {
-            // A repeated launch can stay at the 1280 × 800 design size
-            // despite reporting Fullscreen. On macOS asking for a window
-            // can also finish a pending transition to the correct full size.
-            GD.Print($"ANZEIGE WIEDERHOLUNG {error.Message}");
-            GetWindow().Mode = Window.ModeEnum.Windowed;
-            await WaitFor(Window.ModeEnum.Fullscreen,acceptWindow:true);
-            if (GetWindow().Mode==Window.ModeEnum.Windowed)
-            {
-                Press(Key.F11);
-                await WaitFor(Window.ModeEnum.Fullscreen);
-            }
-        }
-    }
+    private Task InitialFullscreen() => WaitFor(Window.ModeEnum.Fullscreen);
 
     // Offscreen Metal provides real frames but no macOS window transitions.
     // Keep --bedienung and --anzeigetest on the native display.
@@ -216,11 +192,34 @@ public partial class Lobby
         GD.Print("LEERLAUF UND BEWEGUNG OK");
     }
 
+    private async Task BeginF11()
+    {
+        var handle=NativeWindow(GetWindow());
+        Require(handle!=0,"F11 benötigt ein natives Fenster");
+        bool before=NativeFullscreen(handle);
+        Press(Key.F11);
+        // Wait only for AppKit to start. Two ignored key presses must fail.
+        ulong deadline=Time.GetTicksMsec()+1500;
+        while (NativeFullscreen(handle)==before && Time.GetTicksMsec()<deadline) await Frame();
+        Require(NativeFullscreen(handle)!=before,"Erster F11-Wechsel blieb aus");
+    }
+
+    private async Task CheckQuickF11()
+    {
+        var initial=GetWindow().Mode;
+        var size=GetWindow().Size;
+        await BeginF11();
+        Press(Key.F11);
+        await WaitFor(initial,size);
+        GD.Print($"ANZEIGE schneller F11-Doppelwechsel aus {initial} OK");
+    }
+
     private async Task CheckDisplay()
     {
         try
         {
-            await InitialFullscreen();
+            // The idle frame limiter polls at 12 FPS until the game has focus.
+            await WaitFor(Window.ModeEnum.Fullscreen,requireFocus:true);
             if (frameRate.GetSelectedId()!=DefaultFps) throw new Exception("Falsche Standardbildrate");
             foreach (int fps in new[] { 60, 40, DefaultFps })
             {
@@ -230,16 +229,26 @@ public partial class Lobby
                 await Frame();
                 if (activeFps!=fps || Engine.MaxFps!=fps) throw new Exception($"Bildrate {fps} nicht übernommen");
             }
+            await CheckQuickF11();
             await TestWindow();
-            Press(Key.F11);
+            await CheckQuickF11();
+            Press(Key.Enter,alt:true);
             await WaitFor(Window.ModeEnum.Fullscreen);
+            Press(Key.F,meta:true,ctrl:true);
+            await WaitFor(Window.ModeEnum.Windowed,new(1024,640));
+            Press(Key.F11);
+            await WaitFor(Window.ModeEnum.Fullscreen,requireFocus:true);
             Click(start.GetGlobalRect().GetCenter());
             await Frame();
             Press(Key.Enter);
-            await Frame();
             var active = game ?? throw new Exception("Testpartie fehlt");
+            // The new platoon moves into formation on the first tick. Start
+            // the idle measurement with stationary, individually led squads.
+            DisbandStartingPlatoon(active);
+            await Frame();
             await CheckFramePacing(active);
-            Press(Key.Escape);
+            Press(Key.Space);
+            Require(active.Current.Match.Paused,"Pause vor F11 fehlt");
             int tick = active.Current.View.Tick;
             foreach (var mode in new[] { Window.ModeEnum.Windowed, Window.ModeEnum.Fullscreen })
             {
@@ -347,7 +356,13 @@ public partial class Lobby
             var button = root.FindChildren("*", "Button", true, false).OfType<Button>()
                 .Single(b => b.Text == "Beenden" && b.IsVisibleInTree());
             var window = GetWindow();
-            bool fullscreen = IsFullscreen(window);
+            if (args.Contains("--wechsel"))
+            {
+                await TestWindow();
+                await BeginF11();
+                GD.Print("BEENDEN während des Vollbildwechsels");
+            }
+            bool fullscreen = NativeOrReportedFullscreen(window);
             GD.Print($"BEENDEN IM {(fullscreen ? "VOLLBILD" : "FENSTER")} {(game == null ? "Menü" : "Pause")}");
             ulong clicked = Time.GetTicksMsec();
             Click(button.GetGlobalRect().GetCenter());
@@ -356,8 +371,9 @@ public partial class Lobby
                 Require(quitDeadline!=0 && window.GuiDisableInput, "Vollbildwechsel beim Beenden fehlt");
                 // A second quit request during the animation must not toggle back.
                 window.EmitSignal(Window.SignalName.CloseRequested);
-                while (IsFullscreen(window) && Time.GetTicksMsec()<quitDeadline) await Frame();
-                Require(!IsFullscreen(window), "Vollbild beim Beenden hängen geblieben");
+                bool InSpace() => IsFullscreen(window) || NativeOrReportedFullscreen(window);
+                while (InSpace() && Time.GetTicksMsec()<quitDeadline) await Frame();
+                Require(!InSpace(), "Vollbild beim Beenden hängen geblieben");
                 GD.Print($"VOLLBILD VERLASSEN nach {Time.GetTicksMsec()-clicked} ms");
             }
             for (int i=0; i<10; i++)
@@ -455,7 +471,20 @@ public partial class Lobby
         GD.Print("BODENKLÄNGE OK");
     }
 
-    // CI runs the unpacked executable without a window or graphics device.
+    // Only the two map sweeps opt into collections during native calls.
+    // The test runner checks the engine log after the last finalizers ran.
+    private static System.Threading.Timer? CollectionStress()
+    {
+        if (!OS.GetCmdlineUserArgs().Contains("--speicherstress")) return null;
+        GD.Print("SPEICHERSTRESS aktiv");
+        int count=0;
+        return new(_ =>
+        {
+            int generation=System.Threading.Interlocked.Increment(ref count)%40==0 ? GC.MaxGeneration : 0;
+            GC.Collect(generation,GCCollectionMode.Forced,blocking:true);
+        },null,3,3);
+    }
+
     private async Task CheckPackage()
     {
         try
@@ -468,6 +497,7 @@ public partial class Lobby
                 throw new Exception("Kartenvorschau oder Lizenzen fehlen");
             CheckGroundSounds();
             CheckFieldCalls();
+            using var stress=CollectionStress();
             foreach (var (mode, count) in new[] { (0, Somme.Maps.Count), (1, Somme.TrenchMaps.Count),
                                                  (2, Practice.Maps.Count), (3, Somme.TrenchMaps.Count),
                                                  (4, CampaignMission.All.Count) })
@@ -625,6 +655,7 @@ public partial class Lobby
         try
         {
             await CheckStartSize();
+            using var stress=CollectionStress();
             var args=OS.GetCmdlineUserArgs();
             if (args.Contains("--klein") || args.Contains("--macbook")) await TestWindow(args.Contains("--macbook"));
             void Pick(Button button)

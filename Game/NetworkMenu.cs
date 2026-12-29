@@ -59,7 +59,7 @@ public partial class Lobby
         pairing.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
         pairing.OffsetLeft=-598; pairing.OffsetRight=598;
         pairing.OffsetTop=-281; pairing.OffsetBottom=281;
-        pairing.AddThemeStyleboxOverride("panel",new StyleBoxEmpty());
+        pairing.AddThemeStyleboxOverride("panel",transparentPanel);
         pairing.Draw+=()=>dialogArt.Portrait(pairing,new(Vector2.Zero,pairing.Size),348);
 
         void Place(Control parent,Control item,int x,int y,int width,int height,int size=17)
