@@ -22,7 +22,7 @@ public sealed class Scenario
     public bool IsPozieres => ReferenceEquals(Profile,Relief.Pozieres);
     public string? FixedRosterReason => IsNimy ? "Keine Verstärkungen am Kanal von Nimy" :
         IsVerdun ? "Verstärkung kommt über die Forts" :
-        IsJournal ? "Im Zugbuch ist die Einsatzgruppe vorgegeben" :
+        IsJournal ? "Im Zugbuch ist die Aufstellung vorgegeben" :
         IsWinter ? "Am Uschok-Pass sind Trupps und Gebäude fest vorgegeben" : null;
     public bool FixedRoster => FixedRosterReason!=null;
     public RuleSites Sites => IsVerdun ? RuleSites.Verdun : IsWinter ? RuleSites.Uschok : IsPozieres ? RuleSites.Pozieres :
@@ -60,7 +60,7 @@ public sealed class Scenario
     public Stats Info(Kind kind) => kind switch
     {
         Kind.Light when IsWinter => light with { Name="Gebirgskanone", Description="Zerlegbar   ·   Straße und Pfade", Range=12 },
-        Kind.HQ when IsWinter => kind.Info() with { Description="Gefechtsstand   ·   feste Einsatzgruppe" },
+        Kind.HQ when IsWinter => kind.Info() with { Description="Gefechtsstand   ·   Keine Verstärkungen" },
         Kind.HQ when IsVerdun => kind.Info() with { Name="Gefechtsstand", Description="Geschützt   ·   Verstärkung über die Forts" },
         Kind.HQ when IsNimy => kind.Info() with { Name="Gefechtsstand", Description="Geschützt   ·   Keine Verstärkungen" },
         Kind.Pioneer when IsNimy => kind.Info() with { Description="Bedient, sprengt und repariert Brücken" },

@@ -17,22 +17,20 @@ public partial class Lobby
             .Select(block=>block.Split('\n')).ToArray();
     }
 
-    // Keep the shared controls in Tasten.txt. The pass has no platoons,
-    // construction or production. Only one starting force fields a gun.
+    // Keep platoon controls in Tasten.txt. Only equipment and objectives
+    // vary between maps.
     private static string[] FootCamera() => ["Kamera",..bindings[4].Skip(1).Where(row=>row.Split('|')[0] is not
         ("B + Ziffer" or "Shift + B + Nr." or "Feuerstoß" or "Alt + Rechtsklick"))];
 
-    private static string[] PassSelection() =>
-        [..bindings[1].Where(row=>!row.StartsWith("X|") && row.Split('|')[0] is not
-            ("Doppelklick" or "Z + Ziffer" or "Zugmenü" or "Shift + Rechtsklick" or "Rechtsklick")),
-            "Doppelklick|Ziel wie mit Rechtsklick wählen","Rechtsklick|Ziel wählen, halten für Kreismenü"];
+    private static string[] FootOrders(bool gun=false,bool toMons=false) =>
+        [..bindings[0].Where(row=>row.Split('|')[0] is not ("G" or "Umschalt + G" or "I"))
+            .Select(row=>!gun && row.StartsWith("F|") ? "F|Angreifen" :
+                row.StartsWith("T|") ? toMons ? "T|Rückzug oder nach Mons" : "T|Rückzug" : row)];
 
     private static string[][] PassKeys(bool gun)
     {
-        string[] commands=[..bindings[0].Where(row=>row.Split('|')[0] is not
-            ("G" or "Umschalt + G" or "I" or "T" or "Umschalt + T" or "E"))
-            .Select(row=>!gun && row.StartsWith("F|") ? "F|Feind angreifen" : row),
-            "T|Rückzug", "Umschalt + T|Rückzug aller Fußtrupps"];
+        string[] commands=[..FootOrders(gun).Where(row=>!row.StartsWith("E|"))];
+        string[] selection=[..bindings[1].Where(row=>!row.StartsWith("X|"))];
         string[] sites=["Ziele am Pass", "Raute A|Kehre", "Raute B|Passhöhe", "Raute C|Waldkamm",
             "Klick|Zum Ziel springen", "Rechtsklick|Ziel einnehmen"];
         string[] shelter=["Erholung", "Goldener Punkt|Wärmestube auf der Karte",
@@ -41,7 +39,7 @@ public partial class Lobby
             commands=[..commands,"Rechtsklick|Gebirgskanone verlegen","Umschalt + F|Trommelfeuer auch ohne Sicht",
                 "I|Sperrfeuer, Linie ziehen"];
         string[] camera=gun ? bindings[4] : FootCamera();
-        return [commands,PassSelection(),sites,shelter,camera,bindings[5]];
+        return [commands,selection,sites,shelter,camera,bindings[5]];
     }
 
     private Vector2 SheetOrigin => (reference.Size-new Vector2(1240,754))*.5f;
@@ -94,47 +92,51 @@ public partial class Lobby
         return true;
     }
 
-    private void DrawKeys()
+    private bool ToMons => game is { Stage.Id:Chapter.MonsRetreat,Player:Redoubt.Side.Blue };
+
+    private string[][] KeySheet()
     {
-        bool winter=game is { Location.IsWinter:true };
-        bool verdun=game is { Location.IsVerdun:true };
-        bool nimy=game is { Location.IsNimy:true };
-        bool toMons=game is { Stage.Id:Chapter.MonsRetreat,Player:Redoubt.Side.Blue };
-        bool online=game?.Connection!=null;
-        var keys=allKeys && winter ? PassKeys(game!.Current.View.Own.Any(p=>p.Kind.Artillery())) : bindings;
-        if (nimy && allKeys)
+        if (game==null) return bindings;
+        bool online=game.Connection!=null;
+        var keys=game.Location.IsWinter ? PassKeys(game.Current.View.Own.Any(p=>p.Kind.Artillery())) : bindings;
+        if (game.Location.IsNimy)
         {
-            string[] infantry=[..bindings[0].Where(row=>row.Split('|')[0] is not ("G" or "Umschalt + G" or "I"))
-                .Select(row=>row.StartsWith("F|") ? "F|Angreifen" :
-                    row.StartsWith("T|") ? toMons ? "T|Rückzug oder nach Mons" : "T|Rückzug" : row)];
             string[] sites=["Ziele am Kanal","Raute A|Schleuse 6","Raute B|Bahnbrücke","Raute C|Drehbrücke",
                 "Raute D|Kreuzung nach Mons","Klick|Zum Ziel springen","Rechtsklick|Ziel einnehmen"];
             string[] bridges=["Pioniere","F8|Brückenleiste öffnen","Pionier wählen|Zum Trupp springen",
                 "Brückenname|Zum Übergang springen","Sperren|Schleuse oder Drehbrücke",
                 "Ladung legen|Sprengung vorbereiten","Entschärfen|Fremde Ladung entfernen",
                 "Reparieren|Übergang wiederherstellen"];
-            string[] actions=[..bindings[5].Where(k=>!k.StartsWith("F8|") && (game!.Practice || !k.StartsWith("F3|")))];
-            keys=[infantry,bindings[1],sites,bridges,FootCamera(),actions];
+            keys=[FootOrders(toMons:ToMons),bindings[1],sites,bridges,FootCamera(),bindings[5]];
         }
-        else if (game!=null && allKeys)
-            keys=[..keys[..5],[..keys[5].Where(k=>!k.StartsWith("F8|"))]];
-        if (verdun && allKeys)
+        keys=[..keys[..5],[..keys[5].Where(k=>!k.StartsWith("F8|") &&
+            (game.Current.Match.Rules.SwitchSides || !k.StartsWith("F3|")))]];
+        if (game.Location.IsVerdun)
         {
             string[] sites=["Schlüsselstellungen",..Verdun.Names.Select((name,i)=>$"Raute {(char)('A'+i)}|{name}"),
                 "Klick|Zum Ziel springen","Rechtsklick|Ziel einnehmen"];
             string[] relief=["Nachschub und Ablösung","Tab halten|Lagekarte öffnen","Depot wählen|Munitionsweg auswählen",
                 "Umleiten|Zweiten Weg nutzen","Ablösen|Zug zum Fort zurückschicken","Umschalt + F|Trommelfeuer auf ein Feld"];
-            string[] actions=online || game!.Practice ? keys[5] :
-                [..keys[5].Where(k=>!k.StartsWith("F3|")),"F5|Verdun speichern"];
+            string[] actions=online || game.Practice ? keys[5] : [..keys[5],"F5|Verdun speichern"];
             keys=[keys[0],keys[1],sites,relief,keys[4],actions];
         }
-        if (online && allKeys)
+        if (online)
         {
             string[] sessionKeys=[..keys[5].Where(row=>row.Split('|')[0] is not ("F3" or "F6" or "F7" or "R" or "Leertaste" or "Esc")),
                 "Leertaste|Verlassen oder weiterspielen","Esc|Abbrechen, abwählen oder Menü"];
             string[] selection=[..keys[1].Where(row=>!row.StartsWith("Umschalt + Ziel|"))];
             keys=[keys[0],selection,..keys[2..5],sessionKeys];
         }
+        return keys;
+    }
+
+    private void DrawKeys()
+    {
+        bool winter=game is { Location.IsWinter:true };
+        bool verdun=game is { Location.IsVerdun:true };
+        bool nimy=game is { Location.IsNimy:true };
+        bool online=game?.Connection!=null;
+        var keys=allKeys ? KeySheet() : bindings;
         var o = SheetOrigin;
         var muted = new Color("b8c5c0");
         var rule = new Color("41534f");
@@ -169,35 +171,35 @@ public partial class Lobby
                 reference.DrawLine(o+new Vector2(51,y+12),o+new Vector2(1186,y+12),rule,2);
             }
             Heading(135,"01     Auswählen und beauftragen");
-            Row(192,"Klick oder Rahmen ziehen",winter ? "Wähle Einheiten auf der Karte oder in der Seitenleiste." :
-                "Klick wählt einen Trupp, Doppelklick seinen ganzen Zug.");
-            Row(236,"Rechtsklick oder Ctrl-Klick","Auch per Doppelklick aufs Feld. Rechts halten öffnet das Kreismenü.");
-            Row(280,nimy ? "Rauten A bis D" : verdun ? "Rauten A bis G" : game is { Location.Zones.Count:2 } ? "Rauten A und B" : "Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");
-            if (game is { Practice:true, Location.TrenchVictory:true })
-                Row(324,"F3   ·   Seite wechseln","In der Planung erst „Weiter“ oder „Verwerfen“ wählen.");
-            else if (nimy) Row(324,"F8   ·   Brücken","Wähle einen Pionier. Klicke neben dem Übergang auf den Auftrag.");
-            else Row(324,"Zielbuchstaben","Klicke die Raute an. Die Buchstaben sind keine Befehlstasten.");
+            Row(180,"Klick oder Rahmen ziehen","Klick wählt einen Trupp, Doppelklick seinen ganzen Zug.");
+            Row(222,"Z + Ziffer","Wähle einen Zug. Im Zugmenü wechselst du seine Marschtaktik.");
+            Row(264,"Rechtsklick oder Ctrl-Klick","Auch per Doppelklick aufs Feld. Rechts halten öffnet das Kreismenü.");
+            Row(306,nimy ? "Rauten A bis D" : verdun ? "Rauten A bis G" : game is { Location.Zones.Count:2 } ? "Rauten A und B" : "Rauten A, B und C","Klick zentriert die Kamera. Rechtsklick oder Ctrl-Klick gibt den Auftrag.");
+            if (game is { Current.Match.Rules.SwitchSides:true })
+                Row(348,"F3   ·   Seite wechseln","In der Planung erst „Weiter“ oder „Verwerfen“ wählen.");
+            else if (nimy) Row(348,"F8   ·   Brücken","Wähle einen Pionier. Klicke neben dem Übergang auf den Auftrag.");
+            else Row(348,"Zielbuchstaben","Klicke die Raute an. Die Buchstaben sind keine Befehlstasten.");
             Heading(393,"02     Orientieren und korrigieren");
             Row(448,"Trackpad","Mit zwei Fingern wischen verschiebt die Karte. Spreizen zoomt.");
             Row(492,"C   /   H   /   Tab","C zeigt die Auswahl, H das HQ. Halte Tab für die ganze Karte.");
             Row(536,"Esc   /   S   /   J","Esc bricht ab. S pausiert den Zug, J setzt ihn fort oder gibt Trupps frei.");
             Row(580,"Leertaste   /   F4",online ? "Menü öffnen. Die Zeit läuft weiter. F4 öffnet die Tonregler." :
                 "In der Pause „Befehle planen“ wählen. F4 öffnet die Tonregler.");
-            if (toMons) Row(624,"T   ·   Rückzug","Schicke die mit R markierten britischen Trupps nach Mons.");
+            if (ToMons) Row(624,"T   ·   Rückzug","Schicke die mit R markierten britischen Trupps nach Mons.");
             else if (online) Row(624,"Zur Auswahl","Trennt die Verbindung für beide. Zum Neustart erneut einladen.");
-            else if (nimy) Row(624,"Z + Ziffer","Wähle einen Zug. Im Zugmenü wechselst du seine Marschtaktik.");
             else Row(624,"Umschalt + Rechtsklick","Ein Plus markiert Folgeziele. Auf Zugzeilen unterstellst du freie Trupps.");
         }
         else for (int col=0;col<3;col++)
         {
             float x=38+col*397, y=116;
             int rows=keys[2*col].Length+keys[2*col+1].Length-2;
-            float spacing=Mathf.Min(24,(670-y-50)/rows);
+            float spacing=Mathf.Min(24,(670-y-62)/rows);
             for (int part=0;part<2;part++)
             {
                 var block = keys[2*col+part];
                 Text(block[0],x,y,18,accent,true);
                 reference.DrawLine(o+new Vector2(x,y+10),o+new Vector2(x+367,y+10),rule);
+                y+=6;
                 for (int i=1;i<block.Length;i++)
                 {
                     var pair = block[i].Split('|');
@@ -214,7 +216,7 @@ public partial class Lobby
             verdun ? game!.Practice ? "Verdun   ·   F3 wechselt die Seite. Freie Übung ohne Wertung und ohne Spielstände." :
                 "Verdun   ·   F5 speichert die Partie. Alle 15 Spielminuten sichert das Spiel automatisch. Über Gefecht → Spielstände setzt du sie fort." :
             winter && game!.Stage is { } stage ? stage.Name+"   ·   "+stage.Task(game.Player) :
-            winter ? "Freie Übung   ·   Beide Seiten haben feste Trupps. Übe ohne Zeitlimit und Wertung. F2 regelt die Autonomie der Fußtrupps." :
+            winter ? "Uschok-Pass   ·   Z + 1 wählt den ersten Zug. Goldene Punkte markieren Wärmestuben. Dort erholen sich erschöpfte Trupps schneller." :
             "Gelernte KI   ·   Aus lässt F2 unverändert. Ein nutzt das Modell für Gegner und freie Trupps auf Stufe 4. Automatisch / CPU / GPU in der Pause.",38,707,14,accent);
         Text("Mac    ·    Cmd = Befehlstaste     /     Alt = Wahltaste     /     Shift = Umschalt     /     Ctrl + Klick = Rechtsklick",38,730,14,muted);
     }

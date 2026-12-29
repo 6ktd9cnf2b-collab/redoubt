@@ -70,7 +70,11 @@ public sealed partial class Battle
             if (map.WinterExercise) DeployPlatoons();
             return;
         }
-        if (map.IsWinter) PrepareWinter(CampaignMission.Winter[setup].Id);
+        if (map.IsWinter)
+        {
+            PrepareWinter(CampaignMission.Winter[setup].Id);
+            foreach (var side in Enum.GetValues<Side>()) FormStartingPlatoon(side);
+        }
         else DeployPlatoons();
     }
 

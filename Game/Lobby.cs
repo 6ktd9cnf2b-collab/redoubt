@@ -872,8 +872,7 @@ public partial class Lobby : Control
         }
         Label(!book && Map.IsVerdun ? "Sieben Stellungen von Douaumont bis Souville" :
             duel ? "Im Netzwerk nutzen beide Seiten die klassische Zielwahl." :
-            !book && Map.IsWinter ? "Die Trupps nutzen die klassische Zielwahl für das Gebirge." :
-            !book && Map.IsNimy ? "Z + Ziffer wählt einen Zug. S hält ihn an, J setzt den Auftrag fort." :
+            !book && (Map.IsWinter || Map.IsNimy) ? "Z + Ziffer wählt einen Zug. S hält ihn an, J setzt den Auftrag fort." :
             PolicyControls.Hint,682,686,14,paper);
         if (book) return;
         if (!campaign) Label(repeatIntro ? "Zwei Abschnitte   ·   Ohne Gegner" : "Geführt   ·   Ohne Computergegner",308,155,15,ink);
@@ -911,7 +910,7 @@ public partial class Lobby : Control
         {
             _ when Map.IsVerdun => "Der Computer greift an und sichert seine Nachschubwege.",
             _ when Map.IsNimy => "Nur offene, unangefochtene Übergänge zählen. F8 ruft die Pioniere.",
-            Difficulty.Leicht when Map.IsWinter => "Plant in größeren Abständen mit der festen Einsatzgruppe.",
+            Difficulty.Leicht when Map.IsWinter => "Plant die nächsten Befehle in größeren Abständen.",
             Difficulty.Leicht => "Plant in größeren Abständen und baut langsamer.",
             Difficulty.Normal => trenches ? "Verstärkt umkämpfte Gräben." : "Sichert Zonen und verteidigt das Hauptquartier.",
             _ => trenches ? "Plant nach Punktestand und reagiert auf Rückeroberungen." :

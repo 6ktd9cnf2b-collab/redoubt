@@ -935,7 +935,7 @@ public partial class Main : Node3D
                 return;
             }
             if (Location.IsNimy && !Stopped && !Inspecting &&
-                (key.Keycode==Key.F8 || key.Keycode==Key.Escape && BridgePanelVisible))
+                (key.Keycode==Key.F8 || key.Keycode==Key.Escape && BridgePanelVisible && expanded==null))
             {
                 ToggleBridges();
                 return;

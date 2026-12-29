@@ -32,8 +32,8 @@ Unter **Details** findest du die ausführliche Spielauswahl.
 
 Unter **Gefecht** kannst du auf jeder Somme-Karte alle drei Gefechtsarten
 spielen. Am **Uschok-Pass** wählst du zwischen **Grabenherrschaft** und
-**Wechselnde Front**. Beide Seiten starten dort mit je drei Zügen. Die
-Einsatzgruppe bleibt fest und die Gefechtsstände sind geschützt.
+**Wechselnde Front**. Beide Seiten starten dort mit je drei Zügen.
+Die Aufstellung ist fest und die Gefechtsstände sind geschützt.
 
 HQ-Gefecht, Grabenherrschaft und freie Übung haben kein Zeitlimit. Fallen im HQ-Gefecht beide Hauptquartiere im
 selben Schritt, endet die Partie unentschieden.
@@ -416,8 +416,10 @@ Freischaltungen bleiben erhalten.
    Orten verteidigst du den Abschnitt aus dem ersten Einsatz. Halte B
    innerhalb von 80 Sekunden für 30 Sekunden am Stück mit Besatzung.
    Mit mindestens sechs einsatzfähigen Trupps kannst du
-   sofort die Reserve einsetzen. Andernfalls beginnen drei Trupps im
-   Graben. Dein Zug folgt nach zwölf Sekunden.
+   sofort die Reserve einsetzen. Andernfalls hält die Ablösung mit drei
+   Trupps als **1. Zug** den Graben. Nach zwölf Sekunden trifft dein
+   eigener Zug ein. Solange die Ablösung den ersten Zugplatz belegt,
+   wählst du deinen eigenen Zug mit **Z + 2**.
 
 T01 bis T08 kennzeichnen die ersten acht Trupps. Im ersten Bericht,
 in der Einweisung zur Verteidigung und im Rückblick **F7** steht
@@ -1067,8 +1069,9 @@ die Haubitzen und das MG als Übungsgerät. Schnee, Sicht und Erschöpfung
 wirken sich weiter aus.
 
 In **Passangriff**, **Nachschub** und **Rückzug** am **Uschok-Pass** übst
-du jeweils mit einer festen Einsatzgruppe. Alle drei Aufstellungen stehen auch vor dem ersten Kampagnensieg
-bereit. Die [Winterregeln](#kampagne-karpatenwinter-1915) gelten weiterhin.
+du mit einem Zug je Seite. Die Gebirgskanone, die Träger und die beiden
+Erschöpften bleiben je nach Aufgabe separat wählbar. Alle drei Aufstellungen
+stehen auch vor dem ersten Kampagnensieg bereit. Die [Winterregeln](#kampagne-karpatenwinter-1915) gelten weiterhin.
 Probiere etwa aus, was ein russischer Posten vom Kamm aus vor und während
 eines Schneeschauers sieht. Trupps am Talausgang oder bei Sianki bleiben
 steuerbar. Es gibt keine Lieferwertung und keinen Eintrag im Kampagnenstand.
@@ -1311,15 +1314,18 @@ startet mit **30 FPS**, um Energie zu sparen. Für flüssigere Bewegungen
 kannst du **40 FPS** oder **60 FPS** wählen. Die Auswahl bleibt
 nach dem Beenden gespeichert. Spieltempo, Auflösung und Effekte bleiben gleich.
 
-1. Wähle Trupps mit Linksklick oder ziehe einen Rahmen auf. Ein Doppelklick
-   auf ein Zugmitglied wählt seinen ganzen Zug. Umschalt fügt
+1. Drücke **Z + 1** oder klicke links auf **1. Zug**. Damit wählst du
+   alle drei Starttrupps aus. Einzelne Trupps wählst du per Linksklick
+   oder Auswahlrahmen. Ein Doppelklick auf ein Zugmitglied wählt
+   seinen ganzen Zug. Umschalt fügt
    Trupps hinzu oder entfernt sie. Q wählt alle einsatzbereiten mobilen Einheiten.
    Eigene Fußtrupps erkennst du an vier blauen Bögen am Boden. Wählst du
    einen Trupp aus, werden die Bögen heller und breiter. In den Lücken
    zeigen vier helle Pfeilspitzen nach innen. Mit Esc hebst du die Auswahl auf.
    Geschütze und Flugzeuge zeigen die Markierung erst bei der Auswahl.
 2. Ein **Doppelklick auf ein Feld** erteilt der Auswahl denselben Auftrag
-   wie ein **Rechtsklick** oder **Ctrl-Klick**. Mit S hältst du an.
+   wie ein **Rechtsklick** oder **Ctrl-Klick**. Mit **S** hältst du den
+   Zug an, mit **J** setzt du seinen Auftrag fort.
    Bewaffnete Fußtrupps kämpfen auch unterwegs und ziehen danach weiter.
    Ein Klick mit der rechten Maustaste
    auf einen sichtbaren Gegner gibt ihm Vorrang. Mit V hältst du die Stellung,
@@ -1327,7 +1333,7 @@ nach dem Beenden gespeichert. Spieltempo, Auflösung und Effekte bleiben gleich.
    drückst du M und klickst ein Ziel an. Für eine Patrouille drückst du U
    und klickst nacheinander zwei Punkte an.
 3. Drücke Z für die nächste erreichbare freie oder gegnerische Kontrollzone.
-   Für ein bestimmtes Ziel klickst du neben **Einnehmen** auf den Buchstaben.
+   Für ein bestimmtes Ziel klickst du neben **Ziel einnehmen** auf den Buchstaben.
    Die Buchstaben findest du bei Trupps und Zügen unter **Mehr**.
    Du startest mit 340 Nachschub und erhältst 5 pro Sekunde. Jedes eigene
    Gebiet bringt weitere 3 pro Sekunde, öffnet einen Baubereich und
@@ -1597,8 +1603,9 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 | V | Stellung | Am aktuellen Platz bleiben, selbstständig verteidigen und bis zum nächsten Auftrag niemanden verfolgen. |
 | D | Deckung | Jeder Bodentrupp sucht einen freien Grabenplatz, Granattrichter oder ein Dorfgebäude. Beim ganzen Zug ersetzt **D** den bisherigen Zugauftrag. |
 | Umschalt + H | [Hinterhalt](#hinterhalt) | Einen Trichter oder ein Dorfgebäude wählen. Ein Infanterietrupp wartet dort verborgen auf den ersten Gegner im Nachbarfeld. |
-| Z | Einnehmen | Die Gruppe sucht die nächste erreichbare Zone, die der eigenen Seite noch nicht gehört. |
+| Z | Ziel einnehmen | Beim Loslassen sucht die Auswahl das nächste erreichbare Ziel, das der eigenen Seite noch nicht gehört. |
 | Z + Ziffer | Zug auswählen | Z halten und die Nummer drücken. Die 0 steht für Zug 10. |
+| Umschalt + Z + Ziffer | Zug dazu- oder abwählen | Die übrige Auswahl bleibt bestehen. |
 | T | Rückzug | Fußtrupps gehen direkt zu ihren Plätzen im eigenen Graben. Bewaffnete Trupps feuern unterwegs weiter. Doppeldecker fliegen zurück. Feste Stellungen bleiben stehen. |
 | Umschalt + T | Gesamtrückzug | Alle eigenen einsatzbereiten Fußtrupps ziehen sich zurück, auch ohne Auswahl. Ersetzt auch persönliche Aufträge und Folgeziele der Fußtrupps. Geschütze und Flugzeuge behalten ihre Aufträge einschließlich aller Folgeziele. |
 | S | Halten | Unterbricht den ganzen Zug und schützt dabei persönliche Aufträge. Bei Teilauswahl beendet S die markierten Einzelaufträge. Bodentrupps verteidigen sich weiter, Doppeldecker kehren zurück. |
@@ -1610,6 +1617,33 @@ auch außerhalb der Auswahl. Die Zahl nennt die betroffenen Stellungen.
 | C | Zentrieren | Richtet die Kamera auf die Auswahl und passt bei Bedarf den Zoom an. |
 
 ### Einen Zug führen lassen
+
+In der Kampagne, im Gefecht, in der freien Übung und im **1 gegen 1**
+wählst du mit **Z + 1** sofort den ersten Zug. Ein Klick auf seine Zeile
+oder ein Doppelklick auf ein Zugmitglied hat dieselbe Wirkung. Ein
+einfacher Klick auf einen Trupp gibt dir die Kontrolle über ihn allein.
+
+| Aufstellung | Züge zu Beginn auf deiner Seite |
+| --- | --- |
+| Somme im Gefecht und im Duell | Ein Zug aus Infanterie, Scharfschützen und Flammenwerfern |
+| Somme in der Kampagne | Ein Zug, in Serre drei |
+| Reguläre freie Übung an der Somme | Drei volle Züge |
+| Uschok-Pass | Ein Zug in jeder der drei Missionen, drei bei Grabenherrschaft und Wechselnder Front |
+| Nimy | Drei Züge, je einer für jeden Übergang |
+| Verdun | Vier Züge |
+
+Missionsspezialisten wie die Pioniere in Nimy und die Träger am Pass
+bleiben separat. Im Übungsheft legt die Aufgabe fest, welche Trupps
+frei beginnen. Beim Vergleich **ohne Zugbindung** führst du alle einzeln.
+
+Im Menü **Zug → Taktik** wechselst du die Marschtaktik von **Flexibel** über
+**Auftragsorientiert**, **Überschlagend** und **Geschlossen** zurück zu
+**Flexibel**. Für den ersten Sprung braucht der Zug neben der Führung
+mindestens vier freie Kampftrupps. Kleinere Züge rücken ohne Sprungwechsel
+vor. **S** unterbricht einen laufenden Zugauftrag, **J** setzt ihn fort.
+Mit **V** gibst du den neuen Auftrag, die Stellung zu halten.
+
+![Am Uschok-Pass ist der erste Zug ausgewählt. Die Gebirgskanone steht separat in der Batterienzeile. Rechts ist die Marschtaktik „Überschlagend“ gewählt.](screenshots/karpaten/Passangriff-Zugmenue.png)
 
 Jede Seite kann **zehn Züge** gleichzeitig führen. Ein voller Zug
 besteht aus **zwölf Trupps**. Nach der Auflösung
@@ -1658,7 +1692,8 @@ Die laufende Vorbereitung behält ihren Endzeitpunkt.
    ein einzelner Trupp kann einen Zug bilden.
 2. Weise weitere freie Trupps mit **Umschalt + Rechtsklick** auf eine
    Zugzeile zu. Oder wähle sie zusammen mit einem Zugmitglied und nutze
-   das Zugmenü. Die Befehlsleiste des ganzen Zugs erlaubt Nachbestellungen.
+   das Zugmenü. Auf Karten mit Kasernen kannst du über die Befehlsleiste
+   des ganzen Zugs Ersatz nachbestellen.
 3. Wähle den gesamten Zug über sein Schild, die Zeile oder **Z + Ziffer**.
    **M** erteilt einen Positionsauftrag, **Z** schickt den Zug zur nächsten
    Zone, **T** befiehlt den Rückzug. Jeder vollständig ausgewählte Zug
@@ -2458,8 +2493,8 @@ ersetzt den jeweiligen Auftrag.
 
 ## Einheiten und Bauten
 
-Im HQ-Gefecht und in der Grabenherrschaft beginnen beide Seiten mit je
-einem Trupp Infanterie, Scharfschützen und Flammenwerfern.
+An der Somme startest du im freien Gefecht und im Duell mit einem Zug
+aus je einem Infanterie-, Scharfschützen- und Flammenwerfertrupp.
 Zeige links auf die Zeile **HQ**. Rechts daneben öffnet sich das
 Baumenü mit Kosten, Bauzeiten und Tasten. Wähle eine Baukarte. Das Menü
 schließt sich und du kannst den Bauplatz auf der Karte anklicken. Fehlt dir noch

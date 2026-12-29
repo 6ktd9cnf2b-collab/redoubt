@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 public partial class Main
 {
+    internal Rect2 BuildingSlot(int index) => SidebarRow(FirstBuilding+index-firstRow);
     internal bool BuildMenuVisible => cards.IsVisibleInTree();
     internal string ChosenPreset => PresetName;
     internal int PlannedSquads => draft.Roster.Length;
@@ -96,8 +97,8 @@ public partial class Lobby
     private async Task CheckBuildings(Main active,bool capture)
     {
         var match=active.Current;
-        Vector2 Row(int index) => active.SidebarRow(match.View.Batteries.Length+index).GetCenter();
-        Vector2 Icon(int index) => active.SidebarRow(match.View.Batteries.Length+index).Position+new Vector2(21,19);
+        Vector2 Row(int index) => active.BuildingSlot(index).GetCenter();
+        Vector2 Icon(int index) => active.BuildingSlot(index).Position+new Vector2(21,19);
         void Move(Vector2 point)
         {
             using var motion=new InputEventMouseMotion { Position=point, GlobalPosition=point };
@@ -156,7 +157,7 @@ public partial class Lobby
         var menu=active.CheckBuildMenu(Kind.Factory);
         Require(active.BuildMenuVisible && match.Selection.SetEquals([barracks.Id]),"Vorschau verändert keine Auswahl");
         Move(Icon(2));
-        Move(new(active.SidebarRow(1).End.X-12,Row(1).Y));
+        Move(new(active.BuildingSlot(1).End.X-12,Row(1).Y));
         active._Process(.15);
         Require(active.BuildingMenu?.Site.Id==barracks.Id,"Zeiger bleibt auf der benachbarten Zeile stehen");
         Move(Icon(2));
@@ -164,8 +165,8 @@ public partial class Lobby
         Move(Icon(2).Lerp(target,.75f));
         Move(target);
         Require(active.BuildingMenu==menu,"Diagonal von der Fabrik über die Kasernenzeile zum ersten Angebot");
-        Move(active.SidebarRow(2).End-Vector2.One);
-        Move(new(active.SidebarRow(2).End.X+1,Row(2).Y));
+        Move(active.BuildingSlot(2).End-Vector2.One);
+        Move(new(active.BuildingSlot(2).End.X+1,Row(2).Y));
         Move(new(menu.Bounds.Position.X-2,Row(2).Y));
         Move(menu.Button(2,0).GetCenter());
         Require(active.BuildingMenu==menu,"Weg von der Fabrik ins Baumenü");

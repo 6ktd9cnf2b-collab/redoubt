@@ -82,7 +82,7 @@ internal static class FieldChecks
             while (!session.Ended && session.Match.Tick<=run.Limit*Battle.TicksPerSecond)
             {
                 if (session.Match.Tick==(run.Delayed ? JournalRun.JoinAt : 0))
-                    session.Order(session.View.Members(1).Select(p=>p.Id),order,1);
+                    session.Order(session.View.Own.Where(p=>run.Member(p.Id) is { Relief:false }).Select(p=>p.Id),order,1);
                 session.Step();
             }
             Check(run.Report!=null,e.Key+" Bericht");

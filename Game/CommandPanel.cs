@@ -19,10 +19,10 @@ public partial class Main
     private Rect2 VisibleRail => EntryCount>=RowCount ? Sidebar :
         new(0,Header,Rail,SidebarRow(Math.Max(0,EntryCount-1)).End.Y+9-Header);
     internal Rect2 FoldButton => new(folded ? 0 : Rail-38,Header+5,30,25);
-    private float ListHeader => Header+90+(Location.IsNimy ? RowStep+4 : 0);
+    private float ListHeader => Header+90+(Location.IsNimy || ShowFatigue ? RowStep+4 : 0);
     private bool CanConsolidate => view.Platoons.Length>0 && !Location.IsJournal;
-    private bool ShowFatigue => Location.IsWinter && FirstBattery==0 && !Location.IsJournal;
-    private float ListTop => ListHeader+(CanConsolidate ? 28 : ShowFatigue && BatteryRows.Length>0 ? RowStep : 0);
+    private bool ShowFatigue => Location.IsWinter && !Location.IsJournal;
+    private float ListTop => ListHeader+(CanConsolidate ? 28 : 0);
     internal Rect2 ConsolidateButton => new(8,ListHeader,Rail-17,24);
     private const float BuildingHeading = 25;
     private int FirstBattery => view.Platoons.Length;
@@ -262,18 +262,16 @@ public partial class Main
             if (Location.IsNimy) DrawNimyRoster();
             if (ShowFatigue)
             {
-                Text("MARSCHZUSTAND",9,ListHeader-12,12,Brass);
                 int tired=view.Own.Count(p=>p.Exhausted);
-                Text($"Erschöpft   {tired}",9,ListHeader+9,13,tired>0 ? Brass : Ivory);
-                Text("Gold · Wärmestube",9,ListHeader+28,12,Muted);
+                Text($"Erschöpft   {tired}",9,Header+76,13,tired>0 ? Brass : Ivory);
+                canvas.DrawCircle(new(13,Header+91),3,Brass);
+                Text("Wärmestube",23,Header+95,12,Muted);
             }
-            else
-            {
-                string heading=firstRow<FirstBuilding || Location.IsNimy
-                    ? BatteryRows.Length==0 ? "ZÜGE" : "EINHEITEN"
-                    : Location.IsJournal ? "ABLÖSUNG" : "GEBÄUDE";
-                Text(heading,9,ListHeader-12,12,Brass);
-            }
+            string heading=firstRow<FirstBattery ? BatteryRows.Length>0 && entries<=RowCount ? "ZÜGE UND BATTERIEN" : "ZÜGE" :
+                firstRow<FirstBuilding ? "BATTERIEN" : Location.IsJournal ? "ABLÖSUNG" :
+                Location.FixedRoster ? "ZÜGE" : "GEBÄUDE";
+            Text(heading,9,ListHeader-12,12,Brass);
+            if (entries==0 && !Location.IsJournal) Text("Keine Züge aufgestellt",9,ListHeader+14,12,Muted);
             if (CanConsolidate)
             {
                 var button=ConsolidateButton;

@@ -1,3 +1,45 @@
+# Zugsteuerung auf acht Karten · 29. Dezember 2026
+
+Die [gemeinsame Bedienprüfung](../Game/CommandCheck.cs) vergleicht die
+F1-Hilfe mit der Tastenbelegung und wählt Züge mit **Z + Ziffer**,
+**Umschalt + Z + Ziffer** und der Seitenleiste. Das Loslassen von Z
+darf dabei keinen Einnahmeauftrag erteilen. Der Test wechselt über das
+Zugmenü durch alle vier Marschtaktiken und prüft, dass die anderen Züge
+ihre Taktik behalten.
+
+| Prüfung auf dem Apple M2 Pro | Ergebnis |
+| --- | --- |
+| `--gefechtstest` | 62 Starts an der Somme, am Pass und in Nimy für beide Seiten. Zusätzlich Verdun mit Speichern und Laden für beide Seiten. |
+| `--freie-uebung` | 68 Starts. Vor und nach F3 wählt der Test Züge, wechselt die Taktik und unterbricht mit S einen Einnahmeauftrag. J setzt ihn fort. |
+| `--netzwerktest` | Alle 19 Duellvarianten jeweils als Gastgeber und Gast. Beide Instanzen auf demselben Mac bestätigten die gewählte Taktik in jedem Schritt. |
+| `--abnahme` | Im Metal-Export bei 1024 × 640 Pixeln prüft der Test erst den Zugmarsch und nach dem Auflösen des Zugs drei getrennte Marschaufträge. Die F2-Vergleichspartien starten mit freigegebenen Trupps. |
+| `--benchmark --kontextleiste --alle-karten` | 52 Durchläufe je Seite bei 1024 × 640 Pixeln, einschließlich der Einzelaufgaben im Übungsheft. |
+
+Die fensterlose Metal-Messung mit 1440 × 900 Pixeln zeigt bei beiden
+Karten 23 eigene Einheiten und Gebäude in der Übersicht. Bei Zoom 10
+während des Marschs lag der Median in Beaumont-Hamel bei 8,09 ms und
+in Pozières bei 8,93 ms pro Bild. Das 95. Perzentil betrug 9,27 ms
+und 10,21 ms. Der Test prüfte zusätzlich die Nahansichten bei Zoom 5
+und 2. Die Vergleichsaufstellung verwendet einen in der Kaserne
+ausgebildeten Zug und drei Batterien. Dafür löst der Test den Startzug auf.
+
+Im signierten Export blieb das Spiel beim ersten Lauf mit
+`--bedienung --klein --fensterstart` nach dem zweiten Druck auf F11
+länger als zwölf Sekunden im Vollbild. Mit derselben App gelang die
+Wiederholung bei geöffnetem Befehlsmenü von 1024 × 640 auf 3456 × 2168
+Pixel und zurück. Beide Fenstergrößen akzeptierten die vorgesehenen Mausklicks.
+
+Bei `--pakettest` in der signierten App und bei `--freie-uebung` mit der
+fensterlosen Metal-Vorlage meldete die Godot-Brücke jeweils einmal
+`Handle is not initialized` in `ScriptManagerBridge.SetGodotObjectPtr`.
+Beide Durchläufe erreichten alle Prüfziele. Je zwei vollständige
+Wiederholungen mit demselben Build liefen ohne Meldung. Die Ursache ist
+offen. Bei 1440 × 900 Pixeln stimmten die verglichenen Ausschnitte der
+zehn Zugmenüs, der zehn F1-Hilfen zur Zugwahl und der zehn Einweisungen
+in beiden Wiederholungen pixelgenau mit dem ersten Lauf überein.
+Das [Zugmenü im Passangriff](screenshots/karpaten/Passangriff-Zugmenue.png)
+zeigt die fünf Infanterietrupps und die separat geführte Gebirgskanone.
+
 # Nahsicht in Verdun
 
 Die [sechs neuen Vollbildläufe vom 27. Dezember](Spielreview/Verdun.md)

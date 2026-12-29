@@ -18,7 +18,7 @@ public partial class Main
         new(OrderKind.Hold,"Stellung",Key.V,"Hier verteidigen. Sanitäter versorgen am Platz. J gibt die Stellung frei."),
         new(OrderKind.Cover,"Deckung",Key.D,"Deckung beziehen und selbstständig feuern. Zugmitglieder bleiben bis zum nächsten Zugauftrag oder J."),
         new(OrderKind.Ambush,"Hinterhalt",Key.H,"Der nächste erreichbare Infanterietrupp wartet nach 3 s unbeobachtet im Haus oder Trichter."),
-        new(OrderKind.Capture,"Einnehmen",Key.Z,"Nächstes freies oder gegnerisches Ziel einnehmen. Buchstaben wählen das Ziel direkt."),
+        new(OrderKind.Capture,"Einnehmen",Key.Z,"Z allein nimmt das nächste freie oder gegnerische Ziel ein. Rechtsklick auf eine Raute wählt das Ziel direkt."),
         new(OrderKind.Retreat,"Rückzug",Key.T,"Eigene Gräben von vorne auffüllen. Flugzeuge kehren um. Umschalt + T ruft alle Fußtrupps zurück."),
         new(OrderKind.Stop,"Halten",Key.S,"Aufträge, Versorgung und Reparatur stoppen. Bodentrupps bleiben bis J oder zum Folgebefehl hier."),
         new(null,"Zentrieren",Key.C,"Kamera auf die ausgewählten Einheiten richten.")
@@ -225,8 +225,7 @@ public partial class Main
     private ButtonText MeasureCommand(OrderButton order, float width, int count, bool menu=false)
     {
         string label=order==blade ? BayonetLabel() :
-            menu && order.Kind==OrderKind.Capture ? (Location.IsWinter || Location.IsNimy ? "Ziel einnehmen" :
-                Location.TrenchVictory ? "Graben einnehmen" : "Zone einnehmen") :
+            menu && order.Kind==OrderKind.Capture ? "Ziel einnehmen" :
             menu && order==mergeBatteries && messageTime>0 && pendingMerge!=null ? mergeCaption! :
             menu ? order.Caption : Caption(order);
         int font=menu ? 14 : 13;
@@ -571,10 +570,10 @@ public partial class Main
 
     private string OrderHint(OrderButton order,bool platoon)
     {
+        if (order.Action==Management.Disband && Location.FixedRoster) return "Alle Trupps dieses Zugs freigeben.";
         if ((!Location.IsWinter && !Location.IsNimy) || order.Scope==UnitScope.Artillery) return order.Hint;
         return order switch
         {
-            { Action:Management.Disband } when Location.IsNimy => "Alle Trupps dieses Zugs freigeben.",
             { Key:Key.X } when Location.IsNimy => "Automatisch im Hinterhalt. Mit Bajonett verfehlen 10 % der Gewehrschüsse.",
             { Helper:Kind.Pioneer } when Location.IsNimy => "Beschädigtes eigenes MG-Nest wählen. Auch direkt per Rechtsklick.",
             { Kind:OrderKind.Retreat } when ColumnButtons && Location.IsNimy =>
@@ -661,7 +660,7 @@ public partial class Main
                     MarchTactic.Closed => "Der Zug bleibt zusammen. Klick wechselt zu Flexibel.",
                     MarchTactic.Flexible => "Zug wählt Umgehen, Binden oder Sprünge. Klick wechselt zu Auftragsorientiert.",
                     MarchTactic.Objective => "Der Zug gewichtet das Tempo stärker. Klick wechselt zu Überschlagend.",
-                    _ => "Ab vier freien Kampftrupps sichern zwei Gruppen abwechselnd. Klick wechselt zu Geschlossen."
+                    _ => "Sprünge brauchen neben der Zugführung vier freie Kampftrupps. Klick wechselt zu Geschlossen."
                 };
             }
             var formation=CommandedPlatoon(order);

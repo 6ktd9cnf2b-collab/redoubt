@@ -516,6 +516,11 @@ public partial class Main
     {
         var match=session.Match;
         match.Paused = false;
+        // The reference force uses the freshly trained mixed platoon.
+        // Leave the original three squads free and the factory exits clear.
+        if (!Practice && !Location.FixedRoster && view.Platoons.Length>0 &&
+            match.Disband(Player,1) is string failureStart)
+            throw new Exception(failureStart);
         int cost = Roster.Menu.Sum(kind => kind.Info().Cost*(kind.Artillery() ? Battery.Size(kind) : 1));
         int seconds = (cost - Battle.StartingSupply + Battle.BaseIncome - 1) / Battle.BaseIncome;
         for (int i = 0; !view.UnlimitedSupply && i < seconds * Battle.TicksPerSecond; i++)

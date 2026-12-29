@@ -33,6 +33,7 @@ und zum [Feindkontakt auf dem Marsch](Somme-1916.md#feindkontakt-und-zugstärke-
 | Explosionsvarianten | [effects.py](../art/effects.py), [Explosions.cs](../Game/Explosions.cs), [Burst.gdshader](../Game/Burst.gdshader) | [Kernprüfung](../Checks/Explosions.cs), [Import](../Game/DetailCheck.cs), [Spielansichten](../Game/BlastCheck.cs) |
 | Feueraufträge, Munition und Flugbahn | [FireOrders.cs](../Core/FireOrders.cs), [Ammunition.cs](../Core/Ammunition.cs), [Artillery.cs](../Core/Artillery.cs), [Waypoints.cs](../Game/Waypoints.cs), [Explosions.cs](../Game/Explosions.cs) | [FireOrders.cs](../Checks/FireOrders.cs), [ExportCheck.cs](../Game/ExportCheck.cs), [ExerciseCheck.cs](../Game/ExerciseCheck.cs), [BlastCheck.cs](../Game/BlastCheck.cs) |
 | Befehle und Priorität | [UnitCommands.cs](../Core/UnitCommands.cs), [Orders.cs](../Core/Orders.cs), [PositionOrders.cs](../Core/PositionOrders.cs), [March.cs](../Core/March.cs) | [Autonomy.cs](../Checks/Autonomy.cs), [PositionOrders.cs](../Checks/PositionOrders.cs), [CommandChanges.cs](../Checks/CommandChanges.cs) |
+| Startzüge und gemeinsame Tasten | [FormStartingPlatoon](../Core/Platoons.cs), [Gefecht](../Core/Session.cs), [Kampagne](../Core/Campaign.cs), [Duell](../Core/Network/DuelSettings.cs), [Tasten](../Game/Tasten.txt) | [Freie Übung](../Checks/FreePractice.cs), [Neustart](../Checks/Scenarios.cs), [Tasten und Zugmenü](../Game/CommandCheck.cs), [Netzwerk](../Game/NetworkCheck.cs) |
 | Zugführung, Ersatz und Versorgung | [Platoons.cs](../Core/Platoons.cs), [Formation.cs](../Core/Formation.cs), [Defence.cs](../Core/Defence.cs), [Medics.cs](../Core/Medics.cs), [PlatoonPanel.cs](../Game/PlatoonPanel.cs), [PlatoonMarkers.cs](../Game/PlatoonMarkers.cs) | [Platoons.cs](../Checks/Platoons.cs), [Defence.cs](../Checks/Defence.cs), [TrainingCheck.cs](../Game/TrainingCheck.cs) |
 | Zugangriff und automatisches Nachrücken | [PlatoonCommands.cs](../Core/PlatoonCommands.cs), [PlatoonSupport.cs](../Core/PlatoonSupport.cs), [Medics.cs](../Core/Medics.cs), [Orders.cs](../Core/Orders.cs), [Movement.cs](../Core/Movement.cs) | [Zugbefehle](../Checks/PlatoonCommands.cs), [Duell](../Checks/DuelChecks.cs) |
 | Umgehen, Binden und Wiederanschluss | [MarchDecision.cs](../Core/MarchDecision.cs), [MarchTactics.cs](../Core/MarchTactics.cs), [Formation.cs](../Core/Formation.cs) | [Abwägung](../Checks/MarchDecision.cs), [Marschtests](../Checks/MarchTactics.cs), [Vergleich](../Checks/Exercises.cs), [Übungsheft](../Game/ExerciseBookCheck.cs) |
@@ -773,7 +774,7 @@ derselben Karte verwenden identische Koordinaten. Die Besetzung eines
 Feldes darf keine Rückschlüsse auf verdeckte Gegner erlauben. Die Häuser
 und Sperren gehören zum Spielstand. Die gemeinsame Kartenvorlage bleibt
 unangetastet. Auf Karten mit `Scenario.FixedRoster` ergänzt die Partie
-fehlende Spezialisten erst nach dem Erfassen der ursprünglichen Einsatzgruppe.
+fehlende Spezialisten erst nach dem Erfassen der ursprünglichen Aufstellung.
 Die gemeinsamen Prüfungen durchlaufen `Practice.Maps` unabhängig davon,
 welche Orte zusätzliche Kartenübungen anbieten.
 
@@ -786,6 +787,21 @@ welche Orte zusätzliche Kartenübungen anbieten.
   und in der Übersicht. Für Nimy prüft der Lauf die festen Regeln in der
   Übung, im Gefecht und in der Einladung. Die [Detailprüfung für Pozières](Pozieres.md)
   enthält zusätzliche Zeitmessungen, Seitenwechsel und Schadenszustände.
+
+### Startzüge
+
+Rufe `FormStartingPlatoon` nach dem Festlegen der Missionsrollen für
+jede spielbare Seite auf. In der freien Übung und im Duell sind das beide
+Seiten. Einfache Gefechte und Kampagnen behalten die eigene Aufstellung
+des Computergegners. Vorgegebene Züge bleiben erhalten. Träger, markierte
+Erschöpfte und Missionsspezialisten bleiben frei. Einzelaufgaben im
+Übungsheft bestimmen ihre Aufstellung selbst.
+
+`CheckPlatoonControls` prüft die Tasten aus [Tasten.txt](../Game/Tasten.txt),
+die Zugzeile und alle vier Marschtaktiken. Nutze `--gefechtstest`,
+`--freie-uebung` einschließlich F3 und `--netzwerktest` für beide Rollen.
+Prüfe bei einer geänderten Startaufstellung auch die
+[Angebotsversion](Netzwerk.md) und die Prüfsummen in `--netzwerk`.
 
 ### Übungen an der Somme und am Uschok-Pass
 
@@ -1771,8 +1787,9 @@ F2 verändert die Zugzugehörigkeit nicht.
 Im [Netzwerk](Netzwerk.md) ist Nimy Ort 7 mit den Spielarten 7 bis 10.
 Angebote für den Kanal enthalten immer die Standardregeln und verwenden
 seit der geänderten Startaufstellung die Angebotsversion 24.
-Die übrigen Orte verwenden weiter Version 23. Kennungen, Befehlsformate
-und Verdun-Spielstände bleiben unverändert.
+Die Somme und der Uschok-Pass verwenden Version 25, Verdun weiterhin
+Version 23. Kennungen, Befehlsformate und Verdun-Spielstände bleiben
+unverändert.
 
 - `dotnet run --project Checks -c Release -- --nimy` prüft Regeln,
   Befehle, beide Seiten, Zeitgrenzen und wiederholte Partien.

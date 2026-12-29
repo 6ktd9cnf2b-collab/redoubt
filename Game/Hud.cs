@@ -18,6 +18,7 @@ public partial class Main
 {
     private bool PracticeObjectives => Practice && Location.TrenchVictory;
     private bool VerdunPractice => PracticeObjectives && Location.IsVerdun;
+    private const string PlatoonHint="Z + Ziffer wählt einen Zug. Im Zugmenü änderst du seine Marschtaktik.";
     private bool WinterPractice => Practice && Location.IsWinter && !Location.WinterExercise;
     private float Header => FireDrill || HollowDrill || LinkDrill ? 134 : Exercise!=null ? 118 :
         Stage!=null || FrontMode || Location.IsJournal || view.BridgeBattle ? 104 : 62;
@@ -877,14 +878,14 @@ public partial class Main
                 extra = "   ·   Rechtsklick ins Freie zum Verlassen";
             else if (view.Cover(unit.Cell))
                 extra += "   ·   In Deckung";
-            if (unit.PlatoonNumber is int n) extra += $"   ·   {n}. Zug";
             if (session.Match.Journal?.Member(unit.Id) is { } member)
                 extra=$"   ·   {member.Mark}   ·   "+(member.Tours>0 ? "Zweiter Einsatz" :
                     member.Relief ? "Ablösung" : member.Replacement ? "Ersatz" : "Erster Einsatz");
+            if (unit.PlatoonNumber is int n) extra += $"   ·   {n}. Zug";
             if (Location.IsWinter)
             {
                 string rest=unit.Garrisoned && Uschok.Shelter(unit.Cell) ? "warm · 12 %/s" : view.Whiteout ? "Rast · 1 %/s" : "Rast · 3 %/s";
-                extra=$"   ·   Erschöpfung {unit.Fatigue} %   ·   {(unit.Exhausted ? "Marsch & Feuer langsamer" : rest)}";
+                extra+=$"   ·   Erschöpfung {unit.Fatigue} %   ·   {(unit.Exhausted ? "Marsch & Feuer langsamer" : rest)}";
             }
             if (unit.UnderArtilleryFire(view.Tick)) state="Niedergehalten · "+state;
             info = $"{((Location.IsWinter || Location.IsVerdun) && !unit.Carrier ? Ordnance.Name(unit.Kind,unit.Side,Location.IsWinter,Location.IsVerdun) : unit.Name)}   ·   {unit.Health} / {unit.Stats.Health}   ·   {state}{extra}" +
@@ -895,7 +896,7 @@ public partial class Main
                 (!view.UnlimitedSupply && view.Supply<plan.Kind.Info().Cost ? "   ·   Wartet auf Nachschub" : "");
         else if (AtCursor(view.Own.Concat(view.Contacts)) is Piece p)
             info = p.Kind==Kind.HQ && PracticeObjectives ?
-                $"{p.Stats.Name}   ·   Geschützt   ·   {(WinterPractice ? "Feste Einsatzgruppe" : "Freie Übung ohne Wertung")}" :
+                $"{p.Stats.Name}   ·   Geschützt   ·   Freie Übung ohne Wertung" :
                 p.Kind==Kind.HQ && Location.TrenchVictory ? $"{p.Stats.Name}   ·   {p.Stats.Hint}" :
                 $"{(p.Carrier ? p.Stats.Name : Ordnance.Name(p.Kind,p.Side,Location.IsWinter,Location.IsVerdun))}    {p.Health} / {p.Stats.Health}    ·    {p.Stats.Hint}";
         else if (session.Selection.Count > 0)
@@ -1178,12 +1179,12 @@ public partial class Main
         }
         else if (PracticeObjectives)
         {
-            string layout=WinterPractice ? $"Aufstellung {CampaignMission.Winter[PracticeSetup].Name}" : "Drei Züge je Seite";
+            string layout=WinterPractice ? $"{CampaignMission.Winter[PracticeSetup].Name}   ·   Ein Zug je Seite" : "Drei Züge je Seite";
             Text($"{layout}   ·   Ohne Wertung und Zeitlimit",c.X,c.Y-27,17,Brass,true);
             Text("F3 wechselt die Seite. Bereits erteilte Aufträge bleiben bestehen.",c.X,c.Y-3,16,Ivory,true);
             Text(WinterPractice ? "Rechtsklick auf ein Ziel oben. Halte die Kehre A, den Pass B oder den Kamm C." :
                 "Rechtsklick auf A, B oder C. Besetze den Graben 10 Sekunden lang allein.",c.X,c.Y+21,16,Ivory,true);
-            Text(WinterPractice ? "Die Trupps sind fest vorgegeben. In Wärmestuben erholen sie sich schneller." :
+            Text(WinterPractice ? "Z + 1 wählt den Zug. In Wärmestuben erholen sich Trupps schneller." :
                 "Beide Hauptquartiere sind geschützt. Nachschub und Munition sind unbegrenzt.",c.X,c.Y+44,16,Ivory,true);
             Text("F1   Tasten      F2   Autonomie      H   Eigenes HQ      R   Neu starten",c.X,c.Y+69,14,Muted,true);
         }
@@ -1191,17 +1192,16 @@ public partial class Main
         {
             Text("Halte einen Graben 10 Sekunden allein. Beide HQs bleiben geschützt.",c.X,c.Y-27,17,Ivory,true);
             Text("Bis zur Rückeroberung bringt er 1 Punkt pro Sekunde, Nachschub und Munition.",c.X,c.Y-3,16,Ivory,true);
-            Text("Trupps wählen, dann Rechtsklick auf A, B oder C oben.",c.X,c.Y+21,16,Ivory,true);
+            Text("Z + 1 wählt den ersten Zug. Rechtsklick auf A, B oder C gibt das Ziel vor.",c.X,c.Y+21,16,Ivory,true);
             Text(view.DefaultAutonomy==Autonomy.Independent
-                ? "Neue Trupps wählen selbst Ziele. Bau und Ausbildung bleiben bei dir."
-                : "Gib auch neuen Trupps ein Ziel. Erst Stufe 4 wählt Gräben selbst.",
+                ? "Freie Trupps wählen selbst Ziele. Züge folgen deinem Auftrag."
+                : "Gib jedem Zug ein Ziel. Freie Trupps wählen ab Stufe 4 selbst Ziele.",
                 c.X,c.Y+44,16,Brass,true);
-            Text($"F2   Vorgabe   ·   {view.DefaultAutonomy.Title()}       J   Freigeben       F1   Tasten",c.X,c.Y+69,14,Muted,true);
+            Text($"F2   Vorgabe   ·   {view.DefaultAutonomy.Title()}     J   Fortsetzen oder freigeben     F1   Tasten",c.X,c.Y+69,14,Muted,true);
         }
         else
         {
-            Text(Practice ? "Wähle links einen der drei Züge. Ein Doppelklick zeigt ihn auf der Karte." :
-                "Wähle Einheiten per Klick, Rahmen oder über die Seitenleiste.", c.X, c.Y - 19, 17, Ivory, true);
+            Text(PlatoonHint, c.X, c.Y - 19, 17, Ivory, true);
             Text(Practice ? "F3 wechselt die Seite. Aufträge bleiben. Nachschub und Munition ohne Limit." :
                 "Halte A oder B mit Bodentruppen für Nachschub, Munition und Baufläche.", c.X, c.Y + 10, 17, Ivory, true);
             Text(Practice ? "Rechtsklick gibt ein Ziel vor. X schaltet das Bajonett der Infanterie um." :

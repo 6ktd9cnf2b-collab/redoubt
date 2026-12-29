@@ -48,13 +48,14 @@ läuft die Uhr weiter, solange der andere allein im Abschnitt bleibt.
 </details>
 
 In **Redoubt** führst du im Ersten Weltkrieg Trupps an der Somme,
-bei Mons, vor Verdun oder in den Waldkarpaten. Mit einem Klick wählst du einen ganzen
-Zug in der Seitenleiste. Auf der Karte wählt ein Klick einen Trupp,
+bei Mons, vor Verdun oder in den Waldkarpaten. Wähle mit **Z + 1** oder
+per Klick auf die erste Zeile deinen ersten [Zug](docs/Spielhandbuch.md#einen-zug-führen-lassen).
+Im Zugmenü stellst du die Marschtaktik ein. Auf der Karte wählt ein Klick einen Trupp,
 ein Doppelklick seinen ganzen Zug. Gib der Auswahl mit einem **Doppelklick
 auf ein Feld** oder per **Rechtsklick** ein Ziel. Halte die rechte Maustaste
 für das Kreismenü gedrückt. Im Einzelspiel kannst du [Befehle in der
 Pause planen](docs/Spielhandbuch.md#taktische-pause-und-befehlsfolgen).
-Mit <kbd>F2</kbd> entscheidest du, wie selbstständig er handelt.
+Mit <kbd>F2</kbd> entscheidest du, wie selbstständig freie Trupps handeln.
 **Dein direkter Befehl hat Vorrang.**
 
 Infanterie, Scharfschützen und Flammenwerfer bildest du im Zug aus.
@@ -119,8 +120,9 @@ gegenüber. Im **Passangriff** entscheidet die Höhe B. Beim **Nachschub**
 zählt jede Last, die über A und B nach Sianki gelangt. Im **Rückzug**
 führst du zwei erschöpfte Trupps ins Ungtal oder versuchst, die Kehre A
 vor ihrer Ankunft einzunehmen. Alle drei Missionen sind von beiden Seiten
-spielbar. Deine Einsatzgruppe steht zu Beginn fest. Unter **1 gegen 1**
-und **Üben** sind alle drei Aufstellungen sofort verfügbar.
+spielbar. Die Infanterie bildet einen Zug. Die Gebirgskanone, die Träger
+und die beiden Erschöpften führst du je nach Auftrag separat. Unter
+**1 gegen 1** und **Üben** sind alle drei Aufstellungen sofort verfügbar.
 
 [Spielanleitung](docs/Spielhandbuch.md#kampagne-karpatenwinter-1915) ·
 [Historische Quellen und Spielentscheidungen](docs/Karpatenwinter-1915.md) ·

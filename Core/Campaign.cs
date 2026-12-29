@@ -49,6 +49,7 @@ public sealed partial record CampaignMission(Chapter Id, Scenario Map, string Ob
                 (p.Side==side || !OptionalOpponent || Opponent && p.Kind==Kind.Infantry));
         var match=new Battle(Map,seed,rules,starts);
         match.BeginCampaign(this,side,fixedSerre:fixedSerre);
+        match.FormStartingPlatoon(side);
         return match;
     }
 }
@@ -94,6 +95,9 @@ public sealed partial class CampaignRun(CampaignMission mission,Side player)
         }
         convoy.UnionWith(units.Where(p=>p.Side==Player && p.Kind.Captures()).Select(p=>p.Id));
     }
+
+    // Longueval scores each original squad that physically enters A and B.
+    internal bool MustEnterZone(int id) => Mission.Id==Chapter.Longueval && convoy.Contains(id);
 
     internal bool Evaluate(int tick,Side?[] control,IEnumerable<Piece> units,bool finalVictory)
     {

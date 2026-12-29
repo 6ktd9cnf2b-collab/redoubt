@@ -112,6 +112,13 @@ public partial class Lobby
         Press(Key.Q);
         Action(OrderKind.Advance);
         Click(active.Screen(active.Location.Zones[0].Cell));
+        Check(match.View.Platoons.Single().Order is { Task:Mission.Position } job &&
+            job.Goal==active.Location.Zones[0].Cell && match.View.Members(1).All(p=>!p.Directed),"Zugmarsch");
+        RestartGame();
+        DisbandStartingPlatoon(active);
+        Press(Key.Q);
+        Action(OrderKind.Advance);
+        Click(active.Screen(active.Location.Zones[0].Cell));
         Check(match.View.Own.Count(p=>p.Assignment?.Kind==OrderKind.Advance)==3,"Gruppenmarsch");
         if (capture)
             await Capture($"{active.Location.Name}-Vorruecken");

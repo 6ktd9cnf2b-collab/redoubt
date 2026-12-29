@@ -64,8 +64,16 @@ internal static class FreePracticeChecks
                 ? p with { Stats=p.Stats with { Description="Unbewaffnet   ·   Trägt Nachschub" } } : p);
             Check(before.Own.SequenceEqual(expected) && before.Control.SequenceEqual(reference.Control) &&
                 before.Own.All(p=>mission.Allows(p.Side,p.Kind) && p.Weather?.Chapter==mission.Id) &&
-                before.Platoons.Length==0,"Winteraufstellung "+label);
+                before.Platoons is [{ Number:1,Tactic:MarchTactic.Flexible }] &&
+                before.Own.All(p=>p.PlatoonNumber==(p.Kind==Kind.Infantry && !p.Carrier && !p.Exhausted ? 1 : (int?)null)),
+                "Winteraufstellung "+label);
+            Check(session.SwitchSide() && session.View.Platoons is [{ Number:1 }] && session.SwitchSide(),
+                "Zug der Gegenseite "+label);
             Check(match.SetAutonomy(initial,Autonomy.Independent)==null,"Stufe 4");
+            session.Step();
+            Check(session.View.Members(1).All(p=>p.Duty==null && !p.Directed),"F2 achtet den Zug "+label);
+            Check(match.Disband(initial,1)==null,"Trupps für Stufe 4 freigeben "+label);
+            while (match.Tick<Battle.TicksPerSecond) session.Step();
         }
         else if (map.IsNimy)
         {

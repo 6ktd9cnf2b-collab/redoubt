@@ -25,6 +25,7 @@ public partial class Lobby
                 throw new Exception($"Auswahl {active.Location.Name} {match.Player} · {detail}");
         }
 
+        DisbandStartingPlatoon(active);
         Click(Unit(0));
         Click(Unit(1),shift:true);
         Check(match.Selection.SetEquals(ids[..2]),"Mausauswahl");
@@ -113,6 +114,86 @@ public partial class Lobby
             active.FieldArea.Grow(-36).HasPoint(active.Screen(c)) && view.Own.All(p=>p.Cell.Distance(c)>2) &&
             view.Map.Zones.All(z=>z.Cell.Distance(c)>3) && view.Board.Route(troop.Cell,c)!=null)
             .OrderBy(c=>c.Distance(troop.Cell)).Take(3).ToArray();
+    }
+
+    private int PickStartingPlatoon(Main active)
+    {
+        var session=active.Current;
+        var start=session.View;
+        string label=$"{start.Map.Name} · {active.Stage?.Name} · {session.Player}";
+        Require(start.Platoons.Length>0 && start.Platoons.All(g=>g.Tactic==MarchTactic.Flexible) &&
+            (!start.Map.IsNimy || start.Platoons.Length==3),label+" · Startzüge mit flexibler Marschtaktik");
+        var keys=KeySheet();
+        void CheckKeys(int section,params string[] names)
+        {
+            foreach (var name in names)
+            {
+                var line=bindings[section].Single(row=>row.StartsWith(name+"|"));
+                Require(keys[section].Contains(line),label+" · F1 · "+name);
+            }
+        }
+        CheckKeys(0,"Z","S","J","M","U","D","V");
+        CheckKeys(1,"Z + Ziffer","Shift + Z + Nr.","Zugmenü","Doppelklick","Shift + Rechtsklick");
+        Require(keys[5].Any(row=>row.StartsWith("F3|"))==session.Match.Rules.SwitchSides,
+            label+" · F3 nur bei freiem Seitenwechsel");
+        PickByNumber(Key.Key1);
+        Require(session.Selection.SetEquals(start.Members(1).Select(p=>p.Id)) && session.Selection.Count>0,
+            label+" · Z + 1");
+        PickByNumber(Key.Key0);
+        Require(session.Selection.SetEquals(start.Members(1).Select(p=>p.Id)) &&
+            session.View.Platoons.SequenceEqual(start.Platoons),label+" · freie Zugnummer 10");
+        PickByNumber(Key.Key1,shift:true);
+        Require(session.Selection.Count==0,label+" · Umschalt + Z + 1 abwählen");
+        PickByNumber(Key.Key1,shift:true);
+        if (start.Platoons.Length>1) PickByNumber(Key.Key2,shift:true);
+        Require(session.Selection.SetEquals(start.Members(1).Concat(start.Members(2)).Select(p=>p.Id)),
+            label+" · Umschalt + Z + Ziffer");
+        int number=Math.Min(start.Platoons.Length,3);
+        Click(active.SidebarRow(number-1).GetCenter());
+        Require(session.Selection.SetEquals(start.Members(number).Select(p=>p.Id)) &&
+            session.View.Platoons.SequenceEqual(start.Platoons),label+" · Zugzeile ohne versehentlichen Z-Auftrag");
+        active.CheckSection(Main.OrderMenu.General,"Vorrücken","Angreifen","Deckung","Halten","Rückzug");
+        Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
+        Require(active.MenuFits(Main.OrderMenu.Platoon) && active.OffersRecruits!=start.Map.FixedRoster,
+            label+" · Zugmenü und Nachbestellung");
+        return number;
+    }
+
+    private async Task CheckPlatoonControls(Main active,string? picture=null)
+    {
+        int number=PickStartingPlatoon(active);
+        var session=active.Current;
+        foreach (var (tactic,caption) in new[]{(MarchTactic.Objective,"Auftragsorientiert"),
+            (MarchTactic.Bounding,"Überschlagend"),(MarchTactic.Closed,"Geschlossen"),(MarchTactic.Flexible,"Flexibel")})
+        {
+            Click(active.ManagementEntry(Main.Management.Tactic).GetCenter());
+            var selected=session.View.Platoons.Single(g=>g.Number==number);
+            Require(selected.Tactic==tactic && selected.TacticLabel==caption &&
+                session.View.Platoons.Where(g=>g.Number!=number).All(g=>g.Tactic==MarchTactic.Flexible),
+                active.Location.Name+" · Taktik · "+caption);
+            if (picture!=null && tactic==MarchTactic.Bounding) await Capture(picture);
+        }
+        Press(Key.Escape);
+        Require(!active.CommandsOpen && session.Selection.Count>0,"Esc schließt zuerst das Zugmenü");
+        if (active.NimyButtons) Press(Key.Escape);
+        Press(Key.Escape);
+        Require(session.Selection.Count==0 && !session.Match.Paused,"Nach der Zugwahl weiterspielen");
+    }
+
+    private void CheckPlatoonHalt(Main active)
+    {
+        var session=active.Current;
+        PickByNumber(Key.Key1);
+        if (session.View.Control.Any(side=>side!=session.Player)) Press(Key.Z);
+        else Click(active.ZoneBadge(0),MouseButton.Right);
+        var order=session.View.Platoons[0].Order;
+        Require(order is { Task:Mission.Capture },active.Location.Name+" · Ziel einnehmen");
+        Press(Key.S);
+        Require(active.ReleaseLabel=="Fortsetzen" && session.View.Members(1).All(p=>p.Halted),
+            active.Location.Name+" · S hält den Zug");
+        Press(Key.J);
+        Require(session.View.Platoons[0].Order==order && session.View.Members(1).All(p=>!p.Halted),
+            active.Location.Name+" · J setzt den Zugauftrag fort");
     }
 
     private async Task CheckOrderInputs()
@@ -205,8 +286,20 @@ public partial class Lobby
             session.Player==player && session.View.Options==options,"Neustart mit anderer Lage");
     }
 
+    private void DisbandStartingPlatoon(Main active)
+    {
+        var session=active.Current;
+        var units=session.View.Own.Where(p=>p.Kind.GroundTroop()).ToArray();
+        PickByNumber(Key.Key1);
+        Require(session.Selection.SetEquals(units.Select(p=>p.Id)),"Startzug nach Neustart");
+        Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
+        Click(active.ManagementEntry(Main.Management.Disband).GetCenter());
+        Require(session.View.Platoons.Length==0,"Startzug für Einzelbefehle auflösen");
+    }
+
     private void CheckMixedOrders(Main active)
     {
+        DisbandStartingPlatoon(active);
         var session=active.Current;
         var units=session.View.Own.Where(p=>p.Kind.GroundTroop()).ToArray();
         var troop=units[2];
@@ -281,16 +374,15 @@ public partial class Lobby
         }
         active._Process(Kind.Barracks.Info().Seconds);
         var posts=session.View.Own.Where(p=>p.Kind==Kind.Barracks).OrderBy(p=>p.Id).ToArray();
-        int first=session.View.Platoons.Length+session.View.Batteries.Length+1;
-        Click(active.SidebarRow(first).GetCenter());
+        Click(active.BuildingSlot(1).GetCenter());
         Require(active.MenuKey(posts[0],Kind.Pioneer)=="P","Kürzel an ausgewählter Kaserne");
-        PointOrder(active.SidebarRow(first+1).GetCenter());
+        PointOrder(active.BuildingSlot(2).GetCenter());
         var menu=active.CheckBuildMenu(Kind.Barracks);
         Require(menu.Site.Id==posts[1].Id && active.MenuKey(menu.Site,Kind.Pioneer)=="","Vorschau ohne fremdes P");
         Press(Key.P);
         Require(session.View.Training[posts[0].Id].Current==Kind.Pioneer &&
             !session.View.Training.ContainsKey(posts[1].Id),"P bestellt in der Auswahl");
-        PointOrder(active.SidebarRow(first+1).GetCenter());
+        PointOrder(active.BuildingSlot(2).GetCenter());
         Click(active.CheckBuildMenu(Kind.Barracks).Button(0,0).GetCenter());
         Require(session.View.Training[posts[1].Id].Current==Kind.Pioneer,"+1 bestellt in der Vorschau");
     }

@@ -8,7 +8,12 @@ beschreibt die heutige Lage, die historische Straße und die Höhenprofile.
 Armeen zu. Diese drei Texte bilden das Schlachtdossier für #159.
 
 Im [1 gegen 1](Spielhandbuch.md#1-gegen-1-im-netzwerk) führen zwei
-Spieler dieselben Einsatzgruppen mit den jeweiligen Zielen und Fristen.
+Spieler dieselben Züge mit den jeweiligen Zielen und Fristen.
+In den drei Missionen bilden die vorhandenen Kampftrupps jeder
+Spielerseite den **1. Zug**. Die Gebirgskanone, die drei Träger beim
+Nachschub und die zwei Erschöpften beim Rückzug bleiben eigenständig.
+Auch mit F2 auf Stufe 4 behält die Eskorte ihren Zugauftrag, wenn die
+Träger selbstständig marschieren.
 In der [freien Übung](Spielhandbuch.md#freie-übung) kann ein Spieler
 beide Seiten ohne Zeitlimit führen. Alle drei Lagen sind in beiden
 Spielweisen unabhängig vom Kampagnenfortschritt zugänglich.

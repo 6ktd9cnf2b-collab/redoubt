@@ -185,6 +185,7 @@ public sealed partial class Battle
             {
                 foreach (var guard in run.Team.Where(p=>p.Relief))
                     game.SendJournalUnit(run,guard,map.Zones[1].Section[1+2*(guard.Number-20)]);
+                game.FormStartingPlatoon(player);
             }
             else game.SendJournalTeam(run,map.IsSerre ? new(16,19) : b);
             game.JournalWave(0,3);

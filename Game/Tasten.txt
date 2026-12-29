@@ -8,10 +8,10 @@ I|Sperrfeuer, Linie ziehen
 V|Stellung halten
 D|In Deckung gehen
 Umschalt + H|Hinterhalt in Haus oder Trichter
-Z|Nächstes Gebiet einnehmen
+Z|Nächstes Ziel einnehmen
 T|Rückzug oder Rückflug
 Umschalt + T|Rückzug aller Fußtrupps
-S|Zughalt schützt Einzelaufträge
+S|Zug anhalten, Auftrag behalten
 J|Zug fortsetzen oder Trupp freigeben
 E|Gebäude verlassen
 
@@ -21,9 +21,10 @@ K / L|Knien / Liegen
 X|Bajonett an / aus (Infanterie)
 Q|Alle mobilen Einheiten
 Z + Ziffer|Zug auswählen (0 für Zug 10)
-Zugmenü|Taktik und Rückruf der Sicherung
+Shift + Z + Nr.|Zug dazu- oder abwählen
+Zugmenü|Marschtaktik und Sicherung
 Klick / Rahmen|Einheiten auswählen
-Doppelklick|Feld wie Rechtsklick, Trupp wählt Zug
+Doppelklick|Trupp wählt Zug, Feld gibt Befehl
 Umschalt + Klick|Auswahl ändern
 Shift + Rechtsklick|Freie Trupps einem Zug zuweisen
 Rechtsklick|Ziel wählen, halten für Kreismenü
@@ -70,7 +71,7 @@ Alt + Rechtsklick|Trommelfeuer oder Haus angreifen
 Spiel und Ansicht
 F1|Tastenübersicht
 F2|Autonomie ändern (1 bis 4, 0 erbt)
-F3|Übung · Wechsel nach Planung
+F3|Übung · Seite wechseln
 F4|Ton und Lautstärke
 F6|Angriffsplan in der Pause
 F7|Zugbuch und Rückblick

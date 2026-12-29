@@ -275,7 +275,8 @@ public sealed partial class Battle
                     members.Where(p=>p.Id!=guide.Id && p.Id!=escort.Id && p.Id!=guard?.Id && Fit(p) && p.Ready(Tick) &&
                         p.Cell.Within(centre,Platoon.Radius) && !CanEngage(p,contact))
                     .MinBy(p=>(p.Cell.Distance(contact.Cell),p.Id));
-                if (destination is Cell target && centre.Within(target,3) && guard!=null)
+                if (destination is Cell target && centre.Within(target,3) && guard!=null &&
+                    Campaign?.MustEnterZone(guide.Id)!=true)
                     destination = centre;
                 // Let the escort engage defenders of the capture zone.
                 // A passing flank contact must not pin the guide.
@@ -319,7 +320,8 @@ public sealed partial class Battle
                         Assemble(member,guide.Cell,view,reserved);
                         continue;
                     }
-                    bool scoring = member.Id==guard?.Id;
+                    bool scoring = member.Id==guard?.Id || section!=null && section.Cell.Within(centre,Platoon.Radius) &&
+                        Campaign?.MustEnterZone(member.Id)==true;
                     var places = scoring ? section!.Sites() : Nearby(centre,radius);
                     bool Free(Cell c) => board.Open(c) && !reserved.Contains(c) && (passing==null || passing.Clear(c)) &&
                         (!assembling || !exits!.Contains(c)) &&

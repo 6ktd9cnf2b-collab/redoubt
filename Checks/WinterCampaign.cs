@@ -44,6 +44,7 @@ internal static class WinterCampaignChecks
                 restarted!=run && run.ConvoyIds.SetEquals(restarted.ConvoyIds),"Neustart");
         }
         Pass();
+        DelegatedConvoy();
         Deliveries();
         Rescue();
         Marches();
@@ -93,6 +94,19 @@ internal static class WinterCampaignChecks
         Check(battle.Campaign.Held>51,"Übernahme noch im Gang");
         battle.Advance();
         Check(battle.Campaign.Held==0 && battle.Observe(Side.Blue).Control[1]==Side.Gold,"Rückeroberung");
+    }
+
+    private static void DelegatedConvoy()
+    {
+        var battle=Supply.Create(Side.Blue,1915);
+        Check(battle.SetAutonomy(Side.Blue,Autonomy.Independent)==null &&
+            battle.DirectPlatoon(Side.Blue,1,Mission.Hold)==null,"Geleitzug hält auf Stufe 4");
+        battle.Advance();
+        var view=battle.Observe(Side.Blue);
+        Check(view.Platoons.Single().Order?.Task==Mission.Hold &&
+            view.Members(1).All(p=>!p.Directed && p.Duty==null && p.Target==null) &&
+            view.Own.Any(p=>p.Carrier && p.PlatoonNumber==null && p.Duty!=null),
+            "Nur die freien Träger erhalten selbstständige Marschziele");
     }
 
     private static void Deliveries()

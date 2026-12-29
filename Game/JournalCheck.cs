@@ -61,11 +61,16 @@ public partial class Lobby
                 var run=session.Match.Journal!;
                 Press(Key.Enter);
                 Require(!session.Match.Paused && session.Player==Side.Blue,"Zugbuch starten");
+                PickByNumber(Key.Key1);
+                Require(session.Selection.Count>0 && session.Selection.SetEquals(session.View.Members(1).Select(p=>p.Id)),
+                    "Zugbuch · Z + 1 ab dem ersten Schritt");
                 for (int i=0;i<400 && !session.Ended;i++)
                 {
                     if (i==(run.Delayed ? JournalRun.JoinAt : 0))
                     {
-                        session.Select(session.View.Members(session.View.Platoons.Single().Number).Select(p=>p.Id),false);
+                        var team=session.View.Own.Where(p=>run.Member(p.Id) is { Relief:false }).Select(p=>p.Id).ToArray();
+                        PickByNumber(run.Delayed ? Key.Key2 : Key.Key1);
+                        Require(team.Length>0 && session.Selection.SetEquals(team),"Zugbuch · eigenen Zug wählen");
                         active.CheckOrderLayout();
                         if (withdraw) Press(Key.T);
                         else Click(active.ZoneBadge(1),MouseButton.Right);

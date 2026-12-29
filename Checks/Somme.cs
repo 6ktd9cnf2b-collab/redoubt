@@ -98,6 +98,8 @@ internal static class SommeChecks
                 session.Step();
                 Check(match.Observe(side.Other()).Platoons.All(p=>p.Order!=null),"Gegenzüge");
             }
+            else Check(session.View.Platoons is [{ Number:1,Tactic:MarchTactic.Flexible }] &&
+                units.Length==3 && units.All(p=>p.PlatoonNumber==1),"Startzug "+m.Id+" "+side);
             if (!m.Opponent)
             {
                 match.SetAutonomy(side,Autonomy.Manual);

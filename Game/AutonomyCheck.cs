@@ -33,13 +33,20 @@ public partial class Lobby
         if (recruit)
         {
             CheckInfantrySwitch(active);
+            DisbandStartingPlatoon(active);
             await CheckAutonomy(active,capture);
             var args = OS.GetCmdlineUserArgs();
             if (capture && map.IsVillage && args.Contains("--grabenfilm") &&
                 args.FirstOrDefault(a=>a.StartsWith("--aufnahme=")) is string path)
+            {
+                DisbandStartingPlatoon(active);
                 await RecordTakeover(active,path.Split('=',2)[1]+"/Einnahme");
-            OrderReinforcements(active);
+            }
         }
+        // Each check above restarts the match. The F2 comparison uses
+        // independent squads, matching the test in League.PlayerOpening.
+        DisbandStartingPlatoon(active);
+        if (recruit) OrderReinforcements(active);
 
         // Check a player-managed queue as well as an unattended economy.
         // Neither headquarters may fall, even if left entirely undefended.

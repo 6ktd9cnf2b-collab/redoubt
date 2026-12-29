@@ -45,7 +45,7 @@ internal sealed record WinterWeather(int Seed, Chapter Chapter)
 
 public sealed partial class Battle
 {
-    internal const string FixedRoster="Feste Einsatzgruppe am Uschok-Pass";
+    internal const string FixedRoster="Feste Aufstellung am Uschok-Pass";
     private WinterWeather? weather;
     private readonly Dictionary<Cell,SnowTrack> trail = [];
     internal void SetWeather(Chapter chapter)

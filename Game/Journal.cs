@@ -90,7 +90,7 @@ public partial class Lobby
                 Tip:"Ein neuer Abschluss ersetzt beide Berichte. Abbrechen erhält den alten Stand."),
             new("2. Die eigene Linie",attack==null ? null : ()=>Launch(null,journalMode:true,checkpoint:attack),
                 journal.Defence is { } second ? Record(second) : attack==null ? "Nach dem ersten Einsatz" :
-                    attack.NeedsRelief ? "Ablösung · Zug folgt nach 12 s" : "Reserve sofort verfügbar",
+                    attack.NeedsRelief ? "Ablösung · Eigener Zug nach 12 s" : "Reserve sofort verfügbar",
                 Photo:previews[journalSite],Caption:map.IsSerre ? "1. Juli 1916 · Später am Tag" : map.Date,
                 Tip:attack==null ? "" : string.Join("\n",Main.JournalLines(attack,true).Append(Main.NextDuty(attack)))),
             RulesItem(StandardRules)
@@ -147,7 +147,7 @@ public partial class Main
         }
         Title(run.Defending ? "2/2   ·   Eigene Linie" : "1/2   ·   Am Hang",24,88,18,Brass);
         string task=!run.Defending ? "B einnehmen   ·   T zieht den Zug zurück" :
-            run.Delayed && view.Tick<JournalRun.JoinAt ? $"Ablösung hält B · Zug in {Seconds(JournalRun.JoinAt-view.Tick)}" :
+            run.Delayed && view.Tick<JournalRun.JoinAt ? $"1. Zug hält B · Eigener Zug in {Seconds(JournalRun.JoinAt-view.Tick)}" :
             $"B besetzt halten   ·   {Seconds(run.Held)} / 30 s";
         Text(task,235,88,16,Ivory);
         Text(view.Captures[1].Contested ? "B umkämpft" : view.Control[1]==Player ?

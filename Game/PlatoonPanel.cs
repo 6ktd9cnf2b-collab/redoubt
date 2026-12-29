@@ -50,8 +50,10 @@ public partial class Main
         }
         if (detached>0) info+=$" · {detached} mit Einzelauftrag";
         int march=members.Count(p=>p.Joining);
+        info+=$" · Ist {members.Length} / Soll {group.Strength.Length}";
+        if (Location.FixedRoster) return $"{info} · {march} unterwegs";
         int ordered=view.Training.Values.SelectMany(t=>t.Batches).Where(b=>b.PlatoonNumber==group.Number).Sum(b=>b.Count);
-        return $"{info} · Ist {members.Length} / Soll {group.Strength.Length} · {ordered} bestellt · {march} unterwegs";
+        return $"{info} · {ordered} bestellt · {march} unterwegs";
     }
 
     private bool CanReinforce(Platoon group) => !Location.FixedRoster && view.Missing(group).Any();
@@ -103,7 +105,6 @@ public partial class Main
         if (key.Keycode is Key.Z or Key.B)
         {
             bool isBattery=key.Keycode==Key.B;
-            if (!isBattery && Location.IsWinter && !Location.WinterExercise) return false;
             ref var chord=ref (isBattery ? ref bKey : ref zKey);
             bool tapped=!key.Pressed && chord==Chord.Held && !HasCommandModifier(key);
             chord=key.Pressed && !HasCommandModifier(key) ? Chord.Held : Chord.Up;
@@ -224,7 +225,11 @@ public partial class Main
         return squads;
     }
 
-    private int StrengthHeight => Location.IsNimy && Commands.Platoon!=null ? 124 : 178;
+    private bool ListedRole(Kind kind) => !Location.FixedRoster || Location.Allows(Player,kind) ||
+        Commands.Platoon?.Group.Strength.Contains(kind)==true;
+
+    private int StrengthHeight => Location.FixedRoster && Commands.Platoon!=null ?
+        88+18*Recruits.Count(ListedRole) : 178;
     private void DrawStrength()
     {
         var r = MenuArea;
@@ -243,18 +248,18 @@ public partial class Main
         var missing = view.Missing(group).ToArray();
         var decision=group.Decision;
         PlatoonText($"{group.Number}. Zug  ·  {group.Order?.Label ?? "Sammeln"}",x,y+22,12,Brass,maxWidth:152);
-        Text(Location.IsNimy ? "Ist    Soll" : "Ist    Soll    Bestellt",x+158,y+22,12,Patina);
+        Text(Location.FixedRoster ? "Ist    Soll" : "Ist    Soll    Bestellt",x+158,y+22,12,Patina);
         foreach (var kind in Recruits)
         {
-            if (Location.IsNimy && !Location.Allows(Player,kind)) continue;
+            if (!ListedRole(kind)) continue;
             y+=decision==null ? 22 : 18;
             Text(kind.Info().Name,x,y+22,14,Ivory);
             Text(view.Members(group.Number).Count(p=>p.Kind==kind).ToString(),x+165,y+22,14,Mine,true);
             Text(group.Strength.Count(k=>k==kind).ToString(),x+201,y+22,14,Ivory,true);
-            if (!Location.IsNimy) Text(view.Pending(group.Number,kind).ToString(),x+249,y+22,14,Patina,true);
+            if (!Location.FixedRoster) Text(view.Pending(group.Number,kind).ToString(),x+249,y+22,14,Patina,true);
         }
         string losses=Location.IsVerdun ? "Verstärkung über die Forts" :
-            Location.IsNimy ? "Keine Verstärkungen" : Location.FixedRoster ? "Feste Aufstellung" :
+            Location.FixedRoster ? "Keine Nachbestellungen" :
             missing.Length>0 ? $"{ReplacementUnits(missing)}  ·  {ReplacementCost(missing)}" : "Soll gedeckt";
         int moving=view.Members(group.Number).Count(p=>p.Joining);
         if (moving>0) losses+=$" · {moving} unterwegs";

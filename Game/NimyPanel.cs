@@ -32,7 +32,7 @@ public partial class Main
         {
             Row($"Aufstellung {Lobby.NimyLayoutName(PracticeSetup)}   ·   Ohne Wertung und Zeitlimit",-27,Brass,17);
             Row("F3 wechselt die Seite. Bereits erteilte Aufträge bleiben bestehen.",-3,Ivory);
-            Row("Z + Ziffer wählt einen Zug. Im Zugmenü änderst du seine Marschtaktik.",21,Ivory);
+            Row(PlatoonHint,21,Ivory);
             Row("Lege mit einem Pionier eine Ladung und entschärfe sie von der Gegenseite.",44,Ivory);
         }
         else
@@ -47,8 +47,6 @@ public partial class Main
 
     private void DrawNimyRoster()
     {
-        if (view.Platoons.Length==0)
-            Text("Keine Züge aufgestellt",9,ListHeader+14,12,Muted);
         for (int i=0;i<NimyGroups.Length;i++)
         {
             var kind=NimyGroups[i];

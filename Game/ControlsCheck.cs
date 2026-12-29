@@ -727,7 +727,8 @@ public partial class Lobby
         int id=match.Selection.Single();
         if (match.Attempt==null)
         {
-            var referenceMatch=active.Location.Create();
+            var referenceMatch=new Session(active.Location,match.Match.Seed,match.Player,
+                match.Difficulty,match.View.Options,active.FrontMode).Match;
             foreach (var (key,kind) in new[]{ (Key.D,OrderKind.Cover), (Key.V,OrderKind.Hold) })
             {
                 referenceMatch.Order(match.Player,[id],kind);
@@ -776,7 +777,7 @@ public partial class Lobby
         Press(Key.Escape);
         Require(!active.CommandsOpen && !match.Match.Paused,"Esc zuerst Menü");
         Open();
-        Click(active.SidebarRow(0).GetCenter());
+        Click(active.BuildingSlot(0).GetCenter());
         Require(!active.CommandsOpen && match.Selection.SetEquals([match.View.Own.Single(p=>p.Kind==Kind.HQ).Id]),
             "Wechsel zum HQ im geöffneten Menü");
         Click(active.Marker(troop));

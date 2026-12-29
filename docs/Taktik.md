@@ -2,6 +2,9 @@
 
 **Wer soll handeln?** Wähle einzelne Trupps für persönliche Aufträge.
 Mit **Z + Ziffer** wählst du den Zug für einen gemeinsamen Auftrag.
+Halte dabei **Umschalt**, um einen Zug hinzuzufügen oder abzuwählen.
+Die [vier Marschtaktiken](Spielhandbuch.md#taktik-bei-feindkontakt)
+findest du auf allen Karten unter **Zug → Taktik**.
 Mit **B + Ziffer** wählst du eine Artilleriebatterie.
 
 Die [Befehlsleiste](Spielhandbuch.md#befehlsleiste) ordnet die Befehle
@@ -64,8 +67,8 @@ erweitern die eigene Sicht.
 **Z halten und 1 bis 9 oder 0 drücken** wählt einen der zehn möglichen
 Züge. Ein Zug umfasst bis zu zwölf Trupps. Mit **Umschalt + Rechtsklick**
 auf eine Zugzeile weist du freie Trupps zu. Über **Zug** kannst du
-Mitglieder herauslösen oder den Zug auflösen. **Verluste ersetzen**
-bestellt fehlende Mitglieder einmalig. Die Kaserne beendet den laufenden
+Mitglieder herauslösen oder den Zug auflösen. Auf Karten mit Kasernen
+bestellt **Verluste ersetzen** fehlende Mitglieder einmalig. Die Kaserne beendet den laufenden
 Zug und bildet den Ersatz vor neuen Zugplänen aus.
 
 Bei Verlusten führt der übrige Zug den Auftrag mit unveränderter Taktik

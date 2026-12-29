@@ -699,15 +699,15 @@ public partial class Lobby
                             Press(Key.Escape);
                         }
                         Press(Key.Enter);
+                        await CheckPlatoonControls(active,player==Side.Blue && (setup==0 || map.IsWinter && !map.WinterExercise)
+                            ? "Übung-Zugmenü-"+label : null);
+                        CheckPlatoonHalt(active);
                         Press(Key.Q);
                         Press(Key.V);
                         bool Held(Side army)
                         {
                             var current=original.Observe(army);
-                            // Q selects every complete platoon, including in free practice.
-                            if (current.Platoons.Length>0)
-                                return current.Platoons.All(g=>g.Order?.Task==Mission.Hold);
-                            return current.Own.Any(p=>p.Kind==Kind.Infantry && p.Assignment?.Kind==OrderKind.Hold);
+                            return current.Platoons.Length>0 && current.Platoons.All(g=>g.Order?.Task==Mission.Hold);
                         }
                         Require(!original.Paused && Held(player),"Stellung halten · "+label);
                         active._Process(1);
@@ -716,6 +716,8 @@ public partial class Lobby
                         Require(session.Player==player.Other() && session.Selection.Count==0 &&
                             session.Match==original && original.Tick==Battle.TicksPerSecond,
                             "F3 wechselt die Seite im laufenden Spiel · "+label);
+                        await CheckPlatoonControls(active);
+                        CheckPlatoonHalt(active);
                         Press(Key.Q);
                         Press(Key.K);
                         Require(session.View.Own.Any(p=>p.Kind==Kind.Infantry && p.Preference==Posture.Kneel) &&
@@ -1071,7 +1073,7 @@ public partial class Lobby
             else
             {
                 int index = Roster.Construction.ToList().IndexOf(kind);
-                Click(active.SidebarRow(match.View.Platoons.Length).GetCenter());
+                Click(active.BuildingSlot(0).GetCenter());
                 Click(active.CheckBuildMenu(Kind.HQ).Row(index).GetCenter());
                 Click(active.Screen(site));
                 if (kind.Barrier())
@@ -1387,7 +1389,7 @@ public partial class Lobby
             }
             active._Process(1);
         }
-        Click(active.SidebarRow(match.View.Platoons.Length).GetCenter());
+        Click(active.BuildingSlot(0).GetCenter());
         Click(active.CheckBuildMenu(Kind.HQ).Row(0).GetCenter());
         if (capture)
             await Capture($"{map.Name}-Bau");

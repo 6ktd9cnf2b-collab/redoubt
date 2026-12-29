@@ -78,6 +78,7 @@ public sealed partial class Battle
             game.Add(side,Kind.Pioneer,game.ExerciseSite(route[3] with { Y=front.Y-1 }),0);
             game.Add(side,Kind.Field,game.ExerciseSite(new(front.X+(side==Side.Blue ? -10 : 10),front.Y-1),
                 c=>!map.RoughGround.Contains(c)),0);
+            game.FormStartingPlatoon(side);
         }
         return game;
     }

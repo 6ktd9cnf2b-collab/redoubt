@@ -109,13 +109,7 @@ public partial class Main
         Button(InheritButton,$"0   Vorgabe übernehmen   ·   {custom}",enabled:custom>0);
         Button(ReleaseButton,held>troops.Length ? $"J   Zugauftrag fortsetzen   ·   {held}" :
             $"J   {Caption(release)}   ·   {held} von {troops.Length}",enabled:held>0);
-        if (Location.IsWinter)
-        {
-            Text("Am Pass führst du eine feste Einsatzgruppe. Einzelbefehle gehen vor.",o.X+30,o.Y+480,15,Brass);
-            Text(CanSwitch ? "Mit F3 wechselst du nach dem Schließen zur anderen Seite." :
-                Stage?.Task(Player) ?? Location.Unit(Player),o.X+30,o.Y+515,14,Muted);
-            return;
-        }
+        Text(PlatoonHint,o.X+30,o.Y+480,15,Brass);
         Text("Einzelbefehle gehen vor. Zugaufträge gelten auf jeder F2-Stufe.",o.X+30,o.Y+515,14,Muted);
     }
 

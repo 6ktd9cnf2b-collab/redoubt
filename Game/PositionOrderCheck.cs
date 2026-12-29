@@ -336,6 +336,7 @@ public partial class Lobby
         if (capture && active.Location.IsVillage && args.Contains("--befehlsfilm") &&
             args.FirstOrDefault(a=>a.StartsWith("--aufnahme=")) is string path)
             await RecordPositionOrders(active,path.Split('=',2)[1]+"/Befehlsfilm");
+        DisbandStartingPlatoon(active);
         Press(Key.Q);
         Click(InfantryOrder(active,OrderKind.Capture));
         Check(Group().Length==3 && Group().All(p=>p.Assignment?.Kind==OrderKind.Capture) &&

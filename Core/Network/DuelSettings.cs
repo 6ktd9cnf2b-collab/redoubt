@@ -15,10 +15,14 @@ public sealed record DuelSettings(int Location,DuelMode Mode,Side Host)
     public MatchOptions Options { get; init; }
     internal const int Length=7;
     internal const byte Version=23;
-    // Only the Nimy opening changed. Reject a peer without starting
-    // platoons before consent, keeping the other seven sites compatible.
-    private const byte NimyVersion=24;
-    private byte OfferVersion => Practice.Maps[Location].IsNimy ? NimyVersion : Version;
+    // Reject peers with a different opening before consent. Verdun and
+    // Nimy already use their respective starting formations.
+    private byte OfferVersion => Practice.Maps[Location] switch
+    {
+        { IsVerdun:true } => Version,
+        { IsNimy:true } => 24,
+        _ => 25
+    };
     private static readonly ImmutableArray<DuelMode> headquarters=[DuelMode.Headquarters];
     private static readonly ImmutableArray<DuelMode> sections=[DuelMode.Headquarters,DuelMode.Trenches,DuelMode.Front];
     private static readonly ImmutableArray<DuelMode> winter=[DuelMode.PassAttack,DuelMode.Supply,DuelMode.Withdrawal];
@@ -99,6 +103,7 @@ public sealed partial class Battle
         if (settings.Mode==DuelMode.Front) battle.front=new();
         // Both machines simulate the same column. Only the HUD changes sides.
         if (mission!=null) battle.BeginCampaign(mission,Side.Blue,duel:true);
+        foreach (var side in Enum.GetValues<Side>()) battle.FormStartingPlatoon(side);
         return battle.Configure(settings.Options);
     }
 }

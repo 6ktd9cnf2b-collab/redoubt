@@ -29,22 +29,26 @@ public partial class Lobby
                 await Frame();
                 var session=active.Current;
                 var battle=session.Match;
-                Require(battle.Paused && active.Location==map && !active.Practice && active.Stage==mission &&
+                Require(battle.Paused && session.Player==side && active.Location==map && !active.Practice && active.Stage==mission &&
                     battle.Campaign?.Mission==mission && (session.View.Front!=null)==front &&
                     battle.Rules.Computer==(mission?.Opponent ?? true),map.Name+" · Spielart");
                 Press(Key.Enter);
+                await CheckPlatoonControls(active);
+                CheckPlatoonHalt(active);
                 for (int i=0;i<20;i++) active._Process(Session.StepSeconds);
                 Require(battle.Tick>=16 && !session.SwitchSide(),map.Name+" · Spiel läuft");
                 Require(active.CanRepeatBattle==(mission==null),"Gleiche Lage nur im freien Einzelgefecht");
                 active.CheckOrderLayout();
-                GD.Print($"GEFECHT {map.Name} {mission?.Name ?? GameType(SelectedMode)} KI={battle.Rules.Computer}");
+                GD.Print($"GEFECHT {map.Name} {session.Player} {mission?.Name ?? GameType(SelectedMode)} KI={battle.Rules.Computer}");
                 Return();
                 await Frame();
             }
 
-            SetMode(0);
+            foreach (var player in Enum.GetValues<Side>())
             foreach (var e in FieldExercises.All)
             {
+                SetMode(0);
+                SetSide(player);
                 ShowPage(Page.Battle);
                 Pick(e.Site.Name);
                 if (!e.Site.IsWinter)
@@ -67,8 +71,10 @@ public partial class Lobby
                     MatchRules==default && !trenches && !moving,"Brückenherrschaft · freie Auswahl");
                 await Play(Nimy.Map,false);
             }
+            foreach (var player in Enum.GetValues<Side>())
             foreach (var m in CampaignMission.All.Concat(CampaignMission.Winter).Concat(CampaignMission.NimyChapters))
             {
+                SetSide(player);
                 campaignSet=SetOf(m);
                 SetMode(4);
                 missionIndex=m.Index;
@@ -109,6 +115,11 @@ public partial class Lobby
                 Require(active.Location.IsVerdun && active.Current.Player==side && active.Current.View.Control.Length==7 &&
                     active.Current.View.Options==rules,"Verdun mit freien Regeln");
                 Press(Key.Enter);
+                await CheckPlatoonControls(active);
+                CheckPlatoonHalt(active);
+                Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
+                Click(active.ManagementEntry(Main.Management.Tactic).GetCenter());
+                Press(Key.Escape);
                 for (int i=0;i<8;i++) active._Process(Session.StepSeconds);
                 Require(active.Current.View.Tick>0 && active.Current.View.VerdunStatus?.Reserves==Battle.InitialReserves,"Verdun läuft");
                 GetWindow().Size=new(1024,640);
@@ -132,6 +143,9 @@ public partial class Lobby
                 Require(loaded.Current.Match.Paused && loaded.Current.Match.Tick==recorded.Tick &&
                     loaded.Current.Player==side && loaded.Current.Selection.SetEquals(ids) && loaded.Current.View.Options==rules,
                     "Geladene Schlacht bleibt pausiert");
+                Require(recorded.Platoons[0].Tactic==MarchTactic.Objective &&
+                    loaded.Current.View.Platoons.Select(g=>g.Tactic).SequenceEqual(recorded.Platoons.Select(g=>g.Tactic)),
+                    "Verdun · Marschtaktiken nach dem Laden");
                 Press(Key.Enter);
                 loaded._Process(Session.StepSeconds);
                 Require(loaded.Current.Match.Tick==recorded.Tick+1,"Genau ein Schritt nach Freigabe");

@@ -77,6 +77,7 @@ public sealed partial class Battle
     {
         var map=terrain ?? Somme.SerreHollow;
         var match=new Battle(map,seed,BattleRules.FreePractice,map.Starts.Where(s=>s.Kind is Kind.HQ or Kind.Infantry));
+        foreach (var side in Enum.GetValues<Side>()) match.FormStartingPlatoon(side);
         match.Add(runner,Kind.Medic,map.RunnerStart,0);
         match.Add(runner.Other(),Kind.Medic,map.Post,0);
         return match;

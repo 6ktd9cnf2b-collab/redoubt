@@ -141,13 +141,20 @@ Frühere Ausgaben mit nur zwei Orten verwerfen die zusätzlichen Angebote.
 | 6 Verdun | 6 Zermürbung |
 | 7 Die Brücken von Nimy | 7 Brückenherrschaft, 8 Der erste Kontakt, 9 Über den Kanal, 10 Der Rückzug nach Mons |
 
-In Nimy beginnen beide Seiten mit drei Zügen. Ältere Ausgaben starten
-mit ungebundener Infanterie und würden bereits beim ersten Schritt eine
-andere Prüfsumme berechnen. Deshalb trägt nur das Angebot für Ort 7
-die Version 24. Eine unpassende Aufstellung wird vor der Zustimmung
-abgelehnt. Die Verbindungsaufnahme und die Angebote für die übrigen
-sieben Orte bleiben bei Version 23. Zugbefehle einschließlich der
-Marschtaktiken verwenden dasselbe Format wie an der Somme.
+Die Verbindungsaufnahme bleibt bei Version 23. Das Angebot enthält die
+zur Aufstellung passende Version. Weichen die Startzüge voneinander ab,
+lehnen die Rechner die Partie vor der Zustimmung ab. Beide Teilnehmer
+brauchen für die Somme und den Uschok-Pass die aktualisierte Ausgabe.
+
+| Orte | Angebotsversion | Startaufstellung je Seite |
+| --- | ---: | --- |
+| 0 bis 4, Somme | 25 | Ein Zug aus den drei Kampftrupps |
+| 5, Uschok-Pass | 25 | Ein Zug, die Missionsspezialisten bleiben separat |
+| 6, Verdun | 23 | Vier Züge |
+| 7, Nimy | 24 | Drei Züge und freie Pioniere |
+
+Die Kennungen und die Befehlsformate einschließlich der vier
+Marschtaktiken bleiben auf allen Karten gleich.
 
 In Nimy bleiben die Kampagnensterne unverändert.
 Für die drei Missionen berechnen beide Rechner denselben Verlauf aus

@@ -191,6 +191,16 @@ public sealed partial class Battle
     private int FreeNumber(Side side) => Enumerable.Range(1,Platoon.PerSide)
         .First(n=>!platoons[(int)side].ContainsKey(n));
 
+    // Apply only to a playable side at deployment. Keep authored formations,
+    // support teams and the marked winter column in their assigned roles.
+    internal void FormStartingPlatoon(Side side)
+    {
+        if (platoons[(int)side].Count!=0) return;
+        var ids=pieces.Values.Where(p=>p.Side==side && p.Kind.PlatoonOnly() && !p.Carrier && !p.Exhausted)
+            .Select(p=>p.Id).ToArray();
+        if (ids.Length>0 && Enlist(side,ids) is string error) throw new InvalidOperationException(error);
+    }
+
     private static Piece Attach(Piece unit, int? number)
     {
         if (unit.Assignment is PlatoonAttack or PlatoonPause) unit=EndManoeuvre(unit);

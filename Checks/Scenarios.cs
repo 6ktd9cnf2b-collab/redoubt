@@ -114,6 +114,10 @@ internal static class Scenarios
                 }).ToArray();
             }
             Require(session.CanRepeatBattle,"Einzelgefecht wiederholbar");
+            if (!map.IsVerdun)
+                Require(session.View.Platoons is [{ Number:1,Tactic:MarchTactic.Flexible }] &&
+                    session.View.Members(1).Select(p=>p.Kind).Order().SequenceEqual(
+                        new[]{Kind.Infantry,Kind.Sniper,Kind.Flame}.Order()),"Erster Zug · "+map.Name);
             var expected=Play();
             Require(session.BeginPlan(),"Neustart während der Planung");
             session.Order(session.Selection,OrderKind.Capture,0);

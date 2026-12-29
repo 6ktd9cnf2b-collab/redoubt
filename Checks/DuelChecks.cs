@@ -17,7 +17,7 @@ internal static class DuelChecks
     internal static void Run()
     {
         var settings=new DuelSettings(1,DuelMode.Front,Side.Gold);
-        Require(settings.Encode().SequenceEqual(new byte[]{23,1,2,1,0,0,0}),"Format der Einladung");
+        Require(settings.Encode().SequenceEqual(new byte[]{25,1,2,1,0,0,0}),"Format der Einladung");
         Reject(()=>DuelSettings.Decode([22,1,2,1,0,0,0]));
         Reject(()=>DuelSettings.Decode([3,1,2,1]));
         Reject(()=>DuelSettings.Decode([4,1,2,1,4,3,2,1]));
@@ -76,7 +76,7 @@ internal static class DuelChecks
             a.Complete(gold[2..]);
             b.Complete(blue[2..]);
             if (attack && tick==4) Require(Rear().Assignment?.ReferenceId==enemy,"Zugangriff im Duell");
-            if (!attack) Require(a.Session.View.Platoons.Single().Order==null,"Unbefohlener Zugangriff im Duell");
+            if (!attack) Require(Battle.SelectedPlatoon(a.Session.View,team.ToHashSet()) is { Order:null },"Unbefohlener Zugangriff im Duell");
             if (withMedic)
             {
                 var medic=a.Session.View.Own.Single(p=>p.Id==team[2]);
@@ -97,15 +97,15 @@ internal static class DuelChecks
         Reject(()=>new DuelSettings(256,DuelMode.Headquarters,Side.Blue).Encode());
         Reject(()=>DuelSettings.Decode([DuelSettings.Version,6,0,0,0,0,0]));
         Reject(()=>DuelSettings.Decode([8,0,0,0,1,1,7]));
-        Require(DuelSettings.Decode([DuelSettings.Version,0,0,0,4,3,7]).Options==new MatchOptions(Intensity.Extreme,Intensity.High,true,true,true),
+        Require(DuelSettings.Decode([25,0,0,0,4,3,7]).Options==new MatchOptions(Intensity.Extreme,Intensity.High,true,true,true),
             "Extremer Beschuss und intensives Wetter");
-        Require(DuelSettings.Decode([DuelSettings.Version,0,0,0,5,1,7]).Options.Artillery==Intensity.Drumfire,"Trommelfeuer");
+        Require(DuelSettings.Decode([25,0,0,0,5,1,7]).Options.Artillery==Intensity.Drumfire,"Trommelfeuer");
         Reject(()=>DuelSettings.Decode([19,0,0,0,4,1,7]));
         Reject(()=>DuelSettings.Decode([20,0,0,0,4,1,7]));
         Reject(()=>DuelSettings.Decode([21,0,0,0,4,1,7]));
-        Reject(()=>DuelSettings.Decode([DuelSettings.Version,0,0,0,6,1,7]));
-        Reject(()=>DuelSettings.Decode([DuelSettings.Version,0,0,0,1,4,7]));
-        Reject(()=>DuelSettings.Decode([DuelSettings.Version,0,0,0,1,1,8]));
+        Reject(()=>DuelSettings.Decode([25,0,0,0,6,1,7]));
+        Reject(()=>DuelSettings.Decode([25,0,0,0,1,4,7]));
+        Reject(()=>DuelSettings.Decode([25,0,0,0,1,1,8]));
         Reject(()=>DuelSettings.Decode([4,1,2,1]));
         for (int i=0;i<sites.Length;i++)
         foreach (var mode in Enum.GetValues<DuelMode>())
@@ -121,7 +121,7 @@ internal static class DuelChecks
             foreach (var host in Enum.GetValues<Side>())
             {
                 var offer=new DuelSettings(i,mode,host);
-                byte[] bytes=[i==7 ? (byte)24 : DuelSettings.Version,(byte)i,(byte)mode,(byte)host,0,0,0];
+                byte[] bytes=[i switch { 6=>23, 7=>24, _=>(byte)25 },(byte)i,(byte)mode,(byte)host,0,0,0];
                 if (!valid)
                 {
                     Reject(()=>offer.Encode());
@@ -129,7 +129,8 @@ internal static class DuelChecks
                     continue;
                 }
                 Require(offer.Encode().SequenceEqual(bytes) && DuelSettings.Decode(bytes)==offer,"Angebot "+offer);
-                Reject(()=>DuelSettings.Decode([i==7 ? (byte)23 : (byte)24,..bytes[1..]]));
+                foreach (byte incompatible in new byte[]{23,24,25}.Where(v=>v!=bytes[0]))
+                    Reject(()=>DuelSettings.Decode([incompatible,..bytes[1..]]));
                 var expected=mode is DuelMode.Trenches or DuelMode.Front ?
                     i==4 ? Somme.SerreSections : Somme.TrenchMaps[i] : sites[i];
                 Require(offer.Map==expected,"Gelände "+offer);
@@ -295,6 +296,10 @@ internal static class DuelChecks
         var mission=run.Mission;
         Require(mission==settings.Mission && mission==CampaignMission.Winter[(int)settings.Mode-3] &&
             !left.Match.Rules.Computer && !left.Match.Rules.Score && !left.SwitchSide(),"Winterregeln");
+        foreach (var session in new[]{left,right})
+            Require(session.View.Platoons is [{ Number:1,Tactic:MarchTactic.Flexible }] &&
+                session.View.Own.All(p=>p.PlatoonNumber==(p.Kind==Kind.Infantry && !run.ConvoyIds.Contains(p.Id) ? 1 : (int?)null)),
+                "Winterduell · Sicherung und Kolonne");
         // Exercise both outcomes. With the defenders drawn away, route the
         // Austrian column using only commands available to a network player.
         bool advance=settings.Host==Side.Blue;
@@ -337,8 +342,8 @@ internal static class DuelChecks
         var first=DuelCommitment.Seed(offer,Side.Blue,blue);
         var second=DuelCommitment.Seed(offer,Side.Gold,gold);
         var game=DuelCommitment.Start(offer,Side.Blue,blue,gold,second);
-        Require(Convert.ToHexString(first)=="9F80E6F946F85F4A3F13F9DDB06126F3CE8A014C969C689FF15510080C020A45" &&
-            Convert.ToHexString(game)=="0E7C835FDEF5033571FB6F0F5136120BEA92A384B7AECDE48B14920A2339AA88" &&
+        Require(Convert.ToHexString(first)=="DB9B3C1C867722BCD351803C4E7274B007BA8E6A2FECBF29994C14904EFA516F" &&
+            Convert.ToHexString(game)=="A20DAD7C8777CB579A1B57EF01D0EE13490ED9ED1908140FBC39919049A38131" &&
             game.SequenceEqual(DuelCommitment.Start(offer,Side.Gold,gold,blue,first)),"Gemeinsamer Start");
         Reject(()=>DuelCommitment.Start(offer,Side.Blue,blue,blue,first));
         Reject(()=>DuelCommitment.Start(offer,Side.Gold,gold,gold,first));
@@ -349,7 +354,7 @@ internal static class DuelChecks
         var salt=blue[..16];
         var idle=DuelFrame.Encode(1,0,[])[2..];
         var digest=DuelCommitment.Step(game,Side.Gold,salt,idle);
-        Require(Convert.ToHexString(digest)=="3629E6BFB232B3EC4DBF94BD2D2E38457E85BFCA8372F9F23EC2D225508B19E9",
+        Require(Convert.ToHexString(digest)=="50EF3B7EAC143700B5BE624CE5A6A40FB06024C5B17C8517C0D4596E432D4522",
             "Verbindlicher Leerlauf");
         DuelCommitment.Verify(game,Side.Gold,salt,idle,digest);
         Reject(()=>DuelCommitment.Verify(game,Side.Blue,salt,idle,digest));
@@ -525,6 +530,7 @@ internal static class DuelChecks
             var game=duel.Session.Match;
             foreach (var side in Enum.GetValues<Side>())
             {
+                Require(game.Disband(side,1)==null,"Startzug für drei Prüfzüge auflösen");
                 var view=game.Observe(side);
                 var cells=view.Board.Cells().Where(c=>view.Board.Open(c) && !view.Own.Any(p=>p.Cell==c))
                     .OrderBy(c=>c.Distance(view.Map.Base(side))).Take(12).ToArray();
@@ -588,6 +594,9 @@ internal static class DuelChecks
         var map=settings.Map;
         var left=blue.Session;
         var right=gold.Session;
+        foreach (var session in new[]{left,right})
+            Require(session.View.Platoons is [{ Number:1,Tactic:MarchTactic.Flexible }] &&
+                session.View.Members(1).Count()==3,"Startzug im Duell");
         var site=Battle.AirfieldNearHQ(left.View)!.Value;
         var school=map.Board.Cells().First(c=>Battle.PlacementError(right.View,Kind.Barracks,c)==null);
         for (int tick=0;tick<240;tick++)
@@ -621,27 +630,27 @@ internal static class DuelChecks
             gold.Complete(a[2..]);
             Require(left.Match.Checksum()==right.Match.Checksum(),"Unterschiedliche Simulation");
         }
-        Require(left.Match.Tick==240 && right.View.Platoons.Any(),"Ausbildung im Gleichschritt");
+        Require(left.Match.Tick==240 && right.View.Members(2).Any(),"Ausbildung im Gleichschritt");
         // The same reference states must hold across OS, language and CPU.
         ulong[][] reference=[
-            [0x20E79FFD9DDB78E5,0x678549DF7678152E,0xC61A723FD32445F1],
-            [0x6E02989BFDCB8E9C,0xCDB7E10A5B85910F,0x96360E7035197802],
-            [0x96E1D780BE8E5C7B], [0x87A2DC1E1962939E],
-            [0x0031A344AFDF480F,0xD2B74611AB6AB30D,0x83356F025EDF98E9]
+            [0xCB27EEE63AB1E9CC,0xC640B278CDBAAA19,0x60EDDC0F54A27FE7],
+            [0xC7B517E8A725600C,0x19DC758A88FE5CB5,0x624AD0FD6F6EE447],
+            [0x11B56A5EF5EB7A70], [0x402936DEF226C10D],
+            [0xD8F926FC43846AFA,0x7B569E689598BF0C,0xD2399BB5AB0A37AB]
         ];
         Console.WriteLine($"1 gegen 1 · {map.Name} {settings.Mode} · {left.Match.Checksum():X16}");
         Require(left.Match.Checksum()==reference[settings.Location][(int)settings.Mode],"Referenzzustand im Duell");
         if (map==Somme.Pozieres)
         {
-            var members=right.View.Members(1).ToArray();
+            var members=right.View.Members(2).ToArray();
             Require(members.Length>1 && members.All(p=>p.Withdrawing),"Zug nach dem Gesamtrückzug");
             right.Select(members.Select(p=>p.Id),false);
             right.Command(new(46,16));
             byte[] a=blue.Seal(), b=gold.Seal();
             blue.Complete(b[2..]);
             gold.Complete(a[2..]);
-            Require(right.View.Members(1).All(p=>!p.Withdrawing) &&
-                left.Match.Observe(Side.Gold).Members(1).SequenceEqual(right.View.Members(1)) &&
+            Require(right.View.Members(2).All(p=>!p.Withdrawing) &&
+                left.Match.Observe(Side.Gold).Members(2).SequenceEqual(right.View.Members(2)) &&
                 left.Match.Checksum()==right.Match.Checksum(),"Abmarsch nach Rückzug im Duell");
         }
     }

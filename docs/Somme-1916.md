@@ -25,6 +25,19 @@ Die [Höhenprofile der beiden Gefechtskarten](Hoehenprofile.md) verknüpfen die
 historischen Befunde mit heutigen Messwerten des IGN. Sie zeigen auch,
 wo die Darstellung der Schlucht und des Rückens auf Annahmen beruht.
 
+## Zugführung auf allen Karten · 29. Dezember 2026
+
+Auf Wunsch des Auftraggebers bilden die vorhandenen Kampftrupps ab
+Spielbeginn einen Zug, wenn noch keine Züge aufgestellt sind. Damit
+funktioniert **Z + 1** sofort. Missionsspezialisten bleiben frei.
+Stärke, Bewaffnung und Startplätze ändern sich dadurch nicht. Die drei
+Züge der Serre-Mission bleiben bestehen. Die [Bedienung](Spielhandbuch.md#einen-zug-führen-lassen)
+gilt auch am Uschok-Pass, bei Nimy und vor Verdun.
+
+In Longueval müssen die Starttrupps selbst durch A und B gehen. Beim
+gemeinsamen Einnahmebefehl rücken deshalb alle drei ins Ziel. Ein
+einzelner Posten genügt weiterhin, um eine gewöhnliche Zone zu sichern.
+
 ## Beaumont-Hamel · 1. Juli 1916, Vormittag
 
 **Einstieg**

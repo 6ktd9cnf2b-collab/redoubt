@@ -59,6 +59,7 @@ public sealed partial class Battle
         match.AddRollingBattery(attacker);
         foreach (var cell in map.Zones[1].Section.Skip(2).Take(3))
             Add(attacker.Other(),Kind.Infantry,cell);
+        match.FormStartingPlatoon(attacker.Other());
         Add(attacker.Other(),Kind.Nest,Place(-1,0));
         match.OrganizeGuns();
         match.UpdateControl();

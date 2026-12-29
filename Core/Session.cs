@@ -5,11 +5,15 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
     // Only regular single-player battles can be reconstructed from their
     // map, rules and seed. Lessons and custom deployments own their setup.
     public Session(Scenario map,int seed,Side player,Difficulty difficulty,MatchOptions options,bool moving=false)
-        : this(()=>CreateBattle(map,seed,options,moving),player,difficulty) => CanRepeatBattle=true;
+        : this(()=>CreateBattle(map,seed,player,options,moving),player,difficulty) => CanRepeatBattle=true;
 
     public bool CanRepeatBattle { get; }
-    private static Battle CreateBattle(Scenario map,int seed,MatchOptions options,bool moving) =>
-        (moving ? Battle.FrontMatch(map,seed) : new Battle(map,seed)).Configure(options);
+    private static Battle CreateBattle(Scenario map,int seed,Side side,MatchOptions options,bool moving)
+    {
+        var battle=moving ? Battle.FrontMatch(map,seed) : new Battle(map,seed);
+        battle.FormStartingPlatoon(side);
+        return battle.Configure(options);
+    }
 
     public Session(Lesson lesson) : this(lesson.Create,lesson.Start.Side,lesson.Start.Opponent ?? Difficulty.Normal)
     {
@@ -61,7 +65,7 @@ public sealed partial class Session(Func<Battle> create, Side player, Difficulty
         if (seed!=null && !CanRepeatBattle) throw new InvalidOperationException("Vorgegebene Aufstellung");
         var previous = Match;
         var next=CanRepeatBattle ?
-            CreateBattle(previous.Map,seed ?? previous.Seed,previous.Options,View.Front!=null) : create();
+            CreateBattle(previous.Map,seed ?? previous.Seed,initialSide,previous.Options,View.Front!=null) : create();
         Planning=false;
         drafts.Clear();
         followups.Clear();

@@ -33,11 +33,9 @@ public partial class Lobby
             }
             var sites=Enumerable.Range(0,Practice.Maps.Count);
             if (OS.GetCmdlineUserArgs().Contains("--nimy")) sites=sites.Where(i=>Practice.Maps[i].IsNimy);
-            static bool[] Roles(int index) => Practice.Maps[index] is { IsWinter:true } or { IsVerdun:true } or { IsNimy:true }
-                ? [true,false] : [index%2==0];
             foreach (int site in sites)
             foreach (var matchMode in DuelSettings.Modes(site))
-            foreach (bool hosting in Roles(site))
+            foreach (bool hosting in new[]{true,false})
             {
                 var expected=new DuelSettings(site,matchMode,site==4 ? Side.Gold : Side.Blue)
                 {
@@ -99,9 +97,9 @@ public partial class Lobby
                     Require(active.Current.View.BridgeBattle==(matchMode==DuelMode.Bridges) &&
                         !active.CanRepeatBattle && !active.Practice,"Nimy · Spielart im Duell");
                     active.CheckNimyField();
-                    PickNimyPlatoon(active);
-                    Click(active.ManagementEntry(Main.Management.Tactic).GetCenter());
                 }
+                int number=PickStartingPlatoon(active);
+                Click(active.ManagementEntry(Main.Management.Tactic).GetCenter());
                 if (active.Stage?.Exit!=null && hosting) Click(active.ColumnButton(false).GetCenter());
                 else Press(Key.Q);
                 active.CheckStripSelection();
@@ -130,9 +128,9 @@ public partial class Lobby
                     if (tick==3) { Press(Key.Escape); Press(Key.F1); }
                     if (tick==5) { Press(Key.Escape); Press(Key.Space); }
                     if (tick==7) Press(Key.Escape);
-                    if (nimy && tick is 9 or 12 or 15)
+                    if (tick is 9 or 12 or 15)
                     {
-                        PickByNumber(Key.Key3);
+                        PickByNumber((Key)((int)Key.Key0+number));
                         Click(active.ListButton(Main.OrderMenu.Platoon).GetCenter());
                         Click(active.ManagementEntry(Main.Management.Tactic).GetCenter());
                     }
@@ -141,17 +139,17 @@ public partial class Lobby
                         active.Current.Match.Tick==tick,"Schritt "+tick);
                     Require(!active.Current.Match.Paused && active.Current.View.Supply==
                         opponent.Session.Match.Observe(active.Player).Supply,"Gleichschritt");
+                    var local=active.Current.View;
+                    var peer=opponent.Session.Match.Observe(active.Player);
+                    var expectedTactic=tick switch
+                    {
+                        <9=>MarchTactic.Objective, <12=>MarchTactic.Bounding,
+                        <15=>MarchTactic.Closed, _=>MarchTactic.Flexible
+                    };
+                    Require(local.Platoons[number-1].Tactic==expectedTactic && peer.Platoons[number-1].Tactic==expectedTactic,
+                        $"Taktik über das Netzwerk · {matchMode} · {expectedTactic}");
                     if (nimy)
                     {
-                        var local=active.Current.View;
-                        var peer=opponent.Session.Match.Observe(active.Player);
-                        var expectedTactic=tick switch
-                        {
-                            <9=>MarchTactic.Objective, <12=>MarchTactic.Bounding,
-                            <15=>MarchTactic.Closed, _=>MarchTactic.Flexible
-                        };
-                        Require(local.Platoons[2].Tactic==expectedTactic && peer.Platoons[2].Tactic==expectedTactic,
-                            "Nimy · Taktik über das Netzwerk · "+expectedTactic);
                         Require(local.Bridges.SequenceEqual(peer.Bridges) && local.Score==peer.Score &&
                             local.Control.SequenceEqual(peer.Control),"Nimy · gemeinsamer Kanalzustand");
                         if (tick==4)
@@ -162,10 +160,13 @@ public partial class Lobby
                         }
                     }
                     if (tick==1)
-                        Require(active.Current.View.Own.Any(p=>p.Assignment is {Kind:OrderKind.Capture} order &&
-                            (!nimy && matchMode is not (DuelMode.Trenches or DuelMode.Verdun) || order.ReferenceId==2)) ||
-                            (nimy || matchMode==DuelMode.Verdun) && active.Current.View.Platoons.Any(g=>g.Order is {Task:Mission.Capture,Zone:2}),
-                            $"Einnahmeauftrag {matchMode} · "+string.Join(",",active.Current.View.Platoons.Select(g=>g.Order?.Task)));
+                    {
+                        bool direct=nimy || matchMode is DuelMode.Trenches or DuelMode.Verdun;
+                        Require(local.Own.Any(p=>p.Assignment is {Kind:OrderKind.Capture} order &&
+                            (!direct || order.ReferenceId==2)) ||
+                            local.Platoons.Any(g=>g.Order is {Task:Mission.Capture} job && (!direct || job.Zone==2)),
+                            $"Einnahmeauftrag {matchMode} · "+string.Join(",",local.Platoons.Select(g=>g.Order?.Task)));
+                    }
                 }
                 other.Dispose();
                 await Until(()=>active.Current.Match.Paused,"Verbindungsabbruch");

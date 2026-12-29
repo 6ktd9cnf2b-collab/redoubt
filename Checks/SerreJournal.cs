@@ -16,7 +16,8 @@ internal static class JournalChecks
         void Send()
         {
             if (command==null || session.View.Platoons.Length==0) return;
-            session.Order(session.View.Members(1).Select(p=>p.Id),command.Value,zone:1);
+            var own=session.View.Own.Where(p=>run.Member(p.Id) is { Relief:false }).Select(p=>p.Id).ToArray();
+            if (own.Length>0) session.Order(own,command.Value,zone:1);
         }
         Send();
         while (!session.Ended && game.Tick<=run.Limit*Battle.TicksPerSecond)
@@ -44,10 +45,13 @@ internal static class JournalChecks
         {
             var game=Battle.JournalBattle(mixed,player:side);
             var team=game.Journal!;
-            Require(team.Ids.Keys.Order().SequenceEqual([20,21,22]),"Ablösung vor dem Folgeeinsatz");
+            Require(team.Ids.Keys.Order().SequenceEqual([20,21,22]) &&
+                game.Observe(side).Members(1).Select(p=>p.Id).ToHashSet().SetEquals(team.Ids.Values),
+                "Ablösung als erster Zug vor dem Folgeeinsatz");
             for (int tick=0;tick<JournalRun.JoinAt;tick++) game.Advance();
             Require(team.Ids.Keys.Order().SequenceEqual([4,5,6,7,8,20,21,22]) &&
-                team.Team.Single(p=>p.Number==4).Health==70,"Auch T04 und T05 kehren verwundet zurück");
+                team.Team.Single(p=>p.Number==4).Health==70 && game.Observe(side).Members(2).Count()==5,
+                "T04 und T05 kehren verwundet im zweiten Zug zurück");
         }
         foreach (var side in Enum.GetValues<Side>())
         foreach (int fit in new[]{5,6})

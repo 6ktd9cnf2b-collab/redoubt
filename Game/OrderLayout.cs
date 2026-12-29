@@ -178,10 +178,8 @@ public partial class Main
         if (current.Units.Length==0)
         {
             string hint=Location.IsNimy && session.Selection.Count==0 ? "Z + Ziffer wählt einen Zug   ·   F8 öffnet die Brückenleiste" :
-                Location.IsNimy && SelectedBuilding is {Kind:Kind.HQ} ? "Gefechtsstand   ·   Keine Verstärkungen am Kanal" :
-                Location.IsWinter && session.Selection.Count==0 ? "Einheiten auf der Karte oder links wählen" :
-                Location.IsWinter && SelectedBuilding is {Kind:Kind.HQ} ? "HQ   ·   Feste Einsatzgruppe am Uschok-Pass" :
-                session.Selection.Count==0 ? "Trupps, Züge oder Batterien wählen" :
+                session.Selection.Count==0 ? view.Platoons.Length>0 ? PlatoonHint : "Trupps oder Batterien wählen" :
+                SelectedBuilding is {Kind:Kind.HQ} && Location.FixedRoster ? "HQ   ·   "+Location.FixedRosterReason :
                 SelectedBuilding is {Kind:Kind.HQ} ? BuildingMenu==null ? "HQ   ·   Zum Bauen das HQ erneut auswählen" :
                     "HQ   ·   Baukarte wählen und auf der Karte platzieren" :
                 "Keine taktischen Befehle für diese Auswahl";
