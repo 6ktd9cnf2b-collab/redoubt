@@ -192,6 +192,94 @@ acht Partien zusammen. Beide Änderungen am Training wirken gemeinsam.
 Die [Abnahme](Abnahme.md#rollenziele-und-zusätzliche-trainingslagen)
 enthält die Ergebnisse und die Prüfung der Zwischenstände.
 
+## Drei korrigierte Gewichte für eigene Trupps auf Stufe 4
+
+**Der kleine Prüfkandidat bleibt lokal.** Die Korrektur behebt einen
+Großteil der [späten Zielwechsel](Abnahme.md#späte-zielwechsel-beim-kleinen-netz-auf-stufe-4).
+Gegenüber der klassischen Planung gibt es auf Gold noch zu viel Leerlauf.
+Die [Freigabe](KI-Studie.md#zählweise-und-freigabe) verlangt für jede Karte
+und Seite höchstens den klassischen Wert. Die Gegnernetze und die
+[Eröffnungen](../Core/Opening.cs) blieben unverändert.
+
+### Änderung am Modell
+
+Ausgangspunkt war Block 313 des gemischten Laufs für `delegated/tactical`
+(`b064df8565`). In 72 Grabengefechten mit sechs Validierungsstarts ab
+930016 zählte die [Simulation](../Checks/SelfPlay.cs) 2.728 vermeidbare
+Wechsel. Bei 83,4 % dieser Entscheidungen schlug der klassische Planer
+das bisherige Ziel vor. Für die Auswahl dienten außerdem zwölf
+Validierungsstarts ab 931016 mit beiden Siegarten und die Übungen
+11024–11027. Mehrere Varianten mit weniger Wechseln verfehlten den
+Infanteriemassenangriff auf Gold.
+
+Die drei Änderungen betreffen das zweite Neuron der verdeckten Schicht
+(`Hidden[1]`, Spalten ab null). Sein Gewicht für die Auswahl ist negativ
+(−1,464). Die niedrigeren Eingangswerte für die bisherige Zone und den
+klassischen Vorschlag erhöhen deren Bewertung. Der Zuschlag für
+`inside` schwächt die Bindung an eine bereits erreichte Zone wieder ab.
+
+| Merkmal | Spalte | Vorher | Änderung | Nachher |
+| --- | ---: | ---: | ---: | ---: |
+| `inside` | 17 | 0,085074 | +0,75 | 0,835074 |
+| `same_zone` | 18 | 0,028780 | −1,00 | −0,971220 |
+| `reference` | 21 | −0,019381 | −0,75 | −0,769381 |
+
+Die Tabelle rundet die Gewichte. Zur Reproduktion die Änderungen zu den
+ursprünglichen Werten addieren und einmal auf Float32 runden. Die übrigen
+815 Parameter bleiben gleich. Die Modellkennung aus
+[`weights`](../Training/learn.py) lautet
+`b25472cee5cb4f00cf741d5311fe73a21c526d0a0b6e31a893471212a23c4c2f`.
+
+### Gegenprobe auf 40 weiteren Startwerten
+
+Auf Stand `c1b2130` spielte jede der vier Varianten dieselben 960 Lagen
+je Regelsatz. Die [Paarung](../Training/targets.py) verwendete 940016
+bis 940397 mit Rest 16 oder 17 modulo 20 und die klassische Gegenseite.
+Alle 7.680 Partien endeten regulär. Die feste Spieleröffnung erteilt
+keinen HQ-Angriff. Alle vier Varianten gewannen ihre Partien ausschließlich
+in der Grabenherrschaft. Die Wechselrate zählt vermeidbare Wechsel je
+1.000 freie Truppschritte über beide Siegarten.
+
+| Planung | Siege Standard | Wechselrate | Leerlauf | Siege Zusatzregeln | Wechselrate | Leerlauf |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Klein vorher | 109 | 2,21691 | 10,02 % | 93 | 2,16509 | 10,38 % |
+| Klein korrigiert | 232 | 0,00535 | 11,35 % | 223 | 0,00583 | 11,07 % |
+| Klassisch | 231 | 0,09811 | 13,11 % | 222 | 0,13337 | 12,82 % |
+| Groß | 243 | 0,03317 | 11,87 % | 239 | 0,04396 | 10,69 % |
+
+Die Siegquote des kleinen Netzes stieg um 12,81 bzw. 13,54 Prozentpunkte
+(gepaarte 95-%-Intervalle über ganze Startwerte von 11,25 bis 14,27
+bzw. 11,98 bis 15,21). Gegenüber klassisch ist der zusätzliche Sieg je
+Reihe statistisch nicht gesichert. Gegenüber dem ursprünglichen Netz
+stieg der Leerlauf um 1,33 bzw. 0,69 Prozentpunkte. Gegenüber klassisch
+stieg er auf Gold unter Standardregeln in Beaumont-Hamel um 0,049 und in
+Pozières um 0,045 Prozentpunkte, mit Zusatzregeln in Beaumont-Hamel um
+0,075 Prozentpunkte.
+
+Mit den Eröffnungen aus `c1b2130` gewannen die eigenen Trupps in
+[`--autonomie 20`](../Checks/League.cs) 47 von 240 Partien. Zuvor waren es
+neun, klassisch 48 und mit dem großen Netz 39. Alle Siege gelangen
+gegen Leicht. Die Konsolenausgabe zählt aus Sicht des Computers.
+Im getrennten Gegnervergleich `--spiegel 20` gewann das kleine Gegnernetz
+119 und das große 113 von je 240 Grabengefechten gegen die damalige
+Planung derselben Stufe ohne Modell.
+
+Der korrigierte Stand löste alle 24 bekannten Übungsfälle 10036–10039.
+Im Wettlauf 10036 wechselte Trupp 2 von B nach A auf Blau in Schritt 52
+und auf Gold in Schritt 56. Die Prüfung von ONNX auf CPU und Metal ergab
+bei 32 Eingaben höchstens 0,00000072 absolute Abweichung. Gewichte,
+Prüfexport, Auswertung und Protokolle liegen lokal unter
+`build/ki-gewichte-c1b2130/`. Die folgenden Befehle benötigen das lokale
+Skript `calibrate.py` aus diesem Verzeichnis und den archivierten
+Trainingslauf. Sie erzeugen und prüfen den Kandidaten in einem neuen
+Verzeichnis.
+
+```sh
+lauf=build/ki-gewichte-c1b2130
+python "$lauf/calibrate.py" build/ki-lernziele-833df0f/serie "$lauf/wiederholung"
+dotnet run -c Release --project InferenceChecks -- "$lauf/wiederholung" --metal
+```
+
 ## Spielstärke des Computergegners
 
 Ziel des Auftraggebers sind **mindestens 90 % Siege in jeder einzelnen
