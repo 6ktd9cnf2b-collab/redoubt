@@ -1,6 +1,11 @@
 # Redoubt – Projektvorgaben
 
-Der [Leitfaden für Erweiterungen](docs/Erweiterungen.md) beschreibt den Spielkern, die Priorität von Befehlen, die Kartenvarianten und die zugehörigen Prüfungen.
+## Gezielt mit Serena arbeiten
+
+- Serena-Projekt prüfen, ggf. mit `activate_project` das Repository aktivieren. Symbole und Referenzen suchen, nur relevante Funktionen lesen. Ohne Serena oder Sprachserver `rg -n` mit dem Symbolnamen nutzen.
+- Bei Artillerie mit `Core/Artillery.cs` beginnen, etwa `ShotMark` und seine Referenzen prüfen. Passende Fälle in `Checks/` und nur relevante Zeilen aus Messreihen in `docs/` lesen.
+- Nur passende Memories lesen und am Code prüfen. Projektwissen in `.serena/memories/` pflegen, unter `global/` nur projektübergreifendes, nicht vertrauliches Wissen. Keine Geheimnisse, Rohlogs oder Codekopien. Pflichtregeln im Repository halten.
+- Unveränderte Dateien nur einmal lesen. Kleine Patches und vorhandene Formatter nutzen. Diffs und Logs eingrenzen, alle Pflichtprüfungen und das vollständige Review durchführen. Routinekommentare, Code- und Logwiederholungen vermeiden. Änderungen, Tests und Risiken meist in weniger als 100 Wörtern nennen.
 
 ## Spiel und Technik
 
@@ -24,19 +29,11 @@ Der [Leitfaden für Erweiterungen](docs/Erweiterungen.md) beschreibt den Spielke
 
 ## Historische Recherche und Spielgestaltung
 
-- Recherchiere **jede Schlacht gründlich**, bevor du ihre Karte und Einheiten ausarbeitest. Lege den dargestellten Ort, den Kartenausschnitt und den Zeitraum fest.
-- Rekonstruiere Gelände, Gewässer, Wege, Bebauung, Vegetation und Befestigungen für den gewählten Zeitraum. Nutze historische Karten, Fotografien und andere zeitgenössische Quellen sowie belastbare Fachliteratur. Digitale Höhenmodelle können als Grundlage dienen.
-- Recherchiere die beteiligten Truppen und Verbände, Uniformen, Waffen, Ausrüstung und Fahrzeuge. Prüfe, welche davon am gewählten Ort und zum gewählten Zeitpunkt belegt sind. Übertrage belegte Einsatzweisen in verständliche, abstrahierte Spielmechaniken.
-- Dokumentiere die Quellen je Schlacht. Gib bei konkreten Angaben die Fundstelle an und vermerke widersprüchliche Angaben, Wissenslücken und plausible Rekonstruktionen.
-- Gestalte die Schlacht als Taktikspiel mit verständlichen Regeln und einem lesbaren Spielfeld. Maßvolle künstlerische Freiheit ist zulässig, wenn sie Orientierung, Bedienbarkeit, Spieltempo oder Balance verbessert. Halte wesentliche Abweichungen und ihren spielerischen Zweck bei der Schlacht fest.
+Für jede Schlacht vorab die [Vorgaben zu Recherche und Gestaltung](docs/Schlachten-und-Assets.md#historische-recherche-und-spielgestaltung) anwenden. Quellen, Unsicherheiten und spielerische Abweichungen je Schlacht dokumentieren.
 
 ## Bilder, Assets und Lizenz
 
-- Erstelle und rendere jedes neue Objekt der Spielwelt mit Blender. Lege die reproduzierbaren Blender-Quellen unter `art/` und die für Godot benötigten Modelle und Texturen unter `Game/Workshop/` ab. Prüfe das Ergebnis im Echtzeit-Renderer bei den vorgesehenen Zoomstufen.
-- Gib jedem neuen Gebäude einer Spielseite die gleiche Flagge wie ihrem Hauptquartier. Verwende dafür `Scenario.Ensign(side)` und die gemeinsame Flaggendarstellung. Prüfe beide Seiten auf allen betroffenen Karten in allen Detailstufen und Schadenszuständen. Eine Ruine trägt keine Flagge.
-- Redoubt steht unter der MIT-Lizenz. Erstelle Bilder, Modelle und Texturen vorzugsweise selbst. Rendere Standbilder und Vorschaubilder nach Möglichkeit in Blender vor oder erzeuge sie mit anderen eigenen Mitteln.
-- Übernimm fremde Bilder, Modelle, Texturen, Karten und sonstige Assets nur mit nachweisbaren Rechten, die die vorgesehene Nutzung und Weitergabe der Dateien einschließlich kommerzieller Nutzung sowie geplante Bearbeitungen erlauben. Prüfe auch das Ausgangsmaterial eigener Renderings. Erstelle bei ungeklärten Rechten eine eigenständige Darstellung auf Grundlage nachweisbar nutzbarer Quellen.
-- Dokumentiere bei übernommenen Assets Quelle, Urheberschaft und Lizenz oder Freigabe. Liefere erforderliche Lizenztexte und Namensnennungen mit und kennzeichne, für welche Dateien sie gelten.
+Vor jeder Asset-Arbeit die [Blender-, Flaggen- und Lizenzregeln](docs/Schlachten-und-Assets.md#bilder-assets-und-lizenz) anwenden. Nutzungsrechte einschließlich Bearbeitung und kommerzieller Weitergabe prüfen und belegen.
 
 ## Offene Fragen
 
@@ -45,7 +42,7 @@ Der [Leitfaden für Erweiterungen](docs/Erweiterungen.md) beschreibt den Spielke
 
 ## Entwicklung und Review
 
-- Das private GitHub-Repository `6ktd9cnf2b-collab/redoubt` ist als `origin` eingerichtet. Keine CI-Pipeline einrichten. Prüfungen lokal ausführen.
+- Das GitHub-Repository `tokenanvil/redoubt` ist als `origin` eingerichtet. Keine CI-Pipeline einrichten. Prüfungen lokal ausführen.
 - Erhöhe die Version und setze Release-Tags nur auf ausdrückliche Anfrage des Auftraggebers.
 
 1. Prüfe den Arbeitsbaum und erhalte vorhandene Änderungen. Wechsle auf den lokalen Branch `main` und lege davon einen Arbeitsbranch mit dem Präfix `codex/` an.
